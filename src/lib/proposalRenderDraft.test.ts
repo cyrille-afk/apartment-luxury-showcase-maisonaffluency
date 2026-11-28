@@ -1,16 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { eyeLevelCameraKey, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
+import { cameraHeading, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
 import { eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
+const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
 describe("eye-level proposal rules", () => {
   it("uses the requested 1.5m eye height and 30mm architectural lens", () => { expect(EYE_LEVEL_HEIGHT_M).toBe(1.5); expect(EYE_LEVEL_LENS_MM).toBe(30); expect(() => eyeLevelShellPrompt(camera)).not.toThrow(); });
-  it("locks the shell to one continuous front-and-right curved bay without invented openings", () => {
-    const prompt = eyeLevelShellPrompt(camera, "living_room");
-    expect(prompt).toContain("ONE CONTINUOUS CURVED BAY wrapping the front and right");
+  it("translates a left-pointing camera into explicit Left/Center/Right architectural cues and forbids invented openings", () => {
+    expect(cameraHeading(leftCamera)).toBe("left");
+    const cues = defaultSightlineCues(leftCamera);
+    expect(cues).toEqual({
+      left: "Curved floor-to-ceiling terrace glass windows",
+      ahead: "Open dining zone & solid far plaster wall",
+      right: "Open-plan Italian kitchen island and cabinetry",
+    });
+    const prompt = eyeLevelShellPrompt(leftCamera, "living_room", cues);
+    expect(prompt).toContain("Generate a photorealistic 1.5m eye-level unfurnished architectural interior strictly matching the attached cropped floor plan from the exact CAMERA position looking along the VIEW DIRECTION arrow—placing windows, solid walls, and the open kitchen strictly on the exact left/center/right sides shown in the plan.");
+    expect(prompt).toContain("LEFT OF CAMERA: Curved floor-to-ceiling terrace glass windows");
+    expect(prompt).toContain("STRAIGHT AHEAD (CENTER): Open dining zone & solid far plaster wall");
+    expect(prompt).toContain("RIGHT OF CAMERA: Open-plan Italian kitchen island and cabinetry");
     expect(prompt).toContain("it is the ONLY window system in the room");
     expect(prompt).toContain("DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS");
     expect(prompt).toContain("continuous solid surfaces with no new openings");
+    expect(prompt).not.toContain("wrapping the front and right");
+    expect(prompt).not.toContain("STRICTLY FORBIDDEN in this room: kitchen islands, kitchen cabinetry");
+  });
+  it("cleans up OUM armchair pin labels and strips erroneous weight suffixes from dimensions", () => {
+    expect(formatPinProductLabel("GUM armchair by Christophe Delcourt")).toBe("OUM armchair by Christophe Delcourt");
+    expect(formatPinProductLabel("GUM armchair")).toBe("OUM armchair");
+    expect(formatPinProductLabel("Yoma CLW Console")).toBe("Yoma CLW Console");
+    expect(formatPinDimensions("255 × 70 × H 100 cm — 810 kg")).toBe("255 × 70 × H 100 cm");
+    expect(formatPinDimensions("W 108 × D 108 × H 28 cm – 254 kg")).toBe("W 108 × D 108 × H 28 cm");
+    expect(formatPinDimensions("W 90 x D 77 x H 75 cm")).toBe("W 90 x D 77 x H 75 cm");
+    expect(formatPinDimensions("")).toBe("Dimensions unconfirmed");
+    expect(formatPinDimensions(undefined)).toBe("Dimensions unconfirmed");
+  });
+  it("persists edited sightline cues in the proposal render draft", () => {
+    const edited = { left: "Curved terrace glazing", ahead: "Solid travertine wall", right: "Open marble kitchen" };
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", camera: leftCamera, sightlineCues: edited }, "plan");
+    expect(restored?.sightlineCues).toEqual(edited);
   });
   it("maps camera coordinates against actual image bounds", () => { expect(planPoint(300, 450, { left: 100, top: 50, width: 400, height: 500 })).toEqual({ x: 50, y: 80 }); });
   it("rejects coincident or outside-plan sightlines", () => { expect(validEyeLevelCamera({ position: camera.position, target: camera.position })).toBe(false); expect(validEyeLevelCamera({ ...camera, position: { x: 101, y: 50 } })).toBe(false); });

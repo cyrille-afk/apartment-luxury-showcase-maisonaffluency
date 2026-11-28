@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Camera, Crosshair, Trash2 } from "lucide-react";
-import { planPoint, type EyeLevelCamera, type PlanPoint } from "@/lib/proposalRenderDraft";
+import { defaultSightlineCues, planPoint, type EyeLevelCamera, type EyeLevelSightlineCues, type PlanPoint } from "@/lib/proposalRenderDraft";
 import { cropRoomPlan, roomCropCamera, validRoomZone, type RoomZone } from "@/lib/roomZone";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../../supabase/functions/_shared/eyeLevelCamera";
 import { renderFilterKey, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 
-export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone, onZoneChange, filters }: { imageUrl: string; camera: EyeLevelCamera | null; onChange: (camera: EyeLevelCamera | null) => void; disabled: boolean; zone?: RoomZone | null; onZoneChange?: (box: Pick<RoomZone,"x"|"y"|"width"|"height">) => void; filters?: RenderImageFilters | undefined }) {
+export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone, onZoneChange, filters, sightlineCues, onSightlineCuesChange }: { imageUrl: string; camera: EyeLevelCamera | null; onChange: (camera: EyeLevelCamera | null) => void; disabled: boolean; zone?: RoomZone | null; onZoneChange?: (box: Pick<RoomZone,"x"|"y"|"width"|"height">) => void; filters?: RenderImageFilters | undefined; sightlineCues?: EyeLevelSightlineCues | null | undefined; onSightlineCuesChange?: ((cues: EyeLevelSightlineCues) => void) | undefined }) {
   const sightlineId = useId();
   const [roomGuide, setRoomGuide] = useState<string | null>(null);
   const filterKey = renderFilterKey(filters);
@@ -53,6 +55,24 @@ export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone,
       </svg>
     </div>
     {roomGuide && <div className="space-y-1"><p className="text-xs font-medium text-foreground">Room crop · Camera direction</p><img src={roomGuide} alt="Selected room crop with camera position and viewing direction" className="block w-full rounded-md border border-border" draggable={false} /></div>}
+    {camera && onSightlineCuesChange && (() => {
+      const activeCues = sightlineCues ?? defaultSightlineCues(camera);
+      const updateCue = (field: keyof EyeLevelSightlineCues, value: string) => onSightlineCuesChange({ ...activeCues, [field]: value });
+      return <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
+        <div className="space-y-1">
+          <Label htmlFor="sightline-left" className="text-xs text-muted-foreground">Left of camera</Label>
+          <Input id="sightline-left" value={activeCues.left} maxLength={240} disabled={disabled} onChange={e => updateCue("left", e.target.value)} placeholder="e.g. Curved floor-to-ceiling terrace glass windows" />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="sightline-ahead" className="text-xs text-muted-foreground">Straight ahead</Label>
+          <Input id="sightline-ahead" value={activeCues.ahead} maxLength={240} disabled={disabled} onChange={e => updateCue("ahead", e.target.value)} placeholder="e.g. Open dining zone & solid far plaster wall" />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="sightline-right" className="text-xs text-muted-foreground">Right of camera</Label>
+          <Input id="sightline-right" value={activeCues.right} maxLength={240} disabled={disabled} onChange={e => updateCue("right", e.target.value)} placeholder="e.g. Open-plan Italian kitchen island and cabinetry" />
+        </div>
+      </div>;
+    })()}
     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1"><Camera className="size-3.5" />{EYE_LEVEL_HEIGHT_M} m · {EYE_LEVEL_LENS_MM} mm</span>
       <span className="inline-flex items-center gap-1"><Crosshair className="size-3.5" />{camera ? `${Math.round(camera.position.x)}%, ${Math.round(camera.position.y)}% → ${Math.round(camera.target.x)}%, ${Math.round(camera.target.y)}%` : "Camera not placed"}</span>

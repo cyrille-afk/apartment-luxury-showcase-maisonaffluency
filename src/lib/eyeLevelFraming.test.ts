@@ -34,5 +34,10 @@ describe("complete eye-level room framing", () => {
     expect(guide.target).toEqual({ x: 996, y: 163.4 });
     expect(guide.left.x).toBeLessThan(guide.target.x);
     expect(guide.right.y).toBeGreaterThan(guide.target.y);
+    expect(guide.cameraBadge.x).toBeGreaterThan(0);
+    expect(guide.cameraBadge.x).toBeLessThan(1328);
+    expect(guide.directionBadge.x).toBeGreaterThan(0);
+    expect(guide.directionBadge.x).toBeLessThan(1328);
+    expect(Math.hypot(guide.cameraBadge.x - guide.directionBadge.x, guide.cameraBadge.y - guide.directionBadge.y)).toBeGreaterThan(20);
   });
 });

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { withCache } from "../_shared/aiCache.ts";
 import { eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
+import { defaultSightlineCues, sanitizeSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
 import { prepareEyeLevelFrame, restoreEyeLevelFrame } from "../_shared/eyeLevelFrameImage.ts";
@@ -482,7 +483,7 @@ ABSOLUTE PROHIBITIONS:
 - Do NOT add a title block, sheet border, scale bar, north arrow, or watermark.
 - Do NOT relabel products or invent dimensions — use the exact CAD values listed above.`;
     } else if (mode === "eye_level_shell") {
-      prompt = eyeLevelShellPrompt(body.camera, body.roomType as RoomType | undefined);
+      prompt = eyeLevelShellPrompt(body.camera, body.roomType as RoomType | undefined, body.sightlineCues);
     } else if (mode === "eye_level_proposal") {
       if (!Array.isArray(placements) || placements.some((p: any) => !p?.image_url || !p?.product_name)) {
         throw new Error("Provide the empty room shell and each selected furniture photo.");
@@ -1137,11 +1138,15 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       content.push({ type: "text", text: `EXACT CANVAS LOCK: output ${f.aspect} canvas, matching IMAGE 1 edge to edge. IMAGE 1 contains the COMPLETE original ${f.width} × ${f.height} room inside a temporary neutral matte. Room bounds on this canvas: left ${(100*f.x/f.canvasWidth).toFixed(4)}%, top ${(100*f.y/f.canvasHeight).toFixed(4)}%, width ${(100*f.width/f.canvasWidth).toFixed(4)}%, height ${(100*f.height/f.canvasHeight).toFixed(4)}%. ALL earlier camera/pin/target/removal percentages refer to this INNER ROOM rectangle, NOT the outer padded canvas. Preserve the matte and room boundaries exactly: never expand the room into the matte, crop, zoom, pan, stretch, change lens or recompose the base. ${mode === "eye_level_shell" ? "Project only the supplied cropped room into the requested eye-level direction; no additional rooms." : "Keep every source room edge and architectural landmark at its identical normalized position; furniture insertion/edits must not reframe the room."} The matte is removed after generation, restoring the exact original room crop and aspect ratio.` });
     }
     if (mode === "eye_level_shell" && typeof body.cameraGuideImageUrl === "string") {
-      content.push({ type: "text", text: "CAMERA DIRECTION GUIDE: same original room crop, camera dot = standing position, arrow tip = direction to face. This unpadded guide is for direction only, not a different canvas or architectural reference. Remove all guide markings from the generated photograph." });
+      content.push({ type: "text", text: "CAMERA DIRECTION GUIDE: same cropped floor plan overlaid with the bold 'CAMERA' marker (standing position) and 'VIEW DIRECTION' arrow (direction to face). Stand at CAMERA looking along VIEW DIRECTION so every window, solid wall, and open kitchen sits on the EXACT left/center/right side shown in the plan. Remove all CAMERA/VIEW DIRECTION markers, arrows and labels from the generated photograph." });
       content.push({ type: "image_url", image_url: { url: body.cameraGuideImageUrl } });
     }
     if (mode === "eye_level_shell") {
-      content.push({ type: "text", text: "FINAL SHELL ARCHITECTURE CHECK: preserve only the single continuous curved front-and-right bay visible in IMAGE 1. Every other reconstructed wall stays solid unless IMAGE 1 explicitly records an opening. Never add another window, door, balcony door, balcony or opening; the camera guide and quality instructions cannot authorize one." });
+      const finalCues = sanitizeSightlineCues(body.sightlineCues) ?? (validEyeLevelCamera(body.camera) ? defaultSightlineCues(body.camera) : null);
+      const cueSummary = finalCues
+        ? ` Strictly enforce Left = "${finalCues.left}", Ahead = "${finalCues.ahead}", Right = "${finalCues.right}". Never mirror left and right.`
+        : "";
+      content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary} Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
     }
 
     const MAX_ATTEMPTS = 3;

@@ -3,7 +3,7 @@ import { ArrowLeft, Camera, Crosshair, RefreshCw, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cropRoomPlan, roomCropCamera, validRoomZone, type RoomZone } from "@/lib/roomZone";
-import { type EyeLevelCamera, type ProposalProduct } from "@/lib/proposalRenderDraft";
+import { formatPinDimensions, formatPinProductLabel, type EyeLevelCamera, type EyeLevelSightlineCues, type ProposalProduct } from "@/lib/proposalRenderDraft";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../../supabase/functions/_shared/eyeLevelCamera";
 import { renderFilterKey, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import PrivateTradeImage from "./PrivateTradeImage";
@@ -16,6 +16,7 @@ type Props = {
   suppliedShell: boolean;
   zone: RoomZone | null;
   camera: EyeLevelCamera | null;
+  sightlineCues?: EyeLevelSightlineCues | null | undefined;
   products: ProposalProduct[];
   activeProducts: ProposalProduct[];
   quality: string;
@@ -26,27 +27,29 @@ type Props = {
   onConfirm: () => void;
 };
 
-export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, zone, camera, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
+export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, zone, camera, sightlineCues, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
   const [cropUrl, setCropUrl] = useState<string | null>(null);
   const [cropError, setCropError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const needsCrop = eyeLevel && validRoomZone(zone);
   const planFilterKey = renderFilterKey(planFilters);
+  let previewCamera = camera;
+  if (camera && needsCrop && zone) {
+    try { previewCamera = roomCropCamera(camera, zone); } catch { previewCamera = null; }
+  }
+  const bakeGuideInCrop = mode === "shell" && Boolean(previewCamera);
+  const cameraKey = previewCamera ? `${previewCamera.position.x.toFixed(2)},${previewCamera.position.y.toFixed(2)},${previewCamera.target.x.toFixed(2)},${previewCamera.target.y.toFixed(2)}` : "";
   useEffect(() => {
     if (!needsCrop || !zone) return;
     let cancelled = false;
     let url: string | null = null;
     setCropUrl(null); setCropError(null);
-    void cropRoomPlan(planUrl, zone, undefined, planFilters).then(blob => {
+    void cropRoomPlan(planUrl, zone, bakeGuideInCrop && previewCamera ? previewCamera : undefined, planFilters).then(blob => {
       if (cancelled) return;
       url = URL.createObjectURL(blob); setCropUrl(url);
     }).catch(() => { if (!cancelled) setCropError("The room crop couldn’t load. Retry before generating."); });
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
-  }, [planUrl, zone, needsCrop, retry, planFilterKey]);
-  let previewCamera = camera;
-  if (camera && needsCrop && zone) {
-    try { previewCamera = roomCropCamera(camera, zone); } catch { previewCamera = null; }
-  }
+  }, [planUrl, zone, needsCrop, retry, planFilterKey, bakeGuideInCrop, cameraKey]);
   const activeIds = new Set(activeProducts.map(piece => piece.id));
   const image = needsCrop ? cropUrl : planUrl;
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
@@ -60,7 +63,7 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
           <h3 className="font-display text-sm">{needsCrop ? zone?.room_name : "Room plan"}</h3>
           <div className="relative border border-border rounded-md overflow-hidden bg-muted/10">
             {image ? <PrivateTradeImage src={image} alt={needsCrop ? "Preflight room crop" : "Preflight room plan"} className="block w-full" style={needsCrop ? undefined : renderFilterStyle(planFilters)} /> : <div className="min-h-48 grid place-items-center text-sm text-muted-foreground">{cropError ? "Crop unavailable" : "Preparing room crop…"}</div>}
-            {eyeLevel && image && previewCamera && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full text-primary" role="img" aria-label="Preflight camera position and sightline">
+            {eyeLevel && image && previewCamera && !bakeGuideInCrop && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full text-primary" role="img" aria-label="Preflight camera position and sightline">
               <defs><marker id="preflight-camera-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" fill="currentColor" /></marker></defs>
               <line x1={previewCamera.position.x} y1={previewCamera.position.y} x2={previewCamera.target.x} y2={previewCamera.target.y} stroke="currentColor" strokeWidth="0.7" markerEnd="url(#preflight-camera-arrow)" />
               <circle cx={previewCamera.position.x} cy={previewCamera.position.y} r="2" fill="currentColor" stroke="var(--background)" strokeWidth="0.5" />
@@ -73,6 +76,11 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
             <p className="flex items-center gap-2"><Camera className="size-4 shrink-0" />{suppliedShell && mode === "proposal" ? "Uploaded / captured room perspective retained" : `${EYE_LEVEL_HEIGHT_M} m · ${EYE_LEVEL_LENS_MM} mm`}</p>
             <p className="flex items-start gap-2"><Crosshair className="size-4 shrink-0" />{previewCamera ? `Camera: ${Math.round(previewCamera.position.x)}%, ${Math.round(previewCamera.position.y)}% → Sightline: ${Math.round(previewCamera.target.x)}%, ${Math.round(previewCamera.target.y)}%${needsCrop ? " within crop" : ""}` : "Camera not placed"}</p>
           </div>}
+          {mode === "shell" && sightlineCues && <div className="space-y-1 rounded-md border border-border bg-muted/20 p-3 text-xs">
+            <p><span className="font-medium text-foreground">Left:</span> <span className="text-muted-foreground">{sightlineCues.left || "From plan"}</span></p>
+            <p><span className="font-medium text-foreground">Ahead:</span> <span className="text-muted-foreground">{sightlineCues.ahead || "From plan"}</span></p>
+            <p><span className="font-medium text-foreground">Right:</span> <span className="text-muted-foreground">{sightlineCues.right || "From plan"}</span></p>
+          </div>}
           {mode === "proposal" && shellUrl && <div className="space-y-2"><h3 className="font-display text-sm">{eyeLevel ? "Staging room" : "Empty room"}</h3><PrivateTradeImage src={shellUrl} alt="Preflight staging room" className="block w-full rounded-md border border-border" style={shellStyle} /></div>}
         </section>
         <section className="min-w-0 space-y-3">
@@ -84,10 +92,10 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
               return <li key={piece.id} className="flex gap-3 py-3 min-w-0">
                 <PrivateTradeImage src={piece.image_url} alt={piece.product_name} className="size-16 shrink-0 object-contain border border-border rounded-md bg-muted/10" />
                 <div className="min-w-0 space-y-1 text-xs">
-                  <p className="font-medium text-sm break-words">{index + 1}. {piece.product_name}</p>
+                  <p className="font-medium text-sm break-words">{index + 1}. {formatPinProductLabel(piece.product_name)}</p>
                   <p className="text-muted-foreground break-words">{piece.brand_name}</p>
                   <p className={included ? "text-foreground" : "text-muted-foreground"}>{included ? "Included in this room" : `Excluded · ${piece.room_section || "Other room"}`}</p>
-                  {piece.dimensions && <p className="break-words text-muted-foreground">{piece.dimensions}</p>}
+                  {piece.dimensions && <p className="break-words text-muted-foreground">{formatPinDimensions(piece.dimensions)}</p>}
                   {(piece.selected_finishes?.length ? piece.selected_finishes.map(finish => `${finish.axis}: ${finish.name}`).join(" · ") : piece.material_override || piece.materials) && <p className="break-words text-muted-foreground">{piece.selected_finishes?.length ? piece.selected_finishes.map(finish => `${finish.axis}: ${finish.name}`).join(" · ") : piece.material_override || piece.materials}</p>}
                   {eyeLevel && included && mode === "proposal" && <p className="text-muted-foreground">{piece.target ? `Placement: ${Math.round(piece.target.x)}%, ${Math.round(piece.target.y)}%${piece.target.instruction ? ` · ${piece.target.instruction}` : ""}` : "Placement pin missing"}</p>}
                 </div>

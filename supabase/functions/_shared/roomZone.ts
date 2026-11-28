@@ -17,13 +17,13 @@ export function roomCropCamera(camera: EyeLevelCamera, zone: RoomZone): EyeLevel
   };
   return { position: convert(camera.position), target: convert(camera.target) };
 }
-export function roomArchitectureConstraint(type: RoomType): string {
+export function roomArchitectureConstraint(type: RoomType, allowOpenKitchen = false): string {
   const forbidden: Partial<Record<RoomType,string>> = {
-    living_room: "kitchen islands, kitchen cabinetry, counters, beds, bathroom fixtures",
-    dining_room: "kitchen islands, kitchen cabinetry, beds, bathroom fixtures",
+    living_room: allowOpenKitchen ? "beds, bathroom fixtures, or any kitchen built-in not drawn in the cropped plan" : "kitchen islands, kitchen cabinetry, counters, beds, bathroom fixtures",
+    dining_room: allowOpenKitchen ? "beds, bathroom fixtures, or any kitchen built-in not drawn in the cropped plan" : "kitchen islands, kitchen cabinetry, beds, bathroom fixtures",
     primary_bedroom: "kitchen islands, kitchen cabinetry, bathroom fixtures",
     study: "kitchen islands, kitchen cabinetry, beds, bathroom fixtures",
     terrace: "kitchen islands, kitchen cabinetry, beds, bathroom fixtures",
   };
-  return `ROOM AUTHORITY: ${ROOM_TYPES[type]}. IMAGE 1 contains ONLY this room, not the full apartment. Preserve its visible curved glass windows, exact glazing rhythm, plaster walls, openings and flooring. Never import adjacent rooms or invent unseen built-ins. ${forbidden[type] ? `STRICTLY FORBIDDEN in this room: ${forbidden[type]}. Even ambiguous plan symbols cannot authorize these fixtures.` : "No unrecorded fixtures or adjacent-room architecture."}`;
+  return `ROOM AUTHORITY: ${ROOM_TYPES[type]}. IMAGE 1 contains ONLY this cropped room zone, not the full apartment. Preserve its visible curved glass windows, exact glazing rhythm, plaster walls, openings and flooring. Never import adjacent rooms or invent unseen built-ins. ${forbidden[type] ? `STRICTLY FORBIDDEN in this room: ${forbidden[type]}. Even ambiguous plan symbols cannot authorize unshown fixtures.` : "No unrecorded fixtures or adjacent-room architecture."}`;
 }

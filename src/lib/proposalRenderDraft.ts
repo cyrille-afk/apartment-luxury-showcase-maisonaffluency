@@ -1,10 +1,25 @@
-import { validEyeLevelCamera, type EyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
+import { sanitizeSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
 import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
-export { eyeLevelCameraKey, planPoint, sameShellKey, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
-export type { EyeLevelCamera, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
+export { cameraHeading, defaultSightlineCues, eyeLevelCameraKey, planPoint, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
+export type { CameraHeading, EyeLevelCamera, EyeLevelSightlineCues, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
+
+export function formatPinProductLabel(name: string): string {
+  return name.replace(/\bGUM(?=\s+armchair\b)/gi, "OUM");
+}
+
+export function formatPinDimensions(dimensions?: string | null): string {
+  if (!dimensions) return "Dimensions unconfirmed";
+  const cleaned = dimensions
+    .replace(/\(\s*\d+(?:[.,]\d+)?\s*(?:kg|kgs|lb|lbs)\s*\)/gi, "")
+    .replace(/(?:\s*[—–\-/,·|]\s*|\s+)\d+(?:[.,]\d+)?\s*(?:kg|kgs|lb|lbs)\b/gi, "")
+    .replace(/^[\s—–\-/,·|]+|[\s—–\-/,·|]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return cleaned || "Dimensions unconfirmed";
+}
 
 export type ProposalProduct = {
   id: string; product_id?: string; product_name: string; brand_name: string; image_url: string;
@@ -20,18 +35,21 @@ export type ProposalRenderDraft = {
   axonometricResult: string | null; eyeLevelResult: string | null;
   shellSource?: "generated" | "upload" | "sandbox";
   roomZone?: RoomZone | null;
+  sightlineCues?: EyeLevelSightlineCues | null;
 };
 export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): ProposalRenderDraft | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;
   if (value["sourceKey"] !== sourceKey) return null;
   const durable = (v: unknown) => typeof v === "string" && /^(https?:\/\/|\/)/.test(v) ? v : null;
+  const sightlineCues = sanitizeSightlineCues(value["sightlineCues"]);
   return {
     sourceKey, view: value["view"] === "eye-level" ? "eye-level" : "axonometric",
     camera: validEyeLevelCamera(value["camera"]) ? value["camera"] : null,
     shellUrl: durable(value["shellUrl"]), shellKey: typeof value["shellKey"] === "string" ? value["shellKey"] : null,
     shellSource: value["shellSource"] === "upload" || value["shellSource"] === "sandbox" ? value["shellSource"] : "generated",
     roomZone: validRoomZone(value["roomZone"]) ? value["roomZone"] : null,
+    ...(sightlineCues ? { sightlineCues } : {}),
     products: Array.isArray(value["products"]) ? value["products"].filter((p): p is ProposalProduct => Boolean(p && typeof p === "object" && typeof p.id === "string" && typeof p.product_name === "string" && typeof p.brand_name === "string" && durable(p.image_url))).slice(0, 10).map(p => { const { target, ...rest } = p; return validEyeLevelTarget(target) ? { ...rest, target } : rest; }) : [],
     axonometricResult: durable(value["axonometricResult"]), eyeLevelResult: durable(value["eyeLevelResult"]),
   };

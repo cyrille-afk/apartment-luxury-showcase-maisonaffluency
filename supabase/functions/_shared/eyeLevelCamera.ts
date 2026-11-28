@@ -1,7 +1,52 @@
 export type PlanPoint = { x: number; y: number };
 export type EyeLevelCamera = { position: PlanPoint; target: PlanPoint };
+export type EyeLevelSightlineCues = { left: string; ahead: string; right: string };
+export type CameraHeading = "left" | "right" | "up" | "down";
 export const EYE_LEVEL_HEIGHT_M = 1.5;
 export const EYE_LEVEL_LENS_MM = 30;
+
+export function cameraHeading(camera: EyeLevelCamera): CameraHeading {
+  const dx = camera.target.x - camera.position.x;
+  const dy = camera.target.y - camera.position.y;
+  return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+}
+
+export function defaultSightlineCues(camera: EyeLevelCamera): EyeLevelSightlineCues {
+  switch (cameraHeading(camera)) {
+    case "left":
+      return {
+        left: "Curved floor-to-ceiling terrace glass windows",
+        ahead: "Open dining zone & solid far plaster wall",
+        right: "Open-plan Italian kitchen island and cabinetry",
+      };
+    case "right":
+      return {
+        left: "Open-plan Italian kitchen island and cabinetry",
+        ahead: "Curved corner terrace glazing & outer lounge perimeter",
+        right: "Curved floor-to-ceiling terrace glass windows",
+      };
+    case "up":
+      return {
+        left: "Open dining zone & solid interior plaster wall",
+        ahead: "Open-plan Italian kitchen island, cabinetry & interior walls",
+        right: "Solid interior partition wall",
+      };
+    case "down":
+      return {
+        left: "Curved corner terrace glazing & lounge perimeter",
+        ahead: "Floor-to-ceiling terrace glass windows",
+        right: "Open dining zone & solid interior plaster wall",
+      };
+  }
+}
+
+export function sanitizeSightlineCues(value: unknown): EyeLevelSightlineCues | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const v = value as Record<string, unknown>;
+  const clean = (field: unknown) => typeof field === "string" ? field.trim().slice(0, 240) : "";
+  const cues = { left: clean(v["left"]), ahead: clean(v["ahead"]), right: clean(v["right"]) };
+  return cues.left || cues.ahead || cues.right ? cues : undefined;
+}
 
 export function validEyeLevelCamera(value: unknown): value is EyeLevelCamera {
   if (!value || typeof value !== "object") return false;
