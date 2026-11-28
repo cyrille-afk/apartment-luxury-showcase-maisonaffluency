@@ -15,8 +15,8 @@ const ADMIN_EMAILS = [
   "gregoire@maisonaffluency.com",
 ];
 
-// Thresholds (per scan window — default 15 min)
-const WINDOW_MINUTES = 15;
+// Thresholds (per scan window — hourly schedule)
+const WINDOW_MINUTES = 60;
 const ALERT_THRESHOLDS = {
   edge_unauthorized_per_function: 10, // ≥10 401s on a single function
   edge_forbidden_per_user: 5,         // ≥5 403s by a single user

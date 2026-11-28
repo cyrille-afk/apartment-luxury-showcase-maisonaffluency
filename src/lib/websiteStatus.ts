@@ -6,8 +6,9 @@ export const PUBLIC_STATUS_PAGES = [
 ] as const;
 
 export type Availability = "operational" | "unavailable" | "unknown";
+export const STATUS_STALE_MS = 125 * 60 * 1000;
 export function availability(available: boolean, checkedAt: string, now: number): Availability {
   const checked = Date.parse(checkedAt);
-  if (!Number.isFinite(checked) || now - checked > 10 * 60 * 1000 || checked > now + 60000) return "unknown";
+  if (!Number.isFinite(checked) || now - checked > STATUS_STALE_MS || checked > now + 60000) return "unknown";
   return available ? "operational" : "unavailable";
 }

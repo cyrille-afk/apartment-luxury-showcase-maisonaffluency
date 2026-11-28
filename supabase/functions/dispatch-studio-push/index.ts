@@ -5,20 +5,26 @@ import webpush from 'npm:web-push@3.6.7'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret, x-wake-token',
 }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
-  // Cron-only. Accepts either the shared CRON_SECRET header or a service-role
-  // bearer (the scheduler reads the service-role key from the vault).
+  // Trigger/cron-only. Accepts a single-use DB wake token, CRON_SECRET, or a
+  // service-role bearer.
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   const cronSecretEnv = Deno.env.get('CRON_SECRET')
   const cronSecret = req.headers.get('x-cron-secret')
+  const wakeToken = req.headers.get('x-wake-token')
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
-  const authorised =
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey!)
+  let authorised =
     (!!cronSecretEnv && cronSecret === cronSecretEnv) || (!!serviceKey && bearer === serviceKey)
+  if (!authorised && wakeToken) {
+    const { data: wakeOk } = await supabase.rpc('consume_studio_push_wake', { wake_token: wakeToken })
+    authorised = wakeOk === true
+  }
   if (!authorised) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
@@ -27,8 +33,6 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-
     webpush.setVapidDetails(
       Deno.env.get('VAPID_SUBJECT')!,
       Deno.env.get('VAPID_PUBLIC_KEY')!,

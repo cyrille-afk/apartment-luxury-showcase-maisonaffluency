@@ -2430,6 +2430,13 @@
       "when": 1795873280347,
       "tag": "0346_residence_room_four_angle_gallery",
       "breakpoints": true
+    },
+    {
+      "idx": 347,
+      "version": "7",
+      "when": 1795900939745,
+      "tag": "0347_optimize_cron_schedules_and_retention",
+      "breakpoints": true
     }
   ]
 }

@@ -10760,6 +10760,21 @@ export type Database = {
           },
         ]
       }
+      studio_push_wakes: {
+        Row: {
+          expires_at: string
+          token_hash: string
+        }
+        Insert: {
+          expires_at?: string
+          token_hash: string
+        }
+        Update: {
+          expires_at?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       studio_resale_certificates: {
         Row: {
           certificate_number: string | null
@@ -14764,6 +14779,10 @@ export type Database = {
           allowed: boolean
           retry_in: number
         }[]
+      }
+      consume_studio_push_wake: {
+        Args: { wake_token: string }
+        Returns: boolean
       }
       consume_video_credit: {
         Args: { _gold: boolean; _month: string; _user: string }

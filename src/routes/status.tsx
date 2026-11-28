@@ -54,7 +54,7 @@ function WebsiteStatus() {
             <p className="mt-3 text-sm text-muted-foreground">{latest ? `Last checked ${date(latest)} UTC` : "Monitoring data is temporarily unavailable."}</p></div>
         </div>
         <div className="mt-8 flex items-center justify-between gap-4 border-b border-border pb-5">
-          <span className="text-xs text-muted-foreground">Checks every five minutes · Times in UTC</span>
+          <span className="text-xs text-muted-foreground">Checks every hour · Times in UTC</span>
           <Button variant="ghost" size="icon" aria-label="Refresh status" title="Refresh status" onClick={() => void refetch()} disabled={isFetching}><RefreshCw className={`size-4 ${isFetching ? "animate-spin motion-reduce:animate-none" : ""}`} /></Button>
         </div>
         <section aria-label="Current availability">
