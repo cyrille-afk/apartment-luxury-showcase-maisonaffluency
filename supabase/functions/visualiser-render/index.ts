@@ -17,9 +17,11 @@
  * Output: { image: "data:image/png;base64,..." }
  */
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { GatewayError, generateChatCompletion } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { Image } from "https://deno.land/x/imagescript@1.2.17/mod.ts";
 import { requireUser, rateLimit } from "../_shared/auth.ts";
+import { FLASH_IMAGE_MODEL, PRO_IMAGE_MODEL, resolveImageRenderModel, type ImageRenderModel } from "../_shared/imageRenderTier.ts";
 
 const SURFACE_LABEL: Record<string, string> = {
   walls: "the wall surface visible in this crop",
@@ -61,10 +63,11 @@ Deno.serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    const { roomImage, pins } = await req.json();
+    const { roomImage, pins, qualityTier, highRes, premium } = await req.json();
     if (!roomImage || typeof roomImage !== "string") {
       return jsonError("roomImage required", 400);
     }
+    const selectedModel = resolveImageRenderModel({ qualityTier, highRes, premium });
     const validPins = (Array.isArray(pins) ? pins : []).filter(
       (p) => p && p.swatchUrl && SURFACE_LABEL[p.surface],
     );
@@ -119,7 +122,7 @@ Deno.serve(async (req) => {
         `Output a single photorealistic image at the SAME aspect ratio and SAME resolution as image 1.`;
 
       const newCropDataUrl = await callGemini(
-        LOVABLE_API_KEY,
+        selectedModel,
         prompt,
         cropDataUrl,
         pin.swatchUrl,
@@ -216,44 +219,38 @@ function featherRadialAlpha(img: Image, featherFraction: number) {
   }
 }
 
-const MODELS = [
-  "google/gemini-3.1-flash-image-preview",
-  "google/gemini-3-pro-image-preview",
-];
-
 async function callGemini(
-  apiKey: string,
+  model: ImageRenderModel,
   prompt: string,
   baseDataUrl: string,
   swatchUrl: string,
 ): Promise<string> {
-  const content: Array<Record<string, unknown>> = [
+  const content = [
     { type: "text", text: prompt },
     { type: "image_url", image_url: { url: baseDataUrl } },
     { type: "image_url", image_url: { url: swatchUrl } },
   ];
-  let lastErr = "";
-  for (const model of MODELS) {
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content }],
-        modalities: ["image", "text"],
-        temperature: 0,
-      }),
-    });
-    if (res.status === 429) {
+  try {
+    const request = {
+      messages: [{ role: "user" as const, content }],
+      modalities: ["image", "text"] as ["image", "text"],
+      temperature: 0,
+    };
+    const data = model === PRO_IMAGE_MODEL
+      ? await generateChatCompletion({ ...request, model: PRO_IMAGE_MODEL }, { maxRetries: 0 })
+      : await generateChatCompletion({ ...request, model: FLASH_IMAGE_MODEL }, { maxRetries: 0 });
+    const img = data?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    if (img) return img;
+    console.warn(`[visualiser-render] ${model} returned no image`);
+    throw new Error("No image generated for crop.");
+  } catch (err) {
+    if (err instanceof GatewayError && err.httpStatus === 429) {
       throw new Response(
         JSON.stringify({ error: "Rate limited. Try again shortly." }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
-    if (res.status === 402) {
+    if (err instanceof GatewayError && err.httpStatus === 402) {
       throw new Response(
         JSON.stringify({
           error: "AI credits exhausted. Top up in workspace settings.",
@@ -261,15 +258,8 @@ async function callGemini(
         { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
-    if (!res.ok) {
-      lastErr = `${res.status} ${await res.text()}`;
-      console.error(`[visualiser-render] ${model} failed: ${lastErr}`);
-      continue;
-    }
-    const data = await res.json();
-    const img = data?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    if (img) return img as string;
-    console.warn(`[visualiser-render] ${model} returned no image`);
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(`[visualiser-render] ${model} failed: ${msg}`);
+    throw new Error(`No image generated for crop. ${msg}`);
   }
-  throw new Error(`No image generated for crop. ${lastErr}`);
 }

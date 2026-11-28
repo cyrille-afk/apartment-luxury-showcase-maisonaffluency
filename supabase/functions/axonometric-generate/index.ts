@@ -6,12 +6,14 @@ import { eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelP
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
 import { prepareEyeLevelFrame, restoreEyeLevelFrame } from "../_shared/eyeLevelFrameImage.ts";
-import { generateChatCompletion } from "npm:@lovable.dev/ai-gateway@0.1.15";
+import { generateChatCompletion, generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { fullFrameFurnitureLock, proposalRefinementLock, requireRoomFurnitureReferences, roomFurnitureReferenceImages, roomFurnitureReferenceText, selectSecondaryReferencePhotos } from "../_shared/roomFurnitureEditing.ts";
 import { multimodalConditioningClause, proposalRefinementInputs, studioFurnitureInputs } from "../_shared/studioFurnitureReferences.ts";
 import { buildReferenceManifest, requireBrowserReferences, type ProductReferenceManifestEntry } from "../_shared/productReferenceManifest.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
-import { roomTurntablePrompt } from "../_shared/roomTurntable.ts";
+import { findSideAngle, SIDE_ROOM_ANGLES, roomTurntablePrompt, singleAnglePrompt, type SideRoomAngle } from "../_shared/roomTurntable.ts";
+import { angleInspectionPrompt, angleInspectionSchema, angleRetryFeedback, evaluateAngleInspection, MAX_ANGLE_ATTEMPTS, parseAngleInspectionReport, type AngleCheckResult, type AngleViolation } from "../_shared/roomAngleChecks.ts";
+import { FLASH_IMAGE_MODEL, PRO_IMAGE_MODEL, resolveImageRenderModel } from "../_shared/imageRenderTier.ts";
 import { surfaceEditPrompt } from "../_shared/eyeLevelSurfaces.ts";
 import {
   AXO_CUTAWAY_CAMERA_GUARD,
@@ -617,6 +619,7 @@ Style: ${defaultStyle}. Produce a single cohesive professional architectural ren
         requireBrowserReferences(placements);
         if (!browserReferences) throw new Error("Attach browser-prepared photos for every room piece.");
       }
+      if (body.targetAngle !== undefined) findSideAngle(body.targetAngle);
     } else if (![
       "elevation_to_axo",
       "section_to_axo",
@@ -879,14 +882,150 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
     }
 
     if (mode === "multi_view") {
-      if (Array.isArray(placements) && placements.length) {
-        content.push({ type: "text", text: multimodalConditioningClause(placements, "the verified master proposal (IMAGE 1)") });
-        content.push(...await studioFurnitureInputs(placements, (url, init) => safeFetch(String(url), init), true));
+      const tier = (qualityTier as string) || "standard";
+      const angleModel = resolveImageRenderModel({ qualityTier: tier, highRes: body.highRes, premium: body.premium });
+      const masterAspect = await prepareEyeLevelFrame(imageUrl).then((p) => p.frame.aspect).catch(() => "16:9" as const);
+      const studioInputs = Array.isArray(placements) && placements.length
+        ? [
+            { type: "text", text: multimodalConditioningClause(placements, "the verified master proposal (IMAGE 1)") },
+            ...await studioFurnitureInputs(placements, (url, init) => safeFetch(String(url), init), true),
+          ]
+        : [];
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const adminSb = createClient(supabaseUrl, serviceKey);
+
+      const inspectAngle = async (candidateDataUrl: string, angle: SideRoomAngle): Promise<AngleCheckResult> => {
+        try {
+          const checkRes = await generateResponse({
+            model: "openai/gpt-6-astra",
+            reasoning: { effort: "low" },
+            text: { format: { type: "json_schema", name: "room_angle_audit", schema: angleInspectionSchema as unknown as Record<string, unknown>, strict: true } },
+            input: [{
+              role: "user",
+              content: [
+                { type: "input_text", text: angleInspectionPrompt(angle.label, angle.azimuth, placements ?? []) },
+                { type: "input_image", image_url: imageUrl, detail: "high" },
+                { type: "input_image", image_url: candidateDataUrl, detail: "high" },
+              ],
+            }],
+          }, { maxRetries: 1 });
+          const usage = (checkRes as { usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number } }).usage;
+          logAiUsage({ feature: "axonometric-angle-check", model: "openai/gpt-6-astra", usage: usage ? { prompt_tokens: usage.input_tokens, completion_tokens: usage.output_tokens, total_tokens: usage.total_tokens } : null }).catch(() => {});
+          const rawText = (checkRes as { output_text?: string; output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> }).output_text
+            ?? (checkRes as { output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> }).output?.flatMap((item) => item.content ?? []).find((part) => part.type === "output_text" && typeof part.text === "string")?.text;
+          if (!rawText) throw new Error("Empty automated angle check response.");
+          const report = parseAngleInspectionReport(JSON.parse(rawText));
+          return evaluateAngleInspection(report, placements ?? []);
+        } catch (err) {
+          console.warn(`[axo-gen] angle check failed for ${angle.label}:`, err instanceof Error ? err.message : err);
+          return {
+            passed: false,
+            violations: [{ code: "inspection_failed", message: "Automated angle check could not confirm this render." }],
+            report: null,
+          };
+        }
+      };
+
+      const generateVerifiedAngle = async (angle: SideRoomAngle) => {
+        const history: Array<{ attempt: number; passed: boolean; violations: AngleViolation[]; summary: string }> = [];
+        let correctionClause: string | undefined;
+        for (let attempt = 1; attempt <= MAX_ANGLE_ATTEMPTS; attempt++) {
+          const anglePrompt = singleAnglePrompt(body.roomZone, angle, imageUrl, true, placements ?? [], correctionClause);
+          const angleContent: any[] = [
+            { type: "text", text: anglePrompt },
+            { type: "image_url", image_url: { url: imageUrl } },
+            ...studioInputs,
+          ];
+          const request = { messages: [{ role: "user" as const, content: angleContent }], modalities: ["image", "text"] as ["image", "text"], temperature: attempt === 1 ? 0 : 0.25, image_config: { aspect_ratio: masterAspect } };
+          const genResult = angleModel === PRO_IMAGE_MODEL
+            ? await generateChatCompletion({ ...request, model: PRO_IMAGE_MODEL }, { maxRetries: 0 })
+            : await generateChatCompletion({ ...request, model: FLASH_IMAGE_MODEL }, { maxRetries: 0 });
+          logAiUsage({ feature: "axonometric-generate", model: angleModel, usage: genResult.usage }).catch(() => {});
+          const candidate = genResult.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          if (!candidate) {
+            const v: AngleViolation[] = [{ code: "inspection_failed", message: "No image was returned for this angle." }];
+            history.push({ attempt, passed: false, violations: v, summary: "" });
+            correctionClause = angleRetryFeedback(v, null, placements ?? []);
+            continue;
+          }
+          const check = await inspectAngle(candidate, angle);
+          history.push({ attempt, passed: check.passed, violations: check.violations, summary: check.report?.summary ?? "" });
+          console.log(`[axo-gen] angle="${angle.label}" attempt=${attempt}/${MAX_ANGLE_ATTEMPTS} passed=${check.passed} violations=${check.violations.map((v) => v.code).join(",") || "none"}`);
+          if (check.passed) {
+            const base64Data = candidate.replace(/^data:image\/\w+;base64,/, "");
+            const binaryData = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
+            const fileName = `axonometric/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
+            const { error: uploadErr } = await adminSb.storage.from("assets").upload(fileName, binaryData, { contentType: "image/png" });
+            const storedUrl = uploadErr ? null : adminSb.storage.from("assets").getPublicUrl(fileName).data.publicUrl;
+            return {
+              label: angle.label,
+              azimuth: angle.azimuth,
+              url: storedUrl || candidate,
+              imageUrl: candidate,
+              storedUrl,
+              passed: true,
+              attempts: attempt,
+              rejectedAttempts: attempt - 1,
+              violations: [] as AngleViolation[],
+              summary: check.report?.summary ?? "",
+              history,
+            };
+          }
+          correctionClause = angleRetryFeedback(check.violations, check.report, placements ?? []);
+        }
+        const last = history[history.length - 1];
+        return {
+          label: angle.label,
+          azimuth: angle.azimuth,
+          url: null as string | null,
+          imageUrl: null as string | null,
+          storedUrl: null as string | null,
+          passed: false,
+          attempts: MAX_ANGLE_ATTEMPTS,
+          rejectedAttempts: MAX_ANGLE_ATTEMPTS,
+          violations: last?.violations ?? [{ code: "inspection_failed", message: "Angle failed automated checks." }],
+          summary: last?.summary ?? "",
+          history,
+        };
+      };
+
+      if (body.targetAngle !== undefined) {
+        const target = findSideAngle(body.targetAngle);
+        const outcome = await generateVerifiedAngle(target);
+        return new Response(
+          JSON.stringify({
+            imageUrl: outcome.imageUrl,
+            storedUrl: outcome.storedUrl,
+            rejected: !outcome.passed,
+            error: outcome.passed ? undefined : `${outcome.label} was rejected after ${outcome.attempts} attempts: ${outcome.violations.map((v) => v.message).join(" ")}`,
+            angle: {
+              label: outcome.label,
+              azimuth: outcome.azimuth,
+              url: outcome.url,
+              passed: outcome.passed,
+              attempts: outcome.attempts,
+              rejectedAttempts: outcome.rejectedAttempts,
+              violations: outcome.violations,
+              summary: outcome.summary,
+              history: outcome.history,
+            },
+            referenceManifest,
+          }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
       }
-      if (body.lockedRoomUrl && mode !== "multi_view") {
-        content.push({ type: "text", text: "LOCKED SAME-ROOM RENDER: furniture arrangement and finishes only. IMAGE 1 defines the single room footprint. Never copy this camera into all four angles." });
-        content.push({ type: "image_url", image_url: { url: body.lockedRoomUrl } });
-      }
+
+      const outcomes = await Promise.all(SIDE_ROOM_ANGLES.map((angle) => generateVerifiedAngle(angle)));
+      const rejected = outcomes.some((o) => !o.passed);
+      return new Response(
+        JSON.stringify({
+          rejected,
+          error: rejected ? outcomes.filter((o) => !o.passed).map((o) => `${o.label}: ${o.violations.map((v) => v.message).join(" ")}`).join(" | ") : undefined,
+          angles: outcomes.map(({ label, azimuth, url, passed, attempts, rejectedAttempts, violations, summary, history }) => ({ label, azimuth, url, passed, attempts, rejectedAttempts, violations, summary, history })),
+          referenceManifest,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     // Eye-level shell uses plan architecture, never an inherited axonometric camera.
@@ -948,12 +1087,7 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
 
     // Quality tier model selection
     const tier = (qualityTier as string) || "standard";
-    const MODEL_MAP: Record<string, string> = {
-      draft: "google/gemini-3.1-flash-image-preview",
-      standard: "google/gemini-3-pro-image-preview",
-      premium: "google/gemini-3-pro-image-preview",
-    };
-    const selectedModel = MODEL_MAP[tier] || MODEL_MAP.standard;
+    const selectedModel = resolveImageRenderModel({ qualityTier: tier, highRes: body.highRes, premium: body.premium });
 
     // For premium tier, add comprehensive archviz fidelity instructions
     if (tier === "premium") {
@@ -1015,18 +1149,16 @@ The final output must be indistinguishable from a professional Corona Renderer 1
     let textResponse = "";
 
     for (let attempt = 1; attempt <= (preparedFrame || mode === "multi_view" ? 1 : MAX_ATTEMPTS); attempt++) {
-      // On final attempt, always escalate to Pro model as fallback
-      const attemptModel = (attempt === MAX_ATTEMPTS && tier === "draft") ? "google/gemini-3-pro-image-preview" : selectedModel;
+      const attemptModel = selectedModel;
       if (attempt > 1) {
         console.log(`[axo-gen] Retry attempt ${attempt} with model=${attemptModel}`);
       }
 
       if (preparedFrame || mode === "multi_view") {
         const request = { messages: [{ role: "user" as const, content }], modalities: ["image", "text"] as ["image", "text"], temperature: 0, image_config: { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : "16:9" as const } };
-        // Canonical SDK names for the same existing Flash/Pro models, not a model change.
-        const result = tier === "draft"
-          ? await generateChatCompletion({ ...request, model: "google/gemini-3.1-flash-image" }, { maxRetries: 0 })
-          : await generateChatCompletion({ ...request, model: "google/gemini-3-pro-image" }, { maxRetries: 0 });
+        const result = selectedModel === PRO_IMAGE_MODEL
+          ? await generateChatCompletion({ ...request, model: PRO_IMAGE_MODEL }, { maxRetries: 0 })
+          : await generateChatCompletion({ ...request, model: FLASH_IMAGE_MODEL }, { maxRetries: 0 });
         logAiUsage({ feature: "axonometric-generate", model: attemptModel, usage: result.usage }).catch(() => {});
         generatedImage = result.choices?.[0]?.message?.images?.[0]?.image_url?.url;
         const responseText = result.choices?.[0]?.message?.content;

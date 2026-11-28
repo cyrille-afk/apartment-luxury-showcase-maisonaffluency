@@ -1,14 +1,16 @@
 // Streams the AI Curatorial Guide answer as plain text.
-// FLASH  -> light reasoning (fast).  FRONTIER -> deep reasoning (slower, more accurate).
+// FLASH  -> google/gemini-3.1-flash-lite (fast).  FRONTIER -> openai/gpt-6-astra deep reasoning.
 // Optional threadId: verifies ownership, replays prior turns, and persists both
 // the user turn and the completed (or stopped) assistant turn.
 import { createOpenAI } from "npm:@ai-sdk/openai";
 import { streamText, type ModelMessage } from "npm:ai";
+import { GatewayError, streamChatCompletion } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { requireUser } from "../_shared/auth.ts";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
-const MODEL = "openai/gpt-6-astra";
+const FRONTIER_MODEL = "openai/gpt-6-astra";
+const FLASH_MODEL = "google/gemini-3.1-flash-lite";
 const RUN_ID = "X-Lovable-AIG-Run-ID";
 const HISTORY_TURNS = 20;
 
@@ -68,6 +70,90 @@ Deno.serve(async (req) => {
 
   let runId = req.headers.get(RUN_ID)?.trim() || undefined;
   let upstreamError: { status: number; message: string } | null = null;
+  const userTurn = route === "FLASH" ? `${prompt}\n\nAnswer briefly (under 120 words).` : prompt;
+
+  const persist = async (answer: string) => {
+    if (!threadId) return;
+    if (answer.trim()) {
+      const { error } = await db.from("curation_messages")
+        .insert({ thread_id: threadId, user_id: auth.userId, role: "assistant", content: answer, route });
+      if (error) console.error("persist assistant failed", error.message);
+    }
+    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (isFirstTurn) patch.title = prompt.length > 60 ? `${prompt.slice(0, 57).trimEnd()}…` : prompt;
+    const { error } = await db.from("curation_threads").update(patch).eq("id", threadId);
+    if (error) console.error("touch thread failed", error.message);
+  };
+
+  const enc = new TextEncoder();
+  if (route === "FLASH") {
+    const messages = [
+      { role: "system" as const, content: SYSTEM },
+      ...history.map((m) => ({
+        role: (m.role === "assistant" ? "assistant" : "user") as "assistant" | "user",
+        content: typeof m.content === "string" ? m.content : "",
+      })),
+      { role: "user" as const, content: userTurn },
+    ];
+    let gatewayStream;
+    try {
+      gatewayStream = await streamChatCompletion(
+        { model: FLASH_MODEL, messages },
+        { signal: req.signal, ...(runId ? { runId } : {}) },
+      );
+      runId ??= gatewayStream.runId;
+    } catch (e) {
+      await persist("");
+      if (req.signal.aborted) return new Response(null, { status: 499, headers: cors });
+      if (e instanceof GatewayError) return json({ error: e.message }, e.httpStatus ?? 500);
+      return json({ error: e instanceof Error ? e.message : "AI request failed" }, 500);
+    }
+    const iterator = gatewayStream[Symbol.asyncIterator]();
+    let firstText = "";
+    let doneEarly = false;
+    try {
+      while (!firstText) {
+        const next = await iterator.next();
+        if (next.done) { doneEarly = true; break; }
+        const delta = next.value?.choices?.[0]?.delta?.content;
+        if (typeof delta === "string" && delta) firstText = delta;
+      }
+    } catch (e) {
+      await persist("");
+      if (req.signal.aborted) return new Response(null, { status: 499, headers: cors });
+      if (e instanceof GatewayError) return json({ error: e.message }, e.httpStatus ?? 500);
+      return json({ error: e instanceof Error ? e.message : "AI request failed" }, 500);
+    }
+    let answer = "";
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          if (firstText) { answer += firstText; controller.enqueue(enc.encode(firstText)); }
+          if (!doneEarly) {
+            while (true) {
+              const next = await iterator.next();
+              if (next.done) break;
+              const delta = next.value?.choices?.[0]?.delta?.content;
+              if (typeof delta === "string" && delta) {
+                answer += delta;
+                controller.enqueue(enc.encode(delta));
+              }
+            }
+          }
+          controller.close();
+        } catch (e) {
+          if (!req.signal.aborted) controller.error(e);
+        } finally {
+          await persist(answer);
+        }
+      },
+      cancel() { iterator.return?.().catch(() => {}); },
+    });
+    const headers = new Headers({ ...cors, "Content-Type": "text/plain; charset=utf-8", "X-Curatorial-Route": route });
+    if (runId) headers.set(RUN_ID, runId);
+    return new Response(stream, { headers });
+  }
+
   const provider = createOpenAI({
     baseURL: GATEWAY,
     apiKey,
@@ -87,35 +173,21 @@ Deno.serve(async (req) => {
     },
   });
 
-  const userTurn = route === "FLASH" ? `${prompt}\n\nAnswer briefly (under 120 words).` : prompt;
   const result = streamText({
-    model: provider.responses(MODEL),
+    model: provider.responses(FRONTIER_MODEL),
     system: SYSTEM,
     messages: [...history, { role: "user", content: userTurn }],
     abortSignal: req.signal,
     providerOptions: {
       openai: {
         forceReasoning: true,
-        reasoningEffort: route === "FLASH" ? "low" : "high",
+        reasoningEffort: "high",
         reasoningSummary: "auto",
         store: false,
         include: ["reasoning.encrypted_content"],
       },
     },
   });
-
-  const persist = async (answer: string) => {
-    if (!threadId) return;
-    if (answer.trim()) {
-      const { error } = await db.from("curation_messages")
-        .insert({ thread_id: threadId, user_id: auth.userId, role: "assistant", content: answer, route });
-      if (error) console.error("persist assistant failed", error.message);
-    }
-    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (isFirstTurn) patch.title = prompt.length > 60 ? `${prompt.slice(0, 57).trimEnd()}…` : prompt;
-    const { error } = await db.from("curation_threads").update(patch).eq("id", threadId);
-    if (error) console.error("touch thread failed", error.message);
-  };
 
   // Peek the first chunk so upstream 4xx/5xx surface with their real status.
   const reader = result.textStream.getReader();
@@ -134,7 +206,6 @@ Deno.serve(async (req) => {
     return json({ error: err.message }, err.status);
   }
 
-  const enc = new TextEncoder();
   let answer = "";
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {

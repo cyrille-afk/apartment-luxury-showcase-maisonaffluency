@@ -1048,4 +1048,8 @@
 - [x] Require verified furnished master as Image 1; replace reverse cameras with unchanged master and −25°/+25° requests, exact furniture inventory and solid-left-wall prompt lock.
 - [x] Support three-angle publishing through the existing private room path, retaining compatibility for saved four-angle galleries; regression verified. Actual buyer publication still awaits saved shell/pins.
 - [x] Real signed-in generation HTTP 200 with five inline photos and unchanged master URL; desktop/phone inspected, no phone overflow, 19 tests pass, generator boot/deploy/live checks and preview build OK.
-- [ ] Reliable AI count/camera preservation: live right panel still added a third chair and shifted beyond the requested nearby angle despite explicit constraints. The model does not enforce these instructions; do not claim this hallucination is fixed.
+- [x] Automated per-angle checks (`_shared/roomAngleChecks.ts`, `axonometric-generate`, `MultiViewTurntable`): each −25°/+25° angle is generated full-frame and verified via `openai/gpt-6-astra` for armchair count, console flush on solid left wall, no glazing behind console, room architecture, and distinct camera shift, auto-rejecting and regenerating up to 3 attempts and blocking publish if rejected. Verified live on both angles (visually inspected: distinct −25°/+25° shifts, 2 armchairs, flush console, solid left wall), desktop + 390px phone overflow-free, 23 unit tests + build + boot/deploy/live checks pass.
+
+## AI model tiering
+- [x] Switch default image renders in `axonometric-generate` and `visualiser-render` to `google/gemini-3.1-flash-image` via shared `_shared/imageRenderTier.ts`, reserving `google/gemini-3-pro-image` strictly for explicit premium/hi-res requests (confirmed by user).
+- [x] Route `FLASH` path in `curatorial-guide-stream` to `google/gemini-3.1-flash-lite` via Lovable AI Gateway `streamChatCompletion`, keeping `FRONTIER` on `openai/gpt-6-astra`.

@@ -260,7 +260,7 @@
 - Match each slash-separated explicit category/subcategory placement independently in catalogue filters; dual-purpose pieces belong in both departments without generic tags overriding primary categories.
 - Room facets include own designer, parent house and exact published subtitle credit — credited makers stay filterable
 - Render edition labels via `editionLabel` and dedupe Ecart badges. Chips are page-scoped: child pages "REEDITION", house page "Ecart REEDITION"; embedded sections pass `pageDesignerName`.
-- Curatorial Guide: 800ms classifier budget, FRONTIER on timeout/failure; tiers vary reasoning effort, not model; turns persist only via `curatorial-guide-stream` after an ownership check.
+- Curatorial Guide: 800ms classifier, FRONTIER on timeout/failure; FLASH uses `google/gemini-3.1-flash-lite`, FRONTIER `openai/gpt-6-astra`; ownership-checked turn persistence.
 - Trade Concierge Felix workspace threads live in concierge_threads (workspace=true, project_id), restored per user+project via localStorage keys; the floating Felix lists only workspace=false.
 - Client View: one synchronous store + document-root CSS guard hides `[data-trade-sensitive]` (incl. portals/exit animations); not an authorization boundary.
 - Client prices use clientUnitCents: no markup shows RRP, never net trade, so Client View can't leak wholesale prices.
