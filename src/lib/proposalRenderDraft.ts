@@ -3,7 +3,7 @@ import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functio
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
-export { eyeLevelCameraKey, planPoint, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
+export { eyeLevelCameraKey, planPoint, sameShellKey, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
 export type { EyeLevelCamera, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
 
 export type ProposalProduct = {

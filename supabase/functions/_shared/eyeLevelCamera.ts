@@ -20,6 +20,16 @@ export function planPoint(clientX: number, clientY: number, rect: { left: number
 }
 
 export function eyeLevelCameraKey(source: string, camera: EyeLevelCamera): string {
-  return JSON.stringify([source, camera.position.x, camera.position.y, camera.target.x, camera.target.y, EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM]);
+  const stableSource = source.split(/[?#]/)[0] ?? source;
+  return JSON.stringify([stableSource, camera.position.x, camera.position.y, camera.target.x, camera.target.y, EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM]);
+}
+
+export function normalizeShellKey(key: string | null): string | null {
+  if (!key) return null;
+  return key.replace(/\["(https?:\/\/[^"?#]+)[?#][^"]*"/, '["$1"');
+}
+
+export function sameShellKey(a: string | null, b: string | null): boolean {
+  return Boolean(a && b && normalizeShellKey(a) === normalizeShellKey(b));
 }
 

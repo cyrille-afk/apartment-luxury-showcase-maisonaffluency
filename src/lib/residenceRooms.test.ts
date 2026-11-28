@@ -2,7 +2,8 @@ import { beforeEach,expect,it,vi } from "vitest";
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(),from: vi.fn() }));
 vi.mock("@tanstack/react-start",() => ({ createServerFn: () => { const b = { middleware: () => b,inputValidator: () => b,handler: (fn: unknown) => fn };return b; } }));
 vi.mock("@/integrations/supabase/auth-middleware",() => ({ requireSupabaseAuth: {} }));
-import { saveResidenceRoom,listResidenceRoomPackages,listMatchingResidenceRooms } from "./residenceRooms.functions";
+import { getSavedResidenceRoom,saveResidenceRoom,listResidenceRoomPackages,listMatchingResidenceRooms } from "./residenceRooms.functions";
+import { applySavedRoomPins } from "./residenceRooms";
 type Handler = (args: { data: unknown;context: { supabase: typeof mocks;userId: string } }) => Promise<unknown>;
 beforeEach(() => vi.resetAllMocks());
 it("only admins can save package-specific room renders",async () => { mocks.rpc.mockResolvedValue({ data: false,error: null });await expect((saveResidenceRoom as unknown as Handler)({ data: {},context: { supabase: mocks,userId: "buyer" } })).rejects.toThrow("Admin access required");expect(mocks.from).not.toHaveBeenCalled(); });
@@ -66,7 +67,37 @@ it("matches all saved room instances, including two chairs with the same catalog
   });
   const piece = { product_id: "gum",product_name: "GUM",brand_name: "Delcourt" };
   const call = (pieces: typeof piece[]) => (listMatchingResidenceRooms as unknown as Handler)({ data: { roomName: "Living Room",pieces },context: { supabase: mocks,userId: "admin" } });
-  expect(await call([piece,piece])).toEqual([{ ...room,residence_name: "Bayfront",tier_name: "Signature" }]);
+  expect(await call([piece,piece])).toEqual([{ ...room,pin_count: 0,residence_name: "Bayfront",tier_name: "Signature" }]);
   expect(await call([piece])).toEqual([]);
   expect(await call([piece,{ ...piece,product_id: "other-chair" }])).toEqual([]);
+});
+it("only admins can load a saved room shell and persistent pins",async () => {
+  mocks.rpc.mockResolvedValue({ data: false,error: null });
+  await expect((getSavedResidenceRoom as unknown as Handler)({ data: { packageId: "pkg",roomName: "Living Room" },context: { supabase: mocks,userId: "buyer" } })).rejects.toThrow("Admin access required");
+  expect(mocks.from).not.toHaveBeenCalled();
+});
+it("preserves published gallery angles when re-saving pins with the same package signature",async () => {
+  const { data,room,upsert } = galleryContext(true);
+  const existingGallery = ["01 · Master Perspective","02 · Terrace Side Angle","03 · Living Wall Angle"].map((label,i) => ({ label,url: `https://example.com/v-${i}.png` }));
+  (room as Record<string, unknown>)["gallery_views"] = existingGallery;
+  const { galleryViews: _ignored, ...withoutGallery } = data;
+  await (saveResidenceRoom as unknown as Handler)({ data: withoutGallery,context: { supabase: mocks,userId: "admin" } });
+  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ gallery_views: existingGallery }));
+});
+it("restores saved pins onto duplicate furniture instances without colliding",() => {
+  const restored = applySavedRoomPins(
+    [{ id: "pin-a", product_id: "gum" }, { id: "pin-b", product_id: "gum" }, { id: "pin-c", product_id: "rift" }],
+    {
+      slot_ids: ["slot-1", "slot-2", "slot-3"],
+      slot_products: { "slot-1": "gum", "slot-2": "gum", "slot-3": "rift" },
+      placement_targets: {
+        "slot-1": { x: 34.4, y: 63.5, instruction: "left chair" },
+        "slot-2": { x: 67.2, y: 78.0, instruction: "right chair" },
+        "slot-3": { x: 44.9, y: 76.5, instruction: "" },
+      },
+    },
+  );
+  expect(restored[0]?.target).toEqual({ x: 34.4, y: 63.5, instruction: "left chair" });
+  expect(restored[1]?.target).toEqual({ x: 67.2, y: 78.0, instruction: "right chair" });
+  expect(restored[2]?.target).toEqual({ x: 44.9, y: 76.5, instruction: "" });
 });

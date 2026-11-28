@@ -3,9 +3,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { viewingRoomSlotSchema } from "./viewingRoom";
 import { visualizationChoices } from "./residenceVisualization";
-import { roomSelectionKey, roomTypeSchema } from "./residenceRooms";
+import { roomSelectionKey, roomTypeSchema, type SavedRoomPinData } from "./residenceRooms";
 import { ROOM_CORNER_VIEWS, ROOM_MASTER_VIEWS } from "../../supabase/functions/_shared/roomTurntable";
-import { validEyeLevelTarget } from "./proposalRenderDraft";
+import { validEyeLevelTarget, type EyeLevelTarget } from "./proposalRenderDraft";
 
 export const listResidenceRoomPackages = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ layoutId: z.string().uuid() })).handler(async ({ data,context }) => {
   const role = await context.supabase.rpc("has_role",{ _user_id: context.userId, _role: "admin" });
@@ -14,11 +14,27 @@ export const listResidenceRoomPackages = createServerFn({ method: "POST" }).midd
   if (result.error) throw new Error("Packages couldn’t load.");
   return result.data;
 });
+export const getSavedResidenceRoom = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ packageId: z.string().uuid(), roomName: z.string().trim().min(1).max(120) })).handler(async ({ data,context }) => {
+  const role = await context.supabase.rpc("has_role",{ _user_id: context.userId, _role: "admin" });
+  if (role.error || !role.data) throw new Error("Admin access required.");
+  const room = await context.supabase.from("residence_room_renders").select("id,residence_layout_id,furniture_package_id,room_name,room_type,shell_url,render_url,slot_ids,placement_targets,selection_signature,gallery_views").eq("furniture_package_id",data.packageId).eq("room_name",data.roomName).maybeSingle();
+  if (room.error) throw new Error("The saved room couldn’t load.");
+  if (!room.data) return null;
+  const board = await context.supabase.from("client_board_items").select("id,product_id").in("id",room.data.slot_ids);
+  if (board.error) throw new Error("Saved room pieces couldn’t load.");
+  const rawTargets = (room.data.placement_targets && typeof room.data.placement_targets === "object" ? room.data.placement_targets : {}) as Record<string, unknown>;
+  const placement_targets: Record<string, EyeLevelTarget> = {};
+  for (const [slotId, target] of Object.entries(rawTargets)) {
+    if (validEyeLevelTarget(target)) placement_targets[slotId] = target;
+  }
+  const slot_products: SavedRoomPinData["slot_products"] = Object.fromEntries(board.data.map(row => [row.id, row.product_id]));
+  return { ...room.data, placement_targets, slot_products };
+});
 const pieceSchema = z.object({ product_id: z.string().nullable().optional(), product_name: z.string(), brand_name: z.string(), target: z.object({ x: z.number(),y: z.number(),instruction: z.string() }).optional(), selected_finishes: z.array(z.object({ axis: z.string(),name: z.string() })).optional(), material_override: z.string().optional() });
 export const listMatchingResidenceRooms = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ roomName: z.string().trim().min(1).max(120),pieces: z.array(pieceSchema).min(1).max(10) })).handler(async ({ data,context }) => {
   const role = await context.supabase.rpc("has_role",{ _user_id: context.userId,_role: "admin" });
   if (role.error || !role.data) throw new Error("Admin access required.");
-  const rooms = await context.supabase.from("residence_room_renders").select("id,residence_layout_id,furniture_package_id,room_name,room_type,slot_ids,selection_signature").eq("room_name",data.roomName);
+  const rooms = await context.supabase.from("residence_room_renders").select("id,residence_layout_id,furniture_package_id,room_name,room_type,shell_url,placement_targets,slot_ids,selection_signature").eq("room_name",data.roomName);
   if (rooms.error) throw new Error("Saved rooms couldn’t load.");
   const matches = await Promise.all(rooms.data.map(async room => {
     const [board,layout,pkg] = await Promise.all([
@@ -34,7 +50,9 @@ export const listMatchingResidenceRooms = createServerFn({ method: "POST" }).mid
       if (index < 0) return null;
       remaining.splice(index,1);
     }
-    return { ...room,residence_name: layout.data.name,tier_name: pkg.data.tier_name };
+    const rawTargets = (room.placement_targets && typeof room.placement_targets === "object" ? room.placement_targets : {}) as Record<string, unknown>;
+    const pin_count = room.slot_ids.filter(id => validEyeLevelTarget(rawTargets[id])).length;
+    return { ...room,pin_count,residence_name: layout.data.name,tier_name: pkg.data.tier_name };
   }));
   return matches.filter((room): room is NonNullable<typeof room> => room !== null);
 });
@@ -51,7 +69,7 @@ export const saveResidenceRoom = createServerFn({ method: "POST" }).middleware([
   if (personalization.error || !parsed.success) throw new Error("Package pieces couldn’t load.");
   const board = await context.supabase.from("client_board_items").select("id,product_id").eq("board_id",pkg.data.moodboard_id);
   if (board.error) throw new Error("Package pieces couldn’t load.");
-  const existing = await context.supabase.from("residence_room_renders").select("id,residence_layout_id,room_type,shell_url,placement_targets,slot_ids,selection_signature").eq("furniture_package_id",data.packageId).eq("room_name",data.roomName).maybeSingle();
+  const existing = await context.supabase.from("residence_room_renders").select("id,residence_layout_id,room_type,shell_url,placement_targets,slot_ids,selection_signature,gallery_views").eq("furniture_package_id",data.packageId).eq("room_name",data.roomName).maybeSingle();
   if (existing.error) throw new Error("The existing room could not load.");
   if (data.savedRoomId && (!existing.data || existing.data.id !== data.savedRoomId || existing.data.residence_layout_id !== data.layoutId || existing.data.room_type !== data.roomType || existing.data.selection_signature !== data.expectedSignature)) throw new Error("The saved room changed. Reload its matching package before publishing.");
   const shellUrl = data.shellUrl ?? existing.data?.shell_url;
@@ -84,7 +102,8 @@ export const saveResidenceRoom = createServerFn({ method: "POST" }).middleware([
     if (published.error) throw new Error("The room changed or the gallery couldn’t be published. Reload and retry.");
     return { id: published.data.id };
   }
-  const saved = await context.supabase.from("residence_room_renders").upsert({ residence_layout_id: data.layoutId,furniture_package_id: data.packageId,room_name: data.roomName,room_type: data.roomType,shell_url: shellUrl,render_url: data.renderUrl,gallery_views: data.galleryViews ?? [],slot_ids: slots.map(s => s.id),placement_targets: targets,selection_signature: signature,updated_at: new Date().toISOString() },{ onConflict: "furniture_package_id,room_name" }).select("id").single();
+  const preservedGallery = !data.galleryViews && existing.data?.selection_signature === signature && Array.isArray(existing.data.gallery_views) ? existing.data.gallery_views : [];
+  const saved = await context.supabase.from("residence_room_renders").upsert({ residence_layout_id: data.layoutId,furniture_package_id: data.packageId,room_name: data.roomName,room_type: data.roomType,shell_url: shellUrl,render_url: data.renderUrl,gallery_views: data.galleryViews ?? preservedGallery,slot_ids: slots.map(s => s.id),placement_targets: targets,selection_signature: signature,updated_at: new Date().toISOString() },{ onConflict: "furniture_package_id,room_name" }).select("id").single();
   if (saved.error) throw new Error("The room view couldn’t be saved. Please retry.");
   return { id: saved.data.id };
 });

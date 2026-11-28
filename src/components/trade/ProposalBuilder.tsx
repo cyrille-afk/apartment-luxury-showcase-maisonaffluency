@@ -37,10 +37,11 @@ import SaveResidenceShell from "./SaveResidenceShell";
 import EyeLevelPlacementShell from "./EyeLevelPlacementShell";
 import SandboxShellCapture from "./SandboxShellCapture";
 import SaveResidenceRoom from "./SaveResidenceRoom";
+import { applySavedRoomPins } from "@/lib/residenceRooms";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROOM_TYPES, validRoomZone, cropRoomPlan, roomCropCamera, type RoomType, type RoomZone } from "@/lib/roomZone";
 import { cameraForRoomCrop, productsForRoomCrop } from "@/lib/roomZoneSelection";
-import { eyeLevelCameraKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
+import { eyeLevelCameraKey, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
 
 const toAbsoluteUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
@@ -146,7 +147,7 @@ export default function ProposalBuilder({
   const currentShellKey = camera && validEyeLevelCamera(camera) ? eyeLevelCameraKey(cameraPlanUrl, camera) + (roomZone ? JSON.stringify(roomZone) : "") : null;
   const roomProducts = useMemo(() => productsForRoomCrop(selectedProducts, roomZone), [selectedProducts, roomZone]);
   const stagingProducts = renderView === "eye-level" ? roomProducts : selectedProducts;
-  const shellReady = Boolean(eyeLevelShell && (shellSource !== "generated" || shellKey === currentShellKey));
+  const shellReady = Boolean(eyeLevelShell && (shellSource !== "generated" || sameShellKey(shellKey, currentShellKey)));
   const proposalBaseUrl = renderView === "eye-level" ? (shellReady ? eyeLevelShell : null) : emptyRoomUrl;
   const busy = generating || refining || shellGenerating || shellUploading || exportingPageTwo;
   const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, shellUrl: eyeLevelShell, shellKey, shellSource, products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, eyeLevelShell, shellKey, shellSource, selectedProducts, viewResults]);
@@ -1612,7 +1613,11 @@ export default function ProposalBuilder({
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
             {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} />}
-            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} />}
+            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} onLoadSavedRoom={saved => {
+              setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setRenderError(null);
+              setSelectedProducts(previous => applySavedRoomPins(previous, saved));
+              if (saved.renderUrl) { setViewResults(previous => ({ ...previous, "eye-level": saved.renderUrl })); setProposalResult(saved.renderUrl); }
+            }} />}
           </div>
         </div>
         <div className="space-y-3">

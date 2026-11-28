@@ -1,20 +1,23 @@
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Orbit, Download, Save, RotateCcw, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Loader2, Orbit, Download, Save, RotateCcw, CheckCircle2, AlertTriangle, MapPin, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { prepareAiRenderImages } from "@/lib/aiRenderImages";
 import { prepareProductReferenceImages } from "@/lib/productReferenceImages";
+import { uploadPrivateTradeAsset } from "@/lib/privateTradeUpload";
 import { type RoomZone } from "@/lib/roomZone";
 import { ROOM_MASTER_VIEWS, requireRoomTurntable, publishableRoomAngles, type AngleViolation } from "@/lib/roomTurntable";
 import { listResidenceShellLayouts } from "@/lib/residenceShells.functions";
 import { listResidenceRoomPackages, listMatchingResidenceRooms, saveResidenceRoom } from "@/lib/residenceRooms.functions";
-import type { ProposalProduct } from "@/lib/proposalRenderDraft";
+import { validEyeLevelTarget, type EyeLevelTarget, type ProposalProduct } from "@/lib/proposalRenderDraft";
+import EyeLevelPlacementShell from "./EyeLevelPlacementShell";
 import { toast } from "@/hooks/use-toast";
 
 type SideAngleResult = {
@@ -38,12 +41,16 @@ interface MultiViewTurntableProps {
 }
 
 export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View", initialZone = null, pieces = [], shellUrl = null, lockedRoomUrl = null }: MultiViewTurntableProps) {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const shellInputRef = useRef<HTMLInputElement>(null);
   const [open,setOpen] = useState(false);
   const [zone,setZone] = useState<RoomZone>(initialZone ?? { x: 30,y: 30,width: 40,height: 40,room_type: "living_room",room_name: "Living Room" });
   const [verified,setVerified] = useState(false);
-  const [loading,setLoading] = useState(false),[publishing,setPublishing] = useState(false);
+  const [loading,setLoading] = useState(false),[publishing,setPublishing] = useState(false),[savingRoom,setSavingRoom] = useState(false),[uploadingShell,setUploadingShell] = useState(false);
   const [retryingLabel,setRetryingLabel] = useState<string|null>(null);
   const [result,setResult] = useState<GeneratedRoom|null>(null);
+  const [editingPins,setEditingPins] = useState(false);
   const [feedback,setFeedback] = useState("");
   const [layoutId,setLayoutId] = useState(""),[packageId,setPackageId] = useState("");
   const [angles,setAngles] = useState<{ label: string; url: string }[]|null>(null);
@@ -60,11 +67,43 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
     setSavedRoomId(onlyRoom?.id ?? "");
     if (onlyRoom) { setLayoutId(onlyRoom.residence_layout_id);setPackageId(onlyRoom.furniture_package_id); }
   },[matchingRooms.data]);
-  const busy = loading || publishing || retryingLabel !== null;
+  const busy = loading || publishing || savingRoom || uploadingShell || retryingLabel !== null;
   const views = ROOM_MASTER_VIEWS.map(v => ({ ...v }));
   const selected = pieces.filter(p => (!p.room_section || p.room_section === zone.room_name));
   const initialZoneKey = JSON.stringify(initialZone);
-  useEffect(() => { if (initialZone) { setZone(initialZone); } setResult(null);setAngles(null);setFeedback("");setVerified(false); },[sourceImageUrl,initialZoneKey,lockedRoomUrl]);
+  useEffect(() => { if (initialZone) { setZone(initialZone); } setResult(null);setAngles(null);setFeedback("");setVerified(false);setEditingPins(false); },[sourceImageUrl,initialZoneKey,lockedRoomUrl]);
+  const activeShellUrl = savedRoom?.shell_url ?? result?.shellUrl ?? shellUrl ?? null;
+  const placedPinCount = result ? result.pieces.filter(p => validEyeLevelTarget(p.target)).length : 0;
+  const roomSetupReady = Boolean(savedRoom || (activeShellUrl && result && result.pieces.length > 0 && placedPinCount === result.pieces.length));
+
+  function updateResultPin(pieceId: string, target: EyeLevelTarget | null) {
+    setResult(prev => prev ? { ...prev, pieces: prev.pieces.map(piece => { if (piece.id !== pieceId) return piece; const { target: _old, ...rest } = piece; return target ? { ...rest, target } : rest; }) } : prev);
+  }
+
+  async function uploadRoomShell(file: File | undefined) {
+    if (!file || !user || busy) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) { setFeedback("Choose a JPEG, PNG or WebP room shell under 20 MB."); return; }
+    setUploadingShell(true); setFeedback("");
+    try {
+      const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png";
+      const url = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/shell-${crypto.randomUUID()}.${ext}`, file, file.type);
+      setResult(prev => prev ? { ...prev, shellUrl: url } : prev);
+      setEditingPins(true);
+    } catch { setFeedback("The room shell couldn’t upload. Please retry."); }
+    finally { setUploadingShell(false); if (shellInputRef.current) shellInputRef.current.value = ""; }
+  }
+
+  async function saveRoomSetup() {
+    if (!result || !layoutId || !packageId || !activeShellUrl || busy) return;
+    setSavingRoom(true); setFeedback("");
+    try {
+      await save({ data: { layoutId, packageId, roomName: result.zone.room_name, roomType: result.zone.room_type, shellUrl: activeShellUrl, renderUrl: result.masterUrl, pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id, product_name: p.product_name, brand_name: p.brand_name, ...(p.target ? { target: p.target } : {}), ...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}), ...(p.material_override ? { material_override: p.material_override } : {}) })) } });
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["matching-residence-rooms"] }), queryClient.invalidateQueries({ queryKey: ["saved-residence-room"] })]);
+      setEditingPins(false);
+      setFeedback(`Saved ${result.zone.room_name} shell and ${result.pieces.length} persistent furniture pins.`);
+    } catch(e) { setFeedback(e instanceof Error ? e.message : "The room shell and pins couldn’t be saved."); }
+    finally { setSavingRoom(false); }
+  }
 
   async function requestSideAngle(targetLabel: string, azimuth: number, baseBody: Record<string, unknown>): Promise<SideAngleResult> {
     const { data,error } = await supabase.functions.invoke("axonometric-generate",{ body: { ...baseBody,targetAngle: targetLabel } });
@@ -133,7 +172,8 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
     try {
       if (!result.pieces.length) throw new Error("Attach this room's package pieces before generating and publishing.");
       const gallery = angles ?? await publishableRoomAngles(result.sideAngles.map(a => ({ label: a.label,url: a.url,passed: a.status === "passed" })),result.masterUrl);setAngles(gallery);
-      await save({ data: { layoutId: savedRoom?.residence_layout_id ?? layoutId,packageId: savedRoom?.furniture_package_id ?? packageId,roomName: result.zone.room_name,roomType: result.zone.room_type,...(savedRoom ? { savedRoomId: savedRoom.id,expectedSignature: savedRoom.selection_signature } : {}),shellUrl: result.shellUrl,renderUrl: gallery[0]?.url ?? null,galleryViews: gallery,pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id,product_name: p.product_name,brand_name: p.brand_name,...(p.target ? { target: p.target } : {}),...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}),...(p.material_override ? { material_override: p.material_override } : {}) })) } });
+      await save({ data: { layoutId: savedRoom?.residence_layout_id ?? layoutId,packageId: savedRoom?.furniture_package_id ?? packageId,roomName: result.zone.room_name,roomType: result.zone.room_type,...(savedRoom ? { savedRoomId: savedRoom.id,expectedSignature: savedRoom.selection_signature } : {}),shellUrl: activeShellUrl,renderUrl: gallery[0]?.url ?? null,galleryViews: gallery,pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id,product_name: p.product_name,brand_name: p.brand_name,...(p.target ? { target: p.target } : {}),...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}),...(p.material_override ? { material_override: p.material_override } : {}) })) } });
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["matching-residence-rooms"] }), queryClient.invalidateQueries({ queryKey: ["saved-residence-room"] })]);
       setFeedback(`Published all three ${result.zone.room_name} angles to the Private Viewing Room.`);
     } catch(e) { setFeedback(e instanceof Error ? e.message : "The gallery could not be published."); }
     finally { setPublishing(false); }
@@ -178,9 +218,22 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
             {!allPassed && <p role="status" className="text-sm text-muted-foreground">All side angles must pass automated armchair, console and wall checks before publishing.</p>}
             {allPassed && matchingRooms.isFetching && <p className="text-sm text-muted-foreground">Checking saved room packages…</p>}
             {allPassed && !!matchingRooms.data?.length && <Select value={savedRoomId} disabled={busy} onValueChange={value => { setSavedRoomId(value);const room = matchingRooms.data?.find(r => r.id === value);if (room) { setLayoutId(room.residence_layout_id);setPackageId(room.furniture_package_id); } }}><SelectTrigger aria-label="Matching saved room package"><SelectValue placeholder="Select matching saved room package" /></SelectTrigger><SelectContent>{matchingRooms.data.map(room => <SelectItem key={room.id} value={room.id}>{room.residence_name} · {room.tier_name} · {room.room_name}</SelectItem>)}</SelectContent></Select>}
+            {allPassed && savedRoom && <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" />Saved room shell &amp; {savedRoom.pin_count} persistent furniture pins ready.</p>}
             {allPassed && matchingRooms.isError && <Button variant="outline" onClick={() => void matchingRooms.refetch()}>Retry saved rooms</Button>}
-            {allPassed && !matchingRooms.isFetching && matchingRooms.data?.length === 0 && <p role="status" className="text-sm text-muted-foreground">No saved {result.zone.room_name} matches these {result.pieces.length} pieces. Save this room with its matching residence package first.</p>}
-            <div className="grid gap-3 sm:grid-cols-2"><Select value={layoutId} disabled={busy || !allPassed || !!savedRoom} onValueChange={value => { setLayoutId(value);setPackageId(""); }}><SelectTrigger aria-label="Residence"><SelectValue placeholder="Select residence" /></SelectTrigger><SelectContent>{layouts.data?.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select><Select value={packageId} disabled={busy || !allPassed || !layoutId || !!savedRoom} onValueChange={setPackageId}><SelectTrigger aria-label="Furniture package"><SelectValue placeholder="Select furniture package" /></SelectTrigger><SelectContent>{packages.data?.map(p => <SelectItem key={p.id} value={p.id}>{p.tier_name}</SelectItem>)}</SelectContent></Select></div>{(layouts.isError || packages.isError) && <Button variant="outline" onClick={() => { void layouts.refetch();void packages.refetch(); }}>Retry residences</Button>}<Button disabled={busy || !allPassed || matchingRooms.isFetching || matchingRooms.isError || !packageId || !result.pieces.length || (!!matchingRooms.data?.length && !savedRoom)} onClick={() => void publish()}>{publishing ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{publishing ? "Publishing…" : "Publish 3-Angle Room Gallery"}</Button></div></>}
+            {allPassed && !matchingRooms.isFetching && matchingRooms.data?.length === 0 && <div className="space-y-3 border border-border p-3">
+              <p role="status" className="text-sm text-muted-foreground">{activeShellUrl ? `Room shell ready · ${placedPinCount} of ${result.pieces.length} furniture pins placed.` : "Attach an empty eye-level room shell and place pins for all pieces to save and publish."}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => shellInputRef.current?.click()}><Upload className="size-3.5" />{uploadingShell ? "Uploading shell…" : activeShellUrl ? "Replace Room Shell" : "Upload Room Shell"}</Button>
+                <input ref={shellInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => void uploadRoomShell(e.target.files?.[0])} />
+                {activeShellUrl && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setEditingPins(v => !v)}><MapPin className="size-3.5" />{editingPins ? "Hide Furniture Pins" : "Place / Edit Furniture Pins"}</Button>}
+              </div>
+              {editingPins && activeShellUrl && <EyeLevelPlacementShell url={activeShellUrl} products={result.pieces} disabled={busy} onTarget={updateResultPin} />}
+            </div>}
+            <div className="grid gap-3 sm:grid-cols-2"><Select value={layoutId} disabled={busy || !allPassed || !!savedRoom} onValueChange={value => { setLayoutId(value);setPackageId(""); }}><SelectTrigger aria-label="Residence"><SelectValue placeholder="Select residence" /></SelectTrigger><SelectContent>{layouts.data?.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select><Select value={packageId} disabled={busy || !allPassed || !layoutId || !!savedRoom} onValueChange={setPackageId}><SelectTrigger aria-label="Furniture package"><SelectValue placeholder="Select furniture package" /></SelectTrigger><SelectContent>{packages.data?.map(p => <SelectItem key={p.id} value={p.id}>{p.tier_name}</SelectItem>)}</SelectContent></Select></div>{(layouts.isError || packages.isError) && <Button variant="outline" onClick={() => { void layouts.refetch();void packages.refetch(); }}>Retry residences</Button>}
+            <div className="flex flex-wrap gap-2">
+              {allPassed && !savedRoom && !matchingRooms.isFetching && matchingRooms.data?.length === 0 && <Button type="button" variant="outline" disabled={busy || !packageId || !roomSetupReady} onClick={() => void saveRoomSetup()}>{savingRoom ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{savingRoom ? "Saving room…" : "Save Room Shell & Pins"}</Button>}
+              <Button disabled={busy || !allPassed || matchingRooms.isFetching || matchingRooms.isError || !packageId || !result.pieces.length || !roomSetupReady || (!!matchingRooms.data?.length && !savedRoom)} onClick={() => void publish()}>{publishing ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{publishing ? "Publishing…" : savedRoom ? "Publish 3-Angle Room Gallery" : "Save Room & Publish 3-Angle Gallery"}</Button>
+            </div></div></>}
         {feedback && <p role="status" className="text-sm">{feedback}</p>}
       </div>
     </DialogContent></Dialog>;
