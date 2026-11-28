@@ -1,13 +1,15 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, type CSSProperties } from "react";
 
 interface Props {
   beforeUrl: string;
   afterUrl: string;
   beforeLabel?: string;
   afterLabel?: string;
+  beforeStyle?: CSSProperties | undefined;
+  afterStyle?: CSSProperties | undefined;
 }
 
-export default function BeforeAfterSplit({ beforeUrl, afterUrl, beforeLabel = "Before", afterLabel = "After" }: Props) {
+export default function BeforeAfterSplit({ beforeUrl, afterUrl, beforeLabel = "Before", afterLabel = "After", beforeStyle, afterStyle }: Props) {
   const [split, setSplit] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -44,7 +46,7 @@ export default function BeforeAfterSplit({ beforeUrl, afterUrl, beforeLabel = "B
       style={{ cursor: "col-resize" }}
     >
       {/* After image (full, behind) */}
-      <img src={afterUrl} alt={afterLabel} className="absolute inset-0 w-full h-full object-contain" draggable={false} />
+      <img src={afterUrl} alt={afterLabel} className="absolute inset-0 w-full h-full object-contain" style={afterStyle} draggable={false} />
 
       {/* Before image (clipped) */}
       <div className="absolute inset-0 overflow-hidden" style={{ width: `${split}%` }}>
@@ -52,7 +54,7 @@ export default function BeforeAfterSplit({ beforeUrl, afterUrl, beforeLabel = "B
           src={beforeUrl}
           alt={beforeLabel}
           className="absolute inset-0 w-full h-full object-contain"
-          style={{ width: `${containerRef.current?.offsetWidth || 0}px`, maxWidth: "none" }}
+          style={{ width: `${containerRef.current?.offsetWidth || 0}px`, maxWidth: "none", ...beforeStyle }}
           draggable={false}
         />
       </div>

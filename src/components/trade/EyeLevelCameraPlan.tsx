@@ -4,10 +4,12 @@ import { Camera, Crosshair, Trash2 } from "lucide-react";
 import { planPoint, type EyeLevelCamera, type PlanPoint } from "@/lib/proposalRenderDraft";
 import { cropRoomPlan, roomCropCamera, validRoomZone, type RoomZone } from "@/lib/roomZone";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../../supabase/functions/_shared/eyeLevelCamera";
+import { renderFilterKey, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 
-export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone, onZoneChange }: { imageUrl: string; camera: EyeLevelCamera | null; onChange: (camera: EyeLevelCamera | null) => void; disabled: boolean; zone?: RoomZone | null; onZoneChange?: (box: Pick<RoomZone,"x"|"y"|"width"|"height">) => void }) {
+export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone, onZoneChange, filters }: { imageUrl: string; camera: EyeLevelCamera | null; onChange: (camera: EyeLevelCamera | null) => void; disabled: boolean; zone?: RoomZone | null; onZoneChange?: (box: Pick<RoomZone,"x"|"y"|"width"|"height">) => void; filters?: RenderImageFilters | undefined }) {
   const sightlineId = useId();
   const [roomGuide, setRoomGuide] = useState<string | null>(null);
+  const filterKey = renderFilterKey(filters);
   useEffect(() => {
     setRoomGuide(null);
     if (!zone || !validRoomZone(zone) || !camera) return;
@@ -16,14 +18,14 @@ export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone,
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
-          const blob = await cropRoomPlan(imageUrl, zone, roomCropCamera(camera, zone));
+          const blob = await cropRoomPlan(imageUrl, zone, roomCropCamera(camera, zone), filters);
           if (cancelled) return;
           objectUrl = URL.createObjectURL(blob); setRoomGuide(objectUrl);
         } catch { /* The main plan remains editable when a crop cannot load. */ }
       })();
     }, 150);
     return () => { cancelled = true; window.clearTimeout(timer); if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [imageUrl, camera, zone]);
+  }, [imageUrl, camera, zone, filterKey]);
   const [mode,setMode] = useState<"camera"|"crop">("camera");
   const cropStart = useRef<PlanPoint | null>(null);
   const cropBox = useRef<Pick<RoomZone,"x"|"y"|"width"|"height"> | null>(null);
@@ -36,7 +38,7 @@ export function EyeLevelCameraPlan({ imageUrl, camera, onChange, disabled, zone,
   return <div className="space-y-2">
     {onZoneChange && <div role="group" aria-label="Plan editing mode" className="flex gap-2"><Button size="sm" variant={mode === "crop" ? "default" : "outline"} disabled={disabled} onClick={() => setMode("crop")}>Draw Room Crop</Button><Button size="sm" variant={mode === "camera" ? "default" : "outline"} disabled={disabled} onClick={() => setMode("camera")}>Camera &amp; Sightline</Button></div>}
     <div className="relative overflow-hidden rounded-md border border-border bg-muted/10">
-      <img src={imageUrl} alt="Empty room camera plan" className="block w-full" draggable={false} />
+      <img src={imageUrl} alt="Empty room camera plan" className="block w-full" style={renderFilterStyle(filters)} draggable={false} />
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full touch-none text-primary" aria-label="Eye-level camera plan"
         onPointerDown={e => { if (disabled) return; e.currentTarget.setPointerCapture(e.pointerId); const point = planPoint(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect()); if (mode === "crop" && onZoneChange) { cropStart.current = point; cropBox.current = null; return; } const part = (e.target as Element).getAttribute("data-camera-part"); drag.current = part === "target" ? "target" : "position"; move(point, drag.current); }}
         onPointerMove={e => { if (disabled) return; const point = planPoint(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect()); if (cropStart.current && onZoneChange) { const start = cropStart.current; const box = { x: Math.min(start.x,point.x),y: Math.min(start.y,point.y),width: Math.abs(point.x-start.x),height: Math.abs(point.y-start.y) }; cropBox.current = box; setCropPreview(box); } else if (drag.current) move(point, drag.current); }}

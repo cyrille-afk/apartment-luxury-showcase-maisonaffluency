@@ -9,10 +9,11 @@ import { prepareAiRenderImages } from "@/lib/aiRenderImages";
 import { planPoint, type ProposalProduct } from "@/lib/proposalRenderDraft";
 import { fullFrameCorrectionImage, furnitureCorrectionRequest, furnitureRemovalRequest, type CorrectionArea } from "@/lib/furnitureCorrection";
 import { uploadPrivateTradeAsset } from "@/lib/privateTradeUpload";
+import { bakeImageFiltersToDataUrl, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import { useAuth } from "@/hooks/useAuth";
 import BeforeAfterSplit from "./BeforeAfterSplit";
 
-export default function FurnitureCorrectionDialog({ imageUrl, products, removal = false, initialPieceId, onClose, onApply }: { imageUrl: string; products: ProposalProduct[]; removal?: boolean; initialPieceId?: string; onClose: () => void; onApply: (url: string, pieceId?: string) => void }) {
+export default function FurnitureCorrectionDialog({ imageUrl, products, removal = false, initialPieceId, filters, onClose, onApply }: { imageUrl: string; products: ProposalProduct[]; removal?: boolean; initialPieceId?: string; filters?: RenderImageFilters | undefined; onClose: () => void; onApply: (url: string, pieceId?: string) => void }) {
   const { user } = useAuth();
   const [pieceId, setPieceId] = useState(initialPieceId ?? products[0]?.id ?? "");
   const [area, setArea] = useState<CorrectionArea | null>(null);
@@ -25,7 +26,8 @@ export default function FurnitureCorrectionDialog({ imageUrl, products, removal 
     if (!piece || !area || !user || busy) return;
     setBusy(true); setError(null); setCandidate(null);
     try {
-      const request = removal ? furnitureRemovalRequest(imageUrl, piece, area, products) : furnitureCorrectionRequest(imageUrl, piece, area, products);
+      const bakedInput = await bakeImageFiltersToDataUrl(imageUrl, filters);
+      const request = removal ? furnitureRemovalRequest(bakedInput, piece, area, products) : furnitureCorrectionRequest(bakedInput, piece, area, products);
       const { data, error: failure } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ ...request, qualityTier: "standard" }) });
       if (failure || data?.error) throw new Error(data?.error || failure?.message || "Correction failed.");
       const editedUrl = data?.storedUrl || data?.imageUrl;
@@ -40,7 +42,7 @@ export default function FurnitureCorrectionDialog({ imageUrl, products, removal 
   return <Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}><DialogContent className="sm:max-w-4xl max-h-[90dvh] overflow-y-auto" onInteractOutside={event => { if (busy) event.preventDefault(); }}><DialogHeader className="pl-8 sm:pl-0"><DialogTitle>{removal ? "Remove one furniture piece" : "Correct one furniture piece"}</DialogTitle></DialogHeader>
     {removal && <p className="text-sm text-muted-foreground">Review the edited image first. Applying removal deletes this instance from the selection too; other identical pieces stay.</p>}
     <div className="space-y-2"><Label htmlFor="correction-product">{removal ? "Furniture to remove" : "Intended furniture"}</Label><Select value={pieceId} disabled={busy || Boolean(initialPieceId)} onValueChange={id => { setPieceId(id); setCandidate(null); setArea(null); }}><SelectTrigger id="correction-product"><SelectValue /></SelectTrigger><SelectContent>{products.map((p, i) => <SelectItem key={p.id} value={p.id}>{removal ? `${i + 1}. ` : ""}{p.product_name}</SelectItem>)}</SelectContent></Select></div>
-    {candidate ? <div className="relative aspect-square max-h-[60dvh] w-full overflow-hidden rounded-md border border-border"><BeforeAfterSplit beforeUrl={imageUrl} afterUrl={candidate} beforeLabel="Current render" afterLabel={removal ? "Piece removed" : "Corrected piece"} /></div> : <div className="space-y-2"><Label>{removal ? "Piece to remove" : "Correction area"}</Label><div className="relative overflow-hidden border border-border rounded-md"><img src={imageUrl} alt="Current room render" className="block w-full" draggable={false} /><svg role="group" aria-label="Draw correction area" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full touch-none text-primary"
+    {candidate ? <div className="relative aspect-square max-h-[60dvh] w-full overflow-hidden rounded-md border border-border"><BeforeAfterSplit beforeUrl={imageUrl} afterUrl={candidate} beforeLabel="Current render" afterLabel={removal ? "Piece removed" : "Corrected piece"} beforeStyle={renderFilterStyle(filters)} /></div> : <div className="space-y-2"><Label>{removal ? "Piece to remove" : "Correction area"}</Label><div className="relative overflow-hidden border border-border rounded-md"><img src={imageUrl} alt="Current room render" className="block w-full" style={renderFilterStyle(filters)} draggable={false} /><svg role="group" aria-label="Draw correction area" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full touch-none text-primary"
       onPointerDown={event => { if (busy) return; start.current = planPoint(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect()); setCandidate(null); setArea(null); event.currentTarget.setPointerCapture(event.pointerId); }}
       onPointerMove={event => { if (busy || !start.current) return; const point = planPoint(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect()); setArea({ x: Math.min(start.current.x, point.x), y: Math.min(start.current.y, point.y), width: Math.abs(point.x - start.current.x), height: Math.abs(point.y - start.current.y) }); }}
       onPointerUp={() => { start.current = null; }} onPointerCancel={() => { start.current = null; }}>

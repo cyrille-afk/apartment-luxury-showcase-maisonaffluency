@@ -11,10 +11,11 @@ import { getSavedResidenceRoom,listResidenceRoomPackages,saveResidenceRoom } fro
 import type { SavedRoomPinData } from "@/lib/residenceRooms";
 import { requireEyeLevelTargets,type ProposalProduct } from "@/lib/proposalRenderDraft";
 import type { RoomZone } from "@/lib/roomZone";
+import { bakeAndUploadFilteredImage, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 
 export type LoadedSavedRoom = SavedRoomPinData & { shellUrl: string; renderUrl: string | null };
 
-export default function SaveResidenceRoom({ shellUrl,renderUrl,zone,pieces,disabled,onLoadSavedRoom }: { shellUrl: string|null;renderUrl: string|null;zone: RoomZone;pieces: ProposalProduct[];disabled: boolean;onLoadSavedRoom?: (saved: LoadedSavedRoom) => void }) {
+export default function SaveResidenceRoom({ shellUrl,renderUrl,zone,pieces,disabled,onLoadSavedRoom,shellFilters,renderFilters }: { shellUrl: string|null;renderUrl: string|null;zone: RoomZone;pieces: ProposalProduct[];disabled: boolean;onLoadSavedRoom?: (saved: LoadedSavedRoom) => void;shellFilters?: RenderImageFilters | undefined;renderFilters?: RenderImageFilters | undefined }) {
   const [open,setOpen] = useState(false),[layoutId,setLayoutId] = useState(""),[packageId,setPackageId] = useState(""),[view,setView] = useState("render"),[busy,setBusy] = useState(false),[feedback,setFeedback] = useState("");
   const queryClient = useQueryClient();
   const list = useServerFn(listResidenceShellLayouts),listPackages = useServerFn(listResidenceRoomPackages),loadSaved = useServerFn(getSavedResidenceRoom),save = useServerFn(saveResidenceRoom);
@@ -31,7 +32,11 @@ export default function SaveResidenceRoom({ shellUrl,renderUrl,zone,pieces,disab
         if (!p.target) throw new Error("Assign every room piece a placement pin.");
         return { product_id: p.product_id ?? p.id,product_name: p.product_name,brand_name: p.brand_name,target: p.target,...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}),...(p.material_override ? { material_override: p.material_override } : {}) };
       });
-      await save({ data: { layoutId,packageId,roomName: zone.room_name,roomType: zone.room_type,shellUrl,renderUrl: view === "render" ? renderUrl : null,pieces: savedPieces } });
+      const [bakedShellUrl, bakedRenderUrl] = await Promise.all([
+        bakeAndUploadFilteredImage(shellUrl, shellFilters),
+        view === "render" && renderUrl ? bakeAndUploadFilteredImage(renderUrl, renderFilters) : Promise.resolve(null),
+      ]);
+      await save({ data: { layoutId,packageId,roomName: zone.room_name,roomType: zone.room_type,shellUrl: bakedShellUrl,renderUrl: bakedRenderUrl,pieces: savedPieces } });
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["saved-residence-room"] }),queryClient.invalidateQueries({ queryKey: ["matching-residence-rooms"] })]);
       setFeedback(`${zone.room_name} shell and ${savedPieces.length} persistent pins saved to ${packages.data?.find(p => p.id === packageId)?.tier_name ?? "this package"}.`);
     } catch(e) { setFeedback(e instanceof Error ? e.message : "This room couldn’t be saved. Please retry."); }
@@ -51,7 +56,7 @@ export default function SaveResidenceRoom({ shellUrl,renderUrl,zone,pieces,disab
       {packageId && savedRoom.data && <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-2 text-xs text-muted-foreground"><span>Saved shell &amp; {savedPinCount} persistent pins on file</span>{onLoadSavedRoom && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={loadIntoBuilder}><FolderOpen className="size-3.5" />Load Saved Shell &amp; Pins</Button>}</div>}
       {packageId && !savedRoom.isFetching && savedRoom.data === null && <p className="text-xs text-muted-foreground">No saved shell or furniture pins on file yet for this package.</p>}
       <Label htmlFor="room-save-view">View to save</Label><Select value={view} disabled={busy} onValueChange={setView}><SelectTrigger id="room-save-view"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="shell">Empty Room Shell</SelectItem>{renderUrl && <SelectItem value="render">Staged Room View</SelectItem>}</SelectContent></Select>
-      {(view === "render" ? renderUrl : shellUrl) && <img src={(view === "render" ? renderUrl : shellUrl) ?? ""} alt={zone.room_name} className="aspect-video w-full object-contain" />}
+      {(view === "render" ? renderUrl : shellUrl) && <img src={(view === "render" ? renderUrl : shellUrl) ?? ""} alt={zone.room_name} className="aspect-video w-full object-contain" style={renderFilterStyle(view === "render" ? renderFilters : shellFilters)} />}
       <ul className="text-sm">{pieces.map((p,i) => <li key={p.id}>Pin {i + 1}: {p.product_name} — {p.target ? `${p.target.x.toFixed(0)}%, ${p.target.y.toFixed(0)}%` : "pin missing"}</li>)}</ul>
       {(layouts.isError || packages.isError) && <Button variant="outline" onClick={() => { void layouts.refetch();if (layoutId) void packages.refetch(); }}><RotateCw className="size-4" />Retry choices</Button>}
       <Button disabled={busy || !packageId || !shellUrl || !pieces.length} onClick={() => void submit()}><Save className="size-4" />{busy ? "Saving…" : "Save Shell & Persistent Pins"}</Button>{feedback && <p role="status" className="text-sm">{feedback}</p>}

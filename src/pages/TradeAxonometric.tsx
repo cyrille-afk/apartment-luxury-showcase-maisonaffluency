@@ -73,6 +73,18 @@ import { AxonometricTearSheet } from "@/components/trade/AxonometricTearSheet";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { uniqueSessionVersions, removeSessionVersion, sessionImageKey } from "@/lib/aiRenderSessionHistory";
+import {
+  bakeAndUploadFilteredImage,
+  bakeImageFiltersToDataUrl,
+  downloadFilteredImage,
+  effectiveRenderFilters,
+  hasActiveRenderFilters,
+  normalizeRenderFilters,
+  normalizeRenderImageKey,
+  renderFilterKey,
+  renderFilterStyle,
+  type RenderImageFilters,
+} from "@/lib/renderImageFilters";
 
 type Mode = "elevation_to_axo" | "section_to_axo" | "stylize" | "composite" | "3d_to_cad" | "cad_overlay";
 
@@ -422,6 +434,25 @@ const TradeAxonometricWorkspace = () => {
   const [contrast, setContrast] = useState(savedDraftRef.current?.contrast || 100);
   const [saturation, setSaturation] = useState(savedDraftRef.current?.saturation || 100);
   const [warmth, setWarmth] = useState(savedDraftRef.current?.warmth || 0);
+  const [bakedFilterKeys, setBakedFilterKeys] = useState<Map<string, string>>(() => new Map());
+  const imageFilters = useMemo<RenderImageFilters>(
+    () => normalizeRenderFilters({ brightness, contrast, saturation, warmth }),
+    [brightness, contrast, saturation, warmth],
+  );
+  const markUrlBaked = useCallback((url: string | null | undefined, key: string) => {
+    const normalized = normalizeRenderImageKey(url);
+    if (!normalized) return;
+    setBakedFilterKeys((prev) => {
+      if (prev.get(normalized) === key) return prev;
+      const next = new Map(prev);
+      next.set(normalized, key);
+      return next;
+    });
+  }, []);
+  const filtersForUrl = useCallback(
+    (url: string | null | undefined) => effectiveRenderFilters(url, imageFilters, bakedFilterKeys),
+    [imageFilters, bakedFilterKeys],
+  );
 
   useEffect(() => {
     const hasWork = !!(
@@ -1023,14 +1054,16 @@ const TradeAxonometricWorkspace = () => {
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) throw new Error("Please sign in again to prepare the empty room.");
 
+      const bakedInput = await bakeImageFiltersToDataUrl(toAbsoluteUrl(imageUrl) ?? imageUrl, filtersForUrl(imageUrl));
       const data = await invokeAxonometricGenerate({
-        imageUrl: toAbsoluteUrl(imageUrl),
+        imageUrl: bakedInput,
         mode: "clean_room",
         style,
       }, accessToken, 1);
 
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No empty-room image was returned.");
+      if (hasActiveRenderFilters(imageFilters)) markUrlBaked(url, renderFilterKey(imageFilters));
       setEmptyRoomUrl(url);
     } catch (e: any) {
       console.error("Empty room generation failed:", e);
@@ -1238,12 +1271,13 @@ const TradeAxonometricWorkspace = () => {
 
   const saveToGallery = async (publish: boolean) => {
     if (!result) return;
-    const imageUrl = result.storedUrl || result.imageUrl;
+    const rawImageUrl = result.storedUrl || result.imageUrl;
     const linked = linkedProposal ?? null;
     const resolvedTitle = galleryTitle.trim() || (linked ? `${linked.residenceName} · ${linked.tierName}` : "");
     if (!resolvedTitle) return;
     setSavingToGallery(true);
     try {
+      const imageUrl = await bakeAndUploadFilteredImage(rawImageUrl, filtersForUrl(rawImageUrl));
       const { error } = await (supabase as any).from("axonometric_gallery").insert({
         created_by: (await supabase.auth.getUser()).data.user?.id,
         title: resolvedTitle.slice(0, 200),
@@ -1341,8 +1375,9 @@ const TradeAxonometricWorkspace = () => {
         throw new Error("Your session expired. Please sign in again, then retry the swap.");
       }
 
+      const bakedSceneInput = await bakeImageFiltersToDataUrl(normalizedSceneUrl, filtersForUrl(currentImageUrl));
       const body: any = {
-        imageUrl: normalizedSceneUrl,
+        imageUrl: bakedSceneInput,
         style,
       };
 
@@ -1379,6 +1414,8 @@ const TradeAxonometricWorkspace = () => {
 
       const data = await invokeAxonometricGenerate(body, accessToken, 1);
 
+      const nextUrl = data.storedUrl || data.imageUrl;
+      if (nextUrl && hasActiveRenderFilters(imageFilters)) markUrlBaked(nextUrl, renderFilterKey(imageFilters));
       const gen: GenerationResult = {
         imageUrl: data.imageUrl,
         storedUrl: data.storedUrl,
@@ -1417,9 +1454,7 @@ const TradeAxonometricWorkspace = () => {
   };
 
 
-  const filterStyle = {
-    filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) sepia(${Math.abs(warmth)}%)`,
-  };
+  const filterStyle = renderFilterStyle(filtersForUrl(result?.storedUrl || result?.imageUrl));
 
   const forceDownload = async (url: string, filename: string) => {
     try {
@@ -1434,7 +1469,6 @@ const TradeAxonometricWorkspace = () => {
       document.body.removeChild(a);
       URL.revokeObjectURL(blobUrl);
     } catch {
-      // Fallback: open in new tab
       window.open(url, "_blank");
     }
   };
@@ -1442,7 +1476,9 @@ const TradeAxonometricWorkspace = () => {
   const downloadImage = () => {
     const url = result?.storedUrl || result?.imageUrl;
     if (!url) return;
-    forceDownload(url, `axonometric-${Date.now()}.png`);
+    void downloadFilteredImage(url, `axonometric-${Date.now()}.png`, filtersForUrl(url)).catch((e: any) => {
+      toast({ title: "Download failed", description: e?.message || "Could not prepare the filtered image.", variant: "destructive" });
+    });
   };
 
   const resetFilters = () => {
@@ -2569,7 +2605,7 @@ const TradeAxonometricWorkspace = () => {
                   <Button variant="outline" size="sm" onClick={downloadImage}>
                     <Download className="w-3.5 h-3.5 mr-1.5" />Download
                   </Button>
-                  <MultiViewTurntable sourceImageUrl={result?.storedUrl || result?.imageUrl} initialZone={restoredProposalDraft?.roomZone ?? null} pieces={restoredProposalDraft?.products ?? lockedProposalProducts ?? []} shellUrl={restoredProposalDraft?.shellUrl ?? null} lockedRoomUrl={restoredProposalDraft?.eyeLevelResult ?? null} />
+                  <MultiViewTurntable sourceImageUrl={result?.storedUrl || result?.imageUrl} initialZone={restoredProposalDraft?.roomZone ?? null} pieces={restoredProposalDraft?.products ?? lockedProposalProducts ?? []} shellUrl={restoredProposalDraft?.shellUrl ?? null} lockedRoomUrl={restoredProposalDraft?.eyeLevelResult ?? null} masterFilters={filtersForUrl(restoredProposalDraft?.eyeLevelResult ?? null)} shellFilters={filtersForUrl(restoredProposalDraft?.shellUrl ?? null)} />
                   {result && (
                     <Button
                       variant={lockedLayoutUrl ? "default" : "outline"}
@@ -2875,6 +2911,9 @@ const TradeAxonometricWorkspace = () => {
                 onPrepareEmptyRoom={() => void generateEmptyRoom(result.storedUrl || result.imageUrl)}
                 style={style}
                 preloadedProductIds={preloadedFavoriteProductIds}
+                imageFilters={imageFilters}
+                bakedFilterKeys={bakedFilterKeys}
+                onMarkUrlBaked={markUrlBaked}
                 onClose={() => setShowProposal(false)}
                 onResult={(res) => {
                   // Proposal stays in the builder's side-by-side view;

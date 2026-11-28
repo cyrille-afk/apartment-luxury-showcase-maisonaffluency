@@ -17,6 +17,7 @@ import { ROOM_MASTER_VIEWS, requireRoomTurntable, publishableRoomAngles, type An
 import { listResidenceShellLayouts } from "@/lib/residenceShells.functions";
 import { listResidenceRoomPackages, listMatchingResidenceRooms, saveResidenceRoom } from "@/lib/residenceRooms.functions";
 import { validEyeLevelTarget, type EyeLevelTarget, type ProposalProduct } from "@/lib/proposalRenderDraft";
+import { bakeAndUploadFilteredImage, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import EyeLevelPlacementShell from "./EyeLevelPlacementShell";
 import { toast } from "@/hooks/use-toast";
 
@@ -38,9 +39,11 @@ interface MultiViewTurntableProps {
   pieces?: ProposalProduct[];
   shellUrl?: string | null;
   lockedRoomUrl?: string | null;
+  masterFilters?: RenderImageFilters | undefined;
+  shellFilters?: RenderImageFilters | undefined;
 }
 
-export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View", initialZone = null, pieces = [], shellUrl = null, lockedRoomUrl = null }: MultiViewTurntableProps) {
+export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View", initialZone = null, pieces = [], shellUrl = null, lockedRoomUrl = null, masterFilters, shellFilters }: MultiViewTurntableProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const shellInputRef = useRef<HTMLInputElement>(null);
@@ -97,7 +100,8 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
     if (!result || !layoutId || !packageId || !activeShellUrl || busy) return;
     setSavingRoom(true); setFeedback("");
     try {
-      await save({ data: { layoutId, packageId, roomName: result.zone.room_name, roomType: result.zone.room_type, shellUrl: activeShellUrl, renderUrl: result.masterUrl, pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id, product_name: p.product_name, brand_name: p.brand_name, ...(p.target ? { target: p.target } : {}), ...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}), ...(p.material_override ? { material_override: p.material_override } : {}) })) } });
+      const bakedShellUrl = activeShellUrl === shellUrl ? await bakeAndUploadFilteredImage(activeShellUrl, shellFilters) : activeShellUrl;
+      await save({ data: { layoutId, packageId, roomName: result.zone.room_name, roomType: result.zone.room_type, shellUrl: bakedShellUrl, renderUrl: result.masterUrl, pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id, product_name: p.product_name, brand_name: p.brand_name, ...(p.target ? { target: p.target } : {}), ...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}), ...(p.material_override ? { material_override: p.material_override } : {}) })) } });
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["matching-residence-rooms"] }), queryClient.invalidateQueries({ queryKey: ["saved-residence-room"] })]);
       setEditingPins(false);
       setFeedback(`Saved ${result.zone.room_name} shell and ${result.pieces.length} persistent furniture pins.`);
@@ -129,12 +133,15 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
       requireRoomTurntable(zone,views,lockedRoomUrl,verified);
       if (!lockedRoomUrl) throw new Error("Generate and verify the Eye-Level Furniture Proposal first.");
       if (!selected.length) throw new Error("The master needs its placed catalogue references.");
-      const prepared = await prepareProductReferenceImages(selected);
-      const baseBody = await prepareAiRenderImages({ mode: "multi_view",imageUrl: lockedRoomUrl,lockedRoomUrl,masterVerified: verified,roomZone: zone,roomType: zone.room_type,views,qualityTier: "standard",placements: prepared.pieces,browserReferenceImages: true });
+      const [prepared, bakedMasterUrl] = await Promise.all([
+        prepareProductReferenceImages(selected),
+        bakeAndUploadFilteredImage(lockedRoomUrl, masterFilters),
+      ]);
+      const baseBody = await prepareAiRenderImages({ mode: "multi_view",imageUrl: bakedMasterUrl,lockedRoomUrl: bakedMasterUrl,masterVerified: verified,roomZone: zone,roomType: zone.room_type,views,qualityTier: "standard",placements: prepared.pieces,browserReferenceImages: true });
       const initialSide: SideAngleResult[] = ROOM_MASTER_VIEWS.slice(1).map(v => ({ label: v.label,azimuth: v.azimuth,status: "checking",url: null,attempts: 0,rejectedAttempts: 0,violations: [],summary: "" }));
-      setResult({ sideAngles: initialSide,zone: { ...zone },pieces: selected.map(p => ({ ...p })),shellUrl,masterUrl: lockedRoomUrl });setAngles(null);setSavedRoomId("");
+      setResult({ sideAngles: initialSide,zone: { ...zone },pieces: selected.map(p => ({ ...p })),shellUrl,masterUrl: bakedMasterUrl });setAngles(null);setSavedRoomId("");
       const outcomes = await Promise.all(ROOM_MASTER_VIEWS.slice(1).map(v => requestSideAngle(v.label,v.azimuth,baseBody)));
-      setResult({ sideAngles: outcomes,zone: { ...zone },pieces: selected.map(p => ({ ...p })),shellUrl,masterUrl: lockedRoomUrl });
+      setResult({ sideAngles: outcomes,zone: { ...zone },pieces: selected.map(p => ({ ...p })),shellUrl,masterUrl: bakedMasterUrl });
       const rejected = outcomes.filter(o => o.status === "rejected");
       if (rejected.length) {
         const message = `${rejected.map(r => r.label).join(" and ")} failed automated checks after regeneration and cannot be published.`;
@@ -172,7 +179,8 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
     try {
       if (!result.pieces.length) throw new Error("Attach this room's package pieces before generating and publishing.");
       const gallery = angles ?? await publishableRoomAngles(result.sideAngles.map(a => ({ label: a.label,url: a.url,passed: a.status === "passed" })),result.masterUrl);setAngles(gallery);
-      await save({ data: { layoutId: savedRoom?.residence_layout_id ?? layoutId,packageId: savedRoom?.furniture_package_id ?? packageId,roomName: result.zone.room_name,roomType: result.zone.room_type,...(savedRoom ? { savedRoomId: savedRoom.id,expectedSignature: savedRoom.selection_signature } : {}),shellUrl: activeShellUrl,renderUrl: gallery[0]?.url ?? null,galleryViews: gallery,pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id,product_name: p.product_name,brand_name: p.brand_name,...(p.target ? { target: p.target } : {}),...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}),...(p.material_override ? { material_override: p.material_override } : {}) })) } });
+      const bakedShellUrl = activeShellUrl && activeShellUrl === shellUrl ? await bakeAndUploadFilteredImage(activeShellUrl, shellFilters) : activeShellUrl;
+      await save({ data: { layoutId: savedRoom?.residence_layout_id ?? layoutId,packageId: savedRoom?.furniture_package_id ?? packageId,roomName: result.zone.room_name,roomType: result.zone.room_type,...(savedRoom ? { savedRoomId: savedRoom.id,expectedSignature: savedRoom.selection_signature } : {}),shellUrl: bakedShellUrl,renderUrl: gallery[0]?.url ?? null,galleryViews: gallery,pieces: result.pieces.map(p => ({ product_id: p.product_id ?? p.id,product_name: p.product_name,brand_name: p.brand_name,...(p.target ? { target: p.target } : {}),...(p.selected_finishes ? { selected_finishes: p.selected_finishes } : {}),...(p.material_override ? { material_override: p.material_override } : {}) })) } });
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["matching-residence-rooms"] }), queryClient.invalidateQueries({ queryKey: ["saved-residence-room"] })]);
       setFeedback(`Published all three ${result.zone.room_name} angles to the Private Viewing Room.`);
     } catch(e) { setFeedback(e instanceof Error ? e.message : "The gallery could not be published."); }
@@ -193,7 +201,7 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
   return <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}><DialogTrigger asChild><Button variant="outline" size="sm" disabled={!sourceImageUrl}><Orbit className="size-4" />{triggerLabel}</Button></DialogTrigger>
     <DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Multi-View Turntable</DialogTitle></DialogHeader>
       <div className="space-y-5">
-        <figure className="space-y-2">{lockedRoomUrl ? <img src={lockedRoomUrl} alt="Master Eye-Level Furniture Proposal" className="max-h-[50dvh] w-full object-contain" /> : <p role="status" className="text-sm text-muted-foreground">Generate an Eye-Level Furniture Proposal for this room first.</p>}<figcaption className="text-sm">01 · Master Perspective · {zone.room_name}</figcaption></figure>
+        <figure className="space-y-2">{lockedRoomUrl ? <img src={lockedRoomUrl} alt="Master Eye-Level Furniture Proposal" className="max-h-[50dvh] w-full object-contain" style={renderFilterStyle(masterFilters)} /> : <p role="status" className="text-sm text-muted-foreground">Generate an Eye-Level Furniture Proposal for this room first.</p>}<figcaption className="text-sm">01 · Master Perspective · {zone.room_name}</figcaption></figure>
         <label className="flex items-center gap-3 text-sm"><Checkbox checked={verified} disabled={busy || !lockedRoomUrl} onCheckedChange={value => setVerified(value === true)} />Master furniture count, console position and walls verified</label>
         <fieldset className="space-y-2"><legend className="text-sm font-medium">Locked catalogue references · {selected.length}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{pieces.map(p => <label key={p.id} className="flex min-w-0 items-center gap-3"><img src={p.image_url} alt={p.product_name} className="size-12 object-contain" /><span className="min-w-0 text-sm">{p.product_name}{p.room_section && p.room_section !== zone.room_name && <span className="block text-xs text-muted-foreground">{p.room_section} · excluded from this room</span>}</span></label>)}</div></fieldset>
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{zone.room_name} · Master / −25° / +25° · Auto-checked</span><Button onClick={() => void generate()} disabled={busy || !lockedRoomUrl || !verified || !selected.length}>{loading ? <Loader2 className="size-4 animate-spin" /> : <Orbit className="size-4" />}{loading ? "Generating & checking…" : "Generate 3 Room Angles"}</Button></div>

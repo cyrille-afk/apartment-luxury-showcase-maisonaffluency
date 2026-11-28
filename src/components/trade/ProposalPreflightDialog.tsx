@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowLeft, Camera, Crosshair, RefreshCw, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cropRoomPlan, roomCropCamera, validRoomZone, type RoomZone } from "@/lib/roomZone";
 import { type EyeLevelCamera, type ProposalProduct } from "@/lib/proposalRenderDraft";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../../supabase/functions/_shared/eyeLevelCamera";
+import { renderFilterKey, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import PrivateTradeImage from "./PrivateTradeImage";
 
 type Props = {
@@ -19,26 +20,29 @@ type Props = {
   activeProducts: ProposalProduct[];
   quality: string;
   warning: string | null;
+  planFilters?: RenderImageFilters | undefined;
+  shellStyle?: CSSProperties | undefined;
   onClose: () => void;
   onConfirm: () => void;
 };
 
-export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, zone, camera, products, activeProducts, quality, warning, onClose, onConfirm }: Props) {
+export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, zone, camera, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
   const [cropUrl, setCropUrl] = useState<string | null>(null);
   const [cropError, setCropError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const needsCrop = eyeLevel && validRoomZone(zone);
+  const planFilterKey = renderFilterKey(planFilters);
   useEffect(() => {
     if (!needsCrop || !zone) return;
     let cancelled = false;
     let url: string | null = null;
     setCropUrl(null); setCropError(null);
-    void cropRoomPlan(planUrl, zone).then(blob => {
+    void cropRoomPlan(planUrl, zone, undefined, planFilters).then(blob => {
       if (cancelled) return;
       url = URL.createObjectURL(blob); setCropUrl(url);
     }).catch(() => { if (!cancelled) setCropError("The room crop couldn’t load. Retry before generating."); });
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
-  }, [planUrl, zone, needsCrop, retry]);
+  }, [planUrl, zone, needsCrop, retry, planFilterKey]);
   let previewCamera = camera;
   if (camera && needsCrop && zone) {
     try { previewCamera = roomCropCamera(camera, zone); } catch { previewCamera = null; }
@@ -55,7 +59,7 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
         <section className="min-w-0 space-y-3">
           <h3 className="font-display text-sm">{needsCrop ? zone?.room_name : "Room plan"}</h3>
           <div className="relative border border-border rounded-md overflow-hidden bg-muted/10">
-            {image ? <PrivateTradeImage src={image} alt={needsCrop ? "Preflight room crop" : "Preflight room plan"} className="block w-full" /> : <div className="min-h-48 grid place-items-center text-sm text-muted-foreground">{cropError ? "Crop unavailable" : "Preparing room crop…"}</div>}
+            {image ? <PrivateTradeImage src={image} alt={needsCrop ? "Preflight room crop" : "Preflight room plan"} className="block w-full" style={needsCrop ? undefined : renderFilterStyle(planFilters)} /> : <div className="min-h-48 grid place-items-center text-sm text-muted-foreground">{cropError ? "Crop unavailable" : "Preparing room crop…"}</div>}
             {eyeLevel && image && previewCamera && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full text-primary" role="img" aria-label="Preflight camera position and sightline">
               <defs><marker id="preflight-camera-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" fill="currentColor" /></marker></defs>
               <line x1={previewCamera.position.x} y1={previewCamera.position.y} x2={previewCamera.target.x} y2={previewCamera.target.y} stroke="currentColor" strokeWidth="0.7" markerEnd="url(#preflight-camera-arrow)" />
@@ -69,7 +73,7 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
             <p className="flex items-center gap-2"><Camera className="size-4 shrink-0" />{suppliedShell && mode === "proposal" ? "Uploaded / captured room perspective retained" : `${EYE_LEVEL_HEIGHT_M} m · ${EYE_LEVEL_LENS_MM} mm`}</p>
             <p className="flex items-start gap-2"><Crosshair className="size-4 shrink-0" />{previewCamera ? `Camera: ${Math.round(previewCamera.position.x)}%, ${Math.round(previewCamera.position.y)}% → Sightline: ${Math.round(previewCamera.target.x)}%, ${Math.round(previewCamera.target.y)}%${needsCrop ? " within crop" : ""}` : "Camera not placed"}</p>
           </div>}
-          {mode === "proposal" && shellUrl && <div className="space-y-2"><h3 className="font-display text-sm">{eyeLevel ? "Staging room" : "Empty room"}</h3><PrivateTradeImage src={shellUrl} alt="Preflight staging room" className="block w-full rounded-md border border-border" /></div>}
+          {mode === "proposal" && shellUrl && <div className="space-y-2"><h3 className="font-display text-sm">{eyeLevel ? "Staging room" : "Empty room"}</h3><PrivateTradeImage src={shellUrl} alt="Preflight staging room" className="block w-full rounded-md border border-border" style={shellStyle} /></div>}
         </section>
         <section className="min-w-0 space-y-3">
           <h3 className="font-display text-sm">Selected items ({products.length}) · {activeProducts.length} in this room</h3>

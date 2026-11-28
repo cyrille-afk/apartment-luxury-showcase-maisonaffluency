@@ -42,6 +42,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ROOM_TYPES, validRoomZone, cropRoomPlan, roomCropCamera, type RoomType, type RoomZone } from "@/lib/roomZone";
 import { cameraForRoomCrop, productsForRoomCrop } from "@/lib/roomZoneSelection";
 import { eyeLevelCameraKey, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
+import {
+  bakeAndUploadFilteredImage,
+  bakeImageFiltersToBlob,
+  bakeImageFiltersToDataUrl,
+  downloadFilteredImage,
+  effectiveRenderFilters,
+  hasActiveRenderFilters,
+  renderFilterKey,
+  renderFilterStyle,
+  summarizeRenderFilters,
+  type RenderImageFilters,
+} from "@/lib/renderImageFilters";
 
 const toAbsoluteUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
@@ -80,6 +92,9 @@ interface ProposalBuilderProps {
   onDraftChange: (draft: ProposalRenderDraft) => void;
   onExportPageTwo: (imageUrl: string) => Promise<void>;
   onClose: () => void;
+  imageFilters?: RenderImageFilters | undefined;
+  bakedFilterKeys?: ReadonlyMap<string, string> | undefined;
+  onMarkUrlBaked?: ((url: string, filterKey: string) => void) | undefined;
   onResult?: (result: { imageUrl: string; storedUrl: string | null; text: string; pinnedProducts: SelectedProduct[]; renderView: "axonometric" | "eye-level"; draft: ProposalRenderDraft }) => void;
 }
 
@@ -101,6 +116,9 @@ export default function ProposalBuilder({
   onDraftChange,
   onExportPageTwo,
   onClose,
+  imageFilters,
+  bakedFilterKeys,
+  onMarkUrlBaked,
   onResult,
 }: ProposalBuilderProps) {
   const { toast } = useToast();
@@ -150,6 +168,12 @@ export default function ProposalBuilder({
   const shellReady = Boolean(eyeLevelShell && (shellSource !== "generated" || sameShellKey(shellKey, currentShellKey)));
   const proposalBaseUrl = renderView === "eye-level" ? (shellReady ? eyeLevelShell : null) : emptyRoomUrl;
   const busy = generating || refining || shellGenerating || shellUploading || exportingPageTwo;
+  const effectiveFor = useCallback((url: string | null | undefined) => effectiveRenderFilters(url, imageFilters, bakedFilterKeys), [imageFilters, bakedFilterKeys]);
+  const styleFor = useCallback((url: string | null | undefined) => renderFilterStyle(effectiveFor(url)), [effectiveFor]);
+  const markBaked = useCallback((url: string | null | undefined) => {
+    if (url && hasActiveRenderFilters(imageFilters)) onMarkUrlBaked?.(url, renderFilterKey(imageFilters));
+  }, [imageFilters, onMarkUrlBaked]);
+  const carriedFiltersSummary = useMemo(() => summarizeRenderFilters(imageFilters), [imageFilters]);
   const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, shellUrl: eyeLevelShell, shellKey, shellSource, products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, eyeLevelShell, shellKey, shellSource, selectedProducts, viewResults]);
   useEffect(() => { onDraftChange(draft); }, [draft, onDraftChange]);
   useEffect(() => { if (lockedProducts?.length) setSelectedProducts(previous => lockedProducts.map(piece => { const target = previous.find(p => p.id === piece.id)?.target; return target ? { ...piece, target } : piece; })); }, [lockedProducts]);
@@ -207,14 +231,16 @@ export default function ProposalBuilder({
     try {
       if (!roomZone || !validRoomZone(roomZone) || !user) throw new Error("Draw a crop around one room before generating its shell.");
       const localCamera = roomCropCamera(camera,roomZone);
-      const crop = await cropRoomPlan(cameraPlanUrl,roomZone);
-      const cameraGuide = await cropRoomPlan(cameraPlanUrl,roomZone,localCamera);
+      const planFilters = effectiveFor(cameraPlanUrl);
+      const crop = await cropRoomPlan(cameraPlanUrl,roomZone,undefined,planFilters);
+      const cameraGuide = await cropRoomPlan(cameraPlanUrl,roomZone,localCamera,planFilters);
       const cameraGuideImageUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare the camera guide.")); reader.onerror = () => reject(new Error("Could not prepare the camera guide.")); reader.readAsDataURL(cameraGuide); });
       const croppedUrl = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/room-crop-${crypto.randomUUID()}.png`,crop,"image/png");
       const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, roomType: roomZone.room_type, qualityTier }) });
       if (error || data?.error) throw new Error(data?.error || error?.message || "Eye-level shell generation failed.");
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
+      markBaked(url);
       replaceShell(url, "generated", currentShellKey);
     } catch (e) { setRenderError(e instanceof Error ? e.message : "Could not generate the eye-level shell. Your plan and camera are unchanged."); }
     finally { setShellGenerating(false); }
@@ -222,7 +248,10 @@ export default function ProposalBuilder({
   const exportPageTwo = async () => {
     if (!proposalResult || busy) return;
     setExportingPageTwo(true); setRenderError(null);
-    try { await onExportPageTwo(proposalResult); }
+    try {
+      const finalUrl = await bakeAndUploadFilteredImage(proposalResult, effectiveFor(proposalResult));
+      await onExportPageTwo(finalUrl);
+    }
     catch (e) { setRenderError(e instanceof Error ? e.message : "Could not export the client proposal."); }
     finally { setExportingPageTwo(false); }
   };
@@ -452,12 +481,16 @@ export default function ProposalBuilder({
       }));
       const eyeLevel = renderView === "eye-level";
       const prepared = eyeLevel ? await prepareProductReferenceImages(placements) : null;
+      const baseInput = await bakeImageFiltersToDataUrl(toAbsoluteUrl(proposalBaseUrl) ?? proposalBaseUrl, effectiveFor(proposalBaseUrl));
+      const referenceInput = renderView === "eye-level"
+        ? null
+        : await bakeImageFiltersToDataUrl(toAbsoluteUrl(furnishedImageUrl) ?? furnishedImageUrl, effectiveFor(furnishedImageUrl));
 
       const { data, error } = await supabase.functions.invoke("axonometric-generate", {
         body: await prepareAiRenderImages({
           ...(prepared ? { browserReferenceImages: true } : {}),
-          imageUrl: toAbsoluteUrl(proposalBaseUrl),
-          referenceImageUrl: renderView === "eye-level" ? null : toAbsoluteUrl(furnishedImageUrl),
+          imageUrl: baseInput,
+          referenceImageUrl: referenceInput,
           requirePlacementPins: renderView === "eye-level",
           ...(renderView === "eye-level" && roomZone ? { roomType: roomZone.room_type } : {}),
           mode: renderView === "eye-level" ? "eye_level_proposal" : "proposal_render",
@@ -473,6 +506,7 @@ export default function ProposalBuilder({
 
       const resultUrl = data.storedUrl || data.imageUrl;
       if (!resultUrl) throw new Error("No proposal image returned.");
+      markBaked(resultUrl);
       if (prepared) recordReferenceStrip(resultUrl, proposalBaseUrl, "Empty room shell", prepared.inputs, data.referenceManifest);
       const nextResults = { ...viewResults, [renderView]: resultUrl };
       setViewResults(nextResults);
@@ -528,10 +562,11 @@ export default function ProposalBuilder({
 
       const prepared = await prepareProductReferenceImages(placements);
       const baseUrl = proposalResult;
+      const bakedCurrent = await bakeImageFiltersToDataUrl(toAbsoluteUrl(proposalResult) ?? proposalResult, effectiveFor(proposalResult));
       const { data, error } = await supabase.functions.invoke("axonometric-generate", {
         body: await prepareAiRenderImages({
           browserReferenceImages: true,
-          imageUrl: toAbsoluteUrl(proposalResult),
+          imageUrl: bakedCurrent,
           referenceImageUrl: null,
           mode: "proposal_refine",
           ...(renderView === "eye-level" && roomZone ? { roomType: roomZone.room_type } : {}),
@@ -549,6 +584,7 @@ export default function ProposalBuilder({
 
       const resultUrl = data.storedUrl || data.imageUrl;
       if (!resultUrl) throw new Error("No proposal image returned.");
+      markBaked(resultUrl);
       recordReferenceStrip(resultUrl, baseUrl, "Current render", prepared.inputs, data.referenceManifest);
       const nextResults = { ...viewResults, [renderView]: resultUrl };
       setViewResults(nextResults);
@@ -568,6 +604,7 @@ export default function ProposalBuilder({
 
   const applyPieceCorrection = (url: string) => {
     if (!proposalResult) return;
+    markBaked(url);
     setCorrectionUndo({ before: proposalResult, after: url, view: renderView });
     const nextResults = { ...viewResults, [renderView]: url };
     setViewResults(nextResults); setProposalResult(url); setLockedIteration(null);
@@ -576,6 +613,7 @@ export default function ProposalBuilder({
   };
   const applySurfaceStaging = (url: string, piece: SelectedProduct) => {
     if (!proposalResult) return;
+    markBaked(url);
     const placedPiece = { ...piece, ...(roomZone ? { room_section: roomZone.room_name } : {}), dimensions: surfaceMetricSize(piece) };
     const nextProducts = selectedProducts.some(p => p.id === piece.id) ? selectedProducts.map(p => p.id === piece.id ? placedPiece : p) : [...selectedProducts, placedPiece];
     previousFurnitureSignature.current = JSON.stringify(nextProducts.map(({ id,product_id,room_section,material_override,selected_finishes,rotation }) => ({ id,product_id,room_section,material_override,selected_finishes,rotation })));
@@ -585,9 +623,10 @@ export default function ProposalBuilder({
     setProposalHistory(previous => [...previous, url]);
     onResult?.({ imageUrl: url, storedUrl: url, text: "2D catalogue surface staged", pinnedProducts: nextProducts, renderView, draft: { ...draft, products: nextProducts, axonometricResult: nextResults.axonometric, eyeLevelResult: nextResults["eye-level"] } });
   };
-  const surfaceDialog = surfacePickerOpen && proposalResult ? <SurfaceStagingDialog imageUrl={proposalResult} products={stagingProducts} catalogue={surfaceCatalogue.products} onClose={() => setSurfacePickerOpen(false)} onApply={applySurfaceStaging} /> : null;
+  const surfaceDialog = surfacePickerOpen && proposalResult ? <SurfaceStagingDialog imageUrl={proposalResult} products={stagingProducts} catalogue={surfaceCatalogue.products} filters={effectiveFor(proposalResult)} onClose={() => setSurfacePickerOpen(false)} onApply={applySurfaceStaging} /> : null;
   const applyPieceRemoval = (url: string, id?: string) => {
     if (!proposalResult || !id || lockedProducts?.length) return;
+    markBaked(url);
     const nextProducts = selectedProducts.filter(piece => piece.id !== id);
     previousFurnitureSignature.current = JSON.stringify(nextProducts.map(({ id,product_id,room_section,material_override,selected_finishes,rotation }) => ({ id,product_id,room_section,material_override,selected_finishes,rotation })));
     setCorrectionUndo({ before: proposalResult, after: url, view: renderView, productsBefore: selectedProducts });
@@ -609,17 +648,9 @@ export default function ProposalBuilder({
   const downloadProposal = async () => {
     if (!proposalResult) return;
     try {
-      const response = await fetch(proposalResult);
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = `proposal-${Date.now()}.png`;
-      a.click();
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      // Fallback: open in new tab
-      window.open(proposalResult, "_blank");
+      await downloadFilteredImage(proposalResult, `proposal-${Date.now()}.png`, effectiveFor(proposalResult));
+    } catch (e: any) {
+      toast({ title: "Download failed", description: e?.message || "Could not prepare the filtered image.", variant: "destructive" });
     }
   };
 
@@ -676,9 +707,10 @@ export default function ProposalBuilder({
     if (!proposalResult || !user) return;
     setSaving(true);
     try {
+      const savedUrl = await bakeAndUploadFilteredImage(proposalResult, effectiveFor(proposalResult));
       const { error } = await supabase.from("axonometric_gallery").insert({
         created_by: user.id,
-        image_url: proposalResult,
+        image_url: savedUrl,
         title: `Proposal — ${new Date().toLocaleDateString()}`,
         description: `Furniture proposal with ${selectedProducts.map(p => p.product_name).join(", ")}`,
         is_published: false,
@@ -699,8 +731,7 @@ export default function ProposalBuilder({
     setSaving(true);
     try {
       // Fetch the image and upload to storage
-      const res = await fetch(proposalResult);
-      const blob = await res.blob();
+      const blob = await bakeImageFiltersToBlob(proposalResult, effectiveFor(proposalResult));
       const path = `products/proposal-${Date.now()}.png`;
       const { error: uploadError } = await supabase.storage
         .from("assets")
@@ -749,10 +780,11 @@ export default function ProposalBuilder({
         .limit(1);
 
       const nextOrder = (slides?.[0]?.sort_order ?? -1) + 1;
+      const savedUrl = await bakeAndUploadFilteredImage(proposalResult, effectiveFor(proposalResult));
 
       const { error } = await supabase.from("presentation_slides").insert({
         presentation_id: presentationId,
-        image_url: proposalResult,
+        image_url: savedUrl,
         title: `Proposal — ${selectedProducts.map(p => p.product_name).join(", ")}`,
         sort_order: nextOrder,
       });
@@ -855,6 +887,11 @@ export default function ProposalBuilder({
       };
 
       let sortOrder = 0;
+      const [bakedFurnishedUrl, bakedEmptyRoomUrl, bakedFinalProposalUrl] = await Promise.all([
+        bakeAndUploadFilteredImage(furnishedImageUrl, effectiveFor(furnishedImageUrl)),
+        emptyRoomUrl ? bakeAndUploadFilteredImage(emptyRoomUrl, effectiveFor(emptyRoomUrl)) : Promise.resolve(null),
+        bakeAndUploadFilteredImage(proposalResult, effectiveFor(proposalResult)),
+      ]);
       const slides: Array<{
         presentation_id: string;
         image_url: string;
@@ -870,7 +907,7 @@ export default function ProposalBuilder({
       // Slide 1: Cover — Maison Affluency branded with date
       slides.push({
         presentation_id: presId,
-        image_url: furnishedImageUrl,
+        image_url: bakedFurnishedUrl,
         title: "Maison Affluency",
         description: `Furniture Proposal\n${dateLabel}`,
         sort_order: sortOrder++,
@@ -880,7 +917,7 @@ export default function ProposalBuilder({
       // Slide 2: Client's original 2D layout — source drawing
       slides.push({
         presentation_id: presId,
-        image_url: furnishedImageUrl,
+        image_url: bakedFurnishedUrl,
         title: "Client's Original 2D Layout",
         description: "Source drawing provided by client — spatial reference for furniture positioning.",
         sort_order: sortOrder++,
@@ -888,10 +925,10 @@ export default function ProposalBuilder({
       });
 
       // Slide 3: Generated axonometric / 3D architectural shell
-      if (emptyRoomUrl) {
+      if (bakedEmptyRoomUrl) {
         slides.push({
           presentation_id: presId,
-          image_url: emptyRoomUrl,
+          image_url: bakedEmptyRoomUrl,
           title: "3D Architectural Rendering",
           description: "Architectural shell with movable furniture removed — blank canvas for proposals.",
           sort_order: sortOrder++,
@@ -930,7 +967,7 @@ export default function ProposalBuilder({
       }
 
       // Build presentation from the latest approved proposal only (no mixed iterations)
-      const finalProposalImage = proposalResult;
+      const finalProposalImage = bakedFinalProposalUrl;
       const optionLabel = "Final Approved Option";
       const productDataForSlides = selectedProducts.map(p => ({
         id: p.id,
@@ -1374,6 +1411,8 @@ export default function ProposalBuilder({
                 afterUrl={proposalResult}
                 beforeLabel={`Iteration ${proposalHistory.length - 1}`}
                 afterLabel={`Iteration ${proposalHistory.length}`}
+                beforeStyle={styleFor(proposalHistory[proposalHistory.length - 2])}
+                afterStyle={styleFor(proposalResult)}
               />
             </div>
           </div>
@@ -1399,6 +1438,7 @@ export default function ProposalBuilder({
               src={proposalResult}
               alt="Generated proposal"
               className="max-w-[90vw] max-h-[80vh] object-contain rounded-lg"
+              style={styleFor(proposalResult)}
               draggable={false}
             />
             {!moveMode && !removeMode && (
@@ -1480,8 +1520,8 @@ export default function ProposalBuilder({
 
   return (
     <div className="min-w-0 space-y-6">
-      {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} zone={roomZone} camera={camera} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else void runGenerateProposal(); }} />}
-      {removingPieceId && proposalResult && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts.some(piece => piece.id === removingPieceId) ? stagingProducts : selectedProducts} removal initialPieceId={removingPieceId} onClose={() => setRemovingPieceId(null)} onApply={applyPieceRemoval} />}
+      {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} zone={roomZone} camera={camera} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} planFilters={effectiveFor(cameraPlanUrl)} shellStyle={styleFor(proposalBaseUrl)} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else void runGenerateProposal(); }} />}
+      {removingPieceId && proposalResult && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts.some(piece => piece.id === removingPieceId) ? stagingProducts : selectedProducts} removal initialPieceId={removingPieceId} filters={effectiveFor(proposalResult)} onClose={() => setRemovingPieceId(null)} onApply={applyPieceRemoval} />}
       {/* Hidden file input for external uploads */}
       <input
         ref={externalFileRef}
@@ -1502,6 +1542,7 @@ export default function ProposalBuilder({
             <p className="font-body text-[11px] text-muted-foreground">
               Select replacement products — AI will place them matching the client's original layout
             </p>
+            {carriedFiltersSummary && <p className="font-body text-[11px] text-foreground">Studio filters active: {carriedFiltersSummary}</p>}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -1608,12 +1649,12 @@ export default function ProposalBuilder({
         <div className="space-y-3">
           <h3 className="font-display text-xs text-muted-foreground uppercase">Empty Room Template · Camera</h3>
           <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="builder-room-type" className="text-xs text-muted-foreground">Room type</label><Select value={roomType} disabled={busy} onValueChange={value => { const type = value as RoomType;setRoomType(type);setRoomName(ROOM_TYPES[type]);if (roomZone) changeRoomZone({ ...roomZone,room_type: type,room_name: ROOM_TYPES[type] }); }}><SelectTrigger id="builder-room-type"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ROOM_TYPES).map(([key,label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><label htmlFor="builder-room-name" className="text-xs text-muted-foreground">Room name</label><Input id="builder-room-name" value={roomName} maxLength={120} disabled={busy} onChange={e => { setRoomName(e.target.value);if (roomZone) changeRoomZone({ ...roomZone,room_name: e.target.value }); }} /></div></div>
-          <EyeLevelCameraPlan imageUrl={cameraPlanUrl} camera={camera} onChange={setCamera} disabled={busy} zone={roomZone} onZoneChange={box => changeRoomZone({ ...box,room_type: roomType,room_name: roomName })} />
+          <EyeLevelCameraPlan imageUrl={cameraPlanUrl} camera={camera} onChange={setCamera} disabled={busy} zone={roomZone} onZoneChange={box => changeRoomZone({ ...box,room_type: roomType,room_name: roomName })} filters={effectiveFor(cameraPlanUrl)} />
           {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}% crop · {roomProducts.length} assigned pieces</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
-            {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} />}
-            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} onLoadSavedRoom={saved => {
+            {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
+            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
               setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setRenderError(null);
               setSelectedProducts(previous => applySavedRoomPins(previous, saved));
               if (saved.renderUrl) { setViewResults(previous => ({ ...previous, "eye-level": saved.renderUrl })); setProposalResult(saved.renderUrl); }
@@ -1627,7 +1668,7 @@ export default function ProposalBuilder({
             <input ref={shellFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => void uploadShell(e.target.files?.[0])} />
             <SandboxShellCapture disabled={busy} onCapture={captureShell} />
           </div>
-          {eyeLevelShell ? <EyeLevelPlacementShell url={eyeLevelShell} products={roomProducts} disabled={busy} onTarget={updateTarget} onRemove={lockedProducts?.length ? undefined : removeProduct} /> : <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">{shellGenerating ? "Generating interior…" : "Eye-level shell pending"}</div>}
+          {eyeLevelShell ? <EyeLevelPlacementShell url={eyeLevelShell} products={roomProducts} disabled={busy} imageStyle={styleFor(eyeLevelShell)} onTarget={updateTarget} onRemove={lockedProducts?.length ? undefined : removeProduct} /> : <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">{shellGenerating ? "Generating interior…" : "Eye-level shell pending"}</div>}
           {eyeLevelShell && <p className="text-xs text-muted-foreground">{shellSource === "upload" ? "Developer render / room photo" : shellSource === "sandbox" ? "3D Sandbox capture" : "AI-generated shell"}</p>}
           {eyeLevelShell && !shellReady && <div className="space-y-2">
             <p className="text-xs text-muted-foreground">Camera or plan changed. Keep this room’s existing perspective, or regenerate the shell to apply the new camera.</p>
@@ -1648,6 +1689,7 @@ export default function ProposalBuilder({
               src={furnishedImageUrl}
               alt="Original furnished layout"
               className="w-full object-contain"
+              style={styleFor(furnishedImageUrl)}
             />
           </div>
           <p className="font-body text-[10px] text-muted-foreground">
@@ -1667,7 +1709,7 @@ export default function ProposalBuilder({
                 className="border border-border rounded-lg overflow-hidden bg-muted/10 cursor-pointer group relative"
                 onClick={() => setExpanded(true)}
               >
-                <img src={proposalResult} alt="Generated proposal" className="w-full object-contain" />
+                <img src={proposalResult} alt="Generated proposal" className="w-full object-contain" style={styleFor(proposalResult)} />
                 <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center pointer-events-none">
                   <Maximize2 className="w-6 h-6 text-foreground/0 group-hover:text-foreground/50 transition-colors" />
                 </div>
@@ -1685,7 +1727,7 @@ export default function ProposalBuilder({
               </div>
               {surfaceDialog}
               {renderView === "eye-level" && !lockedProducts?.length && <Button size="sm" variant="outline" disabled={busy || surfaceCatalogue.loading} onClick={() => setSurfacePickerOpen(true)}><Image className="size-3.5" />Add Rug / Artwork</Button>}
-              {correctingPiece && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts} onClose={() => setCorrectingPiece(false)} onApply={applyPieceCorrection} />}
+              {correctingPiece && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts} filters={effectiveFor(proposalResult)} onClose={() => setCorrectingPiece(false)} onApply={applyPieceCorrection} />}
               <div className="flex gap-2">
                 <Input
                   value={refinementPrompt}
@@ -1718,7 +1760,7 @@ export default function ProposalBuilder({
             <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">Furniture proposal pending</div>
           ) : emptyRoomUrl ? (
             <div className="border border-border rounded-lg overflow-hidden bg-muted/10">
-              <img src={emptyRoomUrl} alt="Empty room template" className="w-full object-contain" />
+              <img src={emptyRoomUrl} alt="Empty room template" className="w-full object-contain" style={styleFor(emptyRoomUrl)} />
             </div>
           ) : emptyRoomGenerating ? (
             <div className="border border-dashed border-border rounded-lg flex flex-col items-center justify-center min-h-[300px] gap-3">
