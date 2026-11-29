@@ -4,7 +4,7 @@ import type { ShellCheckCode, ShellCheckResult, ShellInspectionReport } from "..
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
-export { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, planPoint, resolveSightlineCues, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
+export { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, planPoint, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
 export type { CameraHeading, EyeLevelCamera, EyeLevelSightlineCues, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
 
 export function formatPinProductLabel(name: string): string {
@@ -49,6 +49,8 @@ export type ProposalShellCandidateDraft = {
   check: ShellCheckResult | null;
   retryFeedback: string | null;
   sightlineCues?: EyeLevelSightlineCues | null;
+  direction?: "original" | "reverse";
+  camera?: EyeLevelCamera | null;
 };
 const SHELL_CHECK_CODES = new Set<ShellCheckCode>(["wrong_room", "wrong_camera", "wrong_sightline", "invented_openings", "invented_columns", "straightened_curve", "kitchen_mismatch", "furniture_in_shell", "inspection_failed"]);
 const REPORT_BOOL_KEYS: (keyof ShellInspectionReport)[] = ["architectureMatchesCrop", "cameraDirectionMatches", "leftSideMatches", "aheadMatches", "rightSideMatches", "onlyDrawnOpenings", "noInventedColumns", "curvedGlazingMatches", "fixedKitchenMatchesPlan", "emptyOfMovableFurniture"];
@@ -104,5 +106,8 @@ function restoredShellCandidate(raw: unknown): ProposalShellCandidateDraft | nul
   }
   const retryFeedback = typeof v["retryFeedback"] === "string" ? v["retryFeedback"] : null;
   const sightlineCues = sanitizeSightlineCues(v["sightlineCues"]);
-  return { url, shellKey, attempt, check, retryFeedback, ...(sightlineCues ? { sightlineCues } : {}) };
+  const direction = v["direction"] === "reverse" ? "reverse" : v["direction"] === "original" ? "original" : undefined;
+  const candidateCamera = validEyeLevelCamera(v["camera"]) ? v["camera"] : null;
+  if (direction === "reverse" && !candidateCamera) return null;
+  return { url, shellKey, attempt, check, retryFeedback, ...(sightlineCues ? { sightlineCues } : {}), ...(direction ? { direction } : {}), ...(candidateCamera ? { camera: candidateCamera } : {}) };
 }

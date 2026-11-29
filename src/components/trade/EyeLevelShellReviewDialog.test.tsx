@@ -90,6 +90,14 @@ describe("Eye-level shell candidate review", () => {
     expect(props.onRetry).not.toHaveBeenCalled();
   });
 
+  it("labels a reverse candidate without weakening its approval gate", () => {
+    const candidate = { ...passedCandidate, direction: "reverse" as const, camera: { position: { x: 50, y: 70 }, target: { x: 50, y: 30 } } };
+    renderDialog({ candidate });
+    expect(screen.getByText("Review 180° reverse shell · Attempt 1")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Reverse eye-level shell, attempt 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use This Shell" })).toBeEnabled();
+  });
+
   it("blocks using a failed shell and lists only the layout details that need another attempt", () => {
     const props = renderDialog({ candidate: failedCandidate });
     expect(canApproveShellCandidate(failedCandidate)).toBe(false);

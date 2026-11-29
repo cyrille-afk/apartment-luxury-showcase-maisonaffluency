@@ -165,6 +165,25 @@ ${curvedGlazingRule}
 Do not guess approval. If the crop does not support the candidate, mark the relevant field false.`;
 }
 
+export function reverseShellInspectionPrompt(cues: EyeLevelSightlineCues): string {
+  const base = shellInspectionPrompt(cues)
+    .replaceAll("IMAGE 3", "IMAGE 5")
+    .replace("Compare THREE images:", "Compare FIVE images:")
+    .replace(
+      "- IMAGE 2: the same crop with a CAMERA dot and VIEW DIRECTION arrow. Stand at CAMERA and face the arrow tip. In image coordinates +x is right and +y is down.",
+      "- IMAGE 2: ORIGINAL camera guide matching the approved master.\n- IMAGE 3: OPPOSITE camera guide. Its CAMERA dot must be identical to IMAGE 2 and its VIEW DIRECTION arrow exactly 180° opposite. In image coordinates +x is right and +y is down.\n- IMAGE 4: the APPROVED ORIGINAL MASTER SHELL photographed along IMAGE 2's arrow. This is the visual identity, material and fixed-built-in authority.\n- IMAGE 5: the candidate reverse eye-level empty-room render, which must follow IMAGE 3's opposite arrow.",
+    )
+    .replace(
+      "2. cameraDirectionMatches: true only when IMAGE 5 is plausibly photographed from the marked position facing the arrow, not from another corner or the reverse direction.",
+      "2. cameraDirectionMatches: compare IMAGE 2's original arrow with IMAGE 3's opposite arrow before judging IMAGE 5. True only when IMAGE 5 is photographed from the SAME marked camera position as IMAGE 4 but facing EXACTLY 180° in the opposite direction. Architecture visible ahead in the master must be behind the reverse camera, not still ahead. False for the original direction, a translated camera, a side angle, a mirrored/flipped master, or another corner.",
+    );
+  return `${base}\nAPPROVED MASTER CONSISTENCY: IMAGE 5 must be the unseen opposite side of the EXACT room in IMAGE 4, not a redesign. Set architectureMatchesCrop=false for changed room proportions, ceiling profile, floor/plaster materials, glazing radius/mullions, or fixed kitchen design. Any surface visible in both views must be recognizably identical. The plan resolves hidden geometry only and never authorizes changing the approved master's visible design.`;
+}
+
+export function reverseShellRetryFeedback(violations: ShellViolation[], report: ShellInspectionReport | null, cues: EyeLevelSightlineCues): string {
+  return `REVERSE VIEW RETRY: compare ORIGINAL guide IMAGE 2 with OPPOSITE guide IMAGE 3, keep the APPROVED MASTER SHELL as IMAGE 4 and rotate its camera EXACTLY 180° IN PLACE. Architecture ahead in the master must be behind the reverse camera. Do not create a different room, mirror the master, move the camera or reuse a rejected candidate.\n${shellRetryFeedback(violations, report, cues)}`;
+}
+
 export function shellRetryFeedback(violations: ShellViolation[], report: ShellInspectionReport | null, cues: EyeLevelSightlineCues): string {
   const endWallRetryRule = sightlineRequestsPassage(cues)
     ? "Render ONLY the doorway or corridor explicitly stated in the sightline inputs; keep every other portion of the end wall solid, unbroken plaster."

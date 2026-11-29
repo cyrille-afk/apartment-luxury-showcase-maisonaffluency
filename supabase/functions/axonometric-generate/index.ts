@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { withCache } from "../_shared/aiCache.ts";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
 import { resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
@@ -16,7 +16,7 @@ import { findSideAngle, SIDE_ROOM_ANGLES, roomTurntablePrompt, singleAnglePrompt
 import { angleInspectionPrompt, angleInspectionSchema, angleRetryFeedback, evaluateAngleInspection, MAX_ANGLE_ATTEMPTS, parseAngleInspectionReport, type AngleCheckResult, type AngleViolation } from "../_shared/roomAngleChecks.ts";
 import { FLASH_IMAGE_MODEL, PRO_IMAGE_MODEL, resolveImageRenderModel } from "../_shared/imageRenderTier.ts";
 import { surfaceEditPrompt } from "../_shared/eyeLevelSurfaces.ts";
-import { evaluateShellInspection, parseShellInspectionReport, shellInspectionPrompt, shellInspectionSchema, shellRetryFeedback, type ShellCheckResult } from "../_shared/eyeLevelShellChecks.ts";
+import { evaluateShellInspection, parseShellInspectionReport, reverseShellInspectionPrompt, reverseShellRetryFeedback, shellInspectionPrompt, shellInspectionSchema, shellRetryFeedback, type ShellCheckResult } from "../_shared/eyeLevelShellChecks.ts";
 import {
   AXO_CUTAWAY_CAMERA_GUARD,
   buildAxoStyleText,
@@ -103,8 +103,12 @@ serve(async (req) => {
       throw new Error("Choose exactly one active furniture piece to correct.");
     }
     if (body.roomType && !Object.hasOwn(ROOM_TYPES, body.roomType)) throw new Error("Choose a supported room type.");
+    const reverseShell = mode === "eye_level_shell" && body.reverseOfApprovedShell === true;
+    if (body.reverseOfApprovedShell !== undefined && typeof body.reverseOfApprovedShell !== "boolean") throw new Error("Invalid reverse-shell request.");
     if (mode === "eye_level_shell" && body.roomType && referenceImageUrl) throw new Error("Room shells accept only the cropped room image, not the full apartment.");
     if (mode === "eye_level_shell" && (typeof body.cameraGuideImageUrl !== "string" || !body.cameraGuideImageUrl.startsWith("data:image/"))) throw new Error("Room shells require the cropped camera-direction guide.");
+    if (reverseShell && (body.masterVerified !== true || typeof body.reverseMasterImageUrl !== "string" || !body.reverseMasterImageUrl)) throw new Error("Reverse view requires the approved current shell as its visual master.");
+    if (reverseShell && (typeof body.originalCameraGuideImageUrl !== "string" || !body.originalCameraGuideImageUrl.startsWith("data:image/"))) throw new Error("Reverse view requires both original and opposite camera guides.");
     if (body.shellRetryFeedback !== undefined && (mode !== "eye_level_shell" || typeof body.shellRetryFeedback !== "string" || body.shellRetryFeedback.length > 20000)) throw new Error("Invalid shell retry feedback.");
     const shellRetryRequested = mode === "eye_level_shell" && body.shellRetryRequested === true;
     if (mode === "eye_level_proposal" && !privateRoomRequest) {
@@ -487,7 +491,9 @@ ABSOLUTE PROHIBITIONS:
 - Do NOT add a title block, sheet border, scale bar, north arrow, or watermark.
 - Do NOT relabel products or invent dimensions — use the exact CAD values listed above.`;
     } else if (mode === "eye_level_shell") {
-      prompt = eyeLevelShellPrompt(body.camera, body.roomType as RoomType | undefined, body.sightlineCues);
+      prompt = reverseShell
+        ? eyeLevelReverseShellPrompt(body.camera, body.roomType as RoomType | undefined, body.sightlineCues)
+        : eyeLevelShellPrompt(body.camera, body.roomType as RoomType | undefined, body.sightlineCues);
     } else if (mode === "eye_level_proposal") {
       if (!Array.isArray(placements) || placements.some((p: any) => !p?.image_url || !p?.product_name)) {
         throw new Error("Provide the empty room shell and each selected furniture photo.");
@@ -1141,9 +1147,17 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       content[1] = { type: "image_url", image_url: { url: preparedFrame.imageUrl } };
       content.push({ type: "text", text: `EXACT CANVAS LOCK: output ${f.aspect} canvas, matching IMAGE 1 edge to edge. IMAGE 1 contains the COMPLETE original ${f.width} × ${f.height} room inside a temporary neutral matte. Room bounds on this canvas: left ${(100*f.x/f.canvasWidth).toFixed(4)}%, top ${(100*f.y/f.canvasHeight).toFixed(4)}%, width ${(100*f.width/f.canvasWidth).toFixed(4)}%, height ${(100*f.height/f.canvasHeight).toFixed(4)}%. ALL earlier camera/pin/target/removal percentages refer to this INNER ROOM rectangle, NOT the outer padded canvas. Preserve the matte and room boundaries exactly: never expand the room into the matte, crop, zoom, pan, stretch, change lens or recompose the base. ${mode === "eye_level_shell" ? "Project only the supplied cropped room into the requested eye-level direction; no additional rooms." : "Keep every source room edge and architectural landmark at its identical normalized position; furniture insertion/edits must not reframe the room."} The matte is removed after generation, restoring the exact original room crop and aspect ratio.` });
     }
+    if (reverseShell) {
+      content.push({ type: "text", text: "ORIGINAL CAMERA DIRECTION GUIDE — IMAGE 2: this arrow matches the approved master's current viewing direction. Compare it with the following opposite guide: the CAMERA dot must remain identical while the arrow rotates exactly 180°." });
+      content.push({ type: "image_url", image_url: { url: body.originalCameraGuideImageUrl } });
+    }
     if (mode === "eye_level_shell" && typeof body.cameraGuideImageUrl === "string") {
-      content.push({ type: "text", text: "CAMERA DIRECTION GUIDE: same cropped floor plan overlaid with the bold 'CAMERA' marker (standing position) and 'VIEW DIRECTION' arrow (direction to face). Stand at CAMERA looking along VIEW DIRECTION so every window, solid wall, and open kitchen sits on the EXACT left/center/right side shown in the plan. Remove all CAMERA/VIEW DIRECTION markers, arrows and labels from the generated photograph." });
+      content.push({ type: "text", text: `${reverseShell ? "OPPOSITE CAMERA DIRECTION GUIDE — IMAGE 3" : "CAMERA DIRECTION GUIDE"}: same cropped floor plan overlaid with the bold 'CAMERA' marker (standing position) and 'VIEW DIRECTION' arrow (direction to face). Stand at CAMERA looking along VIEW DIRECTION so every window, solid wall, and open kitchen sits on the EXACT left/center/right side shown in the plan. Remove all CAMERA/VIEW DIRECTION markers, arrows and labels from the generated photograph.` });
       content.push({ type: "image_url", image_url: { url: body.cameraGuideImageUrl } });
+    }
+    if (reverseShell) {
+      content.push({ type: "text", text: "APPROVED ORIGINAL MASTER SHELL — IMAGE 4: this is the exact approved room whose camera must rotate 180° in place. Preserve its identity, proportions, ceiling, plaster, floor, curved glazing, mullions, fixed kitchen and material quality. Never redesign it or substitute another apartment." });
+      content.push({ type: "image_url", image_url: { url: body.reverseMasterImageUrl } });
     }
     if (mode === "eye_level_shell") {
       const finalCues = validEyeLevelCamera(body.camera) ? resolveSightlineCues(body.camera, body.sightlineCues) : null;
@@ -1153,7 +1167,9 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       const endWallSummary = ` ${eyeLevelEndWallInstruction(finalCues)}`;
       const columnSummary = ` ${eyeLevelColumnInstruction(finalCues)}`;
       const curvedGlazingSummary = ` ${eyeLevelCurvedGlazingInstruction(finalCues)}`;
-      content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary}${endWallSummary}${columnSummary}${curvedGlazingSummary} IGNORE AND ERASE ALL printed 2D blueprint furniture icons: absolutely no dining tables, dining chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants or decor. Keep only walls, ceiling, the exact glazing geometry drawn in IMAGE 1, oak/stone flooring and explicitly drawn fixed built-in kitchen cabinetry/islands—with zero invented columns or pillars; all remaining floor space must be completely bare for later furniture pins. Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, doorway, corridor, hallway, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
+      content.push({ type: "text", text: reverseShell
+        ? `FINAL REVERSE-VIEW CHECK: compare ORIGINAL guide IMAGE 2 with OPPOSITE guide IMAGE 3. IMAGE 4 is the approved master. Stand at its identical plan camera position and rotate EXACTLY 180° in place along IMAGE 3's arrow; whatever is ahead in IMAGE 4 must be behind this reverse camera. Render the same room's opposite side with identical materials, proportions, curved glazing and fixed built-ins.${cueSummary}${endWallSummary}${columnSummary}${curvedGlazingSummary} No translation, mirroring, side angle, generic replacement room, furniture, invented openings or columns. Output one unfurnished eye-level photograph without annotations.`
+        : `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary}${endWallSummary}${columnSummary}${curvedGlazingSummary} IGNORE AND ERASE ALL printed 2D blueprint furniture icons: absolutely no dining tables, dining chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants or decor. Keep only walls, ceiling, the exact glazing geometry drawn in IMAGE 1, oak/stone flooring and explicitly drawn fixed built-in kitchen cabinetry/islands—with zero invented columns or pillars; all remaining floor space must be completely bare for later furniture pins. Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, doorway, corridor, hallway, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
     }
 
     const inspectShell = async (candidateDataUrl: string): Promise<ShellCheckResult> => {
@@ -1166,9 +1182,11 @@ The final output must be indistinguishable from a professional Corona Renderer 1
           input: [{
             role: "user",
             content: [
-              { type: "input_text", text: shellInspectionPrompt(cues) },
+              { type: "input_text", text: reverseShell ? reverseShellInspectionPrompt(cues) : shellInspectionPrompt(cues) },
               { type: "input_image", image_url: preparedFrame?.imageUrl ?? imageUrl, detail: "high" },
+              ...(reverseShell ? [{ type: "input_image" as const, image_url: body.originalCameraGuideImageUrl, detail: "high" as const }] : []),
               { type: "input_image", image_url: body.cameraGuideImageUrl, detail: "high" },
+              ...(reverseShell ? [{ type: "input_image" as const, image_url: body.reverseMasterImageUrl, detail: "high" as const }] : []),
               { type: "input_image", image_url: candidateDataUrl, detail: "high" },
             ],
           }],
@@ -1195,7 +1213,9 @@ The final output must be indistinguishable from a professional Corona Renderer 1
     const shellCorrection = shellRetryRequested
       ? (typeof body.shellRetryFeedback === "string" && body.shellRetryFeedback.trim()
         ? body.shellRetryFeedback
-        : "NEW SHELL ATTEMPT — generate a fresh eye-level interpretation from the original crop and exact CAMERA/VIEW DIRECTION guide. Preserve every architectural constraint; do not reuse or restage any previous candidate.")
+        : reverseShell
+          ? "NEW REVERSE-VIEW ATTEMPT — compare original guide IMAGE 2 with opposite guide IMAGE 3, use approved master IMAGE 4 and rotate its camera exactly 180° in place. Preserve the same room and every architectural constraint; do not reuse or restage any previous candidate."
+          : "NEW SHELL ATTEMPT — generate a fresh eye-level interpretation from the original crop and exact CAMERA/VIEW DIRECTION guide. Preserve every architectural constraint; do not reuse or restage any previous candidate.")
       : null;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -1220,7 +1240,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
           console.log(`[axo-gen] shell candidate ready for manual review; passed=${shellCheck.passed} violations=${shellCheck.violations.map((v) => v.code).join(",") || "none"}`);
           nextShellRetryFeedback = shellCheck.passed
             ? null
-            : shellRetryFeedback(shellCheck.violations, shellCheck.report, resolveSightlineCues(body.camera, body.sightlineCues));
+            : (reverseShell ? reverseShellRetryFeedback : shellRetryFeedback)(shellCheck.violations, shellCheck.report, resolveSightlineCues(body.camera, body.sightlineCues));
         }
         break;
       }

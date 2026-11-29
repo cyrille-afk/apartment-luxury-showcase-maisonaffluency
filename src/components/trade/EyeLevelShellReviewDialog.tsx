@@ -12,6 +12,8 @@ export interface EyeLevelShellCandidate {
   check: ShellCheckResult | null;
   retryFeedback: string | null;
   sightlineCues?: EyeLevelSightlineCues | null;
+  direction?: "original" | "reverse";
+  camera?: import("../../../supabase/functions/_shared/eyeLevelCamera").EyeLevelCamera | null;
 }
 
 type LayoutDetailIssue = { key: string; label: string; detail: string };
@@ -153,6 +155,7 @@ type Props = {
 
 export default function EyeLevelShellReviewDialog({ candidate, generating, error, onApprove, onRetry, onClose }: Props) {
   const canApprove = canApproveShellCandidate(candidate);
+  const reversing = candidate.direction === "reverse";
   const failedDetails = failedLayoutDetails(candidate.check, candidate.sightlineCues);
   const reviewMessage = canApprove
     ? "Room-match check passed. Review the image before using this shell."
@@ -164,7 +167,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
     <Dialog open onOpenChange={open => { if (!open && !generating) onClose(); }}>
       <DialogContent hideClose={generating} className="flex max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b border-border p-5 pl-12 pr-12 text-left sm:p-6 sm:pl-6 sm:pr-12">
-          <DialogTitle className="font-display text-xl">Review generated shell · Attempt {candidate.attempt}</DialogTitle>
+          <DialogTitle className="font-display text-xl">Review {reversing ? "180° reverse" : "generated"} shell · Attempt {candidate.attempt}</DialogTitle>
           <DialogDescription>
             {canApprove
               ? "This is only a preview. Your current room stays unchanged until you use this shell."
@@ -174,7 +177,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           <div className="relative rounded-lg border border-border bg-muted/20 p-2 sm:p-4">
-            <img src={candidate.url} alt={`Generated eye-level shell, attempt ${candidate.attempt}`} className="mx-auto max-h-[56dvh] w-auto max-w-full object-contain" />
+            <img src={candidate.url} alt={`${reversing ? "Reverse" : "Generated"} eye-level shell, attempt ${candidate.attempt}`} className="mx-auto max-h-[56dvh] w-auto max-w-full object-contain" />
             {generating && (
               <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-background/90 text-sm">
                 <DotCircleLoader size="md" />

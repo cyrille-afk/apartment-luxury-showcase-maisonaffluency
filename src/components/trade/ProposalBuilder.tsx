@@ -44,7 +44,7 @@ import { applySavedRoomPins } from "@/lib/residenceRooms";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROOM_TYPES, validRoomZone, cropRoomPlan, roomCropCamera, type RoomType, type RoomZone } from "@/lib/roomZone";
 import { cameraForRoomCrop, productsForRoomCrop } from "@/lib/roomZoneSelection";
-import { defaultSightlineCues, eyeLevelCameraKey, resolveSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
+import { defaultSightlineCues, eyeLevelCameraKey, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
 import {
   bakeAndUploadFilteredImage,
   bakeImageFiltersToBlob,
@@ -270,31 +270,42 @@ export default function ProposalBuilder({
     else if (selectedProducts.length > 10 || selectedProducts.some(piece => !piece.image_url)) preflightWarning = "Every selected piece needs a reference photo; a proposal supports up to 10 pieces.";
     else if (renderView === "eye-level") { try { requireEyeLevelTargets(stagingProducts); } catch (error) { preflightWarning = error instanceof Error ? error.message : "Assign every furniture pin."; } }
   }
-  const runGenerateEyeLevelShell = async (retryCandidate?: EyeLevelShellCandidate) => {
+  const runGenerateEyeLevelShell = async (retryCandidate?: EyeLevelShellCandidate, reverseRequested = false) => {
+    const reverse = reverseRequested || retryCandidate?.direction === "reverse";
     if (!camera || !validEyeLevelCamera(camera) || !currentShellKey || busy) return;
     setShellGenerating(true); setRenderError(null);
     if (!retryCandidate) setShellCandidate(null);
     try {
       if (!roomZone || !validRoomZone(roomZone) || !user) throw new Error("Draw a crop around one room before generating its shell.");
-      const localCamera = roomCropCamera(camera,roomZone);
+      if (reverse && (!eyeLevelShell || !shellReady || (shellSource === "generated" && !shellApproved))) throw new Error("Approve the current room shell before generating its reverse view.");
+      const generationCamera = reverse ? reverseEyeLevelCamera(camera) : camera;
+      const generationCues = reverse ? reverseSightlineCues(camera, activeSightlineCues) : activeSightlineCues;
+      const generationKey = eyeLevelCameraKey(cameraPlanUrl, generationCamera) + JSON.stringify(roomZone) + (generationCues ? JSON.stringify(generationCues) : "");
+      const localCamera = roomCropCamera(generationCamera, roomZone);
+      const originalLocalCamera = reverse ? roomCropCamera(camera, roomZone) : null;
       const planFilters = effectiveFor(cameraPlanUrl);
       const crop = await cropRoomPlan(cameraPlanUrl,roomZone,undefined,planFilters);
       const cameraGuide = await cropRoomPlan(cameraPlanUrl,roomZone,localCamera,planFilters);
-      const cameraGuideImageUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare the camera guide.")); reader.onerror = () => reject(new Error("Could not prepare the camera guide.")); reader.readAsDataURL(cameraGuide); });
+      const originalCameraGuide = originalLocalCamera ? await cropRoomPlan(cameraPlanUrl, roomZone, originalLocalCamera, planFilters) : null;
+      const asDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare the camera guide.")); reader.onerror = () => reject(new Error("Could not prepare the camera guide.")); reader.readAsDataURL(blob); });
+      const cameraGuideImageUrl = await asDataUrl(cameraGuide);
+      const originalCameraGuideImageUrl = originalCameraGuide ? await asDataUrl(originalCameraGuide) : null;
       const croppedUrl = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/room-crop-${crypto.randomUUID()}.png`,crop,"image/png");
-      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: activeSightlineCues, roomType: roomZone.room_type, qualityTier, shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
-      if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, "Eye-level shell generation failed."));
+      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: generationCues, roomType: roomZone.room_type, qualityTier, reverseOfApprovedShell: reverse, ...(reverse ? { masterVerified: true, reverseMasterImageUrl: eyeLevelShell, originalCameraGuideImageUrl } : {}), shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
+      if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, reverse ? "Reverse shell generation failed." : "Eye-level shell generation failed."));
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
       setShellCandidate({
         url,
-        shellKey: currentShellKey,
+        shellKey: generationKey,
         attempt: (retryCandidate?.attempt ?? 0) + 1,
         check: data.shellCheck ?? null,
         retryFeedback: typeof data.shellRetryFeedback === "string" ? data.shellRetryFeedback : null,
-        sightlineCues: activeSightlineCues,
+        sightlineCues: generationCues,
+        direction: reverse ? "reverse" : "original",
+        camera: generationCamera,
       });
-    } catch (e) { setRenderError(e instanceof Error ? e.message : "Could not generate the eye-level shell. Your plan and camera are unchanged."); }
+    } catch (e) { setRenderError(e instanceof Error ? e.message : `Could not generate the ${reverse ? "reverse " : ""}eye-level shell. Your approved shell, plan and camera are unchanged.`); }
     finally { setShellGenerating(false); }
   };
   const approveShellCandidate = () => {
@@ -303,11 +314,20 @@ export default function ProposalBuilder({
       setRenderError("This shell failed the automatic room-match check and cannot be used. Request another attempt or keep your current shell.");
       return;
     }
-    if (!sameShellKey(shellCandidate.shellKey, currentShellKey)) {
+    const reversing = shellCandidate.direction === "reverse";
+    if (reversing && (!shellCandidate.camera || !shellCandidate.sightlineCues)) {
+      setRenderError("The reversed camera details are unavailable. Request another reverse view.");
+      return;
+    }
+    if (!reversing && !sameShellKey(shellCandidate.shellKey, currentShellKey)) {
       setRenderError("The crop or camera changed while this preview was open. Generate a new shell for the current view.");
       return;
     }
     markBaked(shellCandidate.url);
+    if (reversing && shellCandidate.camera && shellCandidate.sightlineCues) {
+      setCamera(shellCandidate.camera);
+      setSightlineCues(shellCandidate.sightlineCues);
+    }
     replaceShell(shellCandidate.url, "generated", shellCandidate.shellKey, true);
     setShellCandidate(null);
   };
@@ -1720,6 +1740,7 @@ export default function ProposalBuilder({
           {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}% crop · {roomProducts.length} assigned pieces</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
+            {eyeLevelShell && shellReady && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={() => { void runGenerateEyeLevelShell(undefined, true); }} title="Keep this approved room and rotate its camera 180° in place"><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? "Reversing Approved Shell…" : "Reverse View · 180°"}</Button>}
             {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
               setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setShellApproved(true); setRenderError(null);

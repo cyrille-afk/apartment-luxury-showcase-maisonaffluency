@@ -99,6 +99,39 @@ export function validEyeLevelCamera(value: unknown): value is EyeLevelCamera {
     Math.hypot(camera["position"].x - camera["target"].x, camera["position"].y - camera["target"].y) >= 2;
 }
 
+/** Rotate the view in place by exactly 180°, keeping the target inside the plan. */
+export function reverseEyeLevelCamera(camera: EyeLevelCamera): EyeLevelCamera {
+  if (!validEyeLevelCamera(camera)) throw new Error("Place a valid camera and sightline first.");
+  const dx = camera.target.x - camera.position.x;
+  const dy = camera.target.y - camera.position.y;
+  const length = Math.hypot(dx, dy);
+  const x = -dx / length;
+  const y = -dy / length;
+  const bounds: number[] = [];
+  if (x > 0) bounds.push((100 - camera.position.x) / x);
+  if (x < 0) bounds.push(-camera.position.x / x);
+  if (y > 0) bounds.push((100 - camera.position.y) / y);
+  if (y < 0) bounds.push(-camera.position.y / y);
+  const boundaryDistance = Math.min(...bounds);
+  const distance = Math.min(length, boundaryDistance);
+  if (!Number.isFinite(distance) || distance < 2) throw new Error("Move the camera away from the crop edge before reversing its view.");
+  const target = {
+    x: Math.max(0, Math.min(100, camera.position.x + x * distance)),
+    y: Math.max(0, Math.min(100, camera.position.y + y * distance)),
+  };
+  return { position: { ...camera.position }, target };
+}
+
+export function reverseSightlineCues(camera: EyeLevelCamera, value: unknown): EyeLevelSightlineCues {
+  const original = resolveSightlineCues(camera, value);
+  const reversed = reverseEyeLevelCamera(camera);
+  return {
+    left: original.right,
+    ahead: defaultSightlineCues(reversed).ahead,
+    right: original.left,
+  };
+}
+
 export function planPoint(clientX: number, clientY: number, rect: { left: number; top: number; width: number; height: number }): PlanPoint {
   return { x: Math.max(0, Math.min(100, (clientX - rect.left) / rect.width * 100)), y: Math.max(0, Math.min(100, (clientY - rect.top) / rect.height * 100)) };
 }

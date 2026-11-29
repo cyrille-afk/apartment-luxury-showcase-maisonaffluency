@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateShellInspection, parseShellInspectionReport, shellInspectionPrompt, shellRetryFeedback, type ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
+import { evaluateShellInspection, parseShellInspectionReport, reverseShellInspectionPrompt, reverseShellRetryFeedback, shellInspectionPrompt, shellRetryFeedback, type ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
 
 const cues = {
   left: "Curved floor-to-ceiling terrace glass windows",
@@ -84,6 +84,18 @@ describe("eye-level shell architecture gate", () => {
     expect(feedback).toContain("REGENERATE FROM THE ORIGINAL CROP");
   });
 
+  it("checks the reverse candidate against both the approved master and the opposite camera", () => {
+    const prompt = reverseShellInspectionPrompt(cues);
+    expect(prompt).toContain("Compare FIVE images");
+    expect(prompt).toContain("IMAGE 2: ORIGINAL camera guide");
+    expect(prompt).toContain("IMAGE 3: OPPOSITE camera guide");
+    expect(prompt).toContain("IMAGE 4: the APPROVED ORIGINAL MASTER SHELL");
+    expect(prompt).toContain("IMAGE 5: the candidate reverse eye-level empty-room render");
+    expect(prompt).toContain("EXACTLY 180° in the opposite direction");
+    expect(prompt).toContain("False for the original direction, a translated camera, a side angle, a mirrored/flipped master");
+    expect(prompt).toContain("APPROVED MASTER CONSISTENCY");
+    expect(reverseShellRetryFeedback([{ code: "wrong_camera", message: "Wrong direction" }], exactShell, cues)).toContain("rotate its camera EXACTLY 180° IN PLACE");
+  });
   it("rejects incomplete inspection data instead of accepting an unchecked room", () => {
     expect(() => parseShellInspectionReport({ ...exactShell, onlyDrawnOpenings: undefined })).toThrow("incomplete fields");
   });

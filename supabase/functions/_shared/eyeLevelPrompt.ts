@@ -127,6 +127,26 @@ STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera 
 Output one immersive edge-to-edge EYE-LEVEL interior photograph. No axonometric, overhead, dollhouse, inset plan, camera pin, arrow, text, watermark or drafting border.`;
 }
 
+export function eyeLevelReverseShellPrompt(camera: EyeLevelCamera, roomType?: RoomType, sightlineCues?: EyeLevelSightlineCues | null): string {
+  if (!validEyeLevelCamera(camera)) throw new Error("Place the reversed camera and sightline inside the plan.");
+  const cues = resolveSightlineCues(camera, sightlineCues);
+  const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
+  return `Create the EXACT OPPOSITE 180° eye-level view of the SAME approved empty room. This is a camera rotation in place, NOT a new room design.
+IMAGE ORDER: IMAGE 1 = cropped floor plan for hidden-side geometry only; IMAGE 2 = ORIGINAL camera guide matching the approved master; IMAGE 3 = OPPOSITE camera guide with the arrow rotated exactly 180° around the SAME camera dot; IMAGE 4 = the approved master shell and sole visual identity, material, finish and craftsmanship reference. Compare IMAGE 2 against IMAGE 3 before rendering: identical CAMERA dots and exactly opposite arrows are mandatory.
+Stand at the IDENTICAL camera position used for IMAGE 4, at (${camera.position.x.toFixed(2)}%, ${camera.position.y.toFixed(2)}%) on the plan, and rotate the camera EXACTLY 180° in place to face (${camera.target.x.toFixed(2)}%, ${camera.target.y.toFixed(2)}%). Do not translate the camera, move to another corner, mirror the master, flip its pixels, or return a side angle. Render the genuinely unseen architecture behind the original camera.
+${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
+REVERSED LEFT / CENTER / RIGHT:
+- LEFT OF CAMERA: ${cues.left}
+- STRAIGHT AHEAD: ${cues.ahead}
+- RIGHT OF CAMERA: ${cues.right}
+APPROVED MASTER LOCK: IMAGE 4 is the best approved room and must not be redesigned. Reproduce its exact room proportions, ceiling profile, plaster colour, stone/oak flooring and veining scale, curved glazing radius and mullion rhythm, fixed kitchen design, daylight character and material quality in the reverse view. Surfaces visible in both views must remain recognizably identical. Do not substitute a generic apartment or a stylistically similar room.
+${eyeLevelEndWallInstruction(cues)}
+${eyeLevelColumnInstruction(cues)}
+${eyeLevelCurvedGlazingInstruction(cues)}
+The floor plan only resolves geometry hidden behind IMAGE 4's camera; it never overrides the approved master's visible design. Keep every reconstructed wall without a drawn opening solid. Add NO windows, doors, corridors, columns, furniture, rugs, plants, decor or artwork. Erase all printed plan furniture. The fixed kitchen, glazing and partitions must remain the SAME room elements in their SAME plan positions, now observed from the opposite direction.
+Camera height exactly ${EYE_LEVEL_HEIGHT_M}m; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis and straight verticals. Output ONE unfurnished eye-level interior photograph, with no plan inset, arrows, labels, collage, watermark or border.`;
+}
+
 export type EyeLevelPlacement = SurfaceProduct & { product_name: string; brand_name?: string; dimensions?: string | null; materials?: string | null; material_override?: string | null; room_section?: string | null; target?: EyeLevelTarget; selected_finishes?: { axis: string; name: string; image_url?: string | null }[] };
 export function eyeLevelStagingPrompt(placements: EyeLevelPlacement[], options: { requireTargets?: boolean; hasLayout?: boolean; refinement?: string; roomType?: RoomType } = {}): string {
   if (!placements.length || placements.length > 10) throw new Error("Select between 1 and 10 products.");

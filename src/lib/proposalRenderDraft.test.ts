@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -13,6 +13,24 @@ describe("eye-level proposal rules", () => {
       ahead: "Open living and dining zone & solid far plaster wall",
       right: "Curved floor-to-ceiling terrace glass windows",
     });
+  });
+  it("rotates the camera exactly 180° in place and swaps left/right without mirroring the room", () => {
+    const original = { position: { x: 55, y: 91 }, target: { x: 70, y: 73 } };
+    const reversed = reverseEyeLevelCamera(original);
+    expect(reversed.position).toEqual(original.position);
+    const forward = { x: original.target.x - 55, y: original.target.y - 91 };
+    const backward = { x: reversed.target.x - 55, y: reversed.target.y - 91 };
+    expect((forward.x * backward.x + forward.y * backward.y) / (Math.hypot(forward.x, forward.y) * Math.hypot(backward.x, backward.y))).toBeCloseTo(-1, 10);
+    expect(validEyeLevelCamera(reversed)).toBe(true);
+    const originalCues = { left: "Dining wall", ahead: "Kitchen", right: "Curved glazing" };
+    expect(reverseSightlineCues(original, originalCues)).toEqual({ left: "Curved glazing", ahead: defaultSightlineCues(reversed).ahead, right: "Dining wall" });
+    const prompt = eyeLevelReverseShellPrompt(reversed, "living_room", reverseSightlineCues(original, originalCues));
+    expect(prompt).toContain("EXACT OPPOSITE 180°");
+    expect(prompt).toContain("IMAGE 2 = ORIGINAL camera guide");
+    expect(prompt).toContain("IMAGE 3 = OPPOSITE camera guide");
+    expect(prompt).toContain("IMAGE 4 = the approved master shell");
+    expect(prompt).toContain("NOT a new room design");
+    expect(prompt).toContain("Do not translate the camera");
   });
   it("uses the requested 1.5m eye height and 30mm architectural lens", () => { expect(EYE_LEVEL_HEIGHT_M).toBe(1.5); expect(EYE_LEVEL_LENS_MM).toBe(30); expect(() => eyeLevelShellPrompt(camera)).not.toThrow(); });
   it("translates a left-pointing camera into explicit Left/Center/Right architectural cues and forbids invented openings", () => {
@@ -164,6 +182,18 @@ describe("eye-level proposal rules", () => {
   it("restores a generated shell that was approved", () => {
     const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellApproved: true, shellUrl: "https://example.com/ok.png", shellKey: "k", products: [] }, "plan");
     expect(restored?.shellUrl).toBe("https://example.com/ok.png"); expect(restored?.shellApproved).toBe(true);
+  });
+  it("persists a reverse candidate with its own camera until explicit approval", () => {
+    const reverseCamera = reverseEyeLevelCamera(upRightCamera);
+    const candidate = {
+      url: "https://example.com/reverse.png", shellKey: "reverse-key", attempt: 1,
+      check: { passed: true, violations: [], report: null }, retryFeedback: null,
+      direction: "reverse" as const, camera: reverseCamera,
+      sightlineCues: reverseSightlineCues(upRightCamera, null),
+    };
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", camera: upRightCamera, pendingShellCandidate: candidate, products: [] }, "plan");
+    expect(restored?.camera).toEqual(upRightCamera);
+    expect(restored?.pendingShellCandidate).toEqual(candidate);
   });
   it("preserves a pending shell review candidate across reloads without promoting it into the active shell", () => {
     const candidate = {
