@@ -20,6 +20,11 @@ export async function prepareEyeLevelFrame(url: string) {
   canvas.composite(source, frame.x, frame.y);
   return { frame, imageUrl: await dataUrl(canvas), source };
 }
+export async function eyeLevelImageAspect(url: string) {
+  const source = await decode(url);
+  if (source.width * source.height > 24000000) throw new Error("Use a room image below 24 megapixels.");
+  return eyeLevelFrame(source.width, source.height).aspect;
+}
 export async function restoreEyeLevelFrame(url: string, frame: ReturnType<typeof eyeLevelFrame>, sourceUrl?: string, preparedSource?: Image) {
   const output = await decode(url);
   const bounds = eyeLevelOutputBounds(frame, output.width, output.height);

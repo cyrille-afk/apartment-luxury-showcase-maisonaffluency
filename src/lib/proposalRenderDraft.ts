@@ -78,8 +78,9 @@ function restoredShell(value: Record<string, unknown>): Pick<ProposalRenderDraft
   const url = typeof value["shellUrl"] === "string" && /^(https?:\/\/|\/)/.test(value["shellUrl"]) ? value["shellUrl"] : null;
   const key = typeof value["shellKey"] === "string" ? value["shellKey"] : null;
   const source = value["shellSource"] === "upload" || value["shellSource"] === "sandbox" ? value["shellSource"] : "generated";
+  const hasEyeLevelResult = typeof value["eyeLevelResult"] === "string" && /^(https?:\/\/|\/)/.test(value["eyeLevelResult"]);
   if (source !== "generated") return { shellUrl: url, shellKey: key, shellSource: source };
-  if (value["shellApproved"] !== true) return { shellUrl: null, shellKey: null, shellSource: "generated" };
+  if (value["shellApproved"] !== true && !hasEyeLevelResult) return { shellUrl: null, shellKey: null, shellSource: "generated" };
   return { shellUrl: url, shellKey: key, shellSource: "generated", shellApproved: true };
 }
 function restoredShellCandidate(raw: unknown): ProposalShellCandidateDraft | null {

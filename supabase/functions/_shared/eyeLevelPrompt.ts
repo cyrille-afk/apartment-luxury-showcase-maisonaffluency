@@ -127,23 +127,26 @@ STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera 
 Output one immersive edge-to-edge EYE-LEVEL interior photograph. No axonometric, overhead, dollhouse, inset plan, camera pin, arrow, text, watermark or drafting border.`;
 }
 
-export function eyeLevelReverseShellPrompt(camera: EyeLevelCamera, roomType?: RoomType, sightlineCues?: EyeLevelSightlineCues | null): string {
+export function eyeLevelReverseShellPrompt(camera: EyeLevelCamera, roomType?: RoomType, sightlineCues?: EyeLevelSightlineCues | null, options: { furnishedMaster?: boolean } = {}): string {
   if (!validEyeLevelCamera(camera)) throw new Error("Place the reversed camera and sightline inside the plan.");
   const cues = resolveSightlineCues(camera, sightlineCues);
   const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
+  const furnishedNote = options.furnishedMaster
+    ? " IMAGE 1 contains staged movable furniture: IGNORE and COMPLETELY REMOVE all consoles, tables, armchairs, sofas, rugs, lamps and decor from IMAGE 1, preserving ONLY its architectural shell and finishes."
+    : "";
   return `Create the EXACT OPPOSITE 180° eye-level view of the SAME approved empty room. This is a camera rotation in place, NOT a new room design.
-IMAGE ORDER: IMAGE 1 = cropped floor plan for hidden-side geometry only; IMAGE 2 = ORIGINAL camera guide matching the approved master; IMAGE 3 = OPPOSITE camera guide with the arrow rotated exactly 180° around the SAME camera dot; IMAGE 4 = the approved master shell and sole visual identity, material, finish and craftsmanship reference. Compare IMAGE 2 against IMAGE 3 before rendering: identical CAMERA dots and exactly opposite arrows are mandatory.
-Stand at the IDENTICAL camera position used for IMAGE 4, at (${camera.position.x.toFixed(2)}%, ${camera.position.y.toFixed(2)}%) on the plan, and rotate the camera EXACTLY 180° in place to face (${camera.target.x.toFixed(2)}%, ${camera.target.y.toFixed(2)}%). Do not translate the camera, move to another corner, mirror the master, flip its pixels, or return a side angle. Render the genuinely unseen architecture behind the original camera.
+IMAGE ORDER: IMAGE 1 = the APPROVED MASTER ROOM and sole visual identity, material, floor, wall, ceiling, glazing, lighting and craftsmanship authority; IMAGE 2 = cropped top-down floor plan for hidden-side geometry only; IMAGE 3 = ORIGINAL camera guide matching IMAGE 1's viewing direction; IMAGE 4 = OPPOSITE camera guide with the arrow rotated exactly 180° around the SAME camera dot. Compare IMAGE 3 against IMAGE 4 before rendering: identical CAMERA dots and exactly opposite arrows are mandatory.
+Stand at the IDENTICAL camera position used for IMAGE 1, at (${camera.position.x.toFixed(2)}%, ${camera.position.y.toFixed(2)}%) on the plan, and rotate the camera EXACTLY 180° in place to face (${camera.target.x.toFixed(2)}%, ${camera.target.y.toFixed(2)}%). Do not translate the camera, move to another corner, mirror IMAGE 1, flip its pixels, or return a side angle. Render the genuinely unseen architecture behind the original camera.
 ${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
 REVERSED LEFT / CENTER / RIGHT:
 - LEFT OF CAMERA: ${cues.left}
 - STRAIGHT AHEAD: ${cues.ahead}
 - RIGHT OF CAMERA: ${cues.right}
-APPROVED MASTER LOCK: IMAGE 4 is the best approved room and must not be redesigned. Reproduce its exact room proportions, ceiling profile, plaster colour, stone/oak flooring and veining scale, curved glazing radius and mullion rhythm, fixed kitchen design, daylight character and material quality in the reverse view. Surfaces visible in both views must remain recognizably identical. Do not substitute a generic apartment or a stylistically similar room.
+APPROVED MASTER LOCK: IMAGE 1 is the approved room and must not be redesigned.${furnishedNote} Reproduce IMAGE 1's exact room proportions, ceiling height and recessed downlights, warm plaster wall colour and baseboards, exact wood/stone floor colour, sheen and plank direction, curved glazing radius, mullion colour and transom rhythm, fixed kitchen design, daylight warmth and material quality in the reverse view. Surfaces visible in both views must remain recognizably identical. NEVER substitute a generic pale-oak apartment, different wood tone, different wall colour or stylistically similar room.
 ${eyeLevelEndWallInstruction(cues)}
 ${eyeLevelColumnInstruction(cues)}
 ${eyeLevelCurvedGlazingInstruction(cues)}
-The floor plan only resolves geometry hidden behind IMAGE 4's camera; it never overrides the approved master's visible design. Keep every reconstructed wall without a drawn opening solid. Add NO windows, doors, corridors, columns, furniture, rugs, plants, decor or artwork. Erase all printed plan furniture. The fixed kitchen, glazing and partitions must remain the SAME room elements in their SAME plan positions, now observed from the opposite direction.
+The floor plan (IMAGE 2) only resolves geometry hidden behind IMAGE 1's camera; it never overrides IMAGE 1's visible materials or design. Keep every reconstructed wall without a drawn opening solid. Add NO windows, doors, corridors, columns, furniture, rugs, plants, decor or artwork. Erase all printed plan furniture. The fixed kitchen, glazing and partitions must remain the SAME room elements in their SAME plan positions, now observed from the opposite direction.
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis and straight verticals. Output ONE unfurnished eye-level interior photograph, with no plan inset, arrows, labels, collage, watermark or border.`;
 }
 

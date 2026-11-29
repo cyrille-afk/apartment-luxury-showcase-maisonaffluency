@@ -26,11 +26,14 @@ describe("eye-level proposal rules", () => {
     expect(reverseSightlineCues(original, originalCues)).toEqual({ left: "Curved glazing", ahead: defaultSightlineCues(reversed).ahead, right: "Dining wall" });
     const prompt = eyeLevelReverseShellPrompt(reversed, "living_room", reverseSightlineCues(original, originalCues));
     expect(prompt).toContain("EXACT OPPOSITE 180°");
-    expect(prompt).toContain("IMAGE 2 = ORIGINAL camera guide");
-    expect(prompt).toContain("IMAGE 3 = OPPOSITE camera guide");
-    expect(prompt).toContain("IMAGE 4 = the approved master shell");
+    expect(prompt).toContain("IMAGE 1 = the APPROVED MASTER ROOM");
+    expect(prompt).toContain("IMAGE 2 = cropped top-down floor plan");
+    expect(prompt).toContain("IMAGE 3 = ORIGINAL camera guide");
+    expect(prompt).toContain("IMAGE 4 = OPPOSITE camera guide");
     expect(prompt).toContain("NOT a new room design");
     expect(prompt).toContain("Do not translate the camera");
+    const furnishedPrompt = eyeLevelReverseShellPrompt(reversed, "living_room", reverseSightlineCues(original, originalCues), { furnishedMaster: true });
+    expect(furnishedPrompt).toContain("IGNORE and COMPLETELY REMOVE all consoles, tables, armchairs");
   });
   it("uses the requested 1.5m eye height and 30mm architectural lens", () => { expect(EYE_LEVEL_HEIGHT_M).toBe(1.5); expect(EYE_LEVEL_LENS_MM).toBe(30); expect(() => eyeLevelShellPrompt(camera)).not.toThrow(); });
   it("translates a left-pointing camera into explicit Left/Center/Right architectural cues and forbids invented openings", () => {
@@ -182,6 +185,11 @@ describe("eye-level proposal rules", () => {
   it("restores a generated shell that was approved", () => {
     const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellApproved: true, shellUrl: "https://example.com/ok.png", shellKey: "k", products: [] }, "plan");
     expect(restored?.shellUrl).toBe("https://example.com/ok.png"); expect(restored?.shellApproved).toBe(true);
+  });
+  it("restores a legacy generated shell when an eye-level proposal was already built on it", () => {
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellUrl: "https://example.com/ref2-shell.png", eyeLevelResult: "https://example.com/ref2-proposal.png", shellKey: "k", products: [] }, "plan");
+    expect(restored?.shellUrl).toBe("https://example.com/ref2-shell.png");
+    expect(restored?.shellApproved).toBe(true);
   });
   it("persists a reverse candidate with its own camera until explicit approval", () => {
     const reverseCamera = reverseEyeLevelCamera(upRightCamera);

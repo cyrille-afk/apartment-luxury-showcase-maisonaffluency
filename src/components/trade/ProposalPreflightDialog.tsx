@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowLeft, Camera, Crosshair, RefreshCw, Wand2 } from "lucide-react";
+import { ArrowLeft, Camera, Crosshair, RefreshCw, RotateCcw, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { cropRoomPlan, roomCropCamera, validRoomZone, type RoomZone } from "@/lib/roomZone";
 import { formatPinDimensions, formatPinProductLabel, type EyeLevelCamera, type EyeLevelSightlineCues, type ProposalProduct } from "@/lib/proposalRenderDraft";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../../supabase/functions/_shared/eyeLevelCamera";
@@ -9,14 +11,17 @@ import { renderFilterKey, renderFilterStyle, type RenderImageFilters } from "@/l
 import PrivateTradeImage from "./PrivateTradeImage";
 
 type Props = {
-  mode: "shell" | "proposal";
+  mode: "shell" | "reverse_shell" | "proposal";
   eyeLevel: boolean;
   planUrl: string;
   shellUrl: string | null;
   suppliedShell: boolean;
+  reverseMasterUrl?: string | null | undefined;
+  reverseMasterFurnished?: boolean | undefined;
   zone: RoomZone | null;
   camera: EyeLevelCamera | null;
   sightlineCues?: EyeLevelSightlineCues | null | undefined;
+  onSightlineCuesChange?: ((cues: EyeLevelSightlineCues) => void) | undefined;
   products: ProposalProduct[];
   activeProducts: ProposalProduct[];
   quality: string;
@@ -27,17 +32,18 @@ type Props = {
   onConfirm: () => void;
 };
 
-export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, zone, camera, sightlineCues, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
+export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, reverseMasterUrl, reverseMasterFurnished, zone, camera, sightlineCues, onSightlineCuesChange, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
   const [cropUrl, setCropUrl] = useState<string | null>(null);
   const [cropError, setCropError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const needsCrop = eyeLevel && validRoomZone(zone);
+  const isReverse = mode === "reverse_shell";
   const planFilterKey = renderFilterKey(planFilters);
   let previewCamera = camera;
   if (camera && needsCrop && zone) {
     try { previewCamera = roomCropCamera(camera, zone); } catch { previewCamera = null; }
   }
-  const bakeGuideInCrop = mode === "shell" && Boolean(previewCamera);
+  const bakeGuideInCrop = (mode === "shell" || isReverse) && Boolean(previewCamera);
   const cameraKey = previewCamera ? `${previewCamera.position.x.toFixed(2)},${previewCamera.position.y.toFixed(2)},${previewCamera.target.x.toFixed(2)},${previewCamera.target.y.toFixed(2)}` : "";
   useEffect(() => {
     if (!needsCrop || !zone) return;
@@ -56,11 +62,11 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
     <DialogContent className="w-[calc(100%-2rem)] max-w-5xl max-h-[90dvh] flex flex-col p-0 gap-0 overflow-hidden">
       <DialogHeader className="p-5 pl-14 sm:pl-5 pr-10 border-b border-border text-left">
         <DialogTitle className="font-display">Generation preflight</DialogTitle>
-        <DialogDescription>{mode === "shell" ? "Eye-Level Shell" : eyeLevel ? "Eye-Level Furniture Proposal" : "Axonometric Furniture Proposal"} · <span className="capitalize">{quality}</span></DialogDescription>
+        <DialogDescription>{isReverse ? "180° Reverse Eye-Level Shell" : mode === "shell" ? "Eye-Level Shell" : eyeLevel ? "Eye-Level Furniture Proposal" : "Axonometric Furniture Proposal"} · <span className="capitalize">{quality}</span></DialogDescription>
       </DialogHeader>
       <div className="overflow-y-auto min-h-0 p-5 grid gap-6 md:grid-cols-2">
         <section className="min-w-0 space-y-3">
-          <h3 className="font-display text-sm">{needsCrop ? zone?.room_name : "Room plan"}</h3>
+          <h3 className="font-display text-sm">{isReverse ? `${zone?.room_name ?? "Room"} · 180° Opposite Camera` : needsCrop ? zone?.room_name : "Room plan"}</h3>
           <div className="relative border border-border rounded-md overflow-hidden bg-muted/10">
             {image ? <PrivateTradeImage src={image} alt={needsCrop ? "Preflight room crop" : "Preflight room plan"} className="block w-full" style={needsCrop ? undefined : renderFilterStyle(planFilters)} /> : <div className="min-h-48 grid place-items-center text-sm text-muted-foreground">{cropError ? "Crop unavailable" : "Preparing room crop…"}</div>}
             {eyeLevel && image && previewCamera && !bakeGuideInCrop && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full text-primary" role="img" aria-label="Preflight camera position and sightline">
@@ -81,9 +87,28 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
             <p><span className="font-medium text-foreground">Ahead:</span> <span className="text-muted-foreground">{sightlineCues.ahead || "From plan"}</span></p>
             <p><span className="font-medium text-foreground">Right:</span> <span className="text-muted-foreground">{sightlineCues.right || "From plan"}</span></p>
           </div>}
+          {isReverse && sightlineCues && onSightlineCuesChange && <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
+            <p className="text-xs font-medium text-foreground">180° reversed sightlines (edit if needed)</p>
+            <div className="space-y-1">
+              <Label htmlFor="preflight-reverse-left" className="text-xs text-muted-foreground">Left of camera</Label>
+              <Input id="preflight-reverse-left" value={sightlineCues.left} maxLength={240} onChange={e => onSightlineCuesChange({ ...sightlineCues, left: e.target.value })} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="preflight-reverse-ahead" className="text-xs text-muted-foreground">Straight ahead</Label>
+              <Input id="preflight-reverse-ahead" value={sightlineCues.ahead} maxLength={240} onChange={e => onSightlineCuesChange({ ...sightlineCues, ahead: e.target.value })} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="preflight-reverse-right" className="text-xs text-muted-foreground">Right of camera</Label>
+              <Input id="preflight-reverse-right" value={sightlineCues.right} maxLength={240} onChange={e => onSightlineCuesChange({ ...sightlineCues, right: e.target.value })} />
+            </div>
+          </div>}
           {mode === "proposal" && shellUrl && <div className="space-y-2"><h3 className="font-display text-sm">{eyeLevel ? "Staging room" : "Empty room"}</h3><PrivateTradeImage src={shellUrl} alt="Preflight staging room" className="block w-full rounded-md border border-border" style={shellStyle} /></div>}
         </section>
-        <section className="min-w-0 space-y-3">
+        {isReverse ? <section className="min-w-0 space-y-3">
+          <h3 className="font-display text-sm">Approved master room (locked as IMAGE 1)</h3>
+          {reverseMasterUrl ? <PrivateTradeImage src={reverseMasterUrl} alt="Approved master room being reversed 180 degrees" className="block w-full rounded-md border border-border" style={shellStyle} /> : <div className="min-h-48 grid place-items-center rounded-md border border-dashed border-border text-sm text-muted-foreground">No approved room available</div>}
+          <p className="text-xs text-muted-foreground">The camera stays in place and rotates 180° using this exact room for flooring, plaster walls, ceiling, glazing mullions and daylight.{reverseMasterFurnished ? " Staged furniture in this image will be stripped so the reverse shell is empty." : ""}</p>
+        </section> : <section className="min-w-0 space-y-3">
           <h3 className="font-display text-sm">Selected items ({products.length}) · {activeProducts.length} in this room</h3>
           {mode === "shell" && <p className="text-xs text-muted-foreground">This generation creates the empty room only. Furniture is staged in the proposal.</p>}
           <ul className="divide-y divide-border">
@@ -103,13 +128,13 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
             })}
           </ul>
           {!products.length && <p className="text-sm text-muted-foreground">No furniture selected.</p>}
-        </section>
+        </section>}
       </div>
       <div className="border-t border-border p-4 space-y-3">
         {warning && <p role="alert" className="text-sm text-destructive">{warning}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={onClose}><ArrowLeft />Back to editing</Button>
-          <Button disabled={Boolean(warning || (needsCrop && !cropUrl))} onClick={onConfirm}><Wand2 />{mode === "shell" ? "Generate Eye-Level Shell" : `Generate Proposal (${activeProducts.length})`}</Button>
+          <Button disabled={Boolean(warning || (needsCrop && !cropUrl))} onClick={onConfirm}>{isReverse ? <RotateCcw /> : <Wand2 />}{isReverse ? "Generate 180° Reverse View" : mode === "shell" ? "Generate Eye-Level Shell" : `Generate Proposal (${activeProducts.length})`}</Button>
         </div>
       </div>
     </DialogContent>

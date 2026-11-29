@@ -185,7 +185,8 @@ export default function ProposalBuilder({
   const [surfacePickerOpen, setSurfacePickerOpen] = useState(false);
   const [qualityTier, setQualityTier] = useState<"draft" | "standard" | "premium">("standard");
   const [correctingPiece, setCorrectingPiece] = useState(false);
-  const [preflight, setPreflight] = useState<"shell" | "proposal" | null>(null);
+  const [preflight, setPreflight] = useState<"shell" | "reverse_shell" | "proposal" | null>(null);
+  const [reversePreflightCues, setReversePreflightCues] = useState<EyeLevelSightlineCues | null>(null);
   const [correctionUndo, setCorrectionUndo] = useState<{ before: string; after: string; view: "axonometric" | "eye-level"; productsBefore?: SelectedProduct[] } | null>(null);
   const [removingPieceId, setRemovingPieceId] = useState<string | null>(null);
   const cameraPlanUrl = emptyRoomUrl || sourcePlanUrl || furnishedImageUrl;
@@ -195,6 +196,9 @@ export default function ProposalBuilder({
   const stagingProducts = renderView === "eye-level" ? roomProducts : selectedProducts;
   const shellReady = Boolean(eyeLevelShell && (shellSource !== "generated" || sameShellKey(shellKey, currentShellKey)));
   const proposalBaseUrl = renderView === "eye-level" ? (shellReady ? eyeLevelShell : null) : emptyRoomUrl;
+  const approvedEmptyShell = eyeLevelShell && (shellSource !== "generated" || shellApproved) ? eyeLevelShell : null;
+  const reverseMasterUrl = approvedEmptyShell || viewResults["eye-level"] || (renderView === "eye-level" ? proposalResult : null);
+  const reverseMasterFurnished = !approvedEmptyShell && Boolean(reverseMasterUrl);
   const busy = generating || refining || shellGenerating || shellUploading || exportingPageTwo;
   const effectiveFor = useCallback((url: string | null | undefined) => effectiveRenderFilters(url, imageFilters, bakedFilterKeys), [imageFilters, bakedFilterKeys]);
   const styleFor = useCallback((url: string | null | undefined) => renderFilterStyle(effectiveFor(url)), [effectiveFor]);
@@ -258,28 +262,50 @@ export default function ProposalBuilder({
     setRenderView(view); setProposalResult(viewResults[view]); setProposalHistory(viewResults[view] ? [viewResults[view]] : []); setLockedIteration(null); setRenderError(null); setCadOverlayUrl(null);
   };
   const generateEyeLevelShell = () => { setRenderError(null); setPreflight("shell"); };
+  const openReverseShellPreflight = () => {
+    setRenderError(null);
+    if (camera && validEyeLevelCamera(camera)) {
+      try { setReversePreflightCues(reverseSightlineCues(camera, activeSightlineCues)); }
+      catch { setReversePreflightCues(activeSightlineCues); }
+    } else {
+      setReversePreflightCues(null);
+    }
+    setPreflight("reverse_shell");
+  };
   const generateProposal = () => { setExpanded(false); setRenderError(null); setPreflight("proposal"); };
+  let reversedPreviewCamera: EyeLevelCamera | null = null;
+  if (preflight === "reverse_shell" && camera && validEyeLevelCamera(camera)) {
+    try { reversedPreviewCamera = reverseEyeLevelCamera(camera); } catch { reversedPreviewCamera = null; }
+  }
   let preflightWarning: string | null = null;
   if (preflight === "shell") {
     if (!roomZone || !validRoomZone(roomZone)) preflightWarning = "Draw a crop around one room first.";
     else if (!camera || !validEyeLevelCamera(camera)) preflightWarning = "Place the camera and sightline inside this room crop.";
     else { try { roomCropCamera(camera, roomZone); } catch { preflightWarning = "Keep the camera and sightline inside this room crop."; } }
+  } else if (preflight === "reverse_shell") {
+    if (!reverseMasterUrl) preflightWarning = "Approve or load an eye-level room before reversing its view 180°.";
+    else if (!roomZone || !validRoomZone(roomZone)) preflightWarning = "Draw a crop around one room first.";
+    else if (!camera || !validEyeLevelCamera(camera)) preflightWarning = "Place the camera and sightline inside this room crop matching the master room.";
+    else if (!reversedPreviewCamera) preflightWarning = "Move the camera slightly inward from the crop edge before reversing 180°.";
+    else { try { roomCropCamera(camera, roomZone); roomCropCamera(reversedPreviewCamera, roomZone); } catch { preflightWarning = "Keep the camera and 180° opposite sightline inside this room crop."; } }
   } else if (preflight === "proposal") {
     if (!proposalBaseUrl) preflightWarning = renderView === "eye-level" ? "Generate the eye-level shell for this room crop first, then place your selected pieces on it." : "Prepare the empty room first.";
     else if (!stagingProducts.length) preflightWarning = "No selected pieces are assigned to this room.";
     else if (selectedProducts.length > 10 || selectedProducts.some(piece => !piece.image_url)) preflightWarning = "Every selected piece needs a reference photo; a proposal supports up to 10 pieces.";
     else if (renderView === "eye-level") { try { requireEyeLevelTargets(stagingProducts); } catch (error) { preflightWarning = error instanceof Error ? error.message : "Assign every furniture pin."; } }
   }
-  const runGenerateEyeLevelShell = async (retryCandidate?: EyeLevelShellCandidate, reverseRequested = false) => {
+  const runGenerateEyeLevelShell = async (retryCandidate?: EyeLevelShellCandidate, reverseRequested = false, customReverseCues?: EyeLevelSightlineCues | null) => {
     const reverse = reverseRequested || retryCandidate?.direction === "reverse";
     if (!camera || !validEyeLevelCamera(camera) || !currentShellKey || busy) return;
     setShellGenerating(true); setRenderError(null);
     if (!retryCandidate) setShellCandidate(null);
     try {
       if (!roomZone || !validRoomZone(roomZone) || !user) throw new Error("Draw a crop around one room before generating its shell.");
-      if (reverse && (!eyeLevelShell || !shellReady || (shellSource === "generated" && !shellApproved))) throw new Error("Approve the current room shell before generating its reverse view.");
+      if (reverse && !reverseMasterUrl) throw new Error("Approve or load an eye-level room before generating its 180° reverse view.");
       const generationCamera = reverse ? reverseEyeLevelCamera(camera) : camera;
-      const generationCues = reverse ? reverseSightlineCues(camera, activeSightlineCues) : activeSightlineCues;
+      const generationCues = reverse
+        ? (customReverseCues ?? retryCandidate?.sightlineCues ?? reverseSightlineCues(camera, activeSightlineCues))
+        : activeSightlineCues;
       const generationKey = eyeLevelCameraKey(cameraPlanUrl, generationCamera) + JSON.stringify(roomZone) + (generationCues ? JSON.stringify(generationCues) : "");
       const localCamera = roomCropCamera(generationCamera, roomZone);
       const originalLocalCamera = reverse ? roomCropCamera(camera, roomZone) : null;
@@ -291,7 +317,7 @@ export default function ProposalBuilder({
       const cameraGuideImageUrl = await asDataUrl(cameraGuide);
       const originalCameraGuideImageUrl = originalCameraGuide ? await asDataUrl(originalCameraGuide) : null;
       const croppedUrl = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/room-crop-${crypto.randomUUID()}.png`,crop,"image/png");
-      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: generationCues, roomType: roomZone.room_type, qualityTier, reverseOfApprovedShell: reverse, ...(reverse ? { masterVerified: true, reverseMasterImageUrl: eyeLevelShell, originalCameraGuideImageUrl } : {}), shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
+      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: generationCues, roomType: roomZone.room_type, qualityTier, reverseOfApprovedShell: reverse, ...(reverse ? { masterVerified: true, reverseMasterImageUrl: reverseMasterUrl, reverseMasterFurnished, originalCameraGuideImageUrl } : {}), shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
       if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, reverse ? "Reverse shell generation failed." : "Eye-level shell generation failed."));
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
@@ -1606,7 +1632,7 @@ export default function ProposalBuilder({
 
   return (
     <div className="min-w-0 space-y-6">
-      {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} zone={roomZone} camera={camera} sightlineCues={activeSightlineCues} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} planFilters={effectiveFor(cameraPlanUrl)} shellStyle={styleFor(proposalBaseUrl)} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else void runGenerateProposal(); }} />}
+      {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} reverseMasterUrl={preflight === "reverse_shell" ? reverseMasterUrl : null} reverseMasterFurnished={preflight === "reverse_shell" ? reverseMasterFurnished : false} zone={roomZone} camera={preflight === "reverse_shell" ? reversedPreviewCamera : camera} sightlineCues={preflight === "reverse_shell" ? reversePreflightCues : activeSightlineCues} onSightlineCuesChange={preflight === "reverse_shell" ? setReversePreflightCues : undefined} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} planFilters={effectiveFor(cameraPlanUrl)} shellStyle={styleFor(preflight === "reverse_shell" ? reverseMasterUrl : proposalBaseUrl)} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else if (mode === "reverse_shell") void runGenerateEyeLevelShell(undefined, true, reversePreflightCues); else void runGenerateProposal(); }} />}
       {shellCandidate && <EyeLevelShellReviewDialog candidate={shellCandidate} generating={shellGenerating} error={renderError} onApprove={approveShellCandidate} onRetry={() => { void runGenerateEyeLevelShell(shellCandidate); }} onClose={() => { setShellCandidate(null); setRenderError(null); }} />}
       {removingPieceId && proposalResult && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts.some(piece => piece.id === removingPieceId) ? stagingProducts : selectedProducts} removal initialPieceId={removingPieceId} filters={effectiveFor(proposalResult)} onClose={() => setRemovingPieceId(null)} onApply={applyPieceRemoval} />}
       {/* Hidden file input for external uploads */}
@@ -1740,7 +1766,7 @@ export default function ProposalBuilder({
           {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}% crop · {roomProducts.length} assigned pieces</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
-            {eyeLevelShell && shellReady && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={() => { void runGenerateEyeLevelShell(undefined, true); }} title="Keep this approved room and rotate its camera 180° in place"><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? "Reversing Approved Shell…" : "Reverse View · 180°"}</Button>}
+            {reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight} title="Keep this approved room as visual master and rotate its camera 180° in place"><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? "Reversing Approved Room…" : "Reverse View · 180°"}</Button>}
             {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
               setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setShellApproved(true); setRenderError(null);
@@ -1811,6 +1837,7 @@ export default function ProposalBuilder({
               {/* Refinement prompt */}
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" disabled={busy || !stagingProducts.length} onClick={() => setCorrectingPiece(true)}><RefreshCw className="size-3.5" />Correct one piece</Button>
+                {renderView === "eye-level" && reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight}><RotateCcw className="size-3.5" />Reverse View · 180°</Button>}
                 {correctionUndo?.view === renderView && correctionUndo.after === proposalResult && <Button size="sm" variant="ghost" disabled={busy} onClick={undoPieceCorrection}><Undo2 className="size-3.5" />{correctionUndo.productsBefore ? "Undo room edit" : "Undo correction"}</Button>}
               </div>
               {surfaceDialog}

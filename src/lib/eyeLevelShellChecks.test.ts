@@ -87,14 +87,16 @@ describe("eye-level shell architecture gate", () => {
   it("checks the reverse candidate against both the approved master and the opposite camera", () => {
     const prompt = reverseShellInspectionPrompt(cues);
     expect(prompt).toContain("Compare FIVE images");
-    expect(prompt).toContain("IMAGE 2: ORIGINAL camera guide");
-    expect(prompt).toContain("IMAGE 3: OPPOSITE camera guide");
-    expect(prompt).toContain("IMAGE 4: the APPROVED ORIGINAL MASTER SHELL");
+    expect(prompt).toContain("IMAGE 1: the APPROVED ORIGINAL MASTER ROOM");
+    expect(prompt).toContain("IMAGE 2: the complete cropped top-down floor plan");
+    expect(prompt).toContain("IMAGE 3: ORIGINAL camera guide");
+    expect(prompt).toContain("IMAGE 4: OPPOSITE camera guide");
     expect(prompt).toContain("IMAGE 5: the candidate reverse eye-level empty-room render");
     expect(prompt).toContain("EXACTLY 180° in the opposite direction");
     expect(prompt).toContain("False for the original direction, a translated camera, a side angle, a mirrored/flipped master");
     expect(prompt).toContain("APPROVED MASTER CONSISTENCY");
-    expect(reverseShellRetryFeedback([{ code: "wrong_camera", message: "Wrong direction" }], exactShell, cues)).toContain("rotate its camera EXACTLY 180° IN PLACE");
+    expect(reverseShellRetryFeedback([{ code: "wrong_camera", message: "Wrong direction" }], exactShell, cues)).toContain("rotate IMAGE 1's camera EXACTLY 180° IN PLACE");
+    expect(reverseShellInspectionPrompt(cues, { furnishedMaster: true })).toContain("IMAGE 1 contains staged furniture that must be ignored as reference");
   });
   it("rejects incomplete inspection data instead of accepting an unchecked room", () => {
     expect(() => parseShellInspectionReport({ ...exactShell, onlyDrawnOpenings: undefined })).toThrow("incomplete fields");

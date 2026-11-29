@@ -165,23 +165,29 @@ ${curvedGlazingRule}
 Do not guess approval. If the crop does not support the candidate, mark the relevant field false.`;
 }
 
-export function reverseShellInspectionPrompt(cues: EyeLevelSightlineCues): string {
+export function reverseShellInspectionPrompt(cues: EyeLevelSightlineCues, options: { furnishedMaster?: boolean } = {}): string {
+  const furnishedNote = options.furnishedMaster
+    ? " (IMAGE 1 contains staged furniture that must be ignored as reference; IMAGE 5 itself MUST still be 100% empty of movable furniture.)"
+    : "";
   const base = shellInspectionPrompt(cues)
     .replaceAll("IMAGE 3", "IMAGE 5")
     .replace("Compare THREE images:", "Compare FIVE images:")
     .replace(
-      "- IMAGE 2: the same crop with a CAMERA dot and VIEW DIRECTION arrow. Stand at CAMERA and face the arrow tip. In image coordinates +x is right and +y is down.",
-      "- IMAGE 2: ORIGINAL camera guide matching the approved master.\n- IMAGE 3: OPPOSITE camera guide. Its CAMERA dot must be identical to IMAGE 2 and its VIEW DIRECTION arrow exactly 180° opposite. In image coordinates +x is right and +y is down.\n- IMAGE 4: the APPROVED ORIGINAL MASTER SHELL photographed along IMAGE 2's arrow. This is the visual identity, material and fixed-built-in authority.\n- IMAGE 5: the candidate reverse eye-level empty-room render, which must follow IMAGE 3's opposite arrow.",
+      "- IMAGE 1: the complete cropped top-down floor plan, possibly inside a neutral matte. This is the ONLY architectural authority.\n- IMAGE 2: the same crop with a CAMERA dot and VIEW DIRECTION arrow. Stand at CAMERA and face the arrow tip. In image coordinates +x is right and +y is down.",
+      `- IMAGE 1: the APPROVED ORIGINAL MASTER ROOM photographed along IMAGE 3's arrow. This is the visual identity, floor/wall/ceiling material, glazing mullion and lighting authority.${furnishedNote}\n- IMAGE 2: the complete cropped top-down floor plan. This is the plan geometry authority for the unseen opposite side.\n- IMAGE 3: ORIGINAL camera guide matching IMAGE 1.\n- IMAGE 4: OPPOSITE camera guide. Its CAMERA dot must be identical to IMAGE 3 and its VIEW DIRECTION arrow exactly 180° opposite. In image coordinates +x is right and +y is down.\n- IMAGE 5: the candidate reverse eye-level empty-room render, which must follow IMAGE 4's opposite arrow.`,
     )
+    .replaceAll("supported by IMAGE 1", "supported by IMAGE 2 and consistent with IMAGE 1")
+    .replaceAll("what IMAGE 1 and the sightline", "what IMAGE 2 and the sightline")
+    .replaceAll("drawn in IMAGE 1", "drawn in IMAGE 2")
     .replace(
       "2. cameraDirectionMatches: true only when IMAGE 5 is plausibly photographed from the marked position facing the arrow, not from another corner or the reverse direction.",
-      "2. cameraDirectionMatches: compare IMAGE 2's original arrow with IMAGE 3's opposite arrow before judging IMAGE 5. True only when IMAGE 5 is photographed from the SAME marked camera position as IMAGE 4 but facing EXACTLY 180° in the opposite direction. Architecture visible ahead in the master must be behind the reverse camera, not still ahead. False for the original direction, a translated camera, a side angle, a mirrored/flipped master, or another corner.",
+      "2. cameraDirectionMatches: compare IMAGE 3's original arrow with IMAGE 4's opposite arrow before judging IMAGE 5. True only when IMAGE 5 is photographed from the SAME marked camera position as IMAGE 1 but facing EXACTLY 180° in the opposite direction. Architecture visible ahead in IMAGE 1 must be behind the reverse camera, not still ahead. False for the original direction, a translated camera, a side angle, a mirrored/flipped master, or another corner.",
     );
-  return `${base}\nAPPROVED MASTER CONSISTENCY: IMAGE 5 must be the unseen opposite side of the EXACT room in IMAGE 4, not a redesign. Set architectureMatchesCrop=false for changed room proportions, ceiling profile, floor/plaster materials, glazing radius/mullions, or fixed kitchen design. Any surface visible in both views must be recognizably identical. The plan resolves hidden geometry only and never authorizes changing the approved master's visible design.`;
+  return `${base}\nAPPROVED MASTER CONSISTENCY: IMAGE 5 must be the unseen opposite side of the EXACT room in IMAGE 1, not a redesign. Set architectureMatchesCrop=false for changed room proportions, ceiling profile, wood/stone floor colour or material, plaster wall tone, glazing radius/mullions, or fixed kitchen design (e.g. substituting a generic pale-oak room when IMAGE 1 has warm dark wood flooring). Any surface visible in both views must be recognizably identical. The floor plan (IMAGE 2) resolves hidden geometry only and never authorizes changing IMAGE 1's visible design.`;
 }
 
 export function reverseShellRetryFeedback(violations: ShellViolation[], report: ShellInspectionReport | null, cues: EyeLevelSightlineCues): string {
-  return `REVERSE VIEW RETRY: compare ORIGINAL guide IMAGE 2 with OPPOSITE guide IMAGE 3, keep the APPROVED MASTER SHELL as IMAGE 4 and rotate its camera EXACTLY 180° IN PLACE. Architecture ahead in the master must be behind the reverse camera. Do not create a different room, mirror the master, move the camera or reuse a rejected candidate.\n${shellRetryFeedback(violations, report, cues)}`;
+  return `REVERSE VIEW RETRY: keep APPROVED MASTER ROOM IMAGE 1's exact wood/stone floor colour, wall plaster tone, ceiling, glazing mullions and lighting. Compare ORIGINAL guide IMAGE 3 with OPPOSITE guide IMAGE 4 on floor plan IMAGE 2 and rotate IMAGE 1's camera EXACTLY 180° IN PLACE. Architecture ahead in IMAGE 1 must be behind the reverse camera. Do not create a different pale-oak room, mirror IMAGE 1, move the camera or reuse a rejected candidate.\n${shellRetryFeedback(violations, report, cues)}`;
 }
 
 export function shellRetryFeedback(violations: ShellViolation[], report: ShellInspectionReport | null, cues: EyeLevelSightlineCues): string {
