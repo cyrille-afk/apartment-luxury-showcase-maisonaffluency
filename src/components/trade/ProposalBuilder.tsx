@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import BeforeAfterSplit from "./BeforeAfterSplit";
 import FurnitureCorrectionDialog from "./FurnitureCorrectionDialog";
 import ProposalPreflightDialog from "./ProposalPreflightDialog";
+import DeveloperRenderCropDialog from "./DeveloperRenderCropDialog";
 import { createActiveDraftQuote } from "@/lib/activeProjectId";
 
 import {
@@ -136,6 +137,7 @@ export default function ProposalBuilder({
   const externalFileRef = useRef<HTMLInputElement>(null);
   const shellFileRef = useRef<HTMLInputElement>(null);
   const [shellUploading, setShellUploading] = useState(false);
+  const [shellDraftFile, setShellDraftFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [creatingPresentation, setCreatingPresentation] = useState(false);
   const [showPrices, setShowPrices] = useState(true);
@@ -219,17 +221,30 @@ export default function ProposalBuilder({
     setSelectedProducts(previous => previous.map(p => { const { target,...rest } = p;return rest; }));
     setViewResults(previous => ({ ...previous,"eye-level": null }));setProposalResult(null);setProposalHistory([]);setLockedIteration(null);
   };
-  const uploadShell = async (file: File | undefined) => {
-    if (!file || !user || busy) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) { setRenderError("Choose a JPEG, PNG or WebP room image under 20 MB."); return; }
+  const selectShellFile = (file: File | undefined) => {
+    if (!file || busy) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) {
+      setRenderError("Choose a JPEG, PNG or WebP room image under 20 MB.");
+    } else {
+      setRenderError(null);
+      setShellDraftFile(file);
+    }
+    if (shellFileRef.current) shellFileRef.current.value = "";
+  };
+  const uploadShell = async (file: File) => {
+    if (!user || shellUploading) throw new Error("Sign in again before uploading this room image.");
     setShellUploading(true); setRenderError(null);
     try {
-      const bitmap = await createImageBitmap(file); bitmap.close();
-      const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png";
-      const url = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/shell-${crypto.randomUUID()}.${ext}`, file, file.type);
+      const url = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/shell-${crypto.randomUUID()}.jpg`, file, file.type);
       replaceShell(url, "upload");
-    } catch { setRenderError("The room image couldn’t be uploaded. Your current shell is unchanged."); }
-    finally { setShellUploading(false); if (shellFileRef.current) shellFileRef.current.value = ""; }
+      setShellDraftFile(null);
+    } catch (cause) {
+      const message = cause instanceof Error && cause.message === "Sign in again before uploading this room image."
+        ? cause.message
+        : "The room image couldn’t be uploaded. Your current shell is unchanged.";
+      setRenderError(message);
+      throw new Error(message);
+    } finally { setShellUploading(false); }
   };
   const updateTarget = (id: string, target: EyeLevelTarget | null) => {
     setSelectedProducts(previous => previous.map(piece => { if (piece.id !== id) return piece; const { target: oldTarget, ...rest } = piece; return target ? { ...rest, target } : rest; }));
@@ -1692,7 +1707,7 @@ export default function ProposalBuilder({
           <h3 className="font-display text-xs text-muted-foreground uppercase">Empty Eye-Level Shell</h3>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" className="h-auto min-h-9 whitespace-normal text-left" disabled={busy} onClick={() => shellFileRef.current?.click()}><Upload />{shellUploading ? "Uploading Room Image…" : "Upload Developer Render / Empty Room Photo"}</Button>
-            <input ref={shellFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => void uploadShell(e.target.files?.[0])} />
+            <input ref={shellFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Developer render or empty room photo" onChange={e => selectShellFile(e.target.files?.[0])} />
             <SandboxShellCapture disabled={busy} onCapture={captureShell} />
           </div>
           {eyeLevelShell ? <EyeLevelPlacementShell url={eyeLevelShell} products={roomProducts} disabled={busy} imageStyle={styleFor(eyeLevelShell)} onTarget={updateTarget} onRemove={lockedProducts?.length ? undefined : removeProduct} /> : <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">{shellGenerating ? "Generating interior…" : "Eye-level shell pending"}</div>}
@@ -2069,6 +2084,13 @@ export default function ProposalBuilder({
       </div>
 
       }
+      {shellDraftFile && <DeveloperRenderCropDialog
+        file={shellDraftFile}
+        uploading={shellUploading}
+        replacesExisting={Boolean(eyeLevelShell)}
+        onCancel={() => setShellDraftFile(null)}
+        onUse={uploadShell}
+      />}
       <Dialog open={showCadOverlay} onOpenChange={setShowCadOverlay}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>

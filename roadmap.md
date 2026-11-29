@@ -1,5 +1,8 @@
 # Roadmap
 
+## Guided developer-render upload
+- [x] Add fit, crop, zoom and aspect controls followed by an exact-output preview; upload only after explicit confirmation while preserving the existing shell/pins on cancel or failure. Five crop tests plus 23 nearby regressions pass; real signed-in desktop upload and phone crop/preview/cancel pass, with the temporary private upload removed.
+
 ## Eye-level sightline and empty-shell fidelity
 - [x] Correct screen-space left/right normals and up-right auto-sightlines; refresh cues when the arrow changes orientation without overwriting edits for an unchanged direction. Legacy automatic up-right cues upgrade on restore and at the server boundary; custom descriptions remain unchanged.
 - [x] Strengthen shell generation to erase every printed furniture symbol and retain only architecture and explicitly drawn fixed kitchen built-ins. 31 focused regressions and boot/deploy/live checks pass; an isolated real up-right render placed the kitchen left, curved glazing right, and no movable furniture. Temporary role and image removed.
