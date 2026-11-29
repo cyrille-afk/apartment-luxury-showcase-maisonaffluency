@@ -2,6 +2,7 @@
 
 ## Guided developer-render upload
 - [x] Add fit, crop, zoom and aspect controls followed by an exact-output preview; upload only after explicit confirmation while preserving the existing shell/pins on cancel or failure. Five crop tests plus 23 nearby regressions pass; real signed-in desktop upload and phone crop/preview/cancel pass, with the temporary private upload removed.
+- [x] Add account-scoped named crop presets (`developer_render_crop_presets` with owner-only RLS) saving aspect ratio, zoom, and normalized focal centre so identical framing reapplies across future renders and viewport sizes, with save, update-by-name, apply, and delete controls. Eight unit tests and signed-in desktop/390px phone E2E checks pass; temporary test preset removed.
 
 ## Eye-level sightline and empty-shell fidelity
 - [x] Correct screen-space left/right normals and up-right auto-sightlines; refresh cues when the arrow changes orientation without overwriting edits for an unchanged direction. Legacy automatic up-right cues upgrade on restore and at the server boundary; custom descriptions remain unchanged.

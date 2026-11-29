@@ -1,9 +1,31 @@
+export const CROP_ASPECTS = [
+  { key: "original", label: "Original" },
+  { key: "16:9", label: "16:9" },
+  { key: "4:3", label: "4:3" },
+  { key: "3:2", label: "3:2" },
+] as const;
+
+export type CropAspectKey = (typeof CROP_ASPECTS)[number]["key"];
 export type CropSize = { width: number; height: number };
 export type CropOffset = { x: number; y: number };
+export type CropCenter = { x: number; y: number };
 export type CropSourceRect = { x: number; y: number; width: number; height: number };
+
+export const MIN_CROP_ZOOM = 1;
+export const MAX_CROP_ZOOM = 4;
 
 function assertPositive(size: CropSize): void {
   if (size.width <= 0 || size.height <= 0) throw new Error("Crop dimensions must be positive.");
+}
+
+function clampUnit(value: number): number {
+  if (!Number.isFinite(value)) return 0.5;
+  return Math.min(1, Math.max(0, value));
+}
+
+export function clampCropZoom(zoom: number): number {
+  if (!Number.isFinite(zoom)) return MIN_CROP_ZOOM;
+  return Math.round(Math.min(MAX_CROP_ZOOM, Math.max(MIN_CROP_ZOOM, zoom)) * 100) / 100;
 }
 
 /** Smallest scale that fills the crop frame without exposing empty pixels. */
@@ -49,6 +71,31 @@ export function cropSourceRect(offset: CropOffset, image: CropSize, frame: CropS
     width,
     height,
   };
+}
+
+/** Capture the crop's focal centre in normalized [0, 1] image coordinates for preset reuse. */
+export function cropPresetCenter(offset: CropOffset, image: CropSize, frame: CropSize, scale: number): CropCenter {
+  const source = cropSourceRect(offset, image, frame, scale);
+  return {
+    x: clampUnit((source.x + source.width / 2) / image.width),
+    y: clampUnit((source.y + source.height / 2) / image.height),
+  };
+}
+
+/** Restore a preset's normalized focal centre onto any frame size or render resolution. */
+export function cropOffsetForCenter(center: CropCenter, image: CropSize, frame: CropSize, scale: number): CropOffset {
+  assertPositive(image);
+  assertPositive(frame);
+  if (scale <= 0) throw new Error("Crop scale must be positive.");
+  return clampCropOffset(
+    {
+      x: frame.width / 2 - clampUnit(center.x) * image.width * scale,
+      y: frame.height / 2 - clampUnit(center.y) * image.height * scale,
+    },
+    image,
+    frame,
+    scale,
+  );
 }
 
 /** Preserve source resolution where practical while bounding browser memory and upload size. */

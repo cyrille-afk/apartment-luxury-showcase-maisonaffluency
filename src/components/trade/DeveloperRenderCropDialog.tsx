@@ -3,25 +3,30 @@ import { ArrowLeft, ArrowRight, Check, Crop, Maximize2, Move, ZoomIn, ZoomOut } 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import DeveloperRenderCropPresetsBar from "./DeveloperRenderCropPresetsBar";
 import {
+  CROP_ASPECTS,
   centerCropOffset,
   clampCropOffset,
+  clampCropZoom,
   cropCoverScale,
+  cropOffsetForCenter,
   cropOutputSize,
+  cropPresetCenter,
   cropSourceRect,
+  type CropAspectKey,
   type CropOffset,
   type CropSize,
 } from "@/lib/developerRenderCrop";
+import {
+  deleteDeveloperRenderCropPreset,
+  listDeveloperRenderCropPresets,
+  saveDeveloperRenderCropPreset,
+  type DeveloperRenderCropPreset,
+} from "@/lib/developerRenderCropPresets";
 
-const ASPECTS = [
-  { key: "original", label: "Original" },
-  { key: "16:9", label: "16:9" },
-  { key: "4:3", label: "4:3" },
-  { key: "3:2", label: "3:2" },
-] as const;
-
-type AspectKey = (typeof ASPECTS)[number]["key"];
 type PreparedPreview = { file: File; url: string; width: number; height: number };
+type FrameMetric = CropSize & { aspect: CropAspectKey };
 
 type Props = {
   file: File;
@@ -31,7 +36,7 @@ type Props = {
   onUse: (file: File) => Promise<void>;
 };
 
-const aspectValue = (key: AspectKey, image: CropSize | null): number => {
+const aspectValue = (key: CropAspectKey, image: CropSize | null): number => {
   if (key === "original") return image ? image.width / image.height : 16 / 9;
   const [width, height] = key.split(":").map(Number);
   return (width ?? 16) / (height ?? 9);
@@ -42,28 +47,49 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
   const frameRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const cropIdentityRef = useRef<string | null>(null);
+  const pendingPresetRef = useRef<DeveloperRenderCropPreset | null>(null);
   const zoomRef = useRef(1);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
   const [imageSize, setImageSize] = useState<CropSize | null>(null);
-  const [frameSize, setFrameSize] = useState<CropSize>({ width: 0, height: 0 });
-  const [aspect, setAspect] = useState<AspectKey>("original");
+  const [frameMetric, setFrameMetric] = useState<FrameMetric>({ width: 0, height: 0, aspect: "original" });
+  const [aspect, setAspect] = useState<CropAspectKey>("original");
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState<CropOffset>({ x: 0, y: 0 });
   const [step, setStep] = useState<"crop" | "preview">("crop");
   const [preview, setPreview] = useState<PreparedPreview | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [presets, setPresets] = useState<DeveloperRenderCropPreset[]>([]);
+  const [presetsLoading, setPresetsLoading] = useState(true);
+  const [presetsError, setPresetsError] = useState<string | null>(null);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const busy = uploading || preparing;
   const ratio = aspectValue(aspect, imageSize);
-  const ready = Boolean(imageSize && frameSize.width > 0 && frameSize.height > 0);
+  const frameSize: CropSize = { width: frameMetric.width, height: frameMetric.height };
+  const ready = Boolean(imageSize && frameSize.width > 0 && frameSize.height > 0 && frameMetric.aspect === aspect);
   const baseScale = ready && imageSize ? cropCoverScale(imageSize, frameSize) : 1;
   const scale = baseScale * zoom;
   zoomRef.current = zoom;
 
   useEffect(() => {
+    let cancelled = false;
+    setPresetsLoading(true);
+    setPresetsError(null);
+    listDeveloperRenderCropPresets()
+      .then(items => { if (!cancelled) setPresets(items); })
+      .catch(cause => {
+        if (!cancelled) setPresetsError(cause instanceof Error ? cause.message : "Saved crop presets couldn’t be loaded.");
+      })
+      .finally(() => { if (!cancelled) setPresetsLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     const url = URL.createObjectURL(file);
     setSourceUrl(url);
     cropIdentityRef.current = null;
+    pendingPresetRef.current = null;
+    setActivePresetId(null);
     setImageSize(null);
     setAspect("original");
     setZoom(1);
@@ -83,28 +109,40 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
     if (!frame || step !== "crop") return;
     const measure = () => {
       const rect = frame.getBoundingClientRect();
-      const next = { width: rect.width, height: rect.height };
-      setFrameSize(previous => previous.width === next.width && previous.height === next.height ? previous : next);
+      const next: FrameMetric = { width: rect.width, height: rect.height, aspect };
+      setFrameMetric(previous =>
+        previous.width === next.width && previous.height === next.height && previous.aspect === next.aspect ? previous : next,
+      );
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [ratio, step, sourceUrl]);
+  }, [aspect, ratio, step, sourceUrl]);
 
   useEffect(() => {
-    if (!imageSize || frameSize.width <= 0 || frameSize.height <= 0) return;
-    const nextScale = cropCoverScale(imageSize, frameSize);
+    if (!imageSize || frameMetric.width <= 0 || frameMetric.height <= 0 || frameMetric.aspect !== aspect) return;
+    const nextFrame: CropSize = { width: frameMetric.width, height: frameMetric.height };
+    const nextScale = cropCoverScale(imageSize, nextFrame);
     const identity = `${aspect}:${imageSize.width}x${imageSize.height}`;
+    const pending = pendingPresetRef.current;
+    if (pending && pending.aspect === aspect) {
+      pendingPresetRef.current = null;
+      const nextZoom = clampCropZoom(pending.zoom);
+      cropIdentityRef.current = identity;
+      setZoom(nextZoom);
+      setOffset(cropOffsetForCenter({ x: pending.centerX, y: pending.centerY }, imageSize, nextFrame, nextScale * nextZoom));
+      return;
+    }
     if (cropIdentityRef.current === identity) {
-      setOffset(previous => clampCropOffset(previous, imageSize, frameSize, nextScale * zoomRef.current));
+      setOffset(previous => clampCropOffset(previous, imageSize, nextFrame, nextScale * zoomRef.current));
       return;
     }
     cropIdentityRef.current = identity;
     setZoom(1);
-    setOffset(centerCropOffset(imageSize, frameSize, nextScale));
-  }, [aspect, imageSize, frameSize]);
+    setOffset(centerCropOffset(imageSize, nextFrame, nextScale));
+  }, [aspect, imageSize, frameMetric]);
 
   const displaySize = useMemo(() => imageSize ? {
     width: imageSize.width * scale,
@@ -113,7 +151,9 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
 
   const changeZoom = (nextValue: number) => {
     if (!ready || !imageSize) return;
-    const nextZoom = Math.round(Math.min(4, Math.max(1, nextValue)) * 100) / 100;
+    pendingPresetRef.current = null;
+    setActivePresetId(null);
+    const nextZoom = clampCropZoom(nextValue);
     const nextScale = baseScale * nextZoom;
     setOffset(previous => clampCropOffset({
       x: frameSize.width / 2 - ((frameSize.width / 2 - previous.x) / scale) * nextScale,
@@ -124,7 +164,43 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
 
   const pan = (dx: number, dy: number) => {
     if (!imageSize || !ready) return;
+    pendingPresetRef.current = null;
+    setActivePresetId(null);
     setOffset(previous => clampCropOffset({ x: previous.x + dx, y: previous.y + dy }, imageSize, frameSize, scale));
+  };
+
+  const applyPreset = (preset: DeveloperRenderCropPreset) => {
+    setError(null);
+    setActivePresetId(preset.id);
+    if (imageSize && frameMetric.width > 0 && frameMetric.height > 0 && frameMetric.aspect === preset.aspect) {
+      const nextFrame: CropSize = { width: frameMetric.width, height: frameMetric.height };
+      const nextZoom = clampCropZoom(preset.zoom);
+      const nextScale = cropCoverScale(imageSize, nextFrame) * nextZoom;
+      pendingPresetRef.current = null;
+      cropIdentityRef.current = `${preset.aspect}:${imageSize.width}x${imageSize.height}`;
+      setZoom(nextZoom);
+      setOffset(cropOffsetForCenter({ x: preset.centerX, y: preset.centerY }, imageSize, nextFrame, nextScale));
+      return;
+    }
+    pendingPresetRef.current = preset;
+    setAspect(preset.aspect);
+  };
+
+  const savePreset = async (name: string, existing?: DeveloperRenderCropPreset) => {
+    if (!imageSize || !ready) return;
+    const center = cropPresetCenter(offset, imageSize, frameSize, scale);
+    const saved = await saveDeveloperRenderCropPreset(
+      { name, aspect, zoom, centerX: center.x, centerY: center.y },
+      existing,
+    );
+    setPresets(previous => [saved, ...previous.filter(item => item.id !== saved.id)]);
+    setActivePresetId(saved.id);
+  };
+
+  const deletePreset = async (preset: DeveloperRenderCropPreset) => {
+    await deleteDeveloperRenderCropPreset(preset.id);
+    setPresets(previous => previous.filter(item => item.id !== preset.id));
+    setActivePresetId(previous => previous === preset.id ? null : previous);
   };
 
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -227,17 +303,29 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
                   <p className="text-xs text-muted-foreground">{imageSize ? `${imageSize.width} × ${imageSize.height} px original` : "Loading image…"}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready} onClick={() => { setAspect("original"); setZoom(1); if (aspect === "original" && imageSize) setOffset(centerCropOffset(imageSize, frameSize, baseScale)); }}><Maximize2 />Fit whole image</Button>
-                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready || !imageSize} onClick={() => { if (imageSize) { setZoom(1); setOffset(centerCropOffset(imageSize, frameSize, baseScale)); } }}><Crop />Fill frame</Button>
+                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready} onClick={() => { pendingPresetRef.current = null; setActivePresetId(null); setAspect("original"); setZoom(1); if (aspect === "original" && imageSize) setOffset(centerCropOffset(imageSize, frameSize, baseScale)); }}><Maximize2 />Fit whole image</Button>
+                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready || !imageSize} onClick={() => { if (imageSize) { pendingPresetRef.current = null; setActivePresetId(null); setZoom(1); setOffset(centerCropOffset(imageSize, frameSize, baseScale)); } }}><Crop />Fill frame</Button>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-1 text-xs text-muted-foreground">Frame</span>
                 <div className="flex flex-wrap gap-1" role="group" aria-label="Crop aspect ratio">
-                  {ASPECTS.map(option => <Button key={option.key} type="button" size="sm" variant={aspect === option.key ? "default" : "outline"} aria-pressed={aspect === option.key} disabled={busy || !imageSize} onClick={() => setAspect(option.key)}>{option.label}</Button>)}
+                  {CROP_ASPECTS.map(option => <Button key={option.key} type="button" size="sm" variant={aspect === option.key ? "default" : "outline"} aria-pressed={aspect === option.key} disabled={busy || !imageSize} onClick={() => { pendingPresetRef.current = null; setActivePresetId(null); setAspect(option.key); }}>{option.label}</Button>)}
                 </div>
               </div>
+
+              <DeveloperRenderCropPresetsBar
+                presets={presets}
+                loading={presetsLoading}
+                loadError={presetsError}
+                busy={busy}
+                ready={ready}
+                activePresetId={activePresetId}
+                onApply={applyPreset}
+                onSave={savePreset}
+                onDelete={deletePreset}
+              />
 
               <div className="rounded-lg border border-border bg-muted/20 p-2 sm:p-4">
                 <div

@@ -4420,6 +4420,42 @@ export type Database = {
           },
         ]
       }
+      developer_render_crop_presets: {
+        Row: {
+          aspect: string
+          center_x: number
+          center_y: number
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+          zoom: number
+        }
+        Insert: {
+          aspect: string
+          center_x: number
+          center_y: number
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id?: string
+          zoom: number
+        }
+        Update: {
+          aspect?: string
+          center_x?: number
+          center_y?: number
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+          zoom?: number
+        }
+        Relationships: []
+      }
       directory_activity_events: {
         Row: {
           designer_slug: string | null
