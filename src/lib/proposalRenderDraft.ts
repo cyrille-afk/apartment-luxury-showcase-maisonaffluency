@@ -1,9 +1,9 @@
-import { sanitizeSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
+import { resolveSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
 import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
-export { cameraHeading, defaultSightlineCues, eyeLevelCameraKey, planPoint, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
+export { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, planPoint, resolveSightlineCues, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
 export type { CameraHeading, EyeLevelCamera, EyeLevelSightlineCues, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
 
 export function formatPinProductLabel(name: string): string {
@@ -42,10 +42,11 @@ export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): Pro
   const value = raw as Record<string, unknown>;
   if (value["sourceKey"] !== sourceKey) return null;
   const durable = (v: unknown) => typeof v === "string" && /^(https?:\/\/|\/)/.test(v) ? v : null;
-  const sightlineCues = sanitizeSightlineCues(value["sightlineCues"]);
+  const camera = validEyeLevelCamera(value["camera"]) ? value["camera"] : null;
+  const sightlineCues = camera && value["sightlineCues"] ? resolveSightlineCues(camera, value["sightlineCues"]) : undefined;
   return {
     sourceKey, view: value["view"] === "eye-level" ? "eye-level" : "axonometric",
-    camera: validEyeLevelCamera(value["camera"]) ? value["camera"] : null,
+    camera,
     shellUrl: durable(value["shellUrl"]), shellKey: typeof value["shellKey"] === "string" ? value["shellKey"] : null,
     shellSource: value["shellSource"] === "upload" || value["shellSource"] === "sandbox" ? value["shellSource"] : "generated",
     roomZone: validRoomZone(value["roomZone"]) ? value["roomZone"] : null,

@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { cameraHeading, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
+import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
 import { eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
+const upRightCamera = { position: { x: 15, y: 90 }, target: { x: 70, y: 20 } };
 describe("eye-level proposal rules", () => {
+  it("uses screen-space left (dy, -dx) and right (-dy, dx) normals for an up-right sightline", () => {
+    expect(cameraSideNormals(upRightCamera)).toEqual({ left: { x: -70, y: -55 }, right: { x: 70, y: 55 } });
+    expect(defaultSightlineCues(upRightCamera)).toEqual({
+      left: "Open-plan Italian kitchen island and cabinetry",
+      ahead: "Open living and dining zone & solid far plaster wall",
+      right: "Curved floor-to-ceiling terrace glass windows",
+    });
+  });
   it("uses the requested 1.5m eye height and 30mm architectural lens", () => { expect(EYE_LEVEL_HEIGHT_M).toBe(1.5); expect(EYE_LEVEL_LENS_MM).toBe(30); expect(() => eyeLevelShellPrompt(camera)).not.toThrow(); });
   it("translates a left-pointing camera into explicit Left/Center/Right architectural cues and forbids invented openings", () => {
     expect(cameraHeading(leftCamera)).toBe("left");
@@ -39,6 +48,23 @@ describe("eye-level proposal rules", () => {
     const edited = { left: "Curved terrace glazing", ahead: "Solid travertine wall", right: "Open marble kitchen" };
     const restored = restoreProposalRenderDraft({ sourceKey: "plan", camera: leftCamera, sightlineCues: edited }, "plan");
     expect(restored?.sightlineCues).toEqual(edited);
+  });
+  it("upgrades only the legacy automatic cues on a restored up-right arrow", () => {
+    const legacy = { left: "Open dining zone & solid interior plaster wall", ahead: "Open-plan Italian kitchen island, cabinetry & interior walls", right: "Solid interior partition wall" };
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", camera: upRightCamera, sightlineCues: legacy }, "plan");
+    expect(restored?.sightlineCues).toEqual(defaultSightlineCues(upRightCamera));
+    const edited = { left: "Custom kitchen cue", ahead: "Custom ahead cue", right: "Custom window cue" };
+    expect(restoreProposalRenderDraft({ sourceKey: "plan", camera: upRightCamera, sightlineCues: edited }, "plan")?.sightlineCues).toEqual(edited);
+    expect(eyeLevelShellPrompt(upRightCamera, "living_room", legacy)).toContain("LEFT OF CAMERA: Open-plan Italian kitchen island and cabinetry");
+  });
+  it("erases every printed furniture symbol while retaining only architecture and fixed kitchen built-ins", () => {
+    const prompt = eyeLevelShellPrompt(upRightCamera, "living_room");
+    expect(prompt).toContain("STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL");
+    expect(prompt).toContain("IGNORE AND ERASE EVERY printed 2D furniture icon");
+    expect(prompt).toContain("NO dining tables, NO dining chairs, NO sofas");
+    expect(prompt).toContain("NO rugs");
+    expect(prompt).toContain("completely bare, continuous and unobstructed");
+    expect(prompt).toContain("only fixed built-in kitchen islands/cabinetry explicitly drawn");
   });
   it("maps camera coordinates against actual image bounds", () => { expect(planPoint(300, 450, { left: 100, top: 50, width: 400, height: 500 })).toEqual({ x: 50, y: 80 }); });
   it("rejects coincident or outside-plan sightlines", () => { expect(validEyeLevelCamera({ position: camera.position, target: camera.position })).toBe(false); expect(validEyeLevelCamera({ ...camera, position: { x: 101, y: 50 } })).toBe(false); });

@@ -41,7 +41,7 @@ import { applySavedRoomPins } from "@/lib/residenceRooms";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROOM_TYPES, validRoomZone, cropRoomPlan, roomCropCamera, type RoomType, type RoomZone } from "@/lib/roomZone";
 import { cameraForRoomCrop, productsForRoomCrop } from "@/lib/roomZoneSelection";
-import { cameraHeading, defaultSightlineCues, eyeLevelCameraKey, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
+import { defaultSightlineCues, eyeLevelCameraKey, resolveSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
 import {
   bakeAndUploadFilteredImage,
   bakeImageFiltersToBlob,
@@ -76,6 +76,13 @@ const ROOM_SECTIONS = [
 ] as const;
 
 type SelectedProduct = ProposalProduct;
+
+function autoSightlinesChanged(previous: EyeLevelCamera | null, next: EyeLevelCamera): boolean {
+  if (!previous) return true;
+  const before = defaultSightlineCues(previous);
+  const after = defaultSightlineCues(next);
+  return before.left !== after.left || before.ahead !== after.ahead || before.right !== after.right;
+}
 
 interface ProposalBuilderProps {
   furnishedImageUrl: string;
@@ -136,14 +143,14 @@ export default function ProposalBuilder({
   const [renderView, setRenderView] = useState<"axonometric" | "eye-level">(initialDraft?.view ?? "axonometric");
   const [camera, setCamera] = useState(() => cameraForRoomCrop(initialDraft?.camera ?? null, initialDraft?.roomZone ?? null));
   const [sightlineCues, setSightlineCues] = useState<EyeLevelSightlineCues | null>(() => {
-    if (initialDraft?.sightlineCues) return initialDraft.sightlineCues;
     const initialCam = cameraForRoomCrop(initialDraft?.camera ?? null, initialDraft?.roomZone ?? null);
+    if (initialDraft?.sightlineCues) return initialCam ? resolveSightlineCues(initialCam, initialDraft.sightlineCues) : initialDraft.sightlineCues;
     return initialCam ? defaultSightlineCues(initialCam) : null;
   });
   const updateCamera = useCallback((next: EyeLevelCamera | null) => {
     setCamera(previous => {
       if (!next) { setSightlineCues(null); return null; }
-      if (!previous || cameraHeading(previous) !== cameraHeading(next)) {
+      if (autoSightlinesChanged(previous, next)) {
         setSightlineCues(defaultSightlineCues(next));
       }
       return next;
@@ -176,7 +183,7 @@ export default function ProposalBuilder({
   const [correctionUndo, setCorrectionUndo] = useState<{ before: string; after: string; view: "axonometric" | "eye-level"; productsBefore?: SelectedProduct[] } | null>(null);
   const [removingPieceId, setRemovingPieceId] = useState<string | null>(null);
   const cameraPlanUrl = emptyRoomUrl || sourcePlanUrl || furnishedImageUrl;
-  const activeSightlineCues = useMemo(() => (camera ? sightlineCues ?? defaultSightlineCues(camera) : null), [camera, sightlineCues]);
+  const activeSightlineCues = useMemo(() => (camera ? resolveSightlineCues(camera, sightlineCues) : null), [camera, sightlineCues]);
   const currentShellKey = camera && validEyeLevelCamera(camera) ? eyeLevelCameraKey(cameraPlanUrl, camera) + (roomZone ? JSON.stringify(roomZone) : "") + (activeSightlineCues ? JSON.stringify(activeSightlineCues) : "") : null;
   const roomProducts = useMemo(() => productsForRoomCrop(selectedProducts, roomZone), [selectedProducts, roomZone]);
   const stagingProducts = renderView === "eye-level" ? roomProducts : selectedProducts;
@@ -204,7 +211,7 @@ export default function ProposalBuilder({
     setRoomZone(zone);
     setCamera(previous => {
       const next = cameraForRoomCrop(previous, zone);
-      if (next && (!previous || cameraHeading(previous) !== cameraHeading(next))) setSightlineCues(defaultSightlineCues(next));
+      if (next && autoSightlinesChanged(previous, next)) setSightlineCues(defaultSightlineCues(next));
       return next;
     });
     setRenderError(null);

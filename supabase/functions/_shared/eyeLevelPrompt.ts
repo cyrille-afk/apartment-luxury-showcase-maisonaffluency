@@ -1,4 +1,4 @@
-import { defaultSightlineCues, sanitizeSightlineCues, validEyeLevelCamera, EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM, type EyeLevelCamera, type EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
+import { resolveSightlineCues, validEyeLevelCamera, EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM, type EyeLevelCamera, type EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
 import { requireEyeLevelTargets, validEyeLevelTarget, type EyeLevelTarget } from "./eyeLevelPlacement.ts";
 import { roomArchitectureConstraint, type RoomType } from "./roomZone.ts";
 import { isEyeLevelSurface, surfaceStagingInstruction, type SurfaceProduct } from "./eyeLevelSurfaces.ts";
@@ -43,7 +43,7 @@ export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectu
 
 export function eyeLevelShellPrompt(camera: EyeLevelCamera, roomType?: RoomType, sightlineCues?: EyeLevelSightlineCues | null): string {
   if (!validEyeLevelCamera(camera)) throw new Error("Place the camera and sightline at different points inside the plan.");
-  const cues = sanitizeSightlineCues(sightlineCues) ?? defaultSightlineCues(camera);
+  const cues = resolveSightlineCues(camera, sightlineCues);
   const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
   return `Generate a photorealistic 1.5m eye-level unfurnished architectural interior strictly matching the attached cropped floor plan from the exact CAMERA position looking along the VIEW DIRECTION arrow—placing windows, solid walls, and the open kitchen strictly on the exact left/center/right sides shown in the plan.
 ${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
@@ -56,7 +56,7 @@ MANDATORY LEFT / CENTER / RIGHT ARCHITECTURAL ORIENTATION (relative to standing 
 - RIGHT OF CAMERA: ${cues.right || "Follow the exact architectural edge to the right of the VIEW DIRECTION arrow in the plan."}
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m above the floor; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis, straight verticals, crisp undistorted proportions. No ultra-wide 16mm framing, fisheye, barrel distortion, foreground enlargement or edge stretching. Frame only the room containing the camera, looking along the indicated sightline; never widen the lens to fit more furniture.
 ${EYE_LEVEL_SHELL_ARCHITECTURE_LOCK} IMAGE 2, when provided, is the original floor plan for verifying architecture, not a camera reference or permission to introduce additional openings.
-REMOVE all movable furniture, dining tables, chairs, sofas, rugs, decor, plants and artwork. Keep fixed architecture only (walls, glazing, structural columns, ceiling coves, and any built-in kitchen island/cabinetry explicitly drawn in the cropped floor plan), with realistic material texture, reflections and natural daylight through the recorded windows. No movable furniture from any reference may enter the shell. Never invent a kitchen island, peninsula, cabinetry or partition that is not visible in the cropped floor plan.
+STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera guide are annotated top-down floor plans. IGNORE AND ERASE EVERY printed 2D furniture icon, symbol, silhouette and furnishing annotation. Render NO dining tables, NO dining chairs, NO sofas, NO armchairs, NO coffee or side tables, NO beds, NO rugs, NO decor, NO plants and NO artwork. Never reinterpret a top-down furniture symbol as a fixed built-in or carry it into the perspective. Render strictly the empty architectural shell: walls, structural columns, ceiling coves, the recorded curved glass windows, oak/stone flooring, and only fixed built-in kitchen islands/cabinetry explicitly drawn in the cropped plan. Every other floor area must be completely bare, continuous and unobstructed, ready for later furniture pins. No movable furniture from any reference may enter the shell. Never invent a kitchen island, peninsula, cabinetry or partition that is not visible in the cropped floor plan. Preserve realistic material texture, reflections and natural daylight through the recorded windows.
 Output one immersive edge-to-edge EYE-LEVEL interior photograph. No axonometric, overhead, dollhouse, inset plan, camera pin, arrow, text, watermark or drafting border.`;
 }
 

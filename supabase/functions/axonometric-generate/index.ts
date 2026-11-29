@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { withCache } from "../_shared/aiCache.ts";
 import { eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
-import { defaultSightlineCues, sanitizeSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
+import { resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
 import { prepareEyeLevelFrame, restoreEyeLevelFrame } from "../_shared/eyeLevelFrameImage.ts";
@@ -1142,11 +1142,11 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       content.push({ type: "image_url", image_url: { url: body.cameraGuideImageUrl } });
     }
     if (mode === "eye_level_shell") {
-      const finalCues = sanitizeSightlineCues(body.sightlineCues) ?? (validEyeLevelCamera(body.camera) ? defaultSightlineCues(body.camera) : null);
+      const finalCues = validEyeLevelCamera(body.camera) ? resolveSightlineCues(body.camera, body.sightlineCues) : null;
       const cueSummary = finalCues
         ? ` Strictly enforce Left = "${finalCues.left}", Ahead = "${finalCues.ahead}", Right = "${finalCues.right}". Never mirror left and right.`
         : "";
-      content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary} Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
+      content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary} IGNORE AND ERASE ALL printed 2D blueprint furniture icons: absolutely no dining tables, dining chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants or decor. Keep only walls, columns, curved glazing, oak/stone flooring and explicitly drawn fixed built-in kitchen cabinetry/islands; all remaining floor space must be completely bare for later furniture pins. Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
     }
 
     const MAX_ATTEMPTS = 3;

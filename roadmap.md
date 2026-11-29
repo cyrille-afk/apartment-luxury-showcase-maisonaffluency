@@ -1,5 +1,9 @@
 # Roadmap
 
+## Eye-level sightline and empty-shell fidelity
+- [x] Correct screen-space left/right normals and up-right auto-sightlines; refresh cues when the arrow changes orientation without overwriting edits for an unchanged direction. Legacy automatic up-right cues upgrade on restore and at the server boundary; custom descriptions remain unchanged.
+- [x] Strengthen shell generation to erase every printed furniture symbol and retain only architecture and explicitly drawn fixed kitchen built-ins. 31 focused regressions and boot/deploy/live checks pass; an isolated real up-right render placed the kitchen left, curved glazing right, and no movable furniture. Temporary role and image removed.
+
 ## 2D eye-level rugs and artwork
 - [x] Include image-backed rug/artwork catalogue items without models and carry recorded metric axes. Legacy Trade rugs are read without catalogue writes; ambiguous/custom sizes require explicit metric entry.
 - [x] Stage surfaces onto the active render; artwork uses wall pins, rugs stay beneath existing furniture. Target studio image follows the active render, then all current furniture references; explicit review/apply/undo commits image and selection together.

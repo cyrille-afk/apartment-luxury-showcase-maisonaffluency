@@ -11,7 +11,23 @@ export function cameraHeading(camera: EyeLevelCamera): CameraHeading {
   return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
 }
 
-export function defaultSightlineCues(camera: EyeLevelCamera): EyeLevelSightlineCues {
+// Screen-space forward is (dx, dy), with +x right and +y down. These are the
+// viewer's left/right normals, not the plan's or a mathematical y-up frame's.
+export function cameraSideNormals(camera: EyeLevelCamera): { left: PlanPoint; right: PlanPoint } {
+  const dx = camera.target.x - camera.position.x;
+  const dy = camera.target.y - camera.position.y;
+  return {
+    left: { x: dy, y: -dx },
+    right: { x: -dy, y: dx },
+  };
+}
+
+function lookingUpRight(camera: EyeLevelCamera): boolean {
+  const { left, right } = cameraSideNormals(camera);
+  return left.x < 0 && left.y < 0 && right.x > 0 && right.y > 0;
+}
+
+function cardinalSightlineCues(camera: EyeLevelCamera): EyeLevelSightlineCues {
   switch (cameraHeading(camera)) {
     case "left":
       return {
@@ -38,6 +54,29 @@ export function defaultSightlineCues(camera: EyeLevelCamera): EyeLevelSightlineC
         right: "Open dining zone & solid interior plaster wall",
       };
   }
+}
+
+export function defaultSightlineCues(camera: EyeLevelCamera): EyeLevelSightlineCues {
+  if (lookingUpRight(camera)) {
+    return {
+      left: "Open-plan Italian kitchen island and cabinetry",
+      ahead: "Open living and dining zone & solid far plaster wall",
+      right: "Curved floor-to-ceiling terrace glass windows",
+    };
+  }
+  return cardinalSightlineCues(camera);
+}
+
+export function resolveSightlineCues(camera: EyeLevelCamera, value: unknown): EyeLevelSightlineCues {
+  const cues = sanitizeSightlineCues(value);
+  if (!cues) return defaultSightlineCues(camera);
+  // Upgrade only the exact old automatic up/right template on an up-right
+  // arrow. User-edited architectural descriptions always remain untouched.
+  const legacy = cardinalSightlineCues(camera);
+  if (lookingUpRight(camera) && cues.left === legacy.left && cues.ahead === legacy.ahead && cues.right === legacy.right) {
+    return defaultSightlineCues(camera);
+  }
+  return cues;
 }
 
 export function sanitizeSightlineCues(value: unknown): EyeLevelSightlineCues | undefined {
