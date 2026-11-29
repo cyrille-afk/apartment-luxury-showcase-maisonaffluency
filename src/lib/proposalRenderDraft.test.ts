@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelColumnInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -50,6 +50,24 @@ describe("eye-level proposal rules", () => {
     expect(corridorPrompt).toContain("END-WALL OPENING LOCK");
     expect(corridorPrompt).toContain("Render ONLY the doorway, corridor or passage explicitly stated in the sightline inputs");
     expect(corridorPrompt).not.toContain("SOLID UNBROKEN END-WALL LOCK");
+  });
+  it("forbids invented columns or pillars unless sightline inputs explicitly request one", () => {
+    const plainCues = { left: "Curved floor-to-ceiling terrace glass windows", ahead: "Open dining zone & solid far plaster wall", right: "Open-plan Italian kitchen island and cabinetry" };
+    expect(sightlineRequestsColumn(plainCues)).toBe(false);
+    expect(sightlineRequestsColumn({ ...plainCues, left: "Curved terrace glass windows, no columns or pillars" })).toBe(false);
+    expect(eyeLevelColumnInstruction(plainCues)).toContain("NO INVENTED COLUMNS LOCK");
+    expect(eyeLevelColumnInstruction(plainCues)).toContain("Render ZERO freestanding interior columns");
+
+    const plainPrompt = eyeLevelShellPrompt(leftCamera, "living_room", plainCues);
+    expect(plainPrompt).toContain("NO INVENTED COLUMNS LOCK");
+    expect(plainPrompt).not.toContain("walls, structural columns");
+    expect(plainPrompt).not.toContain("structural column positions");
+
+    const columnCues = { ...plainCues, left: "Curved glass windows with one round structural column" };
+    expect(sightlineRequestsColumn(columnCues)).toBe(true);
+    const columnPrompt = eyeLevelShellPrompt(leftCamera, "living_room", columnCues);
+    expect(columnPrompt).toContain("COLUMN LOCK");
+    expect(columnPrompt).not.toContain("NO INVENTED COLUMNS LOCK");
   });
   it("cleans up OUM armchair pin labels and strips erroneous weight suffixes from dimensions", () => {
     expect(formatPinProductLabel("GUM armchair by Christophe Delcourt")).toBe("OUM armchair by Christophe Delcourt");

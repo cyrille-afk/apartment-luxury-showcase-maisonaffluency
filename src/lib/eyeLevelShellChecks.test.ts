@@ -14,6 +14,7 @@ const exactShell: ShellInspectionReport = {
   aheadMatches: true,
   rightSideMatches: true,
   onlyDrawnOpenings: true,
+  noInventedColumns: true,
   fixedKitchenMatchesPlan: true,
   emptyOfMovableFurniture: true,
   observedLayout: "Curved glazing left, solid dining wall ahead, fixed kitchen right; bare floor.",
@@ -28,6 +29,19 @@ describe("eye-level shell architecture gate", () => {
   it("rejects invented glazing and openings", () => {
     const result = evaluateShellInspection({ ...exactShell, onlyDrawnOpenings: false });
     expect(result.violations).toEqual([expect.objectContaining({ code: "invented_openings" })]);
+  });
+
+  it("rejects invented freestanding columns or pillars", () => {
+    const result = evaluateShellInspection({ ...exactShell, noInventedColumns: false });
+    expect(result.violations).toEqual([expect.objectContaining({ code: "invented_columns" })]);
+    const inspectNoColumn = shellInspectionPrompt(cues);
+    expect(inspectNoColumn).toContain("ZERO freestanding interior columns or pillars");
+    const retryNoColumn = shellRetryFeedback(result.violations, exactShell, cues);
+    expect(retryNoColumn).toContain("Render ZERO freestanding interior columns");
+
+    const columnCues = { ...cues, left: "Curved glass windows with a round column" };
+    expect(shellInspectionPrompt(columnCues)).toContain("beyond what the sightline inputs and cropped floor plan explicitly show");
+    expect(shellRetryFeedback(result.violations, exactShell, columnCues)).toContain("Render ONLY the column or pillar explicitly stated");
   });
 
   it("rejects blueprint furniture in the empty shell", () => {

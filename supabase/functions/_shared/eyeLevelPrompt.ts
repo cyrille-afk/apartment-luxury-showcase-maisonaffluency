@@ -39,7 +39,7 @@ export function eyeLevelShapeGuardrail(piece: { product_name: string; dimensions
   return `${size}. SHAPE LOCK: preserve this item's photographed silhouette, footprint aspect ratio, top thickness, legs and base; perspective may foreshorten the footprint but must NEVER deform its geometry or stretch one axis independently.${riftRule}`;
 }
 
-export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side shown in the plan; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Built-in kitchen cabinetry/islands and any sightline-specified openings visible in IMAGE 1 stay strictly on the exact side shown in the plan; never render unrequested doorways, foyer gaps, hallways or corridors at the end of the room. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
+export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side shown in the plan; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Built-in kitchen cabinetry/islands and any sightline-specified openings visible in IMAGE 1 stay strictly on the exact side shown in the plan; never render unrequested doorways, foyer gaps, hallways or corridors at the end of the room. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Never invent freestanding interior columns, pillars, piers or structural posts. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings or structural columns from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
 
 const PASSAGE_TERMS = "(?:door|doors|doorway|doorways|corridor|corridors|hallway|hallways|passage|passageway|archway|archways|entryway|foyer|vestibule|threshold|portal|opening|openings)";
 const NEGATED_PASSAGE_PATTERN = new RegExp(`\\b(?:no|without|zero|never)\\s+(?:(?:any|visible|dark|invented|recessed|end|far|extra)\\s+)*${PASSAGE_TERMS}(?:\\s*(?:,|\\/|\\bor\\b|\\band\\b)\\s*(?:(?:any|visible|dark|invented|recessed|end|far|extra)\\s+)*${PASSAGE_TERMS})*\\b`, "gi");
@@ -49,6 +49,23 @@ export function sightlineRequestsPassage(cues?: EyeLevelSightlineCues | null): b
   if (!cues) return false;
   const combined = `${cues.left} ${cues.ahead} ${cues.right}`.replace(NEGATED_PASSAGE_PATTERN, " ");
   return EXPLICIT_PASSAGE_PATTERN.test(combined);
+}
+
+const COLUMN_TERMS = "(?:column|columns|pillar|pillars|pier|piers|post|posts)";
+const NEGATED_COLUMN_PATTERN = new RegExp(`\\b(?:no|without|zero|never)\\s+(?:(?:any|visible|round|square|structural|freestanding|interior|invented|extra)\\s+)*${COLUMN_TERMS}(?:\\s*(?:,|\\/|\\bor\\b|\\band\\b)\\s*(?:(?:any|visible|round|square|structural|freestanding|interior|invented|extra)\\s+)*${COLUMN_TERMS})*\\b`, "gi");
+const EXPLICIT_COLUMN_PATTERN = new RegExp(`\\b${COLUMN_TERMS}\\b`, "i");
+
+export function sightlineRequestsColumn(cues?: EyeLevelSightlineCues | null): boolean {
+  if (!cues) return false;
+  const combined = `${cues.left} ${cues.ahead} ${cues.right}`.replace(NEGATED_COLUMN_PATTERN, " ");
+  return EXPLICIT_COLUMN_PATTERN.test(combined);
+}
+
+export function eyeLevelColumnInstruction(cues?: EyeLevelSightlineCues | null): string {
+  if (sightlineRequestsColumn(cues)) {
+    return `COLUMN LOCK: Render ONLY the column or pillar explicitly stated in the sightline inputs, strictly where drawn inside the cropped floor plan. Never invent additional freestanding columns, pillars, piers or posts.`;
+  }
+  return `NO INVENTED COLUMNS LOCK: The sightline inputs do NOT state any column, pillar or structural post. Render ZERO freestanding interior columns, round pillars, square piers or vertical posts anywhere in the room—especially along the curved or straight glass window wall, near the left or right corners, and next to the far plaster end wall. Keep the glazing wall, floor and ceiling completely unobstructed from wall to wall. Never reinterpret round plan circles, terrace circles, wall stubs, exterior facade marks, plant pots or round plan symbols as an interior column.`;
 }
 
 export function eyeLevelEndWallInstruction(cues?: EyeLevelSightlineCues | null): string {
@@ -63,6 +80,7 @@ export function eyeLevelShellPrompt(camera: EyeLevelCamera, roomType?: RoomType,
   const cues = resolveSightlineCues(camera, sightlineCues);
   const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
   const endWallLock = eyeLevelEndWallInstruction(cues);
+  const columnLock = eyeLevelColumnInstruction(cues);
   return `Generate a photorealistic 1.5m eye-level unfurnished architectural interior strictly matching the attached cropped floor plan from the exact CAMERA position looking along the VIEW DIRECTION arrow—placing windows, solid walls, and the open kitchen strictly on the exact left/center/right sides shown in the plan.
 ${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
 CAMERA: image coordinates are percentages, origin top-left; x increases right, y increases down.
@@ -73,10 +91,11 @@ MANDATORY LEFT / CENTER / RIGHT ARCHITECTURAL ORIENTATION (relative to standing 
 - STRAIGHT AHEAD (CENTER): ${cues.ahead || "Follow the exact far wall and architectural zone straight ahead of the VIEW DIRECTION arrow in the plan."}
 - RIGHT OF CAMERA: ${cues.right || "Follow the exact architectural edge to the right of the VIEW DIRECTION arrow in the plan."}
 ${endWallLock}
-Before rendering, READ every printed room name and dimension inside the crop. Preserve the recorded room length, width, footprint ratio, structural column positions, and the actual adjacency/distance between glazing, kitchen, dining zone and CAMERA. Do not substitute a generic long gallery or compress these into a narrower generic room. The architecture must be a spatial reconstruction of THIS crop, not a stylistically similar apartment.
+${columnLock}
+Before rendering, READ every printed room name and dimension inside the crop. Preserve the recorded room length, width, footprint ratio, wall geometry, and the actual adjacency/distance between glazing, kitchen, dining zone and CAMERA. Do not substitute a generic long gallery or compress these into a narrower generic room. The architecture must be a spatial reconstruction of THIS crop, not a stylistically similar apartment.
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m above the floor; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis, straight verticals, crisp undistorted proportions. No ultra-wide 16mm framing, fisheye, barrel distortion, foreground enlargement or edge stretching. Frame only the room containing the camera, looking along the indicated sightline; never widen the lens to fit more furniture.
 ${EYE_LEVEL_SHELL_ARCHITECTURE_LOCK} IMAGE 2, when provided, is the original floor plan for verifying architecture, not a camera reference or permission to introduce additional openings.
-STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera guide are annotated top-down floor plans. IGNORE AND ERASE EVERY printed 2D furniture icon, symbol, silhouette and furnishing annotation. Render NO dining tables, NO dining chairs, NO sofas, NO armchairs, NO coffee or side tables, NO beds, NO rugs, NO decor, NO plants and NO artwork. Never reinterpret a top-down furniture symbol as a fixed built-in or carry it into the perspective. Render strictly the empty architectural shell: walls, structural columns, ceiling coves, the recorded curved glass windows, oak/stone flooring, and only fixed built-in kitchen islands/cabinetry explicitly drawn in the cropped plan. Every other floor area must be completely bare, continuous and unobstructed, ready for later furniture pins. No movable furniture from any reference may enter the shell. Never invent a kitchen island, peninsula, cabinetry or partition that is not visible in the cropped floor plan. Preserve realistic material texture, reflections and natural daylight through the recorded windows.
+STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera guide are annotated top-down floor plans. IGNORE AND ERASE EVERY printed 2D furniture icon, symbol, silhouette and furnishing annotation. Render NO dining tables, NO dining chairs, NO sofas, NO armchairs, NO coffee or side tables, NO beds, NO rugs, NO decor, NO plants and NO artwork. Never reinterpret a top-down furniture symbol as a fixed built-in or carry it into the perspective. Render strictly the empty architectural shell: continuous walls, ceiling, the recorded curved glass windows, oak/stone flooring, and only fixed built-in kitchen islands/cabinetry explicitly drawn in the cropped plan—with zero invented columns or pillars. Every other floor area must be completely bare, continuous and unobstructed, ready for later furniture pins. No movable furniture from any reference may enter the shell. Never invent a kitchen island, peninsula, cabinetry or partition that is not visible in the cropped floor plan. Preserve realistic material texture, reflections and natural daylight through the recorded windows.
 Output one immersive edge-to-edge EYE-LEVEL interior photograph. No axonometric, overhead, dollhouse, inset plan, camera pin, arrow, text, watermark or drafting border.`;
 }
 

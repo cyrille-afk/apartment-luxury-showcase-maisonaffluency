@@ -21,6 +21,7 @@ const VIOLATION_LABELS: Record<ShellCheckCode, string> = {
   wrong_camera: "Camera position & view direction",
   wrong_sightline: "Camera sightlines",
   invented_openings: "Windows, doors & openings",
+  invented_columns: "Columns & pillars",
   kitchen_mismatch: "Fixed kitchen cabinetry & island",
   furniture_in_shell: "Empty room",
   inspection_failed: "Automatic room-match check",
@@ -92,6 +93,13 @@ function failedLayoutDetails(
         key: "openings",
         label: "Windows, doors & openings",
         detail: "Adds or moves windows, doorways, corridors, or glazing not shown in the crop and sightlines.",
+      });
+    }
+    if (!report.noInventedColumns) {
+      issues.push({
+        key: "columns",
+        label: "Columns & pillars",
+        detail: "Adds freestanding columns, pillars, or posts not present in the cropped floor plan.",
       });
     }
     if (!report.fixedKitchenMatchesPlan) {

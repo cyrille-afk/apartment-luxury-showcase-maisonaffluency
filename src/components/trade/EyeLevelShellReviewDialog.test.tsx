@@ -22,6 +22,7 @@ const passedCandidate: EyeLevelShellCandidate = {
       aheadMatches: true,
       rightSideMatches: true,
       onlyDrawnOpenings: true,
+      noInventedColumns: true,
       fixedKitchenMatchesPlan: true,
       emptyOfMovableFurniture: true,
       observedLayout: "Curved terrace glazing left, solid plaster wall ahead, kitchen island right, bare oak floor.",
@@ -38,6 +39,7 @@ const failedCandidate: EyeLevelShellCandidate = {
     violations: [
       { code: "wrong_sightline", message: "The left, ahead, or right architecture does not match the marked sightline." },
       { code: "invented_openings", message: "The render adds or moves windows, doors, doorways, corridors, balcony openings, or glazing not supported by the crop and sightline inputs." },
+      { code: "invented_columns", message: "The render adds freestanding columns, pillars, or posts not present in the cropped room plan." },
       { code: "kitchen_mismatch", message: "Fixed kitchen cabinetry or the island is missing, moved, or invented." },
     ],
     report: {
@@ -47,6 +49,7 @@ const failedCandidate: EyeLevelShellCandidate = {
       aheadMatches: true,
       rightSideMatches: true,
       onlyDrawnOpenings: false,
+      noInventedColumns: false,
       fixedKitchenMatchesPlan: false,
       emptyOfMovableFurniture: true,
       observedLayout: "Straight windows on the left, dark doorway at the far end, no kitchen island on the right.",
@@ -96,6 +99,7 @@ describe("Eye-level shell candidate review", () => {
     expect(screen.getByText("Left of camera:")).toBeInTheDocument();
     expect(screen.getByText(/Curved floor-to-ceiling terrace glass windows/)).toBeInTheDocument();
     expect(screen.getByText("Windows, doors & openings:")).toBeInTheDocument();
+    expect(screen.getByText("Columns & pillars:")).toBeInTheDocument();
     expect(screen.getByText("Fixed kitchen cabinetry & island:")).toBeInTheDocument();
     expect(screen.queryByText("Right of camera:")).not.toBeInTheDocument();
     expect(screen.queryByText("Empty room:")).not.toBeInTheDocument();
