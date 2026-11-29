@@ -16,6 +16,7 @@ import { findSideAngle, SIDE_ROOM_ANGLES, roomTurntablePrompt, singleAnglePrompt
 import { angleInspectionPrompt, angleInspectionSchema, angleRetryFeedback, evaluateAngleInspection, MAX_ANGLE_ATTEMPTS, parseAngleInspectionReport, type AngleCheckResult, type AngleViolation } from "../_shared/roomAngleChecks.ts";
 import { FLASH_IMAGE_MODEL, PRO_IMAGE_MODEL, resolveImageRenderModel } from "../_shared/imageRenderTier.ts";
 import { surfaceEditPrompt } from "../_shared/eyeLevelSurfaces.ts";
+import { evaluateShellInspection, MAX_SHELL_ATTEMPTS, parseShellInspectionReport, shellInspectionPrompt, shellInspectionSchema, shellRetryFeedback, type ShellCheckResult, type ShellViolation } from "../_shared/eyeLevelShellChecks.ts";
 import {
   AXO_CUTAWAY_CAMERA_GUARD,
   buildAxoStyleText,
@@ -103,6 +104,7 @@ serve(async (req) => {
     }
     if (body.roomType && !Object.hasOwn(ROOM_TYPES, body.roomType)) throw new Error("Choose a supported room type.");
     if (mode === "eye_level_shell" && body.roomType && referenceImageUrl) throw new Error("Room shells accept only the cropped room image, not the full apartment.");
+    if (mode === "eye_level_shell" && (typeof body.cameraGuideImageUrl !== "string" || !body.cameraGuideImageUrl.startsWith("data:image/"))) throw new Error("Room shells require the cropped camera-direction guide.");
     if (mode === "eye_level_proposal" && !privateRoomRequest) {
       if (!Array.isArray(placements) || placements.length === 0 || placements.length > 10) throw new Error("Select between 1 and 10 products.");
       requireEyeLevelTargets(placements);
@@ -1149,18 +1151,51 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary} IGNORE AND ERASE ALL printed 2D blueprint furniture icons: absolutely no dining tables, dining chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants or decor. Keep only walls, columns, curved glazing, oak/stone flooring and explicitly drawn fixed built-in kitchen cabinetry/islands; all remaining floor space must be completely bare for later furniture pins. Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
     }
 
+    const inspectShell = async (candidateDataUrl: string): Promise<ShellCheckResult> => {
+      try {
+        const cues = resolveSightlineCues(body.camera, body.sightlineCues);
+        const checkRes = await generateResponse({
+          model: "openai/gpt-6-astra",
+          reasoning: { effort: "low" },
+          text: { format: { type: "json_schema", name: "eye_level_shell_audit", schema: shellInspectionSchema as unknown as Record<string, unknown>, strict: true } },
+          input: [{
+            role: "user",
+            content: [
+              { type: "input_text", text: shellInspectionPrompt(cues) },
+              { type: "input_image", image_url: preparedFrame?.imageUrl ?? imageUrl, detail: "high" },
+              { type: "input_image", image_url: body.cameraGuideImageUrl, detail: "high" },
+              { type: "input_image", image_url: candidateDataUrl, detail: "high" },
+            ],
+          }],
+        }, { maxRetries: 1 });
+        const usage = (checkRes as { usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number } }).usage;
+        logAiUsage({ feature: "axonometric-shell-check", model: "openai/gpt-6-astra", usage: usage ? { prompt_tokens: usage.input_tokens, completion_tokens: usage.output_tokens, total_tokens: usage.total_tokens } : null }).catch(() => {});
+        const rawText = (checkRes as { output_text?: string; output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> }).output_text
+          ?? (checkRes as { output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> }).output?.flatMap((item) => item.content ?? []).find((part) => part.type === "output_text" && typeof part.text === "string")?.text;
+        if (!rawText) throw new Error("Empty automated shell check response.");
+        return evaluateShellInspection(parseShellInspectionReport(JSON.parse(rawText)));
+      } catch (err) {
+        console.warn("[axo-gen] shell check failed:", err instanceof Error ? err.message : err);
+        return { passed: false, violations: [{ code: "inspection_failed", message: "Automated architecture checks could not confirm this shell." }], report: null };
+      }
+    };
+
     const MAX_ATTEMPTS = 3;
+    const maxAttempts = mode === "eye_level_shell" ? MAX_SHELL_ATTEMPTS : (preparedFrame || mode === "multi_view" ? 1 : MAX_ATTEMPTS);
     let generatedImage: string | undefined;
     let textResponse = "";
+    let shellCorrection: string | null = null;
+    let shellViolations: ShellViolation[] = [];
 
-    for (let attempt = 1; attempt <= (preparedFrame || mode === "multi_view" ? 1 : MAX_ATTEMPTS); attempt++) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const attemptModel = selectedModel;
+      const attemptContent = shellCorrection ? [...content, { type: "text", text: shellCorrection }] : content;
       if (attempt > 1) {
         console.log(`[axo-gen] Retry attempt ${attempt} with model=${attemptModel}`);
       }
 
       if (preparedFrame || mode === "multi_view") {
-        const request = { messages: [{ role: "user" as const, content }], modalities: ["image", "text"] as ["image", "text"], temperature: 0, image_config: { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : "16:9" as const } };
+        const request = { messages: [{ role: "user" as const, content: attemptContent }], modalities: ["image", "text"] as ["image", "text"], temperature: attempt === 1 ? 0 : 0.2, image_config: { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : "16:9" as const } };
         const result = selectedModel === PRO_IMAGE_MODEL
           ? await generateChatCompletion({ ...request, model: PRO_IMAGE_MODEL }, { maxRetries: 0 })
           : await generateChatCompletion({ ...request, model: FLASH_IMAGE_MODEL }, { maxRetries: 0 });
@@ -1169,6 +1204,16 @@ The final output must be indistinguishable from a professional Corona Renderer 1
         const responseText = result.choices?.[0]?.message?.content;
         textResponse = typeof responseText === "string" ? responseText : "";
         if (!generatedImage) throw new Error("No room image was returned. Your shell and furniture are unchanged.");
+        if (mode === "eye_level_shell") {
+          const check = await inspectShell(generatedImage);
+          console.log(`[axo-gen] shell attempt=${attempt}/${MAX_SHELL_ATTEMPTS} passed=${check.passed} violations=${check.violations.map((v) => v.code).join(",") || "none"}`);
+          if (check.passed) break;
+          shellViolations = check.violations;
+          shellCorrection = shellRetryFeedback(check.violations, check.report, resolveSightlineCues(body.camera, body.sightlineCues));
+          generatedImage = undefined;
+          if (attempt === maxAttempts) throw new Error(`The generated room did not match your crop after ${MAX_SHELL_ATTEMPTS} attempts: ${shellViolations.map((v) => v.message).join(" ")} Your current room is unchanged.`);
+          continue;
+        }
         break;
       }
       const aiResponse = await fetch(

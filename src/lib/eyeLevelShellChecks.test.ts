@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { evaluateShellInspection, parseShellInspectionReport, shellRetryFeedback, type ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
+
+const cues = {
+  left: "Curved floor-to-ceiling terrace glass windows",
+  ahead: "Open dining zone & solid far plaster wall",
+  right: "Open-plan Italian kitchen island and cabinetry",
+};
+
+const exactShell: ShellInspectionReport = {
+  architectureMatchesCrop: true,
+  cameraDirectionMatches: true,
+  leftSideMatches: true,
+  aheadMatches: true,
+  rightSideMatches: true,
+  onlyDrawnOpenings: true,
+  fixedKitchenMatchesPlan: true,
+  emptyOfMovableFurniture: true,
+  observedLayout: "Curved glazing left, solid dining wall ahead, fixed kitchen right; bare floor.",
+  summary: "The empty shell matches the crop and camera.",
+};
+
+describe("eye-level shell architecture gate", () => {
+  it("accepts only an empty room matching the crop and camera", () => {
+    expect(evaluateShellInspection(exactShell).passed).toBe(true);
+  });
+
+  it("rejects invented glazing and openings", () => {
+    const result = evaluateShellInspection({ ...exactShell, onlyDrawnOpenings: false });
+    expect(result.violations).toEqual([expect.objectContaining({ code: "invented_openings" })]);
+  });
+
+  it("rejects blueprint furniture in the empty shell", () => {
+    const result = evaluateShellInspection({ ...exactShell, emptyOfMovableFurniture: false });
+    expect(result.violations).toEqual([expect.objectContaining({ code: "furniture_in_shell" })]);
+  });
+
+  it("rejects a missing, moved, or invented fixed kitchen", () => {
+    const result = evaluateShellInspection({ ...exactShell, fixedKitchenMatchesPlan: false });
+    expect(result.violations).toEqual([expect.objectContaining({ code: "kitchen_mismatch" })]);
+  });
+
+  it("rejects the wrong room, camera, and camera-relative sides", () => {
+    const result = evaluateShellInspection({ ...exactShell, architectureMatchesCrop: false, cameraDirectionMatches: false, leftSideMatches: false });
+    expect(result.violations.map((violation) => violation.code)).toEqual(["wrong_room", "wrong_camera", "wrong_sightline"]);
+  });
+
+  it("returns the observed mismatch and exact cues for regeneration", () => {
+    const result = evaluateShellInspection({ ...exactShell, rightSideMatches: false, observedLayout: "Glazing on both sides; no kitchen visible." });
+    const feedback = shellRetryFeedback(result.violations, result.report, cues);
+    expect(feedback).toContain("Glazing on both sides; no kitchen visible.");
+    expect(feedback).toContain("The empty shell matches the crop and camera.");
+    expect(feedback).toContain(`RIGHT must be "${cues.right}"`);
+    expect(feedback).toContain("REGENERATE FROM THE ORIGINAL CROP");
+  });
+
+  it("rejects incomplete inspection data instead of accepting an unchecked room", () => {
+    expect(() => parseShellInspectionReport({ ...exactShell, onlyDrawnOpenings: undefined })).toThrow("incomplete fields");
+  });
+});

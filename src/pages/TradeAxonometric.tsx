@@ -69,6 +69,7 @@ const AxonometricSceneEditor = lazy(() => import("@/components/trade/Axonometric
 
 const ProposalBuilder = lazy(() => import("@/components/trade/ProposalBuilder"));
 import { MultiViewTurntable } from "@/components/trade/MultiViewTurntable";
+import { extractInvokeErrorMessage } from "@/lib/edgeFunctionError";
 import { AxonometricTearSheet } from "@/components/trade/AxonometricTearSheet";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
@@ -656,20 +657,6 @@ const TradeAxonometricWorkspace = () => {
   }, [history, historyIndex]);
 
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  const extractInvokeErrorMessage = async (error: any) => {
-    let message = error?.message || "Generation failed";
-    const response = error?.context;
-    if (response?.clone) {
-      try {
-        const parsed = await response.clone().json();
-        message = parsed?.error || parsed?.message || message;
-      } catch {
-        // keep fallback message
-      }
-    }
-    return message;
-  };
 
   const isRateLimitedError = (message: string) =>
     /(rate limit|too many requests|try again shortly|please wait|429)/i.test(message);

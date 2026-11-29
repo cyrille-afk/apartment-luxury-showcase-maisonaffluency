@@ -29,6 +29,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useExportCurrency } from "@/lib/displayMoney";
 import PrivateTradeImage from "@/components/trade/PrivateTradeImage";
 import { prepareAiRenderImages } from "@/lib/aiRenderImages";
+import { extractInvokeErrorMessage } from "@/lib/edgeFunctionError";
 import { prepareProductReferenceImages, ProductReferenceError } from "@/lib/productReferenceImages";
 import { verifyReferenceManifest } from "../../../supabase/functions/_shared/productReferenceManifest";
 import ReferenceInputsStrip, { type ReferenceStrip } from "./ReferenceInputsStrip";
@@ -263,7 +264,7 @@ export default function ProposalBuilder({
       const cameraGuideImageUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare the camera guide.")); reader.onerror = () => reject(new Error("Could not prepare the camera guide.")); reader.readAsDataURL(cameraGuide); });
       const croppedUrl = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/room-crop-${crypto.randomUUID()}.png`,crop,"image/png");
       const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: activeSightlineCues, roomType: roomZone.room_type, qualityTier }) });
-      if (error || data?.error) throw new Error(data?.error || error?.message || "Eye-level shell generation failed.");
+      if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, "Eye-level shell generation failed."));
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
       markBaked(url);

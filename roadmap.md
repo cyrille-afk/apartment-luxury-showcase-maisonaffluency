@@ -1057,3 +1057,7 @@
 ## AI model tiering
 - [x] Switch default image renders in `axonometric-generate` and `visualiser-render` to `google/gemini-3.1-flash-image` via shared `_shared/imageRenderTier.ts`, reserving `google/gemini-3-pro-image` strictly for explicit premium/hi-res requests (confirmed by user).
 - [x] Route `FLASH` path in `curatorial-guide-stream` to `google/gemini-3.1-flash-lite` via Lovable AI Gateway `streamChatCompletion`, keeping `FRONTIER` on `openai/gpt-6-astra`.
+
+## Eye-level shell crop fidelity
+- [x] Reject generated shells whose architecture, camera direction, glazing/openings, fixed kitchen, or empty-room inventory does not match the submitted crop; regenerate with concrete violations and never replace the current shell with an unchecked room.
+- [x] Run 32 focused regressions, function boot/deploy/live checks, and two real cropped-shell runs. All six fabricated candidates were rejected and the current shell stayed unchanged; no candidate has passed yet, so crop-to-shell generation is not claimed visually fixed. Proposal Builder now exposes the detailed rejection instead of a generic transport error. Uploaded developer/empty-room photos remain the exact-architecture path.
