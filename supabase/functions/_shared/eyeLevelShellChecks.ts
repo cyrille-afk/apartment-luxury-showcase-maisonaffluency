@@ -1,8 +1,6 @@
 import type { EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
 import { sightlineRequestsPassage } from "./eyeLevelPrompt.ts";
 
-export const MAX_SHELL_ATTEMPTS = 3;
-
 export type ShellCheckCode =
   | "wrong_room"
   | "wrong_camera"

@@ -16,7 +16,7 @@ import { findSideAngle, SIDE_ROOM_ANGLES, roomTurntablePrompt, singleAnglePrompt
 import { angleInspectionPrompt, angleInspectionSchema, angleRetryFeedback, evaluateAngleInspection, MAX_ANGLE_ATTEMPTS, parseAngleInspectionReport, type AngleCheckResult, type AngleViolation } from "../_shared/roomAngleChecks.ts";
 import { FLASH_IMAGE_MODEL, PRO_IMAGE_MODEL, resolveImageRenderModel } from "../_shared/imageRenderTier.ts";
 import { surfaceEditPrompt } from "../_shared/eyeLevelSurfaces.ts";
-import { evaluateShellInspection, MAX_SHELL_ATTEMPTS, parseShellInspectionReport, shellInspectionPrompt, shellInspectionSchema, shellRetryFeedback, type ShellCheckResult, type ShellViolation } from "../_shared/eyeLevelShellChecks.ts";
+import { evaluateShellInspection, parseShellInspectionReport, shellInspectionPrompt, shellInspectionSchema, shellRetryFeedback, type ShellCheckResult } from "../_shared/eyeLevelShellChecks.ts";
 import {
   AXO_CUTAWAY_CAMERA_GUARD,
   buildAxoStyleText,
@@ -105,6 +105,8 @@ serve(async (req) => {
     if (body.roomType && !Object.hasOwn(ROOM_TYPES, body.roomType)) throw new Error("Choose a supported room type.");
     if (mode === "eye_level_shell" && body.roomType && referenceImageUrl) throw new Error("Room shells accept only the cropped room image, not the full apartment.");
     if (mode === "eye_level_shell" && (typeof body.cameraGuideImageUrl !== "string" || !body.cameraGuideImageUrl.startsWith("data:image/"))) throw new Error("Room shells require the cropped camera-direction guide.");
+    if (body.shellRetryFeedback !== undefined && (mode !== "eye_level_shell" || typeof body.shellRetryFeedback !== "string" || body.shellRetryFeedback.length > 20000)) throw new Error("Invalid shell retry feedback.");
+    const shellRetryRequested = mode === "eye_level_shell" && body.shellRetryRequested === true;
     if (mode === "eye_level_proposal" && !privateRoomRequest) {
       if (!Array.isArray(placements) || placements.length === 0 || placements.length > 10) throw new Error("Select between 1 and 10 products.");
       requireEyeLevelTargets(placements);
@@ -1182,11 +1184,17 @@ The final output must be indistinguishable from a professional Corona Renderer 1
     };
 
     const MAX_ATTEMPTS = 3;
-    const maxAttempts = mode === "eye_level_shell" ? MAX_SHELL_ATTEMPTS : (preparedFrame || mode === "multi_view" ? 1 : MAX_ATTEMPTS);
+    // Shell candidates are reviewed by the administrator after every single attempt.
+    const maxAttempts = mode === "eye_level_shell" ? 1 : (preparedFrame || mode === "multi_view" ? 1 : MAX_ATTEMPTS);
     let generatedImage: string | undefined;
     let textResponse = "";
-    let shellCorrection: string | null = null;
-    let shellViolations: ShellViolation[] = [];
+    let shellCheck: ShellCheckResult | null = null;
+    let nextShellRetryFeedback: string | null = null;
+    const shellCorrection = shellRetryRequested
+      ? (typeof body.shellRetryFeedback === "string" && body.shellRetryFeedback.trim()
+        ? body.shellRetryFeedback
+        : "NEW SHELL ATTEMPT — generate a fresh eye-level interpretation from the original crop and exact CAMERA/VIEW DIRECTION guide. Preserve every architectural constraint; do not reuse or restage any previous candidate.")
+      : null;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const attemptModel = selectedModel;
@@ -1196,7 +1204,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       }
 
       if (preparedFrame || mode === "multi_view") {
-        const request = { messages: [{ role: "user" as const, content: attemptContent }], modalities: ["image", "text"] as ["image", "text"], temperature: attempt === 1 ? 0 : 0.2, image_config: { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : "16:9" as const } };
+        const request = { messages: [{ role: "user" as const, content: attemptContent }], modalities: ["image", "text"] as ["image", "text"], temperature: shellRetryRequested || attempt > 1 ? 0.2 : 0, image_config: { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : "16:9" as const } };
         const result = selectedModel === PRO_IMAGE_MODEL
           ? await generateChatCompletion({ ...request, model: PRO_IMAGE_MODEL }, { maxRetries: 0 })
           : await generateChatCompletion({ ...request, model: FLASH_IMAGE_MODEL }, { maxRetries: 0 });
@@ -1206,14 +1214,11 @@ The final output must be indistinguishable from a professional Corona Renderer 1
         textResponse = typeof responseText === "string" ? responseText : "";
         if (!generatedImage) throw new Error("No room image was returned. Your shell and furniture are unchanged.");
         if (mode === "eye_level_shell") {
-          const check = await inspectShell(generatedImage);
-          console.log(`[axo-gen] shell attempt=${attempt}/${MAX_SHELL_ATTEMPTS} passed=${check.passed} violations=${check.violations.map((v) => v.code).join(",") || "none"}`);
-          if (check.passed) break;
-          shellViolations = check.violations;
-          shellCorrection = shellRetryFeedback(check.violations, check.report, resolveSightlineCues(body.camera, body.sightlineCues));
-          generatedImage = undefined;
-          if (attempt === maxAttempts) throw new Error(`The generated room did not match your crop after ${MAX_SHELL_ATTEMPTS} attempts: ${shellViolations.map((v) => v.message).join(" ")} Your current room is unchanged.`);
-          continue;
+          shellCheck = await inspectShell(generatedImage);
+          console.log(`[axo-gen] shell candidate ready for manual review; passed=${shellCheck.passed} violations=${shellCheck.violations.map((v) => v.code).join(",") || "none"}`);
+          nextShellRetryFeedback = shellCheck.passed
+            ? null
+            : shellRetryFeedback(shellCheck.violations, shellCheck.report, resolveSightlineCues(body.camera, body.sightlineCues));
         }
         break;
       }
@@ -1296,7 +1301,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       console.error("Upload error:", uploadErr);
       // Still return the base64 image even if upload fails
       return new Response(
-        JSON.stringify({ imageUrl: generatedImage, storedUrl: null, text: textResponse, cadQa: qaRowsForResponse, referenceManifest }),
+        JSON.stringify({ imageUrl: generatedImage, storedUrl: null, text: textResponse, cadQa: qaRowsForResponse, referenceManifest, shellCheck, shellRetryFeedback: nextShellRetryFeedback }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -1310,6 +1315,8 @@ The final output must be indistinguishable from a professional Corona Renderer 1
         text: textResponse,
         cadQa: qaRowsForResponse,
         referenceManifest,
+        shellCheck,
+        shellRetryFeedback: nextShellRetryFeedback,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

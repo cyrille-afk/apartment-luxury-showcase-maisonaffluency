@@ -18,6 +18,7 @@ import BeforeAfterSplit from "./BeforeAfterSplit";
 import FurnitureCorrectionDialog from "./FurnitureCorrectionDialog";
 import ProposalPreflightDialog from "./ProposalPreflightDialog";
 import DeveloperRenderCropDialog from "./DeveloperRenderCropDialog";
+import EyeLevelShellReviewDialog, { type EyeLevelShellCandidate } from "./EyeLevelShellReviewDialog";
 import { createActiveDraftQuote } from "@/lib/activeProjectId";
 
 import {
@@ -166,6 +167,7 @@ export default function ProposalBuilder({
   const [shellKey, setShellKey] = useState(initialDraft?.shellKey ?? null);
   const [shellSource, setShellSource] = useState<"generated" | "upload" | "sandbox">(initialDraft?.shellSource ?? "generated");
   const [shellGenerating, setShellGenerating] = useState(false);
+  const [shellCandidate, setShellCandidate] = useState<EyeLevelShellCandidate | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [exportingPageTwo, setExportingPageTwo] = useState(false);
   const [viewResults, setViewResults] = useState({ axonometric: initialDraft?.axonometricResult ?? null, "eye-level": initialDraft?.eyeLevelResult ?? null });
@@ -267,9 +269,10 @@ export default function ProposalBuilder({
     else if (selectedProducts.length > 10 || selectedProducts.some(piece => !piece.image_url)) preflightWarning = "Every selected piece needs a reference photo; a proposal supports up to 10 pieces.";
     else if (renderView === "eye-level") { try { requireEyeLevelTargets(stagingProducts); } catch (error) { preflightWarning = error instanceof Error ? error.message : "Assign every furniture pin."; } }
   }
-  const runGenerateEyeLevelShell = async () => {
+  const runGenerateEyeLevelShell = async (retryCandidate?: EyeLevelShellCandidate) => {
     if (!camera || !validEyeLevelCamera(camera) || !currentShellKey || busy) return;
     setShellGenerating(true); setRenderError(null);
+    if (!retryCandidate) setShellCandidate(null);
     try {
       if (!roomZone || !validRoomZone(roomZone) || !user) throw new Error("Draw a crop around one room before generating its shell.");
       const localCamera = roomCropCamera(camera,roomZone);
@@ -278,14 +281,29 @@ export default function ProposalBuilder({
       const cameraGuide = await cropRoomPlan(cameraPlanUrl,roomZone,localCamera,planFilters);
       const cameraGuideImageUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare the camera guide.")); reader.onerror = () => reject(new Error("Could not prepare the camera guide.")); reader.readAsDataURL(cameraGuide); });
       const croppedUrl = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/room-crop-${crypto.randomUUID()}.png`,crop,"image/png");
-      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: activeSightlineCues, roomType: roomZone.room_type, qualityTier }) });
+      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: activeSightlineCues, roomType: roomZone.room_type, qualityTier, shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
       if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, "Eye-level shell generation failed."));
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
-      markBaked(url);
-      replaceShell(url, "generated", currentShellKey);
+      setShellCandidate({
+        url,
+        shellKey: currentShellKey,
+        attempt: (retryCandidate?.attempt ?? 0) + 1,
+        check: data.shellCheck ?? null,
+        retryFeedback: typeof data.shellRetryFeedback === "string" ? data.shellRetryFeedback : null,
+      });
     } catch (e) { setRenderError(e instanceof Error ? e.message : "Could not generate the eye-level shell. Your plan and camera are unchanged."); }
     finally { setShellGenerating(false); }
+  };
+  const approveShellCandidate = () => {
+    if (!shellCandidate || shellGenerating) return;
+    if (!sameShellKey(shellCandidate.shellKey, currentShellKey)) {
+      setRenderError("The crop or camera changed while this preview was open. Generate a new shell for the current view.");
+      return;
+    }
+    markBaked(shellCandidate.url);
+    replaceShell(shellCandidate.url, "generated", shellCandidate.shellKey);
+    setShellCandidate(null);
   };
   const exportPageTwo = async () => {
     if (!proposalResult || busy) return;
@@ -1563,6 +1581,7 @@ export default function ProposalBuilder({
   return (
     <div className="min-w-0 space-y-6">
       {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} zone={roomZone} camera={camera} sightlineCues={activeSightlineCues} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} planFilters={effectiveFor(cameraPlanUrl)} shellStyle={styleFor(proposalBaseUrl)} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else void runGenerateProposal(); }} />}
+      {shellCandidate && <EyeLevelShellReviewDialog candidate={shellCandidate} generating={shellGenerating} error={renderError} onApprove={approveShellCandidate} onRetry={() => { void runGenerateEyeLevelShell(shellCandidate); }} onClose={() => { setShellCandidate(null); setRenderError(null); }} />}
       {removingPieceId && proposalResult && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts.some(piece => piece.id === removingPieceId) ? stagingProducts : selectedProducts} removal initialPieceId={removingPieceId} filters={effectiveFor(proposalResult)} onClose={() => setRemovingPieceId(null)} onApply={applyPieceRemoval} />}
       {/* Hidden file input for external uploads */}
       <input
