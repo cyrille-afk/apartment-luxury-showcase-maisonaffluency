@@ -44,4 +44,25 @@ describe("AI Render Studio draft persistence", () => {
     } }, { sourceImage, mode: "section_to_axo", result, history: [result] });
     expect(JSON.parse(saved)).toMatchObject({ sourceImage, mode: "section_to_axo", result: null, history: [] });
   });
+
+  it("persists open Proposal Builder state and pending shell review candidate across reloads", () => {
+    let saved = "";
+    const pendingShellCandidate = {
+      url: "https://example.com/pending-shell.png",
+      shellKey: "cam-key",
+      attempt: 1,
+      check: { passed: true, violations: [], report: null },
+      retryFeedback: null,
+    };
+    saveAiRenderDraft({ setItem: (_key, value) => { saved = value; } }, {
+      sourceImage,
+      result,
+      showProposal: true,
+      proposalDraft: { sourceKey: "k", view: "eye-level", shellUrl: null, shellKey: null, shellSource: "generated", pendingShellCandidate, products: [] },
+    });
+    expect(JSON.parse(saved)).toMatchObject({
+      showProposal: true,
+      proposalDraft: { pendingShellCandidate },
+    });
+  });
 });

@@ -1,5 +1,6 @@
-import { resolveSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
+import { resolveSightlineCues, sanitizeSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
 import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
+import type { ShellCheckCode, ShellCheckResult, ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
@@ -36,9 +37,21 @@ export type ProposalRenderDraft = {
   shellSource?: "generated" | "upload" | "sandbox";
   /** True only when a generated shell passed the automatic room-match check and was approved, or was loaded from a saved package room. */
   shellApproved?: boolean;
+  /** Pending generated shell still awaiting review in the modal; never promoted to shellUrl on restore. */
+  pendingShellCandidate?: ProposalShellCandidateDraft | null;
   roomZone?: RoomZone | null;
   sightlineCues?: EyeLevelSightlineCues | null;
 };
+export type ProposalShellCandidateDraft = {
+  url: string;
+  shellKey: string;
+  attempt: number;
+  check: ShellCheckResult | null;
+  retryFeedback: string | null;
+  sightlineCues?: EyeLevelSightlineCues | null;
+};
+const SHELL_CHECK_CODES = new Set<ShellCheckCode>(["wrong_room", "wrong_camera", "wrong_sightline", "invented_openings", "invented_columns", "kitchen_mismatch", "furniture_in_shell", "inspection_failed"]);
+const REPORT_BOOL_KEYS: (keyof ShellInspectionReport)[] = ["architectureMatchesCrop", "cameraDirectionMatches", "leftSideMatches", "aheadMatches", "rightSideMatches", "onlyDrawnOpenings", "noInventedColumns", "fixedKitchenMatchesPlan", "emptyOfMovableFurniture"];
 export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): ProposalRenderDraft | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;
@@ -46,10 +59,12 @@ export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): Pro
   const durable = (v: unknown) => typeof v === "string" && /^(https?:\/\/|\/)/.test(v) ? v : null;
   const camera = validEyeLevelCamera(value["camera"]) ? value["camera"] : null;
   const sightlineCues = camera && value["sightlineCues"] ? resolveSightlineCues(camera, value["sightlineCues"]) : undefined;
+  const pendingShellCandidate = restoredShellCandidate(value["pendingShellCandidate"]);
   return {
     sourceKey, view: value["view"] === "eye-level" ? "eye-level" : "axonometric",
     camera,
     ...restoredShell(value),
+    ...(pendingShellCandidate ? { pendingShellCandidate } : {}),
     roomZone: validRoomZone(value["roomZone"]) ? value["roomZone"] : null,
     ...(sightlineCues ? { sightlineCues } : {}),
     products: Array.isArray(value["products"]) ? value["products"].filter((p): p is ProposalProduct => Boolean(p && typeof p === "object" && typeof p.id === "string" && typeof p.product_name === "string" && typeof p.brand_name === "string" && durable(p.image_url))).slice(0, 10).map(p => { const { target, ...rest } = p; return validEyeLevelTarget(target) ? { ...rest, target } : rest; }) : [],
@@ -64,4 +79,30 @@ function restoredShell(value: Record<string, unknown>): Pick<ProposalRenderDraft
   if (source !== "generated") return { shellUrl: url, shellKey: key, shellSource: source };
   if (value["shellApproved"] !== true) return { shellUrl: null, shellKey: null, shellSource: "generated" };
   return { shellUrl: url, shellKey: key, shellSource: "generated", shellApproved: true };
+}
+function restoredShellCandidate(raw: unknown): ProposalShellCandidateDraft | null {
+  if (!raw || typeof raw !== "object") return null;
+  const v = raw as Record<string, unknown>;
+  const url = typeof v["url"] === "string" && /^(https?:\/\/|\/)/.test(v["url"]) ? v["url"] : null;
+  const shellKey = typeof v["shellKey"] === "string" && v["shellKey"].length > 0 ? v["shellKey"] : null;
+  const attempt = typeof v["attempt"] === "number" && Number.isInteger(v["attempt"]) && v["attempt"] > 0 ? v["attempt"] : 1;
+  if (!url || !shellKey) return null;
+  let check: ShellCheckResult | null = null;
+  if (v["check"] && typeof v["check"] === "object") {
+    const c = v["check"] as Record<string, unknown>;
+    if (typeof c["passed"] === "boolean" && Array.isArray(c["violations"])) {
+      const violations = c["violations"].filter((item): item is ShellCheckResult["violations"][number] => Boolean(item && typeof item === "object" && typeof (item as Record<string, unknown>)["code"] === "string" && SHELL_CHECK_CODES.has((item as Record<string, unknown>)["code"] as ShellCheckCode) && typeof (item as Record<string, unknown>)["message"] === "string"));
+      let report: ShellInspectionReport | null = null;
+      if (c["report"] && typeof c["report"] === "object") {
+        const r = c["report"] as Record<string, unknown>;
+        if (REPORT_BOOL_KEYS.every(k => typeof r[k] === "boolean") && typeof r["observedLayout"] === "string" && typeof r["summary"] === "string") {
+          report = r as unknown as ShellInspectionReport;
+        }
+      }
+      check = { passed: c["passed"], violations, report };
+    }
+  }
+  const retryFeedback = typeof v["retryFeedback"] === "string" ? v["retryFeedback"] : null;
+  const sightlineCues = sanitizeSightlineCues(v["sightlineCues"]);
+  return { url, shellKey, attempt, check, retryFeedback, ...(sightlineCues ? { sightlineCues } : {}) };
 }

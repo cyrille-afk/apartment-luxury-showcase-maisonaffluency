@@ -385,7 +385,9 @@ const TradeAxonometricWorkspace = () => {
   const [model3dProjectName, setModel3dProjectName] = useState(savedDraftRef.current?.model3dProjectName || "");
   const [model3dNotes, setModel3dNotes] = useState(savedDraftRef.current?.model3dNotes || "");
   const [submitting3dModel, setSubmitting3dModel] = useState(false);
-  const [showProposal, setShowProposal] = useState(false);
+  const [showProposal, setShowProposal] = useState<boolean>(
+    Boolean(savedDraftRef.current?.showProposal && savedDraftRef.current?.result),
+  );
   const [emptyRoomUrl, setEmptyRoomUrl] = useState<string | null>(savedDraftRef.current?.emptyRoomUrl || null);
   const [emptyRoomSourceUrl, setEmptyRoomSourceUrl] = useState<string | null>(savedDraftRef.current?.emptyRoomSourceUrl || null);
   const [emptyRoomGenerating, setEmptyRoomGenerating] = useState(false);
@@ -393,6 +395,10 @@ const TradeAxonometricWorkspace = () => {
   const [proposalDraft, setProposalDraft] = useState<ProposalRenderDraft | null>(savedDraftRef.current?.proposalDraft ?? null);
   const proposalSourceKey = JSON.stringify([user?.id, linkedProposal?.proposalId ?? selectedProjectId, result?.storedUrl || result?.imageUrl]);
   const restoredProposalDraft = restoreProposalRenderDraft(proposalDraft, proposalSourceKey);
+  const waitingForLinkedProposal = Boolean(proposalId && !linkedProposal);
+  useEffect(() => {
+    if (!result && showProposal) setShowProposal(false);
+  }, [result, showProposal]);
   const lockedProposalProducts = useMemo<ProposalProduct[] | undefined>(() => linkedProposal && lockedProposalItems.length ? lockedProposalItems.map(item => ({
     id: item.slot_id, product_id: item.product_id, product_name: item.product_name,
     brand_name: item.brand_name ?? "", image_url: item.image_url ?? "",
@@ -491,6 +497,7 @@ const TradeAxonometricWorkspace = () => {
         emptyRoomUrl,
         emptyRoomSourceUrl,
         proposalDraft,
+        showProposal: showProposal && !!result,
         activeRequestId,
         adminNotes,
         activeBrief,
@@ -513,7 +520,7 @@ const TradeAxonometricWorkspace = () => {
     } catch {
       // If storage quota is full, keep the UI running rather than interrupting the render.
     }
-  }, [selectedProjectId, sourceImage, mode, style, overlayImages, cadBlocks, technicalDrawingUrl, selectedProduct, result, history, emptyRoomUrl, emptyRoomSourceUrl, proposalDraft, activeRequestId, adminNotes, activeBrief, scopedBrief.sourceUrl, scopedBrief.origin, galleryTitle, galleryDesc, model3dUrl, model3dProjectName, model3dNotes, qualityTier, preloadedFavoriteProductIds, lockedLayoutUrl, lightingStrength, brightness, contrast, saturation, warmth]);
+  }, [selectedProjectId, sourceImage, mode, style, overlayImages, cadBlocks, technicalDrawingUrl, selectedProduct, result, history, emptyRoomUrl, emptyRoomSourceUrl, proposalDraft, showProposal, activeRequestId, adminNotes, activeBrief, scopedBrief.sourceUrl, scopedBrief.origin, galleryTitle, galleryDesc, model3dUrl, model3dProjectName, model3dNotes, qualityTier, preloadedFavoriteProductIds, lockedLayoutUrl, lightingStrength, brightness, contrast, saturation, warmth]);
 
   useEffect(() => {
     if (draftRestoredRef.current) return;
@@ -2878,8 +2885,8 @@ const TradeAxonometricWorkspace = () => {
       </Dialog>
 
       {/* Proposal Builder */}
-      <Dialog open={showProposal && !!result} onOpenChange={setShowProposal}>
-        {result && (
+      <Dialog open={showProposal && !!result && !waitingForLinkedProposal} onOpenChange={setShowProposal}>
+        {result && !waitingForLinkedProposal && (
         <DialogContent hideClose aria-describedby={undefined} className="inset-0 left-0 top-0 h-[100dvh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-0 sm:rounded-none">
           <DialogTitle className="sr-only">Proposal Builder</DialogTitle>
           <div className="w-full min-w-0 max-w-7xl mx-auto px-6 py-8">
@@ -2905,7 +2912,8 @@ const TradeAxonometricWorkspace = () => {
                 onResult={(res) => {
                   // Proposal stays in the builder's side-by-side view;
                   // don't overwrite the main studio result.
-                  void persistRenderHistoryEntry({ resultImageUrl: res.imageUrl, storedUrl: res.storedUrl, mode: res.renderView === "eye-level" ? "eye_level_proposal" : "proposal_render", kind: "scene_edit", text: res.text, proposalDraft: res.draft, proposalLayoutUrl: result.storedUrl || result.imageUrl, ...(emptyRoomUrl ? { proposalEmptyRoomUrl: emptyRoomUrl } : {}) });
+                  const { pendingShellCandidate: _pending, ...historyDraft } = res.draft;
+                  void persistRenderHistoryEntry({ resultImageUrl: res.imageUrl, storedUrl: res.storedUrl, mode: res.renderView === "eye-level" ? "eye_level_proposal" : "proposal_render", kind: "scene_edit", text: res.text, proposalDraft: historyDraft, proposalLayoutUrl: result.storedUrl || result.imageUrl, ...(emptyRoomUrl ? { proposalEmptyRoomUrl: emptyRoomUrl } : {}) });
                 }}
                 onExportPageTwo={async imageUrl => {
                   if (/^(data:|blob:)/.test(imageUrl)) throw new Error("This image has not been saved yet. Save it before exporting.");

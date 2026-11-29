@@ -155,7 +155,10 @@ export function parseRenderMetadata(raw: unknown): RenderHistoryMetadata {
     const key = (obj["proposalDraft"] as Record<string, unknown>)["sourceKey"];
     if (typeof key === "string") {
       const restored = restoreProposalRenderDraft(obj["proposalDraft"], key);
-      if (restored) meta.proposalDraft = restored;
+      if (restored) {
+        const { pendingShellCandidate: _pending, ...historyDraft } = restored;
+        meta.proposalDraft = historyDraft;
+      }
     }
   }
   return meta;

@@ -152,4 +152,18 @@ describe("eye-level proposal rules", () => {
     const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellApproved: true, shellUrl: "https://example.com/ok.png", shellKey: "k", products: [] }, "plan");
     expect(restored?.shellUrl).toBe("https://example.com/ok.png"); expect(restored?.shellApproved).toBe(true);
   });
+  it("preserves a pending shell review candidate across reloads without promoting it into the active shell", () => {
+    const candidate = {
+      url: "https://example.com/candidate.png",
+      shellKey: "k",
+      attempt: 2,
+      check: { passed: false, violations: [{ code: "wrong_room" as const, message: "Mismatch" }], report: null },
+      retryFeedback: "Fix left glazing",
+    };
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellUrl: null, pendingShellCandidate: candidate, products: [] }, "plan");
+    expect(restored?.shellUrl).toBeNull();
+    expect(restored?.pendingShellCandidate).toEqual(candidate);
+    const transient = restoreProposalRenderDraft({ sourceKey: "plan", pendingShellCandidate: { ...candidate, url: "data:image/png;base64,abc" }, products: [] }, "plan");
+    expect(transient?.pendingShellCandidate).toBeUndefined();
+  });
 });

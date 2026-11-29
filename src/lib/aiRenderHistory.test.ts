@@ -42,6 +42,21 @@ describe("aiRenderHistory", () => {
     expect(metadata.proposalDraft?.eyeLevelResult).toBe("https://example.com/eye.png");
     expect(metadata.proposalLayoutUrl).toBe("https://example.com/plan.png");
   });
+  it("strips any pending shell review candidate when restoring historical render metadata", () => {
+    const metadata = parseRenderMetadata({
+      proposalLayoutUrl: "https://example.com/plan.png",
+      proposalDraft: {
+        sourceKey: "room",
+        view: "eye-level",
+        shellApproved: true,
+        shellUrl: "https://example.com/approved.png",
+        pendingShellCandidate: { url: "https://example.com/pending.png", shellKey: "k", attempt: 1, check: null, retryFeedback: null },
+        products: [],
+      },
+    });
+    expect(metadata.proposalDraft?.shellUrl).toBe("https://example.com/approved.png");
+    expect(metadata.proposalDraft?.pendingShellCandidate).toBeUndefined();
+  });
   it("filters render history strictly by project, unassigned, or all", () => {
     const a = makeEntry({ id: "a", project_id: "f6068253-c046-44f6-a29d-2efe2fedfb31" });
     const b = makeEntry({ id: "b", project_id: "646c5957-65f0-4fc5-a41c-837fa5b83767", project_name: "37A" });

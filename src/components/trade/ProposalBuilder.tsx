@@ -168,7 +168,7 @@ export default function ProposalBuilder({
   const [shellSource, setShellSource] = useState<"generated" | "upload" | "sandbox">(initialDraft?.shellSource ?? "generated");
   const [shellApproved, setShellApproved] = useState(initialDraft?.shellApproved === true);
   const [shellGenerating, setShellGenerating] = useState(false);
-  const [shellCandidate, setShellCandidate] = useState<EyeLevelShellCandidate | null>(null);
+  const [shellCandidate, setShellCandidate] = useState<EyeLevelShellCandidate | null>(initialDraft?.pendingShellCandidate ?? null);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [exportingPageTwo, setExportingPageTwo] = useState(false);
   const [viewResults, setViewResults] = useState({ axonometric: initialDraft?.axonometricResult ?? null, "eye-level": initialDraft?.eyeLevelResult ?? null });
@@ -202,7 +202,7 @@ export default function ProposalBuilder({
     if (url && hasActiveRenderFilters(imageFilters)) onMarkUrlBaked?.(url, renderFilterKey(imageFilters));
   }, [imageFilters, onMarkUrlBaked]);
   const carriedFiltersSummary = useMemo(() => summarizeRenderFilters(imageFilters), [imageFilters]);
-  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, shellApproved, selectedProducts, viewResults]);
+  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), ...(shellCandidate ? { pendingShellCandidate: shellCandidate } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, shellApproved, shellCandidate, selectedProducts, viewResults]);
   useEffect(() => { onDraftChange(draft); }, [draft, onDraftChange]);
   useEffect(() => { if (lockedProducts?.length) setSelectedProducts(previous => lockedProducts.map(piece => { const target = previous.find(p => p.id === piece.id)?.target; return target ? { ...piece, target } : piece; })); }, [lockedProducts]);
   useEffect(() => { if (!initialDraft?.shellUrl || initialDraft.shellSource === "generated") return; let cancelled = false; void resignPrivateTradeUrl(initialDraft.shellUrl).then(url => { if (!cancelled) setEyeLevelShell(url); }); return () => { cancelled = true; }; }, []);
