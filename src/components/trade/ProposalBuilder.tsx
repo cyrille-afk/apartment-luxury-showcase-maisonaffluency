@@ -166,6 +166,7 @@ export default function ProposalBuilder({
   const [eyeLevelShell, setEyeLevelShell] = useState(initialDraft?.shellUrl ?? null);
   const [shellKey, setShellKey] = useState(initialDraft?.shellKey ?? null);
   const [shellSource, setShellSource] = useState<"generated" | "upload" | "sandbox">(initialDraft?.shellSource ?? "generated");
+  const [shellApproved, setShellApproved] = useState(initialDraft?.shellApproved === true);
   const [shellGenerating, setShellGenerating] = useState(false);
   const [shellCandidate, setShellCandidate] = useState<EyeLevelShellCandidate | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
@@ -201,12 +202,12 @@ export default function ProposalBuilder({
     if (url && hasActiveRenderFilters(imageFilters)) onMarkUrlBaked?.(url, renderFilterKey(imageFilters));
   }, [imageFilters, onMarkUrlBaked]);
   const carriedFiltersSummary = useMemo(() => summarizeRenderFilters(imageFilters), [imageFilters]);
-  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, selectedProducts, viewResults]);
+  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, shellApproved, selectedProducts, viewResults]);
   useEffect(() => { onDraftChange(draft); }, [draft, onDraftChange]);
   useEffect(() => { if (lockedProducts?.length) setSelectedProducts(previous => lockedProducts.map(piece => { const target = previous.find(p => p.id === piece.id)?.target; return target ? { ...piece, target } : piece; })); }, [lockedProducts]);
   useEffect(() => { if (!initialDraft?.shellUrl || initialDraft.shellSource === "generated") return; let cancelled = false; void resignPrivateTradeUrl(initialDraft.shellUrl).then(url => { if (!cancelled) setEyeLevelShell(url); }); return () => { cancelled = true; }; }, []);
-  const replaceShell = useCallback((url: string, source: "generated" | "upload" | "sandbox", key: string | null = null) => {
-    setEyeLevelShell(url); setShellSource(source); setShellKey(key); setRenderError(null);
+  const replaceShell = useCallback((url: string, source: "generated" | "upload" | "sandbox", key: string | null = null, approved = false) => {
+    setEyeLevelShell(url); setShellSource(source); setShellKey(key); setShellApproved(source === "generated" && approved); setRenderError(null);
     setSelectedProducts(previous => previous.map(piece => { const { target, ...rest } = piece; return rest; }));
     setViewResults(previous => ({ ...previous, "eye-level": null }));
     setProposalResult(null); setProposalHistory([]); setLockedIteration(null);
@@ -307,7 +308,7 @@ export default function ProposalBuilder({
       return;
     }
     markBaked(shellCandidate.url);
-    replaceShell(shellCandidate.url, "generated", shellCandidate.shellKey);
+    replaceShell(shellCandidate.url, "generated", shellCandidate.shellKey, true);
     setShellCandidate(null);
   };
   const exportPageTwo = async () => {
@@ -1721,7 +1722,7 @@ export default function ProposalBuilder({
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
             {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
-              setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setRenderError(null);
+              setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setShellApproved(true); setRenderError(null);
               setSelectedProducts(previous => applySavedRoomPins(previous, saved));
               if (saved.renderUrl) { setViewResults(previous => ({ ...previous, "eye-level": saved.renderUrl })); setProposalResult(saved.renderUrl); }
             }} />}

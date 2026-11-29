@@ -34,6 +34,8 @@ export type ProposalRenderDraft = {
   shellUrl: string | null; shellKey: string | null; products: ProposalProduct[];
   axonometricResult: string | null; eyeLevelResult: string | null;
   shellSource?: "generated" | "upload" | "sandbox";
+  /** True only when a generated shell passed the automatic room-match check and was approved, or was loaded from a saved package room. */
+  shellApproved?: boolean;
   roomZone?: RoomZone | null;
   sightlineCues?: EyeLevelSightlineCues | null;
 };
@@ -47,11 +49,19 @@ export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): Pro
   return {
     sourceKey, view: value["view"] === "eye-level" ? "eye-level" : "axonometric",
     camera,
-    shellUrl: durable(value["shellUrl"]), shellKey: typeof value["shellKey"] === "string" ? value["shellKey"] : null,
-    shellSource: value["shellSource"] === "upload" || value["shellSource"] === "sandbox" ? value["shellSource"] : "generated",
+    ...restoredShell(value),
     roomZone: validRoomZone(value["roomZone"]) ? value["roomZone"] : null,
     ...(sightlineCues ? { sightlineCues } : {}),
     products: Array.isArray(value["products"]) ? value["products"].filter((p): p is ProposalProduct => Boolean(p && typeof p === "object" && typeof p.id === "string" && typeof p.product_name === "string" && typeof p.brand_name === "string" && durable(p.image_url))).slice(0, 10).map(p => { const { target, ...rest } = p; return validEyeLevelTarget(target) ? { ...rest, target } : rest; }) : [],
     axonometricResult: durable(value["axonometricResult"]), eyeLevelResult: durable(value["eyeLevelResult"]),
   };
+}
+// Generated shells restore only with an explicit approval marker; older unchecked AI shells are dropped so they can never resurface.
+function restoredShell(value: Record<string, unknown>): Pick<ProposalRenderDraft, "shellUrl" | "shellKey" | "shellSource" | "shellApproved"> {
+  const url = typeof value["shellUrl"] === "string" && /^(https?:\/\/|\/)/.test(value["shellUrl"]) ? value["shellUrl"] : null;
+  const key = typeof value["shellKey"] === "string" ? value["shellKey"] : null;
+  const source = value["shellSource"] === "upload" || value["shellSource"] === "sandbox" ? value["shellSource"] : "generated";
+  if (source !== "generated") return { shellUrl: url, shellKey: key, shellSource: source };
+  if (value["shellApproved"] !== true) return { shellUrl: null, shellKey: null, shellSource: "generated" };
+  return { shellUrl: url, shellKey: key, shellSource: "generated", shellApproved: true };
 }

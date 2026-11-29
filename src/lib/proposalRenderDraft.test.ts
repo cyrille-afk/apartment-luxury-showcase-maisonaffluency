@@ -144,4 +144,12 @@ describe("eye-level proposal rules", () => {
     const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "upload", shellUrl: "https://example.com/room.jpg", products: [{ id: "one", product_name: "Yoma CLW Console", brand_name: "Kerstens", image_url: "https://example.com/console.jpg", target }] }, "plan");
     expect(restored?.shellSource).toBe("upload"); expect(restored?.camera).toBeNull(); expect(restored?.products[0]?.target).toEqual(target);
   });
+  it("drops a generated shell saved without approval so unchecked AI shells never reload", () => {
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellUrl: "https://example.com/old.png", shellKey: "k", products: [] }, "plan");
+    expect(restored?.shellUrl).toBeNull(); expect(restored?.shellKey).toBeNull();
+  });
+  it("restores a generated shell that was approved", () => {
+    const restored = restoreProposalRenderDraft({ sourceKey: "plan", shellSource: "generated", shellApproved: true, shellUrl: "https://example.com/ok.png", shellKey: "k", products: [] }, "plan");
+    expect(restored?.shellUrl).toBe("https://example.com/ok.png"); expect(restored?.shellApproved).toBe(true);
+  });
 });
