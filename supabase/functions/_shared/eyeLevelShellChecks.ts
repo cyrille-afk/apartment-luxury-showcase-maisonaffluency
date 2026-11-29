@@ -1,5 +1,5 @@
 import type { EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
-import { sightlineRequestsColumn, sightlineRequestsPassage } from "./eyeLevelPrompt.ts";
+import { sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "./eyeLevelPrompt.ts";
 
 export type ShellCheckCode =
   | "wrong_room"
@@ -7,6 +7,7 @@ export type ShellCheckCode =
   | "wrong_sightline"
   | "invented_openings"
   | "invented_columns"
+  | "straightened_curve"
   | "kitchen_mismatch"
   | "furniture_in_shell"
   | "inspection_failed";
@@ -24,6 +25,7 @@ export interface ShellInspectionReport {
   rightSideMatches: boolean;
   onlyDrawnOpenings: boolean;
   noInventedColumns: boolean;
+  curvedGlazingMatches: boolean;
   fixedKitchenMatchesPlan: boolean;
   emptyOfMovableFurniture: boolean;
   observedLayout: string;
@@ -47,6 +49,7 @@ export const shellInspectionSchema = {
     "rightSideMatches",
     "onlyDrawnOpenings",
     "noInventedColumns",
+    "curvedGlazingMatches",
     "fixedKitchenMatchesPlan",
     "emptyOfMovableFurniture",
     "observedLayout",
@@ -60,6 +63,7 @@ export const shellInspectionSchema = {
     rightSideMatches: { type: "boolean" },
     onlyDrawnOpenings: { type: "boolean" },
     noInventedColumns: { type: "boolean" },
+    curvedGlazingMatches: { type: "boolean" },
     fixedKitchenMatchesPlan: { type: "boolean" },
     emptyOfMovableFurniture: { type: "boolean" },
     observedLayout: { type: "string" },
@@ -78,6 +82,7 @@ export function parseShellInspectionReport(raw: unknown): ShellInspectionReport 
     "rightSideMatches",
     "onlyDrawnOpenings",
     "noInventedColumns",
+    "curvedGlazingMatches",
     "fixedKitchenMatchesPlan",
     "emptyOfMovableFurniture",
   ] as const;
@@ -92,6 +97,7 @@ export function parseShellInspectionReport(raw: unknown): ShellInspectionReport 
     rightSideMatches: report["rightSideMatches"] as boolean,
     onlyDrawnOpenings: report["onlyDrawnOpenings"] as boolean,
     noInventedColumns: report["noInventedColumns"] as boolean,
+    curvedGlazingMatches: report["curvedGlazingMatches"] as boolean,
     fixedKitchenMatchesPlan: report["fixedKitchenMatchesPlan"] as boolean,
     emptyOfMovableFurniture: report["emptyOfMovableFurniture"] as boolean,
     observedLayout: (report["observedLayout"] as string).trim().slice(0, 500),
@@ -106,6 +112,7 @@ export function evaluateShellInspection(report: ShellInspectionReport): ShellChe
   if (!report.leftSideMatches || !report.aheadMatches || !report.rightSideMatches) violations.push({ code: "wrong_sightline", message: "The left, ahead, or right architecture does not match the marked sightline." });
   if (!report.onlyDrawnOpenings) violations.push({ code: "invented_openings", message: "The render adds or moves windows, doors, doorways, corridors, balcony openings, or glazing not supported by the crop and sightline inputs." });
   if (!report.noInventedColumns) violations.push({ code: "invented_columns", message: "The render adds freestanding columns, pillars, or posts not present in the cropped room plan." });
+  if (!report.curvedGlazingMatches) violations.push({ code: "straightened_curve", message: "The interior bay window is straight, jogged, or curves the wrong way instead of matching the curved glazing bay in the plan and sightlines." });
   if (!report.fixedKitchenMatchesPlan) violations.push({ code: "kitchen_mismatch", message: "Fixed kitchen cabinetry or the island is missing, moved, or invented." });
   if (!report.emptyOfMovableFurniture) violations.push({ code: "furniture_in_shell", message: "The empty shell contains movable furniture, rugs, plants, or decor." });
   return { passed: violations.length === 0, violations, report };
@@ -114,6 +121,7 @@ export function evaluateShellInspection(report: ShellInspectionReport): ShellChe
 export function shellInspectionPrompt(cues: EyeLevelSightlineCues): string {
   const allowPassage = sightlineRequestsPassage(cues);
   const allowColumn = sightlineRequestsColumn(cues);
+  const requiresCurvedGlazing = sightlineRequestsCurvedGlazing(cues);
   const aheadEndWallRule = allowPassage
     ? "Verify that only the doorway/corridor explicitly stated in the sightline inputs appears and the rest of the end wall stays solid plaster."
     : "Because the sightline inputs do NOT mention any doorway or corridor, aheadMatches MUST be false if the end wall where the camera ray terminates is broken by an invented doorway, corridor, hallway, archway, or dark receding passage instead of a solid, unbroken plaster end wall.";
@@ -129,6 +137,9 @@ export function shellInspectionPrompt(cues: EyeLevelSightlineCues): string {
   const columnsRule = allowColumn
     ? "5. noInventedColumns: false if IMAGE 3 adds freestanding interior columns, round pillars, square piers, or structural posts beyond what the sightline inputs and cropped floor plan explicitly show."
     : "5. noInventedColumns: false if IMAGE 3 shows ANY freestanding interior column, round pillar, square pier, or vertical post anywhere inside the room (including along the glass window wall, in the left or right corners, or near the far end wall). Because the sightline inputs do NOT mention any column, the glazing bay and room span must have ZERO freestanding interior columns or pillars; never treat round plan circles, terrace marks, wall stubs, or round plan symbols as interior columns.";
+  const curvedGlazingRule = requiresCurvedGlazing
+    ? "6. curvedGlazingMatches: REQUIRED CURVED BAY WINDOW CHECK. Look directly at the INTERIOR floor glazing track and ceiling glazing track of the window wall in IMAGE 3. Mark false if the interior window wall is straight/linear, is a straight glass wall with only a small kink/jog/step, relies only on a curved exterior balcony railing beyond straight interior glass, or curves in the opposite direction (e.g. bending inward instead of sweeping outward, or vice versa) compared to the arc drawn in IMAGE 1. When curvedGlazingMatches is false, also mark the corresponding leftSideMatches/aheadMatches/rightSideMatches false."
+    : "6. curvedGlazingMatches: true only when the glazing bay curvature (straight vs curved) in IMAGE 3 matches the window line drawn in IMAGE 1 without flattening a drawn curve or inventing an unsupported curve.";
   return `You are a strict architectural QA inspector. Compare THREE images:
 - IMAGE 1: the complete cropped top-down floor plan, possibly inside a neutral matte. This is the ONLY architectural authority.
 - IMAGE 2: the same crop with a CAMERA dot and VIEW DIRECTION arrow. Stand at CAMERA and face the arrow tip. In image coordinates +x is right and +y is down.
@@ -145,10 +156,11 @@ Inspect IMAGE 3 with zero tolerance for a generic or fabricated room:
 3. leftSideMatches, aheadMatches, rightSideMatches: independently verify the required architecture on each camera-relative side. Do not mirror left/right and do not approve a missing required zone. ${aheadEndWallRule}
 ${openingsEndWallRule}
 ${columnsRule}
-6. fixedKitchenMatchesPlan: false if fixed cabinetry/a fixed island is invented, omitted, or moved relative to the crop. Printed movable chairs, stools, tables, sofas, and decor are NOT fixed kitchen cabinetry.
-7. emptyOfMovableFurniture: false for ANY dining table/chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants, artwork, or decor. Fixed drawn kitchen cabinetry is allowed.
-8. observedLayout: briefly state the actual visible left/ahead/right architecture, any freestanding columns/pillars, and any movable objects.
-9. summary: one concise factual verdict naming the most serious mismatch, or confirming the exact empty shell.
+${curvedGlazingRule}
+7. fixedKitchenMatchesPlan: false if fixed cabinetry/a fixed island is invented, omitted, or moved relative to the crop. Printed movable chairs, stools, tables, sofas, and decor are NOT fixed kitchen cabinetry.
+8. emptyOfMovableFurniture: false for ANY dining table/chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants, artwork, or decor. Fixed drawn kitchen cabinetry is allowed.
+9. observedLayout: briefly state the actual visible left/ahead/right architecture, whether the interior glazing floor/ceiling track is straight, jogged, or smoothly curved (and which way it arcs), any freestanding columns/pillars, and any movable objects.
+10. summary: one concise factual verdict naming the most serious mismatch, or confirming the exact empty shell.
 
 Do not guess approval. If the crop does not support the candidate, mark the relevant field false.`;
 }
@@ -160,6 +172,9 @@ export function shellRetryFeedback(violations: ShellViolation[], report: ShellIn
   const columnRetryRule = sightlineRequestsColumn(cues)
     ? "Render ONLY the column or pillar explicitly stated in the sightline inputs; do not add extra columns or pillars."
     : "Render ZERO freestanding interior columns, round pillars, piers, or posts anywhere in the room—keep the glass window wall, left and right corners, and floor-to-ceiling span completely unobstructed.";
+  const curvedGlazingRetryRule = sightlineRequestsCurvedGlazing(cues)
+    ? "Render a genuinely CURVED interior floor-to-ceiling bay window whose floor track, ceiling soffit track, and glass panes sweep in a smooth continuous arc matching the exact arc direction drawn in IMAGE 1—NEVER a straight gallery glass wall, NEVER a straight wall with a small step/jog, NEVER curved exterior balcony rails behind straight interior glass, and NEVER a curve bending the wrong way."
+    : "Match the exact straight or curved glazing geometry drawn in IMAGE 1.";
   return `PREVIOUS SHELL REJECTED — REGENERATE FROM THE ORIGINAL CROP, NOT FROM THE REJECTED ROOM.
 Observed incorrect result: ${report?.observedLayout || "The automated inspector could not confirm the room."}
 Inspector verdict: ${report?.summary || "No reliable architectural match was returned."}
@@ -168,5 +183,6 @@ ${violations.map((violation) => `- ${violation.message}`).join("\n")}
 Correct the architecture at its source: LEFT must be "${cues.left}"; AHEAD must be "${cues.ahead}"; RIGHT must be "${cues.right}".
 ${endWallRetryRule}
 ${columnRetryRule}
+${curvedGlazingRetryRule}
 Keep only glazing and openings explicitly supported by the cropped plan. Keep fixed kitchen cabinetry exactly where drawn. Remove every movable furniture symbol from the perspective. Return one unfurnished eye-level photograph from CAMERA along VIEW DIRECTION.`;
 }

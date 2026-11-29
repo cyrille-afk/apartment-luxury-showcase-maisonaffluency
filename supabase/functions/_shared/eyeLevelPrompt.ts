@@ -39,7 +39,7 @@ export function eyeLevelShapeGuardrail(piece: { product_name: string; dimensions
   return `${size}. SHAPE LOCK: preserve this item's photographed silhouette, footprint aspect ratio, top thickness, legs and base; perspective may foreshorten the footprint but must NEVER deform its geometry or stretch one axis independently.${riftRule}`;
 }
 
-export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side shown in the plan; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Built-in kitchen cabinetry/islands and any sightline-specified openings visible in IMAGE 1 stay strictly on the exact side shown in the plan; never render unrequested doorways, foyer gaps, hallways or corridors at the end of the room. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Never invent freestanding interior columns, pillars, piers or structural posts. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings or structural columns from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
+export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side and in the exact curvature shown in the plan—never flatten or straighten a curved bay window into a straight glass wall; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Built-in kitchen cabinetry/islands and any sightline-specified openings visible in IMAGE 1 stay strictly on the exact side shown in the plan; never render unrequested doorways, foyer gaps, hallways or corridors at the end of the room. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Never invent freestanding interior columns, pillars, piers or structural posts. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings or structural columns from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
 
 const PASSAGE_TERMS = "(?:door|doors|doorway|doorways|corridor|corridors|hallway|hallways|passage|passageway|archway|archways|entryway|foyer|vestibule|threshold|portal|opening|openings)";
 const NEGATED_PASSAGE_PATTERN = new RegExp(`\\b(?:no|without|zero|never)\\s+(?:(?:any|visible|dark|invented|recessed|end|far|extra)\\s+)*${PASSAGE_TERMS}(?:\\s*(?:,|\\/|\\bor\\b|\\band\\b)\\s*(?:(?:any|visible|dark|invented|recessed|end|far|extra)\\s+)*${PASSAGE_TERMS})*\\b`, "gi");
@@ -65,7 +65,33 @@ export function eyeLevelColumnInstruction(cues?: EyeLevelSightlineCues | null): 
   if (sightlineRequestsColumn(cues)) {
     return `COLUMN LOCK: Render ONLY the column or pillar explicitly stated in the sightline inputs, strictly where drawn inside the cropped floor plan. Never invent additional freestanding columns, pillars, piers or posts.`;
   }
-  return `NO INVENTED COLUMNS LOCK: The sightline inputs do NOT state any column, pillar or structural post. Render ZERO freestanding interior columns, round pillars, square piers or vertical posts anywhere in the room—especially along the curved or straight glass window wall, near the left or right corners, and next to the far plaster end wall. Keep the glazing wall, floor and ceiling completely unobstructed from wall to wall. Never reinterpret round plan circles, terrace circles, wall stubs, exterior facade marks, plant pots or round plan symbols as an interior column.`;
+  return `NO INVENTED COLUMNS LOCK: The sightline inputs do NOT state any column, pillar or structural post. Render ZERO freestanding interior columns, round pillars, square piers or vertical posts anywhere in the room—especially along the glass window wall, near the left or right corners, and next to the far plaster end wall. Keep the glazing wall, floor and ceiling completely unobstructed from wall to wall. Never reinterpret round plan circles, terrace circles, wall stubs, exterior facade marks, plant pots or round plan symbols as an interior column.`;
+}
+
+const CURVE_TERMS = "(?:curved|curving|bowed|arced|arcing|sweeping\\s+curved|rounded\\s+glass|curved\\s+bay)";
+const NEGATED_CURVE_PATTERN = new RegExp(`\\b(?:no|not|without|never)\\s+(?:(?:any|visible)\\s+)*${CURVE_TERMS}\\b`, "gi");
+const EXPLICIT_CURVE_PATTERN = new RegExp(`\\b${CURVE_TERMS}\\b`, "i");
+const GLAZING_TERMS = /\b(?:window|windows|glazing|glass|bay|terrace|facade|curtain\s+wall)\b/i;
+
+export function sightlineRequestsCurvedGlazing(cues?: EyeLevelSightlineCues | null): boolean {
+  if (!cues) return false;
+  return [cues.left, cues.ahead, cues.right].some((side) => {
+    const cleaned = side.replace(NEGATED_CURVE_PATTERN, " ");
+    return EXPLICIT_CURVE_PATTERN.test(cleaned) && GLAZING_TERMS.test(cleaned);
+  });
+}
+
+export function eyeLevelCurvedGlazingInstruction(cues?: EyeLevelSightlineCues | null): string {
+  if (!sightlineRequestsCurvedGlazing(cues)) {
+    return `GLAZING GEOMETRY LOCK: Preserve the exact straight or curved plan geometry of every window bay drawn in IMAGE 1. Never flatten a curved bay into a straight wall or invent a curve on a straight wall.`;
+  }
+  const curvedSides = [
+    cues && EXPLICIT_CURVE_PATTERN.test(cues.left.replace(NEGATED_CURVE_PATTERN, " ")) && GLAZING_TERMS.test(cues.left) ? "LEFT OF CAMERA" : null,
+    cues && EXPLICIT_CURVE_PATTERN.test(cues.ahead.replace(NEGATED_CURVE_PATTERN, " ")) && GLAZING_TERMS.test(cues.ahead) ? "STRAIGHT AHEAD" : null,
+    cues && EXPLICIT_CURVE_PATTERN.test(cues.right.replace(NEGATED_CURVE_PATTERN, " ")) && GLAZING_TERMS.test(cues.right) ? "RIGHT OF CAMERA" : null,
+  ].filter(Boolean);
+  const sideLabel = curvedSides.length ? curvedSides.join(" and ") : "the requested window side";
+  return `CURVED BAY WINDOW LOCK (${sideLabel}): The sightlines and cropped floor plan explicitly require a CURVED floor-to-ceiling bay window. The INTERIOR glazing wall itself—its floor track, ceiling soffit track, and continuous glass panels—MUST visibly sweep along a smooth, pronounced continuous curved arc matching the exact arc direction (outward/bowed vs inward) drawn in IMAGE 1. STRICTLY FORBIDDEN: straightening or flattening the interior glazing into a straight gallery window wall, replacing the smooth arc with a straight wall plus a small step/jog/kink, curving only the exterior balcony railing while leaving the interior glass straight, or curving the glass in the opposite direction to IMAGE 1.`;
 }
 
 export function eyeLevelEndWallInstruction(cues?: EyeLevelSightlineCues | null): string {
@@ -81,6 +107,7 @@ export function eyeLevelShellPrompt(camera: EyeLevelCamera, roomType?: RoomType,
   const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
   const endWallLock = eyeLevelEndWallInstruction(cues);
   const columnLock = eyeLevelColumnInstruction(cues);
+  const curvedGlazingLock = eyeLevelCurvedGlazingInstruction(cues);
   return `Generate a photorealistic 1.5m eye-level unfurnished architectural interior strictly matching the attached cropped floor plan from the exact CAMERA position looking along the VIEW DIRECTION arrow—placing windows, solid walls, and the open kitchen strictly on the exact left/center/right sides shown in the plan.
 ${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
 CAMERA: image coordinates are percentages, origin top-left; x increases right, y increases down.
@@ -92,6 +119,7 @@ MANDATORY LEFT / CENTER / RIGHT ARCHITECTURAL ORIENTATION (relative to standing 
 - RIGHT OF CAMERA: ${cues.right || "Follow the exact architectural edge to the right of the VIEW DIRECTION arrow in the plan."}
 ${endWallLock}
 ${columnLock}
+${curvedGlazingLock}
 Before rendering, READ every printed room name and dimension inside the crop. Preserve the recorded room length, width, footprint ratio, wall geometry, and the actual adjacency/distance between glazing, kitchen, dining zone and CAMERA. Do not substitute a generic long gallery or compress these into a narrower generic room. The architecture must be a spatial reconstruction of THIS crop, not a stylistically similar apartment.
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m above the floor; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis, straight verticals, crisp undistorted proportions. No ultra-wide 16mm framing, fisheye, barrel distortion, foreground enlargement or edge stretching. Frame only the room containing the camera, looking along the indicated sightline; never widen the lens to fit more furniture.
 ${EYE_LEVEL_SHELL_ARCHITECTURE_LOCK} IMAGE 2, when provided, is the original floor plan for verifying architecture, not a camera reference or permission to introduce additional openings.

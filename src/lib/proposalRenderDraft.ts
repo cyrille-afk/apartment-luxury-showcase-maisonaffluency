@@ -50,8 +50,8 @@ export type ProposalShellCandidateDraft = {
   retryFeedback: string | null;
   sightlineCues?: EyeLevelSightlineCues | null;
 };
-const SHELL_CHECK_CODES = new Set<ShellCheckCode>(["wrong_room", "wrong_camera", "wrong_sightline", "invented_openings", "invented_columns", "kitchen_mismatch", "furniture_in_shell", "inspection_failed"]);
-const REPORT_BOOL_KEYS: (keyof ShellInspectionReport)[] = ["architectureMatchesCrop", "cameraDirectionMatches", "leftSideMatches", "aheadMatches", "rightSideMatches", "onlyDrawnOpenings", "noInventedColumns", "fixedKitchenMatchesPlan", "emptyOfMovableFurniture"];
+const SHELL_CHECK_CODES = new Set<ShellCheckCode>(["wrong_room", "wrong_camera", "wrong_sightline", "invented_openings", "invented_columns", "straightened_curve", "kitchen_mismatch", "furniture_in_shell", "inspection_failed"]);
+const REPORT_BOOL_KEYS: (keyof ShellInspectionReport)[] = ["architectureMatchesCrop", "cameraDirectionMatches", "leftSideMatches", "aheadMatches", "rightSideMatches", "onlyDrawnOpenings", "noInventedColumns", "curvedGlazingMatches", "fixedKitchenMatchesPlan", "emptyOfMovableFurniture"];
 export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): ProposalRenderDraft | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;

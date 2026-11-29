@@ -15,6 +15,7 @@ const exactShell: ShellInspectionReport = {
   rightSideMatches: true,
   onlyDrawnOpenings: true,
   noInventedColumns: true,
+  curvedGlazingMatches: true,
   fixedKitchenMatchesPlan: true,
   emptyOfMovableFurniture: true,
   observedLayout: "Curved glazing left, solid dining wall ahead, fixed kitchen right; bare floor.",
@@ -42,6 +43,21 @@ describe("eye-level shell architecture gate", () => {
     const columnCues = { ...cues, left: "Curved glass windows with a round column" };
     expect(shellInspectionPrompt(columnCues)).toContain("beyond what the sightline inputs and cropped floor plan explicitly show");
     expect(shellRetryFeedback(result.violations, exactShell, columnCues)).toContain("Render ONLY the column or pillar explicitly stated");
+  });
+
+  it("rejects straight, jogged, or wrong-way bay windows when curved glazing is requested", () => {
+    const result = evaluateShellInspection({ ...exactShell, curvedGlazingMatches: false });
+    expect(result.passed).toBe(false);
+    expect(result.violations).toEqual([expect.objectContaining({ code: "straightened_curve" })]);
+    const inspectCurved = shellInspectionPrompt(cues);
+    expect(inspectCurved).toContain("REQUIRED CURVED BAY WINDOW CHECK");
+    expect(inspectCurved).toContain("straight/linear");
+    const retryCurved = shellRetryFeedback(result.violations, exactShell, cues);
+    expect(retryCurved).toContain("genuinely CURVED interior floor-to-ceiling bay window");
+    expect(retryCurved).toContain("NEVER a straight gallery glass wall");
+
+    const straightCues = { ...cues, left: "Straight floor-to-ceiling terrace glass windows" };
+    expect(shellInspectionPrompt(straightCues)).not.toContain("REQUIRED CURVED BAY WINDOW CHECK");
   });
 
   it("rejects blueprint furniture in the empty shell", () => {

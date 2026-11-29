@@ -22,6 +22,7 @@ const VIOLATION_LABELS: Record<ShellCheckCode, string> = {
   wrong_sightline: "Camera sightlines",
   invented_openings: "Windows, doors & openings",
   invented_columns: "Columns & pillars",
+  straightened_curve: "Curved bay window",
   kitchen_mismatch: "Fixed kitchen cabinetry & island",
   furniture_in_shell: "Empty room",
   inspection_failed: "Automatic room-match check",
@@ -100,6 +101,13 @@ function failedLayoutDetails(
         key: "columns",
         label: "Columns & pillars",
         detail: "Adds freestanding columns, pillars, or posts not present in the cropped floor plan.",
+      });
+    }
+    if (!report.curvedGlazingMatches) {
+      issues.push({
+        key: "curved_glazing",
+        label: "Curved bay window",
+        detail: "Interior glass wall is straight, jogged, or curves the wrong way instead of matching the curved bay in the plan.",
       });
     }
     if (!report.fixedKitchenMatchesPlan) {

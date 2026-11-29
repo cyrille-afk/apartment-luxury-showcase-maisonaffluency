@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelColumnInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -68,6 +68,19 @@ describe("eye-level proposal rules", () => {
     const columnPrompt = eyeLevelShellPrompt(leftCamera, "living_room", columnCues);
     expect(columnPrompt).toContain("COLUMN LOCK");
     expect(columnPrompt).not.toContain("NO INVENTED COLUMNS LOCK");
+  });
+  it("locks interior curved bay window geometry when curved glazing is requested in sightlines", () => {
+    const curvedCues = { left: "Curved floor-to-ceiling terrace glass windows", ahead: "Open dining zone & solid far plaster wall", right: "Open-plan Italian kitchen island and cabinetry" };
+    expect(sightlineRequestsCurvedGlazing(curvedCues)).toBe(true);
+    expect(sightlineRequestsCurvedGlazing({ ...curvedCues, left: "Straight floor-to-ceiling glass windows, no curved glazing" })).toBe(false);
+    const lock = eyeLevelCurvedGlazingInstruction(curvedCues);
+    expect(lock).toContain("CURVED BAY WINDOW LOCK (LEFT OF CAMERA)");
+    expect(lock).toContain("STRICTLY FORBIDDEN: straightening or flattening the interior glazing");
+    expect(eyeLevelShellPrompt(leftCamera, "living_room", curvedCues)).toContain("CURVED BAY WINDOW LOCK (LEFT OF CAMERA)");
+
+    const straightCues = { ...curvedCues, left: "Straight floor-to-ceiling terrace glass windows" };
+    expect(sightlineRequestsCurvedGlazing(straightCues)).toBe(false);
+    expect(eyeLevelCurvedGlazingInstruction(straightCues)).toContain("GLAZING GEOMETRY LOCK");
   });
   it("cleans up OUM armchair pin labels and strips erroneous weight suffixes from dimensions", () => {
     expect(formatPinProductLabel("GUM armchair by Christophe Delcourt")).toBe("OUM armchair by Christophe Delcourt");

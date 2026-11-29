@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { withCache } from "../_shared/aiCache.ts";
-import { eyeLevelColumnInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
 import { resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
@@ -1152,7 +1152,8 @@ The final output must be indistinguishable from a professional Corona Renderer 1
         : "";
       const endWallSummary = ` ${eyeLevelEndWallInstruction(finalCues)}`;
       const columnSummary = ` ${eyeLevelColumnInstruction(finalCues)}`;
-      content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary}${endWallSummary}${columnSummary} IGNORE AND ERASE ALL printed 2D blueprint furniture icons: absolutely no dining tables, dining chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants or decor. Keep only walls, ceiling, curved glazing, oak/stone flooring and explicitly drawn fixed built-in kitchen cabinetry/islands—with zero invented columns or pillars; all remaining floor space must be completely bare for later furniture pins. Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, doorway, corridor, hallway, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
+      const curvedGlazingSummary = ` ${eyeLevelCurvedGlazingInstruction(finalCues)}`;
+      content.push({ type: "text", text: `FINAL SHELL ARCHITECTURE CHECK: generate a 1.5m eye-level unfurnished interior strictly from the CAMERA marker looking along the VIEW DIRECTION arrow—placing windows, solid walls, and any visible open kitchen strictly on the exact left/center/right sides shown in the cropped floor plan.${cueSummary}${endWallSummary}${columnSummary}${curvedGlazingSummary} IGNORE AND ERASE ALL printed 2D blueprint furniture icons: absolutely no dining tables, dining chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants or decor. Keep only walls, ceiling, the exact glazing geometry drawn in IMAGE 1, oak/stone flooring and explicitly drawn fixed built-in kitchen cabinetry/islands—with zero invented columns or pillars; all remaining floor space must be completely bare for later furniture pins. Every reconstructed wall without a drawn opening stays solid; never add an unshown window, door, doorway, corridor, hallway, balcony door or opening, and never copy the CAMERA/VIEW DIRECTION overlay into the photograph.` });
     }
 
     const inspectShell = async (candidateDataUrl: string): Promise<ShellCheckResult> => {
@@ -1160,7 +1161,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
         const cues = resolveSightlineCues(body.camera, body.sightlineCues);
         const checkRes = await generateResponse({
           model: "openai/gpt-6-astra",
-          reasoning: { effort: "low" },
+          reasoning: { effort: "medium" },
           text: { format: { type: "json_schema", name: "eye_level_shell_audit", schema: shellInspectionSchema as unknown as Record<string, unknown>, strict: true } },
           input: [{
             role: "user",
