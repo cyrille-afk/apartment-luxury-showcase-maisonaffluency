@@ -18,7 +18,7 @@ import BeforeAfterSplit from "./BeforeAfterSplit";
 import FurnitureCorrectionDialog from "./FurnitureCorrectionDialog";
 import ProposalPreflightDialog from "./ProposalPreflightDialog";
 import DeveloperRenderCropDialog from "./DeveloperRenderCropDialog";
-import EyeLevelShellReviewDialog, { type EyeLevelShellCandidate } from "./EyeLevelShellReviewDialog";
+import EyeLevelShellReviewDialog, { canApproveShellCandidate, type EyeLevelShellCandidate } from "./EyeLevelShellReviewDialog";
 import { createActiveDraftQuote } from "@/lib/activeProjectId";
 
 import {
@@ -291,12 +291,17 @@ export default function ProposalBuilder({
         attempt: (retryCandidate?.attempt ?? 0) + 1,
         check: data.shellCheck ?? null,
         retryFeedback: typeof data.shellRetryFeedback === "string" ? data.shellRetryFeedback : null,
+        sightlineCues: activeSightlineCues,
       });
     } catch (e) { setRenderError(e instanceof Error ? e.message : "Could not generate the eye-level shell. Your plan and camera are unchanged."); }
     finally { setShellGenerating(false); }
   };
   const approveShellCandidate = () => {
     if (!shellCandidate || shellGenerating) return;
+    if (!canApproveShellCandidate(shellCandidate)) {
+      setRenderError("This shell failed the automatic room-match check and cannot be used. Request another attempt or keep your current shell.");
+      return;
+    }
     if (!sameShellKey(shellCandidate.shellKey, currentShellKey)) {
       setRenderError("The crop or camera changed while this preview was open. Generate a new shell for the current view.");
       return;
