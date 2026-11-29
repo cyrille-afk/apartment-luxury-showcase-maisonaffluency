@@ -39,12 +39,30 @@ export function eyeLevelShapeGuardrail(piece: { product_name: string; dimensions
   return `${size}. SHAPE LOCK: preserve this item's photographed silhouette, footprint aspect ratio, top thickness, legs and base; perspective may foreshorten the footprint but must NEVER deform its geometry or stretch one axis independently.${riftRule}`;
 }
 
-export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side shown in the plan; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Existing doors, openings and built-in kitchen cabinetry/islands visible in IMAGE 1 stay strictly on the exact side shown in the plan. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
+export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side shown in the plan; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Built-in kitchen cabinetry/islands and any sightline-specified openings visible in IMAGE 1 stay strictly on the exact side shown in the plan; never render unrequested doorways, foyer gaps, hallways or corridors at the end of the room. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
+
+const PASSAGE_TERMS = "(?:door|doors|doorway|doorways|corridor|corridors|hallway|hallways|passage|passageway|archway|archways|entryway|foyer|vestibule|threshold|portal|opening|openings)";
+const NEGATED_PASSAGE_PATTERN = new RegExp(`\\b(?:no|without|zero|never)\\s+(?:(?:any|visible|dark|invented|recessed|end|far|extra)\\s+)*${PASSAGE_TERMS}(?:\\s*(?:,|\\/|\\bor\\b|\\band\\b)\\s*(?:(?:any|visible|dark|invented|recessed|end|far|extra)\\s+)*${PASSAGE_TERMS})*\\b`, "gi");
+const EXPLICIT_PASSAGE_PATTERN = new RegExp(`\\b${PASSAGE_TERMS}\\b`, "i");
+
+export function sightlineRequestsPassage(cues?: EyeLevelSightlineCues | null): boolean {
+  if (!cues) return false;
+  const combined = `${cues.left} ${cues.ahead} ${cues.right}`.replace(NEGATED_PASSAGE_PATTERN, " ");
+  return EXPLICIT_PASSAGE_PATTERN.test(combined);
+}
+
+export function eyeLevelEndWallInstruction(cues?: EyeLevelSightlineCues | null): string {
+  if (sightlineRequestsPassage(cues)) {
+    return `END-WALL OPENING LOCK: Render ONLY the doorway, corridor or passage explicitly stated in the sightline inputs, strictly where supported by the cropped floor plan. Keep every other portion of the end wall where the camera ray terminates as a solid, unbroken plaster end wall with no additional invented doorways, corridors, hallways or dark receding passages.`;
+  }
+  return `SOLID UNBROKEN END-WALL LOCK: The sightline inputs do NOT state any doorway, corridor, hallway or passage. Where the camera ray terminates on the floor plan, render a solid, unbroken plaster end wall spanning continuously from the left architectural edge to the right architectural edge (meeting any adjacent wall or fixed kitchen cabinetry flush with zero gap). NEVER invent a doorway, corridor, hallway, archway, recessed dark alcove or receding passage at the end of the room or beside the kitchen cabinetry—even if a foyer gap, corridor, or adjacent room appears near the crop border on the apartment plan. Seal and close the entire end of the room as one continuous, evenly lit solid plaster wall.`;
+}
 
 export function eyeLevelShellPrompt(camera: EyeLevelCamera, roomType?: RoomType, sightlineCues?: EyeLevelSightlineCues | null): string {
   if (!validEyeLevelCamera(camera)) throw new Error("Place the camera and sightline at different points inside the plan.");
   const cues = resolveSightlineCues(camera, sightlineCues);
   const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
+  const endWallLock = eyeLevelEndWallInstruction(cues);
   return `Generate a photorealistic 1.5m eye-level unfurnished architectural interior strictly matching the attached cropped floor plan from the exact CAMERA position looking along the VIEW DIRECTION arrow—placing windows, solid walls, and the open kitchen strictly on the exact left/center/right sides shown in the plan.
 ${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
 CAMERA: image coordinates are percentages, origin top-left; x increases right, y increases down.
@@ -54,6 +72,7 @@ MANDATORY LEFT / CENTER / RIGHT ARCHITECTURAL ORIENTATION (relative to standing 
 - LEFT OF CAMERA: ${cues.left || "Follow the exact architectural edge to the left of the VIEW DIRECTION arrow in the plan."}
 - STRAIGHT AHEAD (CENTER): ${cues.ahead || "Follow the exact far wall and architectural zone straight ahead of the VIEW DIRECTION arrow in the plan."}
 - RIGHT OF CAMERA: ${cues.right || "Follow the exact architectural edge to the right of the VIEW DIRECTION arrow in the plan."}
+${endWallLock}
 Before rendering, READ every printed room name and dimension inside the crop. Preserve the recorded room length, width, footprint ratio, structural column positions, and the actual adjacency/distance between glazing, kitchen, dining zone and CAMERA. Do not substitute a generic long gallery or compress these into a narrower generic room. The architecture must be a spatial reconstruction of THIS crop, not a stylistically similar apartment.
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m above the floor; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis, straight verticals, crisp undistorted proportions. No ultra-wide 16mm framing, fisheye, barrel distortion, foreground enlargement or edge stretching. Frame only the room containing the camera, looking along the indicated sightline; never widen the lens to fit more furniture.
 ${EYE_LEVEL_SHELL_ARCHITECTURE_LOCK} IMAGE 2, when provided, is the original floor plan for verifying architecture, not a camera reference or permission to introduce additional openings.

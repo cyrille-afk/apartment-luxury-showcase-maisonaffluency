@@ -1,4 +1,5 @@
 import type { EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
+import { sightlineRequestsPassage } from "./eyeLevelPrompt.ts";
 
 export const MAX_SHELL_ATTEMPTS = 3;
 
@@ -99,13 +100,23 @@ export function evaluateShellInspection(report: ShellInspectionReport): ShellChe
   if (!report.architectureMatchesCrop) violations.push({ code: "wrong_room", message: "The generated room does not match the cropped plan’s architecture." });
   if (!report.cameraDirectionMatches) violations.push({ code: "wrong_camera", message: "The view is not from the marked CAMERA position looking along VIEW DIRECTION." });
   if (!report.leftSideMatches || !report.aheadMatches || !report.rightSideMatches) violations.push({ code: "wrong_sightline", message: "The left, ahead, or right architecture does not match the marked sightline." });
-  if (!report.onlyDrawnOpenings) violations.push({ code: "invented_openings", message: "The render adds or moves windows, doors, balcony openings, or glazing not supported by the crop." });
+  if (!report.onlyDrawnOpenings) violations.push({ code: "invented_openings", message: "The render adds or moves windows, doors, doorways, corridors, balcony openings, or glazing not supported by the crop and sightline inputs." });
   if (!report.fixedKitchenMatchesPlan) violations.push({ code: "kitchen_mismatch", message: "Fixed kitchen cabinetry or the island is missing, moved, or invented." });
   if (!report.emptyOfMovableFurniture) violations.push({ code: "furniture_in_shell", message: "The empty shell contains movable furniture, rugs, plants, or decor." });
   return { passed: violations.length === 0, violations, report };
 }
 
 export function shellInspectionPrompt(cues: EyeLevelSightlineCues): string {
+  const allowPassage = sightlineRequestsPassage(cues);
+  const aheadEndWallRule = allowPassage
+    ? "Verify that only the doorway/corridor explicitly stated in the sightline inputs appears and the rest of the end wall stays solid plaster."
+    : "Because the sightline inputs do NOT mention any doorway or corridor, aheadMatches MUST be false if the end wall where the camera ray terminates is broken by an invented doorway, corridor, hallway, archway, or dark receding passage instead of a solid, unbroken plaster end wall.";
+  const cropEndWallNote = allowPassage
+    ? ""
+    : " Closing an unmentioned crop-border foyer gap into a solid, unbroken plaster end wall is REQUIRED and must NOT make architectureMatchesCrop false.";
+  const openingsEndWallRule = allowPassage
+    ? "4. onlyDrawnOpenings: false if IMAGE 3 adds or moves ANY window, glass door, doorway, corridor, hallway, balcony opening, or glazed wall beyond what IMAGE 1 and the sightline inputs explicitly support. Unseen reconstructed walls and any unmentioned end-wall sections must remain solid, unbroken plaster."
+    : "4. onlyDrawnOpenings: false if IMAGE 3 adds or moves ANY window, glass door, doorway, corridor, hallway, archway, dark receding passage, balcony opening, or glazed wall beyond what IMAGE 1 and the sightline inputs support. Because the sightline inputs do NOT state a doorway or corridor, the end wall where the camera ray terminates MUST be a solid, unbroken plaster wall across its full width (meeting adjacent walls and fixed kitchen cabinetry flush with zero gap); ANY invented doorway, corridor, hallway, or dark opening at the end of the room makes onlyDrawnOpenings false.";
   return `You are a strict architectural QA inspector. Compare THREE images:
 - IMAGE 1: the complete cropped top-down floor plan, possibly inside a neutral matte. This is the ONLY architectural authority.
 - IMAGE 2: the same crop with a CAMERA dot and VIEW DIRECTION arrow. Stand at CAMERA and face the arrow tip. In image coordinates +x is right and +y is down.
@@ -117,10 +128,10 @@ Required orientation from that exact camera:
 - RIGHT: ${cues.right}
 
 Inspect IMAGE 3 with zero tolerance for a generic or fabricated room:
-1. architectureMatchesCrop: true only when the visible room footprint, solid partitions, continuous curved/straight glazing bay, columns, fixed built-ins, and floor material are supported by IMAGE 1 from this viewpoint. A generic long gallery, extra window walls, or a different apartment is false.
+1. architectureMatchesCrop: true only when the visible room footprint, solid partitions, continuous curved/straight glazing bay, columns, fixed built-ins, and floor material are supported by IMAGE 1 from this viewpoint. A generic long gallery, extra window walls, or a different apartment is false.${cropEndWallNote}
 2. cameraDirectionMatches: true only when IMAGE 3 is plausibly photographed from the marked position facing the arrow, not from another corner or the reverse direction.
-3. leftSideMatches, aheadMatches, rightSideMatches: independently verify the required architecture on each camera-relative side. Do not mirror left/right and do not approve a missing required zone.
-4. onlyDrawnOpenings: false if IMAGE 3 adds or moves ANY window, glass door, doorway, balcony opening, or glazed wall beyond what IMAGE 1 supports. Unseen reconstructed walls must remain solid.
+3. leftSideMatches, aheadMatches, rightSideMatches: independently verify the required architecture on each camera-relative side. Do not mirror left/right and do not approve a missing required zone. ${aheadEndWallRule}
+${openingsEndWallRule}
 5. fixedKitchenMatchesPlan: false if fixed cabinetry/a fixed island is invented, omitted, or moved relative to the crop. Printed movable chairs, stools, tables, sofas, and decor are NOT fixed kitchen cabinetry.
 6. emptyOfMovableFurniture: false for ANY dining table/chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants, artwork, or decor. Fixed drawn kitchen cabinetry is allowed.
 7. observedLayout: briefly state the actual visible left/ahead/right architecture and any movable objects.
@@ -130,11 +141,15 @@ Do not guess approval. If the crop does not support the candidate, mark the rele
 }
 
 export function shellRetryFeedback(violations: ShellViolation[], report: ShellInspectionReport | null, cues: EyeLevelSightlineCues): string {
+  const endWallRetryRule = sightlineRequestsPassage(cues)
+    ? "Render ONLY the doorway or corridor explicitly stated in the sightline inputs; keep every other portion of the end wall solid, unbroken plaster."
+    : "Render the far end wall where the camera ray terminates as a solid, unbroken plaster wall from edge to edge (flush against adjacent walls and kitchen cabinetry) with NO invented doorways, corridors, hallways, or dark receding passages.";
   return `PREVIOUS SHELL REJECTED — REGENERATE FROM THE ORIGINAL CROP, NOT FROM THE REJECTED ROOM.
 Observed incorrect result: ${report?.observedLayout || "The automated inspector could not confirm the room."}
 Inspector verdict: ${report?.summary || "No reliable architectural match was returned."}
 Violations:
 ${violations.map((violation) => `- ${violation.message}`).join("\n")}
 Correct the architecture at its source: LEFT must be "${cues.left}"; AHEAD must be "${cues.ahead}"; RIGHT must be "${cues.right}".
+${endWallRetryRule}
 Keep only glazing and openings explicitly supported by the cropped plan. Keep fixed kitchen cabinetry exactly where drawn. Remove every movable furniture symbol from the perspective. Return one unfurnished eye-level photograph from CAMERA along VIEW DIRECTION.`;
 }

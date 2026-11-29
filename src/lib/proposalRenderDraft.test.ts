@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelEndWallInstruction, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -31,8 +31,25 @@ describe("eye-level proposal rules", () => {
     expect(prompt).toContain("it is the ONLY window system in the room");
     expect(prompt).toContain("DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS");
     expect(prompt).toContain("continuous solid surfaces with no new openings");
+    expect(prompt).toContain("SOLID UNBROKEN END-WALL LOCK");
+    expect(prompt).toContain("render a solid, unbroken plaster end wall");
+    expect(prompt).toContain("NEVER invent a doorway, corridor, hallway");
     expect(prompt).not.toContain("wrapping the front and right");
     expect(prompt).not.toContain("STRICTLY FORBIDDEN in this room: kitchen islands, kitchen cabinetry");
+  });
+  it("requires a solid unbroken plaster end wall unless sightline inputs explicitly request a doorway or corridor", () => {
+    const solidCues = { left: "Curved floor-to-ceiling terrace glass windows", ahead: "Open dining zone & solid far plaster wall", right: "Open-plan Italian kitchen island and cabinetry" };
+    expect(sightlineRequestsPassage(solidCues)).toBe(false);
+    expect(sightlineRequestsPassage({ ...solidCues, ahead: "Solid far plaster wall, no doorways or corridors" })).toBe(false);
+    expect(eyeLevelEndWallInstruction(solidCues)).toContain("solid, unbroken plaster end wall");
+    expect(eyeLevelEndWallInstruction(solidCues)).toContain("NEVER invent a doorway, corridor");
+
+    const corridorCues = { ...solidCues, ahead: "Open dining zone leading to a bedroom corridor doorway" };
+    expect(sightlineRequestsPassage(corridorCues)).toBe(true);
+    const corridorPrompt = eyeLevelShellPrompt(leftCamera, "living_room", corridorCues);
+    expect(corridorPrompt).toContain("END-WALL OPENING LOCK");
+    expect(corridorPrompt).toContain("Render ONLY the doorway, corridor or passage explicitly stated in the sightline inputs");
+    expect(corridorPrompt).not.toContain("SOLID UNBROKEN END-WALL LOCK");
   });
   it("cleans up OUM armchair pin labels and strips erroneous weight suffixes from dimensions", () => {
     expect(formatPinProductLabel("GUM armchair by Christophe Delcourt")).toBe("OUM armchair by Christophe Delcourt");

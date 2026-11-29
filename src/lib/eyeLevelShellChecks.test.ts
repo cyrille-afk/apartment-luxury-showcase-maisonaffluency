@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateShellInspection, parseShellInspectionReport, shellRetryFeedback, type ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
+import { evaluateShellInspection, parseShellInspectionReport, shellInspectionPrompt, shellRetryFeedback, type ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
 
 const cues = {
   left: "Curved floor-to-ceiling terrace glass windows",
@@ -56,5 +56,21 @@ describe("eye-level shell architecture gate", () => {
 
   it("rejects incomplete inspection data instead of accepting an unchecked room", () => {
     expect(() => parseShellInspectionReport({ ...exactShell, onlyDrawnOpenings: undefined })).toThrow("incomplete fields");
+  });
+
+  it("instructs inspection and retries to reject invented end-wall doorways or corridors unless sightlines request one", () => {
+    const inspectSolid = shellInspectionPrompt(cues);
+    expect(inspectSolid).toContain("solid, unbroken plaster end wall");
+    expect(inspectSolid).toContain("ANY invented doorway, corridor, hallway, or dark opening at the end of the room makes onlyDrawnOpenings false");
+    const retrySolid = shellRetryFeedback([{ code: "invented_openings", message: "Invented corridor" }], exactShell, cues);
+    expect(retrySolid).toContain("solid, unbroken plaster wall");
+    expect(retrySolid).toContain("NO invented doorways, corridors");
+
+    const corridorCues = { ...cues, ahead: "Dining zone with doorway to hallway corridor" };
+    const inspectCorridor = shellInspectionPrompt(corridorCues);
+    expect(inspectCorridor).toContain("only the doorway/corridor explicitly stated in the sightline inputs");
+    expect(inspectCorridor).not.toContain("do NOT state a doorway or corridor");
+    const retryCorridor = shellRetryFeedback([{ code: "invented_openings", message: "Extra opening" }], exactShell, corridorCues);
+    expect(retryCorridor).toContain("Render ONLY the doorway or corridor explicitly stated in the sightline inputs");
   });
 });
