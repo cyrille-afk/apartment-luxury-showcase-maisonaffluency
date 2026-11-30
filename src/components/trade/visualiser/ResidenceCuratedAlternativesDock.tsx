@@ -1,0 +1,163 @@
+import { ArrowLeftRight, Box, RefreshCw, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatPdfMoney } from "@/lib/pdfFormatting";
+import type { ViewingRoomChoice, ViewingRoomSlot } from "@/lib/viewingRoom";
+import type { ResidenceRoomPin } from "./ResidenceRoomLightbox";
+
+type Props = {
+  slot: ViewingRoomSlot;
+  selectedPiece: ViewingRoomChoice;
+  alternatives: ViewingRoomChoice[];
+  currency: string;
+  loading?: boolean;
+  recommendationsUnavailable?: boolean;
+  disabled?: boolean;
+  pin?: ResidenceRoomPin | null;
+  staged?: boolean;
+  rerendering?: boolean;
+  onRerenderPiece?: (pin: ResidenceRoomPin) => Promise<void> | void;
+  onSwapPiece?: (slot: ViewingRoomSlot, option: ViewingRoomChoice) => void;
+  onInspectPiece?: (slot: ViewingRoomSlot, option: ViewingRoomChoice) => void;
+  onClose: () => void;
+  className?: string;
+};
+
+export default function ResidenceCuratedAlternativesDock({
+  slot,
+  selectedPiece,
+  alternatives,
+  currency,
+  loading = false,
+  recommendationsUnavailable = false,
+  disabled = false,
+  pin = null,
+  staged = false,
+  rerendering = false,
+  onRerenderPiece,
+  onSwapPiece,
+  onInspectPiece,
+  onClose,
+  className = "",
+}: Props) {
+  const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
+  const items: Array<{ piece: ViewingRoomChoice; isOriginal: boolean }> = [
+    { piece: slot, isOriginal: true },
+    ...alternatives.filter(option => option.id !== slot.id).map(piece => ({ piece, isOriginal: false })),
+  ];
+  return (
+    <aside
+      aria-label={`Curated alternatives for ${selectedPiece.product_name}`}
+      className={`flex min-w-0 flex-col overflow-hidden rounded-sm border border-[var(--viewing-room-dock-border)] bg-[var(--viewing-room-dock-bg)] text-[var(--viewing-room-dock-card)] animate-fade-in ${className}`}
+    >
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--viewing-room-dock-card-border)] bg-[var(--viewing-room-dock-card)] px-3.5 py-2.5 text-[var(--viewing-room-dock-ink)]">
+        <h3 className="min-w-0 truncate font-body text-[10px] font-semibold uppercase tracking-[0.14em]">
+          CURATED ALTERNATIVES · {selectedPiece.product_name}
+        </h3>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Close curated alternatives"
+          onClick={onClose}
+          className="size-7 shrink-0 rounded-none p-0 text-[var(--viewing-room-dock-ink)] hover:bg-muted/60 hover:text-[var(--viewing-room-dock-ink)]"
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3">
+        {recommendationsUnavailable && (
+          <p className="rounded-sm border border-[var(--viewing-room-dock-card-border)] bg-[var(--viewing-room-dock-card)] p-3 text-xs text-[var(--viewing-room-dock-muted)]">
+            Alternatives are temporarily unavailable. Your current selection is unchanged.
+          </p>
+        )}
+        {!recommendationsUnavailable && loading && (
+          <p role="status" className="text-[11px] uppercase tracking-wider text-[var(--viewing-room-dock-card)]/75">
+            Loading {slot.subcategory ?? "compatible"} alternatives…
+          </p>
+        )}
+        {!recommendationsUnavailable && items.map(({ piece: option, isOriginal }) => {
+          const isSelected = selectedPiece.id === option.id;
+          const delta = option.retail_price != null && selectedPiece.retail_price != null ? option.retail_price - selectedPiece.retail_price : null;
+          const deltaLabel = delta == null ? null : delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`;
+          const canSwap = Boolean(onSwapPiece) && !disabled && slot.is_swappable && slot.retail_price != null && option.retail_price != null && !isSelected;
+          return (
+            <article
+              key={option.id}
+              className="flex flex-col gap-2 rounded-sm border border-[var(--viewing-room-dock-card-border)] bg-[var(--viewing-room-dock-card)] p-2.5 text-[var(--viewing-room-dock-ink)]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden bg-[var(--viewing-room-card-surface)] p-1.5">
+                  {option.image_url ? (
+                    <img src={option.image_url} alt={option.product_name} loading="lazy" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-[10px] text-[var(--viewing-room-dock-muted)]">Image</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="truncate font-body text-[9px] font-semibold uppercase tracking-wider text-[var(--viewing-room-dock-ink)]">
+                      {option.brand_name || "Maison Affluency"}
+                    </p>
+                    {deltaLabel ? (
+                      <span aria-label="Price difference" className="shrink-0 font-body text-[10px] font-semibold text-[var(--viewing-room-dock-ink)]">
+                        {deltaLabel}
+                      </span>
+                    ) : (
+                      <span className="shrink-0 font-body text-[9px] text-[var(--viewing-room-dock-muted)]">Price TBC</span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 font-display text-sm italic leading-snug text-[var(--viewing-room-dock-muted)]">
+                    {option.product_name}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--viewing-room-dock-muted)]">
+                    <span>{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</span>
+                    {isOriginal && <span className="border border-border px-1 py-0.5 text-[9px] uppercase">Original</span>}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--viewing-room-dock-card-border)] pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!onInspectPiece}
+                  onClick={() => onInspectPiece?.(slot, option)}
+                  className="h-7 rounded-none border-[var(--viewing-room-dock-card-border)] bg-transparent px-2 text-[10px] font-medium text-[var(--viewing-room-dock-ink)] hover:bg-muted/50"
+                >
+                  <Box className="size-3 shrink-0" aria-hidden="true" />
+                  3D &amp; Finishes
+                </Button>
+                <Button
+                  type="button"
+                  variant={isSelected ? "secondary" : "default"}
+                  size="sm"
+                  disabled={!canSwap}
+                  onClick={() => onSwapPiece?.(slot, option)}
+                  className="h-7 rounded-none px-2 text-[10px] font-medium"
+                >
+                  <ArrowLeftRight className="size-3 shrink-0" aria-hidden="true" />
+                  {isSelected ? "Selected" : "Swap Piece"}
+                </Button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {staged && pin && onRerenderPiece && (
+        <div className="shrink-0 border-t border-[var(--viewing-room-dock-border)] px-3 py-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={disabled || rerendering}
+            onClick={() => void onRerenderPiece(pin)}
+            className="h-7 w-full justify-center gap-1.5 rounded-none border-[var(--viewing-room-dock-card)]/30 bg-transparent text-[10px] text-[var(--viewing-room-dock-card)] hover:bg-[var(--viewing-room-dock-card)]/10 hover:text-[var(--viewing-room-dock-card)]"
+          >
+            <RefreshCw className={`size-3 shrink-0 ${rerendering ? "animate-spin" : ""}`} aria-hidden="true" />
+            {rerendering ? "Re-rendering…" : "Re-render Exact Piece"}
+          </Button>
+        </div>
+      )}
+    </aside>
+  );
+}

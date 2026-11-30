@@ -253,6 +253,17 @@
   --viewing-room-paper: #FAF9F6;
   --viewing-room-card-surface: #F3F2EE;
   --viewing-room-ink: oklch(0.22 0.012 85);
+  --viewing-room-hotspot-bg: oklch(0 0 0 / 0.75);
+  --viewing-room-hotspot-border: oklch(1 0 0 / 0.8);
+  --viewing-room-hotspot-fg: oklch(1 0 0);
+  --viewing-room-hotspot-active-bg: oklch(1 0 0);
+  --viewing-room-hotspot-active-fg: oklch(0 0 0);
+  --viewing-room-dock-bg: #1E1E1F;
+  --viewing-room-dock-border: #2D2D30;
+  --viewing-room-dock-card: #F9F9F7;
+  --viewing-room-dock-card-border: #EBEAE4;
+  --viewing-room-dock-ink: #1E1E1F;
+  --viewing-room-dock-muted: #4A4A4A;
   --background: 45 28.571% 97.255%;
   --foreground: 40 12% 12%;
   --muted: 45 20% 92%;

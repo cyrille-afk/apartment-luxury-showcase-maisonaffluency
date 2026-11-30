@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, Image, Map as MapIcon, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,46 @@ import { useResidenceMobileView } from "@/lib/useResidenceMobileView";
 import ResidenceCameraSchematic from "./ResidenceCameraSchematic";
 import { residenceSchematicMode } from "@/lib/residenceCameraSchematic";
 import ResidenceRoomLightbox, { RoomExpandButton, RoomPinOverlay, type ResidenceRoomPin } from "./ResidenceRoomLightbox";
+import ResidenceCuratedAlternativesDock from "./ResidenceCuratedAlternativesDock";
 import { resolveRoomHotspotPins } from "@/lib/residenceRoomPins";
 
-export default function ResidenceRoomView({ token, packageId, rooms, roomId, onRoom, choices, slots = [], selectedPieces = {}, disabled, onCustomize }: { token: string; packageId: string; rooms: ResidenceRoom[]; roomId: string; onRoom: (id: string) => void; choices: VisualizationChoice[]; slots?: ViewingRoomSlot[]; selectedPieces?: Record<string, ViewingRoomChoice>; disabled: boolean; onCustomize?: () => void }) {
+export default function ResidenceRoomView({
+  token,
+  packageId,
+  rooms,
+  roomId,
+  onRoom,
+  choices,
+  slots = [],
+  selectedPieces = {},
+  currency = "USD",
+  slotAlternatives,
+  loadingAlternatives = false,
+  recommendationsUnavailable = false,
+  onActivePinChange,
+  onSwapPiece,
+  onInspectPiece,
+  disabled,
+  onCustomize,
+}: {
+  token: string;
+  packageId: string;
+  rooms: ResidenceRoom[];
+  roomId: string;
+  onRoom: (id: string) => void;
+  choices: VisualizationChoice[];
+  slots?: ViewingRoomSlot[];
+  selectedPieces?: Record<string, ViewingRoomChoice>;
+  currency?: string;
+  slotAlternatives?: ViewingRoomChoice[];
+  loadingAlternatives?: boolean;
+  recommendationsUnavailable?: boolean;
+  onActivePinChange?: (slotId: string | null) => void;
+  onSwapPiece?: (slot: ViewingRoomSlot, option: ViewingRoomChoice) => void;
+  onInspectPiece?: (slot: ViewingRoomSlot, option: ViewingRoomChoice) => void;
+  disabled: boolean;
+  onCustomize?: () => void;
+}) {
   const generate = useServerFn(generateResidenceVisualization);
   const rerenderPieceFn = useServerFn(rerenderResidencePiece);
   const surgicalDiffFn = useServerFn(updateResidenceRoomSurgicalDiff);
@@ -27,6 +64,17 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
   const [inlineActivePin, setInlineActivePin] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const activeRequest = useRef(0);
+  const selectInlinePin = (id: string | null) => { setInlineActivePin(id); onActivePinChange?.(id); };
+  useEffect(() => { setInlineActivePin(null); onActivePinChange?.(null); }, [roomId]);
+  useEffect(() => {
+    if (!inlineActivePin) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || document.querySelector('[role="dialog"]')) return;
+      selectInlinePin(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [inlineActivePin]);
   const room = rooms.find(r => r.id === roomId) ?? rooms[0];
   if (!room) return null;
   const cardSlots = slots;
@@ -42,6 +90,9 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
   const allRooms = roomId === "all";
   const showSchematic = residenceSchematicMode(room.camera_schematic_data, room.camera_schematic_url, [room.floorplan_url, room.rendered_floorplan_url]) !== null;
   const pins = resolveRoomHotspotPins(cardSlots, selectedPieces, room.placement_targets);
+  const activeSlot = inlineActivePin ? cardSlots.find(slot => slot.id === inlineActivePin) ?? null : null;
+  const activePinData = activeSlot ? pins.find(pin => pin.id === activeSlot.id) ?? null : null;
+  const activeDockAlternatives = activeSlot ? (slotAlternatives ?? activeSlot.alternatives) : [];
   async function update() {
     if (!room || busy) return;
     if (current) {
@@ -51,7 +102,7 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
         return;
       }
       const request = ++activeRequest.current;
-      setBusy(true); setError(""); setNotice(""); setRerenderError(""); setInlineActivePin(null);
+      setBusy(true); setError(""); setNotice(""); setRerenderError(""); selectInlinePin(null);
       try {
         const changedSlotIds = new Set(diff.changed.map(item => item.slot_id));
         const changedCards = diff.changed.flatMap(item => {
@@ -107,7 +158,7 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
       return;
     }
     const request = ++activeRequest.current;
-    setBusy(true); setError(""); setNotice(""); setRerenderError(""); setInlineActivePin(null);
+    setBusy(true); setError(""); setNotice(""); setRerenderError(""); selectInlinePin(null);
     try {
       if (!cardSlots.length) throw new Error("This collection has no pieces to stage yet.");
       const cards = cardSlots.map(slot => extractStageCardPiece(slot, selectedPieces[slot.id] ?? slot));
@@ -166,7 +217,7 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
       if (activeRequest.current === request) {
         setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot } }));
         setNotice(`Re-rendered ${card.product_name} with its exact catalog reference.`);
-        setInlineActivePin(null);
+        selectInlinePin(null);
       }
     } catch (e) {
       if (activeRequest.current === request) {
@@ -189,15 +240,36 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
           <Button variant="ghost" aria-label={`Tap to expand ${room.room_name}`} onClick={() => setExpanded(true)} className="h-full w-full cursor-zoom-in rounded-none p-0 hover:bg-transparent">
             <img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="h-full w-full object-contain" />
           </Button>
-          {current && <RoomPinOverlay pins={pins} activePin={inlineActivePin} onSelectPin={setInlineActivePin} staged onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} disabled={busy || disabled} compact />}
+          {current && <RoomPinOverlay pins={pins} activePin={inlineActivePin} onSelectPin={selectInlinePin} staged showPopover={false} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} disabled={busy || disabled} compact />}
         </div>
         <RoomExpandButton onClick={() => setExpanded(true)} />
       </figure>
-      <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-3 border border-border p-3 lg:grid lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] ${showSchematic ? "lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-rows-[auto_minmax(0,1fr)]"} lg:space-y-0 lg:gap-2 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
-        <h3 className="font-display text-xl">Architectural Keyplan</h3>
-        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
-        {showSchematic && <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1"><ResidenceCameraSchematic data={room.camera_schematic_data} schematicUrl={room.camera_schematic_url} floorplanUrl={room.floorplan_url || room.rendered_floorplan_url} roomName={room.room_name} /><figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>}
-      </aside>
+      {activeSlot ? (
+        <ResidenceCuratedAlternativesDock
+          key={activeSlot.id}
+          slot={activeSlot}
+          selectedPiece={selectedPieces[activeSlot.id] ?? activeSlot}
+          alternatives={activeDockAlternatives}
+          currency={currency}
+          loading={loadingAlternatives}
+          recommendationsUnavailable={recommendationsUnavailable}
+          disabled={busy || disabled}
+          pin={activePinData}
+          staged={Boolean(current)}
+          rerendering={rerenderingPinId === activeSlot.id}
+          onRerenderPiece={rerenderSinglePiece}
+          onSwapPiece={onSwapPiece}
+          onInspectPiece={onInspectPiece}
+          onClose={() => selectInlinePin(null)}
+          className="max-h-[26rem] lg:h-full lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)]"
+        />
+      ) : (
+        <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-3 border border-border p-3 lg:grid lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] ${showSchematic ? "lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-rows-[auto_minmax(0,1fr)]"} lg:space-y-0 lg:gap-2 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
+          <h3 className="font-display text-xl">Architectural Keyplan</h3>
+          <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
+          {showSchematic && <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1"><ResidenceCameraSchematic data={room.camera_schematic_data} schematicUrl={room.camera_schematic_url} floorplanUrl={room.floorplan_url || room.rendered_floorplan_url} roomName={room.room_name} /><figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>}
+        </aside>
+      )}
     </div>}
     {!allRooms && <ResidenceRoomLightbox open={expanded} onOpenChange={setExpanded} imageUrl={current ?? room.shell_url} roomName={room.room_name} staged={Boolean(current)} pins={pins} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} rerenderError={rerenderError} disabled={busy || disabled} />}
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2">

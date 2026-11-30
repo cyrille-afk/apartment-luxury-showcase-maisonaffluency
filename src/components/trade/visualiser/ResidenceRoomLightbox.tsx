@@ -15,6 +15,7 @@ export function RoomPinOverlay({
   rerenderingPinId = null,
   disabled = false,
   compact = false,
+  showPopover = true,
 }: {
   pins: ResidenceRoomPin[];
   activePin: string | null;
@@ -24,27 +25,36 @@ export function RoomPinOverlay({
   rerenderingPinId?: string | null;
   disabled?: boolean;
   compact?: boolean;
+  showPopover?: boolean;
 }) {
   const busy = Boolean(rerenderingPinId);
   return <>
-    {pins.map((pin, index) => {
+    {pins.map(pin => {
       const isSelected = activePin === pin.id;
       const isRerendering = rerenderingPinId === pin.id;
       const pinAbove = pins.some(other => other.id !== pin.id && Math.abs(other.x - pin.x) < 18 && other.y < pin.y && pin.y - other.y < 26);
       const alignX = pin.x > 65 ? "right-0" : pin.x < 35 ? "left-0" : "left-1/2 -translate-x-1/2";
       const alignY = pin.y < 36 || (pinAbove && pin.y < 84) ? "top-full mt-2" : "bottom-full mb-2";
-      return <div key={pin.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${pin.x}%`, top: `${pin.y}%`, zIndex: isSelected ? 30 : 10 }}>
+      const flipHoverLabel = pin.x > 70;
+      return <div key={pin.id} className="group absolute -translate-x-1/2 -translate-y-1/2 hover:z-40" style={{ left: `${pin.x}%`, top: `${pin.y}%`, zIndex: isSelected ? 30 : 10 }}>
         <Button
           type="button"
-          variant="default"
+          variant="ghost"
           size="icon"
           aria-label={`View ${pin.productName} details`}
           aria-pressed={isSelected}
-          className={`${compact ? "size-7 text-[11px]" : "size-8 text-xs"} rounded-full border border-background shadow-lg`}
+          data-hotspot-state={isSelected ? "active" : "inactive"}
+          className={`flex size-6 min-h-0 min-w-0 items-center justify-center rounded-full border p-0 transition-all duration-200 ease-out ${isSelected
+            ? "scale-110 border-[var(--viewing-room-hotspot-active-bg)] bg-[var(--viewing-room-hotspot-active-bg)] text-[var(--viewing-room-hotspot-active-fg)] shadow-md hover:bg-[var(--viewing-room-hotspot-active-bg)] hover:text-[var(--viewing-room-hotspot-active-fg)]"
+            : "border-[var(--viewing-room-hotspot-border)] bg-[var(--viewing-room-hotspot-bg)] text-[var(--viewing-room-hotspot-fg)] backdrop-blur-[2px] hover:scale-110 hover:bg-[var(--viewing-room-hotspot-bg)] hover:text-[var(--viewing-room-hotspot-fg)]"}`}
           onPointerDown={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); onSelectPin(isSelected ? null : pin.id); }}
-        >{index + 1}</Button>
-        {isSelected && <div
+        ><Plus className={compact ? "size-3" : "size-3.5"} strokeWidth={2} aria-hidden="true" /></Button>
+        {!isSelected && <span aria-hidden="true" className={`pointer-events-none absolute top-1/2 z-30 hidden -translate-y-1/2 flex-col items-start whitespace-nowrap rounded-sm border border-border/60 bg-background/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 md:flex ${flipHoverLabel ? "right-full mr-2.5" : "left-full ml-2.5"}`}>
+          <span className="font-display text-xs leading-snug text-foreground">{pin.productName}</span>
+          {pin.brandName && <span className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">{pin.brandName}</span>}
+        </span>}
+        {showPopover && isSelected && <div
           role="region"
           aria-label={`${pin.productName} actions`}
           className={`absolute ${alignX} ${alignY} w-56 max-w-[75vw] space-y-2 border border-border bg-background/95 p-3 text-left text-foreground shadow-xl backdrop-blur-sm`}
@@ -53,7 +63,7 @@ export function RoomPinOverlay({
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-0.5">
-              <p className="font-display text-sm leading-snug">{index + 1}. {pin.productName}</p>
+              <p className="font-display text-sm leading-snug">{pin.productName}</p>
               <p className="text-[11px] leading-snug text-muted-foreground">{[pin.brandName, pin.dimensions].filter(Boolean).join(" · ") || "Collection piece"}</p>
             </div>
             <Button type="button" variant="ghost" size="icon" aria-label={`Close ${pin.productName} tooltip`} className="size-6 shrink-0" onClick={() => onSelectPin(null)}><X className="size-3.5" /></Button>
@@ -113,7 +123,7 @@ export default function ResidenceRoomLightbox({ open, onOpenChange, imageUrl, ro
         </>}
       </TransformWrapper>
       <div className="min-h-14 shrink-0 border-t border-border pt-3" aria-live="polite">
-        {selected ? <div className="space-y-1"><p className="font-display text-lg">{selected.productName}</p><p className="text-xs text-muted-foreground">{[selected.brandName, selected.dimensions].filter(Boolean).join(" · ") || "Collection piece"}</p></div> : <p className="text-sm text-muted-foreground">{pins.length ? "Tap a numbered pin to identify a piece." : "Use the controls or pinch to inspect the room."}</p>}
+        {selected ? <div className="space-y-1"><p className="font-display text-lg">{selected.productName}</p><p className="text-xs text-muted-foreground">{[selected.brandName, selected.dimensions].filter(Boolean).join(" · ") || "Collection piece"}</p></div> : <p className="text-sm text-muted-foreground">{pins.length ? "Tap a + pin to identify a piece." : "Use the controls or pinch to inspect the room."}</p>}
         {busy && <p role="status" className="mt-1 text-xs text-muted-foreground">Re-rendering exact catalog piece while keeping the rest of the room untouched…</p>}
         {rerenderError && !busy && <p role="alert" className="mt-1 text-xs text-destructive">{rerenderError}</p>}
       </div>

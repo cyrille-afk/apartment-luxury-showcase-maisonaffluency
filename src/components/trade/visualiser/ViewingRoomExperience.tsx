@@ -34,6 +34,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const [choices, setChoices] = useState<Record<string, ViewingRoomChoice>>({});
   const [previousPieces, setPreviousPieces] = useState<Record<string, ViewingRoomChoice>>({});
   const [active, setActive] = useState<string | null>(null);
+  const [hotspotSlotId, setHotspotSlotId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ViewingRoomChoice | null>(null);
   const [drawerTab, setDrawerTab] = useState("finishes");
   const [hydratedProducts, setHydratedProducts] = useState<Record<string, Record<string, ViewingRoomChoice>>>({});
@@ -70,24 +71,30 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const fallbackById = useMemo(() => new Map(fallbackItems.map(item => [item.id, item])), [fallbackItems]);
   const recommendationsUnavailable = query.isError || (!query.isPending && !query.data);
   const current = slots.find(slot => slot.id === active);
+  const hotspotSlot = slots.find(slot => slot.id === hotspotSlotId);
+  const alternativesSlot = current ?? hotspotSlot;
   const subcategoryQuery = useQuery({
-    queryKey: ["viewing-room-subcategory-alternatives", token, packageId, current?.id ?? ""],
-    queryFn: async () => (typeof loadSubcategoryAlternatives === "function" ? (await loadSubcategoryAlternatives({ data: { token, packageId, slotId: current!.id } })) ?? [] : []),
-    enabled: Boolean(current && query.data && current.is_swappable),
+    queryKey: ["viewing-room-subcategory-alternatives", token, packageId, alternativesSlot?.id ?? ""],
+    queryFn: async () => (typeof loadSubcategoryAlternatives === "function" ? (await loadSubcategoryAlternatives({ data: { token, packageId, slotId: alternativesSlot!.id } })) ?? [] : []),
+    enabled: Boolean(alternativesSlot && query.data && alternativesSlot.is_swappable),
     staleTime: 60_000,
     retry: false,
   });
-  const alternatives = useMemo(() => {
-    if (!current) return [];
+  const mergeSlotAlternatives = (target: ViewingRoomSlot | undefined) => {
+    if (!target) return [];
     const merged = new Map<string, ViewingRoomChoice>();
-    for (const item of current.alternatives) {
-      if (item.id !== current.id) merged.set(item.id, item);
+    for (const item of target.alternatives) {
+      if (item.id !== target.id) merged.set(item.id, item);
     }
-    for (const item of subcategoryQuery.data ?? []) {
-      if (item.id !== current.id && !merged.has(item.id)) merged.set(item.id, item);
+    if (alternativesSlot?.id === target.id) {
+      for (const item of subcategoryQuery.data ?? []) {
+        if (item.id !== target.id && !merged.has(item.id)) merged.set(item.id, item);
+      }
     }
     return [...merged.values()];
-  }, [current, subcategoryQuery.data]);
+  };
+  const alternatives = useMemo(() => mergeSlotAlternatives(current), [current, alternativesSlot?.id, subcategoryQuery.data]);
+  const dockAlternatives = useMemo(() => mergeSlotAlternatives(hotspotSlot), [hotspotSlot, alternativesSlot?.id, subcategoryQuery.data]);
   const originalItemId = current?.id ?? null;
   const alternativesWithOriginal = current ? [
     { piece: current, isOriginal: true },
@@ -131,6 +138,14 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
     });
   }, [productDetailsQuery.data, current, draft]);
   const openPiece = (slot: ViewingRoomSlot, tab = "finishes") => { setActive(slot.id); setDraft(choices[slot.id] ?? slot); setDrawerTab(tab); };
+  const inspectPiece = (slot: ViewingRoomSlot, option: ViewingRoomChoice) => {
+    if (option.id !== slot.id && !slot.alternatives.some(item => item.id === option.id)) {
+      setHydratedProducts(prev => ({ ...prev, [slot.id]: { ...(prev[slot.id] ?? {}), [option.id]: option } }));
+    }
+    setActive(slot.id);
+    setDraft(option.id === (choices[slot.id]?.id ?? slot.id) ? (choices[slot.id] ?? slot) : option);
+    setDrawerTab("finishes");
+  };
   useEffect(() => {
     if (!query.data) return;
     const handoff = readArViewerHandoff(window.location.href);
@@ -159,7 +174,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
       const selection = viewingRoomSelection(effectiveSlot, option.id);
       setPreviousPieces(values => ({ ...values, [slot.id]: structuredClone(previous) }));
       setChoices(values => ({ ...values, [slot.id]: selection }));
-      setDraft(selection); setDrawerTab("finishes");
+      if (active === slot.id) { setDraft(selection); setDrawerTab("finishes"); }
     } catch {
       setFeedback("This alternative couldn’t be selected. Your collection is unchanged.");
     }
@@ -225,7 +240,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const hideMobileBar = Boolean(query.data && !scrolled && Object.keys(choices).length === 0 && !locked && !feedback);
   return <div className="viewing-room bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
     <div className="mx-auto max-w-[1500px] px-6 pt-2 md:px-12">
-      {roomQuery.data && roomQuery.data.length > 0 && <ResidenceRoomView key={packageId} token={token} packageId={packageId} rooms={roomQuery.data} roomId={selectedRoom || roomQuery.data[0]?.id || "all"} onRoom={setSelectedRoom} choices={renderChoices} slots={slots} selectedPieces={choices} disabled={busy || locked || !slots.length} onCustomize={customizePieces} />}
+      {roomQuery.data && roomQuery.data.length > 0 && <ResidenceRoomView key={packageId} token={token} packageId={packageId} rooms={roomQuery.data} roomId={selectedRoom || roomQuery.data[0]?.id || "all"} onRoom={setSelectedRoom} choices={renderChoices} slots={slots} selectedPieces={choices} currency={currency} slotAlternatives={dockAlternatives} loadingAlternatives={Boolean(hotspotSlot && hotspotSlot.is_swappable && subcategoryQuery.isPending && alternativesSlot?.id === hotspotSlot.id)} recommendationsUnavailable={recommendationsUnavailable} onActivePinChange={setHotspotSlotId} onSwapPiece={selectAlternative} onInspectPiece={inspectPiece} disabled={busy || locked || !slots.length} onCustomize={customizePieces} />}
       {roomQuery.isError && <div role="status" className="flex flex-wrap items-center gap-3 py-4 text-sm text-muted-foreground">Room views couldn’t load. Your collection is unchanged.<Button variant="outline" disabled={roomQuery.isFetching} onClick={() => void roomQuery.refetch()}><RotateCw className="size-4" />Retry Room Views</Button></div>}
       {recommendationsUnavailable && <div role="status" className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6"><div className="max-w-xl"><p className="font-display text-xl">Recommendations are temporarily unavailable</p><p className="mt-2 text-sm text-muted-foreground">Your collection is still here. You can inspect its pieces and selected materials while we reconnect.{!query.data && " Finish changes and confirmed totals will return when recommendations load."}</p></div>{retryButton}</div>}
       <section ref={collectionRef} aria-label="Client editorial collection" className="scroll-mt-4 pt-5">

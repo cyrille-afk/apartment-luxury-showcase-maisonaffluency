@@ -226,7 +226,50 @@ it("opens a fullscreen zoomable room with interactive saved furniture pins", () 
   fireEvent.click(within(dialog).getByRole("button", { name: "View Rift CTS details" }));
   expect(within(dialog).getAllByText("Kerstens · 108 × 108 × 28 cm").length).toBeGreaterThanOrEqual(1);
 });
-it("places a clickable numbered pin on every active item including unpinned Vence Dining Table and triggers Re-render Exact Piece", async () => {
+it("places minimalist + hotspots with no numbers, opens docked Curated Alternatives on click, swaps and inspects pieces, and closes back to Architectural Keyplan", () => {
+  const altCoffee: ViewingRoomSlot = { ...slots[0]!, id: "alt-coffee", product_name: "Moco Coffee Table", brand_name: "Atelier Kerstens", category: "Tables", subcategory: "Coffee Tables", image_url: "https://example.com/moco.jpg", retail_price: 34462 };
+  const swappableCoffee: ViewingRoomSlot = { ...slots[0]!, subcategory: "Coffee Tables", is_swappable: true, alternatives: [altCoffee] };
+  const onSwapPiece = vi.fn();
+  const onInspectPiece = vi.fn();
+  render(
+    <ResidenceRoomView
+      {...props}
+      rooms={[publishedRoom]}
+      slots={[swappableCoffee, slots[1]!]}
+      currency="USD"
+      onSwapPiece={onSwapPiece}
+      onInspectPiece={onInspectPiece}
+    />,
+  );
+  // Default right-hand column displays Architectural Keyplan.
+  expect(screen.getByRole("heading", { name: "Architectural Keyplan" })).toBeInTheDocument();
+  const pinBtn = screen.getByRole("button", { name: "View Rift CTS details" });
+  // No numbers ("1", "2"...) on the hotspot pin.
+  expect(pinBtn.textContent?.trim()).toBe("");
+  expect(pinBtn).toHaveAttribute("data-hotspot-state", "inactive");
+  expect(pinBtn).toHaveAttribute("aria-pressed", "false");
+  // Click + hotspot -> pin turns active and right-hand panel transitions to CURATED ALTERNATIVES.
+  fireEvent.click(pinBtn);
+  expect(pinBtn).toHaveAttribute("data-hotspot-state", "active");
+  expect(pinBtn).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByRole("heading", { name: "Architectural Keyplan" })).not.toBeInTheDocument();
+  const dock = screen.getByRole("complementary", { name: "Curated alternatives for Rift CTS" });
+  expect(within(dock).getByRole("heading", { name: "CURATED ALTERNATIVES · Rift CTS" })).toBeInTheDocument();
+  expect(within(dock).getByText("Atelier Kerstens")).toBeInTheDocument();
+  expect(within(dock).getByText("Moco Coffee Table")).toBeInTheDocument();
+  expect(within(dock).getByText("+US$ 2,500.00")).toBeInTheDocument();
+  // 3D & Finishes shortcut and 1-click Swap Piece both fire for the alternative.
+  const altCard = within(dock).getByText("Moco Coffee Table").closest("article")!;
+  fireEvent.click(within(altCard).getByRole("button", { name: "3D & Finishes" }));
+  expect(onInspectPiece).toHaveBeenCalledWith(swappableCoffee, altCoffee);
+  fireEvent.click(within(altCard).getByRole("button", { name: "Swap Piece" }));
+  expect(onSwapPiece).toHaveBeenCalledWith(swappableCoffee, altCoffee);
+  // Clicking × returns the right-hand column to Architectural Keyplan and resets the pin.
+  fireEvent.click(within(dock).getByRole("button", { name: "Close curated alternatives" }));
+  expect(screen.getByRole("heading", { name: "Architectural Keyplan" })).toBeInTheDocument();
+  expect(pinBtn).toHaveAttribute("data-hotspot-state", "inactive");
+});
+it("places a clickable + hotspot on every active item including unpinned Vence Dining Table and triggers Re-render Exact Piece", async () => {
   const vence: ViewingRoomSlot = { ...slots[1]!, id: "vence-slot", product_name: "Vence Dining Table", brand_name: "Michel Amar Studio", category: "Tables", subcategory: "Dining Tables", image_url: "https://example.com/vence.png" };
   const chair: ViewingRoomSlot = { ...slots[1]!, id: "chair-slot", product_name: "Jules & Jim Chair", brand_name: "Michel Amar Studio", category: "Seating", subcategory: "Chairs", image_url: "https://example.com/chair.png" };
   const chandelier: ViewingRoomSlot = { ...slots[1]!, id: "eze-slot", product_name: "EZE Suspension", brand_name: "Michel Amar Studio", category: "Lighting", subcategory: "Ceiling Lights", image_url: "https://example.com/eze.png" };
@@ -241,7 +284,7 @@ it("places a clickable numbered pin on every active item including unpinned Venc
   render(<ResidenceRoomView {...props} rooms={[{ ...room, placement_targets: { living: { x: 45, y: 76, instruction: "" } } }]} slots={allSlots} />);
   fireEvent.click(screen.getByRole("button", { name: "Visualize My Selection" }));
   await waitFor(() => expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/staged-v1.jpg"));
-  // Every active item gets a clickable numbered pin directly on the staged view.
+  // Every active item gets a clickable + hotspot directly on the staged view.
   for (const item of allSlots) {
     expect(screen.getByRole("button", { name: `View ${item.product_name} details` })).toBeInTheDocument();
   }
