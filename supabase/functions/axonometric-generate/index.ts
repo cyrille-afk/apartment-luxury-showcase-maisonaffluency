@@ -7,11 +7,12 @@ import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEn
 import { EYE_LEVEL_FLOORING_OPTIONS, resolveFlooringMaterial, resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
-import { eyeLevelImageAspect, prepareEyeLevelFrame, restoreEyeLevelFrame } from "../_shared/eyeLevelFrameImage.ts";
-import { PRIVATE_ROOM_IMAGE_CONFIG } from "../_shared/eyeLevelFraming.ts";
+import { eyeLevelImageAspect, prepareEyeLevelFrame, preparePrivateProductThumbnail, restoreEyeLevelFrame } from "../_shared/eyeLevelFrameImage.ts";
+import { PRIVATE_ROOM_IMAGE_CONFIG, PRIVATE_ROOM_PRODUCT_MAX_PX, PRIVATE_ROOM_SHELL_MAX_PX, stableRoomFrameTolerance } from "../_shared/eyeLevelFraming.ts";
+import { Buffer } from "node:buffer";
 import { generateChatCompletion, generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { fullFrameFurnitureLock, proposalRefinementLock, requireRoomFurnitureReferences, roomFurnitureReferenceImages, roomFurnitureReferenceText, selectSecondaryReferencePhotos } from "../_shared/roomFurnitureEditing.ts";
-import { multimodalConditioningClause, proposalRefinementInputs, studioFurnitureInputs } from "../_shared/studioFurnitureReferences.ts";
+import { multimodalConditioningClause, proposalRefinementInputs, safePrivateRoomFurnitureInputs, studioFurnitureInputs } from "../_shared/studioFurnitureReferences.ts";
 import { buildReferenceManifest, requireBrowserReferences, type ProductReferenceManifestEntry } from "../_shared/productReferenceManifest.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { findSideAngle, SIDE_ROOM_ANGLES, roomTurntablePrompt, singleAnglePrompt, type SideRoomAngle } from "../_shared/roomTurntable.ts";
@@ -86,7 +87,7 @@ serve(async (req) => {
     // Browser-prepared product photos are mandatory once requested: never degrade to text-only staging.
     const browserReferences = body.browserReferenceImages === true;
     let referenceManifest: ProductReferenceManifestEntry[] | null = null;
-    if (browserReferences) {
+    if (browserReferences && !privateRoomRequest) {
       if (mode !== "eye_level_proposal" && mode !== "proposal_refine" && mode !== "multi_view") throw new Error("Prepared product photos are only accepted for proposal staging and refinement.");
       requireBrowserReferences(placements);
       referenceManifest = await buildReferenceManifest(placements);
@@ -129,7 +130,24 @@ serve(async (req) => {
     }
     // Shared by admin staging, private-room jobs and subsequent full-frame edits.
     const preserveFrame = (mode === "eye_level_shell" && !reverseShell) || mode === "eye_level_proposal" || mode === "proposal_refine" || (mode === "product_swap" && body.fullFrameFurnitureEdit === true);
-    const preparedFrame = preserveFrame ? await prepareEyeLevelFrame(imageUrl, privateRoomRequest ? PRIVATE_ROOM_IMAGE_CONFIG.aspect_ratio : undefined) : null;
+    const preparedFrame = preserveFrame
+      ? await prepareEyeLevelFrame(
+        imageUrl,
+        privateRoomRequest ? PRIVATE_ROOM_IMAGE_CONFIG.aspect_ratio : undefined,
+        privateRoomRequest ? { maxDimension: PRIVATE_ROOM_SHELL_MAX_PX, jpegQuality: 88 } : undefined,
+      )
+      : null;
+    let privatePreparedInputs: Awaited<ReturnType<typeof safePrivateRoomFurnitureInputs>> | null = null;
+    if (privateRoomRequest && mode === "eye_level_proposal") {
+      const candidatePlacements = Array.isArray(placements) ? placements.slice(0, 10) : [];
+      privatePreparedInputs = await safePrivateRoomFurnitureInputs(
+        candidatePlacements,
+        (source, label) => preparePrivateProductThumbnail(source, label, (url, init) => safeFetch(String(url), init), PRIVATE_ROOM_PRODUCT_MAX_PX, 80),
+      );
+      if (browserReferences) {
+        referenceManifest = await buildReferenceManifest(privatePreparedInputs.resolvedPieces);
+      }
+    }
     const reverseMasterAspect = reverseShell ? await eyeLevelImageAspect(body.reverseMasterImageUrl) : null;
 
     // ---- Depth map helper (Replicate Depth Anything V2 via Lovable gateway) ----
@@ -508,10 +526,11 @@ ABSOLUTE PROHIBITIONS:
         ? eyeLevelReverseShellPrompt(body.camera, body.roomType as RoomType | undefined, body.sightlineCues, { furnishedMaster: reverseMasterFurnished })
         : eyeLevelShellPrompt(body.camera, body.roomType as RoomType | undefined, body.sightlineCues, { flooringMaterial, hasMaterialReference: Boolean(materialReferenceImageUrl) });
     } else if (mode === "eye_level_proposal") {
-      if (!Array.isArray(placements) || placements.some((p: any) => !p?.image_url || !p?.product_name)) {
+      const activePlacements = privatePreparedInputs ? privatePreparedInputs.resolvedPieces : placements;
+      if (!Array.isArray(activePlacements) || !activePlacements.length || (!privatePreparedInputs && activePlacements.some((p: any) => !p?.image_url || !p?.product_name))) {
         throw new Error("Provide the empty room shell and each selected furniture photo.");
       }
-      prompt = eyeLevelStagingPrompt(placements, { requireTargets: !privateRoomRequest || body.requirePlacementPins === true, hasLayout: Boolean(referenceImageUrl), ...(body.roomType ? { roomType: body.roomType as RoomType } : {}), ...(typeof refinementPrompt === "string" ? { refinement: refinementPrompt.slice(0, 2000) } : {}) });
+      prompt = eyeLevelStagingPrompt(activePlacements, { requireTargets: !privateRoomRequest || body.requirePlacementPins === true, hasLayout: Boolean(referenceImageUrl), ...(body.roomType ? { roomType: body.roomType as RoomType } : {}), ...(typeof refinementPrompt === "string" ? { refinement: refinementPrompt.slice(0, 2000) } : {}) });
     } else if (mode === "proposal_render") {
       const hasMaterialOverrides = (placements || []).some((p: any) => p.material_override?.trim());
       const productList = (placements || [])
@@ -1062,20 +1081,24 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
       content.push({ type: "image_url", image_url: { url: referenceImageUrl } });
     }
     if (mode === "eye_level_proposal") {
-      let extraBudget = privateRoomRequest ? 0 : 6;
-      const references = placements.map((p: any) => {
-        const extras = getSecondaryPhotos(p.product_id, p.product_name, p.image_url).slice(0, Math.min(2, extraBudget));
-        extraBudget -= extras.length;
-        return {
+      if (privatePreparedInputs) {
+        const references = privatePreparedInputs.resolvedPieces.map((p: any) => ({
           ...p,
-          secondary_image_urls: extras,
-          // Private rooms already include the selected finish in each browser-prepared 512px card.
-          // Avoid hidden full-resolution swatch/angle downloads exhausting the Worker alongside a 2K render.
-          ...(privateRoomRequest ? { selected_finishes: (p.selected_finishes ?? []).map(({ image_url: _image, ...finish }: any) => finish) } : {}),
-        };
-      });
-      content.push({ type: "text", text: multimodalConditioningClause(references, "the empty room shell (IMAGE 1)") });
-      content.push(...await studioFurnitureInputs(references, (url, init) => safeFetch(String(url), init)));
+          secondary_image_urls: [],
+          selected_finishes: (p.selected_finishes ?? []).map(({ image_url: _image, ...finish }: any) => finish),
+        }));
+        content.push({ type: "text", text: multimodalConditioningClause(references, "the empty room shell (IMAGE 1)") });
+        content.push(...privatePreparedInputs.inputs);
+      } else {
+        let extraBudget = 6;
+        const references = placements.map((p: any) => {
+          const extras = getSecondaryPhotos(p.product_id, p.product_name, p.image_url).slice(0, Math.min(2, extraBudget));
+          extraBudget -= extras.length;
+          return { ...p, secondary_image_urls: extras };
+        });
+        content.push({ type: "text", text: multimodalConditioningClause(references, "the empty room shell (IMAGE 1)") });
+        content.push(...await studioFurnitureInputs(references, (url, init) => safeFetch(String(url), init)));
+      }
       if (referenceImageUrl) {
         content.push({ type: "text", text: "SECONDARY TOP-DOWN LAYOUT: furniture zones only; not a studio product reference. IMAGE 1 remains the camera and architecture authority." });
         content.push({ type: "image_url", image_url: { url: referenceImageUrl } });
@@ -1165,7 +1188,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
 
     console.log(`[axo-gen] mode=${mode}, tier=${tier}, model=${selectedModel}, images=${content.filter((c: any) => c.type === "image_url").length}`);
     if (mode === "eye_level_proposal") content.push({ type: "text", text: "Final priority: immutable IMAGE 1 architecture and the assigned product pins override ALL style/quality/refinement suggestions. Keep original daylight, wall/window/floor lines and existing built-ins. Never invent a kitchen island or place a console against glass or in a kitchen work zone." });
-    if (privateRoomRequest) content.push({ type: "text", text: "PRIVATE ROOM OUTPUT: return one high-definition 16:9 image at 2K quality with crisp furniture silhouettes, material detail and architectural edges. Do not upscale or replace the full-resolution shell before staging; only the secondary product thumbnails are compressed." });
+    if (privateRoomRequest) content.push({ type: "text", text: "PRIVATE ROOM OUTPUT: return one crisp 16:9 eye-level image matching the 1024px empty room shell (IMAGE 1) and every 512px studio product reference (IMAGE 2 onward), with sharp furniture silhouettes, authentic material detail and exact architectural lines." });
     if (mode === "product_swap" || mode === "proposal_refine") content.push({ type: "text", text: "FINAL EDIT PRIORITY overrides style and premium quality suggestions: preserve the COMPLETE IMAGE 1 framing, aspect ratio, lens, daylight, colour, architectural edges and all non-target furniture exactly. Do not zoom, pan, crop, widen, relight or redesign the room. Return one seamless full-frame image; no patches, inset images, overlays or annotations. Change ONLY explicitly requested furniture and necessary contact shadows/reflections." });
     if (preparedFrame) {
       const f = preparedFrame.frame;
@@ -1344,25 +1367,40 @@ The final output must be indistinguishable from a professional Corona Renderer 1
     if (!generatedImage) {
       throw new Error("No image was generated. The AI may not have understood the input.");
     }
-    if (preparedFrame) generatedImage = await restoreEyeLevelFrame(generatedImage, preparedFrame.frame, mode === "eye_level_shell" ? undefined : imageUrl, preparedFrame.source, privateRoomRequest);
+    if (preparedFrame) {
+      const stagedPieces = privatePreparedInputs ? privatePreparedInputs.resolvedPieces : (Array.isArray(placements) ? placements : null);
+      const maxHeaderDeviation = stableRoomFrameTolerance(stagedPieces, privateRoomRequest);
+      generatedImage = await restoreEyeLevelFrame(
+        generatedImage,
+        preparedFrame.frame,
+        mode === "eye_level_shell" ? undefined : imageUrl,
+        preparedFrame.sourceStrip,
+        privateRoomRequest
+          ? { retainGeneratedResolution: true, jpegQuality: 92, maxHeaderDeviation }
+          : { maxHeaderDeviation },
+      );
+    }
 
     // Upload the generated image to storage
-    const base64Data = generatedImage.replace(/^data:image\/\w+;base64,/, "");
-    const binaryData = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
-    const fileName = `axonometric/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
+    const mimeMatch = generatedImage.match(/^data:(image\/(?:png|jpeg|webp));base64,/i);
+    const contentType = mimeMatch?.[1]?.toLowerCase() ?? "image/png";
+    const ext = contentType === "image/jpeg" ? "jpg" : contentType === "image/webp" ? "webp" : "png";
+    const base64Data = generatedImage.replace(/^data:image\/\w+;base64,/i, "");
+    const binaryData = new Uint8Array(Buffer.from(base64Data, "base64"));
+    const fileName = `axonometric/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminSb = createClient(supabaseUrl, serviceKey);
 
     const { error: uploadErr } = await adminSb.storage
       .from("assets")
-      .upload(fileName, binaryData, { contentType: "image/png" });
+      .upload(fileName, binaryData, { contentType });
 
     if (uploadErr) {
       console.error("Upload error:", uploadErr);
       // Still return the base64 image even if upload fails
       return new Response(
-        JSON.stringify({ imageUrl: generatedImage, storedUrl: null, text: textResponse, cadQa: qaRowsForResponse, referenceManifest, shellCheck, shellRetryFeedback: nextShellRetryFeedback }),
+        JSON.stringify({ error: `Storage upload failed: ${uploadErr.message}`, imageUrl: privateRoomRequest ? null : generatedImage, storedUrl: null, text: textResponse, cadQa: qaRowsForResponse, referenceManifest, shellCheck, shellRetryFeedback: nextShellRetryFeedback }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -1371,19 +1409,23 @@ The final output must be indistinguishable from a professional Corona Renderer 1
 
     return new Response(
       JSON.stringify({
-        imageUrl: generatedImage,
+        imageUrl: privateRoomRequest ? urlData.publicUrl : generatedImage,
         storedUrl: urlData.publicUrl,
         text: textResponse,
         cadQa: qaRowsForResponse,
         referenceManifest,
         shellCheck,
         shellRetryFeedback: nextShellRetryFeedback,
+        ...(privatePreparedInputs?.skipped.length ? { skippedPieces: privatePreparedInputs.skipped.map(item => item.product_name) } : {}),
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
     console.error("axonometric-generate error:", e);
-    const msg = e instanceof Error ? e.message : "Unknown error";
+    const errObj = e as { message?: string; code?: string; httpStatus?: number } | null;
+    const baseMsg = e instanceof Error ? e.message : (typeof errObj?.message === "string" ? errObj.message : "Unknown error");
+    const meta = [errObj?.code, errObj?.httpStatus ? `HTTP ${errObj.httpStatus}` : null].filter(Boolean).join(", ");
+    const msg = meta && !baseMsg.includes(meta) ? `${baseMsg} (${meta})` : baseMsg;
     return new Response(JSON.stringify({ error: msg }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

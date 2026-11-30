@@ -18,10 +18,10 @@ export const activeRoomPieceSchema = z.object({
   category: z.string().trim().max(120).nullable().optional(),
   subcategory: z.string().trim().max(120).nullable().optional(),
   studio_image_url: mediaUrl.nullable().optional(),
-  reference_image_data: base64Image,
+  reference_image_data: base64Image.optional(),
   dimensions: z.string().trim().max(200).nullable().optional(),
   selected_finishes: z.array(z.object({ axis: z.string().trim().min(1).max(80), name: z.string().trim().min(1).max(200), image_url: httpsUrl.nullable().optional() })).max(12).optional(),
-});
+}).refine(piece => Boolean(piece.reference_image_data || piece.studio_image_url), "Each piece needs a photo URL or prepared image.");
 export type ActiveRoomPiecePayload = z.infer<typeof activeRoomPieceSchema>;
 export function formatCardDimensions(piece: Pick<ViewingRoomChoice, "dimensions" | "width_mm" | "depth_mm" | "height_mm">): string | null {
   const recorded = piece.dimensions?.trim();

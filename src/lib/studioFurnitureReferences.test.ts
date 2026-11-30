@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchStudioPhoto, fullResolutionStudioUrl, proposalRefinementInputs, studioFurnitureInputs } from "../../supabase/functions/_shared/studioFurnitureReferences";
+import { fetchStudioPhoto, fullResolutionStudioUrl, proposalRefinementInputs, safePrivateRoomFurnitureInputs, studioFurnitureInputs } from "../../supabase/functions/_shared/studioFurnitureReferences";
 import type { RoomFurnitureReference } from "../../supabase/functions/_shared/roomFurnitureEditing";
 
 const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 20, 30, 40, 50]);
@@ -72,5 +72,27 @@ describe("original studio photo references", () => {
     await expect(fetchStudioPhoto("http://127.0.0.1/a.png", "Chair")).rejects.toThrow("public HTTPS");
     await expect(fetchStudioPhoto("https://example.com/a", "Chair", vi.fn<typeof fetch>().mockResolvedValue(new Response("html")))).rejects.toThrow("not a supported product image");
     await expect(fetchStudioPhoto("https://example.com/a", "Chair", vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 302 })))).rejects.toThrow("could not be loaded");
+  });
+  it("private-room fallback skips a single broken thumbnail and keeps contiguous reference numbering", async () => {
+    const prepare = vi.fn(async (src: string) => {
+      if (src.includes("broken")) throw new Error("HTTP 404");
+      return `data:image/jpeg;base64,OK_${src.slice(-5)}`;
+    });
+    const result = await safePrivateRoomFurnitureInputs([
+      { product_name: "Rift CTS", brand_name: "Kerstens", image_url: "https://example.com/rift.jpg" },
+      { product_name: "Broken Lamp", brand_name: "Studio", image_url: "https://example.com/broken.jpg" },
+      { product_name: "Mono STS", brand_name: "Kerstens", image_url: "https://example.com/mono.jpg", reference_image_data: "data:image/jpeg;base64,CACHED" },
+    ], prepare);
+    expect(result.resolvedPieces.map(p => p.product_name)).toEqual(["Rift CTS", "Mono STS"]);
+    expect(result.skipped).toEqual([{ product_name: "Broken Lamp", reason: "HTTP 404" }]);
+    const labels = result.inputs.filter(i => i.type === "text").map(i => i.text);
+    expect(labels[0]).toContain("REFERENCE IMAGE 2 (IMAGE 2): PRODUCT 1 — Rift CTS");
+    expect(labels[1]).toContain("REFERENCE IMAGE 3 (IMAGE 3): PRODUCT 2 — Mono STS");
+  });
+  it("private-room fallback fails with actionable details when every thumbnail breaks", async () => {
+    const prepare = vi.fn(async () => { throw new Error("HTTP 404"); });
+    await expect(safePrivateRoomFurnitureInputs([
+      { product_name: "Broken Chair", image_url: "https://example.com/missing.jpg" },
+    ], prepare)).rejects.toThrow("None of the active room product thumbnails could be loaded: Broken Chair (HTTP 404)");
   });
 });

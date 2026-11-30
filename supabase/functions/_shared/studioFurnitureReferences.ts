@@ -77,6 +77,47 @@ export async function studioFurnitureInputs(pieces: RoomFurnitureReference[], fe
   return [...primary.flat(), ...supplements];
 }
 
+/** Private-room fallback: prepare each product thumbnail independently, skipping broken items instead of aborting. */
+export async function safePrivateRoomFurnitureInputs<T extends RoomFurnitureReference>(
+  pieces: T[],
+  prepareThumbnail: (source: string, label: string) => Promise<string>,
+): Promise<{ resolvedPieces: T[]; inputs: FurnitureImageInput[]; skipped: { product_name: string; reason: string }[] }> {
+  if (!Array.isArray(pieces) || !pieces.length) throw new Error("Provide at least one active room piece to visualize.");
+  const resolvedPieces: T[] = [];
+  const inputs: FurnitureImageInput[] = [];
+  const skipped: { product_name: string; reason: string }[] = [];
+  for (const piece of pieces) {
+    const label = piece?.product_name?.trim() || "Product";
+    const candidates = [piece.reference_image_data, piece.image_url].filter((src): src is string => typeof src === "string" && src.trim().length > 0);
+    let prepared: string | null = null;
+    let lastReason = "missing image URL";
+    for (const candidate of candidates) {
+      try {
+        prepared = await prepareThumbnail(candidate.trim(), label);
+        break;
+      } catch (err) {
+        lastReason = err instanceof Error ? err.message : "image could not be loaded";
+      }
+    }
+    if (!prepared) {
+      console.warn(`[axo-gen] skipping broken private-room thumbnail for ${label}: ${lastReason}`);
+      skipped.push({ product_name: label, reason: lastReason });
+      continue;
+    }
+    const index = resolvedPieces.length;
+    resolvedPieces.push({ ...piece, reference_image_data: prepared });
+    inputs.push(
+      { type: "text", text: `REFERENCE IMAGE ${index + 2} (IMAGE ${index + 2}): PRODUCT ${index + 1} — ${piece.product_name} by ${piece.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
+      { type: "image_url", image_url: { url: prepared } },
+    );
+  }
+  if (!resolvedPieces.length) {
+    const detail = skipped.slice(0, 3).map(item => `${item.product_name} (${item.reason})`).join("; ");
+    throw new Error(`None of the active room product thumbnails could be loaded${detail ? `: ${detail}` : ""}.`);
+  }
+  return { resolvedPieces, inputs, skipped };
+}
+
 /** Active render is always first; every placed instance keeps its original visual references. */
 export async function proposalRefinementInputs(baseImage: string, pieces: RoomFurnitureReference[], fetcher: typeof fetch = fetch): Promise<FurnitureImageInput[]> {
   if (!baseImage) throw new Error("The active proposal image is required. Your room is unchanged.");

@@ -1,10 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+const uploadMock = vi.hoisted(() => ({ upload: vi.fn(), getPublicUrl: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    storage: {
+      from: () => ({ upload: uploadMock.upload, getPublicUrl: uploadMock.getPublicUrl }),
+    },
+  },
+}));
 import {
   applyRenderFiltersToPixels,
+  bakeAndUploadFilteredImage,
   buildRenderFilterCss,
   DEFAULT_RENDER_FILTERS,
   effectiveRenderFilters,
   hasActiveRenderFilters,
+  isTemporaryImageUrl,
   normalizeRenderFilters,
   renderFilterKey,
   summarizeRenderFilters,
@@ -52,5 +62,32 @@ describe("renderImageFilters", () => {
     expect(neutralGray[0]).toBeGreaterThan(neutralGray[1] ?? 0);
     expect(neutralGray[1]).toBeGreaterThan(neutralGray[2] ?? 0);
     expect(neutralGray[3]).toBe(255);
+  });
+
+  it("uploads data and blob URIs to public storage even when filters are inactive, leaving https URLs intact", async () => {
+    expect(isTemporaryImageUrl("data:image/png;base64,AAAA")).toBe(true);
+    expect(isTemporaryImageUrl("blob:https://example.com/123")).toBe(true);
+    expect(isTemporaryImageUrl("https://cdn.example.com/shell.png")).toBe(false);
+
+    uploadMock.upload.mockResolvedValue({ error: null });
+    uploadMock.getPublicUrl.mockReturnValue({ data: { publicUrl: "https://storage.example.com/public/assets/shell.png" } });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      status: 200,
+      blob: async () => new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+    } as Response);
+    try {
+      expect(await bakeAndUploadFilteredImage("https://cdn.example.com/shell.png", DEFAULT_RENDER_FILTERS)).toBe("https://cdn.example.com/shell.png");
+      expect(uploadMock.upload).not.toHaveBeenCalled();
+
+      const uploaded = await bakeAndUploadFilteredImage("data:image/png;base64,AQID", DEFAULT_RENDER_FILTERS, "axonometric/shells");
+      expect(uploaded).toBe("https://storage.example.com/public/assets/shell.png");
+      expect(uploadMock.upload).toHaveBeenCalledTimes(1);
+      expect(uploadMock.upload.mock.calls[0]?.[0]).toMatch(/^axonometric\/shells\/\d+-.+\.png$/);
+    } finally {
+      fetchSpy.mockRestore();
+      uploadMock.upload.mockReset();
+      uploadMock.getPublicUrl.mockReset();
+    }
   });
 });

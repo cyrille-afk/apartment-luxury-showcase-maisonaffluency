@@ -176,17 +176,39 @@ export async function bakeImageFiltersToDataUrl(imageUrl: string, filters?: Part
   });
 }
 
+export function isTemporaryImageUrl(imageUrl: string): boolean {
+  return /^(?:data:|blob:)/i.test(imageUrl.trim());
+}
+
+async function uploadPublicAssetBlob(blob: Blob, folder: string): Promise<string> {
+  const mime = blob.type && blob.type.startsWith("image/") ? blob.type : "image/png";
+  const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+  const path = `${folder}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("assets").upload(path, blob, { contentType: mime, upsert: false });
+  if (error) throw new Error(error.message || "Could not upload image to public storage.");
+  return supabase.storage.from("assets").getPublicUrl(path).data.publicUrl;
+}
+
+export async function ensurePublicStorageImageUrl(
+  imageUrl: string,
+  folder = "axonometric/shells",
+): Promise<string> {
+  const trimmed = imageUrl.trim();
+  if (!isTemporaryImageUrl(trimmed)) return trimmed;
+  const blob = await fetchImageBlob(trimmed);
+  return uploadPublicAssetBlob(blob, folder);
+}
+
 export async function bakeAndUploadFilteredImage(
   imageUrl: string,
   filters?: Partial<RenderImageFilters> | null,
   folder = "axonometric/filtered",
 ): Promise<string> {
-  if (!hasActiveRenderFilters(filters)) return imageUrl;
+  if (!hasActiveRenderFilters(filters)) {
+    return isTemporaryImageUrl(imageUrl) ? ensurePublicStorageImageUrl(imageUrl, folder) : imageUrl;
+  }
   const blob = await bakeImageFiltersToBlob(imageUrl, filters);
-  const path = `${folder}/${Date.now()}-${crypto.randomUUID()}.png`;
-  const { error } = await supabase.storage.from("assets").upload(path, blob, { contentType: "image/png", upsert: false });
-  if (error) throw new Error(error.message || "Could not upload filtered image.");
-  return supabase.storage.from("assets").getPublicUrl(path).data.publicUrl;
+  return uploadPublicAssetBlob(blob, folder);
 }
 
 export async function downloadFilteredImage(

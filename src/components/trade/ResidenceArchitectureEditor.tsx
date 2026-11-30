@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listResidenceArchitecture, publishResidenceArchitecture } from "@/lib/residenceArchitecture.functions";
+import { ensurePublicStorageImageUrl } from "@/lib/renderImageFilters";
 import { ROOM_TYPES, type RoomType } from "@/lib/roomZone";
 import CloudUpload from "./CloudUpload";
 import PrivateTradeImage from "./PrivateTradeImage";
@@ -33,7 +34,9 @@ export default function ResidenceArchitectureEditor({ layoutId, projectId, disab
     <Button type="button" variant="outline" disabled={busy || disabled || !shell || !name.trim()} onClick={async () => {
       setBusy(true); setFeedback("");
       try {
-        await save({ data: { layoutId, roomName: name.trim(), roomType: type, shellUrl: shell, schematicUrl: schematic || null } });
+        const shellUrl = await ensurePublicStorageImageUrl(shell, `viewing-room/${projectId}/shells`);
+        const schematicUrl = schematic ? await ensurePublicStorageImageUrl(schematic, `viewing-room/${projectId}/schematics`) : null;
+        await save({ data: { layoutId, roomName: name.trim(), roomType: type, shellUrl, schematicUrl } });
         await client.invalidateQueries({ queryKey: ["residence-architecture", layoutId] });
         setFeedback(`${name.trim()} assignment saved.`);
       } catch (e) { setFeedback(e instanceof Error ? e.message : "The room assignment couldn’t be saved."); }

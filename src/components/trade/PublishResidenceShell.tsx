@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listResidenceShellLayouts } from "@/lib/residenceShells.functions";
 import { publishResidenceArchitecture } from "@/lib/residenceArchitecture.functions";
-import { renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
+import { ensurePublicStorageImageUrl, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import type { RoomType } from "@/lib/roomZone";
 import type { CameraSchematicData } from "@/lib/residenceCameraSchematic";
 
@@ -35,7 +35,13 @@ export default function PublishResidenceShell({ shellUrl, roomName, roomType, di
         setBusy(true); setFeedback("");
         try {
           const images = await prepareImages();
-          await publish({ data: { layoutId, roomName: name.trim(), roomType, ...images } });
+          const [shellPublicUrl, schematicPublicUrl, floorplanPublicUrl, sourcePlanPublicUrl] = await Promise.all([
+            ensurePublicStorageImageUrl(images.shellUrl, "axonometric/shells"),
+            ensurePublicStorageImageUrl(images.schematicUrl, "axonometric/schematics"),
+            ensurePublicStorageImageUrl(images.floorplanUrl, "axonometric/floorplans"),
+            ensurePublicStorageImageUrl(images.cameraSchematicData.floorplanUrl, "axonometric/floorplans"),
+          ]);
+          await publish({ data: { layoutId, roomName: name.trim(), roomType, shellUrl: shellPublicUrl, schematicUrl: schematicPublicUrl, floorplanUrl: floorplanPublicUrl, cameraSchematicData: { ...images.cameraSchematicData, floorplanUrl: sourcePlanPublicUrl } } });
           await Promise.all([client.invalidateQueries({ queryKey: ["residence-architecture"] }), client.invalidateQueries({ queryKey: ["saved-residence-room"] }), client.invalidateQueries({ queryKey: ["matching-residence-rooms"] }), client.invalidateQueries({ queryKey: ["viewing-room-renders"] })]);
           setFeedback(`Published ${name.trim()} to ${layouts.data?.find(l => l.id === layoutId)?.name ?? "this residence"}.`);
         } catch (e) { setFeedback(e instanceof Error ? e.message : "The shell couldn’t be published. Please retry."); }

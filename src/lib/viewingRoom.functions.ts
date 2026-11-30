@@ -323,8 +323,8 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
         brand_name: piece.brand_name ?? "",
         category: piece.category ?? null,
         subcategory: piece.subcategory ?? null,
-        image_url: piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : piece.reference_image_data,
-        reference_image_data: piece.reference_image_data,
+        image_url: piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : (piece.reference_image_data ?? null),
+        ...(piece.reference_image_data ? { reference_image_data: piece.reference_image_data } : {}),
         dimensions: piece.dimensions ?? null,
         selected_finishes: (piece.selected_finishes ?? []).map(finish => ({ axis: finish.axis, name: finish.name, image_url: finish.image_url ?? null })),
         ...(validEyeLevelTarget(target) ? { target } : {}),
@@ -383,16 +383,43 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
   let completed = false;
   try {
     const generation = await supabaseAdmin.functions.invoke("axonometric-generate", { body: { viewingRoomRenderId: queued.data } });
-    if (generation.error || generation.data?.error || !generation.data?.storedUrl) throw new Error("Generation failed");
+    if (generation.error || generation.data?.error || !generation.data?.storedUrl) {
+      const detail = await extractEdgeFunctionError(generation);
+      throw new Error(detail);
+    }
     // Recheck parent access after the potentially long generation.
     if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
     const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id",queued.data).select("image_url").single();
-    if (saved.error || !saved.data.image_url) throw new Error("Save failed");
+    if (saved.error || !saved.data.image_url) throw new Error(saved.error?.message || "Could not save visualization result.");
     completed = true;
     return { id: queued.data, url: saved.data.image_url };
-  } catch {
-    throw new Error("Your residence visualization couldn’t be generated. Your collection is unchanged; please retry.");
+  } catch (err) {
+    const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
+    throw new Error(reason ? `Your residence visualization couldn’t be generated (${reason}). Your collection is unchanged; please retry.` : "Your residence visualization couldn’t be generated. Your collection is unchanged; please retry.");
   } finally {
     if (!completed) await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id",queued.data).in("status",["pending","running"]);
   }
 });
+
+async function extractEdgeFunctionError(generation: { data?: { error?: unknown; storedUrl?: unknown } | null; error?: unknown }): Promise<string> {
+  if (typeof generation.data?.error === "string" && generation.data.error.trim()) return generation.data.error.trim();
+  const err = generation.error as { message?: string; context?: Response } | null | undefined;
+  if (err?.context && typeof err.context.clone === "function") {
+    try {
+      const text = await err.context.clone().text();
+      if (text) {
+        try {
+          const parsed = JSON.parse(text) as { error?: unknown; message?: unknown };
+          const parsedMsg = typeof parsed?.error === "string" ? parsed.error : typeof parsed?.message === "string" ? parsed.message : null;
+          if (parsedMsg?.trim()) return parsedMsg.trim();
+        } catch { /* non-JSON body */ }
+        const snippet = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
+        if (snippet) return `HTTP ${err.context.status}: ${snippet}`;
+      }
+      if (err.context.status) return `Edge function returned HTTP ${err.context.status}`;
+    } catch { /* fall through */ }
+  }
+  if (typeof err?.message === "string" && err.message.trim()) return err.message.trim();
+  if (!generation.data?.storedUrl) return "No generated image URL was returned";
+  return "Visualization request failed";
+}

@@ -119,8 +119,11 @@ it("room view updates require base64 studio photos and forward browserReferenceI
   expect(mocks.updates).toHaveBeenCalledWith(expect.objectContaining({ status: "completed", image_url: "https://example.com/out.jpg", allowance_consumed_at: expect.any(String) }));
 
   setup();
-  mocks.invoke.mockResolvedValue({ data: null, error: new Error("500") });
-  await expect(call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }], referenceImages: { [slotId]: dataUrl } })).rejects.toThrow("couldn’t be generated");
+  const httpError = Object.assign(new Error("Edge Function returned a non-2xx status code"), {
+    context: new Response(JSON.stringify({ error: "Empty room shell could not be fetched (HTTP 404)." }), { status: 400, headers: { "content-type": "application/json" } }),
+  });
+  mocks.invoke.mockResolvedValue({ data: null, error: httpError });
+  await expect(call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }], referenceImages: { [slotId]: dataUrl } })).rejects.toThrow("Empty room shell could not be fetched (HTTP 404).");
   expect(mocks.updates).toHaveBeenCalledWith({ status: "failed" });
   expect(mocks.updates).not.toHaveBeenCalledWith(expect.objectContaining({ allowance_consumed_at: expect.anything() }));
 });

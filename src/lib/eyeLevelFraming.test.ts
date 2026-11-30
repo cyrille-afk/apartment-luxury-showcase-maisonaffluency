@@ -1,19 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { eyeLevelFrame, eyeLevelOutputBounds, PRIVATE_ROOM_IMAGE_CONFIG, requireStableRoomFrame } from "../../supabase/functions/_shared/eyeLevelFraming";
+import { eyeLevelFrame, eyeLevelOutputBounds, fitImageWithin, PRIVATE_ROOM_IMAGE_CONFIG, PRIVATE_ROOM_PRODUCT_MAX_PX, PRIVATE_ROOM_SHELL_MAX_PX, requireStableRoomFrame, stableRoomFrameTolerance } from "../../supabase/functions/_shared/eyeLevelFraming";
 import { cameraGuideGeometry } from "./eyeLevelCameraGuide";
 import { roomCropCamera } from "./roomZone";
 
 describe("complete eye-level room framing", () => {
-  it("requests high-definition 16:9 output for private rooms", () => {
-    expect(PRIVATE_ROOM_IMAGE_CONFIG).toEqual({ aspect_ratio: "16:9", image_size: "2K" });
-    const frame = eyeLevelFrame(1312, 800, PRIVATE_ROOM_IMAGE_CONFIG.aspect_ratio);
+  it("requests memory-safe 16:9 output with 1024px shell and 512px product bounds for private rooms", () => {
+    expect(PRIVATE_ROOM_IMAGE_CONFIG).toEqual({ aspect_ratio: "16:9", image_size: "1K" });
+    expect(PRIVATE_ROOM_SHELL_MAX_PX).toBe(1024);
+    expect(PRIVATE_ROOM_PRODUCT_MAX_PX).toBe(512);
+    const resizedShell = fitImageWithin(1496, 813, PRIVATE_ROOM_SHELL_MAX_PX);
+    expect(resizedShell).toEqual({ width: 1024, height: 556 });
+    const resizedProduct = fitImageWithin(1200, 1600, PRIVATE_ROOM_PRODUCT_MAX_PX);
+    expect(resizedProduct).toEqual({ width: 384, height: 512 });
+    const frame = eyeLevelFrame(resizedShell.width, resizedShell.height, PRIVATE_ROOM_IMAGE_CONFIG.aspect_ratio);
     expect(frame.canvasWidth / frame.canvasHeight).toBe(16 / 9);
-    expect(frame.width).toBe(1312);
-    expect(frame.height).toBe(800);
+    expect(frame.width).toBe(1024);
+    expect(frame.height).toBe(556);
   });
   it("rejects substantial room-only background changes instead of applying a redesigned room", () => {
     expect(() => requireStableRoomFrame([200, 200, 200], [100, 100, 100])).toThrow("changed the room framing");
     expect(() => requireStableRoomFrame([200, 200, 200], [200, 200, 200])).not.toThrow();
+    expect(stableRoomFrameTolerance([{ product_name: "EZE Suspension" }], true)).toBe(0.24);
+    expect(stableRoomFrameTolerance([{ product_name: "Rift CTS" }], true)).toBe(0.14);
+    expect(stableRoomFrameTolerance([{ product_name: "Rift CTS" }], false)).toBe(0.08);
+    expect(() => requireStableRoomFrame([200, 200, 200], [160, 160, 160], 0.24)).not.toThrow();
   });
   it("keeps every pixel of the 1312 × 800 shell inside the native canvas", () => {
     const f = eyeLevelFrame(1312, 800);
