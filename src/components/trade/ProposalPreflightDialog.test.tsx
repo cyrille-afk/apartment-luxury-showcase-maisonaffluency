@@ -74,4 +74,41 @@ describe("ProposalPreflightDialog reverse shell mode", () => {
     fireEvent.click(confirmButton);
     expect(onConfirm).toHaveBeenCalledOnce();
   });
+
+  it("shows the selected flooring material and 3D axonometric material reference in shell preflight", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:shell-crop");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+    render(
+      <ProposalPreflightDialog
+        mode="shell"
+        eyeLevel
+        planUrl="https://example.com/plan.png"
+        shellUrl={null}
+        suppliedShell={false}
+        zone={{ x: 48, y: 60, width: 38, height: 38, room_name: "Living Room", room_type: "living_room" }}
+        camera={{ position: { x: 67, y: 80 }, target: { x: 52, y: 80 } }}
+        sightlineCues={{
+          left: "Curved floor-to-ceiling terrace glass windows",
+          ahead: "Open dining zone & solid far plaster wall",
+          right: "Open-plan Italian kitchen island and cabinetry",
+        }}
+        flooringMaterial="cream_marble_travertine"
+        materialReferenceUrl="https://example.com/axo-3d.png"
+        products={[]}
+        activeProducts={[]}
+        quality="standard"
+        warning={null}
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Large-Format Cream Marble / Travertine Slabs")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "3D axonometric material reference" })).toHaveAttribute(
+      "src",
+      "https://example.com/axo-3d.png",
+    );
+    expect(await screen.findByRole("button", { name: "Generate Eye-Level Shell" })).toBeEnabled();
+  });
 });

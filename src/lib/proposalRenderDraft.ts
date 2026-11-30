@@ -1,12 +1,12 @@
-import { resolveSightlineCues, sanitizeSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
+import { DEFAULT_EYE_LEVEL_FLOORING, EYE_LEVEL_FLOORING_OPTIONS, resolveFlooringMaterial, resolveSightlineCues, sanitizeSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
 import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
 import type { ShellCheckCode, ShellCheckResult, ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
 import { sanitizeRecentShells, type RecentEyeLevelShell } from "./recentEyeLevelShells";
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
-export { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, planPoint, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
-export type { CameraHeading, EyeLevelCamera, EyeLevelSightlineCues, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
+export { cameraHeading, cameraSideNormals, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, EYE_LEVEL_FLOORING_OPTIONS, eyeLevelCameraKey, planPoint, resolveFlooringMaterial, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, sanitizeSightlineCues, validEyeLevelCamera } from "../../supabase/functions/_shared/eyeLevelCamera";
+export type { CameraHeading, EyeLevelCamera, EyeLevelFlooringMaterial, EyeLevelSightlineCues, PlanPoint } from "../../supabase/functions/_shared/eyeLevelCamera";
 
 export function formatPinProductLabel(name: string): string {
   return name.replace(/\bGUM(?=\s+armchair\b)/gi, "OUM");
@@ -44,6 +44,7 @@ export type ProposalRenderDraft = {
   recentShells?: RecentEyeLevelShell[];
   roomZone?: RoomZone | null;
   sightlineCues?: EyeLevelSightlineCues | null;
+  flooringMaterial?: EyeLevelFlooringMaterial;
 };
 export type ProposalShellCandidateDraft = {
   url: string;
@@ -66,6 +67,9 @@ export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): Pro
   const sightlineCues = camera && value["sightlineCues"] ? resolveSightlineCues(camera, value["sightlineCues"]) : undefined;
   const pendingShellCandidate = restoredShellCandidate(value["pendingShellCandidate"]);
   const recentShells = sanitizeRecentShells(value["recentShells"]);
+  const flooringMaterial = typeof value["flooringMaterial"] === "string" && Object.hasOwn(EYE_LEVEL_FLOORING_OPTIONS, value["flooringMaterial"])
+    ? resolveFlooringMaterial(value["flooringMaterial"])
+    : undefined;
   return {
     sourceKey, view: value["view"] === "eye-level" ? "eye-level" : "axonometric",
     camera,
@@ -74,6 +78,7 @@ export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): Pro
     ...(recentShells.length > 0 ? { recentShells } : {}),
     roomZone: validRoomZone(value["roomZone"]) ? value["roomZone"] : null,
     ...(sightlineCues ? { sightlineCues } : {}),
+    ...(flooringMaterial ? { flooringMaterial } : {}),
     products: Array.isArray(value["products"]) ? value["products"].filter((p): p is ProposalProduct => Boolean(p && typeof p === "object" && typeof p.id === "string" && typeof p.product_name === "string" && typeof p.brand_name === "string" && durable(p.image_url))).slice(0, 10).map(p => { const { target, ...rest } = p; return validEyeLevelTarget(target) ? { ...rest, target } : rest; }) : [],
     axonometricResult: durable(value["axonometricResult"]), eyeLevelResult: durable(value["eyeLevelResult"]),
   };

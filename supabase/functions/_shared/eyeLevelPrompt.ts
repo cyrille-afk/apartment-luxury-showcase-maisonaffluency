@@ -1,4 +1,4 @@
-import { resolveSightlineCues, validEyeLevelCamera, EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM, type EyeLevelCamera, type EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
+import { DEFAULT_EYE_LEVEL_FLOORING, resolveFlooringMaterial, resolveSightlineCues, validEyeLevelCamera, EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM, type EyeLevelCamera, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
 import { requireEyeLevelTargets, validEyeLevelTarget, type EyeLevelTarget } from "./eyeLevelPlacement.ts";
 import { roomArchitectureConstraint, type RoomType } from "./roomZone.ts";
 import { isEyeLevelSurface, surfaceStagingInstruction, type SurfaceProduct } from "./eyeLevelSurfaces.ts";
@@ -101,13 +101,56 @@ export function eyeLevelEndWallInstruction(cues?: EyeLevelSightlineCues | null):
   return `SOLID UNBROKEN END-WALL LOCK: The sightline inputs do NOT state any doorway, corridor, hallway or passage. Where the camera ray terminates on the floor plan, render a solid, unbroken plaster end wall spanning continuously from the left architectural edge to the right architectural edge (meeting any adjacent wall or fixed kitchen cabinetry flush with zero gap). NEVER invent a doorway, corridor, hallway, archway, recessed dark alcove or receding passage at the end of the room or beside the kitchen cabinetry—even if a foyer gap, corridor, or adjacent room appears near the crop border on the apartment plan. Seal and close the entire end of the room as one continuous, evenly lit solid plaster wall.`;
 }
 
-export function eyeLevelShellPrompt(camera: EyeLevelCamera, roomType?: RoomType, sightlineCues?: EyeLevelSightlineCues | null): string {
+export function eyeLevelFlooringPhrase(material: EyeLevelFlooringMaterial = DEFAULT_EYE_LEVEL_FLOORING): string {
+  switch (resolveFlooringMaterial(material)) {
+    case "warm_oak_plank":
+      return "wide-plank warm oak wood flooring (NOT marble/stone slabs and NOT herringbone parquet)";
+    case "herringbone_parquet":
+      return "classic warm wood herringbone parquet flooring (NOT marble/stone slabs and NOT straight wide planks)";
+    case "cream_marble_travertine":
+    default:
+      return "large-format light cream polished marble/travertine stone floor tiles with subtle veining (NOT wooden parquet)";
+  }
+}
+
+export function eyeLevelFlooringInstruction(
+  material: EyeLevelFlooringMaterial = DEFAULT_EYE_LEVEL_FLOORING,
+  hasMaterialReference = false,
+): string {
+  const resolved = resolveFlooringMaterial(material);
+  const refScope = hasMaterialReference
+    ? " Use the attached 3D axonometric material reference image strictly for interior finishes, lighting warmth, wall plaster tone, and fixed cabinetry materials ONLY—NEVER copy its overhead camera angle, full-apartment framing, adjacent rooms, or any movable furniture shown in it."
+    : "";
+  switch (resolved) {
+    case "warm_oak_plank":
+      return `FLOORING & INTERIOR FINISH LOCK: Render wide-plank warm oak wood flooring with natural straight plank joints (NOT marble/stone tiles and NOT herringbone parquet), paired with warm white cove-lit plaster walls and fluted Italian oak kitchen cabinetry${hasMaterialReference ? " matching the non-floor interior finishes of the 3D axonometric plan" : ""}.${refScope}`;
+    case "herringbone_parquet":
+      return `FLOORING & INTERIOR FINISH LOCK: Render classic warm wood herringbone parquet flooring (NOT marble/stone slabs and NOT straight wide planks), paired with warm white cove-lit plaster walls and fluted Italian oak kitchen cabinetry${hasMaterialReference ? " matching the non-floor interior finishes of the 3D axonometric plan" : ""}.${refScope}`;
+    case "cream_marble_travertine":
+    default:
+      return `FLOORING & INTERIOR FINISH LOCK: ${hasMaterialReference ? "Match the exact interior finishes of the 3D axonometric plan—specifically large-format light cream polished marble/travertine stone floor tiles with subtle veining (NOT wooden parquet), warm white cove-lit plaster walls, and fluted Italian oak kitchen cabinetry." : "Render large-format light cream polished marble/travertine stone floor tiles with subtle veining (NOT wooden parquet, NOT oak planks, NOT herringbone), warm white cove-lit plaster walls, and fluted Italian oak kitchen cabinetry."} Every visible floor surface in the living and dining areas must be continuous large-format cream marble/travertine stone slabs—NEVER substitute wood planks or parquet flooring.${refScope}`;
+  }
+}
+
+export function eyeLevelShellPrompt(
+  camera: EyeLevelCamera,
+  roomType?: RoomType,
+  sightlineCues?: EyeLevelSightlineCues | null,
+  options: { flooringMaterial?: EyeLevelFlooringMaterial; hasMaterialReference?: boolean } = {},
+): string {
   if (!validEyeLevelCamera(camera)) throw new Error("Place the camera and sightline at different points inside the plan.");
   const cues = resolveSightlineCues(camera, sightlineCues);
   const allowOpenKitchen = /\b(kitchen|island|cabinetry)\b/i.test(`${cues.left} ${cues.ahead} ${cues.right}`);
+  const flooring = resolveFlooringMaterial(options.flooringMaterial);
+  const hasMaterialReference = options.hasMaterialReference === true;
   const endWallLock = eyeLevelEndWallInstruction(cues);
   const columnLock = eyeLevelColumnInstruction(cues);
   const curvedGlazingLock = eyeLevelCurvedGlazingInstruction(cues);
+  const flooringLock = eyeLevelFlooringInstruction(flooring, hasMaterialReference);
+  const flooringPhrase = eyeLevelFlooringPhrase(flooring);
+  const extraReferenceNote = hasMaterialReference
+    ? "The attached 3D AXONOMETRIC MATERIAL REFERENCE is strictly for interior finishes (flooring, warm white cove-lit plaster walls, fluted Italian oak kitchen cabinetry and daylight warmth), NEVER a camera reference, full-apartment framing cue, furniture source, or permission to add openings."
+    : "IMAGE 2, when provided, is the original floor plan for verifying architecture, not a camera reference or permission to introduce additional openings.";
   return `Generate a photorealistic 1.5m eye-level unfurnished architectural interior strictly matching the attached cropped floor plan from the exact CAMERA position looking along the VIEW DIRECTION arrow—placing windows, solid walls, and the open kitchen strictly on the exact left/center/right sides shown in the plan.
 ${roomType ? roomArchitectureConstraint(roomType, allowOpenKitchen) : ""}
 CAMERA: image coordinates are percentages, origin top-left; x increases right, y increases down.
@@ -120,10 +163,11 @@ MANDATORY LEFT / CENTER / RIGHT ARCHITECTURAL ORIENTATION (relative to standing 
 ${endWallLock}
 ${columnLock}
 ${curvedGlazingLock}
+${flooringLock}
 Before rendering, READ every printed room name and dimension inside the crop. Preserve the recorded room length, width, footprint ratio, wall geometry, and the actual adjacency/distance between glazing, kitchen, dining zone and CAMERA. Do not substitute a generic long gallery or compress these into a narrower generic room. The architecture must be a spatial reconstruction of THIS crop, not a stylistically similar apartment.
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m above the floor; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis, straight verticals, crisp undistorted proportions. No ultra-wide 16mm framing, fisheye, barrel distortion, foreground enlargement or edge stretching. Frame only the room containing the camera, looking along the indicated sightline; never widen the lens to fit more furniture.
-${EYE_LEVEL_SHELL_ARCHITECTURE_LOCK} IMAGE 2, when provided, is the original floor plan for verifying architecture, not a camera reference or permission to introduce additional openings.
-STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera guide are annotated top-down floor plans. IGNORE AND ERASE EVERY printed 2D furniture icon, symbol, silhouette and furnishing annotation. Render NO dining tables, NO dining chairs, NO sofas, NO armchairs, NO coffee or side tables, NO beds, NO rugs, NO decor, NO plants and NO artwork. Never reinterpret a top-down furniture symbol as a fixed built-in or carry it into the perspective. Render strictly the empty architectural shell: continuous walls, ceiling, the recorded curved glass windows, oak/stone flooring, and only fixed built-in kitchen islands/cabinetry explicitly drawn in the cropped plan—with zero invented columns or pillars. Every other floor area must be completely bare, continuous and unobstructed, ready for later furniture pins. No movable furniture from any reference may enter the shell. Never invent a kitchen island, peninsula, cabinetry or partition that is not visible in the cropped floor plan. Preserve realistic material texture, reflections and natural daylight through the recorded windows.
+${EYE_LEVEL_SHELL_ARCHITECTURE_LOCK} ${extraReferenceNote}
+STRICT BLUEPRINT FURNITURE ERASURE — 100% EMPTY SHELL: IMAGE 1 and the camera guide are annotated top-down floor plans. IGNORE AND ERASE EVERY printed 2D furniture icon, symbol, silhouette and furnishing annotation. Render NO dining tables, NO dining chairs, NO sofas, NO armchairs, NO coffee or side tables, NO beds, NO rugs, NO decor, NO plants and NO artwork. Never reinterpret a top-down furniture symbol as a fixed built-in or carry it into the perspective. Render strictly the empty architectural shell: continuous warm white cove-lit plaster walls, ceiling, the recorded curved glass windows, ${flooringPhrase}, and only fixed built-in kitchen islands/cabinetry explicitly drawn in the cropped plan (in fluted Italian oak)—with zero invented columns or pillars. Every other floor area must be completely bare, continuous and unobstructed, ready for later furniture pins. No movable furniture from any reference may enter the shell. Never invent a kitchen island, peninsula, cabinetry or partition that is not visible in the cropped floor plan. Preserve realistic material texture, reflections and natural daylight through the recorded windows.
 Output one immersive edge-to-edge EYE-LEVEL interior photograph. No axonometric, overhead, dollhouse, inset plan, camera pin, arrow, text, watermark or drafting border.`;
 }
 

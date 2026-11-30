@@ -1,5 +1,5 @@
-import type { EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
-import { sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "./eyeLevelPrompt.ts";
+import { DEFAULT_EYE_LEVEL_FLOORING, resolveFlooringMaterial, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues } from "./eyeLevelCamera.ts";
+import { eyeLevelFlooringPhrase, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "./eyeLevelPrompt.ts";
 
 export type ShellCheckCode =
   | "wrong_room"
@@ -118,10 +118,15 @@ export function evaluateShellInspection(report: ShellInspectionReport): ShellChe
   return { passed: violations.length === 0, violations, report };
 }
 
-export function shellInspectionPrompt(cues: EyeLevelSightlineCues): string {
+export function shellInspectionPrompt(cues: EyeLevelSightlineCues, flooringMaterial: EyeLevelFlooringMaterial = DEFAULT_EYE_LEVEL_FLOORING): string {
   const allowPassage = sightlineRequestsPassage(cues);
   const allowColumn = sightlineRequestsColumn(cues);
   const requiresCurvedGlazing = sightlineRequestsCurvedGlazing(cues);
+  const flooring = resolveFlooringMaterial(flooringMaterial);
+  const flooringDescription = eyeLevelFlooringPhrase(flooring);
+  const flooringRule = flooring === "cream_marble_travertine"
+    ? ` Requested flooring is ${flooringDescription}. Mark architectureMatchesCrop false if the floor is rendered as wooden parquet, oak planks, or herringbone wood instead of large-format cream marble/travertine stone slabs.`
+    : ` Requested flooring is ${flooringDescription}. Mark architectureMatchesCrop false if the floor renders the wrong material family instead of ${flooringDescription}.`;
   const aheadEndWallRule = allowPassage
     ? "Verify that only the doorway/corridor explicitly stated in the sightline inputs appears and the rest of the end wall stays solid plaster."
     : "Because the sightline inputs do NOT mention any doorway or corridor, aheadMatches MUST be false if the end wall where the camera ray terminates is broken by an invented doorway, corridor, hallway, archway, or dark receding passage instead of a solid, unbroken plaster end wall.";
@@ -151,7 +156,7 @@ Required orientation from that exact camera:
 - RIGHT: ${cues.right}
 
 Inspect IMAGE 3 with zero tolerance for a generic or fabricated room:
-1. architectureMatchesCrop: true only when the visible room footprint, solid partitions, continuous curved/straight glazing bay, fixed built-ins, and floor material are supported by IMAGE 1 from this viewpoint. A generic long gallery, extra window walls, or a different apartment is false.${cropEndWallNote}${cropColumnNote}
+1. architectureMatchesCrop: true only when the visible room footprint, solid partitions, continuous curved/straight glazing bay, fixed built-ins, and requested floor material are supported by IMAGE 1 from this viewpoint. A generic long gallery, extra window walls, or a different apartment is false.${flooringRule}${cropEndWallNote}${cropColumnNote}
 2. cameraDirectionMatches: true only when IMAGE 3 is plausibly photographed from the marked position facing the arrow, not from another corner or the reverse direction.
 3. leftSideMatches, aheadMatches, rightSideMatches: independently verify the required architecture on each camera-relative side. Do not mirror left/right and do not approve a missing required zone. ${aheadEndWallRule}
 ${openingsEndWallRule}
@@ -159,7 +164,7 @@ ${columnsRule}
 ${curvedGlazingRule}
 7. fixedKitchenMatchesPlan: false if fixed cabinetry/a fixed island is invented, omitted, or moved relative to the crop. Printed movable chairs, stools, tables, sofas, and decor are NOT fixed kitchen cabinetry.
 8. emptyOfMovableFurniture: false for ANY dining table/chairs, sofas, armchairs, coffee/side tables, beds, rugs, plants, artwork, or decor. Fixed drawn kitchen cabinetry is allowed.
-9. observedLayout: briefly state the actual visible left/ahead/right architecture, whether the interior glazing floor/ceiling track is straight, jogged, or smoothly curved (and which way it arcs), any freestanding columns/pillars, and any movable objects.
+9. observedLayout: briefly state the actual visible left/ahead/right architecture, floor material rendered (e.g. cream marble/travertine slabs vs wooden parquet/planks), whether the interior glazing floor/ceiling track is straight, jogged, or smoothly curved (and which way it arcs), any freestanding columns/pillars, and any movable objects.
 10. summary: one concise factual verdict naming the most serious mismatch, or confirming the exact empty shell.
 
 Do not guess approval. If the crop does not support the candidate, mark the relevant field false.`;
@@ -190,7 +195,12 @@ export function reverseShellRetryFeedback(violations: ShellViolation[], report: 
   return `REVERSE VIEW RETRY: keep APPROVED MASTER ROOM IMAGE 1's exact wood/stone floor colour, wall plaster tone, ceiling, glazing mullions and lighting. Compare ORIGINAL guide IMAGE 3 with OPPOSITE guide IMAGE 4 on floor plan IMAGE 2 and rotate IMAGE 1's camera EXACTLY 180° IN PLACE. Architecture ahead in IMAGE 1 must be behind the reverse camera. Do not create a different pale-oak room, mirror IMAGE 1, move the camera or reuse a rejected candidate.\n${shellRetryFeedback(violations, report, cues)}`;
 }
 
-export function shellRetryFeedback(violations: ShellViolation[], report: ShellInspectionReport | null, cues: EyeLevelSightlineCues): string {
+export function shellRetryFeedback(
+  violations: ShellViolation[],
+  report: ShellInspectionReport | null,
+  cues: EyeLevelSightlineCues,
+  flooringMaterial: EyeLevelFlooringMaterial = DEFAULT_EYE_LEVEL_FLOORING,
+): string {
   const endWallRetryRule = sightlineRequestsPassage(cues)
     ? "Render ONLY the doorway or corridor explicitly stated in the sightline inputs; keep every other portion of the end wall solid, unbroken plaster."
     : "Render the far end wall where the camera ray terminates as a solid, unbroken plaster wall from edge to edge (flush against adjacent walls and kitchen cabinetry) with NO invented doorways, corridors, hallways, or dark receding passages.";
@@ -200,6 +210,7 @@ export function shellRetryFeedback(violations: ShellViolation[], report: ShellIn
   const curvedGlazingRetryRule = sightlineRequestsCurvedGlazing(cues)
     ? "Render the curved floor-to-ceiling glass curtain wall as a single, smooth, outward-curving (convex) architectural arc following the balcony edge—strictly forbid any inward S-curve, wavy glass bend, or projecting inner glass leaf. Keep the floor track, ceiling soffit track, and glass panes sweeping in one continuous outward arc matching IMAGE 1—NEVER a straight gallery glass wall, NEVER a straight wall with a small step/jog, and NEVER curved exterior balcony rails behind straight interior glass."
     : "Match the exact straight or curved glazing geometry drawn in IMAGE 1.";
+  const flooringRetryRule = `Flooring MUST be ${eyeLevelFlooringPhrase(flooringMaterial)}, with warm white cove-lit plaster walls and fluted Italian oak kitchen cabinetry.`;
   return `PREVIOUS SHELL REJECTED — REGENERATE FROM THE ORIGINAL CROP, NOT FROM THE REJECTED ROOM.
 Observed incorrect result: ${report?.observedLayout || "The automated inspector could not confirm the room."}
 Inspector verdict: ${report?.summary || "No reliable architectural match was returned."}
@@ -209,5 +220,6 @@ Correct the architecture at its source: LEFT must be "${cues.left}"; AHEAD must 
 ${endWallRetryRule}
 ${columnRetryRule}
 ${curvedGlazingRetryRule}
+${flooringRetryRule}
 Keep only glazing and openings explicitly supported by the cropped plan. Keep fixed kitchen cabinetry exactly where drawn. Remove every movable furniture symbol from the perspective. Return one unfurnished eye-level photograph from CAMERA along VIEW DIRECTION.`;
 }

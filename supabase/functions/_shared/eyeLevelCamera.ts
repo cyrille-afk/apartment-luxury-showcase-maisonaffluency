@@ -4,6 +4,19 @@ export type EyeLevelSightlineCues = { left: string; ahead: string; right: string
 export type CameraHeading = "left" | "right" | "up" | "down";
 export const EYE_LEVEL_HEIGHT_M = 1.5;
 export const EYE_LEVEL_LENS_MM = 30;
+export const EYE_LEVEL_FLOORING_OPTIONS = {
+  cream_marble_travertine: "Large-Format Cream Marble / Travertine Slabs",
+  warm_oak_plank: "Warm Oak Plank",
+  herringbone_parquet: "Herringbone Parquet",
+} as const;
+export type EyeLevelFlooringMaterial = keyof typeof EYE_LEVEL_FLOORING_OPTIONS;
+export const DEFAULT_EYE_LEVEL_FLOORING: EyeLevelFlooringMaterial = "cream_marble_travertine";
+
+export function resolveFlooringMaterial(value: unknown): EyeLevelFlooringMaterial {
+  return typeof value === "string" && Object.hasOwn(EYE_LEVEL_FLOORING_OPTIONS, value)
+    ? (value as EyeLevelFlooringMaterial)
+    : DEFAULT_EYE_LEVEL_FLOORING;
+}
 
 export function cameraHeading(camera: EyeLevelCamera): CameraHeading {
   const dx = camera.target.x - camera.position.x;

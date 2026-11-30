@@ -46,7 +46,7 @@ import { applySavedRoomPins } from "@/lib/residenceRooms";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROOM_TYPES, validRoomZone, cropRoomPlan, roomCropCamera, type RoomType, type RoomZone } from "@/lib/roomZone";
 import { cameraForRoomCrop, productsForRoomCrop } from "@/lib/roomZoneSelection";
-import { defaultSightlineCues, eyeLevelCameraKey, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
+import { DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, eyeLevelCameraKey, resolveFlooringMaterial, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
 import {
   bakeAndUploadFilteredImage,
   bakeImageFiltersToBlob,
@@ -155,6 +155,7 @@ export default function ProposalBuilder({
     if (initialDraft?.sightlineCues) return initialCam ? resolveSightlineCues(initialCam, initialDraft.sightlineCues) : initialDraft.sightlineCues;
     return initialCam ? defaultSightlineCues(initialCam) : null;
   });
+  const [flooringMaterial, setFlooringMaterial] = useState<EyeLevelFlooringMaterial>(() => resolveFlooringMaterial(initialDraft?.flooringMaterial));
   const updateCamera = useCallback((next: EyeLevelCamera | null) => {
     setCamera(previous => {
       if (!next) { setSightlineCues(null); return null; }
@@ -196,7 +197,8 @@ export default function ProposalBuilder({
   const [removingPieceId, setRemovingPieceId] = useState<string | null>(null);
   const cameraPlanUrl = emptyRoomUrl || sourcePlanUrl || furnishedImageUrl;
   const activeSightlineCues = useMemo(() => (camera ? resolveSightlineCues(camera, sightlineCues) : null), [camera, sightlineCues]);
-  const currentShellKey = camera && validEyeLevelCamera(camera) ? eyeLevelCameraKey(cameraPlanUrl, camera) + (roomZone ? JSON.stringify(roomZone) : "") + (activeSightlineCues ? JSON.stringify(activeSightlineCues) : "") : null;
+  const flooringKeySuffix = flooringMaterial === DEFAULT_EYE_LEVEL_FLOORING ? "" : `|floor:${flooringMaterial}`;
+  const currentShellKey = camera && validEyeLevelCamera(camera) ? eyeLevelCameraKey(cameraPlanUrl, camera) + (roomZone ? JSON.stringify(roomZone) : "") + (activeSightlineCues ? JSON.stringify(activeSightlineCues) : "") + flooringKeySuffix : null;
   const roomProducts = useMemo(() => productsForRoomCrop(selectedProducts, roomZone), [selectedProducts, roomZone]);
   const stagingProducts = renderView === "eye-level" ? roomProducts : selectedProducts;
   const shellReady = Boolean(eyeLevelShell && (shellSource !== "generated" || sameShellKey(shellKey, currentShellKey)));
@@ -211,7 +213,7 @@ export default function ProposalBuilder({
     if (url && hasActiveRenderFilters(imageFilters)) onMarkUrlBaked?.(url, renderFilterKey(imageFilters));
   }, [imageFilters, onMarkUrlBaked]);
   const carriedFiltersSummary = useMemo(() => summarizeRenderFilters(imageFilters), [imageFilters]);
-  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), ...(shellCandidate ? { pendingShellCandidate: shellCandidate } : {}), ...(recentShells.length > 0 ? { recentShells } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, shellApproved, shellCandidate, recentShells, selectedProducts, viewResults]);
+  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, flooringMaterial, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), ...(shellCandidate ? { pendingShellCandidate: shellCandidate } : {}), ...(recentShells.length > 0 ? { recentShells } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, flooringMaterial, eyeLevelShell, shellKey, shellSource, shellApproved, shellCandidate, recentShells, selectedProducts, viewResults]);
   useEffect(() => { onDraftChange(draft); }, [draft, onDraftChange]);
   useEffect(() => { if (lockedProducts?.length) setSelectedProducts(previous => lockedProducts.map(piece => { const target = previous.find(p => p.id === piece.id)?.target; return target ? { ...piece, target } : piece; })); }, [lockedProducts]);
   useEffect(() => { if (!initialDraft?.shellUrl || initialDraft.shellSource === "generated") return; let cancelled = false; void resignPrivateTradeUrl(initialDraft.shellUrl).then(url => { if (!cancelled) setEyeLevelShell(url); }); return () => { cancelled = true; }; }, []);
@@ -311,7 +313,7 @@ export default function ProposalBuilder({
       const generationCues = reverse
         ? (customReverseCues ?? retryCandidate?.sightlineCues ?? reverseSightlineCues(camera, activeSightlineCues))
         : activeSightlineCues;
-      const generationKey = eyeLevelCameraKey(cameraPlanUrl, generationCamera) + JSON.stringify(roomZone) + (generationCues ? JSON.stringify(generationCues) : "");
+      const generationKey = eyeLevelCameraKey(cameraPlanUrl, generationCamera) + JSON.stringify(roomZone) + (generationCues ? JSON.stringify(generationCues) : "") + flooringKeySuffix;
       const localCamera = roomCropCamera(generationCamera, roomZone);
       const originalLocalCamera = reverse ? roomCropCamera(camera, roomZone) : null;
       const planFilters = effectiveFor(cameraPlanUrl);
@@ -321,8 +323,11 @@ export default function ProposalBuilder({
       const asDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not prepare the camera guide.")); reader.onerror = () => reject(new Error("Could not prepare the camera guide.")); reader.readAsDataURL(blob); });
       const cameraGuideImageUrl = await asDataUrl(cameraGuide);
       const originalCameraGuideImageUrl = originalCameraGuide ? await asDataUrl(originalCameraGuide) : null;
+      const materialReferenceImageUrl = !reverse && furnishedImageUrl
+        ? await bakeImageFiltersToDataUrl(toAbsoluteUrl(furnishedImageUrl) ?? furnishedImageUrl, effectiveFor(furnishedImageUrl))
+        : null;
       const croppedUrl = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/room-crop-${crypto.randomUUID()}.png`,crop,"image/png");
-      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, camera: localCamera, sightlineCues: generationCues, roomType: roomZone.room_type, qualityTier, reverseOfApprovedShell: reverse, ...(reverse ? { masterVerified: true, reverseMasterImageUrl: reverseMasterUrl, reverseMasterFurnished, originalCameraGuideImageUrl } : {}), shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
+      const { data, error } = await supabase.functions.invoke("axonometric-generate", { body: await prepareAiRenderImages({ mode: "eye_level_shell", imageUrl: croppedUrl, cameraGuideImageUrl, referenceImageUrl: null, flooringMaterial, ...(materialReferenceImageUrl ? { materialReferenceImageUrl } : {}), camera: localCamera, sightlineCues: generationCues, roomType: roomZone.room_type, qualityTier, reverseOfApprovedShell: reverse, ...(reverse ? { masterVerified: true, reverseMasterImageUrl: reverseMasterUrl, reverseMasterFurnished, originalCameraGuideImageUrl } : {}), shellRetryRequested: Boolean(retryCandidate), ...(retryCandidate?.retryFeedback ? { shellRetryFeedback: retryCandidate.retryFeedback } : {}) }) });
       if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, reverse ? "Reverse shell generation failed." : "Eye-level shell generation failed."));
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
@@ -1643,7 +1648,7 @@ export default function ProposalBuilder({
 
   return (
     <div className="min-w-0 space-y-6">
-      {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} reverseMasterUrl={preflight === "reverse_shell" ? reverseMasterUrl : null} reverseMasterFurnished={preflight === "reverse_shell" ? reverseMasterFurnished : false} zone={roomZone} camera={preflight === "reverse_shell" ? reversedPreviewCamera : camera} sightlineCues={preflight === "reverse_shell" ? reversePreflightCues : activeSightlineCues} onSightlineCuesChange={preflight === "reverse_shell" ? setReversePreflightCues : undefined} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} planFilters={effectiveFor(cameraPlanUrl)} shellStyle={styleFor(preflight === "reverse_shell" ? reverseMasterUrl : proposalBaseUrl)} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else if (mode === "reverse_shell") void runGenerateEyeLevelShell(undefined, true, reversePreflightCues); else void runGenerateProposal(); }} />}
+      {preflight && <ProposalPreflightDialog mode={preflight} eyeLevel={renderView === "eye-level"} planUrl={cameraPlanUrl} shellUrl={proposalBaseUrl} suppliedShell={shellSource !== "generated"} reverseMasterUrl={preflight === "reverse_shell" ? reverseMasterUrl : null} reverseMasterFurnished={preflight === "reverse_shell" ? reverseMasterFurnished : false} zone={roomZone} camera={preflight === "reverse_shell" ? reversedPreviewCamera : camera} sightlineCues={preflight === "reverse_shell" ? reversePreflightCues : activeSightlineCues} onSightlineCuesChange={preflight === "reverse_shell" ? setReversePreflightCues : undefined} flooringMaterial={flooringMaterial} materialReferenceUrl={preflight === "shell" ? furnishedImageUrl : null} products={selectedProducts} activeProducts={stagingProducts} quality={qualityTier} warning={preflightWarning} planFilters={effectiveFor(cameraPlanUrl)} shellStyle={styleFor(preflight === "reverse_shell" ? reverseMasterUrl : proposalBaseUrl)} onClose={() => setPreflight(null)} onConfirm={() => { const mode = preflight; setPreflight(null); if (mode === "shell") void runGenerateEyeLevelShell(); else if (mode === "reverse_shell") void runGenerateEyeLevelShell(undefined, true, reversePreflightCues); else void runGenerateProposal(); }} />}
       {shellCandidate && <EyeLevelShellReviewDialog candidate={shellCandidate} generating={shellGenerating} error={renderError} onApprove={approveShellCandidate} onRetry={() => { void runGenerateEyeLevelShell(shellCandidate); }} onClose={() => { setShellCandidate(null); setRenderError(null); }} />}
       {removingPieceId && proposalResult && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts.some(piece => piece.id === removingPieceId) ? stagingProducts : selectedProducts} removal initialPieceId={removingPieceId} filters={effectiveFor(proposalResult)} onClose={() => setRemovingPieceId(null)} onApply={applyPieceRemoval} />}
       {/* Hidden file input for external uploads */}
@@ -1773,7 +1778,7 @@ export default function ProposalBuilder({
         <div className="space-y-3">
           <h3 className="font-display text-xs text-muted-foreground uppercase">Empty Room Template · Camera</h3>
           <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="builder-room-type" className="text-xs text-muted-foreground">Room type</label><Select value={roomType} disabled={busy} onValueChange={value => { const type = value as RoomType;setRoomType(type);setRoomName(ROOM_TYPES[type]);if (roomZone) changeRoomZone({ ...roomZone,room_type: type,room_name: ROOM_TYPES[type] }); }}><SelectTrigger id="builder-room-type"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ROOM_TYPES).map(([key,label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><label htmlFor="builder-room-name" className="text-xs text-muted-foreground">Room name</label><Input id="builder-room-name" value={roomName} maxLength={120} disabled={busy} onChange={e => { setRoomName(e.target.value);if (roomZone) changeRoomZone({ ...roomZone,room_name: e.target.value }); }} /></div></div>
-          <EyeLevelCameraPlan imageUrl={cameraPlanUrl} camera={camera} onChange={updateCamera} disabled={busy} zone={roomZone} onZoneChange={box => changeRoomZone({ ...box,room_type: roomType,room_name: roomName })} filters={effectiveFor(cameraPlanUrl)} sightlineCues={activeSightlineCues} onSightlineCuesChange={setSightlineCues} />
+          <EyeLevelCameraPlan imageUrl={cameraPlanUrl} camera={camera} onChange={updateCamera} disabled={busy} zone={roomZone} onZoneChange={box => changeRoomZone({ ...box,room_type: roomType,room_name: roomName })} filters={effectiveFor(cameraPlanUrl)} sightlineCues={activeSightlineCues} onSightlineCuesChange={setSightlineCues} flooringMaterial={flooringMaterial} onFlooringMaterialChange={setFlooringMaterial} />
           {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}% crop · {roomProducts.length} assigned pieces</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>

@@ -124,4 +124,17 @@ describe("eye-level shell architecture gate", () => {
     const retryCorridor = shellRetryFeedback([{ code: "invented_openings", message: "Extra opening" }], exactShell, corridorCues);
     expect(retryCorridor).toContain("Render ONLY the doorway or corridor explicitly stated in the sightline inputs");
   });
+
+  it("enforces the requested flooring material in shell inspection and retry feedback", () => {
+    const marbleInspect = shellInspectionPrompt(cues, "cream_marble_travertine");
+    expect(marbleInspect).toContain("large-format light cream polished marble/travertine stone floor tiles with subtle veining (NOT wooden parquet)");
+    expect(marbleInspect).toContain("Mark architectureMatchesCrop false if the floor is rendered as wooden parquet");
+    const marbleRetry = shellRetryFeedback([{ code: "wrong_room", message: "Wrong floor" }], exactShell, cues, "cream_marble_travertine");
+    expect(marbleRetry).toContain("large-format light cream polished marble/travertine stone floor tiles with subtle veining (NOT wooden parquet)");
+
+    const oakInspect = shellInspectionPrompt(cues, "warm_oak_plank");
+    expect(oakInspect).toContain("wide-plank warm oak wood flooring");
+    const herringboneRetry = shellRetryFeedback([{ code: "wrong_room", message: "Wrong floor" }], exactShell, cues, "herringbone_parquet");
+    expect(herringboneRetry).toContain("classic warm wood herringbone parquet flooring");
+  });
 });

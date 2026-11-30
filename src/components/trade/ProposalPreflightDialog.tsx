@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cropRoomPlan, roomCropCamera, validRoomZone, type RoomZone } from "@/lib/roomZone";
-import { formatPinDimensions, formatPinProductLabel, type EyeLevelCamera, type EyeLevelSightlineCues, type ProposalProduct } from "@/lib/proposalRenderDraft";
+import { DEFAULT_EYE_LEVEL_FLOORING, EYE_LEVEL_FLOORING_OPTIONS, formatPinDimensions, formatPinProductLabel, type EyeLevelCamera, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues, type ProposalProduct } from "@/lib/proposalRenderDraft";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../../supabase/functions/_shared/eyeLevelCamera";
 import { renderFilterKey, renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import PrivateTradeImage from "./PrivateTradeImage";
@@ -22,6 +22,8 @@ type Props = {
   camera: EyeLevelCamera | null;
   sightlineCues?: EyeLevelSightlineCues | null | undefined;
   onSightlineCuesChange?: ((cues: EyeLevelSightlineCues) => void) | undefined;
+  flooringMaterial?: EyeLevelFlooringMaterial | undefined;
+  materialReferenceUrl?: string | null | undefined;
   products: ProposalProduct[];
   activeProducts: ProposalProduct[];
   quality: string;
@@ -32,7 +34,7 @@ type Props = {
   onConfirm: () => void;
 };
 
-export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, reverseMasterUrl, reverseMasterFurnished, zone, camera, sightlineCues, onSightlineCuesChange, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
+export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shellUrl, suppliedShell, reverseMasterUrl, reverseMasterFurnished, zone, camera, sightlineCues, onSightlineCuesChange, flooringMaterial = DEFAULT_EYE_LEVEL_FLOORING, materialReferenceUrl, products, activeProducts, quality, warning, planFilters, shellStyle, onClose, onConfirm }: Props) {
   const [cropUrl, setCropUrl] = useState<string | null>(null);
   const [cropError, setCropError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -86,6 +88,11 @@ export default function ProposalPreflightDialog({ mode, eyeLevel, planUrl, shell
             <p><span className="font-medium text-foreground">Left:</span> <span className="text-muted-foreground">{sightlineCues.left || "From plan"}</span></p>
             <p><span className="font-medium text-foreground">Ahead:</span> <span className="text-muted-foreground">{sightlineCues.ahead || "From plan"}</span></p>
             <p><span className="font-medium text-foreground">Right:</span> <span className="text-muted-foreground">{sightlineCues.right || "From plan"}</span></p>
+            <p><span className="font-medium text-foreground">Flooring:</span> <span className="text-muted-foreground">{EYE_LEVEL_FLOORING_OPTIONS[flooringMaterial]}</span></p>
+          </div>}
+          {mode === "shell" && materialReferenceUrl && <div className="space-y-1.5">
+            <p className="text-xs font-medium text-foreground">3D axonometric material reference (finishes only)</p>
+            <PrivateTradeImage src={materialReferenceUrl} alt="3D axonometric material reference" className="block max-h-36 w-full rounded-md border border-border object-contain bg-muted/10" style={renderFilterStyle(planFilters)} />
           </div>}
           {isReverse && sightlineCues && onSightlineCuesChange && <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
             <p className="text-xs font-medium text-foreground">180° reversed sightlines (edit if needed)</p>

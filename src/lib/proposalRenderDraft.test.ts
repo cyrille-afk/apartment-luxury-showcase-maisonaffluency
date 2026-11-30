@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cameraHeading, cameraSideNormals, defaultSightlineCues, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { cameraHeading, cameraSideNormals, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, EYE_LEVEL_FLOORING_OPTIONS, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, resolveFlooringMaterial, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -227,5 +227,35 @@ describe("eye-level proposal rules", () => {
       ],
     }, "plan");
     expect(restored?.recentShells).toEqual([{ url: "https://example.com/shell-1.png", createdAt: "2026-11-29T23:58:40Z", direction: "original" }]);
+  });
+  it("defaults eye-level shell flooring to cream marble/travertine slabs, supports warm oak and herringbone, and wires the 3D axonometric material reference", () => {
+    expect(DEFAULT_EYE_LEVEL_FLOORING).toBe("cream_marble_travertine");
+    expect(EYE_LEVEL_FLOORING_OPTIONS).toEqual({
+      cream_marble_travertine: "Large-Format Cream Marble / Travertine Slabs",
+      warm_oak_plank: "Warm Oak Plank",
+      herringbone_parquet: "Herringbone Parquet",
+    });
+    expect(resolveFlooringMaterial(undefined)).toBe("cream_marble_travertine");
+    expect(resolveFlooringMaterial("invalid")).toBe("cream_marble_travertine");
+    expect(resolveFlooringMaterial("warm_oak_plank")).toBe("warm_oak_plank");
+    expect(resolveFlooringMaterial("herringbone_parquet")).toBe("herringbone_parquet");
+
+    const marblePrompt = eyeLevelShellPrompt(leftCamera, "living_room", defaultSightlineCues(leftCamera), {
+      flooringMaterial: "cream_marble_travertine",
+      hasMaterialReference: true,
+    });
+    expect(marblePrompt).toContain("Match the exact interior finishes of the 3D axonometric plan—specifically large-format light cream polished marble/travertine stone floor tiles with subtle veining (NOT wooden parquet), warm white cove-lit plaster walls, and fluted Italian oak kitchen cabinetry.");
+    expect(marblePrompt).not.toContain("oak/stone flooring");
+
+    const oakInstruction = eyeLevelFlooringInstruction("warm_oak_plank", true);
+    expect(oakInstruction).toContain("wide-plank warm oak wood flooring");
+    expect(oakInstruction).toContain("NOT marble/stone tiles and NOT herringbone parquet");
+
+    const herringboneInstruction = eyeLevelFlooringInstruction("herringbone_parquet", true);
+    expect(herringboneInstruction).toContain("classic warm wood herringbone parquet flooring");
+    expect(herringboneInstruction).toContain("NOT marble/stone slabs and NOT straight wide planks");
+
+    expect(restoreProposalRenderDraft({ sourceKey: "plan", flooringMaterial: "herringbone_parquet", products: [] }, "plan")?.flooringMaterial).toBe("herringbone_parquet");
+    expect(restoreProposalRenderDraft({ sourceKey: "plan", flooringMaterial: "unknown_material", products: [] }, "plan")?.flooringMaterial).toBeUndefined();
   });
 });
