@@ -44,6 +44,11 @@ export const redeemViewingRoomAccess = createServerFn({ method: "POST" }).inputV
   setCookie(viewingRoomCookieName(slug), credential, { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "strict", path: "/", maxAge: 604800 });
   return { path };
 });
+export const clearViewingRoomAccess = createServerFn({ method: "POST" }).inputValidator(z.object({ locator })).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  setCookie(viewingRoomCookieName(data.locator), "", { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "strict", path: "/", maxAge: 0, expires: new Date(0) });
+  return { cleared: true };
+});
 async function verifiedRoom(slug: string) {
   const credential = getCookie(viewingRoomCookieName(slug));
   if (!credential) return null;

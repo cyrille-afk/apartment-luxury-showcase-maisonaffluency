@@ -4,7 +4,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: 
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }) }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: vi.fn(), getCookie: mocks.getCookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequestUrl: () => new URL("https://www.maisonaffluency.com") }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
-import { checkViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, getResidenceVisualizationShells, generateResidenceVisualization } from "./viewingRoom.functions";
+import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, getResidenceVisualizationShells, generateResidenceVisualization } from "./viewingRoom.functions";
 type Handler = (args: { data: Record<string, unknown> }) => Promise<unknown>;
 const call = (fn: unknown, data: Record<string, unknown>) => (fn as Handler)({ data });
 const room = { name: "Cipriani Residences Miami", project_name: "Cipriani Miami", logo: null, hero: null, layouts: [] };
@@ -35,6 +35,10 @@ it("valid code redemption returns only the branded path and sets secure HttpOnly
   mocks.rpc.mockResolvedValue({ data: room, error: null });
   expect(await call(redeemViewingRoomAccess, { token: "private-test-credential", locator: "cipriani-residences-miami" })).toEqual({ path: "/viewing-room/cipriani-residences-miami" });
   expect(mocks.setCookie).toHaveBeenCalledWith("ma_viewing_room_cipriani-residences-miami", "private-test-credential", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 604800 });
+});
+it("clearing room access expires the scoped HttpOnly cookie so the gate opens", async () => {
+  expect(await call(clearViewingRoomAccess, { locator: "cipriani-residences-miami" })).toEqual({ cleared: true });
+  expect(mocks.setCookie).toHaveBeenCalledWith("ma_viewing_room_cipriani-residences-miami", "", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 0, expires: new Date(0) });
 });
 it("invalid or wrong-room codes never establish access", async () => {
   mocks.rpc.mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: room, error: null });

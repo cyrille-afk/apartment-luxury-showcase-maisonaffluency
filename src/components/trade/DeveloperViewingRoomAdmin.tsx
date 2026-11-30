@@ -20,7 +20,7 @@ import { developerDraftDirty, layoutDraftDirty, packagesDraftDirty, registerUnsa
 import { adminRecoveryKey, hasRecoveryChanges, parseAdminRecovery, type AdminRecoveryDraft } from "@/lib/adminDraftRecovery";
 import { Link } from "@/lib/router-compat";
 import { moodFolderUrl } from "@/lib/moodFolderEditing";
-import { viewingRoomPath, shortViewingRoomPath, rememberViewingRoomReturn } from "@/lib/viewingRoomLink";
+import { viewingRoomGatePath, viewingRoomPath, shortViewingRoomPath, rememberViewingRoomReturn } from "@/lib/viewingRoomLink";
 import ViewingRoomAccessControls from "./ViewingRoomAccessControls";
 import ViewingRoomInviteDialog from "./ViewingRoomInviteDialog";
 import ViewingRoomInviteActivity from "./ViewingRoomInviteActivity";
@@ -188,6 +188,7 @@ export function DeveloperViewingRoomAdmin({ projectId }: { projectId: string }) 
   useEffect(() => { setClientEmail(savedClientEmail); }, [savedDeveloper?.id, savedClientEmail]);
   const privateCode = savedDeveloper?.short_code ?? "";
   const magicLink = privateCode ? absoluteUrl(shortViewingRoomPath(privateCode)) : "";
+  const inviteLink = savedDeveloper && privateCode ? absoluteUrl(viewingRoomGatePath(savedDeveloper.developer_name)) : "";
   const activeLayouts = layouts.filter(row => row.developer_project_id === developerId);
   const draftBoard = boards.find(row => row.id === assignment?.draft.moodboard_id);
   const draftSummary = draftBoard ? managerBoardSummary(draftBoard) : null;
@@ -228,7 +229,7 @@ export function DeveloperViewingRoomAdmin({ projectId }: { projectId: string }) 
         </form>
         <div className="space-y-3 border-t border-border pt-5"><Label htmlFor="private-viewing-link">Private viewing room address</Label><Input id="private-viewing-link" readOnly value={magicLink} placeholder="Save a developer first" />
           <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!magicLink} onClick={() => void navigator.clipboard.writeText(magicLink).then(() => setNotice("Viewing room address copied.")).catch(() => setError("The address couldn’t be copied. Select it above and copy again."))}><Copy className="size-4" />Copy address</Button><Button variant="outline" disabled={!savedDeveloper || accessEnded} onClick={() => { if (!savedDeveloper) return; void navigator.clipboard.writeText(privateCode).then(() => setNotice("Private access code copied. Share it only with your invited client.")).catch(() => setError("The code couldn’t be copied. Please try again.")); }}><Copy className="size-4" />Copy access code</Button><Button variant="outline" disabled={!magicLink || accessEnded} onClick={() => setInviteOpen(true)}><Send className="size-4" />Send by email</Button><Button variant="ghost" disabled={!magicLink || accessEnded} aria-label="Open client viewing room" onClick={() => { if (!savedDeveloper) return; rememberViewingRoomReturn(window.location.pathname + window.location.search); window.location.assign(`${viewingRoomPath(savedDeveloper.developer_name)}?code=${encodeURIComponent(privateCode)}`); }}><ExternalLink className="size-4" />Open</Button></div>
-          {savedDeveloper && <ViewingRoomInviteDialog open={inviteOpen} onOpenChange={setInviteOpen} developerId={savedDeveloper.id} projectId={projectId} developerName={savedDeveloper.developer_name} logoUrl={savedDeveloper.developer_logo_url} heroUrl={savedDeveloper.hero_image_url} link={magicLink} code={privateCode} savedEmail={savedDeveloper.client_email ?? ""} onActivity={() => void activityClient.invalidateQueries({ queryKey: ["viewing-room-invite-activity", savedDeveloper.id] })} onEmailSaved={email => { setClientEmail(email); setDevelopers(rows => rows.map(row => row.id === savedDeveloper.id ? { ...row, client_email: email } : row)); }} />}
+          {savedDeveloper && <ViewingRoomInviteDialog open={inviteOpen} onOpenChange={setInviteOpen} developerId={savedDeveloper.id} projectId={projectId} developerName={savedDeveloper.developer_name} logoUrl={savedDeveloper.developer_logo_url} heroUrl={savedDeveloper.hero_image_url} link={inviteLink} code={privateCode} savedEmail={savedDeveloper.client_email ?? ""} onActivity={() => void activityClient.invalidateQueries({ queryKey: ["viewing-room-invite-activity", savedDeveloper.id] })} onEmailSaved={email => { setClientEmail(email); setDevelopers(rows => rows.map(row => row.id === savedDeveloper.id ? { ...row, client_email: email } : row)); }} />}
           {savedDeveloper && <ViewingRoomInviteActivity developerId={savedDeveloper.id} />}
           {savedDeveloper && <ViewingRoomLockedProposals developerId={savedDeveloper.id} />}
           {savedDeveloper && <ViewingRoomAccessControls key={savedDeveloper.id} developer={savedDeveloper} projectId={projectId} disabled={disabled} onChanged={updated => setDevelopers(rows => rows.map(row => row.id === updated.id ? updated : row))} />}

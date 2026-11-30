@@ -28,3 +28,4 @@ export function readViewingRoomReturn(): string | null {
 
 export function isShortViewingRoomCode(code: string): boolean { return /^[A-Z0-9]{3}-[A-Z0-9]{4}$/i.test(code.trim()); }
 export function shortViewingRoomPath(code: string): string { return `/r/${code.trim().toUpperCase()}`; }
+export function viewingRoomGatePath(name: string): string { return `${viewingRoomPath(name)}?entry=code`; }

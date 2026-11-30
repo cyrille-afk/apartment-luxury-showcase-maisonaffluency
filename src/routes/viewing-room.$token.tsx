@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery, useQuery, useQueryClient } from "@tanst
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { checkViewingRoomAccess, getViewingRoom, getViewingRoomPackage, redeemViewingRoomAccess } from "@/lib/viewingRoom.functions";
+import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, redeemViewingRoomAccess } from "@/lib/viewingRoom.functions";
 import { ViewingRoomAccessEnded } from "@/components/trade/ViewingRoomAccessEnded";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +18,7 @@ const Viewer = lazy(() => import("@/components/trade/visualiser/ViewingRoomExper
 const roomQuery = (token: string) => queryOptions({ queryKey: ["developer-viewing-room", token], queryFn: () => getViewingRoom({ data: { token } }), retry: false, staleTime: 0, refetchInterval: 15000, refetchIntervalInBackground: true, refetchOnWindowFocus: "always" });
 
 export const Route = createFileRoute("/viewing-room/$token")({
-  validateSearch: (search: Record<string, unknown>): { layout?: string; package?: string; code?: string; arPreview?: string } => ({ layout: typeof search.layout === "string" ? search.layout : undefined, package: typeof search.package === "string" ? search.package : undefined, code: typeof search.code === "string" ? search.code : undefined, arPreview: typeof search.arPreview === "string" && search.arPreview.length <= 2500 ? search.arPreview : undefined }),
+  validateSearch: (search: Record<string, unknown>): { layout?: string; package?: string; code?: string; entry?: string; arPreview?: string } => ({ layout: typeof search.layout === "string" ? search.layout : undefined, package: typeof search.package === "string" ? search.package : undefined, code: typeof search.code === "string" ? search.code : undefined, entry: search.entry === "code" ? "code" : undefined, arPreview: typeof search.arPreview === "string" && search.arPreview.length <= 2500 ? search.arPreview : undefined }),
   beforeLoad: async ({ params, search }) => {
     if (!isLegacyViewingRoomLink(params.token)) return;
     const access = await redeemViewingRoomAccess({ data: { token: viewingRoomAccessToken(params.token) } });
@@ -30,7 +30,18 @@ export const Route = createFileRoute("/viewing-room/$token")({
       throw redirect({ href: access.path + (query.size ? `?${query}` : ""), replace: true });
     }
   },
-  loader: ({ context, params }) => isLegacyViewingRoomLink(params.token) ? null : context.queryClient.ensureQueryData(roomQuery(params.token)),
+  loaderDeps: ({ search }) => ({ entry: search.entry }),
+  loader: async ({ context, params, deps }) => {
+    if (isLegacyViewingRoomLink(params.token)) return null;
+    if (deps.entry === "code") {
+      if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.token)) {
+        await clearViewingRoomAccess({ data: { locator: params.token } });
+      }
+      context.queryClient.setQueryData(["developer-viewing-room", params.token], null);
+      return null;
+    }
+    return context.queryClient.ensureQueryData(roomQuery(params.token));
+  },
   head: ({ loaderData }) => ({ meta: [
     { title: `${loaderData?.project_name ?? "Private Viewing Room"} | Maison Affluency` },
     { name: "description", content: "A private selection of residences and curated furniture packages, presented by Maison Affluency." },
@@ -74,6 +85,12 @@ function ViewingRoomPage() {
   const { data: composition, isLoading, isError, refetch } = useQuery({ queryKey: ["viewing-room-package", token, selected?.id], queryFn: () => selected ? getViewingRoomPackage({ data: { token, packageId: selected.id } }) : null, enabled: !!selected, retry: false });
   const [magicState, setMagicState] = useState<"idle" | "opening" | "failed">(search.code ? "opening" : "idle");
   const magicRan = useRef(false);
+  const entryStripped = useRef(false);
+  useEffect(() => {
+    if (search.entry !== "code" || entryStripped.current) return;
+    entryStripped.current = true;
+    void navigate({ search: ({ entry: _entry, ...rest }) => rest, replace: true, resetScroll: false });
+  }, [search.entry, navigate]);
   useEffect(() => {
     const magicCode = search.code?.trim();
     if (!magicCode || magicRan.current) return;
