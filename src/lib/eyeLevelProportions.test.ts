@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eyeLevelMetricDimensions, eyeLevelShapeGuardrail } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelFunctionalRole, eyeLevelMetricDimensions, eyeLevelShapeGuardrail, eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 
 describe("recorded eye-level furniture proportions", () => {
@@ -33,5 +33,12 @@ describe("recorded eye-level furniture proportions", () => {
     expect(guardrail).toContain("1:1 rounded-square (squircle)");
     expect(guardrail).toContain("NEVER an elongated oval");
     expect(guardrail).not.toContain("near-circular");
+  });
+  it("adds explicit sculptural callout for Vence Dining Table and classifies plain Chairs as dining_chair", () => {
+    const callout = eyeLevelSilhouetteCallout({ product_name: "Vence Dining Table", brand_name: "Michel Amar Studio", category: "Tables", subcategory: "Dining Tables" });
+    expect(callout).toContain("two interlocking organic");
+    expect(callout).toContain("NEVER a plain rectangular wooden dining table");
+    expect(eyeLevelFunctionalRole({ product_name: "Jules & Jim Chair", category: "Seating", subcategory: "Chairs" })).toBe("dining_chair");
+    expect(eyeLevelFunctionalRole({ product_name: "Pia armchair by Christophe Delcourt", category: "Seating", subcategory: "Armchairs" })).toBe("lounge_chair");
   });
 });

@@ -4,7 +4,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: 
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }) }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: mocks.getRequestHeader, getCookie: mocks.getCookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequestUrl: () => new URL("https://www.maisonaffluency.com") }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
-import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, requestViewingRoomEmailCode, verifyViewingRoomEmailCode, getResidenceVisualizationShells, generateResidenceVisualization } from "./viewingRoom.functions";
+import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, requestViewingRoomEmailCode, verifyViewingRoomEmailCode, getResidenceVisualizationShells, generateResidenceVisualization, rerenderResidencePiece } from "./viewingRoom.functions";
 type Handler = (args: { data: Record<string, unknown> }) => Promise<unknown>;
 const call = (fn: unknown, data: Record<string, unknown>) => (fn as Handler)({ data });
 const room = { name: "Cipriani Residences Miami", project_name: "Cipriani Miami", logo: null, hero: null, layouts: [] };
@@ -234,4 +234,67 @@ it("verifying a valid 6-digit email code sets the scoped HttpOnly cookie and rej
   expect(mocks.setCookie).toHaveBeenCalledWith("ma_viewing_room_cipriani-residences-miami", "private-test-credential", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 604800 });
   mocks.resolve.mockResolvedValueOnce({ data: null, error: null });
   expect(await call(verifyViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com", code: "000000" })).toBeNull();
+});
+it("re-renders a single active piece (Vence Dining Table) from the current room view using its exact studio photo", async () => {
+  const pkgId = "86eb31c3-d6b9-4ee8-9346-167a6801451f";
+  const roomId = "b258c7c3-2b2f-4112-807b-d26a867a5ef3";
+  const venceSlot = "b1fc519f-bb5d-4d32-a968-3566b1689209";
+  const venceProduct = "b7de1da7-ebd6-4a98-a168-d2544e398585";
+  const dataUrl = "data:image/jpeg;base64,VENCE";
+  mocks.getCookie.mockReturnValue("private-test-credential");
+  const roomWithPkg = { ...room, layouts: [{ id: "11111111-1111-4111-8111-111111111111", name: "Canaletto", floorplan_url: null, specs_label: null, room_environment_glb: null, packages: [{ id: pkgId, tier_name: "Bespoke", package_price: 700000, currency: "USD", description: "", lead_time_weeks: 16 }] }] };
+  mocks.rpc.mockReset();
+  mocks.rpc.mockResolvedValue({ data: roomWithPkg, error: null });
+  mocks.from.mockImplementation((table: string) => {
+    if (table === "viewing_room_visualizations") {
+      return {
+        select: () => ({ eq: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [{ image_url: "https://example.com/current-room.jpg" }], error: null }) }) }) }) }),
+        update: () => ({ eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/fixed-vence.jpg" }, error: null }) }), in: async () => ({ data: null, error: null }) }) }),
+      };
+    }
+    if (table === "residence_room_renders") {
+      return { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: roomId, render_url: null, placement_targets: {} }, error: null }) }) }) }) }) };
+    }
+    if (table === "client_board_items") {
+      return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { product_id: venceProduct }, error: null }) }) }) };
+    }
+    return {};
+  });
+  mocks.resolve.mockResolvedValue({ data: "job-rerender", error: null });
+  mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/fixed-vence.jpg" }, error: null });
+  const res = await call(rerenderResidencePiece, {
+    token: "cipriani-residences-miami",
+    packageId: pkgId,
+    roomRenderId: roomId,
+    currentRenderUrl: "https://example.com/current-room.jpg",
+    targetPiece: {
+      slot_id: venceSlot,
+      product_id: venceSlot,
+      product_name: "Vence Dining Table",
+      brand_name: "Michel Amar Studio",
+      category: "Tables",
+      subcategory: "Dining Tables",
+      studio_image_url: "https://res.cloudinary.com/dif1oamtj/image/upload/v1/vence.png",
+      reference_image_data: dataUrl,
+      dimensions: null,
+      selected_finishes: [],
+    },
+    pin: { x: 50, y: 56 },
+    otherPieces: [{ product_name: "Rift CTS", brand_name: "Kerstens", dimensions: "108 × 108 × 28 cm" }],
+  });
+  expect(res).toEqual({ id: "job-rerender", url: "https://example.com/fixed-vence.jpg" });
+  const queuedArgs = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1];
+  expect(queuedArgs?._payload).toMatchObject({
+    mode: "product_swap",
+    singleItemReferenceReplacement: true,
+    fullFrameFurnitureEdit: true,
+    imageUrl: "https://example.com/current-room.jpg",
+  });
+  expect(queuedArgs?._payload.swaps[0]).toMatchObject({
+    productId: venceProduct,
+    productName: "Vence Dining Table",
+    imageUrl: dataUrl,
+  });
+  expect(queuedArgs?._payload.swaps[0].prompt).toContain("interlocking organic");
+  expect(queuedArgs?._payload.swaps[0].prompt).toContain("NEVER a plain rectangular wooden dining table");
 });

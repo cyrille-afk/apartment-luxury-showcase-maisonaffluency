@@ -29,14 +29,37 @@ export function eyeLevelMetricDimensions(text?: string | null) {
 export function eyeLevelShapeGuardrail(piece: { product_name: string; dimensions?: string | null }) {
   const metric = eyeLevelMetricDimensions(piece.dimensions);
   const size = metric ? `EXACT METRIC SIZE: width ${metric.w} × depth ${metric.d} × height ${metric.h} cm; true ground-plane W:D ratio ${metric.footprintRatio.toFixed(4)}:1${metric.seatHeight !== null ? `; recorded seat-cushion height ${metric.seatHeight} cm` : ""}` : `dimensions unconfirmed: ${piece.dimensions || "not recorded"}; do not invent missing measurements`;
-  const rift = /\brift\s+cts\b/i.test(piece.product_name);
-  const riftSquare = rift && metric !== null && Math.abs(metric.footprintRatio - 1) <= 0.08;
-  const riftRule = riftSquare
-    ? " Rift CTS is a 1:1 rounded-square (squircle) coffee table — equal width and depth with FOUR distinctly straight-to-softly-bowed sides and FOUR broad rounded corners (a cushion-square / superellipse plan), NEVER an elongated oval, NEVER a racetrack/capsule, and NEVER a plain circle. In floor perspective its front-to-back depth must look unmistakably square-proportioned (matching its left-to-right width) with visible rounded corners, carved travertine bowl shell, inset oak top with paired square timber tenons, and recessed oak block legs strictly faithful to the reference photos; its exact 1:1 W:D ratio above is authoritative."
-    : rift
-      ? " Rift CTS is a compact rounded-square (squircle) coffee table with four softly bowed sides and broad rounded corners — NEVER stretch it into a long elongated oval; its exact selected W:D ratio above is authoritative."
-      : "";
-  return `${size}. SHAPE LOCK: preserve this item's photographed silhouette, footprint aspect ratio, top thickness, legs and base; perspective may foreshorten the footprint but must NEVER deform its geometry or stretch one axis independently.${riftRule}`;
+  const callout = eyeLevelSilhouetteCallout(piece);
+  return `${size}. SHAPE LOCK: preserve this item's photographed silhouette, footprint aspect ratio, top thickness, legs and base; perspective may foreshorten the footprint but must NEVER deform its geometry or stretch one axis independently. STRUCTURAL CALLOUT: ${callout}`;
+}
+
+export function eyeLevelSilhouetteCallout(piece: {
+  product_name: string;
+  brand_name?: string | null;
+  category?: string | null;
+  subcategory?: string | null;
+  dimensions?: string | null;
+  materials?: string | null;
+  selected_finishes?: { axis: string; name: string }[];
+}): string {
+  const name = piece.product_name?.trim() || "Catalog piece";
+  const metric = eyeLevelMetricDimensions(piece.dimensions);
+  if (/\brift\s+cts\b/i.test(name)) {
+    const isSquare = metric !== null && Math.abs(metric.footprintRatio - 1) <= 0.08;
+    const planDesc = isSquare
+      ? "1:1 rounded-square (squircle) footprint with FOUR softly bowed sides and FOUR broad rounded corners (equal width and depth in floor perspective), NEVER an elongated oval, NEVER a racetrack/capsule, and NEVER a plain circle"
+      : "compact rounded-square (squircle) footprint with four softly bowed sides and broad rounded corners, NEVER an elongated oval";
+    return `Rift CTS: thick rough-hewn carved grey travertine stone slab top with visible porous stone fissure edge, flat inset oak surface with paired square timber tenons, and recessed walnut/oak square block legs lifting the slab clearly off the floor—NOT a round wooden bowl and NEVER resting flat on the floor without legs; ${planDesc}.`;
+  }
+  if (/\bvence\b/i.test(name) && /\btable\b/i.test(`${name} ${piece.subcategory ?? ""} ${piece.category ?? ""}`)) {
+    return `${name}: exact sculptural dining table shown in its attached studio photo—two interlocking organic rounded freeform brown/taupe veined travertine marble slabs joined by a curved puzzle-like central seam, resting on two thick grooved cylindrical sculptural travertine stone pedestal bases; NEVER a plain rectangular wooden dining table and NEVER four straight table legs.`;
+  }
+  if (/\b(?:mono|moco)\s+sts\b/i.test(name)) {
+    return `${name}: exact sculptural side table shown in its attached studio photo—single monolithic sculpted stone pedestal column base flaring smoothly outward at the top into a thicker rounded-corner rectangular cantilevered stone slab cap, NOT intersecting flat cross-legs or a generic plank side table.`;
+  }
+  const finishes = (piece.selected_finishes ?? []).map(f => `${f.axis}: ${f.name}`).join(", ");
+  const details = [piece.subcategory || piece.category || null, piece.dimensions || null, finishes || piece.materials || null].filter(Boolean).join(" · ");
+  return `${name}: exact sculptural silhouette, proportions, legs/base, joinery, and material finish shown in its attached studio photo${details ? ` (${details})` : ""}—NOT a generic or simplified substitute.`;
 }
 
 export const EYE_LEVEL_SHELL_ARCHITECTURE_LOCK = `IMAGE 1 is the sole architectural authority. Preserve its exact footprint, floor material, built-ins, glazing rhythm, mullions and daylight direction strictly on the EXACT left/center/right sides relative to the CAMERA position looking along the VIEW DIRECTION arrow—never mirror or swap left and right. Preserve every continuous curved or straight window bay strictly on the side and in the exact curvature shown in the plan—never flatten or straighten a curved bay window into a straight glass wall; it is the ONLY window system in the room. Never split it into separate windows, move it to the opposite wall, or add a second window system on a solid wall. Built-in kitchen cabinetry/islands and any sightline-specified openings visible in IMAGE 1 stay strictly on the exact side shown in the plan; never render unrequested doorways, foyer gaps, hallways or corridors at the end of the room. DO NOT ADD ANY WINDOWS, DOORS, BALCONY DOORS, BALCONIES OR OTHER OPENINGS anywhere, including on reconstructed or unseen walls. Never invent freestanding interior columns, pillars, piers or structural posts. Restore walls and ceiling omitted solely by the cutaway convention as continuous solid surfaces with no new openings. Never infer extra openings or structural columns from symmetry, conventional apartment layouts, exterior views or ambiguous plan marks. Do not redesign the room, expand beyond the crop or invent an exterior skyline.`;
@@ -207,6 +230,7 @@ export function eyeLevelFunctionalRole(piece: Pick<EyeLevelPlacement, "product_n
   if (/\b(?:coffee[\s_-]*tables?|cocktail\s+tables?|centre\s+tables?|center\s+tables?)\b/.test(text)) return "coffee_table";
   if (/\bdining[\s_-]*tables?\b/.test(text) || (/\bdining\b/.test(text) && /\btables?\b/.test(text))) return "dining_table";
   if (/\b(?:armchairs?|lounge[\s_-]*chairs?|club\s+chairs?|occasional\s+chairs?)\b/.test(text)) return "lounge_chair";
+  if (/\bchairs?\b/.test(text) && !/\b(?:armchairs?|lounge|club|occasional|accent|swivel)\b/.test(text)) return "dining_chair";
   return "other";
 }
 
@@ -221,8 +245,9 @@ LOUNGE ZONE: Group all armchair/lounge_chair pieces around the coffee_table in t
 Functional grouping works with the saved pins and architecture: preserve every valid zone assignment, never move a piece through a wall or fixed built-in, and make only the minimum dining-chair correction needed to eliminate an isolated, unusable placement.`;
 }
 
-export function eyeLevelStagingPrompt(placements: EyeLevelPlacement[], options: { requireTargets?: boolean; hasLayout?: boolean; refinement?: string; roomType?: RoomType } = {}): string {
-  if (!placements.length || placements.length > 10) throw new Error("Select between 1 and 10 products.");
+export function eyeLevelStagingPrompt(placements: EyeLevelPlacement[], options: { requireTargets?: boolean; hasLayout?: boolean; refinement?: string; roomType?: RoomType; maxPieces?: number } = {}): string {
+  const maxPieces = options.maxPieces ?? 10;
+  if (!placements.length || placements.length > maxPieces) throw new Error(`Select between 1 and ${maxPieces} products.`);
   if (options.requireTargets) requireEyeLevelTargets(placements);
   const surfaces = placements.map((p, i) => isEyeLevelSurface(p) ? surfaceStagingInstruction(p, i + 2) : "").filter(Boolean);
   return `Stage the client's EXACT collectible furniture inside the EMPTY EYE-LEVEL SHELL.

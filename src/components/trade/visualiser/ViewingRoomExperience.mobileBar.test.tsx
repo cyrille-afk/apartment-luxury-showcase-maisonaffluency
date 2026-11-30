@@ -11,7 +11,7 @@ vi.mock("@/lib/viewingRoom.functions", () => ({
   getViewingRoomSubcategoryAlternatives: async () => [],
   getViewingRoomProductDetails: async () => null,
   lockViewingRoomProposal: vi.fn(),
-  getResidenceRoomRenders: (...args: unknown[]) => fetchRooms(...args), getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn(),
+  getResidenceRoomRenders: (...args: unknown[]) => fetchRooms(...args), getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn(), rerenderResidencePiece: vi.fn(),
 }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
 vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });

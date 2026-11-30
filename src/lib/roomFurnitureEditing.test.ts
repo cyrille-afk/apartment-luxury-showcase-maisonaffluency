@@ -35,4 +35,13 @@ describe("full-frame room furniture reference routing", () => {
     const untouched = fullFrameFurnitureLock([rift], ["Rua Leblon"]);
     expect(untouched).toContain("keep the exact silhouette, carved stone slab and wood legs");
   });
+  it("retains studio gallery photos named Screen_Shot_* while still excluding logos", () => {
+    const extras = selectSecondaryReferencePhotos("https://res.cloudinary.com/dif1oamtj/image/upload/v1/Screen_Shot_2026-10-12_at_3.46.50_PM_hbnxpw.png", [
+      "https://res.cloudinary.com/dif1oamtj/image/upload/v1/Screen_Shot_2026-10-12_at_3.48.10_PM_g85qom.png",
+      "https://res.cloudinary.com/dif1oamtj/image/upload/v1/logo_3_east4h.jpg",
+    ]);
+    expect(extras).toEqual([
+      "https://res.cloudinary.com/dif1oamtj/image/upload/c_pad,w_1024,h_1024,b_white/v1/Screen_Shot_2026-10-12_at_3.48.10_PM_g85qom.png",
+    ]);
+  });
 });

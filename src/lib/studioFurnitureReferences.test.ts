@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchStudioPhoto, fullResolutionStudioUrl, proposalRefinementInputs, safePrivateRoomFurnitureInputs, studioFurnitureInputs } from "../../supabase/functions/_shared/studioFurnitureReferences";
+import { fetchStudioPhoto, fullResolutionStudioUrl, multimodalConditioningClause, proposalRefinementInputs, safePrivateRoomFurnitureInputs, studioFurnitureInputs } from "../../supabase/functions/_shared/studioFurnitureReferences";
 import type { RoomFurnitureReference } from "../../supabase/functions/_shared/roomFurnitureEditing";
 
 const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 20, 30, 40, 50]);
@@ -94,5 +94,22 @@ describe("original studio photo references", () => {
     await expect(safePrivateRoomFurnitureInputs([
       { product_name: "Broken Chair", image_url: "https://example.com/missing.jpg" },
     ], prepare)).rejects.toThrow("None of the active room product thumbnails could be loaded: Broken Chair (HTTP 404)");
+  });
+  it("attaches studio photos for all active pieces including Vence Dining Table, chairs, and chandelier and maps Vence explicitly", async () => {
+    const active: RoomFurnitureReference[] = [
+      { product_name: "Rift CTS", brand_name: "Kerstens", image_url: "https://example.com/rift.jpg" },
+      { product_name: "Vence Dining Table", brand_name: "Michel Amar Studio", image_url: "https://example.com/vence.png" },
+      { product_name: "Jules & Jim Chair", brand_name: "Michel Amar Studio", image_url: "https://example.com/chair.png" },
+      { product_name: "EZE Suspension", brand_name: "Michel Amar Studio", image_url: "https://example.com/eze.png" },
+    ];
+    const prepare = vi.fn(async (src: string) => `data:image/jpeg;base64,${Buffer.from(src).toString("base64")}`);
+    const result = await safePrivateRoomFurnitureInputs(active, prepare);
+    expect(result.resolvedPieces).toHaveLength(4);
+    expect(result.inputs.filter(i => i.type === "image_url")).toHaveLength(4);
+    const clause = multimodalConditioningClause(result.resolvedPieces, "the empty room shell (IMAGE 1)");
+    expect(clause).toContain("Reference Image 3 = Vence Dining Table");
+    expect(clause).toContain("Reference Image 4 = Jules & Jim Chair");
+    expect(clause).toContain("Reference Image 5 = EZE Suspension");
+    expect(clause).toContain("NEVER a generic rectangular wooden dining table");
   });
 });
