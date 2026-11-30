@@ -2458,6 +2458,13 @@
       "when": 1796005991599,
       "tag": "0350_residence_architectural_keyplans",
       "breakpoints": true
+    },
+    {
+      "idx": 351,
+      "version": "7",
+      "when": 1796007739154,
+      "tag": "0351_account_residence_mobile_view_preferences",
+      "breakpoints": true
     }
   ]
 }

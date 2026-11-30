@@ -13549,6 +13549,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_residence_view_preferences: {
+        Row: {
+          mobile_view: string
+          package_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          mobile_view: string
+          package_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          mobile_view?: string
+          package_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
 vi.mock("@/lib/productReferenceImages",() => ({ prepareProductReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
 afterEach(() => { cleanup();vi.restoreAllMocks();vi.resetAllMocks();window.localStorage.clear(); });
 const choices = [{ slot_id: "living",product_id: "console" },{ slot_id: "dining",product_id: "table" }];
 const slots: ViewingRoomSlot[] = [

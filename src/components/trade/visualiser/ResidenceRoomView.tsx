@@ -1,4 +1,4 @@
-import { useEffect,useRef,useState } from "react";
+import { useRef,useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Image, Map, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,23 +8,12 @@ import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { VisualizationChoice } from "@/lib/residenceVisualization";
 import { prepareProductReferenceImages } from "@/lib/productReferenceImages";
 import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
+import { useResidenceMobileView } from "@/lib/useResidenceMobileView";
 
 export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean }) {
   const generate = useServerFn(generateResidenceVisualization);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
-  const [mobileView,setMobileView] = useState<"room" | "keyplan">("room");
-  const viewStorageKey = `ma-residence-mobile-view-v1:${encodeURIComponent(token)}:${encodeURIComponent(packageId)}`;
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(viewStorageKey);
-      setMobileView(saved === "keyplan" ? "keyplan" : "room");
-    } catch { setMobileView("room"); }
-  }, [viewStorageKey]);
-  function selectMobileView(view: "room" | "keyplan") {
-    setMobileView(view);
-    try { window.localStorage.setItem(viewStorageKey, view); }
-    catch { /* View switching remains available when browser storage is blocked. */ }
-  }
+  const { mobileView, selectMobileView, revealRoom } = useResidenceMobileView(token, packageId);
   const [busy,setBusy] = useState(false),[error,setError] = useState("");
   const activeRequest = useRef(0);
   const room = rooms.find(r => r.id === roomId) ?? rooms[0];
@@ -51,7 +40,7 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
       const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages } });
       if (activeRequest.current === request) {
         setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } }));
-        setMobileView("room");
+        revealRoom();
       }
     }
     catch(e) { setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry."); }

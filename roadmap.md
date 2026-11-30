@@ -1,5 +1,9 @@
 # Roadmap
 
+## Account mobile-view preference
+- [x] Save explicit Room View/Keyplan choices per account and residence collection, retaining signed-out local fallback; account reads win on return/focus and writes serialize.
+- [x] 18 focused tests pass; real signed-in 390px independent browser contexts restore Keyplan and Room View across devices, show the unchanged empty shell, have no horizontal overflow, and reject a cross-account write. Temporary verification preference removed; no images, furniture or email changed.
+
 ## Residence shell publishing and Stage 3 keyplan
 - [x] Publish active empty shells and camera schematics to residence rooms with admin-only access; package-independent assignments mirror into saved room renders without changing pins.
 - [x] Add rendered floor plan upload/selection and per-room shell assignment controls to the layout editor, retaining layout draft recovery.
