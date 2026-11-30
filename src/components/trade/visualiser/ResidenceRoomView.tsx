@@ -1,6 +1,6 @@
 import { useRef,useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Wand2 } from "lucide-react";
+import { Image, Map, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select,SelectTrigger,SelectValue,SelectContent,SelectItem } from "@/components/ui/select";
 import { generateResidenceVisualization } from "@/lib/viewingRoom.functions";
@@ -12,6 +12,7 @@ import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean }) {
   const generate = useServerFn(generateResidenceVisualization);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
+  const [mobileView,setMobileView] = useState<"room" | "keyplan">("room");
   const [busy,setBusy] = useState(false),[error,setError] = useState("");
   const activeRequest = useRef(0);
   const room = rooms.find(r => r.id === roomId) ?? rooms[0];
@@ -36,17 +37,24 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
       const prepared = await prepareProductReferenceImages(activePieces);
       const referenceImages = Object.fromEntries(prepared.pieces.map(piece => [piece.slotId,piece.reference_image_data]));
       const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages } });
-      if (activeRequest.current === request) setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } }));
+      if (activeRequest.current === request) {
+        setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } }));
+        setMobileView("room");
+      }
     }
     catch(e) { setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry."); }
     finally { if (activeRequest.current === request) setBusy(false); }
   }
   return <section aria-label="Residence room view" className="space-y-4 border-b border-border pb-6 pt-6">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div className="w-full space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
-      {!allRooms && <Button variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between"><div className="col-span-2 min-w-0 space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");setMobileView("room");onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 min-w-0 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
+      {!allRooms && <Button className="col-span-2 min-h-11 w-full min-w-0 whitespace-normal sm:w-auto" variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+    {!allRooms && <div role="group" aria-label="Residence view" className="grid grid-cols-2 gap-1 border border-border p-1 lg:hidden">
+      <Button variant={mobileView === "room" ? "default" : "ghost"} aria-pressed={mobileView === "room"} className="min-h-11 min-w-0" onClick={() => setMobileView("room")}><Image className="size-4 shrink-0" />Room View</Button>
+      <Button variant={mobileView === "keyplan" ? "default" : "ghost"} aria-pressed={mobileView === "keyplan"} className="min-h-11 min-w-0" onClick={() => setMobileView("keyplan")}><Map className="size-4 shrink-0" />Keyplan</Button>
+    </div>}
     {!allRooms && <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
-      <figure className="relative min-w-0"><img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="aspect-[16/9] max-h-[65dvh] w-full bg-muted/20 object-contain" /><figcaption className="mt-2 text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</figcaption></figure>
-      <aside aria-label="Architectural Keyplan" className="min-w-0 space-y-4 border border-border p-4">
+      <figure className={`relative min-w-0 ${mobileView === "room" ? "block" : "hidden lg:block"}`}><img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="aspect-[16/9] max-h-[65dvh] w-full bg-muted/20 object-contain" /><figcaption className="mt-2 break-words text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</figcaption></figure>
+      <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-4 border border-border p-4 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
         <h3 className="font-display text-xl">Architectural Keyplan</h3>
         <figure className="space-y-2">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
         <figure className="space-y-2">{room.camera_schematic_url ? <img src={room.camera_schematic_url} alt={`${room.room_name} camera sightline schematic`} className="aspect-[4/3] w-full object-contain" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground">Camera schematic pending</div>}<figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>

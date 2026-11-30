@@ -16,6 +16,19 @@ const slots: ViewingRoomSlot[] = [
 const room: ResidenceRoom = { id: "room",room_name: "Living Room",room_type: "living_room",shell_url: "https://example.com/shell.jpg",render_url: "https://example.com/render.jpg",slot_ids: ["living"],selection_signature: roomSelectionKey(choices,["living"]) };
 const props = { token: "private-room",packageId: "package",rooms: [room],roomId: "room",onRoom: vi.fn(),choices,slots,disabled: false };
 it("starts with the assigned empty shell even when a matching furnished render exists",() => { render(<ResidenceRoomView {...props} />);expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src",room.shell_url);expect(mocks.generate).not.toHaveBeenCalled(); });
+it("switches between room and keyplan without generating or changing the shell", () => {
+  render(<ResidenceRoomView {...props} />);
+  const roomView = screen.getByRole("button", { name: /^Room View$/ });
+  const keyplan = screen.getByRole("button", { name: /^Keyplan$/ });
+  expect(roomView).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(keyplan);
+  expect(keyplan).toHaveAttribute("aria-pressed", "true");
+  expect(roomView).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(roomView);
+  expect(roomView).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src", room.shell_url);
+  expect(mocks.generate).not.toHaveBeenCalled();
+});
 it("prepares base64 studio references for active room pieces and sends them on Update Room View",async () => {
   const dataUrl = "data:image/jpeg;base64,AAAA";
   mocks.prepare.mockResolvedValue({ pieces: [{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg",reference_image_data: dataUrl }],inputs: [] });
