@@ -73,6 +73,7 @@ const MODE_LABELS: Record<string, string> = {
   freeform: "AI Edit",
   product_swap: "Product Swap",
   apply_texture: "Texture Swap",
+  eye_level_shell: "Eye-Level Shell",
   eye_level_proposal: "Eye-Level Proposal",
   proposal_render: "Axonometric Proposal",
 };

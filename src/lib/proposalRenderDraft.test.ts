@@ -217,4 +217,15 @@ describe("eye-level proposal rules", () => {
     const transient = restoreProposalRenderDraft({ sourceKey: "plan", pendingShellCandidate: { ...candidate, url: "data:image/png;base64,abc" }, products: [] }, "plan");
     expect(transient?.pendingShellCandidate).toBeUndefined();
   });
+  it("persists durable recent generated shells and strips transient data URLs", () => {
+    const restored = restoreProposalRenderDraft({
+      sourceKey: "plan",
+      products: [],
+      recentShells: [
+        { url: "https://example.com/shell-1.png", createdAt: "2026-11-29T23:58:40Z", direction: "original" },
+        { url: "data:image/png;base64,abc", createdAt: "2026-11-30T00:01:00Z" },
+      ],
+    }, "plan");
+    expect(restored?.recentShells).toEqual([{ url: "https://example.com/shell-1.png", createdAt: "2026-11-29T23:58:40Z", direction: "original" }]);
+  });
 });

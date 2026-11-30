@@ -19,6 +19,8 @@ import FurnitureCorrectionDialog from "./FurnitureCorrectionDialog";
 import ProposalPreflightDialog from "./ProposalPreflightDialog";
 import DeveloperRenderCropDialog from "./DeveloperRenderCropDialog";
 import EyeLevelShellReviewDialog, { canApproveShellCandidate, type EyeLevelShellCandidate } from "./EyeLevelShellReviewDialog";
+import RecentEyeLevelShellsPicker from "./RecentEyeLevelShellsPicker";
+import { isDurableShellUrl, mergeRecentShells, type RecentEyeLevelShell } from "@/lib/recentEyeLevelShells";
 import { createActiveDraftQuote } from "@/lib/activeProjectId";
 
 import {
@@ -106,6 +108,7 @@ interface ProposalBuilderProps {
   bakedFilterKeys?: ReadonlyMap<string, string> | undefined;
   onMarkUrlBaked?: ((url: string, filterKey: string) => void) | undefined;
   onResult?: (result: { imageUrl: string; storedUrl: string | null; text: string; pinnedProducts: SelectedProduct[]; renderView: "axonometric" | "eye-level"; draft: ProposalRenderDraft }) => void;
+  onShellGenerated?: (shell: { url: string; direction: "original" | "reverse"; roomName: string }) => void;
 }
 
 let _pinId = 0;
@@ -130,6 +133,7 @@ export default function ProposalBuilder({
   bakedFilterKeys,
   onMarkUrlBaked,
   onResult,
+  onShellGenerated,
 }: ProposalBuilderProps) {
   const { toast } = useToast();
   const { user, isAdmin, rolesLoaded } = useAuth();
@@ -169,6 +173,7 @@ export default function ProposalBuilder({
   const [shellApproved, setShellApproved] = useState(initialDraft?.shellApproved === true);
   const [shellGenerating, setShellGenerating] = useState(false);
   const [shellCandidate, setShellCandidate] = useState<EyeLevelShellCandidate | null>(initialDraft?.pendingShellCandidate ?? null);
+  const [recentShells, setRecentShells] = useState<RecentEyeLevelShell[]>(initialDraft?.recentShells ?? []);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [exportingPageTwo, setExportingPageTwo] = useState(false);
   const [viewResults, setViewResults] = useState({ axonometric: initialDraft?.axonometricResult ?? null, "eye-level": initialDraft?.eyeLevelResult ?? null });
@@ -206,7 +211,7 @@ export default function ProposalBuilder({
     if (url && hasActiveRenderFilters(imageFilters)) onMarkUrlBaked?.(url, renderFilterKey(imageFilters));
   }, [imageFilters, onMarkUrlBaked]);
   const carriedFiltersSummary = useMemo(() => summarizeRenderFilters(imageFilters), [imageFilters]);
-  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), ...(shellCandidate ? { pendingShellCandidate: shellCandidate } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, shellApproved, shellCandidate, selectedProducts, viewResults]);
+  const draft: ProposalRenderDraft = useMemo(() => ({ sourceKey, view: renderView, camera, roomZone, sightlineCues: activeSightlineCues, shellUrl: eyeLevelShell, shellKey, shellSource, ...(shellSource === "generated" && shellApproved ? { shellApproved: true } : {}), ...(shellCandidate ? { pendingShellCandidate: shellCandidate } : {}), ...(recentShells.length > 0 ? { recentShells } : {}), products: selectedProducts, axonometricResult: viewResults.axonometric, eyeLevelResult: viewResults["eye-level"] }), [sourceKey, renderView, camera, roomZone, activeSightlineCues, eyeLevelShell, shellKey, shellSource, shellApproved, shellCandidate, recentShells, selectedProducts, viewResults]);
   useEffect(() => { onDraftChange(draft); }, [draft, onDraftChange]);
   useEffect(() => { if (lockedProducts?.length) setSelectedProducts(previous => lockedProducts.map(piece => { const target = previous.find(p => p.id === piece.id)?.target; return target ? { ...piece, target } : piece; })); }, [lockedProducts]);
   useEffect(() => { if (!initialDraft?.shellUrl || initialDraft.shellSource === "generated") return; let cancelled = false; void resignPrivateTradeUrl(initialDraft.shellUrl).then(url => { if (!cancelled) setEyeLevelShell(url); }); return () => { cancelled = true; }; }, []);
@@ -321,6 +326,12 @@ export default function ProposalBuilder({
       if (error || data?.error) throw new Error(data?.error || await extractInvokeErrorMessage(error, reverse ? "Reverse shell generation failed." : "Eye-level shell generation failed."));
       const url = data.storedUrl || data.imageUrl;
       if (!url) throw new Error("No eye-level image returned.");
+      const direction: "original" | "reverse" = reverse ? "reverse" : "original";
+      if (isDurableShellUrl(url)) {
+        const entry: RecentEyeLevelShell = { url, createdAt: new Date().toISOString(), direction, label: roomZone.room_name };
+        setRecentShells(previous => mergeRecentShells([entry], previous));
+        onShellGenerated?.({ url, direction, roomName: roomZone.room_name });
+      }
       setShellCandidate({
         url,
         shellKey: generationKey,
@@ -328,7 +339,7 @@ export default function ProposalBuilder({
         check: data.shellCheck ?? null,
         retryFeedback: typeof data.shellRetryFeedback === "string" ? data.shellRetryFeedback : null,
         sightlineCues: generationCues,
-        direction: reverse ? "reverse" : "original",
+        direction,
         camera: generationCamera,
       });
     } catch (e) { setRenderError(e instanceof Error ? e.message : `Could not generate the ${reverse ? "reverse " : ""}eye-level shell. Your approved shell, plan and camera are unchanged.`); }
@@ -337,7 +348,7 @@ export default function ProposalBuilder({
   const approveShellCandidate = () => {
     if (!shellCandidate || shellGenerating) return;
     if (!canApproveShellCandidate(shellCandidate)) {
-      setRenderError("This shell failed the automatic room-match check and cannot be used. Request another attempt or discard this preview.");
+      setRenderError("This shell preview has no image to apply. Request another attempt or discard this preview.");
       return;
     }
     const reversing = shellCandidate.direction === "reverse";
@@ -1788,6 +1799,16 @@ export default function ProposalBuilder({
             <p className="text-xs text-muted-foreground">Camera or plan changed. Keep this room’s existing perspective, or regenerate the shell to apply the new camera.</p>
             <Button size="sm" variant="outline" disabled={busy || !currentShellKey} onClick={() => { setShellKey(currentShellKey); setRenderError(null); }}><CheckCircle2 className="size-3.5" />Keep this room view</Button>
           </div>}
+          <RecentEyeLevelShellsPicker
+            localShells={recentShells}
+            activeShellUrl={eyeLevelShell}
+            canListStored={isAdmin && rolesLoaded}
+            disabled={busy}
+            onSelect={shell => {
+              setShellCandidate(null);
+              replaceShell(shell.url, "generated", currentShellKey, true);
+            }}
+          />
         </div>
       </div>}
 

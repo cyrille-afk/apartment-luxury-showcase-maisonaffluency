@@ -1,6 +1,7 @@
 import { resolveSightlineCues, sanitizeSightlineCues, validEyeLevelCamera, type EyeLevelCamera, type EyeLevelSightlineCues } from "../../supabase/functions/_shared/eyeLevelCamera";
 import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
 import type { ShellCheckCode, ShellCheckResult, ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
+import { sanitizeRecentShells, type RecentEyeLevelShell } from "./recentEyeLevelShells";
 import { validRoomZone, type RoomZone } from "./roomZone";
 export { validEyeLevelTarget, requireEyeLevelTargets } from "../../supabase/functions/_shared/eyeLevelPlacement";
 export type { EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
@@ -39,6 +40,8 @@ export type ProposalRenderDraft = {
   shellApproved?: boolean;
   /** Pending generated shell still awaiting review in the modal; never promoted to shellUrl on restore. */
   pendingShellCandidate?: ProposalShellCandidateDraft | null;
+  /** Durable URLs of recently generated shells so discarded or older previews remain selectable. */
+  recentShells?: RecentEyeLevelShell[];
   roomZone?: RoomZone | null;
   sightlineCues?: EyeLevelSightlineCues | null;
 };
@@ -62,11 +65,13 @@ export function restoreProposalRenderDraft(raw: unknown, sourceKey: string): Pro
   const camera = validEyeLevelCamera(value["camera"]) ? value["camera"] : null;
   const sightlineCues = camera && value["sightlineCues"] ? resolveSightlineCues(camera, value["sightlineCues"]) : undefined;
   const pendingShellCandidate = restoredShellCandidate(value["pendingShellCandidate"]);
+  const recentShells = sanitizeRecentShells(value["recentShells"]);
   return {
     sourceKey, view: value["view"] === "eye-level" ? "eye-level" : "axonometric",
     camera,
     ...restoredShell(value),
     ...(pendingShellCandidate ? { pendingShellCandidate } : {}),
+    ...(recentShells.length > 0 ? { recentShells } : {}),
     roomZone: validRoomZone(value["roomZone"]) ? value["roomZone"] : null,
     ...(sightlineCues ? { sightlineCues } : {}),
     products: Array.isArray(value["products"]) ? value["products"].filter((p): p is ProposalProduct => Boolean(p && typeof p === "object" && typeof p.id === "string" && typeof p.product_name === "string" && typeof p.brand_name === "string" && durable(p.image_url))).slice(0, 10).map(p => { const { target, ...rest } = p; return validEyeLevelTarget(target) ? { ...rest, target } : rest; }) : [],

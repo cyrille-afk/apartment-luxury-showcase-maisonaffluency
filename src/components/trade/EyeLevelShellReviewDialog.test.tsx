@@ -100,15 +100,15 @@ describe("Eye-level shell candidate review", () => {
     expect(screen.getByRole("button", { name: "Use This Shell" })).toBeEnabled();
   });
 
-  it("blocks using a failed shell and lists only the layout details that need another attempt", () => {
+  it("keeps Use This Shell enabled on a failed check while listing flagged layout warnings", () => {
     const props = renderDialog({ candidate: failedCandidate });
-    expect(canApproveShellCandidate(failedCandidate)).toBe(false);
+    expect(canApproveShellCandidate(failedCandidate)).toBe(true);
     const approveButton = screen.getByRole("button", { name: "Use This Shell" });
-    expect(approveButton).toBeDisabled();
+    expect(approveButton).toBeEnabled();
     fireEvent.click(approveButton);
-    expect(props.onApprove).not.toHaveBeenCalled();
+    expect(props.onApprove).toHaveBeenCalledOnce();
 
-    expect(screen.getByText("Layout details that need another attempt")).toBeInTheDocument();
+    expect(screen.getByText("Layout warnings from automatic check")).toBeInTheDocument();
     expect(screen.getByText("Left of camera:")).toBeInTheDocument();
     expect(screen.getByText(/Curved floor-to-ceiling terrace glass windows/)).toBeInTheDocument();
     expect(screen.getByText("Windows, doors & openings:")).toBeInTheDocument();
@@ -121,14 +121,13 @@ describe("Eye-level shell candidate review", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Request Another Attempt" }));
     expect(props.onRetry).toHaveBeenCalledOnce();
-    expect(props.onApprove).not.toHaveBeenCalled();
   });
 
-  it("blocks using a shell when the automatic room-match check is missing or could not run", () => {
+  it("allows approving a shell when the automatic room-match check is missing or could not run", () => {
     const missingCheck: EyeLevelShellCandidate = { ...passedCandidate, check: null };
-    expect(canApproveShellCandidate(missingCheck)).toBe(false);
+    expect(canApproveShellCandidate(missingCheck)).toBe(true);
     renderDialog({ candidate: missingCheck });
-    expect(screen.getByRole("button", { name: "Use This Shell" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Use This Shell" })).toBeEnabled();
     expect(screen.getByText(/No room-match result was returned/)).toBeInTheDocument();
 
     cleanup();
@@ -141,7 +140,7 @@ describe("Eye-level shell candidate review", () => {
       },
     };
     renderDialog({ candidate: inspectionError });
-    expect(screen.getByRole("button", { name: "Use This Shell" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Use This Shell" })).toBeEnabled();
     expect(screen.getByText("Automated architecture checks could not confirm this shell.")).toBeInTheDocument();
   });
 });

@@ -31,7 +31,7 @@ const VIOLATION_LABELS: Record<ShellCheckCode, string> = {
 };
 
 export function canApproveShellCandidate(candidate: EyeLevelShellCandidate | null | undefined): boolean {
-  return candidate?.check?.passed === true;
+  return Boolean(candidate?.url?.trim());
 }
 
 function failedLayoutDetails(
@@ -154,14 +154,15 @@ type Props = {
 };
 
 export default function EyeLevelShellReviewDialog({ candidate, generating, error, onApprove, onRetry, onClose }: Props) {
+  const checkPassed = candidate.check?.passed === true;
   const canApprove = canApproveShellCandidate(candidate);
   const reversing = candidate.direction === "reverse";
   const failedDetails = failedLayoutDetails(candidate.check, candidate.sightlineCues);
-  const reviewMessage = canApprove
+  const reviewMessage = checkPassed
     ? "Room-match check passed. Review the image before using this shell."
     : !candidate.check
-      ? "Room-match check unavailable — this shell cannot be used."
-      : "Room-match check failed — this shell cannot be used.";
+      ? "Room-match check unavailable — review carefully before using."
+      : "Room-match check flagged layout warnings — review carefully before using.";
 
   return (
     <Dialog open onOpenChange={open => { if (!open && !generating) onClose(); }}>
@@ -169,9 +170,9 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
         <DialogHeader className="border-b border-border p-5 pl-12 pr-12 text-left sm:p-6 sm:pl-6 sm:pr-12">
           <DialogTitle className="font-display text-xl">Review {reversing ? "180° reverse" : "generated"} shell · Attempt {candidate.attempt}</DialogTitle>
           <DialogDescription>
-            {canApprove
+            {checkPassed
               ? "This is only a preview. Your current room stays unchanged until you use this shell."
-              : "This preview did not match your room plan and cannot replace your current shell. Request another attempt or discard this preview."}
+              : "This is only a preview. Automatic checks flagged warnings below, but you can still use this shell, request another attempt, or discard it."}
           </DialogDescription>
         </DialogHeader>
 
@@ -186,12 +187,12 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
             )}
           </div>
 
-          <div className={`space-y-3 rounded-lg border p-4 ${canApprove ? "border-border bg-muted/10" : "border-destructive/40 bg-destructive/5"}`}>
-            <p className={`text-sm font-medium ${canApprove ? "text-foreground" : "text-destructive"}`}>{reviewMessage}</p>
+          <div className={`space-y-3 rounded-lg border p-4 ${checkPassed ? "border-border bg-muted/10" : "border-destructive/40 bg-destructive/5"}`}>
+            <p className={`text-sm font-medium ${checkPassed ? "text-foreground" : "text-destructive"}`}>{reviewMessage}</p>
             {candidate.check?.report?.summary && <p className="text-sm text-foreground">{candidate.check.report.summary}</p>}
             {failedDetails.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Layout details that need another attempt</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Layout warnings from automatic check</p>
                 <ul className="list-disc space-y-1.5 pl-5 text-xs">
                   {failedDetails.map(issue => (
                     <li key={issue.key}>
@@ -202,7 +203,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
                 </ul>
               </div>
             )}
-            {!canApprove && candidate.check?.report?.observedLayout && (
+            {!checkPassed && candidate.check?.report?.observedLayout && (
               <p className="border-t border-border/60 pt-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">Observed in preview:</span> {candidate.check.report.observedLayout}
               </p>
@@ -214,10 +215,10 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4 sm:px-6">
           <Button type="button" variant="ghost" disabled={generating} onClick={onClose}>Discard Preview</Button>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant={canApprove ? "outline" : "default"} disabled={generating} onClick={onRetry}>
+            <Button type="button" variant="outline" disabled={generating} onClick={onRetry}>
               {generating ? <DotCircleLoader size="sm" /> : <RefreshCw />}Request Another Attempt
             </Button>
-            <Button type="button" variant={canApprove ? "default" : "outline"} disabled={generating || !canApprove} onClick={onApprove}>
+            <Button type="button" variant="default" disabled={generating || !canApprove} onClick={onApprove}>
               <Check />Use This Shell
             </Button>
           </div>

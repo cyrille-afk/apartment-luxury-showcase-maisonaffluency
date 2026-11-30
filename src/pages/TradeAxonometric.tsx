@@ -2909,6 +2909,15 @@ const TradeAxonometricWorkspace = () => {
                 bakedFilterKeys={bakedFilterKeys}
                 onMarkUrlBaked={markUrlBaked}
                 onClose={() => setShowProposal(false)}
+                onShellGenerated={({ url, direction, roomName }) => {
+                  void persistRenderHistoryEntry({
+                    resultImageUrl: url,
+                    storedUrl: url,
+                    mode: "eye_level_shell",
+                    kind: "generation",
+                    promptNote: direction === "reverse" ? `${roomName} · 180° Reverse Shell` : `${roomName} · Eye-Level Shell`,
+                  });
+                }}
                 onResult={(res) => {
                   // Proposal stays in the builder's side-by-side view;
                   // don't overwrite the main studio result.
