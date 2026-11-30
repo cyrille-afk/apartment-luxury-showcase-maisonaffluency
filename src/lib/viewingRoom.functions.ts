@@ -9,7 +9,7 @@ import { activePiecesSignature, activeRoomPieceSchema, approvedVisualizationPiec
 import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./residenceRooms";
 import { buildSurgicalRoomDiffHeader } from "./residenceRoomDiff";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelFunctionalRole, eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelExactQuantityPrompt, eyeLevelFunctionalRole, eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { returnedHotspots } from "./residenceRenderHotspots";
 import { mergeDetectedRoomHotspots, type RoomHotspotDetectionPiece, type RoomHotspotTarget } from "../../supabase/functions/_shared/roomHotspots";
 
@@ -346,6 +346,7 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
         brand_name: piece.brand_name ?? "",
         category: piece.category ?? null,
         subcategory: piece.subcategory ?? null,
+        quantity: piece.quantity,
         image_url: piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : (piece.reference_image_data ?? null),
         ...(piece.reference_image_data ? { reference_image_data: piece.reference_image_data } : {}),
         dimensions: piece.dimensions ?? null,
@@ -430,6 +431,9 @@ const preservedPieceSummarySchema = z.object({
   product_name: z.string().trim().min(1).max(200),
   brand_name: z.string().trim().max(200).optional(),
   dimensions: z.string().trim().max(200).nullable().optional(),
+  category: z.string().trim().max(120).nullable().optional(),
+  subcategory: z.string().trim().max(120).nullable().optional(),
+  quantity: z.number().int().min(1).max(99).default(1),
 });
 
 function pieceZoneLocationHint(piece: { product_name: string; category?: string | null; subcategory?: string | null }, coords: { x: number; y: number }): string {
@@ -502,6 +506,7 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
       brand_name: data.targetPiece.brand_name ?? "",
       category: data.targetPiece.category ?? null,
       subcategory: data.targetPiece.subcategory ?? null,
+      quantity: data.targetPiece.quantity,
       image_url: data.targetPiece.studio_image_url?.startsWith("https://") ? data.targetPiece.studio_image_url : (data.targetPiece.reference_image_data ?? ""),
       ...(data.targetPiece.reference_image_data ? { reference_image_data: data.targetPiece.reference_image_data } : {}),
       dimensions: data.targetPiece.dimensions ?? null,
@@ -513,16 +518,19 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
         ...(p.slot_id ? { slot_id: p.slot_id } : {}),
         product_name: p.product_name,
         brand_name: p.brand_name ?? "",
+        category: p.category ?? null,
+        subcategory: p.subcategory ?? null,
+        quantity: p.quantity,
         image_url: "preserved-in-image-1",
         dimensions: p.dimensions ?? null,
       }));
     const unchangedNames = otherPlacements.map(p => p.product_name);
     const locationHint = pieceZoneLocationHint(data.targetPiece, coords);
-    const diffHeader = buildSurgicalRoomDiffHeader({
+    const diffHeader = `${buildSurgicalRoomDiffHeader({
       modifiedNames: [data.targetPiece.product_name],
       unchangedNames,
       hasFinishSwatches: finishes.some(f => Boolean(f.image_url?.startsWith("https://"))),
-    });
+    })} ${eyeLevelExactQuantityPrompt([targetPlacement, ...otherPlacements])}`;
     const swapPrompt = `${diffHeader} Replace ONLY ${locationHint} with an EXACT catalog replica of "${data.targetPiece.product_name}"${data.targetPiece.brand_name ? ` by ${data.targetPiece.brand_name}` : ""} shown in IMAGE 2. ${callout}${data.targetPiece.dimensions ? ` Exact dimensions: ${data.targetPiece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase the incorrect or generic piece currently at that location and its shadow, then render the exact catalog replica from IMAGE 2 in natural perspective and matching floor reflections while keeping every other furniture piece, chair, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% untouched.`;
     const bypassAllowance = await canBypassVisualizationAllowance();
     const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", {
@@ -573,7 +581,7 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
 const surgicalDiffItemSchema = z.object({
   targetPiece: activeRoomPieceSchema,
   previousProductName: z.string().trim().min(1).max(200),
-  changeKind: z.enum(["swap", "finish"]),
+  changeKind: z.enum(["swap", "quantity", "finish"]),
   pin: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }),
 });
 
@@ -630,6 +638,9 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
         ...(p.slot_id ? { slot_id: p.slot_id } : {}),
         product_name: p.product_name,
         brand_name: p.brand_name ?? "",
+        category: p.category ?? null,
+        subcategory: p.subcategory ?? null,
+        quantity: p.quantity,
         image_url: "preserved-in-image-1",
         dimensions: p.dimensions ?? null,
       }));
@@ -637,10 +648,10 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
     const hasFinishSwatches = data.changes.some(c =>
       (c.targetPiece.selected_finishes ?? []).some(f => Boolean(f.image_url?.startsWith("https://"))),
     );
-    const diffHeader = buildSurgicalRoomDiffHeader({ modifiedNames, unchangedNames, hasFinishSwatches });
+    const diffHeader = `${buildSurgicalRoomDiffHeader({ modifiedNames, unchangedNames, hasFinishSwatches })} ${eyeLevelExactQuantityPrompt([...data.changes.map(change => change.targetPiece), ...data.unchangedPieces])}`;
 
     const targetPlacements: Json[] = [];
-    const swaps: Array<{ prompt: string; imageUrl: string; productId: string | null; productName: string; changeKind: "swap" | "finish" }> = [];
+    const swaps: Array<{ prompt: string; imageUrl: string; productId: string | null; productName: string; changeKind: "swap" | "quantity" | "finish" }> = [];
     for (const change of data.changes) {
       const piece = change.targetPiece;
       const resolvedProductId = (piece.slot_id && (!piece.product_id || piece.product_id === piece.slot_id) ? boardProductBySlot.get(piece.slot_id) : undefined) ?? piece.product_id ?? piece.slot_id ?? null;
@@ -660,7 +671,9 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
         selected_finishes: finishes,
       });
       const locationHint = pieceZoneLocationHint(piece, coords);
-      const itemPrompt = change.changeKind === "finish"
+      const itemPrompt = change.changeKind === "quantity"
+        ? `${diffHeader} Change ONLY the quantity of "${piece.product_name}" (${locationHint}) to EXACTLY ${piece.quantity}. Add or remove only identical instances of that named piece to reach the exact count; preserve its design, finishes, grouping, and all other furniture and architecture 100% identically.`
+        : change.changeKind === "finish"
         ? `${diffHeader} Update ONLY the finish/upholstery of "${piece.product_name}" (${locationHint}) to ${finishText || "the selected finish"} matching its attached studio reference photo and finish swatch. Keep "${piece.product_name}" in the exact same position, silhouette, and scale, and keep every other furniture piece, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% identical.`
         : `${diffHeader} Replace ONLY "${change.previousProductName}" (${locationHint}) with an EXACT catalog replica of "${piece.product_name}"${piece.brand_name ? ` by ${piece.brand_name}` : ""} shown in its attached studio reference photo. ${callout}${piece.dimensions ? ` Exact dimensions: ${piece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase "${change.previousProductName}" and its shadow, then render "${piece.product_name}" in the exact same spot, natural perspective, and lighting while keeping every other furniture piece, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% identical.`;
       const studioSource = piece.reference_image_data || (piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : "");
@@ -671,6 +684,7 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
         brand_name: piece.brand_name ?? "",
         category: piece.category ?? null,
         subcategory: piece.subcategory ?? null,
+        quantity: piece.quantity,
         image_url: piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : (piece.reference_image_data ?? ""),
         ...(piece.reference_image_data ? { reference_image_data: piece.reference_image_data } : {}),
         dimensions: piece.dimensions ?? null,

@@ -5,6 +5,7 @@ const material = (id: string, name: string) => ({ id, name, category: "Wood", br
 const item: ViewingRoomChoice = { id: "00000000-0000-0000-0000-000000000001", product_name: "Rift CTS", category: null, subcategory: null, image_url: null, dimensions: null, width_mm: null, height_mm: null, depth_mm: null, glb_url: null, lead_time: "16 weeks", materials: { base: material("oak", "Ebonized Oak"), top: material("stone", "Brown Travertine"), "default-143": material("143", "143") }, retail_price: 32398.30, retail_price_from: false, finish_options: [], size_options: [] };
 describe("private proposal selected data", () => {
   it("uses selected line totals, never the US$700,000 target", () => expect(proposalConfiguredTotal({ package: "Bespoke", currency: "USD", total: 700000, items: [item, { ...item, retail_price: 9016.70 }] })).toBe(4141500));
+  it("multiplies each approved unit price by its exact schedule quantity", () => expect(proposalConfiguredTotal({ package: "Essential", currency: "USD", total: 150000, items: [{ ...item, quantity: 4, retail_price: 2500 }] })).toBe(1000000));
   it("excludes unconfirmed prices from the total without inventing them", () => {
     const snapshot = { package: "Bespoke", currency: "USD", total: 700000, items: [item, { ...item, retail_price: null }] };
     expect(proposalConfiguredTotal(snapshot)).toBe(3239830);

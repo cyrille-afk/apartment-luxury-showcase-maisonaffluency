@@ -43,6 +43,7 @@ export default function ViewingRoomProposalPreview({ open, onOpenChange, tierNam
 }) {
   const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
   const selectedItems = slots.map(slot => ({ slot, piece: choices[slot.id] ?? slot }));
+  const totalUnits = selectedItems.reduce((sum, { slot, piece }) => sum + (piece.quantity ?? slot.quantity ?? 1), 0);
   const hasUnpriced = selectedItems.some(({ piece }) => piece.retail_price == null);
   const heading = tierName ? `${tierName} Collection` : "Selected Collection";
   const trimmedClient = clientName.trim();
@@ -51,7 +52,7 @@ export default function ViewingRoomProposalPreview({ open, onOpenChange, tierNam
       <div className="border-b border-border py-5 pl-12 pr-6 sm:px-6 sm:pr-12">
         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{locked ? "Locked Proposal Summary" : "Proposal Preview"}</p>
         <DialogTitle className="mt-1 font-display text-2xl font-normal">{heading}</DialogTitle>
-        <DialogDescription className="mt-1 text-xs text-muted-foreground">{residence} · {developer} · {selectedItems.length} {selectedItems.length === 1 ? "piece" : "pieces"}</DialogDescription>
+        <DialogDescription className="mt-1 text-xs text-muted-foreground">{residence} · {developer} · {totalUnits} {totalUnits === 1 ? "piece" : "pieces"}</DialogDescription>
         {trimmedClient && <p className="mt-1.5 text-xs text-foreground">Prepared for {trimmedClient}</p>}
       </div>
       <div aria-label="Proposal pieces" className="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-6">
@@ -69,6 +70,7 @@ export default function ViewingRoomProposalPreview({ open, onOpenChange, tierNam
           const attribution = productAttribution({ title: piece.product_name, brandName: piece.brand_name });
           const finishes = previewFinishes(piece);
           const dimensions = piece.dimensions || (piece.width_mm && piece.depth_mm && piece.height_mm ? `W ${piece.width_mm} × D ${piece.depth_mm} × H ${piece.height_mm} mm` : null);
+          const quantity = piece.quantity ?? slot.quantity ?? 1;
           return <article key={slot.id} aria-label={piece.product_name} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
             <div className="flex aspect-square items-center justify-center bg-muted/40 p-2">
               {piece.image_url ? <img src={piece.image_url} alt={piece.product_name} className="size-full object-contain" /> : <span className="text-center text-[10px] text-muted-foreground">Image pending</span>}
@@ -79,7 +81,7 @@ export default function ViewingRoomProposalPreview({ open, onOpenChange, tierNam
                   <h3 className="font-display text-lg leading-snug">{attribution.title}</h3>
                   {attribution.designer && <p className="text-xs text-muted-foreground">{attribution.designer}</p>}
                 </div>
-                <p className="text-sm">{piece.retail_price == null ? "Price to be confirmed" : `${piece.retail_price_from ? "From " : ""}${money(piece.retail_price)}`}</p>
+                <div className="text-right"><p className="text-sm">{piece.retail_price == null ? "Price to be confirmed" : `${piece.retail_price_from ? "From " : ""}${money(piece.retail_price * quantity)}`}</p><p className="text-xs text-muted-foreground">Quantity · {quantity}{piece.retail_price != null && quantity > 1 ? ` · ${money(piece.retail_price)} each` : ""}</p></div>
               </div>
               {piece.id !== slot.id && <p className="text-xs text-muted-foreground">Swapped from {slot.product_name}</p>}
               <p className="text-xs text-muted-foreground">{dimensions ? `${dimensions} · ` : ""}Lead time · {piece.lead_time ?? "To be confirmed"}</p>

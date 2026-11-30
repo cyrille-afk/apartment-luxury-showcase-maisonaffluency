@@ -146,8 +146,8 @@ it("builds payload directly from displayed Stage 3 cards including non-3D items 
       roomRenderId: room.id,
       choices,
       activePieces: [
-        { slot_id: "living", product_id: "living", product_name: "Rift CTS", brand_name: "Kerstens", category: "Tables", subcategory: null, studio_image_url: "https://example.com/rift.jpg", dimensions: "108 × 108 × 28 cm", selected_finishes: [], reference_image_data: dataUrl },
-        { slot_id: "chair-non3d", product_id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", category: "Seating", subcategory: "Armchairs", studio_image_url: "https://example.com/amboseli.jpg", dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: "https://example.com/ivory.jpg" }], reference_image_data: dataUrl2 },
+        { slot_id: "living", product_id: "living", product_name: "Rift CTS", brand_name: "Kerstens", category: "Tables", subcategory: null, quantity: 1, studio_image_url: "https://example.com/rift.jpg", dimensions: "108 × 108 × 28 cm", selected_finishes: [], reference_image_data: dataUrl },
+        { slot_id: "chair-non3d", product_id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", category: "Seating", subcategory: "Armchairs", quantity: 1, studio_image_url: "https://example.com/amboseli.jpg", dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: "https://example.com/ivory.jpg" }], reference_image_data: dataUrl2 },
       ],
     },
   }));

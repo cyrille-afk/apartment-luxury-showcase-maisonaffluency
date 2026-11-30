@@ -33,7 +33,7 @@ export function normalizeProposalDetails(input: { clientName?: string | null; pr
 export function proposalConfiguredTotal(snapshot: ViewingRoomProposalSnapshot): number {
   return snapshot.items.reduce((sum, item) => {
     if (item.retail_price == null || !Number.isFinite(item.retail_price) || item.retail_price < 0) return sum;
-    return sum + Math.round(item.retail_price * 100);
+    return sum + Math.round(item.retail_price * (item.quantity ?? 1) * 100);
   }, 0);
 }
 

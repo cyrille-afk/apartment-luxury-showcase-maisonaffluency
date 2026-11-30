@@ -1768,6 +1768,7 @@ export type Database = {
           notes: string | null
           procurement_quote_id: string | null
           product_id: string
+          quantity: number
           saved_via: string
           seen_on_desktop_at: string | null
           sort_order: number
@@ -1787,6 +1788,7 @@ export type Database = {
           notes?: string | null
           procurement_quote_id?: string | null
           product_id: string
+          quantity?: number
           saved_via?: string
           seen_on_desktop_at?: string | null
           sort_order?: number
@@ -1806,6 +1808,7 @@ export type Database = {
           notes?: string | null
           procurement_quote_id?: string | null
           product_id?: string
+          quantity?: number
           saved_via?: string
           seen_on_desktop_at?: string | null
           sort_order?: number

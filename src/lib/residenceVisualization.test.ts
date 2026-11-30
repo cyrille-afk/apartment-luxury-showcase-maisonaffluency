@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { approvedVisualizationPieces, extractStageCardPiece, formatCardDimensions, residenceShellsSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
+import { activePiecesSignature, approvedVisualizationPieces, extractStageCardPiece, formatCardDimensions, residenceShellsSchema, visualizationChoices, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
 import type { ViewingRoomSlot } from "./viewingRoom";
 
 const material = { id: "oak", name: "Brushed Elm", category: "Wood", brand_name: "Delcourt", image_url: "https://example.com/elm.jpg", material_type: null, color_family: null };
@@ -12,6 +12,16 @@ it("requires every buyer collection item exactly once", () => {
   expect(() => approvedVisualizationPieces([slot],[])).toThrow();
   expect(() => approvedVisualizationPieces([slot, { ...slot,id: "second" }],[{slot_id:slot.id,product_id:slot.id},{slot_id:slot.id,product_id:slot.id}])).toThrow();
   expect(approvedVisualizationPieces([slot],[{slot_id:slot.id,product_id:slot.id}])[0]?.product_name).toBe("IBO");
+});
+it("carries exact saved and buyer-selected quantities into room staging", () => {
+  const dining = { ...slot, quantity: 4 };
+  const approved = approvedVisualizationPieces([dining], [{ slot_id: slot.id, product_id: slot.id, quantity: 6 }]);
+  expect(approved[0]?.quantity).toBe(6);
+  expect(visualizationChoices([dining], {})[0]?.quantity).toBe(4);
+  expect(visualizationPlacements(approved)[0]?.quantity).toBe(6);
+  const cards = [extractStageCardPiece(dining, approved[0]!)];
+  expect(cards[0]?.quantity).toBe(6);
+  expect(activePiecesSignature(cards)).not.toBe(activePiecesSignature([{ ...cards[0]!, quantity: 4 }]));
 });
 it("rejects unapproved furniture or finish names before generation", () => {
   expect(() => approvedVisualizationPieces([slot],[{slot_id:slot.id,product_id:"other"}])).toThrow();

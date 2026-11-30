@@ -4,6 +4,7 @@ export type RoomSlotSnapshot = {
   slot_id: string;
   product_id: string;
   product_name: string;
+  quantity: number;
   finish_key: string | null;
   size_key: string | null;
   colourway_id: string | null;
@@ -12,7 +13,7 @@ export type RoomSlotSnapshot = {
 
 export type RoomSelectionDiffItem = {
   slot_id: string;
-  changeKind: "swap" | "finish";
+  changeKind: "swap" | "quantity" | "finish";
   previousProductName: string;
   currentProductName: string;
 };
@@ -44,6 +45,7 @@ export function snapshotRoomChoices(
       slot_id: slot.id,
       product_id: piece.id,
       product_name: piece.product_name,
+      quantity: piece.quantity ?? slot.quantity ?? 1,
       finish_key: piece.finish_key ?? null,
       size_key: piece.size_key ?? null,
       colourway_id: piece.colourway_id ?? null,
@@ -66,6 +68,13 @@ export function diffRoomSelections(
         slot_id: curr.slot_id,
         changeKind: "swap",
         previousProductName: prev?.product_name ?? curr.product_name,
+        currentProductName: curr.product_name,
+      });
+    } else if (prev.quantity !== curr.quantity) {
+      changed.push({
+        slot_id: curr.slot_id,
+        changeKind: "quantity",
+        previousProductName: prev.product_name,
         currentProductName: curr.product_name,
       });
     } else if (

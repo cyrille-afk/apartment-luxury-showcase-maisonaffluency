@@ -16,7 +16,7 @@ export function roomChoices(choices: VisualizationChoice[], slotIds: string[]) {
   return choices.filter(choice => ids.has(choice.slot_id));
 }
 export function roomSelectionKey(choices: VisualizationChoice[], slotIds: string[]) {
-  return JSON.stringify(roomChoices(choices,slotIds).sort((a,b) => a.slot_id.localeCompare(b.slot_id)).map(c => ({ slot_id: c.slot_id, product_id: c.product_id, finish_key: c.finish_key ?? null, size_key: c.size_key ?? null, colourway_id: c.colourway_id ?? null, axis_colours: Object.fromEntries(Object.entries(c.axis_colours ?? {}).sort(([a],[b]) => a.localeCompare(b))) })));
+  return JSON.stringify(roomChoices(choices,slotIds).sort((a,b) => a.slot_id.localeCompare(b.slot_id)).map(c => ({ slot_id: c.slot_id, product_id: c.product_id, ...((c.quantity ?? 1) > 1 ? { quantity: c.quantity } : {}), finish_key: c.finish_key ?? null, size_key: c.size_key ?? null, colourway_id: c.colourway_id ?? null, axis_colours: Object.fromEntries(Object.entries(c.axis_colours ?? {}).sort(([a],[b]) => a.localeCompare(b))) })));
 }
 
 export type SavedRoomPinData = {

@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { requireAiRenderAdmin } from "../_shared/aiRenderAccess.ts";
 import { withCache } from "../_shared/aiCache.ts";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFlooringPhrase, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelSilhouetteCallout, eyeLevelStagingPrompt, STORAGE_EXISTING_SOLID_WALL_RULE, ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE } from "../_shared/eyeLevelPrompt.ts";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFlooringPhrase, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelSilhouetteCallout, eyeLevelStagingPrompt, eyeLevelExactQuantityPrompt, SIDE_TABLE_SEATING_PAIRING_RULE, STORAGE_EXISTING_SOLID_WALL_RULE, ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE } from "../_shared/eyeLevelPrompt.ts";
 import { EYE_LEVEL_FLOORING_OPTIONS, resolveFlooringMaterial, resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
@@ -1276,7 +1276,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
         ? "PRIVATE ROOM SINGLE-PIECE OUTPUT: return one crisp 16:9 eye-level image preserving IMAGE 1 (the current room render) 100% identically except for replacing the single targeted piece with an exact replica of IMAGE 2 (its 512px studio product reference)."
         : "PRIVATE ROOM OUTPUT: return one crisp 16:9 eye-level image matching the 1024px empty room shell (IMAGE 1) and every 512px studio product reference (IMAGE 2 onward), with sharp furniture silhouettes, authentic material detail and exact architectural lines.",
     });
-    if (mode === "product_swap" || mode === "proposal_refine") content.push({ type: "text", text: `FINAL EDIT PRIORITY overrides style and premium quality suggestions: ${ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE} ${STORAGE_EXISTING_SOLID_WALL_RULE} Preserve the COMPLETE IMAGE 1 framing, aspect ratio, lens, daylight, colour, architectural edges and all non-target furniture exactly. Do not zoom, pan, crop, widen, relight or redesign the room. Return one seamless full-frame image; no patches, inset images, overlays or annotations. Change ONLY explicitly requested furniture and necessary contact shadows/reflections.` });
+    if (mode === "product_swap" || mode === "proposal_refine") content.push({ type: "text", text: `FINAL EDIT PRIORITY overrides style and premium quality suggestions: ${ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE} ${STORAGE_EXISTING_SOLID_WALL_RULE} ${eyeLevelExactQuantityPrompt(Array.isArray(placements) ? placements : [])} ${SIDE_TABLE_SEATING_PAIRING_RULE} Preserve the COMPLETE IMAGE 1 framing, aspect ratio, lens, daylight, colour, architectural edges and all non-target furniture exactly. Do not zoom, pan, crop, widen, relight or redesign the room. Return one seamless full-frame image; no patches, inset images, overlays or annotations. Change ONLY explicitly requested furniture and necessary contact shadows/reflections.` });
     if (preparedFrame) {
       const f = preparedFrame.frame;
       content[1] = { type: "image_url", image_url: { url: preparedFrame.imageUrl } };

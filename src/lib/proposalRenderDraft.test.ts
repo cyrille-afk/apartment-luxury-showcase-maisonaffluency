@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { activeEyeLevelShell, cameraHeading, cameraSideNormals, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, EYE_LEVEL_FLOORING_OPTIONS, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, resolveFlooringMaterial, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFunctionalRole, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, eyeLevelZoneGroupingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelExactQuantityPrompt, eyeLevelFlooringInstruction, eyeLevelFunctionalRole, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, eyeLevelZoneGroupingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -165,6 +165,22 @@ describe("eye-level proposal rules", () => {
     expect(prompt).toContain("immediately beside a lounge chair");
     expect(prompt).toContain("LEFT SOLID WALL");
     expect(eyeLevelStagingPrompt(pieces)).toContain("COHESIVE FUNCTIONAL ZONES");
+  });
+  it("enforces exact item counts, six-chair dining placement and tightly paired side tables", () => {
+    const pieces = [
+      { product_name: "OUM Armchair", category: "Seating", subcategory: "Armchairs", quantity: 1 },
+      { product_name: "Jules & Jim Dining Chairs", category: "Seating", subcategory: "Dining Chairs", quantity: 6 },
+      { product_name: "Vence Dining Table", category: "Tables", subcategory: "Dining Tables", quantity: 1 },
+      { product_name: "Moco STS", category: "Tables", subcategory: "Side Tables", quantity: 1 },
+    ];
+    const prompt = eyeLevelStagingPrompt(pieces);
+    expect(prompt).toContain("Render EXACTLY 1 × OUM Armchair");
+    expect(prompt).toContain("Render EXACTLY 6 × Jules & Jim Dining Chairs");
+    expect(prompt).toContain("place 2 along each long side and 1 at each end/head of the Vence Dining Table");
+    expect(prompt).toContain("within 20 cm directly beside the arm of an armchair/lounge_chair or sofa");
+    expect(prompt).toContain("never floating isolated in the open middle of the rug");
+    expect(eyeLevelExactQuantityPrompt(pieces)).toContain("Never invent additional copies");
+    expect(() => eyeLevelExactQuantityPrompt([{ product_name: "OUM Armchair", quantity: 0 }])).toThrow("Invalid exact quantity");
   });
   it("forbids inventing new walls/partitions and snaps sideboards, consoles, and bookshelves to already-existing solid walls only", () => {
     const pieces = [

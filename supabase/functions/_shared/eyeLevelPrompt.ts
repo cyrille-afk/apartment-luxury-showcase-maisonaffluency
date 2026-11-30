@@ -226,9 +226,9 @@ The floor plan (IMAGE 2) only resolves geometry hidden behind IMAGE 1's camera; 
 Camera height exactly ${EYE_LEVEL_HEIGHT_M}m; natural ${EYE_LEVEL_LENS_MM}mm full-frame architectural lens, horizontal optical axis and straight verticals. Output ONE unfurnished eye-level interior photograph, with no plan inset, arrows, labels, collage, watermark or border.`;
 }
 
-export type EyeLevelPlacement = SurfaceProduct & { product_name: string; brand_name?: string; category?: string | null; subcategory?: string | null; dimensions?: string | null; materials?: string | null; material_override?: string | null; room_section?: string | null; target?: EyeLevelTarget; selected_finishes?: { axis: string; name: string; image_url?: string | null }[] };
+export type EyeLevelPlacement = SurfaceProduct & { product_name: string; brand_name?: string; category?: string | null; subcategory?: string | null; quantity?: number; dimensions?: string | null; materials?: string | null; material_override?: string | null; room_section?: string | null; target?: EyeLevelTarget; selected_finishes?: { axis: string; name: string; image_url?: string | null }[] };
 
-export type EyeLevelFunctionalRole = "dining_table" | "dining_chair" | "pendant" | "lounge_chair" | "coffee_table" | "floor_lamp" | "console" | "other";
+export type EyeLevelFunctionalRole = "dining_table" | "dining_chair" | "pendant" | "lounge_chair" | "sofa" | "coffee_table" | "side_table" | "floor_lamp" | "console" | "other";
 export function eyeLevelFunctionalRole(piece: Pick<EyeLevelPlacement, "product_name" | "category" | "subcategory" | "category_role">): EyeLevelFunctionalRole {
   const role = (piece.category_role ?? "").toLowerCase();
   const text = `${role} ${piece.category ?? ""} ${piece.subcategory ?? ""} ${piece.product_name}`.toLowerCase();
@@ -238,19 +238,39 @@ export function eyeLevelFunctionalRole(piece: Pick<EyeLevelPlacement, "product_n
   if (isStorageWallPiece(piece)) return "console";
   if (/\b(?:coffee[\s_-]*tables?|cocktail\s+tables?|centre\s+tables?|center\s+tables?)\b/.test(text)) return "coffee_table";
   if (/\bdining[\s_-]*tables?\b/.test(text) || (/\bdining\b/.test(text) && /\btables?\b/.test(text))) return "dining_table";
+  if (/\b(?:side|end|occasional)[\s_-]*tables?\b/.test(text)) return "side_table";
+  if (/\b(?:sofas?|settees?|loveseats?|sectionals?)\b/.test(text)) return "sofa";
   if (/\b(?:armchairs?|lounge[\s_-]*chairs?|club\s+chairs?|occasional\s+chairs?)\b/.test(text)) return "lounge_chair";
   if (/\bchairs?\b/.test(text) && !/\b(?:armchairs?|lounge|club|occasional|accent|swivel)\b/.test(text)) return "dining_chair";
   return "other";
 }
 
-/** A named inventory and explicit grouping rules prevent dining chairs drifting into the lounge. */
+export const SIDE_TABLE_SEATING_PAIRING_RULE = `SIDE-TABLE PAIRING: Place every side table (including Moco/Mono STS) tucked within 20 cm directly beside the arm of an armchair/lounge_chair or sofa—never floating isolated in the open middle of the rug.`;
+
+export function eyeLevelExactQuantityPrompt(placements: EyeLevelPlacement[]): string {
+  if (!placements.length) return "";
+  const counts = placements.map(piece => {
+    const quantity = piece.quantity ?? 1;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) throw new Error(`Invalid exact quantity for ${piece.product_name}.`);
+    return `- Render EXACTLY ${quantity} × ${piece.product_name}. Never invent additional copies, omit copies, or merge repeated instances.`;
+  });
+  const diningTable = placements.find(piece => eyeLevelFunctionalRole(piece) === "dining_table");
+  const diningArrangement = placements.flatMap(piece => {
+    if (eyeLevelFunctionalRole(piece) !== "dining_chair" || piece.quantity !== 6 || !diningTable) return [];
+    return [`- For the 6 ${piece.product_name}, place 2 along each long side and 1 at each end/head of the ${diningTable.product_name}.`];
+  });
+  return `EXACT ITEM COUNTS — NON-NEGOTIABLE:\n${counts.join("\n")}\n${diningArrangement.join("\n")}`;
+}
+
+/** A named inventory, exact quantities and explicit grouping rules prevent dining chairs drifting into the lounge. */
 export function eyeLevelZoneGroupingPrompt(placements: EyeLevelPlacement[]): string {
   const inventory = placements.map((piece, index) => `${index + 1}. ${piece.product_name} = ${eyeLevelFunctionalRole(piece)}`).join("\n");
   return `COHESIVE FUNCTIONAL ZONES — MANDATORY GROUPING:
 Classify every active item as follows before placing it:
 ${inventory}
+${eyeLevelExactQuantityPrompt(placements)}
 DINING ZONE: Place every dining_table in the dining area. Arrange ALL dining_chair pieces neatly tucked around or beside that same dining table, with seat orientations facing the table and realistic clearances—NEVER strand a dining chair by itself in the foreground lounge or beside the coffee table. Suspend every pendant/chandelier centred directly above the dining table, sharing the table's centre axis. If a pin would isolate a dining chair away from its selected table, correct only that chair's position within the dining zone so the group reads as one usable dining set.
-LOUNGE ZONE: Group all armchair/lounge_chair pieces around the coffee_table in the foreground living zone, oriented toward the table and one another as a conversation group. Place every floor_lamp immediately beside a lounge chair, never in the dining set or blocking glazing/circulation. Keep every console/sideboard flush against the LEFT SOLID WALL (or another ALREADY-EXISTING solid plaster wall shown in the base room shell), rear face parallel to that wall; never against curved glazing and never floating in the room. ${STORAGE_EXISTING_SOLID_WALL_RULE}
+LOUNGE ZONE: Group all armchair/lounge_chair and sofa pieces around the coffee_table in the foreground living zone, oriented toward the table and one another as a conversation group. ${SIDE_TABLE_SEATING_PAIRING_RULE} Place every floor_lamp immediately beside a lounge chair, never in the dining set or blocking glazing/circulation. Keep every console/sideboard flush against the LEFT SOLID WALL (or another ALREADY-EXISTING solid plaster wall shown in the base room shell), rear face parallel to that wall; never against curved glazing and never floating in the room. ${STORAGE_EXISTING_SOLID_WALL_RULE}
 Functional grouping works with the saved pins and architecture: preserve every valid zone assignment, never move a piece through a wall or fixed built-in, and make only the minimum dining-chair correction needed to eliminate an isolated, unusable placement.`;
 }
 
@@ -266,7 +286,7 @@ ${placements.map((p, i) => `${i + 1}. ${p.product_name} by ${p.brand_name || "re
 ${eyeLevelZoneGroupingPrompt(placements)}
 IMMUTABLE ARCHITECTURAL BASE: IMAGE 1 is a supplied interior photograph/render, not a blueprint to reinterpret. ${ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE} Keep its actual camera, lens, crop, every wall/window/door edge, glazing mullion, floor line, ceiling, material, built-in, daylight direction and shadow exactly unchanged. New generated shells use natural ${EYE_LEVEL_LENS_MM}mm eye-level architectural framing; on an uploaded/captured shell preserve its existing camera instead of reprojecting the room. Never introduce ultra-wide 16mm foreground distortion, fisheye or oval stretching when inserting furniture. Only new furniture, its contact shadows/reflections and its physically necessary occlusion may alter the base. Never add, remove, enlarge or move a kitchen island, peninsula, counter, cabinet, partition or opening. No invented islands, fake walls or relocated glass doors. NEVER use an overhead reference camera.
 STRICT VISUAL REPLICA: PRODUCT n MUST replicate IMAGE n+1, its actual studio photograph. Reproduce the EXACT sculptural silhouette, proportions, leg count/shape/spacing, joinery, arms, backrest, cushions, edge profiles, top/base construction and materials visible in that product's own photos. Names and descriptions identify references; NEVER generate furniture from text names alone. Generic chairs, generic consoles, category approximations, simplified geometry, redesigned furniture, borrowing another selected product's silhouette, and substituting a more familiar design are strictly forbidden. Only viewpoint and physically correct perspective may differ, never the product design. Change only the specified finish axes, using their swatches; unspecified axes stay as photographed. Keep independent seat/backrest/frame/top materials distinct. Respect recorded dimensions and plausible scale, floor contact, natural perspective, contact shadows and reflections.
-TRUE RELATIVE SCALE AND LOW PROFILE: use one coherent centimetre scale and the shell's floor perspective for ALL pieces. Compare true W × D × H between the coffee table and surrounding chairs, allowing only correct distance-based perspective scaling. A coffee table recorded at 35 cm must remain strictly below surrounding armchair seat cushions (typically about 42–45 cm, a contextual guide only; recorded seat heights override this range). Never confuse an armchair's total back height with its seat height. Keep the table low, its top/base thickness true to the reference and its footprint proportional to the chairs; never enlarge the table to fill foreground space, raise it to dining height, stretch it into an elongated oval or shrink chairs to accommodate it. Rounded-square (squircle) and compact tables must show their true equal/compact front-to-back depth in floor perspective with distinct softly rounded corners rather than flattening into a long narrow oval. Preserve each distinct selected design exactly once, never substitute another selected chair or duplicate it.
+TRUE RELATIVE SCALE AND LOW PROFILE: use one coherent centimetre scale and the shell's floor perspective for ALL pieces. Compare true W × D × H between the coffee table and surrounding chairs, allowing only correct distance-based perspective scaling. A coffee table recorded at 35 cm must remain strictly below surrounding armchair seat cushions (typically about 42–45 cm, a contextual guide only; recorded seat heights override this range). Never confuse an armchair's total back height with its seat height. Keep the table low, its top/base thickness true to the reference and its footprint proportional to the chairs; never enlarge the table to fill foreground space, raise it to dining height, stretch it into an elongated oval or shrink chairs to accommodate it. Rounded-square (squircle) and compact tables must show their true equal/compact front-to-back depth in floor perspective with distinct softly rounded corners rather than flattening into a long narrow oval. Preserve each distinct selected design in exactly its stated quantity, never substitute another selected chair, omit a requested copy or add an unrequested duplicate.
 SURFACE PLACEMENTS override furniture floor-contact rules for the named rug/artwork ONLY:
 ${surfaces.join("\n") || "No selected 2D surfaces."}
 SPATIAL PIN AUTHORITY: coordinates are percentages of IMAGE 1, origin top-left, x rightward, y downward; they are not blueprint coordinates or metres. Artwork pins identify vertical wall centres, not floor footprints. Rugs use the centre coffee-table floor area with natural furniture occlusion. For other furniture, anchor the ground-contact/footprint centre at its assigned pin and obey its spatial instruction. Do not relocate a piece to make the composition prettier. Scale W × D × H in the recorded units (cm unless explicitly labelled otherwise) using perspective and architectural scale cues; never resize to fill the image. Missing dimensions remain unconfirmed, never fabricated.

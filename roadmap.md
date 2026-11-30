@@ -1,5 +1,11 @@
 # Roadmap
 
+## Stage 3 quantities and paired staging
+- [x] Read each folder item's saved quantity and add minimalist card steppers with immediate line-price and Collection Total updates.
+- [x] Carry quantities into the locked proposal and PDF schedule.
+- [x] Pass exact quantities through every room-render path and enforce dining-chair counts plus side tables within 20 cm of seating.
+- [x] 217 tests pass; typecheck, backend boot/live checks, and isolated desktop/mobile browser checks pass without paid image generation. Live folder quantities verified: dining chairs 4, other pieces 1; the private room remains access-code gated.
+
 ## Stage 3 hotspot dock and exact furniture centers
 - [x] Make every + hotspot select its piece, open the docked Curated Alternatives panel, and retain hover name/maker tooltips.
 - [x] Detect visible furniture centers after every furnished render and both Studio publication paths; save them in residence_room_renders.hotspots without replacing placement guides.

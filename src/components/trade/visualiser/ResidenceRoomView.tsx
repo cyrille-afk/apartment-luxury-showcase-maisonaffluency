@@ -134,7 +134,7 @@ export default function ResidenceRoomView({
           .filter(slot => !changedSlotIds.has(slot.id))
           .map(slot => {
             const piece = selectedPieces[slot.id] ?? slot;
-            return { slot_id: slot.id, product_name: piece.product_name, brand_name: piece.brand_name ?? "", dimensions: piece.dimensions };
+            return { slot_id: slot.id, product_name: piece.product_name, brand_name: piece.brand_name ?? "", dimensions: piece.dimensions, category: piece.category, subcategory: piece.subcategory, quantity: piece.quantity ?? slot.quantity ?? 1 };
           });
         const updated = await surgicalDiffFn({
           data: {
@@ -204,7 +204,7 @@ export default function ResidenceRoomView({
         .filter(other => other.id !== slot.id)
         .map(other => {
           const active = selectedPieces[other.id] ?? other;
-            return { slot_id: other.id, product_name: active.product_name, brand_name: active.brand_name ?? "", dimensions: active.dimensions };
+            return { slot_id: other.id, product_name: active.product_name, brand_name: active.brand_name ?? "", dimensions: active.dimensions, category: active.category, subcategory: active.subcategory, quantity: active.quantity ?? other.quantity ?? 1 };
         });
       const updated = await rerenderPieceFn({
         data: {

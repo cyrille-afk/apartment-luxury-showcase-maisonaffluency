@@ -19,7 +19,7 @@ export default function ViewingRoomAxisFinishes({ slot, draft, disabled, onChang
       const colour = axis.colours.find(c => c.id === (axis.role === role ? colourId : colours[axis.role] ?? current?.id)) ?? axis.colours[0];
       if (colour) colours[axis.role] = colour.id;
     }
-    onChange(viewingRoomSelection(slot, draft.id, next.key, activeSizeKey, undefined, colours));
+    onChange(viewingRoomSelection(slot, draft.id, next.key, activeSizeKey, undefined, colours, draft.quantity));
   };
   return <div className="space-y-4">{roles.map(role => {
     const ranges = new Map<string, typeof selected.axes[number]>();

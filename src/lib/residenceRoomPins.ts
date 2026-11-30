@@ -28,6 +28,7 @@ const DEFAULT_ROLE_ANCHORS: Record<PinRole, Array<{ x: number; y: number }>> = {
   console: [{ x: 14, y: 66 }, { x: 20, y: 64 }],
   coffee_table: [{ x: 46, y: 74 }, { x: 50, y: 76 }],
   lounge_chair: [{ x: 70, y: 68 }, { x: 76, y: 75 }, { x: 32, y: 68 }],
+  sofa: [{ x: 48, y: 72 }, { x: 56, y: 70 }],
   side_table: [{ x: 80, y: 78 }, { x: 64, y: 78 }],
   floor_lamp: [{ x: 84, y: 58 }, { x: 24, y: 56 }],
   rug: [{ x: 44, y: 86 }, { x: 56, y: 86 }],

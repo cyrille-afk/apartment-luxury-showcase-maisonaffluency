@@ -3,6 +3,12 @@ import { viewingRoomSchema, viewingRoomCamera, viewingRoomLeadTime, viewingRoomT
 describe("guest viewing room", () => {
   const original = { id: "slot", retail_price: 100, is_swappable: true, finish_options: [], alternatives: [{ id: "replacement", retail_price: 150, finish_options: [] }] } as unknown as ViewingRoomSlot;
   it("updates the package only by the approved retail difference", () => { expect(viewingRoomTotal(1000, [original], { slot: original.alternatives[0] })).toBe(1050); expect(viewingRoomTotal(1000, [original], {})).toBe(1000); });
+  it("uses saved quantities as the baseline and prices only quantity changes", () => {
+    const dining = { ...original, quantity: 4 } as ViewingRoomSlot;
+    expect(viewingRoomTotal(1000, [dining], {})).toBe(1000);
+    expect(viewingRoomTotal(1000, [dining], { slot: { ...dining, quantity: 6 } })).toBe(1200);
+    expect(viewingRoomTotal(1000, [dining], { slot: { ...dining.alternatives[0]!, quantity: 6 } })).toBe(1500);
+  });
   it("rejects unlinked alternatives rather than trusting submitted prices", () => { expect(() => viewingRoomTotal(1000, [original], { slot: { ...original.alternatives[0], id: "unapproved" } })).toThrow(); });
   it("strips private account fields and token", () => {
     const result = viewingRoomSchema.parse({ name: "Developer", logo: null, hero: null, project_name: "Residence", layouts: [], access_token: "private", user_id: "private", trade_price_cents: 900 });

@@ -2535,6 +2535,20 @@
       "when": 1796078558062,
       "tag": "0361_add_residence_render_hotspots",
       "breakpoints": true
+    },
+    {
+      "idx": 362,
+      "version": "7",
+      "when": 1796079557400,
+      "tag": "0362_add_viewing_room_folder_quantities",
+      "breakpoints": true
+    },
+    {
+      "idx": 363,
+      "version": "7",
+      "when": 1796079592403,
+      "tag": "0363_project_quantities_into_viewing_room_proposals",
+      "breakpoints": true
     }
   ]
 }
