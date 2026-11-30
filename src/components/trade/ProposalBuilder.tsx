@@ -40,6 +40,7 @@ import ReferenceInputsStrip, { type ReferenceStrip } from "./ReferenceInputsStri
 import { EyeLevelCameraPlan } from "./EyeLevelCameraPlan";
 import SaveResidenceShell from "./SaveResidenceShell";
 import PublishResidenceShell from "./PublishResidenceShell";
+import PublishStagedRender from "./PublishStagedRender";
 import EyeLevelPlacementShell from "./EyeLevelPlacementShell";
 import SandboxShellCapture from "./SandboxShellCapture";
 import SaveResidenceRoom from "./SaveResidenceRoom";
@@ -1875,6 +1876,17 @@ export default function ProposalBuilder({
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" disabled={busy || !stagingProducts.length} onClick={() => setCorrectingPiece(true)}><RefreshCw className="size-3.5" />Correct one piece</Button>
                 {renderView === "eye-level" && reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight}><RotateCcw className="size-3.5" />Reverse View · 180°</Button>}
+                {renderView === "eye-level" && isAdmin && rolesLoaded && (
+                  <PublishStagedRender
+                    renderUrl={proposalResult}
+                    shellUrl={approvedEmptyShell}
+                    defaultRoomName={roomZone?.room_name || roomName || "Living Room"}
+                    defaultRoomType={roomZone?.room_type || roomType}
+                    disabled={busy}
+                    renderFilters={effectiveFor(proposalResult)}
+                    shellFilters={effectiveFor(approvedEmptyShell)}
+                  />
+                )}
                 {correctionUndo?.view === renderView && correctionUndo.after === proposalResult && <Button size="sm" variant="ghost" disabled={busy} onClick={undoPieceCorrection}><Undo2 className="size-3.5" />{correctionUndo.productsBefore ? "Undo room edit" : "Undo correction"}</Button>}
               </div>
               {surfaceDialog}

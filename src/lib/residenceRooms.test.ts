@@ -2,8 +2,9 @@ import { beforeEach,expect,it,vi } from "vitest";
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(),from: vi.fn() }));
 vi.mock("@tanstack/react-start",() => ({ createServerFn: () => { const b = { middleware: () => b,inputValidator: () => b,handler: (fn: unknown) => fn };return b; } }));
 vi.mock("@/integrations/supabase/auth-middleware",() => ({ requireSupabaseAuth: {} }));
-import { getSavedResidenceRoom,saveResidenceRoom,listResidenceRoomPackages,listMatchingResidenceRooms } from "./residenceRooms.functions";
+import { getSavedResidenceRoom,saveResidenceRoom,publishStagedRenderToPackage,listResidenceRoomPackages,listMatchingResidenceRooms } from "./residenceRooms.functions";
 import { applySavedRoomPins, residenceKeyplanUrl } from "./residenceRooms";
+import { buildSurgicalRoomDiffHeader, diffRoomSelections, snapshotRoomChoices } from "./residenceRoomDiff";
 type Handler = (args: { data: unknown;context: { supabase: typeof mocks;userId: string } }) => Promise<unknown>;
 beforeEach(() => vi.resetAllMocks());
 it("uses the existing residence floor plan when the 3D plan is unassigned", () => {
@@ -104,4 +105,65 @@ it("restores saved pins onto duplicate furniture instances without colliding",()
   expect(restored[0]?.target).toEqual({ x: 34.4, y: 63.5, instruction: "left chair" });
   expect(restored[1]?.target).toEqual({ x: 67.2, y: 78.0, instruction: "right chair" });
   expect(restored[2]?.target).toEqual({ x: 44.9, y: 76.5, instruction: "" });
+});
+it("only admins can publish a staged render to a package", async () => {
+  mocks.rpc.mockResolvedValue({ data: false, error: null });
+  await expect((publishStagedRenderToPackage as unknown as Handler)({ data: {}, context: { supabase: mocks, userId: "buyer" } })).rejects.toThrow("Admin access required");
+  expect(mocks.from).not.toHaveBeenCalled();
+});
+it("publishes a verified staged render to residence_room_renders while preserving existing shell, camera schematic, and pins", async () => {
+  mocks.rpc.mockResolvedValue({ data: true, error: null });
+  const upsert = vi.fn();
+  const existing = {
+    id: "room-1",
+    room_type: "living_room",
+    shell_url: "https://example.com/shell.png",
+    camera_schematic_url: "https://example.com/schematic.png",
+    camera_schematic_data: { cropBox: { x: 10, y: 10, width: 50, height: 50 }, cameraPos: { x: 20, y: 20 }, targetPos: { x: 40, y: 40 }, floorplanUrl: "https://example.com/plan.png" },
+    slot_ids: ["11111111-1111-4111-8111-111111111111"],
+    placement_targets: { "11111111-1111-4111-8111-111111111111": { x: 45, y: 70, instruction: "" } },
+    selection_signature: "existing-sig",
+    gallery_views: [],
+  };
+  mocks.from.mockImplementation((table: string) => {
+    const result = {
+      data: table === "furniture_packages" ? { id: "pkg-1", moodboard_id: "board-1", residence_layout_id: "layout-1" }
+        : table === "residence_room_renders" ? existing
+        : table === "residence_room_shells" ? null
+        : [{ id: "11111111-1111-4111-8111-111111111111" }],
+      error: null,
+    };
+    const mutation = { select: () => mutation, single: async () => ({ data: { id: "room-1", render_url: "https://example.com/verified-staged.png" }, error: null }) };
+    const chain = { select: () => chain, eq: () => chain, order: () => chain, single: async () => result, maybeSingle: async () => result, then: (fn: (value: typeof result) => unknown) => Promise.resolve(result).then(fn), upsert: (row: unknown, opts?: unknown) => { upsert(row, opts); return mutation; } };
+    return chain;
+  });
+  const out = await (publishStagedRenderToPackage as unknown as Handler)({
+    data: { layoutId: "layout-1", packageId: "pkg-1", roomName: "Living Room", roomType: "living_room", renderUrl: "https://example.com/verified-staged.png" },
+    context: { supabase: mocks, userId: "admin" },
+  });
+  expect(out).toEqual({ id: "room-1", renderUrl: "https://example.com/verified-staged.png" });
+  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({
+    furniture_package_id: "pkg-1",
+    room_name: "Living Room",
+    shell_url: "https://example.com/shell.png",
+    camera_schematic_url: "https://example.com/schematic.png",
+    render_url: "https://example.com/verified-staged.png",
+    placement_targets: existing.placement_targets,
+  }), { onConflict: "furniture_package_id,room_name" });
+});
+it("detects single-item swaps and finish changes and builds an explicit no-extra-furniture preservation prompt", () => {
+  const baseSlots = [
+    { id: "s1", product_name: "Yoma CLW Console", brand_name: "Kerstens", category: null, subcategory: null, image_url: null, dimensions: null, width_mm: null, depth_mm: null, height_mm: null, glb_url: null, lead_time: null, materials: {}, retail_price: 1000, retail_price_from: false, finish_options: [], size_options: [], alternatives: [], is_swappable: true, allow_finish_customization: true },
+    { id: "s2", product_name: "Rift CTS", brand_name: "Kerstens", category: null, subcategory: null, image_url: null, dimensions: null, width_mm: null, depth_mm: null, height_mm: null, glb_url: null, lead_time: null, materials: {}, retail_price: 1000, retail_price_from: false, finish_options: [], size_options: [], alternatives: [], is_swappable: true, allow_finish_customization: true },
+    { id: "s3", product_name: "Pia armchair", brand_name: "Collection Particulière", category: null, subcategory: null, image_url: null, dimensions: null, width_mm: null, depth_mm: null, height_mm: null, glb_url: null, lead_time: null, materials: {}, retail_price: 1000, retail_price_from: false, finish_options: [], size_options: [], alternatives: [], is_swappable: true, allow_finish_customization: true },
+  ];
+  const baseline = snapshotRoomChoices(baseSlots, {});
+  const finishChanged = snapshotRoomChoices(baseSlots, { s3: { ...baseSlots[2]!, finish_key: "2", colourway_id: "galena-13" } });
+  const diff = diffRoomSelections(baseline, finishChanged);
+  expect(diff.changed).toEqual([{ slot_id: "s3", changeKind: "finish", previousProductName: "Pia armchair", currentProductName: "Pia armchair" }]);
+  expect(diff.unchangedNames).toEqual(["Yoma CLW Console", "Rift CTS"]);
+  const header = buildSurgicalRoomDiffHeader({ modifiedNames: ["Pia armchair"], unchangedNames: diff.unchangedNames, hasFinishSwatches: true });
+  expect(header).toContain("Yoma CLW Console, Rift CTS");
+  expect(header).toContain("Do NOT add any extra sofas");
+  expect(header).toContain("Modify ONLY Pia armchair");
 });

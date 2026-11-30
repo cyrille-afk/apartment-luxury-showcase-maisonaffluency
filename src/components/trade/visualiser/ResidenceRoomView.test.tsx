@@ -3,8 +3,8 @@ import { afterEach,beforeEach,expect,it,vi } from "vitest";
 import ResidenceRoomView from "./ResidenceRoomView";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { ViewingRoomSlot } from "@/lib/viewingRoom";
-const mocks = vi.hoisted(() => ({ generate: vi.fn(), rerender: vi.fn(), prepare: vi.fn() }));
-vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate, rerenderResidencePiece: mocks.rerender }));
+const mocks = vi.hoisted(() => ({ generate: vi.fn(), rerender: vi.fn(), surgicalDiff: vi.fn(), prepare: vi.fn() }));
+vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate, rerenderResidencePiece: mocks.rerender, updateResidenceRoomSurgicalDiff: mocks.surgicalDiff }));
 vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
@@ -19,9 +19,75 @@ const slots: ViewingRoomSlot[] = [
   { id: "living",product_name: "Rift CTS",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: "https://example.com/rift.jpg",dimensions: "108 × 108 × 28 cm",width_mm: 1080,depth_mm: 1080,height_mm: 280,glb_url: null,lead_time: "16 weeks",materials: {},retail_price: 31962,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: false,allow_finish_customization: true },
   { id: "dining",product_name: "Dining Table",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: "https://example.com/table.jpg",dimensions: null,width_mm: null,depth_mm: null,height_mm: null,glb_url: null,lead_time: null,materials: {},retail_price: 20000,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: false,allow_finish_customization: true },
 ];
-const room: ResidenceRoom = { id: "room",room_name: "Living Room",room_type: "living_room",shell_url: "https://example.com/shell.jpg",render_url: "https://example.com/render.jpg",slot_ids: ["living"],selection_signature: roomSelectionKey(choices,["living"]) };
+const room: ResidenceRoom = { id: "room",room_name: "Living Room",room_type: "living_room",shell_url: "https://example.com/shell.jpg",render_url: null,slot_ids: ["living"],selection_signature: roomSelectionKey(choices,["living"]) };
+const publishedRoom: ResidenceRoom = { ...room, render_url: "https://example.com/verified-render.jpg" };
 const props = { token: "private-room",packageId: "package",rooms: [room],roomId: "room",onRoom: vi.fn(),choices,slots,disabled: false };
-it("starts with the assigned empty shell even when a matching furnished render exists",() => { render(<ResidenceRoomView {...props} />);expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src",room.shell_url);expect(mocks.generate).not.toHaveBeenCalled(); });
+it("displays the published verified furnished render immediately on load with Update Room View", () => {
+  render(<ResidenceRoomView {...props} rooms={[publishedRoom]} />);
+  expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", publishedRoom.render_url);
+  expect(screen.getByRole("button", { name: "Update Room View" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "View Rift CTS details" })).toBeInTheDocument();
+  expect(mocks.generate).not.toHaveBeenCalled();
+});
+it("starts with the assigned empty shell when no verified furnished render is published yet", () => {
+  render(<ResidenceRoomView {...props} />);
+  expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src", room.shell_url);
+  expect(mocks.generate).not.toHaveBeenCalled();
+});
+it("runs surgical single-item diff on Update Room View when a buyer swaps an item, never full-room regeneration", async () => {
+  const yoma: ViewingRoomSlot = { ...slots[0]!, id: "slot-yoma", product_name: "Yoma CLW Console", brand_name: "Kerstens", image_url: "https://example.com/yoma.jpg" };
+  const rift: ViewingRoomSlot = { ...slots[0]!, id: "slot-rift", product_name: "Rift CTS", brand_name: "Kerstens", image_url: "https://example.com/rift.jpg" };
+  const vence: ViewingRoomSlot = { ...slots[1]!, id: "slot-vence", product_name: "Vence Dining Table", brand_name: "Michel Amar Studio", image_url: "https://example.com/vence.jpg" };
+  const chairSlot: ViewingRoomSlot = { ...slots[1]!, id: "slot-chair", product_name: "Jules & Jim Chair", brand_name: "Michel Amar Studio", image_url: "https://example.com/jules.jpg" };
+  const swappedChair = { ...chairSlot, id: "alt-chair", product_name: "OUM armchair by Christophe Delcourt", brand_name: "Delcourt Collection", image_url: "https://example.com/oum.jpg" };
+  const allSlots = [yoma, rift, vence, chairSlot];
+  const dataUrl = "data:image/jpeg;base64,OUMPHOTO";
+  mocks.prepare.mockResolvedValue({
+    pieces: [{ slot_id: "slot-chair", product_id: "alt-chair", product_name: "OUM armchair by Christophe Delcourt", brand_name: "Delcourt Collection", category: "Tables", subcategory: null, studio_image_url: "https://example.com/oum.jpg", dimensions: null, selected_finishes: [], reference_image_data: dataUrl }],
+    skipped: [],
+  });
+  mocks.surgicalDiff.mockResolvedValue({ id: "diff-job-1", url: "https://example.com/updated-render.jpg" });
+  render(
+    <ResidenceRoomView
+      {...props}
+      rooms={[publishedRoom]}
+      slots={allSlots}
+      selectedPieces={{ "slot-chair": swappedChair }}
+    />,
+  );
+  // Verified render stays visible before clicking Update Room View (never snaps back to empty shell).
+  expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", publishedRoom.render_url);
+  fireEvent.click(screen.getByRole("button", { name: "Update Room View" }));
+  await waitFor(() => expect(mocks.surgicalDiff).toHaveBeenCalledTimes(1));
+  expect(mocks.generate).not.toHaveBeenCalled();
+  expect(mocks.prepare).toHaveBeenCalledWith([expect.objectContaining({ slot_id: "slot-chair", product_name: "OUM armchair by Christophe Delcourt" })]);
+  expect(mocks.surgicalDiff).toHaveBeenCalledWith({
+    data: expect.objectContaining({
+      token: "private-room",
+      packageId: "package",
+      roomRenderId: publishedRoom.id,
+      currentRenderUrl: publishedRoom.render_url,
+      changes: [expect.objectContaining({
+        previousProductName: "Jules & Jim Chair",
+        changeKind: "swap",
+        targetPiece: expect.objectContaining({ product_name: "OUM armchair by Christophe Delcourt", reference_image_data: dataUrl }),
+      })],
+      unchangedPieces: [
+        expect.objectContaining({ product_name: "Yoma CLW Console" }),
+        expect.objectContaining({ product_name: "Rift CTS" }),
+        expect.objectContaining({ product_name: "Vence Dining Table" }),
+      ],
+    }),
+  });
+  expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/updated-render.jpg");
+});
+it("does not trigger any AI generation when clicking Update Room View without changes", () => {
+  render(<ResidenceRoomView {...props} rooms={[publishedRoom]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Update Room View" }));
+  expect(mocks.surgicalDiff).not.toHaveBeenCalled();
+  expect(mocks.generate).not.toHaveBeenCalled();
+  expect(screen.getByRole("status")).toHaveTextContent("Room view already matches your current selection");
+});
 it("switches between room and keyplan without generating or changing the shell", () => {
   render(<ResidenceRoomView {...props} />);
   const roomView = screen.getByRole("button", { name: /^Room View$/ });

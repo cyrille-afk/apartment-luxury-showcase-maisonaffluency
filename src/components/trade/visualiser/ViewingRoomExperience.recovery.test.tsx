@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import ViewingRoomExperience from "./ViewingRoomExperience";
 
 const { readChoices } = vi.hoisted(() => ({ readChoices: vi.fn() }));
-vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, getViewingRoomSubcategoryAlternatives: async () => [], getViewingRoomProductDetails: async () => null, lockViewingRoomProposal: vi.fn(), getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn(), rerenderResidencePiece: vi.fn() }));
+vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, getViewingRoomSubcategoryAlternatives: async () => [], getViewingRoomProductDetails: async () => null, lockViewingRoomProposal: vi.fn(), getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn(), rerenderResidencePiece: vi.fn(), updateResidenceRoomSurgicalDiff: vi.fn() }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
 vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
 vi.mock("../Product3DViewer", () => ({ default: () => null }));

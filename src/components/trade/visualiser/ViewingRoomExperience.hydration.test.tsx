@@ -19,6 +19,7 @@ vi.mock("@/lib/viewingRoom.functions", () => ({
   getResidenceVisualizationShells: vi.fn(),
   generateResidenceVisualization: vi.fn(),
   rerenderResidencePiece: vi.fn(),
+  updateResidenceRoomSurgicalDiff: vi.fn(),
 }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
 vi.mock("@tanstack/react-start", () => {

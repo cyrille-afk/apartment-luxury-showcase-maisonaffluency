@@ -3,8 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, Image, Map as MapIcon, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { generateResidenceVisualization, rerenderResidencePiece } from "@/lib/viewingRoom.functions";
+import { generateResidenceVisualization, rerenderResidencePiece, updateResidenceRoomSurgicalDiff } from "@/lib/viewingRoom.functions";
 import { roomSelectionKey, type ResidenceRoom } from "@/lib/residenceRooms";
+import { diffRoomSelections, snapshotRoomChoices, type RoomSlotSnapshot } from "@/lib/residenceRoomDiff";
 import { extractStageCardPiece, type VisualizationChoice } from "@/lib/residenceVisualization";
 import { prepareAvailableReferenceImages } from "@/lib/productReferenceImages";
 import type { ViewingRoomChoice, ViewingRoomSlot } from "@/lib/viewingRoom";
@@ -17,7 +18,8 @@ import { resolveRoomHotspotPins } from "@/lib/residenceRoomPins";
 export default function ResidenceRoomView({ token, packageId, rooms, roomId, onRoom, choices, slots = [], selectedPieces = {}, disabled, onCustomize }: { token: string; packageId: string; rooms: ResidenceRoom[]; roomId: string; onRoom: (id: string) => void; choices: VisualizationChoice[]; slots?: ViewingRoomSlot[]; selectedPieces?: Record<string, ViewingRoomChoice>; disabled: boolean; onCustomize?: () => void }) {
   const generate = useServerFn(generateResidenceVisualization);
   const rerenderPieceFn = useServerFn(rerenderResidencePiece);
-  const [results, setResults] = useState<Record<string, { url: string; signature: string }>>({});
+  const surgicalDiffFn = useServerFn(updateResidenceRoomSurgicalDiff);
+  const [results, setResults] = useState<Record<string, { url: string; signature: string; snapshot: Record<string, RoomSlotSnapshot> }>>({});
   const { mobileView, selectMobileView, revealRoom } = useResidenceMobileView(token, packageId);
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [rerenderingPinId, setRerenderingPinId] = useState<string | null>(null);
@@ -29,13 +31,81 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
   if (!room) return null;
   const cardSlots = slots;
   const signature = roomSelectionKey(choices, cardSlots.map(slot => slot.id));
+  const defaultSnapshot = snapshotRoomChoices(cardSlots, {});
+  const currentSnapshot = snapshotRoomChoices(cardSlots, selectedPieces);
   const result = results[room.id];
-  const current = result?.signature === signature ? result.url : null;
+  const publishedRenderUrl = room.render_url ?? null;
+  const current = result?.url ?? publishedRenderUrl;
+  const baselineSnapshot = result?.snapshot ?? defaultSnapshot;
+  const diff = current ? diffRoomSelections(baselineSnapshot, currentSnapshot) : { changed: [], unchangedNames: [] };
+  const hasPendingChanges = Boolean(current && diff.changed.length > 0);
   const allRooms = roomId === "all";
   const showSchematic = residenceSchematicMode(room.camera_schematic_data, room.camera_schematic_url, [room.floorplan_url, room.rendered_floorplan_url]) !== null;
   const pins = resolveRoomHotspotPins(cardSlots, selectedPieces, room.placement_targets);
   async function update() {
     if (!room || busy) return;
+    if (current) {
+      if (!diff.changed.length) {
+        setError("");
+        setNotice("Room view already matches your current selection. Swap a piece or change a finish to update.");
+        return;
+      }
+      const request = ++activeRequest.current;
+      setBusy(true); setError(""); setNotice(""); setRerenderError(""); setInlineActivePin(null);
+      try {
+        const changedSlotIds = new Set(diff.changed.map(item => item.slot_id));
+        const changedCards = diff.changed.flatMap(item => {
+          const slot = cardSlots.find(s => s.id === item.slot_id);
+          if (!slot) return [];
+          return [{ item, slot, card: extractStageCardPiece(slot, selectedPieces[slot.id] ?? slot) }];
+        });
+        if (!changedCards.length) throw new Error("The modified piece couldn’t be found in this collection.");
+        const prepared = await prepareAvailableReferenceImages(changedCards.map(entry => entry.card));
+        const readyBySlot = new Map(prepared.pieces.map(piece => [piece.slot_id, piece]));
+        const changes = changedCards.map(({ item, slot, card }) => {
+          const ready = readyBySlot.get(card.slot_id);
+          if (!ready && !card.studio_image_url?.startsWith("https://")) {
+            throw new Error(`${card.product_name}: studio photo could not be prepared.`);
+          }
+          const { image_url: _image, ...targetPiece } = ready ?? card;
+          const pin = pins.find(p => p.id === slot.id);
+          return {
+            targetPiece,
+            previousProductName: item.previousProductName,
+            changeKind: item.changeKind,
+            pin: pin ? { x: pin.x, y: pin.y } : { x: 50, y: 65 },
+          };
+        });
+        const unchangedPieces = cardSlots
+          .filter(slot => !changedSlotIds.has(slot.id))
+          .map(slot => {
+            const piece = selectedPieces[slot.id] ?? slot;
+            return { product_name: piece.product_name, brand_name: piece.brand_name ?? "", dimensions: piece.dimensions };
+          });
+        const updated = await surgicalDiffFn({
+          data: {
+            token,
+            packageId,
+            roomRenderId: room.id,
+            currentRenderUrl: current,
+            changes,
+            unchangedPieces,
+          },
+        });
+        if (activeRequest.current === request) {
+          setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot } }));
+          setNotice(`Updated only ${changes.map(c => c.targetPiece.product_name).join(", ")} while keeping the rest of the room untouched.`);
+          revealRoom();
+        }
+      } catch (e) {
+        if (activeRequest.current === request) {
+          setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry.");
+        }
+      } finally {
+        if (activeRequest.current === request) setBusy(false);
+      }
+      return;
+    }
     const request = ++activeRequest.current;
     setBusy(true); setError(""); setNotice(""); setRerenderError(""); setInlineActivePin(null);
     try {
@@ -54,7 +124,7 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
       const dropped = cards.filter(card => !activePieces.some(piece => piece.slot_id === card.slot_id)).map(card => card.product_name);
       const generated = await generate({ data: { token, packageId, shellUrl: room.shell_url, roomRenderId: room.id, choices, activePieces } });
       if (activeRequest.current === request) {
-        setResults(all => ({ ...all, [room.id]: { url: generated.url, signature } }));
+        setResults(all => ({ ...all, [room.id]: { url: generated.url, signature, snapshot: currentSnapshot } }));
         const skippedNames = dropped.length ? dropped : prepared.skipped.filter(name => !activePieces.some(piece => piece.product_name === name));
         if (skippedNames.length) setNotice(`Staged without ${skippedNames.join(", ")} — photo could not be loaded.`);
         revealRoom();
@@ -94,7 +164,7 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
         },
       });
       if (activeRequest.current === request) {
-        setResults(all => ({ ...all, [room.id]: { url: updated.url, signature } }));
+        setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot } }));
         setNotice(`Re-rendered ${card.product_name} with its exact catalog reference.`);
         setInlineActivePin(null);
       }
@@ -131,9 +201,9 @@ export default function ResidenceRoomView({ token, packageId, rooms, roomId, onR
     </div>}
     {!allRooms && <ResidenceRoomLightbox open={expanded} onOpenChange={setExpanded} imageUrl={current ?? room.shell_url} roomName={room.room_name} staged={Boolean(current)} pins={pins} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} rerenderError={rerenderError} disabled={busy || disabled} />}
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      {!allRooms && <p className="break-words text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</p>}
-      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>Customize Pieces<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 whitespace-normal" variant="outline" disabled={busy || disabled || !cardSlots.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+      {!allRooms && <p className="break-words text-sm text-muted-foreground">{hasPendingChanges ? `Updated ${diff.changed.map(c => c.currentProductName).join(", ")} — click Update Room View` : result ? "Your selected furniture" : publishedRenderUrl ? "Verified residence visualization" : `Empty ${room.room_name.toLowerCase()}`}</p>}
+      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>Customize Pieces<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 whitespace-normal" variant={hasPendingChanges ? "default" : "outline"} disabled={busy || disabled || !cardSlots.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : current ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
     </div>
-    {(busy || Boolean(rerenderingPinId)) && <p role="status" className="text-sm text-muted-foreground">{rerenderingPinId ? "Re-rendering exact catalog piece while keeping the rest of the room untouched…" : "Staging your selected room pieces…"}</p>}{notice && !busy && !rerenderingPinId && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}{(error || rerenderError) && !busy && !rerenderingPinId && <p role="alert" className="text-sm text-destructive">{error || rerenderError}</p>}
+    {(busy || Boolean(rerenderingPinId)) && <p role="status" className="text-sm text-muted-foreground">{rerenderingPinId ? "Re-rendering exact catalog piece while keeping the rest of the room untouched…" : current ? "Updating only the modified piece while keeping the rest of the room identical…" : "Staging your selected room pieces…"}</p>}{notice && !busy && !rerenderingPinId && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}{(error || rerenderError) && !busy && !rerenderingPinId && <p role="alert" className="text-sm text-destructive">{error || rerenderError}</p>}
   </section>;
 }

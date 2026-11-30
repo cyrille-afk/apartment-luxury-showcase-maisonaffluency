@@ -61,7 +61,7 @@ serve(async (req) => {
       const svc = createClient(supabaseUrl, serviceKey);
       const claimed = await svc.from("viewing_room_visualizations").update({ status: "running" }).eq("id",body.viewingRoomRenderId).eq("status","pending").gt("created_at",new Date(Date.now()-300000).toISOString()).select("payload,package_id").single();
       const claimedMode = claimed.data?.payload?.mode;
-      const allowedPrivateMode = claimedMode === "eye_level_proposal" || (claimedMode === "product_swap" && claimed.data?.payload?.singleItemReferenceReplacement === true && claimed.data?.payload?.fullFrameFurnitureEdit === true);
+      const allowedPrivateMode = claimedMode === "eye_level_proposal" || (claimedMode === "product_swap" && claimed.data?.payload?.fullFrameFurnitureEdit === true && (claimed.data?.payload?.singleItemReferenceReplacement === true || claimed.data?.payload?.surgicalDiffEdit === true));
       if (claimed.error || !claimed.data || !allowedPrivateMode) throw new Error("Visualization unavailable");
       const privateJobId = body.viewingRoomRenderId as string;
       releasePrivateJob = async () => {
@@ -104,6 +104,9 @@ serve(async (req) => {
     }
     if (body.singleItemReferenceReplacement === true && (!body.fullFrameFurnitureEdit || mode !== "product_swap" || !Array.isArray(body.swaps) || body.swaps.length !== 1)) {
       throw new Error("Choose exactly one active furniture piece to correct.");
+    }
+    if (body.surgicalDiffEdit === true && (!body.fullFrameFurnitureEdit || mode !== "product_swap" || !Array.isArray(body.swaps) || body.swaps.length === 0 || body.swaps.length > 5)) {
+      throw new Error("Choose between 1 and 5 modified room pieces to update.");
     }
     if (body.roomType && !Object.hasOwn(ROOM_TYPES, body.roomType)) throw new Error("Choose a supported room type.");
     const reverseShell = mode === "eye_level_shell" && body.reverseOfApprovedShell === true;
@@ -821,7 +824,7 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
 
     // Add replacement product images for product_swap mode
     if (mode === "product_swap") {
-      const swaps = body.swaps as { prompt: string; imageUrl: string; productId?: string | null; productName?: string | null }[] | undefined;
+      const swaps = body.swaps as { prompt: string; imageUrl: string; productId?: string | null; productName?: string | null; changeKind?: "swap" | "finish" }[] | undefined;
       const singleImage = body.replacementImageUrl;
       const swapList = swaps && swaps.length > 0
         ? swaps
@@ -829,44 +832,80 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
       const swapTargetNames = swapList
         .map((s) => ("productName" in s && typeof s.productName === "string" ? s.productName : ""))
         .filter(Boolean);
-      if (body.singleItemReferenceReplacement === true) {
-        const swap = swapList[0];
-        const target = swap && (placements || []).find((p: any) => (swap.productId && (p.product_id === swap.productId || p.id === swap.productId)) || (swap.productName && p.product_name === swap.productName));
-        if (!target || !swap?.imageUrl) throw new Error("Choose an active room piece with a studio photo to correct.");
-        if (privateRoomRequest) {
-          const preparedTarget = await preparePrivateProductThumbnail(
-            target.reference_image_data || swap.imageUrl,
-            target.product_name || "Target piece",
-            (url, init) => safeFetch(String(url), init),
-            PRIVATE_ROOM_PRODUCT_MAX_PX,
-            80,
-          );
-          content.push(
-            { type: "text", text: `REFERENCE IMAGE 2 (IMAGE 2): EXACT REPLACEMENT TARGET — ${target.product_name} by ${target.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. ${eyeLevelSilhouetteCallout(target)} Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
-            { type: "image_url", image_url: { url: preparedTarget } },
-          );
-          const extraAngles = getSecondaryPhotos(swap.productId, swap.productName, target.image_url || swap.imageUrl).slice(0, 1);
-          for (const extraUrl of extraAngles) {
-            try {
-              const preparedExtra = await preparePrivateProductThumbnail(
-                extraUrl,
-                `${target.product_name || "Target piece"} secondary angle`,
-                (url, init) => safeFetch(String(url), init),
-                PRIVATE_ROOM_PRODUCT_MAX_PX,
-                80,
-              );
-              content.push(
-                { type: "text", text: `Additional studio angle for ${target.product_name}: confirms exact sculptural silhouette, base/pedestals, and joinery.` },
-                { type: "image_url", image_url: { url: preparedExtra } },
-              );
-            } catch (err) {
-              console.warn(`[axo-gen] skipping secondary private angle for ${target.product_name}:`, err);
+      const isSurgicalOnly = body.singleItemReferenceReplacement === true || body.surgicalDiffEdit === true;
+      if (isSurgicalOnly) {
+        const unchangedList = Array.isArray(body.unchangedPieceNames)
+          ? (body.unchangedPieceNames as unknown[]).filter((n): n is string => typeof n === "string" && n.trim().length > 0)
+          : [];
+        let imageIndex = 2;
+        const targetNamesAttached: string[] = [];
+        for (const swap of swapList) {
+          const target = (placements || []).find((p: any) => (swap.productId && (p.product_id === swap.productId || p.id === swap.productId)) || (swap.productName && p.product_name === swap.productName));
+          if (!target || !swap?.imageUrl) throw new Error("Choose an active room piece with a studio photo to update.");
+          targetNamesAttached.push(target.product_name || swap.productName || "Target piece");
+          if (privateRoomRequest) {
+            const preparedTarget = await preparePrivateProductThumbnail(
+              target.reference_image_data || swap.imageUrl,
+              target.product_name || "Target piece",
+              (url, init) => safeFetch(String(url), init),
+              PRIVATE_ROOM_PRODUCT_MAX_PX,
+              80,
+            );
+            content.push(
+              { type: "text", text: `REFERENCE IMAGE ${imageIndex} (IMAGE ${imageIndex}): EXACT MODIFIED TARGET — ${target.product_name} by ${target.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. ${eyeLevelSilhouetteCallout(target)} Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
+              { type: "image_url", image_url: { url: preparedTarget } },
+            );
+            imageIndex += 1;
+            const finishSwatches = Array.isArray(target.selected_finishes)
+              ? target.selected_finishes.filter((f: any) => typeof f?.image_url === "string" && f.image_url.startsWith("https://")).slice(0, 2)
+              : [];
+            for (const sw of finishSwatches) {
+              try {
+                const preparedSwatch = await preparePrivateProductThumbnail(
+                  sw.image_url,
+                  `${target.product_name || "Target piece"} ${sw.axis || "finish"} swatch`,
+                  (url, init) => safeFetch(String(url), init),
+                  PRIVATE_ROOM_PRODUCT_MAX_PX,
+                  80,
+                );
+                content.push(
+                  { type: "text", text: `Selected ${sw.axis || "finish"} swatch for ${target.product_name}: ${sw.name}. Apply this exact material/colour ONLY to ${target.product_name}.` },
+                  { type: "image_url", image_url: { url: preparedSwatch } },
+                );
+                imageIndex += 1;
+              } catch (err) {
+                console.warn(`[axo-gen] skipping private finish swatch for ${target.product_name}:`, err);
+              }
             }
+            if (swapList.length === 1 && swap.changeKind !== "finish") {
+              const extraAngles = getSecondaryPhotos(swap.productId, swap.productName, target.image_url || swap.imageUrl).slice(0, 1);
+              for (const extraUrl of extraAngles) {
+                try {
+                  const preparedExtra = await preparePrivateProductThumbnail(
+                    extraUrl,
+                    `${target.product_name || "Target piece"} secondary angle`,
+                    (url, init) => safeFetch(String(url), init),
+                    PRIVATE_ROOM_PRODUCT_MAX_PX,
+                    80,
+                  );
+                  content.push(
+                    { type: "text", text: `Additional studio angle for ${target.product_name}: confirms exact sculptural silhouette, base/pedestals, and joinery.` },
+                    { type: "image_url", image_url: { url: preparedExtra } },
+                  );
+                  imageIndex += 1;
+                } catch (err) {
+                  console.warn(`[axo-gen] skipping secondary private angle for ${target.product_name}:`, err);
+                }
+              }
+            }
+          } else {
+            content.push(...await studioFurnitureInputs([{ ...target, image_url: swap.imageUrl, secondary_image_urls: getSecondaryPhotos(swap.productId, swap.productName, swap.imageUrl) }], (url, init) => safeFetch(String(url), init)));
           }
-        } else {
-          content.push(...await studioFurnitureInputs([{ ...target, image_url: swap.imageUrl, secondary_image_urls: getSecondaryPhotos(swap.productId, swap.productName, swap.imageUrl) }], (url, init) => safeFetch(String(url), init)));
         }
-        content.push({ type: "text", text: `SINGLE-ITEM REFERENCE REPLACEMENT: IMAGE 2${privateRoomRequest ? " and any labelled additional angle" : " and its labelled swatches/angles"} belongs ONLY to ${target.product_name}. Make an EXACT visual replica matching ${eyeLevelSilhouetteCallout(target)} All other furniture pieces, lighting, windows, walls and flooring are locked by IMAGE 1; do not move, regenerate or restage any other piece. Replace only the marked instance at its exact pin location. No generic substitute or redesigned furniture.` });
+        const unchangedClause = unchangedList.length
+          ? `Keep the entire room, windows, ${unchangedList.join(", ")}, and all unchanged pieces 100% identical.`
+          : "Keep the entire room, windows, and all unchanged pieces 100% identical.";
+        content.push({ type: "text", text: `SURGICAL SINGLE-ITEM DIFF LOCK: ${unchangedClause} Do NOT add any extra sofas, armchairs, chairs, tables, rugs, lamps, or decor. Modify ONLY ${targetNamesAttached.join(", ")} using the attached studio reference photo(s)${privateRoomRequest ? " and labelled finish swatch(es)" : ""}. Never restage, move, duplicate, or alter any other piece in IMAGE 1.` });
       } else for (const s of swapList.slice(0, 10)) {
         content.push({
           type: "image_url",
@@ -881,7 +920,7 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
           content.push({ type: "image_url", image_url: { url: extraUrl } });
         }
       }
-      if (body.singleItemReferenceReplacement !== true && Array.isArray(placements) && placements.length) content.push(...roomFurnitureReferenceImages(placements, swapTargetNames));
+      if (!isSurgicalOnly && Array.isArray(placements) && placements.length) content.push(...roomFurnitureReferenceImages(placements, swapTargetNames));
     }
 
     // Add overlay product images for composite mode

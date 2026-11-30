@@ -107,3 +107,76 @@ export const saveResidenceRoom = createServerFn({ method: "POST" }).middleware([
   if (saved.error) throw new Error("The room view couldn’t be saved. Please retry.");
   return { id: saved.data.id };
 });
+
+export const publishStagedRenderToPackage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    layoutId: z.string().uuid(),
+    packageId: z.string().uuid(),
+    roomName: z.string().trim().min(1).max(120),
+    roomType: roomTypeSchema.default("living_room"),
+    renderUrl: z.string().url().startsWith("https://").max(4096),
+    shellUrl: z.string().url().startsWith("https://").max(4096).nullable().optional(),
+  }))
+  .handler(async ({ data, context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const pkg = await context.supabase
+      .from("furniture_packages")
+      .select("id, moodboard_id, residence_layout_id")
+      .eq("id", data.packageId)
+      .eq("residence_layout_id", data.layoutId)
+      .single();
+    if (pkg.error || !pkg.data) throw new Error("Choose a package from this residence.");
+    const [existing, assignedShell, board] = await Promise.all([
+      context.supabase
+        .from("residence_room_renders")
+        .select("id, room_type, shell_url, camera_schematic_url, camera_schematic_data, slot_ids, placement_targets, selection_signature, gallery_views")
+        .eq("furniture_package_id", data.packageId)
+        .eq("room_name", data.roomName)
+        .maybeSingle(),
+      context.supabase
+        .from("residence_room_shells")
+        .select("room_type, shell_url, camera_schematic_url, camera_schematic_data")
+        .eq("residence_layout_id", data.layoutId)
+        .eq("room_name", data.roomName)
+        .maybeSingle(),
+      context.supabase
+        .from("client_board_items")
+        .select("id")
+        .eq("board_id", pkg.data.moodboard_id)
+        .order("sort_order"),
+    ]);
+    if (existing.error || assignedShell.error || board.error) {
+      throw new Error("The package room couldn’t load. Please retry.");
+    }
+    const shellUrl = existing.data?.shell_url ?? assignedShell.data?.shell_url ?? data.shellUrl ?? data.renderUrl;
+    const slotIds = existing.data?.slot_ids?.length
+      ? existing.data.slot_ids
+      : (board.data ?? []).map(row => row.id);
+    const signature = existing.data?.selection_signature || roomSelectionKey(
+      slotIds.map(id => ({ slot_id: id, product_id: id })),
+      slotIds,
+    );
+    const saved = await context.supabase
+      .from("residence_room_renders")
+      .upsert({
+        residence_layout_id: data.layoutId,
+        furniture_package_id: data.packageId,
+        room_name: data.roomName,
+        room_type: existing.data?.room_type ?? assignedShell.data?.room_type ?? data.roomType,
+        shell_url: shellUrl,
+        camera_schematic_url: existing.data?.camera_schematic_url ?? assignedShell.data?.camera_schematic_url ?? null,
+        camera_schematic_data: existing.data?.camera_schematic_data ?? assignedShell.data?.camera_schematic_data ?? null,
+        render_url: data.renderUrl,
+        gallery_views: Array.isArray(existing.data?.gallery_views) ? existing.data.gallery_views : [],
+        slot_ids: slotIds,
+        placement_targets: existing.data?.placement_targets ?? {},
+        selection_signature: signature,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "furniture_package_id,room_name" })
+      .select("id, render_url")
+      .single();
+    if (saved.error || !saved.data) throw new Error("The staged render couldn’t be published. Please retry.");
+    return { id: saved.data.id, renderUrl: saved.data.render_url ?? data.renderUrl };
+  });

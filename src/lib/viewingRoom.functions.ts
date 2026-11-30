@@ -7,6 +7,7 @@ import { viewingRoomSchema, viewingRoomItemSchema, viewingRoomSlotSchema, viewin
 import { viewingRoomPath, viewingRoomGatePath, viewingRoomCookieName, isShortViewingRoomCode } from "./viewingRoomLink";
 import { activePiecesSignature, activeRoomPieceSchema, approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
 import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./residenceRooms";
+import { buildSurgicalRoomDiffHeader } from "./residenceRoomDiff";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
 import { eyeLevelFunctionalRole, eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
 
@@ -487,8 +488,14 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
         image_url: "preserved-in-image-1",
         dimensions: p.dimensions ?? null,
       }));
+    const unchangedNames = otherPlacements.map(p => p.product_name);
     const locationHint = pieceZoneLocationHint(data.targetPiece, coords);
-    const swapPrompt = `Replace ONLY ${locationHint} with an EXACT catalog replica of "${data.targetPiece.product_name}"${data.targetPiece.brand_name ? ` by ${data.targetPiece.brand_name}` : ""} shown in IMAGE 2. ${callout}${data.targetPiece.dimensions ? ` Exact dimensions: ${data.targetPiece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase the incorrect or generic piece currently at that location and its shadow, then render the exact catalog replica from IMAGE 2 in natural perspective and matching floor reflections while keeping every other furniture piece, chair, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% untouched.`;
+    const diffHeader = buildSurgicalRoomDiffHeader({
+      modifiedNames: [data.targetPiece.product_name],
+      unchangedNames,
+      hasFinishSwatches: finishes.some(f => Boolean(f.image_url?.startsWith("https://"))),
+    });
+    const swapPrompt = `${diffHeader} Replace ONLY ${locationHint} with an EXACT catalog replica of "${data.targetPiece.product_name}"${data.targetPiece.brand_name ? ` by ${data.targetPiece.brand_name}` : ""} shown in IMAGE 2. ${callout}${data.targetPiece.dimensions ? ` Exact dimensions: ${data.targetPiece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase the incorrect or generic piece currently at that location and its shadow, then render the exact catalog replica from IMAGE 2 in natural perspective and matching floor reflections while keeping every other furniture piece, chair, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% untouched.`;
     const bypassAllowance = await canBypassVisualizationAllowance();
     const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", {
       _package_id: data.packageId,
@@ -497,11 +504,13 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
       _payload: {
         mode: "product_swap",
         singleItemReferenceReplacement: true,
+        surgicalDiffEdit: true,
         fullFrameFurnitureEdit: true,
         browserReferenceImages: true,
         imageUrl: await freshRoomImage(verifiedRenderUrl),
         qualityTier: "standard",
         placements: [targetPlacement, ...otherPlacements],
+        unchangedPieceNames: unchangedNames,
         swaps: [{
           prompt: swapPrompt,
           imageUrl: targetPlacement.reference_image_data || targetPlacement.image_url,
@@ -527,6 +536,156 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
     } catch (err) {
       const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
       throw new Error(reason ? `Couldn’t re-render ${data.targetPiece.product_name} (${reason}). Your room view is unchanged.` : `Couldn’t re-render ${data.targetPiece.product_name}. Your room view is unchanged.`);
+    } finally {
+      if (!completed) await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id", queued.data).in("status", ["pending", "running"]);
+    }
+  });
+
+const surgicalDiffItemSchema = z.object({
+  targetPiece: activeRoomPieceSchema,
+  previousProductName: z.string().trim().min(1).max(200),
+  changeKind: z.enum(["swap", "finish"]),
+  pin: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }),
+});
+
+export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    token: locator,
+    packageId: z.string().uuid(),
+    roomRenderId: z.string().uuid().optional(),
+    currentRenderUrl: z.string().url().max(4096).refine(value => value.startsWith("https://")),
+    changes: z.array(surgicalDiffItemSchema).min(1).max(5),
+    unchangedPieces: z.array(preservedPieceSummarySchema).max(50).default([]),
+  }))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const access = await verifiedRoom(data.token);
+    const layout = access?.room.layouts.find(row => row.packages.some(pkg => pkg.id === data.packageId));
+    if (!access || !layout) throw new Error("Please enter your private access code again.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const normalizedUrl = data.currentRenderUrl.split("?")[0] ?? data.currentRenderUrl;
+    const [vizRows, roomRow] = await Promise.all([
+      supabaseAdmin.from("viewing_room_visualizations").select("image_url").eq("package_id", data.packageId).eq("status", "completed").order("created_at", { ascending: false }).limit(25),
+      data.roomRenderId
+        ? supabaseAdmin.from("residence_room_renders").select("id, render_url, gallery_views, placement_targets").eq("id", data.roomRenderId).eq("residence_layout_id", layout.id).eq("furniture_package_id", data.packageId).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+    if (vizRows.error || roomRow.error) throw new Error("Couldn’t verify the current room view.");
+    const galleryUrls = Array.isArray(roomRow.data?.gallery_views)
+      ? (roomRow.data.gallery_views as Array<{ url?: string }>).map(v => v?.url).filter((u): u is string => Boolean(u))
+      : [];
+    const allowedUrls = [
+      ...(vizRows.data ?? []).map(row => row.image_url).filter((u): u is string => Boolean(u)),
+      ...(roomRow.data?.render_url ? [roomRow.data.render_url] : []),
+      ...galleryUrls,
+    ];
+    const verifiedRenderUrl = allowedUrls.find(url => url === data.currentRenderUrl || (url.split("?")[0] ?? url) === normalizedUrl);
+    if (!verifiedRenderUrl) throw new Error("Open a verified room render before applying item updates.");
+
+    const slotUuids = data.changes
+      .map(c => c.targetPiece.slot_id)
+      .filter((id): id is string => Boolean(id && z.string().uuid().safeParse(id).success));
+    const boardProductBySlot = new Map<string, string>();
+    if (slotUuids.length) {
+      const boardRows = await supabaseAdmin.from("client_board_items").select("id, product_id").in("id", slotUuids);
+      for (const row of boardRows.data ?? []) {
+        if (row.id && row.product_id) boardProductBySlot.set(row.id, row.product_id);
+      }
+    }
+
+    const modifiedNames = data.changes.map(c => c.targetPiece.product_name);
+    const modifiedLower = new Set(modifiedNames.map(n => n.trim().toLowerCase()));
+    const unchangedPlacements = data.unchangedPieces
+      .filter(p => !modifiedLower.has(p.product_name.trim().toLowerCase()))
+      .map(p => ({
+        product_name: p.product_name,
+        brand_name: p.brand_name ?? "",
+        image_url: "preserved-in-image-1",
+        dimensions: p.dimensions ?? null,
+      }));
+    const unchangedNames = unchangedPlacements.map(p => p.product_name);
+    const hasFinishSwatches = data.changes.some(c =>
+      (c.targetPiece.selected_finishes ?? []).some(f => Boolean(f.image_url?.startsWith("https://"))),
+    );
+    const diffHeader = buildSurgicalRoomDiffHeader({ modifiedNames, unchangedNames, hasFinishSwatches });
+
+    const targetPlacements: Json[] = [];
+    const swaps: Array<{ prompt: string; imageUrl: string; productId: string | null; productName: string; changeKind: "swap" | "finish" }> = [];
+    for (const change of data.changes) {
+      const piece = change.targetPiece;
+      const resolvedProductId = (piece.slot_id && (!piece.product_id || piece.product_id === piece.slot_id) ? boardProductBySlot.get(piece.slot_id) : undefined) ?? piece.product_id ?? piece.slot_id ?? null;
+      const savedTarget = piece.slot_id ? (roomRow.data?.placement_targets as Record<string, unknown> | null)?.[piece.slot_id] : undefined;
+      const coords = validEyeLevelTarget(savedTarget) ? { x: savedTarget.x, y: savedTarget.y } : change.pin;
+      const finishes = (piece.selected_finishes ?? []).map(finish => ({ axis: finish.axis, name: finish.name, image_url: finish.image_url ?? null }));
+      const finishText = finishes.map(f => `${f.axis}: ${f.name}`).join("; ");
+      const callout = eyeLevelSilhouetteCallout({
+        product_name: piece.product_name,
+        brand_name: piece.brand_name ?? "",
+        category: piece.category ?? null,
+        subcategory: piece.subcategory ?? null,
+        dimensions: piece.dimensions ?? null,
+        selected_finishes: finishes,
+      });
+      const locationHint = pieceZoneLocationHint(piece, coords);
+      const itemPrompt = change.changeKind === "finish"
+        ? `${diffHeader} Update ONLY the finish/upholstery of "${piece.product_name}" (${locationHint}) to ${finishText || "the selected finish"} matching its attached studio reference photo and finish swatch. Keep "${piece.product_name}" in the exact same position, silhouette, and scale, and keep every other furniture piece, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% identical.`
+        : `${diffHeader} Replace ONLY "${change.previousProductName}" (${locationHint}) with an EXACT catalog replica of "${piece.product_name}"${piece.brand_name ? ` by ${piece.brand_name}` : ""} shown in its attached studio reference photo. ${callout}${piece.dimensions ? ` Exact dimensions: ${piece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase "${change.previousProductName}" and its shadow, then render "${piece.product_name}" in the exact same spot, natural perspective, and lighting while keeping every other furniture piece, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% identical.`;
+      const studioSource = piece.reference_image_data || (piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : "");
+      targetPlacements.push({
+        ...(resolvedProductId ? { id: resolvedProductId, product_id: resolvedProductId } : {}),
+        product_name: piece.product_name,
+        brand_name: piece.brand_name ?? "",
+        category: piece.category ?? null,
+        subcategory: piece.subcategory ?? null,
+        image_url: piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : (piece.reference_image_data ?? ""),
+        ...(piece.reference_image_data ? { reference_image_data: piece.reference_image_data } : {}),
+        dimensions: piece.dimensions ?? null,
+        selected_finishes: finishes,
+      });
+      swaps.push({
+        prompt: itemPrompt,
+        imageUrl: studioSource,
+        productId: resolvedProductId,
+        productName: piece.product_name,
+        changeKind: change.changeKind,
+      });
+    }
+
+    const bypassAllowance = await canBypassVisualizationAllowance();
+    const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", {
+      _package_id: data.packageId,
+      _credential_hash: await credentialHash(access.credential),
+      _selection_signature: `diff:${data.changes.map(c => `${c.changeKind}:${c.targetPiece.slot_id ?? c.targetPiece.product_name}`).join(",")}:${Date.now()}`,
+      _payload: {
+        mode: "product_swap",
+        singleItemReferenceReplacement: data.changes.length === 1,
+        surgicalDiffEdit: true,
+        fullFrameFurnitureEdit: true,
+        browserReferenceImages: true,
+        imageUrl: await freshRoomImage(verifiedRenderUrl),
+        qualityTier: "standard",
+        placements: [...targetPlacements, ...unchangedPlacements],
+        unchangedPieceNames: unchangedNames,
+        swaps,
+      },
+      _bypass_allowance: bypassAllowance,
+    });
+    if (queued.error || !queued.data) throw new Error("A visualization is already running or your hourly allowance is reached. Please try later.");
+    let completed = false;
+    try {
+      const generation = await supabaseAdmin.functions.invoke("axonometric-generate", { body: { viewingRoomRenderId: queued.data } });
+      if (generation.error || generation.data?.error || !generation.data?.storedUrl) {
+        const detail = await extractEdgeFunctionError(generation);
+        throw new Error(detail);
+      }
+      if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
+      const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id", queued.data).select("image_url").single();
+      if (saved.error || !saved.data.image_url) throw new Error(saved.error?.message || "Could not save updated room view.");
+      completed = true;
+      return { id: queued.data, url: saved.data.image_url };
+    } catch (err) {
+      const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
+      throw new Error(reason ? `Couldn’t update the room view (${reason}). Your verified room view is unchanged.` : "Couldn’t update the room view. Your verified room view is unchanged.");
     } finally {
       if (!completed) await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id", queued.data).in("status", ["pending", "running"]);
     }

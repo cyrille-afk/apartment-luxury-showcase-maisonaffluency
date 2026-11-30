@@ -40,6 +40,7 @@ import { AiRenderCompareDialog } from "@/components/trade/AiRenderCompareDialog"
 import { AiRenderPendingQueue, type PendingAxonometricRequest } from "@/components/trade/AiRenderPendingQueue";
 import { AiRenderReferenceStyleControl } from "@/components/trade/AiRenderReferenceStyleControl";
 import PublishResidenceFloorplan from "@/components/trade/PublishResidenceFloorplan";
+import PublishStagedRender from "@/components/trade/PublishStagedRender";
 import {
   DEFAULT_USE_LOCKED_REF_STYLE,
   findReferenceStyleForMode,
@@ -2301,7 +2302,12 @@ const TradeAxonometricWorkspace = () => {
                   />
                 </div>
 
-                {isAdmin && rolesLoaded && <PublishResidenceFloorplan url={result.storedUrl || result.imageUrl} filters={filtersForUrl(result.storedUrl || result.imageUrl)} />}
+                {isAdmin && rolesLoaded && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PublishResidenceFloorplan url={result.storedUrl || result.imageUrl} filters={filtersForUrl(result.storedUrl || result.imageUrl)} />
+                    <PublishStagedRender renderUrl={result.storedUrl || result.imageUrl} renderFilters={filtersForUrl(result.storedUrl || result.imageUrl)} />
+                  </div>
+                )}
 
                 <AxonometricTearSheet
                   renderedImage={result.storedUrl || result.imageUrl}
