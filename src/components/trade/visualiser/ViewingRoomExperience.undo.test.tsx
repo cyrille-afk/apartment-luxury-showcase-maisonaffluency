@@ -52,6 +52,28 @@ it("restores the previous sofa's exact size, finish and retail total", async () 
   expect(screen.getByRole("combobox", { name: "Sofa size" })).toHaveTextContent("W 250 cm");
   expect(screen.getByRole("combobox", { name: "Upholstery" })).toHaveTextContent("Velvet");
 });
+it("tracks only successful alternative selections and swaps, with no private identities or prices", async () => {
+  const track = vi.fn();
+  Object.defineProperty(window, "__lovableEvents", { configurable: true, value: { track } });
+  try {
+    await mount();
+    expect(track).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Swap piece — Original Sofa" }));
+    await selectAlternative("Alternative Sofa");
+    expect(track.mock.calls).toEqual([
+      ["project.viewing_room_alternative_picked", { action: "select", is_original: false }],
+      ["project.viewing_room_piece_swapped", { restored_original: false }],
+    ]);
+    const tab = screen.getByRole("tab", { name: "Curated Alternatives" });
+    fireEvent.mouseDown(tab, { button: 0, ctrlKey: false });
+    fireEvent.click(tab);
+    fireEvent.click(screen.getByRole("button", { name: "Restore Original Piece" }));
+    expect(track.mock.calls.slice(2)).toEqual([
+      ["project.viewing_room_alternative_picked", { action: "select", is_original: true }],
+      ["project.viewing_room_piece_swapped", { restored_original: true }],
+    ]);
+  } finally { Reflect.deleteProperty(window, "__lovableEvents"); }
+});
 it("keeps the original collection piece first and tagged when re-swapping", async () => {
   await mount();
   fireEvent.click(screen.getByRole("button", { name: "Swap piece — Original Sofa" }));

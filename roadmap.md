@@ -1,5 +1,9 @@
 # Roadmap
 
+## Stage 3 action analytics
+- [x] Track hover/touch hotspot activations, alternative inspection/selection and successful swaps through the existing visitor analytics.
+- [x] 29 tests pass; 42 catalog entries validate with three new privacy-safe events. Isolated desktop/mobile browser spies confirm hover, one touch activation, inspection and successful swap calls. Live event delivery awaits published visitor activity; no identities, prices or room credentials recorded. Orders paid each month already has project.order_paid coverage.
+
 ## Stage 3 hover discovery
 - [x] Open and retain the alternatives dock on hover, preserving touch activation and explicit close.
 - [x] Keep the original first and rotate up to five exact-subcategory picks on each hover without new catalogue requests.

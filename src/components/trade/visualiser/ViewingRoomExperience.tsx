@@ -151,6 +151,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
     setActive(slot.id);
     setDraft(option.id === (choices[slot.id]?.id ?? slot.id) ? (choices[slot.id] ?? slot) : option);
     setDrawerTab("finishes");
+    if (option.id !== slot.id) window.__lovableEvents?.track?.("project.viewing_room_alternative_picked", { action: "inspect", is_original: false });
   };
   useEffect(() => {
     if (!query.data) return;
@@ -181,6 +182,8 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
       setPreviousPieces(values => ({ ...values, [slot.id]: structuredClone(previous) }));
       setChoices(values => ({ ...values, [slot.id]: selection }));
       if (active === slot.id) { setDraft(selection); setDrawerTab("finishes"); }
+      window.__lovableEvents?.track?.("project.viewing_room_alternative_picked", { action: "select", is_original: option.id === slot.id });
+      window.__lovableEvents?.track?.("project.viewing_room_piece_swapped", { restored_original: option.id === slot.id });
     } catch {
       setFeedback("This alternative couldn’t be selected. Your collection is unchanged.");
     }

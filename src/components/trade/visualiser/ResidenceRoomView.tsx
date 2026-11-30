@@ -68,7 +68,12 @@ export default function ResidenceRoomView({
   const [expanded, setExpanded] = useState(false);
   const activeRequest = useRef(0);
   const selectInlinePin = (id: string | null) => { setInlineActivePin(id); onActivePinChange?.(id); };
-  const hoverInlinePin = (id: string) => { setActivationRevision(revision => revision + 1); selectInlinePin(id); };
+  const hoverInlinePin = (id: string, interaction: "hover" | "click" = "hover") => {
+    if (interaction === "hover" && window.matchMedia("(hover: none)").matches) return;
+    setActivationRevision(revision => revision + 1);
+    selectInlinePin(id);
+    window.__lovableEvents?.track?.("project.viewing_room_hotspot_activated", { interaction });
+  };
   useEffect(() => { setInlineActivePin(null); onActivePinChange?.(null); }, [roomId]);
   useEffect(() => {
     if (!inlineActivePin) return;
@@ -245,7 +250,7 @@ export default function ResidenceRoomView({
           <Button variant="ghost" aria-label={`Tap to expand ${room.room_name}`} onClick={() => setExpanded(true)} className="h-full w-full cursor-zoom-in rounded-none p-0 hover:bg-transparent">
             <img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="h-full w-full object-contain" />
           </Button>
-          {current && <RoomPinOverlay pins={pins} activePin={inlineActivePin} onSelectPin={id => { if (id && id !== inlineActivePin) hoverInlinePin(id); else selectInlinePin(id); }} onHoverPin={hoverInlinePin} staged showPopover={false} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} disabled={busy || disabled} compact />}
+          {current && <RoomPinOverlay pins={pins} activePin={inlineActivePin} onSelectPin={id => { if (id && id !== inlineActivePin) hoverInlinePin(id, "click"); else selectInlinePin(id); }} onHoverPin={hoverInlinePin} staged showPopover={false} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} disabled={busy || disabled} compact />}
         </div>
         <RoomExpandButton onClick={() => setExpanded(true)} />
       </figure>

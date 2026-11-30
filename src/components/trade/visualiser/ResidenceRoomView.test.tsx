@@ -63,6 +63,36 @@ it("displays the published verified furnished render immediately on load with Up
   expect(screen.queryByRole("button", { name: "View Dining Table details" })).not.toBeInTheDocument();
   expect(mocks.generate).not.toHaveBeenCalled();
 });
+it("tracks hotspot hover and click activations without duplicate clicks, close events or private properties", () => {
+  const track = vi.fn();
+  Object.defineProperty(window, "__lovableEvents", { configurable: true, value: { track } });
+  try {
+    render(<ResidenceRoomView {...props} rooms={[publishedRoom]} />);
+    expect(track).not.toHaveBeenCalled();
+    const pin = screen.getByRole("button", { name: "View Rift CTS details" });
+    fireEvent.mouseEnter(pin);
+    fireEvent.click(pin);
+    expect(track.mock.calls).toEqual([["project.viewing_room_hotspot_activated", { interaction: "hover" }]]);
+    fireEvent.click(screen.getByRole("button", { name: "Close curated alternatives" }));
+    fireEvent.click(pin);
+    expect(track.mock.calls).toEqual([
+      ["project.viewing_room_hotspot_activated", { interaction: "hover" }],
+      ["project.viewing_room_hotspot_activated", { interaction: "click" }],
+    ]);
+  } finally { Reflect.deleteProperty(window, "__lovableEvents"); }
+});
+it("does not count a touch device's synthetic mouse-enter as a second hotspot activation", () => {
+  const track = vi.fn();
+  Object.defineProperty(window, "__lovableEvents", { configurable: true, value: { track } });
+  vi.spyOn(window, "matchMedia").mockImplementation(query => ({ matches: query === "(hover: none)", media: query, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() }));
+  try {
+    render(<ResidenceRoomView {...props} rooms={[publishedRoom]} />);
+    const pin = screen.getByRole("button", { name: "View Rift CTS details" });
+    fireEvent.mouseEnter(pin);
+    fireEvent.click(pin);
+    expect(track.mock.calls).toEqual([["project.viewing_room_hotspot_activated", { interaction: "click" }]]);
+  } finally { Reflect.deleteProperty(window, "__lovableEvents"); }
+});
 it("starts with the assigned empty shell when no verified furnished render is published yet", () => {
   render(<ResidenceRoomView {...props} />);
   expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src", room.shell_url);

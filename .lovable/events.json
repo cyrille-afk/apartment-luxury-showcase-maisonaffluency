@@ -1107,6 +1107,58 @@
         }
       }
     },
+    "project.viewing_room_alternative_picked": {
+      "event_schema_version": 1,
+      "description": "A buyer opens an alternative's finishes or successfully selects it in Stage 3, including restoring the original.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "inspect",
+              "select"
+            ],
+            "type": "string"
+          },
+          "is_original": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "is_original"
+        ],
+        "type": "object"
+      }
+    },
+    "project.viewing_room_hotspot_activated": {
+      "event_schema_version": 1,
+      "description": "A Stage 3 hotspot is activated by hover or click; clicking an already hover-activated pin does not double-count.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "interaction": {
+            "enum": [
+              "hover",
+              "click"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "interaction"
+        ],
+        "type": "object"
+      }
+    },
     "project.viewing_room_invite_attempted": {
       "event_schema_version": 1,
       "description": "Admin clicked Send by email for a viewing-room invitation.",
@@ -1194,6 +1246,26 @@
             ]
           }
         }
+      }
+    },
+    "project.viewing_room_piece_swapped": {
+      "event_schema_version": 1,
+      "description": "A Stage 3 buyer successfully changes a piece; rejected, locked, pending and unchanged selections do not count.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "restored_original": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "restored_original"
+        ],
+        "type": "object"
       }
     },
     "project.viewing_room_section_viewed": {
