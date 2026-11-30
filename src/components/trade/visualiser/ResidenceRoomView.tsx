@@ -1,4 +1,4 @@
-import { useRef,useState } from "react";
+import { useEffect,useRef,useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Image, Map, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,18 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
   const generate = useServerFn(generateResidenceVisualization);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
   const [mobileView,setMobileView] = useState<"room" | "keyplan">("room");
+  const viewStorageKey = `ma-residence-mobile-view-v1:${encodeURIComponent(token)}:${encodeURIComponent(packageId)}`;
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(viewStorageKey);
+      setMobileView(saved === "keyplan" ? "keyplan" : "room");
+    } catch { setMobileView("room"); }
+  }, [viewStorageKey]);
+  function selectMobileView(view: "room" | "keyplan") {
+    setMobileView(view);
+    try { window.localStorage.setItem(viewStorageKey, view); }
+    catch { /* View switching remains available when browser storage is blocked. */ }
+  }
   const [busy,setBusy] = useState(false),[error,setError] = useState("");
   const activeRequest = useRef(0);
   const room = rooms.find(r => r.id === roomId) ?? rooms[0];
@@ -46,11 +58,11 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
     finally { if (activeRequest.current === request) setBusy(false); }
   }
   return <section aria-label="Residence room view" className="space-y-4 border-b border-border pb-6 pt-6">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between"><div className="col-span-2 min-w-0 space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");setMobileView("room");onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 min-w-0 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between"><div className="col-span-2 min-w-0 space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 min-w-0 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
       {!allRooms && <Button className="col-span-2 min-h-11 w-full min-w-0 whitespace-normal sm:w-auto" variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
     {!allRooms && <div role="group" aria-label="Residence view" className="grid grid-cols-2 gap-1 border border-border p-1 lg:hidden">
-      <Button variant={mobileView === "room" ? "default" : "ghost"} aria-pressed={mobileView === "room"} className="min-h-11 min-w-0" onClick={() => setMobileView("room")}><Image className="size-4 shrink-0" />Room View</Button>
-      <Button variant={mobileView === "keyplan" ? "default" : "ghost"} aria-pressed={mobileView === "keyplan"} className="min-h-11 min-w-0" onClick={() => setMobileView("keyplan")}><Map className="size-4 shrink-0" />Keyplan</Button>
+      <Button variant={mobileView === "room" ? "default" : "ghost"} aria-pressed={mobileView === "room"} className="min-h-11 min-w-0" onClick={() => selectMobileView("room")}><Image className="size-4 shrink-0" />Room View</Button>
+      <Button variant={mobileView === "keyplan" ? "default" : "ghost"} aria-pressed={mobileView === "keyplan"} className="min-h-11 min-w-0" onClick={() => selectMobileView("keyplan")}><Map className="size-4 shrink-0" />Keyplan</Button>
     </div>}
     {!allRooms && <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
       <figure className={`relative min-w-0 ${mobileView === "room" ? "block" : "hidden lg:block"}`}><img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="aspect-[16/9] max-h-[65dvh] w-full bg-muted/20 object-contain" /><figcaption className="mt-2 break-words text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</figcaption></figure>

@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
 vi.mock("@/lib/productReferenceImages",() => ({ prepareProductReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
-afterEach(() => { cleanup();vi.resetAllMocks(); });
+afterEach(() => { cleanup();vi.restoreAllMocks();vi.resetAllMocks();window.localStorage.clear(); });
 const choices = [{ slot_id: "living",product_id: "console" },{ slot_id: "dining",product_id: "table" }];
 const slots: ViewingRoomSlot[] = [
   { id: "living",product_name: "Rift CTS",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: "https://example.com/rift.jpg",dimensions: "108 × 108 × 28 cm",width_mm: 1080,depth_mm: 1080,height_mm: 280,glb_url: null,lead_time: "16 weeks",materials: {},retail_price: 31962,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: false,allow_finish_customization: true },
@@ -28,6 +28,31 @@ it("switches between room and keyplan without generating or changing the shell",
   expect(roomView).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src", room.shell_url);
   expect(mocks.generate).not.toHaveBeenCalled();
+});
+it("restores the last explicitly selected mobile view on return", () => {
+  for (const view of ["Keyplan", "Room View"]) {
+    const first = render(<ResidenceRoomView {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: view }));
+    first.unmount();
+    const returned = render(<ResidenceRoomView {...props} />);
+    expect(screen.getByRole("button", { name: view })).toHaveAttribute("aria-pressed", "true");
+    expect(mocks.generate).not.toHaveBeenCalled();
+    returned.unmount();
+  }
+});
+it("does not share mobile view preferences across residence collections", () => {
+  const first = render(<ResidenceRoomView {...props} />);
+  fireEvent.click(screen.getByRole("button", { name: "Keyplan" }));
+  first.unmount();
+  render(<ResidenceRoomView {...props} packageId="other-package" />);
+  expect(screen.getByRole("button", { name: /^Room View$/ })).toHaveAttribute("aria-pressed", "true");
+});
+it("keeps mobile switching usable when browser storage is unavailable", () => {
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+  render(<ResidenceRoomView {...props} />);
+  fireEvent.click(screen.getByRole("button", { name: "Keyplan" }));
+  expect(screen.getByRole("button", { name: "Keyplan" })).toHaveAttribute("aria-pressed", "true");
 });
 it("prepares base64 studio references for active room pieces and sends them on Update Room View",async () => {
   const dataUrl = "data:image/jpeg;base64,AAAA";
