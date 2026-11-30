@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { ArrowUpRight, Send } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Turnstile from "@/components/Turnstile";
-import { supabase } from "@/integrations/supabase/client";
 import { categoryUrl } from "@/lib/categorySlugs";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP } from "@/lib/productTaxonomy";
+import { submitViewingRoomAlternativeRequest } from "@/lib/viewingRoomInquiry.functions";
 import type { ViewingRoomChoice } from "@/lib/viewingRoom";
 
 export function alternativeCollectionUrl(piece: Pick<ViewingRoomChoice, "category" | "subcategory" | "product_name">) {
@@ -18,39 +18,51 @@ export function alternativeCollectionUrl(piece: Pick<ViewingRoomChoice, "categor
   return `https://www.maisonaffluency.com${categoryUrl(fallback, null)}`;
 }
 
-export default function ViewingRoomAlternativeRequest({ piece, residence, developer }: { piece: ViewingRoomChoice; residence: string; developer: string }) {
+type Props = { token: string; packageId: string; piece: ViewingRoomChoice; residence: string; developer: string };
+export default function ViewingRoomAlternativeRequest({ token, packageId, piece, residence, developer }: Props) {
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [verification, setVerification] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [sent, setSent] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ message: string; advisorNotified: boolean } | null>(null);
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || sent || !verification || !message.trim() || !name.trim() || !email.trim()) return;
+    if (busy || confirmation || !verification || !message.trim() || !name.trim() || !email.trim()) return;
     setBusy(true); setFeedback("");
     try {
-      const result = await supabase.functions.invoke("send-inquiry", { body: {
-        name: name.trim(), email: email.trim(), firm: "", phone: "", profession: "Other",
-        subject: `Alternative / Price Quote — ${piece.product_name}`,
-        message: `Private Viewing Room: ${developer}\nResidence: ${residence}\nPiece: ${piece.product_name}\n\n${message.trim()}`,
-        productName: piece.product_name, source: "contact_form", turnstileToken: verification,
+      const result = await submitViewingRoomAlternativeRequest({ data: {
+        token, packageId, pieceId: piece.id,
+        name: name.trim(), email: email.trim(), message: message.trim(), turnstileToken: verification,
       } });
-      if (result.error || result.data?.error || result.data?.success === false) throw new Error("Request failed");
-      setSent(true); setFeedback("Your request has been sent to the Maison Affluency advisory team.");
+      setConfirmation({ message: message.trim(), advisorNotified: result.advisorNotified });
     } catch { setFeedback("Your request couldn’t be sent. Please retry or email concierge@maisonaffluency.com."); }
     finally { setBusy(false); }
   }
+
   return <div className="space-y-5 border-t border-border pt-5">
     <Button asChild variant="link" className="h-auto justify-start whitespace-normal px-0 text-left"><a href={alternativeCollectionUrl(piece)} target="_blank" rel="noopener noreferrer">Explore the matching collection<ArrowUpRight className="size-4 shrink-0" /></a></Button>
-    <form onSubmit={event => void submit(event)} className="space-y-3">
+    {confirmation ? <section aria-label="Request confirmation" className="space-y-4 border border-border bg-muted/30 p-5" role="status">
+      <CheckCircle2 className="size-6 text-foreground" strokeWidth={1.5} />
+      <div><h3 className="font-display text-xl">Request sent</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{confirmation.advisorNotified
+        ? "Your advisor has been notified with the selected piece and your request details."
+        : "Your request is saved with our advisory team. The direct advisor notification is delayed; the concierge team has received it."}</p></div>
+      <dl className="space-y-2 border-y border-border py-4 text-sm">
+        <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3"><dt className="text-muted-foreground">Piece</dt><dd>{piece.product_name}</dd></div>
+        <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3"><dt className="text-muted-foreground">Residence</dt><dd>{residence}</dd></div>
+        <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3"><dt className="text-muted-foreground">Request</dt><dd className="whitespace-pre-wrap break-words">{confirmation.message}</dd></div>
+      </dl>
+      <p className="text-xs text-muted-foreground">{developer} · Reply-to email: {email}</p>
+      <Button variant="outline" onClick={() => { setConfirmation(null); setMessage(""); setVerification(""); setFeedback(""); }}><RotateCcw className="size-4" />Send another request</Button>
+    </section> : <form onSubmit={event => void submit(event)} className="space-y-3">
       <label htmlFor="alternative-request" className="block font-display text-lg">Request Alternative / Price Quote</label>
-      <Textarea id="alternative-request" value={message} onChange={event => setMessage(event.target.value)} placeholder="A different piece, preferred finish, or a price quote…" maxLength={1200} required disabled={busy || sent} />
-      <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="alternative-name" className="text-xs">Your name</label><Input id="alternative-name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={100} required disabled={busy || sent} /></div><div className="space-y-1"><label htmlFor="alternative-email" className="text-xs">Email</label><Input id="alternative-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} maxLength={255} required disabled={busy || sent} /></div></div>
-      {!sent && <div className="overflow-x-auto"><Turnstile onVerify={setVerification} onExpire={() => setVerification("")} /></div>}
-      <Button type="submit" variant="outline" disabled={busy || sent || !verification || !message.trim() || !name.trim() || !email.trim()}><Send className="size-4" />{busy ? "Sending…" : sent ? "Request Sent" : "Send Request"}</Button>
+      <Textarea id="alternative-request" value={message} onChange={event => setMessage(event.target.value)} placeholder="A different piece, preferred finish, or a price quote…" maxLength={1200} required disabled={busy} />
+      <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="alternative-name" className="text-xs">Your name</label><Input id="alternative-name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={100} required disabled={busy} /></div><div className="space-y-1"><label htmlFor="alternative-email" className="text-xs">Email</label><Input id="alternative-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} maxLength={255} required disabled={busy} /></div></div>
+      <div className="overflow-x-auto"><Turnstile onVerify={setVerification} onExpire={() => setVerification("")} /></div>
+      <Button type="submit" variant="outline" disabled={busy || !verification || !message.trim() || !name.trim() || !email.trim()}><Send className="size-4" />{busy ? "Sending…" : "Send Request"}</Button>
       {feedback && <p role="status" className="text-sm text-muted-foreground">{feedback}</p>}
-    </form>
+    </form>}
   </div>;
 }

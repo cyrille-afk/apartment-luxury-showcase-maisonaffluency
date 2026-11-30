@@ -9,6 +9,7 @@ import {
   sendTradeRequestWhatsApp,
 } from "../_shared/twilioWhatsAppSender.ts";
 import { googleAccessInquiryAlert, GOOGLE_ACCESS_TEMPLATE_SID } from "../_shared/googleAccessInquiryAlert.ts";
+import { resolveViewingRoomAdvisor } from "../_shared/viewingRoomAdvisor.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -64,6 +65,9 @@ const InquirySchema = z.object({
   ]).optional(),
   attachmentPath: z.string().trim().max(500).optional(),
   websiteOrIg: z.string().trim().max(300).optional(),
+  // Supplied only by the verified private-room server action. The advisor is
+  // always resolved from this credential; buyers never supply a recipient.
+  viewingRoomCredential: z.string().regex(/^[a-zA-Z0-9_-]{20,128}$/).optional(),
 });
 
 const TWILIO_GATEWAY_URL = "https://connector-gateway.lovable.dev/twilio";
@@ -303,7 +307,7 @@ const handler = async (req: Request): Promise<Response> => {
     const {
       name, firm, company, email, phone, message, subject, turnstileToken,
       productId, productSlug, productName, designerName, selectedFinish, source, websiteOrIg,
-      attachmentPath,
+      attachmentPath, viewingRoomCredential,
     } = parsed.data;
 
     // Signed-in callers (e.g. the trade registration form, which submits right
@@ -586,6 +590,49 @@ const handler = async (req: Request): Promise<Response> => {
       if (notifyErr) console.error(`Notification enqueue failed for ${adminEmail}:`, notifyErr);
     }
 
+    // Private-room buyers also notify the advisor who owns the linked project.
+    // This is a direct advisor email, not another staff-copy loop. A queue
+    // failure is reported honestly while the stored inquiry and concierge copy
+    // remain intact.
+    let advisorNotified = false;
+    if (viewingRoomCredential) {
+      try {
+        const advisor = await resolveViewingRoomAdvisor(supabase, viewingRoomCredential);
+        if (advisor) {
+          const context = {
+            developerName: /(?:^|\n)Private Viewing Room:\s*([^\n]+)/i.exec(message)?.[1]?.trim(),
+            residence: /(?:^|\n)Residence:\s*([^\n]+)/i.exec(message)?.[1]?.trim(),
+            collection: /(?:^|\n)Collection:\s*([^\n]+)/i.exec(message)?.[1]?.trim(),
+          };
+          const requestDetails = message.split(/\n\s*\n/).slice(1).join("\n\n").trim() || message;
+          const { data: advisorSend, error: advisorError } = await supabase.functions.invoke("send-transactional-email", {
+            body: {
+              templateName: "viewing-room-advisor-request",
+              recipientEmail: advisor.email,
+              idempotencyKey: `viewing-room-advisor-${idStem}`,
+              templateData: {
+                advisorName: advisor.name,
+                buyerName: name,
+                buyerEmail: email,
+                developerName: context.developerName,
+                projectName: advisor.projectName,
+                residence: context.residence,
+                collection: context.collection,
+                productName,
+                designerName,
+                selectedFinish: resolvedFinish,
+                requestDetails,
+              },
+            },
+          });
+          advisorNotified = !advisorError && advisorSend?.success === true;
+          if (!advisorNotified) console.error("Private-room advisor notification was not queued", { inquiryId: idStem });
+        }
+      } catch (error) {
+        console.error("Private-room advisor notification failed", { inquiryId: idStem, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+
     // 2. Visitor emails: product/contact inquiries get NO confirmation email —
     // a public form must not be usable to deliver caller-written content to an
     // arbitrary address. Trade applications still receive the dedicated
@@ -633,7 +680,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
 
-    return new Response(JSON.stringify({ success: true }), {
+    return new Response(JSON.stringify({ success: true, ...(viewingRoomCredential ? { advisorNotified } : {}) }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
