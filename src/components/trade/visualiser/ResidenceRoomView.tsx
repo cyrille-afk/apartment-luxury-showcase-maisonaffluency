@@ -11,7 +11,6 @@ import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 
 export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean }) {
   const generate = useServerFn(generateResidenceVisualization);
-  const [angle,setAngle] = useState(0);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
   const [busy,setBusy] = useState(false),[error,setError] = useState("");
   const activeRequest = useRef(0);
@@ -19,10 +18,7 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
   if (!room) return null;
   const signature = roomSelectionKey(choices,room.slot_ids);
   const result = results[room.id];
-  const current = result?.signature === signature ? result.url : room.selection_signature === signature ? room.render_url : null;
-  const gallery = room.selection_signature === signature && !result ? room.gallery_views ?? [] : [];
-  const galleryUrl = gallery[angle]?.url;
-  const previous = result?.url ?? room.render_url;
+  const current = result?.signature === signature ? result.url : null;
   const allRooms = roomId === "all";
   async function update() {
     if (!room || busy) return;
@@ -46,10 +42,17 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
     finally { if (activeRequest.current === request) setBusy(false); }
   }
   return <section aria-label="Residence room view" className="space-y-4 border-b border-border pb-6 pt-6">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div className="w-full space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");setAngle(0);onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
-      {!allRooms && <Button variant="outline" disabled={busy || disabled} onClick={() => void update()}><Wand2 className="size-4" />{busy ? "Updating Room View…" : "Update Room View"}</Button>}</div>
-    {!allRooms && <figure className="relative"><img src={galleryUrl ?? current ?? previous ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : previous ? " — previous selection" : " — empty residence"}`} className="aspect-[16/9] max-h-[65dvh] w-full bg-muted/20 object-contain" />{!current && previous && <figcaption className="mt-2 text-sm text-muted-foreground">Previous selection · room view needs updating</figcaption>}{!current && !previous && <figcaption className="mt-2 text-sm text-muted-foreground">Empty {room.room_name.toLowerCase()} · furnished view pending</figcaption>}</figure>}
-    {!allRooms && gallery.length > 0 && <div role="group" aria-label="Room camera angles" className="flex flex-wrap gap-2">{gallery.map((view,i) => <Button key={view.label} variant={angle === i ? "default" : "outline"} aria-pressed={angle === i} onClick={() => setAngle(i)}>{view.label}</Button>)}</div>}
+    <div className="flex flex-wrap items-end justify-between gap-4"><div className="w-full space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
+      {!allRooms && <Button variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+    {!allRooms && <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+      <figure className="relative min-w-0"><img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="aspect-[16/9] max-h-[65dvh] w-full bg-muted/20 object-contain" /><figcaption className="mt-2 text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</figcaption></figure>
+      <aside aria-label="Architectural Keyplan" className="min-w-0 space-y-4 border border-border p-4">
+        <h3 className="font-display text-xl">Architectural Keyplan</h3>
+        <figure className="space-y-2">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
+        <figure className="space-y-2">{room.camera_schematic_url ? <img src={room.camera_schematic_url} alt={`${room.room_name} camera sightline schematic`} className="aspect-[4/3] w-full object-contain" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground">Camera schematic pending</div>}<figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>
+      </aside>
+    </div>}
+    {!allRooms && !room.slot_ids.length && <p className="text-sm text-muted-foreground">Furniture placement for this room is awaiting approval.</p>}
     {busy && <p role="status" className="text-sm text-muted-foreground">Staging your selected room pieces…</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;
 }

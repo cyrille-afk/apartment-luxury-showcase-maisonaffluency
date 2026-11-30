@@ -9090,6 +9090,7 @@ export type Database = {
           floorplan_url: string | null
           id: string
           name: string
+          rendered_floorplan_url: string | null
           room_environment_glb: string | null
           specs_label: string | null
         }
@@ -9100,6 +9101,7 @@ export type Database = {
           floorplan_url?: string | null
           id?: string
           name: string
+          rendered_floorplan_url?: string | null
           room_environment_glb?: string | null
           specs_label?: string | null
         }
@@ -9110,6 +9112,7 @@ export type Database = {
           floorplan_url?: string | null
           id?: string
           name?: string
+          rendered_floorplan_url?: string | null
           room_environment_glb?: string | null
           specs_label?: string | null
         }
@@ -9125,6 +9128,7 @@ export type Database = {
       }
       residence_room_renders: {
         Row: {
+          camera_schematic_url: string | null
           created_at: string
           furniture_package_id: string
           gallery_views: Json
@@ -9140,6 +9144,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          camera_schematic_url?: string | null
           created_at?: string
           furniture_package_id: string
           gallery_views?: Json
@@ -9155,6 +9160,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          camera_schematic_url?: string | null
           created_at?: string
           furniture_package_id?: string
           gallery_views?: Json
@@ -9179,6 +9185,44 @@ export type Database = {
           },
           {
             foreignKeyName: "residence_room_renders_residence_layout_id_fkey"
+            columns: ["residence_layout_id"]
+            isOneToOne: false
+            referencedRelation: "residence_layouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      residence_room_shells: {
+        Row: {
+          camera_schematic_url: string | null
+          id: string
+          residence_layout_id: string
+          room_name: string
+          room_type: string
+          shell_url: string
+          updated_at: string
+        }
+        Insert: {
+          camera_schematic_url?: string | null
+          id?: string
+          residence_layout_id: string
+          room_name: string
+          room_type: string
+          shell_url: string
+          updated_at?: string
+        }
+        Update: {
+          camera_schematic_url?: string | null
+          id?: string
+          residence_layout_id?: string
+          room_name?: string
+          room_type?: string
+          shell_url?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "residence_room_shells_residence_layout_id_fkey"
             columns: ["residence_layout_id"]
             isOneToOne: false
             referencedRelation: "residence_layouts"

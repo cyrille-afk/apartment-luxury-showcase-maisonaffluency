@@ -39,6 +39,7 @@ import { verifyReferenceManifest } from "../../../supabase/functions/_shared/pro
 import ReferenceInputsStrip, { type ReferenceStrip } from "./ReferenceInputsStrip";
 import { EyeLevelCameraPlan } from "./EyeLevelCameraPlan";
 import SaveResidenceShell from "./SaveResidenceShell";
+import PublishResidenceShell from "./PublishResidenceShell";
 import EyeLevelPlacementShell from "./EyeLevelPlacementShell";
 import SandboxShellCapture from "./SandboxShellCapture";
 import SaveResidenceRoom from "./SaveResidenceRoom";
@@ -1783,6 +1784,15 @@ export default function ProposalBuilder({
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
             {reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight} title="Keep this approved room as visual master and rotate its camera 180° in place"><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? "Reversing Approved Room…" : "Reverse View · 180°"}</Button>}
+            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <PublishResidenceShell shellUrl={approvedEmptyShell} roomName={roomZone.room_name} roomType={roomZone.room_type} disabled={busy || !camera || !validEyeLevelCamera(camera)} filters={effectiveFor(approvedEmptyShell)} prepareImages={async () => {
+              if (!approvedEmptyShell || !camera || !user) throw new Error("Approve an empty shell and place its camera first.");
+              const guide = await cropRoomPlan(cameraPlanUrl, roomZone, roomCropCamera(camera, roomZone), effectiveFor(cameraPlanUrl));
+              const [shellUrl, schematicUrl] = await Promise.all([
+                bakeAndUploadFilteredImage(approvedEmptyShell, effectiveFor(approvedEmptyShell)),
+                uploadPrivateTradeAsset(`axonometric-sources/${user.id}/camera-schematic-${crypto.randomUUID()}.png`, guide, "image/png"),
+              ]);
+              return { shellUrl, schematicUrl };
+            }} />}
             {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
               setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setShellApproved(true); setRenderError(null);

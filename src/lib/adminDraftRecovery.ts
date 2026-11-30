@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const developer = z.object({ developer_name: z.string(), developer_logo_url: z.string(), hero_image_url: z.string() });
-const layout = z.object({ name: z.string(), floorplan_url: z.string(), specs_label: z.string(), room_environment_glb: z.string() });
+const layout = z.object({ name: z.string(), floorplan_url: z.string(), rendered_floorplan_url: z.string().optional(), specs_label: z.string(), room_environment_glb: z.string() });
 const packageDraft = z.object({ moodboard_id: z.string(), tier_name: z.string(), package_price: z.string(), currency: z.string(), description: z.string(), lead_time_weeks: z.string().optional(), allow_alternatives: z.boolean().optional() });
 export const adminRecoverySchema = z.object({
   version: z.literal(1), updatedAt: z.number(), developerId: z.string(), layoutId: z.string(),

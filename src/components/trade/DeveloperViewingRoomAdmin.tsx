@@ -25,10 +25,11 @@ import ViewingRoomAccessControls from "./ViewingRoomAccessControls";
 import ViewingRoomInviteDialog from "./ViewingRoomInviteDialog";
 import ViewingRoomInviteActivity from "./ViewingRoomInviteActivity";
 import ViewingRoomLockedProposals from "./ViewingRoomLockedProposals";
+import ResidenceArchitectureEditor from "./ResidenceArchitectureEditor";
 import { useQueryClient } from "@tanstack/react-query";
 
 const emptyDeveloper = { developer_name: "", developer_logo_url: "", hero_image_url: "" };
-const emptyLayout = { name: "", floorplan_url: "", specs_label: "", room_environment_glb: "" };
+const emptyLayout = { name: "", floorplan_url: "", rendered_floorplan_url: "", specs_label: "", room_environment_glb: "" };
 const emptyPackage = (): ViewingRoomPackageDraft => ({ moodboard_id: "", tier_name: "", package_price: "", currency: "EUR", description: "", allow_alternatives: true });
 const currencies = ["EUR", "USD", "SGD", "GBP", "CHF"];
 const money = (cents: number, currency = "EUR") => new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 2 }).format(cents / 100);
@@ -82,7 +83,7 @@ export function DeveloperViewingRoomAdmin({ projectId }: { projectId: string }) 
 
   const chooseLayout = (row?: Tables<"residence_layouts">) => {
     if ((row?.id ?? "") !== layoutId) { setPackages([]); setSavedPackages([]); }
-    setLayoutId(row?.id ?? ""); setLayout(row ? { name: row.name, floorplan_url: row.floorplan_url ?? "", specs_label: row.specs_label ?? "", room_environment_glb: row.room_environment_glb ?? "" } : emptyLayout);
+    setLayoutId(row?.id ?? ""); setLayout(row ? { name: row.name, floorplan_url: row.floorplan_url ?? "", rendered_floorplan_url: row.rendered_floorplan_url ?? "", specs_label: row.specs_label ?? "", room_environment_glb: row.room_environment_glb ?? "" } : emptyLayout);
   };
   useEffect(() => {
     if (!rolesLoaded || !isAdmin) return;
@@ -178,7 +179,7 @@ export function DeveloperViewingRoomAdmin({ projectId }: { projectId: string }) 
     setDeveloperId(recovery.developerId);
     setDeveloper(recovery.developer ?? (targetDeveloper ? { developer_name: targetDeveloper.developer_name, developer_logo_url: targetDeveloper.developer_logo_url ?? "", hero_image_url: targetDeveloper.hero_image_url ?? "" } : emptyDeveloper));
     chooseLayout(targetLayout);
-    if (recovery.layout) { setLayout(recovery.layout); setLayoutOpen(true); }
+    if (recovery.layout) { setLayout({ ...emptyLayout, ...recovery.layout }); setLayoutOpen(true); }
     if (recovery.layoutId === layoutId) { if (recovery.packages) setPackages(recovery.packages); }
     else if (recovery.layoutId) restorePackages.current = recovery;
     if (recovery.assignment) setAssignment(recovery.assignment);
@@ -271,15 +272,17 @@ export function DeveloperViewingRoomAdmin({ projectId }: { projectId: string }) 
     </div>
     <Dialog open={layoutOpen} onOpenChange={setLayoutOpen}><DialogContent className="viewing-room max-h-[90dvh] overflow-y-auto bg-background text-foreground"><DialogHeader><DialogTitle className="font-display text-2xl">{layoutId ? "Edit Residence Layout" : "Add Residence Layout"}</DialogTitle><DialogDescription>{developer.developer_name}</DialogDescription></DialogHeader>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); void runSave(async () => {
-        const values = { developer_project_id: developerId, name: layout.name.trim(), floorplan_url: layout.floorplan_url || null, specs_label: layout.specs_label || null, room_environment_glb: layout.room_environment_glb || null };
+        const values = { developer_project_id: developerId, name: layout.name.trim(), floorplan_url: layout.floorplan_url || null, rendered_floorplan_url: layout.rendered_floorplan_url || null, specs_label: layout.specs_label || null, room_environment_glb: layout.room_environment_glb || null };
         const result = layoutId ? await supabase.from("residence_layouts").update(values).eq("id", layoutId).eq("developer_project_id", developerId).select("id").single() : await supabase.from("residence_layouts").insert(values).select("id").single(); if (result.error) throw result.error; setLayoutId(result.data.id); setLayoutOpen(false);
       }, "Residence layout saved."); }}>
         <div className="space-y-2"><Label htmlFor="residence-name">Layout name</Label><Input id="residence-name" required value={layout.name} disabled={disabled} onChange={event => setLayout({ ...layout, name: event.target.value })} /></div>
         <div className="space-y-2"><Label htmlFor="residence-specs">Room specifications</Label><Input id="residence-specs" placeholder="3 Bed · 2,400 sq ft" value={layout.specs_label} disabled={disabled} onChange={event => setLayout({ ...layout, specs_label: event.target.value })} /></div>
         <div className="space-y-3"><Label htmlFor="residence-plan">Floor plan</Label>{layout.floorplan_url && <img src={layout.floorplan_url} alt="Residence floor plan" className="max-h-48 w-full object-contain" />}<CloudUpload folder={`viewing-room/${projectId}/plans`} accept="image/png,image/jpeg,image/webp" label="Upload floor plan" disabled={disabled} onUpload={urls => setLayout(current => ({ ...current, floorplan_url: urls[0] ?? "" }))} /><Input id="residence-plan" type="text" inputMode="url" value={layout.floorplan_url} disabled={disabled} onChange={event => setLayout({ ...layout, floorplan_url: event.target.value })} /></div>
+        <div className="space-y-3"><Label htmlFor="residence-rendered-plan">3D Rendered Floor Plan</Label>{layout.rendered_floorplan_url && <img src={layout.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="max-h-48 w-full object-contain" />}<CloudUpload folder={`viewing-room/${projectId}/rendered-plans`} accept="image/png,image/jpeg,image/webp" label="Upload 3D Rendered Floor Plan" disabled={disabled} onUpload={urls => setLayout(current => ({ ...current, rendered_floorplan_url: urls[0] ?? "" }))} /><Input id="residence-rendered-plan" inputMode="url" value={layout.rendered_floorplan_url} disabled={disabled} onChange={event => setLayout({ ...layout, rendered_floorplan_url: event.target.value })} /></div>
         <div className="space-y-2"><Label htmlFor="residence-glb">Room environment GLB URL</Label><Input id="residence-glb" type="text" inputMode="url" value={layout.room_environment_glb} disabled={disabled} onChange={event => setLayout({ ...layout, room_environment_glb: event.target.value })} /></div>
         <Button type="submit" variant="studio-primary" disabled={disabled || !developerId || !layout.name.trim()}><Save className="size-4" />Save layout</Button>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       </form>
+      {layoutId && <ResidenceArchitectureEditor key={layoutId} layoutId={layoutId} projectId={projectId} disabled={disabled} />}
     </DialogContent></Dialog>
     <Dialog open={!!assignment} onOpenChange={open => { if (!open) setAssignment(null); }}><DialogContent className="viewing-room max-h-[90dvh] overflow-y-auto bg-background text-foreground"><DialogHeader><DialogTitle className="font-display text-2xl">Assign Moodboard</DialogTitle><DialogDescription>{layout.name}</DialogDescription></DialogHeader>
       {assignment && <form className="space-y-4" onSubmit={event => { event.preventDefault(); const row = assignment.draft;

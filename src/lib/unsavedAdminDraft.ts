@@ -10,8 +10,8 @@ import type { ViewingRoomPackageDraft } from "@/lib/viewingRoomPackages";
 
 export type DeveloperDraft = { developer_name: string; developer_logo_url: string; hero_image_url: string };
 export type SavedDeveloper = { developer_name: string; developer_logo_url: string | null; hero_image_url: string | null } | null;
-export type LayoutDraft = { name: string; floorplan_url: string; specs_label: string; room_environment_glb: string };
-export type SavedLayout = { name: string; floorplan_url: string | null; specs_label: string | null; room_environment_glb: string | null } | null;
+export type LayoutDraft = { name: string; floorplan_url: string; rendered_floorplan_url?: string; specs_label: string; room_environment_glb: string };
+export type SavedLayout = { name: string; floorplan_url: string | null; rendered_floorplan_url?: string | null; specs_label: string | null; room_environment_glb: string | null } | null;
 export type SavedPackageRow = {
   moodboard_id: string;
   tier_name: string;
@@ -44,12 +44,13 @@ export function developerDraftDirty(draft: DeveloperDraft, saved: SavedDeveloper
 export function layoutDraftDirty(draft: LayoutDraft, saved: SavedLayout): boolean {
   if (!saved) {
     return Boolean(
-      text(draft.name) || text(draft.floorplan_url) || text(draft.specs_label) || text(draft.room_environment_glb),
+      text(draft.name) || text(draft.floorplan_url) || text(draft.rendered_floorplan_url) || text(draft.specs_label) || text(draft.room_environment_glb),
     );
   }
   return (
     text(draft.name) !== text(saved.name) ||
     text(draft.floorplan_url) !== text(saved.floorplan_url) ||
+    text(draft.rendered_floorplan_url) !== text(saved.rendered_floorplan_url) ||
     text(draft.specs_label) !== text(saved.specs_label) ||
     text(draft.room_environment_glb) !== text(saved.room_environment_glb)
   );

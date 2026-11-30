@@ -17,3 +17,7 @@ it("keeps an unsaved removal of all packages recoverable", () => {
 it("rejects corrupted and incompatible local records", () => {
   for (const raw of [null, "broken", '{"version":2}', '{"version":1,"packages":"wrong"}']) expect(parseAdminRecovery(raw)).toBeNull();
 });
+it("restores a selected 3D rendered floor plan separately from the blueprint", () => {
+  const layout = { name: "Canaletto Penthouse", floorplan_url: "blueprint.png", rendered_floorplan_url: "axonometric.png", specs_label: "3 Bed", room_environment_glb: "" };
+  expect(parseAdminRecovery(JSON.stringify({ version: 1, updatedAt: 123, developerId: "dev", layoutId: "residence", layout }))?.layout).toEqual(layout);
+});

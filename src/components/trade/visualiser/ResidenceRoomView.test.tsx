@@ -15,30 +15,35 @@ const slots: ViewingRoomSlot[] = [
 ];
 const room: ResidenceRoom = { id: "room",room_name: "Living Room",room_type: "living_room",shell_url: "https://example.com/shell.jpg",render_url: "https://example.com/render.jpg",slot_ids: ["living"],selection_signature: roomSelectionKey(choices,["living"]) };
 const props = { token: "private-room",packageId: "package",rooms: [room],roomId: "room",onRoom: vi.fn(),choices,slots,disabled: false };
-it("displays saved room immediately without a new AI call",() => { render(<ResidenceRoomView {...props} />);expect(mocks.generate).not.toHaveBeenCalled(); });
+it("starts with the assigned empty shell even when a matching furnished render exists",() => { render(<ResidenceRoomView {...props} />);expect(screen.getByRole("img", { name: "Living Room — empty residence" })).toHaveAttribute("src",room.shell_url);expect(mocks.generate).not.toHaveBeenCalled(); });
 it("prepares base64 studio references for active room pieces and sends them on Update Room View",async () => {
   const dataUrl = "data:image/jpeg;base64,AAAA";
   mocks.prepare.mockResolvedValue({ pieces: [{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg",reference_image_data: dataUrl }],inputs: [] });
   mocks.generate.mockResolvedValue({ id: "job",url: "https://example.com/new.jpg" });
   render(<ResidenceRoomView {...props} />);
-  fireEvent.click(screen.getByRole("button",{ name: "Update Room View" }));
+  fireEvent.click(screen.getByRole("button",{ name: "Visualize My Selection" }));
   await waitFor(() => expect(mocks.generate).toHaveBeenCalledWith({ data: { token: "private-room",packageId: "package",shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages: { living: dataUrl } } }));
   expect(mocks.prepare).toHaveBeenCalledWith([{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg" }]);
+  expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/new.jpg");
 });
 it("stops Update Room View before calling the server if a product studio photo fails to encode",async () => {
   mocks.prepare.mockRejectedValue(new Error("Rift CTS: the product photo could not be loaded, so nothing was generated."));
   render(<ResidenceRoomView {...props} />);
-  fireEvent.click(screen.getByRole("button",{ name: "Update Room View" }));
+  fireEvent.click(screen.getByRole("button",{ name: "Visualize My Selection" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Rift CTS: the product photo could not be loaded"));
   expect(mocks.generate).not.toHaveBeenCalled();
 });
-it("locked collections cannot request new room staging",() => { render(<ResidenceRoomView {...props} disabled />);expect(screen.getByRole("button",{ name: "Update Room View" })).toBeDisabled(); });
-it("switches between four saved room angles without generating again",() => {
+it("locked collections cannot request new room staging",() => { render(<ResidenceRoomView {...props} disabled />);expect(screen.getByRole("button",{ name: "Visualize My Selection" })).toBeDisabled(); });
+it("does not expose furnished saved gallery angles before buyer visualization",() => {
   const gallery_views = ["Front-Left","Front-Right","Back-Right","Back-Left"].map((label,i) => ({ label,url: `https://example.com/angle-${i}.png` }));
   render(<ResidenceRoomView {...props} rooms={[{ ...room,gallery_views }]} />);
-  fireEvent.click(screen.getByRole("button",{ name: "Back-Left" }));
-  expect(screen.getByRole("img")).toHaveAttribute("src","https://example.com/angle-3.png");
+  expect(screen.queryByRole("button",{ name: "Back-Left" })).not.toBeInTheDocument();
+  expect(screen.getByRole("img")).toHaveAttribute("src",room.shell_url);
   expect(mocks.generate).not.toHaveBeenCalled();
+});
+it("keeps shell-only room assignments read-only until package placement pins exist",() => {
+  render(<ResidenceRoomView {...props} rooms={[{ ...room,slot_ids: [] }]} />);
+  expect(screen.getByRole("button", { name: "Visualize My Selection" })).toBeDisabled();
 });
 it("does not present saved gallery angles as matching changed furniture",() => {
   render(<ResidenceRoomView {...props} choices={[{ slot_id: "living",product_id: "replacement" }]} rooms={[{ ...room,gallery_views: [{ label: "Front-Left",url: "https://example.com/old.png" }] }]} />);

@@ -39,6 +39,10 @@ it("flags an edited layout and an unsaved new layout with typed content", () => 
   expect(layoutDraftDirty({ name: "", floorplan_url: "", specs_label: "", room_environment_glb: "" }, null)).toBe(false);
   expect(layoutDraftDirty({ name: "Villa", floorplan_url: "", specs_label: "", room_environment_glb: "" }, null)).toBe(true);
 });
+it("tracks rendered floor plan edits independently from the blueprint", () => {
+  expect(layoutDraftDirty({ ...layout, rendered_floorplan_url: "axonometric.png" }, savedLayout)).toBe(true);
+  expect(layoutDraftDirty({ ...layout, rendered_floorplan_url: "axonometric.png" }, { ...layout, rendered_floorplan_url: "axonometric.png" })).toBe(false);
+});
 
 const savedRow: SavedPackageRow = {
   moodboard_id: "b1",

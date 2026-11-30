@@ -1,5 +1,11 @@
 # Roadmap
 
+## Residence shell publishing and Stage 3 keyplan
+- [x] Publish active empty shells and camera schematics to residence rooms with admin-only access; package-independent assignments mirror into saved room renders without changing pins.
+- [x] Add rendered floor plan upload/selection and per-room shell assignment controls to the layout editor, retaining layout draft recovery.
+- [x] Show a 70/30 empty-shell/keyplan view until explicit buyer visualization; shell-only rooms remain read-only until package pins are approved.
+- [x] 62 focused tests pass; signed-in publishing, five-pin preservation, manager readback, rendered plan save, all three buyer images, 2.33 desktop split, empty-shell reload and 390px phone/no-overflow verified. Temporary room assignments removed and original residence plan restored; no AI generation or permanent shell replacement performed.
+
 ## Admin-only AI Render Studio
 - [x] Remove AI Render Studio from Trade navigation, general Tools, project progress and non-admin Visualiser controls; retain the existing nine-stage workflow.
 - [x] Move the studio to `/admin/ai-render-studio` in the Admin navigation, preserve legacy-link redirects and send non-admin direct visits to `/dashboard`.
