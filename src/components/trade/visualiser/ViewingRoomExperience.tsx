@@ -17,7 +17,7 @@ import { viewingRoomTotal, viewingRoomSelection, viewingRoomSizeSelection, viewi
 import { downloadViewingRoomProposal } from "@/lib/viewingRoomProposal";
 import { formatPdfMoney } from "@/lib/pdfFormatting";
 import { viewingRoomSwapsEnabled } from "@/lib/viewingRoomAlternatives";
-import ViewingRoomSwapNotice from "./ViewingRoomSwapNotice";
+import ViewingRoomAlternativeRequest from "./ViewingRoomAlternativeRequest";
 import ViewingRoomProposalPreview from "./ViewingRoomProposalPreview";
 import type { ViewingRoomProposalContext } from "@/lib/viewingRoomProposalData";
 import { readArViewerHandoff } from "@/lib/arViewerHandoff";
@@ -48,6 +48,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const key = useRef<string | null>(null);
   const snapshot = useRef<Awaited<ReturnType<typeof lockViewingRoomProposal>> | null>(null);
   const arRestored = useRef<string | null>(null);
+  const collectionRef = useRef<HTMLElement | null>(null);
   const lock = useServerFn(lockViewingRoomProposal);
   const exportBlender = useServerFn(exportViewingRoomBlenderScene);
   const slots = useMemo<ViewingRoomSlot[]>(() => query.data
@@ -55,11 +56,11 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
     : fallbackItems.map(item => ({ ...item, retail_price: null, retail_price_from: false, finish_options: [], size_options: [], alternatives: [], is_swappable: false, allow_finish_customization: false })), [query.data, fallbackItems]);
   const fallbackById = useMemo(() => new Map(fallbackItems.map(item => [item.id, item])), [fallbackItems]);
   const recommendationsUnavailable = query.isError || (!query.isPending && !query.data);
-  // Saved swap permissions are read once per page load, so a fixed piece may simply be stale state.
-  const fixedCollectionVisible = Boolean(query.data) && !recommendationsUnavailable && slots.some(slot => !slot.is_swappable);
   const current = slots.find(slot => slot.id === active);
   // Server validates each candidate against the slot's saved footprint overrides.
   const alternatives = current?.alternatives ?? [];
+  const collectionRoom = selectedRoom === "all" ? "Residence" : (roomQuery.data?.find(room => room.id === selectedRoom) ?? roomQuery.data?.[0])?.room_name ?? "Residence";
+  const customizePieces = () => collectionRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   const total = viewingRoomTotal(baseTotal, slots, choices);
   const renderChoices = visualizationChoices(slots, choices);
   const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
@@ -149,17 +150,18 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const stageInVisualiserButton = locked && canExportBlenderScene && lockedProposalId ? <Button asChild variant="outline" className="max-w-48 whitespace-normal text-xs sm:max-w-none sm:text-sm"><a href={visualiserProposalPath(lockedProposalId)}><Layers className="size-4 shrink-0" />Stage in Visualiser</a></Button> : null;
   const hideMobileBar = Boolean(query.data && !scrolled && Object.keys(choices).length === 0 && !locked && !feedback);
   return <div className="viewing-room bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
-    <div className="mx-auto max-w-[1500px] px-6 pt-6 md:px-12">
-      {roomQuery.data && roomQuery.data.length > 0 && <ResidenceRoomView key={packageId} token={token} packageId={packageId} rooms={roomQuery.data} roomId={selectedRoom || roomQuery.data[0]?.id || "all"} onRoom={setSelectedRoom} choices={renderChoices} slots={slots} selectedPieces={choices} disabled={busy || locked || !query.data} />}
+    <div className="mx-auto max-w-[1500px] px-6 pt-2 md:px-12">
+      {roomQuery.data && roomQuery.data.length > 0 && <ResidenceRoomView key={packageId} token={token} packageId={packageId} rooms={roomQuery.data} roomId={selectedRoom || roomQuery.data[0]?.id || "all"} onRoom={setSelectedRoom} choices={renderChoices} slots={slots} selectedPieces={choices} disabled={busy || locked || !query.data} onCustomize={customizePieces} />}
       {roomQuery.isError && <div role="status" className="flex flex-wrap items-center gap-3 py-4 text-sm text-muted-foreground">Room views couldn’t load. Your collection is unchanged.<Button variant="outline" disabled={roomQuery.isFetching} onClick={() => void roomQuery.refetch()}><RotateCw className="size-4" />Retry Room Views</Button></div>}
       {recommendationsUnavailable && <div role="status" className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6"><div className="max-w-xl"><p className="font-display text-xl">Recommendations are temporarily unavailable</p><p className="mt-2 text-sm text-muted-foreground">Your collection is still here. You can inspect its pieces and selected materials while we reconnect.{!query.data && " Finish changes and confirmed totals will return when recommendations load."}</p></div>{retryButton}</div>}
-      {fixedCollectionVisible && <div className="pt-6"><ViewingRoomSwapNotice /></div>}
-      <div aria-label="Client editorial collection" className="grid grid-cols-1 gap-x-8 gap-y-12 py-8 sm:grid-cols-2 lg:grid-cols-3">
+      <section ref={collectionRef} aria-label="Client editorial collection" className="scroll-mt-4 pt-5">
+      <h2 className="mb-4 text-xs font-medium uppercase">Curated {collectionRoom} Collection · {slots.length} Pieces</h2>
+      <div className="grid grid-cols-1 gap-x-8 gap-y-12 pb-8 sm:grid-cols-2 lg:grid-cols-3">
         {slots.map(slot => { const piece = choices[slot.id] ?? slot; return <article key={slot.id} className="flex min-w-0 flex-col" aria-label={piece.product_name}>
           <div className="relative aspect-[4/5] bg-muted/40">
             {productHas3dModel(piece.glb_url) && <Product3dBadge glbUrl={piece.glb_url} productName={piece.product_name} onOpen={() => openPiece(slot)} className="left-3 top-3 z-10" />}
             <Button variant="ghost" aria-label={`Materials and finishes for ${piece.product_name}`} onClick={() => openPiece(slot)} className="h-full w-full rounded-none p-6 hover:bg-transparent">{piece.image_url ? <img src={piece.image_url} alt={piece.product_name} className="h-full w-full object-contain" loading="lazy" /> : <span className="text-muted-foreground">Image pending</span>}</Button>
-            {slot.is_swappable && <Button variant="outline" disabled={busy || locked} className="absolute right-3 top-3 z-10 h-auto gap-1.5 rounded-none border-border/60 bg-background/85 px-2.5 py-1.5 text-[10px] uppercase backdrop-blur-sm" aria-label={`Swap piece — ${piece.product_name}`} onClick={() => openPiece(slot, "alternatives")}><ArrowLeftRight className="size-3.5" strokeWidth={1.5} />SWAP PIECE</Button>}
+            <Button variant="outline" disabled={busy || locked} className="absolute right-3 top-3 z-10 h-auto gap-1.5 rounded-none border-border/60 bg-background/85 px-2.5 py-1.5 text-[10px] uppercase backdrop-blur-sm" aria-label={`Swap piece — ${piece.product_name}`} onClick={() => openPiece(slot, "alternatives")}><ArrowLeftRight className="size-3.5" strokeWidth={1.5} />SWAP PIECE</Button>
           </div>
           <div className="mt-4 flex flex-1 flex-col gap-3"><h2 className="font-display text-xl">{piece.product_name}</h2>
             <div className="flex min-h-6 flex-wrap gap-2">{viewingRoomCardSwatches(piece, fallbackById.get(slot.id)).map(material => <span key={material.id} title={material.name} className="size-6 shrink-0 overflow-hidden rounded-full border border-border"><img src={material.image_url ?? ""} alt={material.name} className="size-full object-cover" /></span>)}</div>
@@ -170,6 +172,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
           </div>
         </article>; })}
       </div>
+      </section>
     </div>
     <div data-mobile-bar-visible={hideMobileBar ? "false" : "true"} className={`fixed inset-x-0 bottom-0 z-40 grid ${blenderExportButton ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_auto]"} items-center gap-2 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:pointer-events-auto md:flex md:flex-wrap md:translate-y-0 md:justify-between md:px-6 md:opacity-100 ${hideMobileBar ? "pointer-events-none translate-y-full opacity-0" : "pointer-events-auto translate-y-0 opacity-100"}`}>
       <div><p className="text-xs text-muted-foreground">Collection Total</p><p className="font-display text-lg sm:text-2xl" aria-label="Collection Total" aria-live="polite">{query.data ? money(total) : "Awaiting confirmed prices"}</p></div>
@@ -208,14 +211,16 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
           </div>
           </TabsContent>
           <TabsContent value="alternatives" className="space-y-4 pt-4">
-            {recommendationsUnavailable ? <div className="space-y-4"><p className="text-sm text-muted-foreground">We couldn’t refresh recommendations. Your current piece and selections are unchanged.</p>{retryButton}<Button variant="ghost" onClick={() => setDrawerTab("finishes")}>Return to materials &amp; finishes</Button></div> : !current.is_swappable ? <div className="space-y-4"><p className="text-sm text-muted-foreground">This piece is part of the fixed collection.</p><ViewingRoomSwapNotice compact /></div> : !alternatives.length ? <div className="space-y-4"><p className="text-sm text-muted-foreground">No footprint-compatible alternatives are currently available. You can keep this piece and explore its selected materials.</p><Button variant="ghost" onClick={() => setDrawerTab("finishes")}>Return to materials &amp; finishes</Button></div> : alternatives.map(option => {
+            {recommendationsUnavailable && <div className="space-y-4"><p className="text-sm text-muted-foreground">Your current piece and selections are unchanged. Alternatives couldn’t load.</p>{retryButton}</div>}
+            {!recommendationsUnavailable && current.is_swappable && current.retail_price != null && alternatives.length > 0 ? alternatives.map(option => {
               const selectedPiece = choices[current.id] ?? current;
               const delta = option.retail_price != null && selectedPiece.retail_price != null ? option.retail_price - selectedPiece.retail_price : null;
               return <article key={option.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-b border-border py-4">
                 {option.image_url ? <img src={option.image_url} alt={option.product_name} className="aspect-square w-20 object-contain" /> : <div className="size-20 bg-muted" />}
                 <div className="min-w-0 space-y-2"><h3 className="font-display text-lg">{option.product_name}</h3><p className="text-xs text-muted-foreground">{option.dimensions ?? "Dimensions to be confirmed"}</p><p className="text-sm">{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</p>{delta != null && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-xs" aria-label="Price difference">{delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`}</span>}<Button variant="outline" className="h-auto w-full whitespace-normal py-2 text-xs" disabled={busy || locked || current.retail_price == null || option.retail_price == null || selectedPiece.id === option.id} onClick={() => selectAlternative(current, option.id)}>{selectedPiece.id === option.id ? "Selected" : "Select Alternative"}</Button></div>
               </article>;
-            })}
+            }) : <p className="text-sm text-muted-foreground">{draft.retail_price == null ? "Your advisor can confirm pricing and suggest a suitable alternative." : "Your advisor can curate a compatible alternative for this piece."}</p>}
+            {(!current.is_swappable || !alternatives.length || draft.retail_price == null || recommendationsUnavailable || alternatives.some(option => option.retail_price == null)) && <ViewingRoomAlternativeRequest key={draft.id} piece={draft} residence={residence} developer={developer} />}
             {current.is_swappable && (choices[current.id]?.id ?? current.id) !== current.id && <Button variant="ghost" disabled={busy || locked} onClick={() => selectAlternative(current, current.id)}>Restore original piece</Button>}
           </TabsContent>
           </Tabs>

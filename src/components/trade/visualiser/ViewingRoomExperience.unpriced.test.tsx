@@ -22,3 +22,14 @@ it("keeps UPDATE SELECTION disabled for a piece whose price is to be confirmed",
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   expect(screen.getAllByText("Price to be confirmed").length).toBeGreaterThan(0);
 });
+it("lets an unpriced non-3D fixed piece open advisor alternatives without changing the collection", async () => {
+  readChoices.mockResolvedValue({ items: [slot], allow_alternatives: false });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><ViewingRoomExperience token="room" packageId="package" baseTotal={150000} currency="USD" residence="Residence" developer="Developer" onTotal={() => {}} /></QueryClientProvider>);
+  fireEvent.click(await screen.findByRole("button", { name: "Swap piece — Unpriced Console" }));
+  expect(screen.getByRole("tab", { name: "Curated Alternatives" })).toHaveAttribute("data-state", "active");
+  expect(screen.getByLabelText("Request Alternative / Price Quote")).toBeEnabled();
+  expect(lock).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.getByRole("article", { name: "Unpriced Console" })).toBeInTheDocument();
+});

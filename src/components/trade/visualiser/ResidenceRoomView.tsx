@@ -1,6 +1,6 @@
 import { useRef,useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Image, Map, Wand2 } from "lucide-react";
+import { ArrowDown, Image, Map, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select,SelectTrigger,SelectValue,SelectContent,SelectItem } from "@/components/ui/select";
 import { generateResidenceVisualization } from "@/lib/viewingRoom.functions";
@@ -10,7 +10,7 @@ import { prepareProductReferenceImages } from "@/lib/productReferenceImages";
 import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 import { useResidenceMobileView } from "@/lib/useResidenceMobileView";
 
-export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean }) {
+export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled,onCustomize }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean;onCustomize?: () => void }) {
   const generate = useServerFn(generateResidenceVisualization);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
   const { mobileView, selectMobileView, revealRoom } = useResidenceMobileView(token, packageId);
@@ -46,19 +46,19 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
     catch(e) { setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry."); }
     finally { if (activeRequest.current === request) setBusy(false); }
   }
-  return <section aria-label="Residence room view" className="space-y-4 border-b border-border pb-6 pt-6">
+  return <section aria-label="Residence room view" className="space-y-3 border-b border-border pb-3 pt-2">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between"><div className="col-span-2 min-w-0 space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError("");onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 min-w-0 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
-      {!allRooms && <Button className="col-span-2 min-h-11 w-full min-w-0 whitespace-normal sm:w-auto" variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+      <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>Customize Pieces<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 flex-1 whitespace-normal sm:flex-none" variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div></div>
     {!allRooms && <div role="group" aria-label="Residence view" className="grid grid-cols-2 gap-1 border border-border p-1 lg:hidden">
       <Button variant={mobileView === "room" ? "default" : "ghost"} aria-pressed={mobileView === "room"} className="min-h-11 min-w-0" onClick={() => selectMobileView("room")}><Image className="size-4 shrink-0" />Room View</Button>
       <Button variant={mobileView === "keyplan" ? "default" : "ghost"} aria-pressed={mobileView === "keyplan"} className="min-h-11 min-w-0" onClick={() => selectMobileView("keyplan")}><Map className="size-4 shrink-0" />Keyplan</Button>
     </div>}
     {!allRooms && <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
-      <figure className={`relative min-w-0 ${mobileView === "room" ? "block" : "hidden lg:block"}`}><img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="aspect-[16/9] max-h-[65dvh] w-full bg-muted/20 object-contain" /><figcaption className="mt-2 break-words text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</figcaption></figure>
-      <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-4 border border-border p-4 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
+      <figure className={`relative min-w-0 ${mobileView === "room" ? "block" : "hidden lg:block"}`}><img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="aspect-[16/9] max-h-[46vh] w-full bg-muted/20 object-contain lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)]" /><figcaption className="mt-2 break-words text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</figcaption></figure>
+      <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-3 border border-border p-3 lg:grid lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)] lg:space-y-0 lg:gap-2 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
         <h3 className="font-display text-xl">Architectural Keyplan</h3>
-        <figure className="space-y-2">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
-        <figure className="space-y-2">{room.camera_schematic_url ? <img src={room.camera_schematic_url} alt={`${room.room_name} camera sightline schematic`} className="aspect-[4/3] w-full object-contain" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground">Camera schematic pending</div>}<figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>
+        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
+        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.camera_schematic_url ? <img src={room.camera_schematic_url} alt={`${room.room_name} camera sightline schematic`} className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">Camera schematic pending</div>}<figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>
       </aside>
     </div>}
     {!allRooms && !room.slot_ids.length && <p className="text-sm text-muted-foreground">Furniture placement for this room is awaiting approval.</p>}

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Stage 3 collection discovery and swaps
+- [x] Shorten room/keyplan presentation and header spacing; add collection heading and smooth-scroll entry.
+- [x] Remove the internal notice; expose every piece's alternatives drawer with catalogue browsing and bot-protected advisor request fallback through existing inquiry delivery.
+- [x] 26 regressions pass; real buyer desktop/390px/320px checks show all eight currently saved pieces with swap badges, matched collection link, request input, and successful priced swap/undo with exact total restoration. No saved furniture changes, AI generation or live request email sent; delivery covered by focused tests.
+
 ## Publish all residence visuals
 - [x] Publish shell, rendered camera schematic and full 3D floor plan atomically; add standalone floor-plan publishing beneath the preview, retaining admin checks and existing manager compatibility.
 - [x] 31 tests pass; real admin three-image publish and standalone plan publish succeeded, buyer readback decoded all three images and showed the rendered red camera arrow; existing-plan fallback decoded after reload. Temporary room removed and original residence plan restored; no permanent shell replacement or AI generation.
