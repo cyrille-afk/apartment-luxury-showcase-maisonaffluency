@@ -6,7 +6,7 @@ import { Select,SelectTrigger,SelectValue,SelectContent,SelectItem } from "@/com
 import { generateResidenceVisualization } from "@/lib/viewingRoom.functions";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import { extractStageCardPiece,type VisualizationChoice } from "@/lib/residenceVisualization";
-import { prepareAvailableReferenceImages } from "@/lib/productReferenceImages";
+import { prepareAvailableReferenceImages, prepareRoomReferenceImage } from "@/lib/productReferenceImages";
 import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 import { useResidenceMobileView } from "@/lib/useResidenceMobileView";
 import ResidenceCameraSchematic from "./ResidenceCameraSchematic";
@@ -33,10 +33,13 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
     try {
       if (!cardSlots.length) throw new Error("This collection has no pieces to stage yet.");
       const cards = cardSlots.map(slot => extractStageCardPiece(slot, selectedPieces[slot.id] ?? slot));
-      const prepared = await prepareAvailableReferenceImages(cards);
+      const [shellImageData, prepared] = await Promise.all([
+        prepareRoomReferenceImage(room.shell_url),
+        prepareAvailableReferenceImages(cards),
+      ]);
       if (!prepared.pieces.length) throw new Error("None of the active room pieces have a loadable studio photo to visualize.");
       const activePieces = prepared.pieces.map(({ image_url: _image, ...piece }) => piece);
-      const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices,activePieces } });
+      const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,shellImageData,roomRenderId: room.id,choices,activePieces } });
       if (activeRequest.current === request) {
         setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } }));
         if (prepared.skipped.length) setNotice(`Staged without ${prepared.skipped.join(", ")} — photo could not be loaded.`);

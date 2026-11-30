@@ -1,6 +1,8 @@
 import { buildReferenceManifest, type ProductReferenceManifestEntry } from "../../supabase/functions/_shared/productReferenceManifest";
 
 export const PRODUCT_REFERENCE_MAX_PX = 1024;
+export const ROOM_REFERENCE_MAX_PX = 512;
+export const ROOM_REFERENCE_JPEG_QUALITY = 0.75;
 const SIZE_TOKEN = /^(?:w|h|c|q|f|dpr|ar)_/;
 
 /** Ask Cloudinary for a large original instead of a thumbnail transform; other hosts are unchanged. */
@@ -32,14 +34,14 @@ export class ProductReferenceError extends Error {
   constructor(readonly productName: string) { super(`${productName}: the product photo could not be loaded, so nothing was generated. Re-select the piece or replace its photo.`); }
 }
 
-async function loadAndResize(source: string): Promise<string> {
+async function loadAndResize(source: string, maxPx = PRODUCT_REFERENCE_MAX_PX, quality = 0.92): Promise<string> {
   const response = await fetch(productReferenceSourceUrl(source), { mode: "cors", credentials: "same-origin" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const blob = await response.blob();
   if (!blob.type.startsWith("image/")) throw new Error("Not an image");
   const bitmap = await createImageBitmap(blob);
   try {
-    const size = fitWithin(bitmap.width, bitmap.height);
+    const size = fitWithin(bitmap.width, bitmap.height, maxPx);
     const canvas = document.createElement("canvas");
     canvas.width = size.width; canvas.height = size.height;
     const context = canvas.getContext("2d");
@@ -48,7 +50,7 @@ async function loadAndResize(source: string): Promise<string> {
     context.fillRect(0, 0, size.width, size.height);
     context.imageSmoothingQuality = "high";
     context.drawImage(bitmap, 0, 0, size.width, size.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
     if (!dataUrl.startsWith("data:image/jpeg;base64,")) throw new Error("Encoding failed");
     return dataUrl;
   } finally { bitmap.close(); }
@@ -62,13 +64,19 @@ export async function prepareAvailableReferenceImages<T extends { product_name: 
   const settled = await Promise.allSettled(pieces.map(async piece => {
     if (!piece.image_url) throw new ProductReferenceError(piece.product_name);
     let pending = cache.get(piece.image_url);
-    if (!pending) { pending = loadAndResize(piece.image_url); cache.set(piece.image_url, pending); }
+    if (!pending) { pending = loadAndResize(piece.image_url, ROOM_REFERENCE_MAX_PX, ROOM_REFERENCE_JPEG_QUALITY); cache.set(piece.image_url, pending); }
     return { ...piece, reference_image_data: await pending };
   }));
   const ready: (T & { reference_image_data: string })[] = [];
   const skipped: string[] = [];
   settled.forEach((result, index) => { if (result.status === "fulfilled") ready.push(result.value); else skipped.push(pieces[index]!.product_name); });
   return { pieces: ready, skipped };
+}
+
+/** The selected empty shell is mandatory and uses the same lightweight Stage 3 payload format. */
+export async function prepareRoomReferenceImage(source: string): Promise<string> {
+  try { return await loadAndResize(source, ROOM_REFERENCE_MAX_PX, ROOM_REFERENCE_JPEG_QUALITY); }
+  catch { throw new Error("The empty room photo could not be prepared. Nothing was generated."); }
 }
 
 /** Every selected piece must load; one failure rejects the whole request before any AI call. */

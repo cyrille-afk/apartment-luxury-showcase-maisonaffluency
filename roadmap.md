@@ -1,5 +1,11 @@
 # Roadmap
 
+## Reliable Stage 3 visualization retries
+- [x] Compress the empty shell and every available product photo to at most 512px JPEG at 0.75 quality before sending.
+- [x] Release pending/running jobs on every success or failure; count only completed images toward the hourly allowance and bypass that allowance for verified admins.
+- [x] Clear the observed stuck job and reset existing allowance usage without deleting earlier render history.
+- [x] 43 focused tests, generator boot/deployed checks and a real admin seven-piece Visualize My Selection retry pass: eight JPEG references, 251,452-byte request, no 5xx and a completed image. Temporary verification row removed; failed jobs retain no allowance timestamp.
+
 ## Stage 3 keyplan and action placement
 - [x] Show saved cropped camera guides; collapse legacy duplicate floor-plan panels until published.
 - [x] Move Customize Pieces and Visualize My Selection below both visuals, opposite the room caption.

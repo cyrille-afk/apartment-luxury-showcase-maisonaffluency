@@ -9,7 +9,8 @@ export const visualizationChoiceSchema = z.object({ slot_id: z.string().uuid(), 
 export type VisualizationChoice = z.infer<typeof visualizationChoiceSchema>;
 const httpsUrl = z.string().url().max(2048).refine(value => value.startsWith("https://"));
 const mediaUrl = z.string().max(2048).refine(value => value.startsWith("https://") || value.startsWith("/__l5e/"));
-const base64Image = z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000);
+const base64Image = z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
+export const roomShellImageDataSchema = z.string().regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
 export const activeRoomPieceSchema = z.object({
   slot_id: z.string().min(1).max(120).optional(),
   product_id: z.string().min(1).max(120).optional(),

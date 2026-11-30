@@ -14071,6 +14071,7 @@ export type Database = {
       }
       viewing_room_visualizations: {
         Row: {
+          allowance_consumed_at: string | null
           created_at: string
           credential_hash: string
           id: string
@@ -14081,6 +14082,7 @@ export type Database = {
           status: string
         }
         Insert: {
+          allowance_consumed_at?: string | null
           created_at?: string
           credential_hash: string
           id?: string
@@ -14091,6 +14093,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          allowance_consumed_at?: string | null
           created_at?: string
           credential_hash?: string
           id?: string
@@ -15715,15 +15718,26 @@ export type Database = {
         Returns: undefined
       }
       purge_stale_concierge_streams: { Args: never; Returns: undefined }
-      queue_viewing_room_visualization: {
-        Args: {
-          _credential_hash: string
-          _package_id: string
-          _payload: Json
-          _selection_signature: string
-        }
-        Returns: string
-      }
+      queue_viewing_room_visualization:
+        | {
+            Args: {
+              _credential_hash: string
+              _package_id: string
+              _payload: Json
+              _selection_signature: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _bypass_allowance?: boolean
+              _credential_hash: string
+              _package_id: string
+              _payload: Json
+              _selection_signature: string
+            }
+            Returns: string
+          }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {

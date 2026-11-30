@@ -1,14 +1,14 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), resolve: vi.fn(), from: vi.fn(), invoke: vi.fn(), getCookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.resolve, from: mocks.from, functions: { invoke: mocks.invoke } } }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), resolve: vi.fn(), from: vi.fn(), invoke: vi.fn(), getCookie: vi.fn(), setCookie: vi.fn(), getRequestHeader: vi.fn(), authGetUser: vi.fn(), updates: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.resolve, from: mocks.from, auth: { getUser: mocks.authGetUser }, functions: { invoke: mocks.invoke } } }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }) }));
-vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: vi.fn(), getCookie: mocks.getCookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequestUrl: () => new URL("https://www.maisonaffluency.com") }));
+vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: mocks.getRequestHeader, getCookie: mocks.getCookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequestUrl: () => new URL("https://www.maisonaffluency.com") }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
 import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, requestViewingRoomEmailCode, verifyViewingRoomEmailCode, getResidenceVisualizationShells, generateResidenceVisualization } from "./viewingRoom.functions";
 type Handler = (args: { data: Record<string, unknown> }) => Promise<unknown>;
 const call = (fn: unknown, data: Record<string, unknown>) => (fn as Handler)({ data });
 const room = { name: "Cipriani Residences Miami", project_name: "Cipriani Miami", logo: null, hero: null, layouts: [] };
-beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("SUPABASE_URL", "https://example.invalid"); vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test-key"); });
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("SUPABASE_URL", "https://example.invalid"); vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test-key"); mocks.getRequestHeader.mockReturnValue(undefined); });
 it("eight-character code redemption keeps the underlying credential out of the result", async () => {
   mocks.resolve.mockResolvedValue({ data: "private-test-credential", error: null });
   mocks.rpc.mockResolvedValue({ data: room, error: null });
@@ -85,6 +85,7 @@ it("room view updates require base64 studio photos and forward browserReferenceI
   const roomWithPkg = { ...room, layouts: [{ id: "11111111-1111-4111-8111-111111111111", name: "Canaletto", floorplan_url: null, specs_label: null, room_environment_glb: null, packages: [{ id: pkgId, tier_name: "Bespoke", package_price: 700000, currency: "USD", description: "", lead_time_weeks: 16 }] }] };
   const personalization = { items: [{ id: slotId, product_name: "Rift CTS", brand_name: "Kerstens", category: "Tables", subcategory: null, image_url: "https://example.com/rift.jpg", dimensions: "108 x 108 x 28 cm", width_mm: 1080, depth_mm: 1080, height_mm: 280, glb_url: null, lead_time: "16 weeks", materials: {}, retail_price: 31962, retail_price_from: false, size_options: [], finish_options: [], alternatives: [], is_swappable: false, allow_finish_customization: true }], allow_alternatives: true };
   const setup = () => {
+    mocks.updates.mockClear();
     mocks.rpc.mockReset();
     mocks.rpc
       .mockResolvedValueOnce({ data: roomWithPkg, error: null })
@@ -100,7 +101,7 @@ it("room view updates require base64 studio photos and forward browserReferenceI
       if (table === "client_board_items") {
         return { select: () => ({ in: async () => ({ data: [{ id: slotId, product_id: productId }], error: null }) }) };
       }
-      return { update: () => ({ eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/out.jpg" }, error: null }) }) }) }) };
+      return { update: (payload: Record<string, unknown>) => { mocks.updates(payload); return { eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/out.jpg" }, error: null }) }), in: async () => ({ data: null, error: null }) }) }; } };
     });
     mocks.resolve.mockResolvedValue({ data: "job-1", error: null });
     mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/out.jpg" }, error: null });
@@ -113,6 +114,15 @@ it("room view updates require base64 studio photos and forward browserReferenceI
   const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
   expect(payload.browserReferenceImages).toBe(true);
   expect(payload.placements[0]).toMatchObject({ id: productId, product_id: productId, product_name: "Rift CTS", reference_image_data: dataUrl });
+  const queueArgs = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1];
+  expect(queueArgs?._bypass_allowance).toBe(false);
+  expect(mocks.updates).toHaveBeenCalledWith(expect.objectContaining({ status: "completed", image_url: "https://example.com/out.jpg", allowance_consumed_at: expect.any(String) }));
+
+  setup();
+  mocks.invoke.mockResolvedValue({ data: null, error: new Error("500") });
+  await expect(call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }], referenceImages: { [slotId]: dataUrl } })).rejects.toThrow("couldn’t be generated");
+  expect(mocks.updates).toHaveBeenCalledWith({ status: "failed" });
+  expect(mocks.updates).not.toHaveBeenCalledWith(expect.objectContaining({ allowance_consumed_at: expect.anything() }));
 });
 it("stages direct Stage 3 displayed cards without blocking on mismatched slot_ids or missing pins", async () => {
   const pkgId = "86eb31c3-d6b9-4ee8-9346-167a6801451f";
@@ -121,7 +131,10 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
   const roomId = "b258c7c3-2b2f-4112-807b-d26a867a5ef3";
   const dataUrl1 = "data:image/jpeg;base64,AAAA";
   const dataUrl2 = "data:image/jpeg;base64,BBBB";
+  const shellImageData = "data:image/jpeg;base64,U0hFTEw=";
   mocks.getCookie.mockReturnValue("private-test-credential");
+  mocks.getRequestHeader.mockImplementation((name: string) => name === "authorization" ? "Bearer verified-admin-token" : undefined);
+  mocks.authGetUser.mockResolvedValue({ data: { user: { id: "verified-admin-id" } }, error: null });
   const roomWithPkg = { ...room, layouts: [{ id: "11111111-1111-4111-8111-111111111111", name: "Canaletto", floorplan_url: null, specs_label: null, room_environment_glb: null, packages: [{ id: pkgId, tier_name: "Bespoke", package_price: 700000, currency: "USD", description: "", lead_time_weeks: 16 }] }] };
   mocks.rpc.mockReset();
   mocks.rpc.mockResolvedValue({ data: roomWithPkg, error: null });
@@ -137,12 +150,15 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
     }
     return { update: () => ({ eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/staged.jpg" }, error: null }) }) }) }) };
   });
-  mocks.resolve.mockResolvedValue({ data: "job-2", error: null });
+  mocks.resolve.mockImplementation(async (name: string, args: { _role?: string }) => name === "has_role"
+    ? { data: args._role === "admin", error: null }
+    : { data: "job-2", error: null });
   mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/staged.jpg" }, error: null });
   const res = await call(generateResidenceVisualization, {
     token: "cipriani-residences-miami",
     packageId: pkgId,
     shellUrl: "https://example.com/fresh-shell.jpg",
+    shellImageData,
     roomRenderId: roomId,
     choices: [],
     activePieces: [
@@ -151,8 +167,11 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
     ],
   });
   expect(res).toEqual({ id: "job-2", url: "https://example.com/staged.jpg" });
-  const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
-  expect(payload.imageUrl).toBe("https://example.com/fresh-shell.jpg");
+  const queueArgs = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1];
+  expect(queueArgs?._bypass_allowance).toBe(true);
+  expect(mocks.authGetUser).toHaveBeenCalledWith("verified-admin-token");
+  const payload = queueArgs?._payload;
+  expect(payload.imageUrl).toBe(shellImageData);
   expect(payload.browserReferenceImages).toBe(true);
   expect(payload.requirePlacementPins).toBe(false);
   expect(payload.placements).toHaveLength(2);

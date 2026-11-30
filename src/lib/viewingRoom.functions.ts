@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { viewingRoomSchema, viewingRoomItemSchema, viewingRoomSlotSchema, viewingRoomChoiceSchema } from "./viewingRoom";
 import { viewingRoomPath, viewingRoomGatePath, viewingRoomCookieName, isShortViewingRoomCode } from "./viewingRoomLink";
-import { activePiecesSignature, activeRoomPieceSchema, approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
+import { activePiecesSignature, activeRoomPieceSchema, approvedVisualizationPieces, residenceShellsSchema, roomShellImageDataSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
 import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./residenceRooms";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
 
@@ -186,6 +186,25 @@ async function credentialHash(credential: string) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(credential));
   return Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2,"0")).join("");
 }
+async function canBypassVisualizationAllowance(): Promise<boolean> {
+  const authorization = getRequestHeader("authorization");
+  const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!accessToken) return false;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const authenticated = await supabaseAdmin.auth.getUser(accessToken);
+  if (authenticated.error || !authenticated.data.user) return false;
+  const roles = await Promise.all((["admin", "super_admin"] as const).map(role =>
+    supabaseAdmin.rpc("has_role", { _user_id: authenticated.data.user.id, _role: role }),
+  ));
+  return roles.some(result => !result.error && result.data === true);
+}
+function sameRoomImage(first: string, second: string): boolean {
+  if (first === second) return true;
+  try {
+    const a = new URL(first), b = new URL(second);
+    return a.origin === b.origin && a.pathname === b.pathname && a.pathname.includes("/trade-private/");
+  } catch { return false; }
+}
 async function freshRoomImage(url: string) {
   const match = url.match(/\/storage\/v1\/object\/(?:sign|public|authenticated)\/trade-private\/([^?]+)/);
   if (!match?.[1]) return url;
@@ -241,7 +260,7 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
     gallery_views: await Promise.all((room.gallery_views ?? []).map(async view => ({ ...view,url: await freshRoomImage(view.url) }))),
   })));
 });
-export const generateResidenceVisualization = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), shellUrl: z.string().url().max(4096), choices: z.array(visualizationChoiceSchema).max(50).default([]), roomRenderId: z.string().uuid().optional(), referenceImages: z.record(z.string().uuid(), z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000)).optional(), activePieces: z.array(activeRoomPieceSchema).min(1).max(10).optional() })).handler(async ({ data }) => {
+export const generateResidenceVisualization = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), shellUrl: z.string().url().max(4096), shellImageData: roomShellImageDataSchema.optional(), choices: z.array(visualizationChoiceSchema).max(50).default([]), roomRenderId: z.string().uuid().optional(), referenceImages: z.record(z.string().uuid(), z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000)).optional(), activePieces: z.array(activeRoomPieceSchema).min(1).max(10).optional() })).handler(async ({ data }) => {
   setResponseHeader("Cache-Control","private, no-store");
   const access = await verifiedRoom(data.token);
   const layout = access?.room.layouts.find(row => row.packages.some(pkg => pkg.id === data.packageId));
@@ -327,18 +346,39 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
     });
     signature = room ? roomSelectionKey(data.choices,room.slot_ids) : visualizationSignature(pieces);
   }
-  const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", { _package_id: data.packageId, _credential_hash: await credentialHash(access.credential), _selection_signature: signature, _payload: { mode: "eye_level_proposal", ...(useBrowserRefs ? { browserReferenceImages: true } : {}), imageUrl: await freshRoomImage(resolvedShellUrl ?? data.shellUrl), referenceImageUrl: null, qualityTier: "standard", placements, ...(resolvedRoomType ? { roomType: resolvedRoomType, requirePlacementPins } : {}) } });
+  if (data.shellImageData && (!data.activePieces?.length || !resolvedShellUrl || !sameRoomImage(data.shellUrl, resolvedShellUrl))) {
+    throw new Error("Choose the saved empty shell shown for this room.");
+  }
+  const bypassAllowance = await canBypassVisualizationAllowance();
+  const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", {
+    _package_id: data.packageId,
+    _credential_hash: await credentialHash(access.credential),
+    _selection_signature: signature,
+    _payload: {
+      mode: "eye_level_proposal",
+      ...(useBrowserRefs ? { browserReferenceImages: true } : {}),
+      imageUrl: data.shellImageData ?? await freshRoomImage(resolvedShellUrl ?? data.shellUrl),
+      referenceImageUrl: null,
+      qualityTier: "standard",
+      placements,
+      ...(resolvedRoomType ? { roomType: resolvedRoomType, requirePlacementPins } : {}),
+    },
+    _bypass_allowance: bypassAllowance,
+  });
   if (queued.error || !queued.data) throw new Error("A visualization is already running or your hourly allowance is reached. Please try later.");
+  let completed = false;
   try {
     const generation = await supabaseAdmin.functions.invoke("axonometric-generate", { body: { viewingRoomRenderId: queued.data } });
     if (generation.error || generation.data?.error || !generation.data?.storedUrl) throw new Error("Generation failed");
     // Recheck parent access after the potentially long generation.
     if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
-    const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl }).eq("id",queued.data).select("image_url").single();
+    const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id",queued.data).select("image_url").single();
     if (saved.error || !saved.data.image_url) throw new Error("Save failed");
+    completed = true;
     return { id: queued.data, url: saved.data.image_url };
   } catch {
-    await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id",queued.data);
     throw new Error("Your residence visualization couldn’t be generated. Your collection is unchanged; please retry.");
+  } finally {
+    if (!completed) await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id",queued.data).in("status",["pending","running"]);
   }
 });

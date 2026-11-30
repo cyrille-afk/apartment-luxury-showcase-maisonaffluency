@@ -37,6 +37,7 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let releasePrivateJob: (() => Promise<void>) | null = null;
   try {
     // Auth check – admin only
     const authHeader = req.headers.get("Authorization");
@@ -58,6 +59,11 @@ serve(async (req) => {
       const svc = createClient(supabaseUrl, serviceKey);
       const claimed = await svc.from("viewing_room_visualizations").update({ status: "running" }).eq("id",body.viewingRoomRenderId).eq("status","pending").gt("created_at",new Date(Date.now()-300000).toISOString()).select("payload,package_id").single();
       if (claimed.error || !claimed.data || claimed.data.payload?.mode !== "eye_level_proposal") throw new Error("Visualization unavailable");
+      const privateJobId = body.viewingRoomRenderId as string;
+      releasePrivateJob = async () => {
+        const released = await svc.from("viewing_room_visualizations").update({ status: "failed" }).eq("id", privateJobId).eq("status", "running");
+        if (released.error) console.error("Private visualization lock release failed:", released.error.message);
+      };
       body = claimed.data.payload;
       // A validated, single-use server job is the only guest pathway; caller payloads are ignored.
       privateJobUser = { id: claimed.data.package_id, email: null };
@@ -1374,5 +1380,10 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+  } finally {
+    if (releasePrivateJob) {
+      try { await releasePrivateJob(); }
+      catch (error) { console.error("Private visualization lock release failed:", error); }
+    }
   }
 });

@@ -1,14 +1,15 @@
 import { cleanup,fireEvent,render,screen,waitFor } from "@testing-library/react";
-import { afterEach,expect,it,vi } from "vitest";
+import { afterEach,beforeEach,expect,it,vi } from "vitest";
 import ResidenceRoomView from "./ResidenceRoomView";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { ViewingRoomSlot } from "@/lib/viewingRoom";
-const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
+const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn(), prepareShell: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
-vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare }));
+vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare, prepareRoomReferenceImage: mocks.prepareShell }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
+beforeEach(() => { mocks.prepareShell.mockResolvedValue("data:image/jpeg;base64,U0hFTEw="); });
 afterEach(() => { cleanup();vi.restoreAllMocks();vi.resetAllMocks();window.localStorage.clear(); });
 const choices = [{ slot_id: "living",product_id: "console" },{ slot_id: "dining",product_id: "table" }];
 const slots: ViewingRoomSlot[] = [
@@ -72,6 +73,7 @@ it("builds payload directly from displayed Stage 3 cards including non-3D items 
       token: "private-room",
       packageId: "package",
       shellUrl: room.shell_url,
+      shellImageData: "data:image/jpeg;base64,U0hFTEw=",
       roomRenderId: room.id,
       choices,
       activePieces: [
@@ -80,6 +82,7 @@ it("builds payload directly from displayed Stage 3 cards including non-3D items 
       ],
     },
   }));
+  expect(mocks.prepareShell).toHaveBeenCalledWith(room.shell_url);
   expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/new.jpg");
 });
 it("skips a single broken card photo gracefully and stages the remaining active pieces",async () => {
