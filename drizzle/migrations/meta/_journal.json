@@ -2521,6 +2521,13 @@
       "when": 1796074170864,
       "tag": "0359_optimize_viewing_room_personalization_performance",
       "breakpoints": true
+    },
+    {
+      "idx": 360,
+      "version": "7",
+      "when": 1796077822513,
+      "tag": "0360_viewing_room_composite_finishes_and_sibling_pricing",
+      "breakpoints": true
     }
   ]
 }
