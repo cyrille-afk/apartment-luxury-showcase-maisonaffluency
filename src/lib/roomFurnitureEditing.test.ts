@@ -34,6 +34,8 @@ describe("full-frame room furniture reference routing", () => {
     expect(keptImages).toEqual(["https://example.com/rua.jpg"]);
     const untouched = fullFrameFurnitureLock([rift], ["Rua Leblon"]);
     expect(untouched).toContain("keep the exact silhouette, carved stone slab and wood legs");
+    expect(untouched).toContain("NEVER build, extend, or invent any new walls, drywall partitions, nib walls, or columns.");
+    expect(untouched).toContain("Locate and place sideboards, consoles, and bookshelves flush against an ALREADY-EXISTING solid plaster wall");
   });
   it("retains studio gallery photos named Screen_Shot_* while still excluding logos", () => {
     const extras = selectSecondaryReferencePhotos("https://res.cloudinary.com/dif1oamtj/image/upload/v1/Screen_Shot_2026-10-12_at_3.46.50_PM_hbnxpw.png", [

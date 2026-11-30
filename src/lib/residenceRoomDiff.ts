@@ -100,5 +100,5 @@ export function buildSurgicalRoomDiffHeader(args: {
   const refNoun = args.hasFinishSwatches
     ? "its attached studio reference photo and selected finish swatch"
     : "its attached studio reference photo";
-  return `${preserveList} Do NOT add any extra sofas, armchairs, chairs, tables, or decor. Modify ONLY ${modifiedList} using ${refNoun}.`;
+  return `${preserveList} Do NOT add any extra sofas, armchairs, chairs, tables, or decor. NEVER build, extend, or invent any new walls, drywall partitions, nib walls, or columns; keep 100% of the existing architecture, window spans, and open floor plan of the base room shell completely unchanged. Modify ONLY ${modifiedList} using ${refNoun}.`;
 }

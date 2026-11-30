@@ -166,6 +166,18 @@ describe("eye-level proposal rules", () => {
     expect(prompt).toContain("LEFT SOLID WALL");
     expect(eyeLevelStagingPrompt(pieces)).toContain("COHESIVE FUNCTIONAL ZONES");
   });
+  it("forbids inventing new walls/partitions and snaps sideboards, consoles, and bookshelves to already-existing solid walls only", () => {
+    const pieces = [
+      { product_name: "Anjos Sideboard", category: "Storage", subcategory: "Sideboards" },
+      { product_name: "Yoma CLW Console", category: "Tables", subcategory: "Consoles" },
+      { product_name: "Arch Bookshelf", category: "Storage", subcategory: "Bookshelves" },
+    ];
+    expect(pieces.map(eyeLevelFunctionalRole)).toEqual(["console", "console", "console"]);
+    const prompt = eyeLevelStagingPrompt(pieces);
+    expect(prompt).toContain("NEVER build, extend, or invent any new walls, drywall partitions, nib walls, or columns. Keep 100% of the existing architecture, window spans, and open floor plan of the base room shell completely unchanged.");
+    expect(prompt).toContain("Locate and place sideboards, consoles, and bookshelves flush against an ALREADY-EXISTING solid plaster wall shown in the base room shell (never in front of glass windows and never by generating a new wall behind the piece). If an open-backed bookshelf is positioned between two zones, render it free-standing without adding a wall behind it.");
+    expect(prompt).toContain("STORAGE WALL-SNAP: place flush against an ALREADY-EXISTING solid plaster wall shown in IMAGE 1");
+  });
   it("requires a numbered target for every admin-staged product", () => {
     expect(() => eyeLevelStagingPrompt([{ product_name: "Yoma CLW Console" }], { requireTargets: true })).toThrow();
     expect(() => requireEyeLevelTargets([{ product_name: "Yoma CLW Console", target: { x: 20, y: 65, instruction: "against solid left wall" } }, { product_name: "Coffee table" }])).toThrow();

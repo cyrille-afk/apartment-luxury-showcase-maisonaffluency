@@ -1,4 +1,4 @@
-import { eyeLevelShapeGuardrail, eyeLevelSilhouetteCallout } from "./eyeLevelPrompt.ts";
+import { eyeLevelShapeGuardrail, eyeLevelSilhouetteCallout, STORAGE_EXISTING_SOLID_WALL_RULE, ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE } from "./eyeLevelPrompt.ts";
 
 export type RoomFurnitureReference = {
   id?: string; category_role?: string; width_m?: number; depth_m?: number; height_m?: number;
@@ -60,6 +60,8 @@ export function fullFrameFurnitureLock(pieces: RoomFurnitureReference[], targetP
     .map(p => ` TARGET STRUCTURAL REPLICA (${p.product_name}): COMPLETELY ERASE the incorrect piece currently at that location in IMAGE 1 and replace it with an exact catalog replica matching ${eyeLevelSilhouetteCallout(p)}`)
     .join("");
   return `FULL-FRAME SEAMLESS EDIT: IMAGE 1 is the entire current room image, not a cropped patch. Return ONE complete image at the identical framing and aspect ratio. Never crop a rectangular region, paste a patch, create a rectangular cutout, or leave a seam across windows, adjacent pieces or reflections. No inpainting mask is supplied; the marked coordinates identify the target only, not a rectangular edit boundary.
+${ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE}
+${STORAGE_EXISTING_SOLID_WALL_RULE}
 Keep the entire architectural shell, window mullions, bay view, marble floor reflections, and all other furniture pieces 100% identical; replace ONLY the explicitly specified target item with the specified new item and selected finish, matching the exact natural daylight direction and floor shadows.
 Preserve 100% of the architecture, window mullions, flooring, and all non-swapped furniture pieces exactly as they appear. Modify ONLY the target item specified and its physically necessary contact shadow/reflection. Keep the original camera, lens, positions, sizes, occlusions, colour balance and exposure. Product references are visual ground truth, NEVER permission to restage non-target pieces or reapply their finishes.${riftClause}${targetCallouts}
 ALL ACTIVE ROOM PRODUCTS (labelled reference images follow; preserve every non-target design, silhouette and existing finish):
@@ -68,6 +70,8 @@ ${roomFurnitureReferenceText(pieces)}`;
 
 export function proposalRefinementLock(pieces: RoomFurnitureReference[]) {
   return `IMMUTABLE BASE RENDER & PRODUCT REFERENCE LOCK: IMAGE 1 is the CURRENT ACTIVE furnished render and the sole architectural/camera authority, not a new room to generate. IMAGE 2 onward are the original high-resolution studio photographs of EVERY placed catalogue instance, followed by labelled selected swatches and angles. These are identity checks, never permission to restage the room.
+${ZERO_NEW_WALLS_ARCHITECTURAL_IMMUTABILITY_RULE}
+${STORAGE_EXISTING_SOLID_WALL_RULE}
 Preserve 100% of the walls, windows, terrace door, kitchen opening, flooring, and all non-moved furniture pieces pixel-for-pixel. Apply ONLY the requested position/refinement change without redesigning any furniture silhouette.
 MOVE: relocate ONLY the marked instance from source to destination. Retain its exact sculptural silhouette, proportions, carved details, legs, joinery and current materials; do not replace, rebuild or reinterpret it. Other instances of the same product stay untouched.
 REMOVE: erase ONLY each marked instance and its necessary contact shadow/reflection. Reveal the immediately surrounding existing background naturally. A removed product reference identifies what to erase, NOT a piece to reinsert elsewhere. Preserve every remaining instance.
