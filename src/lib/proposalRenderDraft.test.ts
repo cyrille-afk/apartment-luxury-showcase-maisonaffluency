@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cameraHeading, cameraSideNormals, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, EYE_LEVEL_FLOORING_OPTIONS, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, resolveFlooringMaterial, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFunctionalRole, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, eyeLevelZoneGroupingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
 const leftCamera = { position: { x: 77, y: 74 }, target: { x: 55, y: 74 } };
@@ -147,6 +147,25 @@ describe("eye-level proposal rules", () => {
   it("never restores another room's camera, shell or furniture", () => { expect(restoreProposalRenderDraft({ sourceKey: "old", camera }, "new")).toBeNull(); });
   it("retains separate views and drops transient image bytes", () => { const restored = restoreProposalRenderDraft({ sourceKey: "plan", camera, view: "eye-level", shellUrl: "data:image/png;base64,abc", axonometricResult: "https://example.com/axo.png", eyeLevelResult: "https://example.com/eye.png" }, "plan"); expect(restored?.shellUrl).toBeNull(); expect(restored?.axonometricResult).toBe("https://example.com/axo.png"); expect(restored?.eyeLevelResult).toBe("https://example.com/eye.png"); });
   it("requires a bounded selected collection before staging", () => { expect(() => eyeLevelStagingPrompt([])).toThrow(); expect(() => eyeLevelStagingPrompt(Array.from({ length: 11 }, () => ({ product_name: "Coffee table" })))).toThrow(); });
+  it("groups dining chairs, lighting and lounge pieces into their functional zones", () => {
+    const pieces = [
+      { product_name: "Dining Table", category: "Tables", subcategory: "Dining Tables" },
+      { product_name: "Dining Chair", category: "Seating", subcategory: "Dining Chairs" },
+      { product_name: "Songe Pendant Light", category: "Lighting", subcategory: "Pendants" },
+      { product_name: "Amboseli Armchair", category: "Seating", subcategory: "Armchairs" },
+      { product_name: "Rift CTS", category: "Tables", subcategory: "Coffee Tables" },
+      { product_name: "Yoma Console", category: "Tables", subcategory: "Consoles" },
+      { product_name: "Floor Lamp", category: "Lighting", subcategory: "Floor Lamps" },
+    ];
+    expect(pieces.map(eyeLevelFunctionalRole)).toEqual(["dining_table", "dining_chair", "pendant", "lounge_chair", "coffee_table", "console", "floor_lamp"]);
+    const prompt = eyeLevelZoneGroupingPrompt(pieces);
+    expect(prompt).toContain("NEVER strand a dining chair");
+    expect(prompt).toContain("centred directly above the dining table");
+    expect(prompt).toContain("around the coffee_table");
+    expect(prompt).toContain("immediately beside a lounge chair");
+    expect(prompt).toContain("LEFT SOLID WALL");
+    expect(eyeLevelStagingPrompt(pieces)).toContain("COHESIVE FUNCTIONAL ZONES");
+  });
   it("requires a numbered target for every admin-staged product", () => {
     expect(() => eyeLevelStagingPrompt([{ product_name: "Yoma CLW Console" }], { requireTargets: true })).toThrow();
     expect(() => requireEyeLevelTargets([{ product_name: "Yoma CLW Console", target: { x: 20, y: 65, instruction: "against solid left wall" } }, { product_name: "Coffee table" }])).toThrow();

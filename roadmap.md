@@ -1,5 +1,11 @@
 # Roadmap
 
+## Stage 3 high-definition views and swapping
+- [ ] Send the full-resolution room-shell URL and only 512px product thumbnails; request 2K 16:9 private-room output without changing the selected image model.
+- [ ] Group dining, lounge, lighting and wall pieces into coherent functional zones in the staging prompt.
+- [ ] Keep the original collection piece first and tagged after every swap; add a fullscreen pinch-to-zoom room view with interactive saved pins.
+- [ ] Run focused tests, build/deployment checks and real desktop/mobile buyer verification without permanently changing saved furniture or renders.
+
 ## Reliable Stage 3 visualization retries
 - [x] Compress the empty shell and every available product photo to at most 512px JPEG at 0.75 quality before sending.
 - [x] Release pending/running jobs on every success or failure; count only completed images toward the hourly allowance and bypass that allowance for verified admins.

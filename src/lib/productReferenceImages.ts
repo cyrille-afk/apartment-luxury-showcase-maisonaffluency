@@ -73,12 +73,6 @@ export async function prepareAvailableReferenceImages<T extends { product_name: 
   return { pieces: ready, skipped };
 }
 
-/** The selected empty shell is mandatory and uses the same lightweight Stage 3 payload format. */
-export async function prepareRoomReferenceImage(source: string): Promise<string> {
-  try { return await loadAndResize(source, ROOM_REFERENCE_MAX_PX, ROOM_REFERENCE_JPEG_QUALITY); }
-  catch { throw new Error("The empty room photo could not be prepared. Nothing was generated."); }
-}
-
 /** Every selected piece must load; one failure rejects the whole request before any AI call. */
 export async function prepareProductReferenceImages<T extends { id?: string | null; product_name: string; image_url: string | null }>(pieces: T[]): Promise<{ pieces: (T & { reference_image_data: string })[]; inputs: PreparedReferenceInput[] }> {
   const cache = new Map<string, Promise<string>>();

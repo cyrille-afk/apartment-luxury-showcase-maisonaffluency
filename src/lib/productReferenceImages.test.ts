@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fitWithin, prepareAvailableReferenceImages, prepareRoomReferenceImage, productReferenceSourceUrl, ROOM_REFERENCE_JPEG_QUALITY, ROOM_REFERENCE_MAX_PX } from "./productReferenceImages";
+import { fitWithin, prepareAvailableReferenceImages, productReferenceSourceUrl, ROOM_REFERENCE_JPEG_QUALITY, ROOM_REFERENCE_MAX_PX } from "./productReferenceImages";
 import { buildReferenceManifest, requireBrowserReferences, verifyReferenceManifest } from "../../supabase/functions/_shared/productReferenceManifest";
 
 const jpeg = (tag: string) => `data:image/jpeg;base64,${btoa(tag)}`;
@@ -29,7 +29,7 @@ describe("product reference images", () => {
     expect(verifyReferenceManifest(sent, undefined)).toEqual([false, false]);
   });
 
-  it("compresses the shell and every available card to 512px JPEG at 0.75 quality while skipping only broken cards", async () => {
+  it("compresses only secondary product cards to 512px JPEG at 0.75 quality while skipping broken cards", async () => {
     const goodDataUrl = jpeg("ok");
     vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("broken")
       ? { ok: false, status: 404 }
@@ -53,7 +53,6 @@ describe("product reference images", () => {
     expect(canvas.width).toBe(512);
     expect(canvas.height).toBe(384);
     expect(toDataURL).toHaveBeenCalledWith("image/jpeg", 0.75);
-    expect(await prepareRoomReferenceImage("https://example.com/shell.jpg")).toBe(goodDataUrl);
-    expect(toDataURL).toHaveBeenLastCalledWith("image/jpeg", 0.75);
+    expect(toDataURL).toHaveBeenCalledTimes(1);
   });
 });

@@ -34,6 +34,8 @@ it("extracts card name, studio image, selected finishes and W × D × H dimensio
     slot_id: slot.id,
     product_id: slot.id,
     product_name: "IBO",
+    category: "Tables",
+    subcategory: null,
     studio_image_url: "https://example.com/ibo.jpg",
     dimensions: "W 120 × D 120 × H 41 cm",
     selected_finishes: [{ axis: "Frame / base", name: "Brushed Elm", image_url: "https://example.com/elm.jpg" }],

@@ -10,12 +10,13 @@ export type VisualizationChoice = z.infer<typeof visualizationChoiceSchema>;
 const httpsUrl = z.string().url().max(2048).refine(value => value.startsWith("https://"));
 const mediaUrl = z.string().max(2048).refine(value => value.startsWith("https://") || value.startsWith("/__l5e/"));
 const base64Image = z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
-export const roomShellImageDataSchema = z.string().regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
 export const activeRoomPieceSchema = z.object({
   slot_id: z.string().min(1).max(120).optional(),
   product_id: z.string().min(1).max(120).optional(),
   product_name: z.string().trim().min(1).max(200),
   brand_name: z.string().trim().max(200).optional(),
+  category: z.string().trim().max(120).nullable().optional(),
+  subcategory: z.string().trim().max(120).nullable().optional(),
   studio_image_url: mediaUrl.nullable().optional(),
   reference_image_data: base64Image,
   dimensions: z.string().trim().max(200).nullable().optional(),
@@ -45,6 +46,8 @@ export function extractStageCardPiece(slot: ViewingRoomSlot, piece: ViewingRoomC
     product_id: piece.id,
     product_name: piece.product_name,
     brand_name: piece.brand_name ?? "",
+    category: piece.category,
+    subcategory: piece.subcategory,
     image_url: piece.image_url,
     studio_image_url: piece.image_url,
     dimensions: formatCardDimensions(piece),
@@ -72,7 +75,7 @@ export function approvedVisualizationPieces(slots: ViewingRoomSlot[], choices: V
   });
 }
 export function visualizationPlacements(items: ViewingRoomChoice[]) {
-  return items.map(item => ({ product_id: item.id, product_name: item.product_name, brand_name: item.brand_name ?? "", image_url: item.image_url, dimensions: item.dimensions, selected_finishes: proposalSelectedFinishes({ ...item, finish_options: [] }).map(finish => ({ axis: finish.label, name: finish.name, image_url: finish.image_url })) }));
+  return items.map(item => ({ product_id: item.id, product_name: item.product_name, brand_name: item.brand_name ?? "", category: item.category, subcategory: item.subcategory, image_url: item.image_url, dimensions: item.dimensions, selected_finishes: proposalSelectedFinishes({ ...item, finish_options: [] }).map(finish => ({ axis: finish.label, name: finish.name, image_url: finish.image_url })) }));
 }
 export function visualizationSignature(items: ViewingRoomChoice[]) {
   return JSON.stringify(visualizationPlacements(items).map(({ image_url: _image, ...item }) => ({ ...item, selected_finishes: item.selected_finishes.map(({ image_url: _swatch, ...finish }) => finish).sort((a,b) => a.axis.localeCompare(b.axis)) })));

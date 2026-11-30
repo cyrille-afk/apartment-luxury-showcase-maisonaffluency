@@ -131,7 +131,6 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
   const roomId = "b258c7c3-2b2f-4112-807b-d26a867a5ef3";
   const dataUrl1 = "data:image/jpeg;base64,AAAA";
   const dataUrl2 = "data:image/jpeg;base64,BBBB";
-  const shellImageData = "data:image/jpeg;base64,U0hFTEw=";
   mocks.getCookie.mockReturnValue("private-test-credential");
   mocks.getRequestHeader.mockImplementation((name: string) => name === "authorization" ? "Bearer verified-admin-token" : undefined);
   mocks.authGetUser.mockResolvedValue({ data: { user: { id: "verified-admin-id" } }, error: null });
@@ -158,7 +157,6 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
     token: "cipriani-residences-miami",
     packageId: pkgId,
     shellUrl: "https://example.com/fresh-shell.jpg",
-    shellImageData,
     roomRenderId: roomId,
     choices: [],
     activePieces: [
@@ -171,7 +169,7 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
   expect(queueArgs?._bypass_allowance).toBe(true);
   expect(mocks.authGetUser).toHaveBeenCalledWith("verified-admin-token");
   const payload = queueArgs?._payload;
-  expect(payload.imageUrl).toBe(shellImageData);
+  expect(payload.imageUrl).toBe("https://example.com/fresh-shell.jpg");
   expect(payload.browserReferenceImages).toBe(true);
   expect(payload.requirePlacementPins).toBe(false);
   expect(payload.placements).toHaveLength(2);

@@ -59,6 +59,11 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const current = slots.find(slot => slot.id === active);
   // Server validates each candidate against the slot's saved footprint overrides.
   const alternatives = current?.alternatives ?? [];
+  const originalItemId = current?.id ?? null;
+  const alternativesWithOriginal = current ? [
+    { piece: current, isOriginal: true },
+    ...alternatives.filter(option => option.id !== originalItemId).map(piece => ({ piece, isOriginal: false })),
+  ] : [];
   const collectionRoom = selectedRoom === "all" ? "Residence" : (roomQuery.data?.find(room => room.id === selectedRoom) ?? roomQuery.data?.[0])?.room_name ?? "Residence";
   const customizePieces = () => collectionRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   const total = viewingRoomTotal(baseTotal, slots, choices);
@@ -212,16 +217,15 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
           </TabsContent>
           <TabsContent value="alternatives" className="space-y-4 pt-4">
             {recommendationsUnavailable && <div className="space-y-4"><p className="text-sm text-muted-foreground">Your current piece and selections are unchanged. Alternatives couldn’t load.</p>{retryButton}</div>}
-            {!recommendationsUnavailable && current.is_swappable && current.retail_price != null && alternatives.length > 0 ? alternatives.map(option => {
+            {!recommendationsUnavailable && current.is_swappable && current.retail_price != null && alternativesWithOriginal.length > 0 ? alternativesWithOriginal.map(({ piece: option, isOriginal }) => {
               const selectedPiece = choices[current.id] ?? current;
               const delta = option.retail_price != null && selectedPiece.retail_price != null ? option.retail_price - selectedPiece.retail_price : null;
-              return <article key={option.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-b border-border py-4">
+              return <article key={option.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-b border-border py-4" data-original-item-id={isOriginal ? originalItemId : undefined}>
                 {option.image_url ? <img src={option.image_url} alt={option.product_name} className="aspect-square w-20 object-contain" /> : <div className="size-20 bg-muted" />}
-                <div className="min-w-0 space-y-2"><h3 className="font-display text-lg">{option.product_name}</h3><p className="text-xs text-muted-foreground">{option.dimensions ?? "Dimensions to be confirmed"}</p><p className="text-sm">{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</p>{delta != null && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-xs" aria-label="Price difference">{delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`}</span>}<Button variant="outline" className="h-auto w-full whitespace-normal py-2 text-xs" disabled={busy || locked || current.retail_price == null || option.retail_price == null || selectedPiece.id === option.id} onClick={() => selectAlternative(current, option.id)}>{selectedPiece.id === option.id ? "Selected" : "Select Alternative"}</Button></div>
+                <div className="min-w-0 space-y-2">{isOriginal && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-[10px] uppercase">Original Piece</span>}<h3 className="font-display text-lg">{option.product_name}</h3><p className="text-xs text-muted-foreground">{option.dimensions ?? "Dimensions to be confirmed"}</p><p className="text-sm">{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</p>{delta != null && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-xs" aria-label="Price difference">{delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`}</span>}<Button variant="outline" className="h-auto w-full whitespace-normal py-2 text-xs" disabled={busy || locked || current.retail_price == null || option.retail_price == null || selectedPiece.id === option.id} onClick={() => selectAlternative(current, option.id)}>{selectedPiece.id === option.id ? "Selected" : isOriginal ? "Restore Original Piece" : "Select Alternative"}</Button></div>
               </article>;
             }) : <p className="text-sm text-muted-foreground">{draft.retail_price == null ? "Your advisor can confirm pricing and suggest a suitable alternative." : "Your advisor can curate a compatible alternative for this piece."}</p>}
             {(!current.is_swappable || !alternatives.length || draft.retail_price == null || recommendationsUnavailable || alternatives.some(option => option.retail_price == null)) && <ViewingRoomAlternativeRequest key={draft.id} token={token} packageId={packageId} piece={draft} residence={residence} developer={developer} />}
-            {current.is_swappable && (choices[current.id]?.id ?? current.id) !== current.id && <Button variant="ghost" disabled={busy || locked} onClick={() => selectAlternative(current, current.id)}>Restore original piece</Button>}
           </TabsContent>
           </Tabs>
           {query.data && <div className="sticky bottom-0 mt-auto border-t border-border bg-background py-4">{undoButton(current)}{drawerTab === "finishes" && <Button className="w-full" disabled={busy || locked || current.retail_price == null || draft.retail_price == null} onClick={() => { if (current.retail_price == null || draft.retail_price == null) return; setChoices(values => ({ ...values, [current.id]: viewingRoomSelection(current, draft.id, draft.finish_key, draft.size_key, draft.colourway_id, draft.axis_colours) })); setActive(null); setDraft(null); }}>UPDATE SELECTION</Button>}</div>}

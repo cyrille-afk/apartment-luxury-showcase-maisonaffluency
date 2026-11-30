@@ -1,10 +1,13 @@
 export const EYE_LEVEL_ASPECTS = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"] as const;
 
+export const PRIVATE_ROOM_IMAGE_CONFIG = { aspect_ratio: "16:9", image_size: "2K" } as const;
+
 /** Fit the complete source in a supported canvas; never crop or stretch room pixels. */
-export function eyeLevelFrame(width: number, height: number) {
+export function eyeLevelFrame(width: number, height: number, requestedAspect?: typeof EYE_LEVEL_ASPECTS[number]) {
   if (![width, height].every(n => Number.isInteger(n) && n > 0)) throw new Error("Invalid room image dimensions.");
+  if (requestedAspect && !EYE_LEVEL_ASPECTS.includes(requestedAspect)) throw new Error("Unsupported room output aspect ratio.");
   const ratio = width / height;
-  const aspect = EYE_LEVEL_ASPECTS.reduce((best, next) => {
+  const aspect = requestedAspect ?? EYE_LEVEL_ASPECTS.reduce((best, next) => {
     const value = (label: string) => { const [w, h] = label.split(":").map(Number); return (w ?? 1) / (h ?? 1); };
     return Math.abs(Math.log(value(next) / ratio)) < Math.abs(Math.log(value(best) / ratio)) ? next : best;
   });

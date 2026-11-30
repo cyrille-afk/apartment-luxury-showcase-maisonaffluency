@@ -1,15 +1,18 @@
-import { cleanup,fireEvent,render,screen,waitFor } from "@testing-library/react";
+import { cleanup,fireEvent,render,screen,waitFor,within } from "@testing-library/react";
 import { afterEach,beforeEach,expect,it,vi } from "vitest";
 import ResidenceRoomView from "./ResidenceRoomView";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { ViewingRoomSlot } from "@/lib/viewingRoom";
-const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn(), prepareShell: vi.fn() }));
+const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
-vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare, prepareRoomReferenceImage: mocks.prepareShell }));
+vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
-beforeEach(() => { mocks.prepareShell.mockResolvedValue("data:image/jpeg;base64,U0hFTEw="); });
+vi.mock("react-zoom-pan-pinch", () => ({
+  TransformWrapper: ({ children }: { children: React.ReactNode | ((controls: { zoomIn: () => void; zoomOut: () => void; resetTransform: () => void }) => React.ReactNode) }) => <div>{typeof children === "function" ? children({ zoomIn: vi.fn(), zoomOut: vi.fn(), resetTransform: vi.fn() }) : children}</div>,
+  TransformComponent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
 afterEach(() => { cleanup();vi.restoreAllMocks();vi.resetAllMocks();window.localStorage.clear(); });
 const choices = [{ slot_id: "living",product_id: "console" },{ slot_id: "dining",product_id: "table" }];
 const slots: ViewingRoomSlot[] = [
@@ -60,7 +63,7 @@ it("keeps mobile switching usable when browser storage is unavailable", () => {
 it("builds payload directly from displayed Stage 3 cards including non-3D items outside saved slot_ids",async () => {
   const dataUrl = "data:image/jpeg;base64,AAAA";
   const dataUrl2 = "data:image/jpeg;base64,BBBB";
-  const chair: ViewingRoomSlot = { ...slots[1]!, id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", image_url: "https://example.com/amboseli.jpg", dimensions: null, width_mm: 790, depth_mm: 770, height_mm: 670, glb_url: null, materials: { upholstery: { id: "m1", name: "Boucle Ivory", category: "Fabric", brand_name: "Dedar", image_url: "https://example.com/ivory.jpg", material_type: null, color_family: null } } };
+  const chair: ViewingRoomSlot = { ...slots[1]!, id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", category: "Seating", subcategory: "Armchairs", image_url: "https://example.com/amboseli.jpg", dimensions: null, width_mm: 790, depth_mm: 770, height_mm: 670, glb_url: null, materials: { upholstery: { id: "m1", name: "Boucle Ivory", category: "Fabric", brand_name: "Dedar", image_url: "https://example.com/ivory.jpg", material_type: null, color_family: null } } };
   mocks.prepare.mockImplementation(async (cards: Array<Record<string, unknown>>) => ({
     pieces: cards.map((card, i) => ({ ...card, reference_image_data: i === 0 ? dataUrl : dataUrl2 })),
     skipped: [],
@@ -73,16 +76,14 @@ it("builds payload directly from displayed Stage 3 cards including non-3D items 
       token: "private-room",
       packageId: "package",
       shellUrl: room.shell_url,
-      shellImageData: "data:image/jpeg;base64,U0hFTEw=",
       roomRenderId: room.id,
       choices,
       activePieces: [
-        { slot_id: "living", product_id: "living", product_name: "Rift CTS", brand_name: "Kerstens", studio_image_url: "https://example.com/rift.jpg", dimensions: "108 × 108 × 28 cm", selected_finishes: [], reference_image_data: dataUrl },
-        { slot_id: "chair-non3d", product_id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", studio_image_url: "https://example.com/amboseli.jpg", dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: "https://example.com/ivory.jpg" }], reference_image_data: dataUrl2 },
+        { slot_id: "living", product_id: "living", product_name: "Rift CTS", brand_name: "Kerstens", category: "Tables", subcategory: null, studio_image_url: "https://example.com/rift.jpg", dimensions: "108 × 108 × 28 cm", selected_finishes: [], reference_image_data: dataUrl },
+        { slot_id: "chair-non3d", product_id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", category: "Seating", subcategory: "Armchairs", studio_image_url: "https://example.com/amboseli.jpg", dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: "https://example.com/ivory.jpg" }], reference_image_data: dataUrl2 },
       ],
     },
   }));
-  expect(mocks.prepareShell).toHaveBeenCalledWith(room.shell_url);
   expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/new.jpg");
 });
 it("skips a single broken card photo gracefully and stages the remaining active pieces",async () => {
@@ -132,4 +133,13 @@ it("puts the keyplan tab left of room view and both above the collection actions
   expect(at("Keyplan")).toBeLessThan(at("Room View"));
   expect(at("Room View")).toBeLessThan(at("Customize Pieces"));
   expect(at("Customize Pieces")).toBeLessThan(at("Visualize My Selection"));
+});
+it("opens a fullscreen zoomable room with interactive saved furniture pins", () => {
+  render(<ResidenceRoomView {...props} rooms={[{ ...room, placement_targets: { living: { x: 40, y: 70, instruction: "" } } }]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Expand room view" }));
+  const dialog = screen.getByRole("dialog");
+  expect(within(dialog).getByRole("button", { name: "Zoom in room view" })).toBeEnabled();
+  expect(within(dialog).getByRole("button", { name: "Zoom out room view" })).toBeEnabled();
+  fireEvent.click(within(dialog).getByRole("button", { name: "View Rift CTS details" }));
+  expect(within(dialog).getByText("Kerstens · 108 × 108 × 28 cm")).toBeInTheDocument();
 });

@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { eyeLevelFrame, eyeLevelOutputBounds, requireStableRoomFrame } from "../../supabase/functions/_shared/eyeLevelFraming";
+import { eyeLevelFrame, eyeLevelOutputBounds, PRIVATE_ROOM_IMAGE_CONFIG, requireStableRoomFrame } from "../../supabase/functions/_shared/eyeLevelFraming";
 import { cameraGuideGeometry } from "./eyeLevelCameraGuide";
 import { roomCropCamera } from "./roomZone";
 
 describe("complete eye-level room framing", () => {
+  it("requests high-definition 16:9 output for private rooms", () => {
+    expect(PRIVATE_ROOM_IMAGE_CONFIG).toEqual({ aspect_ratio: "16:9", image_size: "2K" });
+    const frame = eyeLevelFrame(1312, 800, PRIVATE_ROOM_IMAGE_CONFIG.aspect_ratio);
+    expect(frame.canvasWidth / frame.canvasHeight).toBe(16 / 9);
+    expect(frame.width).toBe(1312);
+    expect(frame.height).toBe(800);
+  });
   it("rejects substantial room-only background changes instead of applying a redesigned room", () => {
     expect(() => requireStableRoomFrame([200, 200, 200], [100, 100, 100])).toThrow("changed the room framing");
     expect(() => requireStableRoomFrame([200, 200, 200], [200, 200, 200])).not.toThrow();

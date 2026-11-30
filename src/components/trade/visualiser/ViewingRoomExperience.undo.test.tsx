@@ -52,6 +52,20 @@ it("restores the previous sofa's exact size, finish and retail total", async () 
   expect(screen.getByRole("combobox", { name: "Sofa size" })).toHaveTextContent("W 250 cm");
   expect(screen.getByRole("combobox", { name: "Upholstery" })).toHaveTextContent("Velvet");
 });
+it("keeps the original collection piece first and tagged when re-swapping", async () => {
+  await mount();
+  fireEvent.click(screen.getByRole("button", { name: "Swap piece — Original Sofa" }));
+  await selectAlternative("Alternative Sofa");
+  const tab = screen.getByRole("tab", { name: "Curated Alternatives" });
+  fireEvent.mouseDown(tab, { button: 0, ctrlKey: false });
+  fireEvent.click(tab);
+  const dialog = screen.getByRole("dialog");
+  const articles = within(dialog).getAllByRole("article");
+  expect(within(articles[0]!).getByRole("heading", { name: "Original Sofa" })).toBeInTheDocument();
+  expect(within(articles[0]!).getByText("Original Piece")).toBeInTheDocument();
+  expect(articles[0]).toHaveAttribute("data-original-item-id", "sofa");
+  expect(within(articles[0]!).getByRole("button", { name: "Restore Original Piece" })).toBeEnabled();
+});
 it("restores the immediately previous alternative, not always the original piece", async () => {
   await mount();
   fireEvent.click(screen.getByRole("button", { name: "Swap piece — Original Sofa" }));

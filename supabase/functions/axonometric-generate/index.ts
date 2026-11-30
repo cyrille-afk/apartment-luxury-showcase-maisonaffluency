@@ -8,6 +8,7 @@ import { EYE_LEVEL_FLOORING_OPTIONS, resolveFlooringMaterial, resolveSightlineCu
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
 import { eyeLevelImageAspect, prepareEyeLevelFrame, restoreEyeLevelFrame } from "../_shared/eyeLevelFrameImage.ts";
+import { PRIVATE_ROOM_IMAGE_CONFIG } from "../_shared/eyeLevelFraming.ts";
 import { generateChatCompletion, generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { fullFrameFurnitureLock, proposalRefinementLock, requireRoomFurnitureReferences, roomFurnitureReferenceImages, roomFurnitureReferenceText, selectSecondaryReferencePhotos } from "../_shared/roomFurnitureEditing.ts";
 import { multimodalConditioningClause, proposalRefinementInputs, studioFurnitureInputs } from "../_shared/studioFurnitureReferences.ts";
@@ -128,7 +129,7 @@ serve(async (req) => {
     }
     // Shared by admin staging, private-room jobs and subsequent full-frame edits.
     const preserveFrame = (mode === "eye_level_shell" && !reverseShell) || mode === "eye_level_proposal" || mode === "proposal_refine" || (mode === "product_swap" && body.fullFrameFurnitureEdit === true);
-    const preparedFrame = preserveFrame ? await prepareEyeLevelFrame(imageUrl) : null;
+    const preparedFrame = preserveFrame ? await prepareEyeLevelFrame(imageUrl, privateRoomRequest ? PRIVATE_ROOM_IMAGE_CONFIG.aspect_ratio : undefined) : null;
     const reverseMasterAspect = reverseShell ? await eyeLevelImageAspect(body.reverseMasterImageUrl) : null;
 
     // ---- Depth map helper (Replicate Depth Anything V2 via Lovable gateway) ----
@@ -1061,11 +1062,17 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
       content.push({ type: "image_url", image_url: { url: referenceImageUrl } });
     }
     if (mode === "eye_level_proposal") {
-      let extraBudget = 6;
+      let extraBudget = privateRoomRequest ? 0 : 6;
       const references = placements.map((p: any) => {
         const extras = getSecondaryPhotos(p.product_id, p.product_name, p.image_url).slice(0, Math.min(2, extraBudget));
         extraBudget -= extras.length;
-        return { ...p, secondary_image_urls: extras };
+        return {
+          ...p,
+          secondary_image_urls: extras,
+          // Private rooms already include the selected finish in each browser-prepared 512px card.
+          // Avoid hidden full-resolution swatch/angle downloads exhausting the Worker alongside a 2K render.
+          ...(privateRoomRequest ? { selected_finishes: (p.selected_finishes ?? []).map(({ image_url: _image, ...finish }: any) => finish) } : {}),
+        };
       });
       content.push({ type: "text", text: multimodalConditioningClause(references, "the empty room shell (IMAGE 1)") });
       content.push(...await studioFurnitureInputs(references, (url, init) => safeFetch(String(url), init)));
@@ -1158,6 +1165,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
 
     console.log(`[axo-gen] mode=${mode}, tier=${tier}, model=${selectedModel}, images=${content.filter((c: any) => c.type === "image_url").length}`);
     if (mode === "eye_level_proposal") content.push({ type: "text", text: "Final priority: immutable IMAGE 1 architecture and the assigned product pins override ALL style/quality/refinement suggestions. Keep original daylight, wall/window/floor lines and existing built-ins. Never invent a kitchen island or place a console against glass or in a kitchen work zone." });
+    if (privateRoomRequest) content.push({ type: "text", text: "PRIVATE ROOM OUTPUT: return one high-definition 16:9 image at 2K quality with crisp furniture silhouettes, material detail and architectural edges. Do not upscale or replace the full-resolution shell before staging; only the secondary product thumbnails are compressed." });
     if (mode === "product_swap" || mode === "proposal_refine") content.push({ type: "text", text: "FINAL EDIT PRIORITY overrides style and premium quality suggestions: preserve the COMPLETE IMAGE 1 framing, aspect ratio, lens, daylight, colour, architectural edges and all non-target furniture exactly. Do not zoom, pan, crop, widen, relight or redesign the room. Return one seamless full-frame image; no patches, inset images, overlays or annotations. Change ONLY explicitly requested furniture and necessary contact shadows/reflections." });
     if (preparedFrame) {
       const f = preparedFrame.frame;
@@ -1255,7 +1263,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       }
 
       if (preparedFrame || reverseShell || mode === "multi_view") {
-        const request = { messages: [{ role: "user" as const, content: attemptContent }], modalities: ["image", "text"] as ["image", "text"], temperature: shellRetryRequested || attempt > 1 ? 0.2 : 0, image_config: { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : (reverseMasterAspect ?? "16:9" as const) } };
+        const request = { messages: [{ role: "user" as const, content: attemptContent }], modalities: ["image", "text"] as ["image", "text"], temperature: shellRetryRequested || attempt > 1 ? 0.2 : 0, image_config: privateRoomRequest ? PRIVATE_ROOM_IMAGE_CONFIG : { aspect_ratio: preparedFrame ? preparedFrame.frame.aspect : (reverseMasterAspect ?? "16:9" as const) } };
         const result = selectedModel === PRO_IMAGE_MODEL
           ? await generateChatCompletion({ ...request, model: PRO_IMAGE_MODEL }, { maxRetries: 0 })
           : await generateChatCompletion({ ...request, model: FLASH_IMAGE_MODEL }, { maxRetries: 0 });
@@ -1336,7 +1344,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
     if (!generatedImage) {
       throw new Error("No image was generated. The AI may not have understood the input.");
     }
-    if (preparedFrame) generatedImage = await restoreEyeLevelFrame(generatedImage, preparedFrame.frame, mode === "eye_level_shell" ? undefined : imageUrl, preparedFrame.source);
+    if (preparedFrame) generatedImage = await restoreEyeLevelFrame(generatedImage, preparedFrame.frame, mode === "eye_level_shell" ? undefined : imageUrl, preparedFrame.source, privateRoomRequest);
 
     // Upload the generated image to storage
     const base64Data = generatedImage.replace(/^data:image\/\w+;base64,/, "");

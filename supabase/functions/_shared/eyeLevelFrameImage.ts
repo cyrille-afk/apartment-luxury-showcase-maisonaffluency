@@ -1,5 +1,5 @@
 import { Image } from "https://deno.land/x/imagescript@1.2.17/mod.ts";
-import { eyeLevelFrame, eyeLevelOutputBounds, requireStableRoomFrame } from "./eyeLevelFraming.ts";
+import { EYE_LEVEL_ASPECTS, eyeLevelFrame, eyeLevelOutputBounds, requireStableRoomFrame } from "./eyeLevelFraming.ts";
 import { safeFetch } from "./safeFetch.ts";
 import { Buffer } from "node:buffer";
 
@@ -12,10 +12,10 @@ async function dataUrl(image: Image) {
   const bytes = await image.encode();
   return `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
 }
-export async function prepareEyeLevelFrame(url: string) {
+export async function prepareEyeLevelFrame(url: string, requestedAspect?: typeof EYE_LEVEL_ASPECTS[number]) {
   const source = await decode(url);
   if (source.width * source.height > 24000000) throw new Error("Use a room image below 24 megapixels.");
-  const frame = eyeLevelFrame(source.width, source.height);
+  const frame = eyeLevelFrame(source.width, source.height, requestedAspect);
   const canvas = new Image(frame.canvasWidth, frame.canvasHeight).fill(0x808080ff);
   canvas.composite(source, frame.x, frame.y);
   return { frame, imageUrl: await dataUrl(canvas), source };
@@ -25,12 +25,12 @@ export async function eyeLevelImageAspect(url: string) {
   if (source.width * source.height > 24000000) throw new Error("Use a room image below 24 megapixels.");
   return eyeLevelFrame(source.width, source.height).aspect;
 }
-export async function restoreEyeLevelFrame(url: string, frame: ReturnType<typeof eyeLevelFrame>, sourceUrl?: string, preparedSource?: Image) {
+export async function restoreEyeLevelFrame(url: string, frame: ReturnType<typeof eyeLevelFrame>, sourceUrl?: string, preparedSource?: Image, retainGeneratedResolution = false) {
   const output = await decode(url);
   const bounds = eyeLevelOutputBounds(frame, output.width, output.height);
   // Remove only our temporary matte, never any part of the original room.
   output.crop(bounds.x, bounds.y, bounds.width, bounds.height);
-  output.resize(frame.width, frame.height);
+  if (!retainGeneratedResolution || output.width < frame.width || output.height < frame.height) output.resize(frame.width, frame.height);
   if (sourceUrl) {
     const source = preparedSource ?? await decode(sourceUrl);
     const strip = (image: Image) => {
