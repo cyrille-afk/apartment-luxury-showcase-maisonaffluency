@@ -1,4 +1,6 @@
+import { useMemo, useState } from "react";
 import { ArrowLeftRight, Box, RefreshCw, X } from "lucide-react";
+import { rotateResidenceAlternatives } from "./residenceAlternativeRotation";
 import { Button } from "@/components/ui/button";
 import { formatPdfMoney } from "@/lib/pdfFormatting";
 import type { ViewingRoomChoice, ViewingRoomSlot } from "@/lib/viewingRoom";
@@ -8,6 +10,7 @@ type Props = {
   slot: ViewingRoomSlot;
   selectedPiece: ViewingRoomChoice;
   alternatives: ViewingRoomChoice[];
+  activationRevision?: number;
   currency: string;
   loading?: boolean;
   recommendationsUnavailable?: boolean;
@@ -26,6 +29,7 @@ export default function ResidenceCuratedAlternativesDock({
   slot,
   selectedPiece,
   alternatives,
+  activationRevision = 1,
   currency,
   loading = false,
   recommendationsUnavailable = false,
@@ -39,10 +43,12 @@ export default function ResidenceCuratedAlternativesDock({
   onClose,
   className = "",
 }: Props) {
+  const [rotationSeed] = useState(() => Math.random());
+  const picks = useMemo(() => rotateResidenceAlternatives(alternatives, slot, activationRevision, rotationSeed), [alternatives, slot.id, slot.subcategory, activationRevision, rotationSeed]);
   const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
   const items: Array<{ piece: ViewingRoomChoice; isOriginal: boolean }> = [
     { piece: slot, isOriginal: true },
-    ...alternatives.filter(option => option.id !== slot.id).map(piece => ({ piece, isOriginal: false })),
+    ...picks.map(piece => ({ piece, isOriginal: false })),
   ];
   return (
     <aside

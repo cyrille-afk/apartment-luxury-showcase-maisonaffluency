@@ -1,5 +1,10 @@
 # Roadmap
 
+## Stage 3 hover discovery
+- [x] Open and retain the alternatives dock on hover, preserving touch activation and explicit close.
+- [x] Keep the original first and rotate up to five exact-subcategory picks on each hover without new catalogue requests.
+- [x] 30 focused tests and isolated desktop/mobile hover, rotation, swap, close and overflow checks pass. Actual private-code entry verified; live Bespoke has no published furnished render, so its hotspot flow cannot be exercised without generating or publishing an image. No saved images, furniture, permissions or AI calls changed.
+
 ## Stage 3 quantities and paired staging
 - [x] Read each folder item's saved quantity and add minimalist card steppers with immediate line-price and Collection Total updates.
 - [x] Carry quantities into the locked proposal and PDF schedule.
