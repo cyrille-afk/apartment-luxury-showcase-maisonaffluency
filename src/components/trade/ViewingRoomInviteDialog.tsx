@@ -56,9 +56,13 @@ export default function ViewingRoomInviteDialog({ open, onOpenChange, developerI
         <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Private Viewing Room</p>
         <p className="mt-2 text-2xl">{developerName}</p>
         <p className="mx-auto mt-4 max-w-md font-sans text-sm leading-relaxed text-muted-foreground">You are invited to explore the residence layouts and curated furniture collections prepared for you by Maison Affluency.</p>
+        {code && <div className="mx-auto mt-6 max-w-xs border border-border bg-background px-5 py-3">
+          <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Your private access code</p>
+          <p className="mt-1 font-sans text-xl font-semibold tracking-[0.22em] text-foreground">{code}</p>
+        </div>}
+        {code && <p className="mx-auto mt-2.5 max-w-sm font-sans text-xs text-muted-foreground">Enter this code after clicking below, or request a new one-time code on the access page.</p>}
         <span className="mt-6 inline-block bg-primary px-6 py-3 font-sans text-xs tracking-wide text-primary-foreground">Enter the viewing room</span>
         <div className="mt-8 space-y-2 border-t border-border pt-5 font-sans text-[11px] leading-relaxed text-muted-foreground">
-          <p>Private access code: <span className="text-foreground">{code}</span></p>
           <p>Button not working? <a href={link} className="underline">Open your private invitation link.</a></p>
           <p>This invitation is personal. Please do not forward it. · Maison Affluency Singapore</p>
         </div>

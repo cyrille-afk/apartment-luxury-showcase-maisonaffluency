@@ -2444,6 +2444,13 @@
       "when": 1795939592562,
       "tag": "0348_create_developer_render_crop_presets",
       "breakpoints": true
+    },
+    {
+      "idx": 349,
+      "version": "7",
+      "when": 1796003592594,
+      "tag": "0349_viewing_room_email_codes",
+      "breakpoints": true
     }
   ]
 }

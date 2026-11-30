@@ -37,6 +37,7 @@ import { template as boardCollaboratorInvite } from './board-collaborator-invite
 import { template as studioTeammateInvite } from './studio-teammate-invite.tsx'
 import { template as boardAccessCode } from './board-access-code.tsx'
 import { template as viewingRoomInvitation } from './viewing-room-invitation.tsx'
+import { template as viewingRoomAccessCode } from './viewing-room-access-code.tsx'
 import { template as privateClientCode } from './private-client-code.tsx'
 import { template as purchaseOrderDispatch } from './purchase-order-dispatch.tsx'
 import { template as designerPurchaseOrder } from './designer-purchase-order.tsx'
@@ -84,6 +85,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'studio-teammate-invite': studioTeammateInvite,
   'board-access-code': boardAccessCode,
   'viewing-room-invitation': viewingRoomInvitation,
+  'viewing-room-access-code': viewingRoomAccessCode,
   'private-client-code': privateClientCode,
   'purchase-order-dispatch': purchaseOrderDispatch,
   'designer-purchase-order': designerPurchaseOrder,

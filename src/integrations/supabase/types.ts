@@ -4381,6 +4381,7 @@ export type Database = {
           developer_name: string
           hero_image_url: string | null
           id: string
+          invited_emails: string[]
           project_id: string
           short_code: string | null
         }
@@ -4394,6 +4395,7 @@ export type Database = {
           developer_name: string
           hero_image_url?: string | null
           id?: string
+          invited_emails?: string[]
           project_id: string
           short_code?: string | null
         }
@@ -4407,6 +4409,7 @@ export type Database = {
           developer_name?: string
           hero_image_url?: string | null
           id?: string
+          invited_emails?: string[]
           project_id?: string
           short_code?: string | null
         }
@@ -13806,6 +13809,47 @@ export type Database = {
         }
         Relationships: []
       }
+      viewing_room_access_codes: {
+        Row: {
+          attempts: number
+          code_hash: string
+          developer_project_id: string
+          email: string
+          expires_at: string
+          id: string
+          sent_at: string
+          used_at: string | null
+        }
+        Insert: {
+          attempts?: number
+          code_hash: string
+          developer_project_id: string
+          email: string
+          expires_at: string
+          id?: string
+          sent_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          developer_project_id?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          sent_at?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viewing_room_access_codes_developer_project_id_fkey"
+            columns: ["developer_project_id"]
+            isOneToOne: false
+            referencedRelation: "developer_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       viewing_room_invite_activity: {
         Row: {
           actor_id: string
@@ -15687,6 +15731,14 @@ export type Database = {
         Args: { _email: string; _slug: string }
         Returns: Json
       }
+      request_viewing_room_email_code: {
+        Args: {
+          _attempt_key: string
+          _developer_project_id: string
+          _email: string
+        }
+        Returns: Json
+      }
       resend_expired_project_board_invite: {
         Args: { _board_id: string; _invite_id: string; _project_id: string }
         Returns: Json
@@ -15885,6 +15937,15 @@ export type Database = {
       verified_order_email: { Args: never; Returns: string }
       verify_quote_access: {
         Args: { _code: string; _email: string; _slug: string }
+        Returns: string
+      }
+      verify_viewing_room_email_code: {
+        Args: {
+          _attempt_key: string
+          _code: string
+          _developer_project_id: string
+          _email: string
+        }
         Returns: string
       }
       webhook_events_has_work: { Args: never; Returns: boolean }

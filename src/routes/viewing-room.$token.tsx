@@ -5,8 +5,7 @@ import { ArrowLeft, ArrowRight, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, redeemViewingRoomAccess } from "@/lib/viewingRoom.functions";
 import { ViewingRoomAccessEnded } from "@/components/trade/ViewingRoomAccessEnded";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ViewingRoomAccessGate } from "@/components/trade/ViewingRoomAccessGate";
 import ViewingRoomCollectionCard from "@/components/trade/ViewingRoomCollectionCard";
 import { residenceArea, residenceDisplaySpecs } from "@/lib/viewingRoomPresentation";
 import { viewingRoomAccessToken, isLegacyViewingRoomLink, isShortViewingRoomCode } from "@/lib/viewingRoomLink";
@@ -59,9 +58,6 @@ function ViewingRoomPage() {
   const queryClient = useQueryClient();
   const { isAdmin, rolesLoaded } = useAuth();
   const canExportBlenderScene = rolesLoaded && isAdmin;
-  const [code, setCode] = useState("");
-  const [accessBusy, setAccessBusy] = useState(false);
-  const [accessError, setAccessError] = useState("");
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [returnTo, setReturnTo] = useState<string | null>(null);
@@ -114,17 +110,21 @@ function ViewingRoomPage() {
   if (!room && magicState === "opening") return <main className="viewing-room flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-background px-6 text-center"><img src={affluencyLogo} alt="Affluency" className="h-9 w-auto mix-blend-multiply" /><p role="status" className="font-display text-xl text-muted-foreground">Opening your private viewing room…</p></main>;
   if (!room) {
     if (storedAccess && accessStatus) return <ViewingRoomAccessEnded status={accessStatus} onNewCode={clearStoredAccess} />;
-    return <main className="viewing-room min-h-[100dvh] bg-background px-6 py-20 text-center"><img src={affluencyLogo} alt="Affluency" className="mx-auto mb-12 h-9 w-auto mix-blend-multiply" />{returnTo && <a href={returnTo} className="mb-8 inline-flex items-center gap-2 text-xs text-muted-foreground underline-offset-4 hover:underline"><ArrowLeft className="size-3" />Back to admin</a>}<h1 className="font-display text-3xl">Private Viewing Room</h1>{magicState === "failed" && <p role="alert" className="mx-auto mt-4 max-w-sm text-sm text-destructive">This invitation link is no longer valid. Enter your private access code below or request a current invitation.</p>}<form className="mx-auto mt-8 max-w-sm space-y-4 text-left" onSubmit={async event => {
-    event.preventDefault(); setAccessBusy(true); setAccessError("");
-    try {
-      const access = await redeemViewingRoomAccess({ data: { token: code.trim(), locator } });
-      if (!access) { setAccessError("Please check your private access code or request a current invitation."); return; }
-      window.__lovableEvents?.track?.("project.viewing_room_unlocked", { method: "access_code" });
-      try { window.localStorage.setItem(enteredKey, code.trim()); } catch { /* storage unavailable */ }
-      setCode(""); await queryClient.invalidateQueries({ queryKey: ["developer-viewing-room", locator] });
-    } catch { setAccessError("Please check your private access code or request a current invitation."); }
-    finally { setAccessBusy(false); }
-  }}><Label htmlFor="viewing-room-access">Private access code</Label><Input id="viewing-room-access" type="password" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} required disabled={accessBusy} /><p role="alert" className="min-h-10 text-sm text-destructive">{accessError}</p><Button type="submit" className="w-full" disabled={accessBusy || !code.trim()}>{accessBusy ? "Opening…" : "Enter viewing room"}</Button></form></main>;
+    return (
+      <ViewingRoomAccessGate
+        locator={locator}
+        returnTo={returnTo}
+        magicFailed={magicState === "failed"}
+        onUnlocked={async enteredCode => {
+          try {
+            if (enteredCode) window.localStorage.setItem(enteredKey, enteredCode);
+            else window.localStorage.removeItem(enteredKey);
+          } catch { /* storage unavailable */ }
+          setStoredAccess(enteredCode);
+          await queryClient.invalidateQueries({ queryKey: ["developer-viewing-room", locator] });
+        }}
+      />
+    );
   }
   return <main className="viewing-room min-h-[100dvh] bg-background text-foreground">
     <header className="grid grid-cols-1 items-center gap-3 border-b border-border px-4 py-3 sm:flex sm:justify-between md:px-12">

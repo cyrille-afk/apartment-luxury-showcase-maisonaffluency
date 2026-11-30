@@ -4,7 +4,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: 
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }) }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: vi.fn(), getCookie: mocks.getCookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequestUrl: () => new URL("https://www.maisonaffluency.com") }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
-import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, getResidenceVisualizationShells, generateResidenceVisualization } from "./viewingRoom.functions";
+import { checkViewingRoomAccess, clearViewingRoomAccess, getViewingRoom, getViewingRoomPackage, getViewingRoomChoices, lockViewingRoomProposal, redeemViewingRoomAccess, requestViewingRoomEmailCode, verifyViewingRoomEmailCode, getResidenceVisualizationShells, generateResidenceVisualization } from "./viewingRoom.functions";
 type Handler = (args: { data: Record<string, unknown> }) => Promise<unknown>;
 const call = (fn: unknown, data: Record<string, unknown>) => (fn as Handler)({ data });
 const room = { name: "Cipriani Residences Miami", project_name: "Cipriani Miami", logo: null, hero: null, layouts: [] };
@@ -110,4 +110,59 @@ it("room view updates require base64 studio photos and forward browserReferenceI
   const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
   expect(payload.browserReferenceImages).toBe(true);
   expect(payload.placements[0]).toMatchObject({ id: productId, product_id: productId, product_name: "Rift CTS", reference_image_data: dataUrl });
+});
+it("requesting a fresh viewing-room email code issues and emails a 6-digit code for an invited address", async () => {
+  const devId = "4d162109-034f-4c0b-9847-a2799b535852";
+  const codeId = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
+  mocks.from.mockReturnValue({
+    select: () => ({ is: async () => ({ data: [{ id: devId, developer_name: "Cipriani Residences Miami", access_expires_at: null }], error: null }) }),
+  });
+  mocks.resolve.mockResolvedValue({
+    data: { status: "issued", id: codeId, email: "guest@example.com", code: "482913", developer_name: "Cipriani Residences Miami", developer_logo_url: "https://example.com/logo.png" },
+    error: null,
+  });
+  mocks.invoke.mockResolvedValue({ data: { success: true }, error: null });
+  expect(await call(requestViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com" })).toEqual({ ok: true });
+  expect(mocks.resolve).toHaveBeenCalledWith("request_viewing_room_email_code", {
+    _developer_project_id: devId,
+    _email: "guest@example.com",
+    _attempt_key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
+  expect(mocks.invoke).toHaveBeenCalledWith("send-transactional-email", {
+    body: {
+      templateName: "viewing-room-access-code",
+      recipientEmail: "guest@example.com",
+      idempotencyKey: `viewing-room-code-${codeId}`,
+      templateData: {
+        developerName: "Cipriani Residences Miami",
+        developerLogoUrl: "https://example.com/logo.png",
+        code: "482913",
+        link: "https://www.maisonaffluency.com/viewing-room/cipriani-residences-miami?entry=code",
+      },
+    },
+  });
+});
+it("uninvited emails return a uniform response without emailing, and cooldown/rate-limit block dispatch", async () => {
+  const devId = "4d162109-034f-4c0b-9847-a2799b535852";
+  mocks.from.mockReturnValue({
+    select: () => ({ is: async () => ({ data: [{ id: devId, developer_name: "Cipriani Residences Miami", access_expires_at: null }], error: null }) }),
+  });
+  mocks.resolve.mockResolvedValueOnce({ data: null, error: null });
+  expect(await call(requestViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "stranger@example.com" })).toEqual({ ok: true });
+  expect(mocks.invoke).not.toHaveBeenCalled();
+  mocks.resolve.mockResolvedValueOnce({ data: { status: "cooldown" }, error: null });
+  expect(await call(requestViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com" })).toEqual({ ok: false, reason: "cooldown" });
+  expect(mocks.invoke).not.toHaveBeenCalled();
+});
+it("verifying a valid 6-digit email code sets the scoped HttpOnly cookie and rejects invalid codes", async () => {
+  const devId = "4d162109-034f-4c0b-9847-a2799b535852";
+  mocks.from.mockReturnValue({
+    select: () => ({ is: async () => ({ data: [{ id: devId, developer_name: "Cipriani Residences Miami", access_expires_at: null }], error: null }) }),
+  });
+  mocks.resolve.mockResolvedValueOnce({ data: "private-test-credential", error: null });
+  mocks.rpc.mockResolvedValueOnce({ data: room, error: null });
+  expect(await call(verifyViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com", code: "482913" })).toEqual({ path: "/viewing-room/cipriani-residences-miami" });
+  expect(mocks.setCookie).toHaveBeenCalledWith("ma_viewing_room_cipriani-residences-miami", "private-test-credential", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 604800 });
+  mocks.resolve.mockResolvedValueOnce({ data: null, error: null });
+  expect(await call(verifyViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com", code: "000000" })).toBeNull();
 });

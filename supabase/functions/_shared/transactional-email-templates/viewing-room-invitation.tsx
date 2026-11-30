@@ -37,13 +37,19 @@ const Email = ({ developerName = 'Private Residences', developerLogoUrl = null, 
           <tr><td align="center" style={{ padding: '24px 40px 0', fontFamily: SERIF, fontSize: '11px', letterSpacing: '3px', textTransform: 'uppercase', color: MUTED }}>Private Viewing Room</td></tr>
           <tr><td align="center" style={{ padding: '12px 40px 0' }}><h1 style={{ margin: 0, fontFamily: SERIF, fontSize: '28px', lineHeight: '36px', fontWeight: 400, color: INK }}>{developerName}</h1></td></tr>
           <tr><td align="center" style={{ padding: '16px 56px 0', fontFamily: SANS, fontSize: '14px', lineHeight: '23px', color: BODY }}>You are invited to explore the residence layouts and curated furniture collections prepared for you by Maison Affluency.</td></tr>
-          <tr><td align="center" style={{ padding: '28px 40px 44px' }}>
+          {code && <tr><td align="center" style={{ padding: '24px 40px 0' }}>
+            <table role="presentation" cellPadding={0} cellSpacing={0} border={0} style={{ border: HAIRLINE, backgroundColor: '#ffffff' }}><tbody>
+              <tr><td align="center" style={{ padding: '14px 28px 4px', fontFamily: SANS, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: MUTED }}>Your private access code</td></tr>
+              <tr><td align="center" style={{ padding: '2px 28px 14px', fontFamily: SANS, fontSize: '22px', letterSpacing: '4px', fontWeight: 600, color: INK }}>{code}</td></tr>
+            </tbody></table>
+            <p style={{ margin: '10px 0 0', fontFamily: SANS, fontSize: '12px', lineHeight: '19px', color: BODY }}>Enter this code after clicking below, or request a new one-time code on the access page.</p>
+          </td></tr>}
+          <tr><td align="center" style={{ padding: '24px 40px 44px' }}>
             <table role="presentation" cellPadding={0} cellSpacing={0} border={0}><tbody><tr><td align="center" bgcolor={EMERALD} style={{ backgroundColor: EMERALD }}>
               <a href={href} target="_blank" style={{ display: 'inline-block', padding: '15px 34px', fontFamily: SANS, fontSize: '13px', letterSpacing: '1px', color: '#ffffff', textDecoration: 'none' }}>Enter the viewing room</a>
             </td></tr></tbody></table>
           </td></tr>
           <tr><td style={{ borderTop: HAIRLINE, padding: '22px 40px 26px', fontFamily: SANS, fontSize: '11px', lineHeight: '18px', color: MUTED, textAlign: 'center' }}>
-            {code && <p style={{ margin: '0 0 8px' }}>Private access code: <span style={{ color: INK, letterSpacing: '1px' }}>{code}</span></p>}
             <p style={{ margin: '0 0 8px' }}>Button not working? <a href={href} style={{ color: MUTED, textDecoration: 'underline' }}>Open your private invitation link.</a></p>
             <p style={{ margin: 0 }}>This invitation is personal. Please do not forward it. · Maison Affluency Singapore</p>
           </td></tr>

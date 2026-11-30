@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { viewingRoomSchema, viewingRoomItemSchema, viewingRoomSlotSchema, viewingRoomChoiceSchema } from "./viewingRoom";
-import { viewingRoomPath, viewingRoomCookieName, isShortViewingRoomCode } from "./viewingRoomLink";
+import { viewingRoomPath, viewingRoomGatePath, viewingRoomCookieName, isShortViewingRoomCode } from "./viewingRoomLink";
 import { approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
 import { residenceRoomSchema, roomSelectionKey } from "./residenceRooms";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
@@ -20,29 +20,103 @@ function publicClient() {
     return fetch(input, { ...init, headers });
   } } });
 }
-async function resolveCredential(value: string, allowEnded = false): Promise<string | null> {
-  if (!isShortViewingRoomCode(value)) return value.length >= 20 ? value : null;
+async function clientAttemptKey(): Promise<string> {
   const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-real-ip") ?? "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`viewing-room:${ip}`));
-  const attemptKey = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+}
+async function findActiveDeveloperProject(slug: string): Promise<{ id: string; developer_name: string } | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("developer_projects")
+    .select("id, developer_name, access_expires_at")
+    .is("access_revoked_at", null);
+  if (error) throw new Error("Viewing room is temporarily unavailable.");
+  const now = Date.now();
+  const match = (data ?? []).find(row =>
+    viewingRoomPath(row.developer_name) === `/viewing-room/${slug}` &&
+    (!row.access_expires_at || Date.parse(row.access_expires_at) > now),
+  );
+  return match ? { id: match.id, developer_name: match.developer_name } : null;
+}
+async function resolveCredential(value: string, allowEnded = false): Promise<string | null> {
+  if (!isShortViewingRoomCode(value)) return value.length >= 20 ? value : null;
+  const attemptKey = await clientAttemptKey();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const result = await supabaseAdmin.rpc("resolve_viewing_room_short_code", { _code: value.toUpperCase(), _attempt_key: attemptKey, _allow_ended: allowEnded });
   if (result.error) throw new Error("Viewing room is temporarily unavailable.");
   return result.data ?? null;
 }
-export const redeemViewingRoomAccess = createServerFn({ method: "POST" }).inputValidator(z.object({ token, locator: locator.optional() })).handler(async ({ data }) => {
-  setResponseHeader("Cache-Control", "private, no-store");
-  const credential = await resolveCredential(data.token);
-  if (!credential) return null;
+async function establishRoomSession(credential: string, expectedLocator?: string): Promise<{ path: string } | null> {
   const { data: room, error } = await publicClient().rpc("get_developer_viewing_room", { _token: credential });
   if (error) throw new Error("Viewing room is temporarily unavailable.");
   if (!room) return null;
   const parsed = viewingRoomSchema.parse(room);
   const path = viewingRoomPath(parsed.name);
   const slug = path.split("/").pop() ?? "";
-  if (data.locator && data.locator !== slug) return null;
+  if (expectedLocator && expectedLocator !== slug) return null;
   setCookie(viewingRoomCookieName(slug), credential, { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "strict", path: "/", maxAge: 604800 });
   return { path };
+}
+export const redeemViewingRoomAccess = createServerFn({ method: "POST" }).inputValidator(z.object({ token, locator: locator.optional() })).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  const credential = await resolveCredential(data.token);
+  if (!credential) return null;
+  return establishRoomSession(credential, data.locator);
+});
+const emailCodeRequestResultSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("rate_limited") }),
+  z.object({ status: z.literal("cooldown") }),
+  z.object({ status: z.literal("issued"), id: z.string().uuid(), email: z.string().email(), code: z.string().regex(/^\d{6}$/), developer_name: z.string(), developer_logo_url: z.string().nullable() }),
+]);
+export const requestViewingRoomEmailCode = createServerFn({ method: "POST" }).inputValidator(z.object({ locator, email: z.string().trim().email().max(255) })).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  const project = await findActiveDeveloperProject(data.locator);
+  if (!project) return { ok: true as const };
+  const attemptKey = await clientAttemptKey();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: raw, error } = await supabaseAdmin.rpc("request_viewing_room_email_code", {
+    _developer_project_id: project.id,
+    _email: data.email,
+    _attempt_key: attemptKey,
+  });
+  if (error) throw new Error("We couldn’t generate an access code right now. Please try again.");
+  if (!raw) return { ok: true as const };
+  const parsed = emailCodeRequestResultSchema.parse(raw);
+  if (parsed.status === "rate_limited") return { ok: false as const, reason: "rate_limited" as const };
+  if (parsed.status === "cooldown") return { ok: false as const, reason: "cooldown" as const };
+  const origin = getRequestUrl().origin.startsWith("https://") ? getRequestUrl().origin : "https://www.maisonaffluency.com";
+  const { error: sendError } = await supabaseAdmin.functions.invoke("send-transactional-email", {
+    body: {
+      templateName: "viewing-room-access-code",
+      recipientEmail: parsed.email,
+      idempotencyKey: `viewing-room-code-${parsed.id}`,
+      templateData: {
+        developerName: parsed.developer_name,
+        developerLogoUrl: parsed.developer_logo_url,
+        code: parsed.code,
+        link: `${origin}${viewingRoomGatePath(parsed.developer_name)}`,
+      },
+    },
+  });
+  if (sendError) throw new Error("Your access code couldn’t be emailed right now. Please try again.");
+  return { ok: true as const };
+});
+export const verifyViewingRoomEmailCode = createServerFn({ method: "POST" }).inputValidator(z.object({ locator, email: z.string().trim().email().max(255), code: z.string().trim().regex(/^\d{6}$/) })).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  const project = await findActiveDeveloperProject(data.locator);
+  if (!project) return null;
+  const attemptKey = await clientAttemptKey();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: credential, error } = await supabaseAdmin.rpc("verify_viewing_room_email_code", {
+    _developer_project_id: project.id,
+    _email: data.email,
+    _code: data.code,
+    _attempt_key: attemptKey,
+  });
+  if (error) throw new Error("Viewing room is temporarily unavailable.");
+  if (!credential) return null;
+  return establishRoomSession(credential, data.locator);
 });
 export const clearViewingRoomAccess = createServerFn({ method: "POST" }).inputValidator(z.object({ locator })).handler(async ({ data }) => {
   setResponseHeader("Cache-Control", "private, no-store");
