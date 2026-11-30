@@ -9128,6 +9128,7 @@ export type Database = {
       }
       residence_room_renders: {
         Row: {
+          camera_schematic_data: Json | null
           camera_schematic_url: string | null
           created_at: string
           furniture_package_id: string
@@ -9144,6 +9145,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          camera_schematic_data?: Json | null
           camera_schematic_url?: string | null
           created_at?: string
           furniture_package_id: string
@@ -9160,6 +9162,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          camera_schematic_data?: Json | null
           camera_schematic_url?: string | null
           created_at?: string
           furniture_package_id?: string
@@ -9194,6 +9197,7 @@ export type Database = {
       }
       residence_room_shells: {
         Row: {
+          camera_schematic_data: Json | null
           camera_schematic_url: string | null
           id: string
           residence_layout_id: string
@@ -9203,6 +9207,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          camera_schematic_data?: Json | null
           camera_schematic_url?: string | null
           id?: string
           residence_layout_id: string
@@ -9212,6 +9217,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          camera_schematic_data?: Json | null
           camera_schematic_url?: string | null
           id?: string
           residence_layout_id?: string
@@ -15681,6 +15687,18 @@ export type Database = {
       }
       publish_complete_residence_architecture: {
         Args: {
+          _floorplan_url: string
+          _layout_id: string
+          _room_name: string
+          _room_type: string
+          _schematic_url: string
+          _shell_url: string
+        }
+        Returns: string
+      }
+      publish_residence_architecture_with_camera: {
+        Args: {
+          _camera_schematic_data: Json
           _floorplan_url: string
           _layout_id: string
           _room_name: string

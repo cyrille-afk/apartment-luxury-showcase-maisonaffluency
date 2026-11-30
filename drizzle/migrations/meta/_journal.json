@@ -2472,6 +2472,13 @@
       "when": 1796008251576,
       "tag": "0352_publish_complete_residence_architecture",
       "breakpoints": true
+    },
+    {
+      "idx": 353,
+      "version": "7",
+      "when": 1796017462326,
+      "tag": "0353_persist_residence_camera_schematic_data",
+      "breakpoints": true
     }
   ]
 }

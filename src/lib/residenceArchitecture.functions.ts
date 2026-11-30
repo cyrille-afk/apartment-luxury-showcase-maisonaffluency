@@ -2,20 +2,24 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { roomTypeSchema } from "./residenceRooms";
+import { cameraSchematicSchema } from "./residenceCameraSchematic";
 
 const imageUrl = z.string().url().startsWith("https://").max(4096);
 export const publishResidenceArchitecture = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ layoutId: z.string().uuid(), roomName: z.string().trim().min(1).max(120), roomType: roomTypeSchema, shellUrl: imageUrl, schematicUrl: imageUrl.nullable(), floorplanUrl: imageUrl.optional() }))
+  .inputValidator(z.object({ layoutId: z.string().uuid(), roomName: z.string().trim().min(1).max(120), roomType: roomTypeSchema, shellUrl: imageUrl, schematicUrl: imageUrl.nullable(), floorplanUrl: imageUrl.optional(), cameraSchematicData: cameraSchematicSchema.optional() }))
   .handler(async ({ data, context }) => {
     const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
     if (data.floorplanUrl) {
       if (!data.schematicUrl) throw new Error("Prepare the camera schematic before publishing.");
-      const saved = await context.supabase.rpc("publish_complete_residence_architecture", {
+      const visuals = {
         _layout_id: data.layoutId, _room_name: data.roomName, _room_type: data.roomType,
         _shell_url: data.shellUrl, _schematic_url: data.schematicUrl, _floorplan_url: data.floorplanUrl,
-      });
+      };
+      const saved = data.cameraSchematicData
+        ? await context.supabase.rpc("publish_residence_architecture_with_camera", { ...visuals, _camera_schematic_data: data.cameraSchematicData })
+        : await context.supabase.rpc("publish_complete_residence_architecture", visuals);
       if (saved.error) throw new Error("The three visuals couldn’t be published. Your saved assignment is unchanged.");
       return { id: saved.data };
     }

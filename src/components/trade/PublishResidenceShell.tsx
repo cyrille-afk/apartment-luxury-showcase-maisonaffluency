@@ -11,11 +11,12 @@ import { listResidenceShellLayouts } from "@/lib/residenceShells.functions";
 import { publishResidenceArchitecture } from "@/lib/residenceArchitecture.functions";
 import { renderFilterStyle, type RenderImageFilters } from "@/lib/renderImageFilters";
 import type { RoomType } from "@/lib/roomZone";
+import type { CameraSchematicData } from "@/lib/residenceCameraSchematic";
 
 export default function PublishResidenceShell({ shellUrl, roomName, roomType, disabled, filters, prepareImages }: {
   shellUrl: string | null; roomName: string; roomType: RoomType; disabled: boolean;
   filters?: RenderImageFilters | undefined;
-  prepareImages: () => Promise<{ shellUrl: string; schematicUrl: string; floorplanUrl: string }>;
+  prepareImages: () => Promise<{ shellUrl: string; schematicUrl: string; floorplanUrl: string; cameraSchematicData: CameraSchematicData }>;
 }) {
   const [open, setOpen] = useState(false), [layoutId, setLayoutId] = useState("");
   const [name, setName] = useState(roomName), [busy, setBusy] = useState(false), [feedback, setFeedback] = useState("");

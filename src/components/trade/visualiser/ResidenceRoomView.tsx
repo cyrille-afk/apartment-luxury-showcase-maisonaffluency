@@ -9,6 +9,7 @@ import type { VisualizationChoice } from "@/lib/residenceVisualization";
 import { prepareProductReferenceImages } from "@/lib/productReferenceImages";
 import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 import { useResidenceMobileView } from "@/lib/useResidenceMobileView";
+import ResidenceCameraSchematic from "./ResidenceCameraSchematic";
 
 export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled,onCustomize }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean;onCustomize?: () => void }) {
   const generate = useServerFn(generateResidenceVisualization);
@@ -58,7 +59,7 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
       <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-3 border border-border p-3 lg:grid lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)] lg:space-y-0 lg:gap-2 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
         <h3 className="font-display text-xl">Architectural Keyplan</h3>
         <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
-        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.camera_schematic_url ? <img src={room.camera_schematic_url} alt={`${room.room_name} camera sightline schematic`} className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">Camera schematic pending</div>}<figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>
+        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1"><ResidenceCameraSchematic data={room.camera_schematic_data} schematicUrl={room.camera_schematic_url} floorplanUrl={room.floorplan_url || room.rendered_floorplan_url} roomName={room.room_name} /><figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>
       </aside>
     </div>}
     {!allRooms && !room.slot_ids.length && <p className="text-sm text-muted-foreground">Furniture placement for this room is awaiting approval.</p>}

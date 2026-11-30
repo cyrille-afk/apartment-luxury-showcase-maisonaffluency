@@ -221,8 +221,8 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
   if (!access || !layout) throw new Error("Please enter your private access code again.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [result, assignments, plan] = await Promise.all([
-    supabaseAdmin.from("residence_room_renders").select("id,room_name,room_type,shell_url,camera_schematic_url,render_url,slot_ids,selection_signature,gallery_views").eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).order("created_at"),
-    supabaseAdmin.from("residence_room_shells").select("id,room_name,room_type,shell_url,camera_schematic_url").eq("residence_layout_id",layout.id),
+    supabaseAdmin.from("residence_room_renders").select("id,room_name,room_type,shell_url,camera_schematic_url,camera_schematic_data,render_url,slot_ids,selection_signature,gallery_views").eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).order("created_at"),
+    supabaseAdmin.from("residence_room_shells").select("id,room_name,room_type,shell_url,camera_schematic_url,camera_schematic_data").eq("residence_layout_id",layout.id),
     supabaseAdmin.from("residence_layouts").select("rendered_floorplan_url,floorplan_url").eq("id",layout.id).single(),
   ]);
   if (result.error || assignments.error || plan.error) throw new Error("Room views couldn’t load.");
@@ -230,10 +230,12 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
   const rooms = new Map(result.data.map(room => [room.room_name, room]));
   for (const assignment of assignments.data) {
     const saved = rooms.get(assignment.room_name);
-    rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", gallery_views: [] });
+    rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url, camera_schematic_data: assignment.camera_schematic_data } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", gallery_views: [] });
   }
   return Promise.all(z.array(residenceRoomSchema).parse([...rooms.values()]).map(async room => ({ ...room,
     rendered_floorplan_url: floorplanUrl ? await freshRoomImage(floorplanUrl) : null,
+    floorplan_url: plan.data.floorplan_url ? await freshRoomImage(plan.data.floorplan_url) : null,
+    camera_schematic_data: room.camera_schematic_data ? { ...room.camera_schematic_data, floorplanUrl: await freshRoomImage(room.camera_schematic_data.floorplanUrl) } : null,
     camera_schematic_url: room.camera_schematic_url ? await freshRoomImage(room.camera_schematic_url) : null,
     shell_url: await freshRoomImage(room.shell_url), render_url: room.render_url ? await freshRoomImage(room.render_url) : null,
     gallery_views: await Promise.all((room.gallery_views ?? []).map(async view => ({ ...view,url: await freshRoomImage(view.url) }))),

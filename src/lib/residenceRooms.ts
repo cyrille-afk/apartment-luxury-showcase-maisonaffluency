@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { ROOM_TYPES } from "./roomZone";
 import type { VisualizationChoice } from "./residenceVisualization";
+import { cameraSchematicSchema } from "./residenceCameraSchematic";
 import { validEyeLevelTarget, type EyeLevelTarget } from "../../supabase/functions/_shared/eyeLevelPlacement";
 
 export const roomTypeSchema = z.enum(Object.keys(ROOM_TYPES) as [keyof typeof ROOM_TYPES, ...(keyof typeof ROOM_TYPES)[]]);
-export const residenceRoomSchema = z.object({ id: z.string().uuid(), room_name: z.string(), room_type: roomTypeSchema, shell_url: z.string().url(), camera_schematic_url: z.string().url().nullable().optional(), rendered_floorplan_url: z.string().url().nullable().optional(), render_url: z.string().url().nullable(), slot_ids: z.array(z.string().uuid()), selection_signature: z.string(), gallery_views: z.array(z.object({ label: z.string(),url: z.string().url() })).optional() });
+export const residenceRoomSchema = z.object({ id: z.string().uuid(), room_name: z.string(), room_type: roomTypeSchema, shell_url: z.string().url(), camera_schematic_url: z.string().url().nullable().optional(), camera_schematic_data: cameraSchematicSchema.nullable().catch(null).optional(), floorplan_url: z.string().url().nullable().optional(), rendered_floorplan_url: z.string().url().nullable().optional(), render_url: z.string().url().nullable(), slot_ids: z.array(z.string().uuid()), selection_signature: z.string(), gallery_views: z.array(z.object({ label: z.string(),url: z.string().url() })).optional() });
 export type ResidenceRoom = z.infer<typeof residenceRoomSchema>;
 export function residenceKeyplanUrl(layout: { rendered_floorplan_url: string | null; floorplan_url: string | null }) {
   return layout.rendered_floorplan_url || layout.floorplan_url || null;

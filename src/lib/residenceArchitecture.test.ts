@@ -17,6 +17,13 @@ it("rejects missing camera schematics without saving the floor plan", async () =
   await expect((publishResidenceArchitecture as unknown as Handler)({ data: { floorplanUrl: "https://example.com/3d.png", schematicUrl: null }, context: { supabase: mocks, userId: "admin" } })).rejects.toThrow("camera schematic");
   expect(mocks.rpc).toHaveBeenCalledTimes(1); expect(mocks.from).not.toHaveBeenCalled();
 });
+it("atomically publishes the exact camera, crop and source floor plan alongside the shell", async () => {
+  mocks.rpc.mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: "saved", error: null });
+  const cameraSchematicData = { cropBox: { x: 20, y: 40, width: 60, height: 30 }, cameraPos: { x: 74, y: 55 }, targetPos: { x: 26, y: 55 }, floorplanUrl: "https://example.com/source.png" };
+  await (publishResidenceArchitecture as unknown as Handler)({ data: { layoutId: "layout", roomName: "Living Room", roomType: "living_room", shellUrl: "https://example.com/shell.png", schematicUrl: "https://example.com/camera.png", floorplanUrl: "https://example.com/3d.png", cameraSchematicData }, context: { supabase: mocks, userId: "admin" } });
+  expect(mocks.rpc).toHaveBeenLastCalledWith("publish_residence_architecture_with_camera", { _layout_id: "layout", _room_name: "Living Room", _room_type: "living_room", _shell_url: "https://example.com/shell.png", _schematic_url: "https://example.com/camera.png", _floorplan_url: "https://example.com/3d.png", _camera_schematic_data: cameraSchematicData });
+  expect(mocks.from).not.toHaveBeenCalled();
+});
 it("standalone floor-plan publishing is admin-only", async () => {
   mocks.rpc.mockResolvedValue({ data: false, error: null });
   await expect((publishResidenceFloorplan as unknown as Handler)({ data: {}, context: { supabase: mocks, userId: "trade" } })).rejects.toThrow("Admin access required");

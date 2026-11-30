@@ -1,5 +1,11 @@
 # Roadmap
 
+## Published camera schematic coordinates
+- [x] Save camera/crop/source coordinates atomically with published residence shells and mirror package rooms.
+- [x] Show a live cropped SVG camera guide; use the existing residence plan when coordinates are absent.
+- [x] 29 tests pass; authorized live publication, package inheritance, republish mirroring and cookie-authorized buyer readback pass. Desktop/390px SVG and legacy fallback verified with no placeholder, overflow or page errors. Temporary rooms removed and original residence plan restored; no permanent shell replacement.
+- Rule: a published room must show its saved camera/crop guide, or its existing plan when no camera is recorded. Read Studio publishing, manager manual assignments, package save/load, gallery-only saves, buyer projection, shared canvas camera drawing and all three architecture RPC/trigger paths; manual/image-only paths preserve legacy fallbacks, package/gallery saves preserve assignment data, and new Studio publishing and buyer display now carry coordinates. The Studio editor itself showed no accessible workspace, so the button click was not exercised; its real authenticated publishing function and the buyer page were verified end-to-end.
+
 ## Stage 3 collection discovery and swaps
 - [x] Shorten room/keyplan presentation and header spacing; add collection heading and smooth-scroll entry.
 - [x] Remove the internal notice; expose every piece's alternatives drawer with catalogue browsing and bot-protected advisor request fallback through existing inquiry delivery.

@@ -1787,12 +1787,13 @@ export default function ProposalBuilder({
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <PublishResidenceShell shellUrl={approvedEmptyShell} roomName={roomZone.room_name} roomType={roomZone.room_type} disabled={busy || !camera || !validEyeLevelCamera(camera)} filters={effectiveFor(approvedEmptyShell)} prepareImages={async () => {
               if (!approvedEmptyShell || !camera || !user) throw new Error("Approve an empty shell and place its camera first.");
               const guide = await cropRoomPlan(cameraPlanUrl, roomZone, roomCropCamera(camera, roomZone), effectiveFor(cameraPlanUrl));
-              const [shellUrl, schematicUrl, floorplanUrl] = await Promise.all([
+              const [shellUrl, schematicUrl, floorplanUrl, sourceFloorplanUrl] = await Promise.all([
                 bakeAndUploadFilteredImage(approvedEmptyShell, effectiveFor(approvedEmptyShell)),
                 uploadPrivateTradeAsset(`axonometric-sources/${user.id}/camera-schematic-${crypto.randomUUID()}.png`, guide, "image/png"),
                 bakeAndUploadFilteredImage(furnishedImageUrl, effectiveFor(furnishedImageUrl)),
+                bakeAndUploadFilteredImage(cameraPlanUrl, effectiveFor(cameraPlanUrl)),
               ]);
-              return { shellUrl, schematicUrl, floorplanUrl };
+              return { shellUrl, schematicUrl, floorplanUrl, cameraSchematicData: { cropBox: { x: roomZone.x, y: roomZone.y, width: roomZone.width, height: roomZone.height }, cameraPos: { ...camera.position }, targetPos: { ...camera.target }, floorplanUrl: sourceFloorplanUrl } };
             }} />}
             {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
