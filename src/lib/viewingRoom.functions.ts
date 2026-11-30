@@ -151,6 +151,28 @@ export const getViewingRoomChoices = createServerFn({ method: "POST" }).inputVal
   if (result.error) throw new Error("Collection choices couldn’t load.");
   return result.data ? z.object({ items: z.array(viewingRoomSlotSchema), allow_alternatives: z.boolean().default(true) }).parse(result.data) : null;
 });
+export const getViewingRoomSubcategoryAlternatives = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), slotId: z.string().uuid() })).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  const access = await verifiedRoom(data.token);
+  if (!access) return null;
+  const result = await publicClient().rpc("get_viewing_room_subcategory_alternatives", { _token: access.credential, _package_id: data.packageId, _slot_id: data.slotId });
+  if (result.error) throw new Error("Subcategory alternatives couldn’t load.");
+  return result.data ? z.array(viewingRoomChoiceSchema).parse(result.data) : [];
+});
+export const getViewingRoomProductDetails = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), slotId: z.string().uuid(), productId: z.string().uuid().optional(), productName: z.string().trim().min(1).max(200).optional() })).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  const access = await verifiedRoom(data.token);
+  if (!access) return null;
+  const result = await publicClient().rpc("get_viewing_room_product_details", {
+    _token: access.credential,
+    _package_id: data.packageId,
+    _slot_id: data.slotId,
+    ...(data.productId ? { _product_id: data.productId } : {}),
+    ...(data.productName ? { _product_name: data.productName } : {}),
+  });
+  if (result.error) throw new Error("Piece details couldn’t load.");
+  return result.data ? viewingRoomChoiceSchema.parse(result.data) : null;
+});
 export const lockViewingRoomProposal = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), requestKey: z.string().uuid(), choices: z.array(visualizationChoiceSchema).max(50), visualizationId: z.string().uuid().optional() })).handler(async ({ data }) => {
   setResponseHeader("Cache-Control", "private, no-store");
   const access = await verifiedRoom(data.token);

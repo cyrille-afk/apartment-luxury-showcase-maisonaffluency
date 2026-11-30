@@ -8,6 +8,8 @@ const fetchChoices = vi.fn();
 const fetchRooms = vi.fn();
 vi.mock("@/lib/viewingRoom.functions", () => ({
   getViewingRoomChoices: (...args: unknown[]) => fetchChoices(...args),
+  getViewingRoomSubcategoryAlternatives: async () => [],
+  getViewingRoomProductDetails: async () => null,
   lockViewingRoomProposal: vi.fn(),
   getResidenceRoomRenders: (...args: unknown[]) => fetchRooms(...args), getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn(),
 }));
@@ -53,7 +55,7 @@ describe("Stage 3 mobile sticky bottom bar", () => {
     scrollTo(0);
     expect(bar.getAttribute("data-mobile-bar-visible")).toBe("false");
     fireEvent.click(screen.getByRole("button", { name: "Swap piece — IBO low table" }));
-    fireEvent.click(screen.getByRole("button", { name: /Select/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Select Alternative" }));
     expect(bar.getAttribute("data-mobile-bar-visible")).toBe("true");
   });
   it("displays all folder items including non-3D pieces, hides 3D View on cards without a glb, and omits Visualize in Your Residence", async () => {

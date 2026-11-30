@@ -251,6 +251,7 @@
 
 .viewing-room {
   --viewing-room-paper: #FAF9F6;
+  --viewing-room-card-surface: #F3F2EE;
   --viewing-room-ink: oklch(0.22 0.012 85);
   --background: 45 28.571% 97.255%;
   --foreground: 40 12% 12%;

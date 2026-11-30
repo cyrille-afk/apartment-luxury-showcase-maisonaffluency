@@ -14527,6 +14527,15 @@ export type Database = {
         Args: { _brand: string; _textile: boolean; _value: string }
         Returns: Json
       }
+      _viewing_room_axis_colours_for_pick: {
+        Args: {
+          _brand: string
+          _pick_id: string
+          _textile: boolean
+          _value: string
+        }
+        Returns: Json
+      }
       _viewing_room_editorial_product: {
         Args: {
           _currency: string
@@ -14567,9 +14576,20 @@ export type Database = {
         Args: { _package_id: string; _slot_id: string }
         Returns: Json
       }
+      _viewing_room_product_dimensions: {
+        Args: {
+          _t: Database["public"]["Tables"]["trade_products"]["Row"]
+          _variant?: string
+        }
+        Returns: string
+      }
       _viewing_room_proposal_metadata: {
         Args: { _item: Json; _product: string }
         Returns: Json
+      }
+      _viewing_room_subcategory_matches: {
+        Args: { _a: string; _b: string }
+        Returns: boolean
       }
       _viewing_room_swatch_matrix: {
         Args: { _currency: string; _product: string }
@@ -15306,6 +15326,20 @@ export type Database = {
       }
       get_viewing_room_personalization: {
         Args: { _package_id: string; _token: string }
+        Returns: Json
+      }
+      get_viewing_room_product_details: {
+        Args: {
+          _package_id: string
+          _product_id?: string
+          _product_name?: string
+          _slot_id: string
+          _token: string
+        }
+        Returns: Json
+      }
+      get_viewing_room_subcategory_alternatives: {
+        Args: { _package_id: string; _slot_id: string; _token: string }
         Returns: Json
       }
       grant_video_pass: {

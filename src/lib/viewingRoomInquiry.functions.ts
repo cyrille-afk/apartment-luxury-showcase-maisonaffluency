@@ -52,7 +52,22 @@ export const submitViewingRoomAlternativeRequest = createServerFn({ method: "POS
     if (choicesError) throw new Error("Your request couldn’t be sent. Please retry.");
     const slots = z.object({ items: z.array(viewingRoomSlotSchema) }).parse(rawChoices).items;
     const slot = slots.find(item => item.id === data.pieceId || item.alternatives.some(option => option.id === data.pieceId));
-    const piece = slot?.id === data.pieceId ? slot : slot?.alternatives.find(option => option.id === data.pieceId);
+    let piece = slot?.id === data.pieceId ? slot : slot?.alternatives.find(option => option.id === data.pieceId);
+    if (!piece) {
+      for (const candidateSlot of slots) {
+        if (!candidateSlot.is_swappable) continue;
+        const details = await client.rpc("get_viewing_room_product_details", {
+          _token: credential,
+          _package_id: data.packageId,
+          _slot_id: candidateSlot.id,
+          _product_id: data.pieceId,
+        });
+        if (!details.error && details.data) {
+          piece = viewingRoomChoiceSchema.parse(details.data);
+          break;
+        }
+      }
+    }
     if (!piece) throw new Error("This piece is no longer in your collection.");
     const selectedFinish = viewingRoomChoiceSchema.parse(piece).finish_options.find(option => option.key === piece.finish_key)?.label
       ?? Object.values(piece.materials).map(material => material.name).filter(Boolean).join(" / ");

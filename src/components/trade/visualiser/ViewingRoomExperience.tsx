@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Product3DViewer from "../Product3DViewer";
 import ViewingRoomAxisFinishes from "./ViewingRoomAxisFinishes";
 import { Product3dBadge, productHas3dModel } from "../Product3dBadge";
-import { getViewingRoomChoices, lockViewingRoomProposal, getResidenceRoomRenders } from "@/lib/viewingRoom.functions";
+import { getViewingRoomChoices, getViewingRoomProductDetails, getViewingRoomSubcategoryAlternatives, lockViewingRoomProposal, getResidenceRoomRenders } from "@/lib/viewingRoom.functions";
 import { exportViewingRoomBlenderScene } from "@/lib/viewingRoomBlenderScene.functions";
 import { downloadBlenderSceneManifest } from "@/lib/viewingRoomBlenderScene";
 import { visualiserProposalPath } from "@/lib/viewingRoomVisualiser";
@@ -36,6 +36,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const [active, setActive] = useState<string | null>(null);
   const [draft, setDraft] = useState<ViewingRoomChoice | null>(null);
   const [drawerTab, setDrawerTab] = useState("finishes");
+  const [hydratedProducts, setHydratedProducts] = useState<Record<string, Record<string, ViewingRoomChoice>>>({});
   const [busy, setBusy] = useState(false);
   const [exportingBlender, setExportingBlender] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -51,14 +52,42 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const collectionRef = useRef<HTMLElement | null>(null);
   const lock = useServerFn(lockViewingRoomProposal);
   const exportBlender = useServerFn(exportViewingRoomBlenderScene);
-  const slots = useMemo<ViewingRoomSlot[]>(() => query.data
+  const loadSubcategoryAlternatives = useServerFn(getViewingRoomSubcategoryAlternatives);
+  const loadProductDetails = useServerFn(getViewingRoomProductDetails);
+  const baseSlots = useMemo<ViewingRoomSlot[]>(() => query.data
     ? query.data.items.map(slot => ({ ...slot, is_swappable: viewingRoomSwapsEnabled(slot.is_swappable, query.data?.allow_alternatives ?? false) }))
     : fallbackItems.map(item => ({ ...item, retail_price: null, retail_price_from: false, finish_options: [], size_options: [], alternatives: [], is_swappable: false, allow_finish_customization: false })), [query.data, fallbackItems]);
+  const slots = useMemo<ViewingRoomSlot[]>(() => baseSlots.map(slot => {
+    const extras = hydratedProducts[slot.id];
+    if (!extras) return slot;
+    const selfHydrated = extras[slot.id];
+    const byId = new Map(slot.alternatives.map(item => [item.id, item]));
+    for (const [id, item] of Object.entries(extras)) {
+      if (id !== slot.id) byId.set(id, item);
+    }
+    return { ...(selfHydrated ? { ...slot, ...selfHydrated, id: slot.id } : slot), alternatives: [...byId.values()] };
+  }), [baseSlots, hydratedProducts]);
   const fallbackById = useMemo(() => new Map(fallbackItems.map(item => [item.id, item])), [fallbackItems]);
   const recommendationsUnavailable = query.isError || (!query.isPending && !query.data);
   const current = slots.find(slot => slot.id === active);
-  // Server validates each candidate against the slot's saved footprint overrides.
-  const alternatives = current?.alternatives ?? [];
+  const subcategoryQuery = useQuery({
+    queryKey: ["viewing-room-subcategory-alternatives", token, packageId, current?.id ?? ""],
+    queryFn: async () => (typeof loadSubcategoryAlternatives === "function" ? (await loadSubcategoryAlternatives({ data: { token, packageId, slotId: current!.id } })) ?? [] : []),
+    enabled: Boolean(current && query.data && current.is_swappable),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const alternatives = useMemo(() => {
+    if (!current) return [];
+    const merged = new Map<string, ViewingRoomChoice>();
+    for (const item of current.alternatives) {
+      if (item.id !== current.id) merged.set(item.id, item);
+    }
+    for (const item of subcategoryQuery.data ?? []) {
+      if (item.id !== current.id && !merged.has(item.id)) merged.set(item.id, item);
+    }
+    return [...merged.values()];
+  }, [current, subcategoryQuery.data]);
   const originalItemId = current?.id ?? null;
   const alternativesWithOriginal = current ? [
     { piece: current, isOriginal: true },
@@ -71,6 +100,36 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
   // A drawer opened before choices loaded holds the read-only fallback piece; adopt the loaded slot once it arrives.
   useEffect(() => { if (query.data && current && draft && draft.id === current.id && !choices[current.id] && draft.finish_options.length === 0 && current.finish_options.length > 0) setDraft(current); }, [query.data, current, draft, choices]);
+  // Hydrate full master catalogue details (dimensions + interactive finish pickers) whenever a drawer opens for a piece missing full metadata.
+  const draftNeedsDetails = Boolean(query.data && current && draft && (!draft.dimensions || draft.finish_options.length === 0));
+  const productDetailsQuery = useQuery({
+    queryKey: ["viewing-room-product-details", token, packageId, current?.id ?? "", draft?.id ?? ""],
+    queryFn: async () => (typeof loadProductDetails === "function"
+      ? (await loadProductDetails({ data: { token, packageId, slotId: current!.id, productId: draft!.id, productName: draft!.product_name } }))
+      : null),
+    enabled: draftNeedsDetails,
+    staleTime: 60_000,
+    retry: false,
+  });
+  useEffect(() => {
+    const details = productDetailsQuery.data;
+    if (!details || !current || !draft) return;
+    const resolved: ViewingRoomChoice = { ...details, id: draft.id };
+    setHydratedProducts(prev => {
+      const existing = prev[current.id]?.[draft.id];
+      if (existing && existing.dimensions === resolved.dimensions && existing.finish_options.length === resolved.finish_options.length) return prev;
+      return { ...prev, [current.id]: { ...(prev[current.id] ?? {}), [draft.id]: resolved } };
+    });
+    setDraft(prev => {
+      if (!prev || prev.id !== draft.id || (prev.dimensions === resolved.dimensions && prev.finish_options.length === resolved.finish_options.length)) return prev;
+      return { ...resolved, ...(prev.finish_key ? { finish_key: prev.finish_key } : {}), ...(prev.size_key ? { size_key: prev.size_key } : {}), ...(prev.colourway_id ? { colourway_id: prev.colourway_id } : {}), ...(prev.axis_colours ? { axis_colours: prev.axis_colours } : {}) };
+    });
+    setChoices(prev => {
+      const existing = prev[current.id];
+      if (!existing || existing.id !== draft.id || (existing.dimensions === resolved.dimensions && existing.finish_options.length === resolved.finish_options.length)) return prev;
+      return { ...prev, [current.id]: { ...resolved, ...(existing.finish_key ? { finish_key: existing.finish_key } : {}), ...(existing.size_key ? { size_key: existing.size_key } : {}), ...(existing.colourway_id ? { colourway_id: existing.colourway_id } : {}), ...(existing.axis_colours ? { axis_colours: existing.axis_colours } : {}) } };
+    });
+  }, [productDetailsQuery.data, current, draft]);
   const openPiece = (slot: ViewingRoomSlot, tab = "finishes") => { setActive(slot.id); setDraft(choices[slot.id] ?? slot); setDrawerTab(tab); };
   useEffect(() => {
     if (!query.data) return;
@@ -86,14 +145,24 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
       setActive(slot.id); setDraft(restored); setDrawerTab("finishes");
     } catch { setFeedback("This shared finish is no longer available. Your collection is unchanged."); }
   }, [query.data, slots, packageId]);
-  const selectAlternative = (slot: ViewingRoomSlot, productId: string) => {
+  const selectAlternative = (slot: ViewingRoomSlot, option: ViewingRoomChoice) => {
     if (busy || locked) return;
     const previous = choices[slot.id] ?? slot;
-    if (previous.id === productId) return;
-    const selection = viewingRoomSelection(slot, productId);
-    setPreviousPieces(values => ({ ...values, [slot.id]: structuredClone(previous) }));
-    setChoices(values => ({ ...values, [slot.id]: selection }));
-    setDraft(selection); setDrawerTab("finishes");
+    if (previous.id === option.id) return;
+    let effectiveSlot = slot;
+    const existing = option.id === slot.id ? slot : slot.alternatives.find(item => item.id === option.id);
+    if (!existing && option.id !== slot.id) {
+      setHydratedProducts(prev => ({ ...prev, [slot.id]: { ...(prev[slot.id] ?? {}), [option.id]: option } }));
+      effectiveSlot = { ...slot, alternatives: [...slot.alternatives, option] };
+    }
+    try {
+      const selection = viewingRoomSelection(effectiveSlot, option.id);
+      setPreviousPieces(values => ({ ...values, [slot.id]: structuredClone(previous) }));
+      setChoices(values => ({ ...values, [slot.id]: selection }));
+      setDraft(selection); setDrawerTab("finishes");
+    } catch {
+      setFeedback("This alternative couldn’t be selected. Your collection is unchanged.");
+    }
   };
   const undoSwap = (slot: ViewingRoomSlot) => {
     const previous = previousPieces[slot.id];
@@ -163,9 +232,9 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
       <h2 className="mb-4 text-xs font-medium uppercase">Curated {collectionRoom} Collection · {slots.length} Pieces</h2>
       <div className="grid grid-cols-1 gap-x-8 gap-y-12 pb-8 sm:grid-cols-2 lg:grid-cols-3">
         {slots.map(slot => { const piece = choices[slot.id] ?? slot; return <article key={slot.id} className="flex min-w-0 flex-col" aria-label={piece.product_name}>
-          <div className="relative aspect-[4/5] bg-muted/40">
+          <div className="relative aspect-square w-full overflow-hidden bg-[var(--viewing-room-card-surface)]">
             {productHas3dModel(piece.glb_url) && <Product3dBadge glbUrl={piece.glb_url} productName={piece.product_name} onOpen={() => openPiece(slot)} className="left-3 top-3 z-10" />}
-            <Button variant="ghost" aria-label={`Materials and finishes for ${piece.product_name}`} onClick={() => openPiece(slot)} className="h-full w-full rounded-none p-6 hover:bg-transparent">{piece.image_url ? <img src={piece.image_url} alt={piece.product_name} className="h-full w-full object-contain" loading="lazy" /> : <span className="text-muted-foreground">Image pending</span>}</Button>
+            <Button variant="ghost" aria-label={`Materials and finishes for ${piece.product_name}`} onClick={() => openPiece(slot)} className="absolute inset-0 h-full w-full rounded-none p-6 hover:bg-transparent">{piece.image_url ? <img src={piece.image_url} alt={piece.product_name} className="aspect-square h-full w-full object-contain" loading="lazy" /> : <span className="text-muted-foreground">Image pending</span>}</Button>
             <Button variant="outline" disabled={busy || locked} className="absolute right-3 top-3 z-10 h-auto gap-1.5 rounded-none border-border/60 bg-background/85 px-2.5 py-1.5 text-[10px] uppercase backdrop-blur-sm" aria-label={`Swap piece — ${piece.product_name}`} onClick={() => openPiece(slot, "alternatives")}><ArrowLeftRight className="size-3.5" strokeWidth={1.5} />SWAP PIECE</Button>
           </div>
           <div className="mt-4 flex flex-1 flex-col gap-3"><h2 className="font-display text-xl">{piece.product_name}</h2>
@@ -195,7 +264,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
           {draft.glb_url ? <Product3DViewer key={draft.id} url={draft.glb_url} alt={draft.product_name} arHandoff={{ kind: "viewing-room", id: current.id, context: packageId, product: draft.id, ...(draft.finish_key ? { finish: draft.finish_key } : {}), ...(draft.size_key ? { size: draft.size_key } : {}), ...(draft.colourway_id ? { colour: draft.colourway_id } : {}), ...(draft.axis_colours ? { axes: draft.axis_colours } : {}) }} furnitureCategory={`${draft.category ?? ""} ${draft.subcategory ?? ""}`} furnitureDimensions={draft.width_mm && draft.depth_mm && draft.height_mm ? { width: draft.width_mm, depth: draft.depth_mm, height: draft.height_mm } : undefined} poster={draft.image_url} autoOpen autoRotate={false} clientEditorial {...(() => { const shown = viewingRoomViewerMaterials(draft); return { fabricLabel: shown.upholstery?.name, backrestFabricLabel: shown["backrest"]?.name, baseTextureUrl: shown.base?.image_url, topTextureUrl: shown.top?.image_url, fabricTextureUrl: shown.upholstery?.image_url, backrestTextureUrl: shown["backrest"]?.image_url }; })()} {...(draft.material_roles ? { materialRoles: draft.material_roles } : {})} /> : draft.image_url && <img src={draft.image_url} alt={draft.product_name} className="aspect-[4/3] w-full object-contain" />}
           <div className="space-y-4 py-4">
             {current.allow_finish_customization && draft.size_options.length > 0 && <div className="space-y-2"><p className="text-xs text-muted-foreground">Size</p><Select value={draft.size_key ?? "original"} disabled={busy || locked || current.retail_price == null} onValueChange={value => setDraft(value === "original" ? viewingRoomSelection(current, draft.id) : viewingRoomSizeSelection(current, draft, value))}><SelectTrigger aria-label={/sofa|settee/i.test(draft.product_name) ? "Sofa size" : "Size"} className="h-auto min-h-10 whitespace-normal"><SelectValue placeholder="Choose exact size" /></SelectTrigger><SelectContent><SelectItem value="original">Original selection</SelectItem>{draft.size_options.map(size => <SelectItem key={size.key} value={size.key}>{size.label}</SelectItem>)}</SelectContent></Select></div>}
-            {(() => { const finishDisabled = busy || locked || current.retail_price == null || (draft.size_options.length > 0 && !draft.size_key); const available = draft.finish_options.filter(finish => finish.size_key === draft.size_key); const split = available.map(finish => finish.label.split(" / ")); const paired = available.length > 1 && split.every(parts => parts.length === 2); const choose = (value: string) => setDraft(viewingRoomSelection(current, draft.id, value === "original" ? undefined : value, value === "original" ? undefined : draft.size_key));
+            {(() => { const activeSizeKey = draft.size_key ?? draft.size_options[0]?.key; const finishDisabled = busy || locked || current.retail_price == null || (draft.size_options.length > 0 && !draft.size_key); const available = draft.finish_options.filter(finish => finish.size_key === activeSizeKey); const split = available.map(finish => finish.label.split(" / ")); const paired = available.length > 1 && split.every(parts => parts.length === 2); const choose = (value: string) => setDraft(viewingRoomSelection(current, draft.id, value === "original" ? undefined : value, value === "original" ? undefined : activeSizeKey));
               const axisOptions = available.filter(finish => (finish.axes ?? []).length > 0);
               if (current.allow_finish_customization && axisOptions.length > 0 && axisOptions.length === available.length) {
                 return <ViewingRoomAxisFinishes slot={current} draft={draft} disabled={finishDisabled} onChange={setDraft} />;
@@ -210,6 +279,9 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
               const shown = viewingRoomViewerMaterials(draft);
               const activeFinish = ranges.find(finish => finish.key === draft.finish_key);
               const activeColour = draft.colourway_id ?? activeFinish?.colourways?.[0]?.id ?? "";
+              if (draftNeedsDetails && productDetailsQuery.isPending && ranges.length === 0) {
+                return <p role="status" className="text-sm text-muted-foreground">Loading finishes…</p>;
+              }
               return current.allow_finish_customization && ranges.length ? <div className="space-y-2"><p className="text-xs text-muted-foreground">{finishTitle} ({ranges.reduce((n, finish) => n + Math.max((finish.colourways ?? []).length, 1), 0)})</p><Select value={draft.finish_key ? `${draft.finish_key}|${activeColour}` : ""} disabled={busy || locked || current.retail_price == null} onValueChange={value => { const [key, colour] = value.split("|"); setDraft(viewingRoomSelection(current, draft.id, key, sizeKey, colour || undefined)); }}><SelectTrigger aria-label={finishTitle} className="h-auto min-h-10 whitespace-normal"><SelectValue placeholder={isTextile ? (shown.upholstery?.name ?? "Selected upholstery") : (shown.top?.name ?? shown.base?.name ?? "Selected finish")} /></SelectTrigger><SelectContent>{ranges.map(finish => <SelectGroup key={finish.key}><SelectLabel className="text-[10px] uppercase tracking-wide text-muted-foreground">{finish.label} · {money(finish.retail_price)}</SelectLabel>{finish.colourways?.length ? finish.colourways.map(colour => <SelectItem key={colour.id} value={`${finish.key}|${colour.id}`}><span className="flex items-center gap-2">{colour.image_url && <img src={colour.image_url} alt="" className="size-5 rounded-full object-cover" />}{colour.name}</span></SelectItem>) : <SelectItem value={`${finish.key}|`}>{/com|customer/i.test(finish.label) ? "Customer's own material" : finish.label}</SelectItem>}</SelectGroup>)}</SelectContent></Select></div> : <p className="text-sm text-muted-foreground">{current.allow_finish_customization ? "Additional finishes are being curated for this piece." : "This piece is presented in its selected finishes."}</p>; })()}
             <p className="font-display text-xl">{draft.retail_price == null ? "Price to be confirmed" : `${draft.retail_price_from ? "From " : ""}${money(draft.retail_price)}`}</p>
             <p className="text-xs text-muted-foreground">Lead time · {draft.lead_time ?? "To be confirmed"}</p>
@@ -217,12 +289,17 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
           </TabsContent>
           <TabsContent value="alternatives" className="space-y-4 pt-4">
             {recommendationsUnavailable && <div className="space-y-4"><p className="text-sm text-muted-foreground">Your current piece and selections are unchanged. Alternatives couldn’t load.</p>{retryButton}</div>}
+            {!recommendationsUnavailable && current.is_swappable && current.retail_price != null && (current.subcategory || subcategoryQuery.isPending) && (
+              <p className="text-xs uppercase text-muted-foreground">
+                {subcategoryQuery.isPending ? `Loading ${current.subcategory ?? "matching"} catalogue…` : `${current.subcategory} · ${alternativesWithOriginal.length} pieces`}
+              </p>
+            )}
             {!recommendationsUnavailable && current.is_swappable && current.retail_price != null && alternativesWithOriginal.length > 0 ? alternativesWithOriginal.map(({ piece: option, isOriginal }) => {
               const selectedPiece = choices[current.id] ?? current;
               const delta = option.retail_price != null && selectedPiece.retail_price != null ? option.retail_price - selectedPiece.retail_price : null;
               return <article key={option.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-b border-border py-4" data-original-item-id={isOriginal ? originalItemId : undefined}>
-                {option.image_url ? <img src={option.image_url} alt={option.product_name} className="aspect-square w-20 object-contain" /> : <div className="size-20 bg-muted" />}
-                <div className="min-w-0 space-y-2">{isOriginal && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-[10px] uppercase">Original Piece</span>}<h3 className="font-display text-lg">{option.product_name}</h3><p className="text-xs text-muted-foreground">{option.dimensions ?? "Dimensions to be confirmed"}</p><p className="text-sm">{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</p>{delta != null && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-xs" aria-label="Price difference">{delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`}</span>}<Button variant="outline" className="h-auto w-full whitespace-normal py-2 text-xs" disabled={busy || locked || current.retail_price == null || option.retail_price == null || selectedPiece.id === option.id} onClick={() => selectAlternative(current, option.id)}>{selectedPiece.id === option.id ? "Selected" : isOriginal ? "Restore Original Piece" : "Select Alternative"}</Button></div>
+                {option.image_url ? <img src={option.image_url} alt={option.product_name} className="aspect-square w-20 bg-[var(--viewing-room-card-surface)] object-contain p-1" /> : <div className="size-20 bg-[var(--viewing-room-card-surface)]" />}
+                <div className="min-w-0 space-y-2">{isOriginal && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-[10px] uppercase">Original Piece</span>}<h3 className="font-display text-lg">{option.product_name}</h3><p className="text-xs text-muted-foreground">{option.dimensions ?? "Dimensions to be confirmed"}</p><p className="text-sm">{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</p>{delta != null && <span className="inline-block border border-border bg-muted/40 px-2 py-1 text-xs" aria-label="Price difference">{delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`}</span>}<Button variant="outline" className="h-auto w-full whitespace-normal py-2 text-xs" disabled={busy || locked || current.retail_price == null || option.retail_price == null || selectedPiece.id === option.id} onClick={() => selectAlternative(current, option)}>{selectedPiece.id === option.id ? "Selected" : isOriginal ? "Restore Original Piece" : "Select Alternative"}</Button></div>
               </article>;
             }) : <p className="text-sm text-muted-foreground">{draft.retail_price == null ? "Your advisor can confirm pricing and suggest a suitable alternative." : "Your advisor can curate a compatible alternative for this piece."}</p>}
             {(!current.is_swappable || !alternatives.length || draft.retail_price == null || recommendationsUnavailable || alternatives.some(option => option.retail_price == null)) && <ViewingRoomAlternativeRequest key={draft.id} token={token} packageId={packageId} piece={draft} residence={residence} developer={developer} />}

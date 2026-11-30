@@ -2486,6 +2486,34 @@
       "when": 1796042840507,
       "tag": "0354_reliable_viewing_room_visualization_retries",
       "breakpoints": true
+    },
+    {
+      "idx": 355,
+      "version": "7",
+      "when": 1796048227106,
+      "tag": "0355_viewing_room_catalogue_hydration_and_subcategory_alternatives",
+      "breakpoints": true
+    },
+    {
+      "idx": 356,
+      "version": "7",
+      "when": 1796048747570,
+      "tag": "0356_fix_viewing_room_mm_numeric_cast",
+      "breakpoints": true
+    },
+    {
+      "idx": 357,
+      "version": "7",
+      "when": 1796048800669,
+      "tag": "0357_fix_viewing_room_dcp_unassigned_record",
+      "breakpoints": true
+    },
+    {
+      "idx": 358,
+      "version": "7",
+      "when": 1796048896787,
+      "tag": "0358_viewing_room_tier_swatches_and_dedupe_alternatives",
+      "breakpoints": true
     }
   ]
 }

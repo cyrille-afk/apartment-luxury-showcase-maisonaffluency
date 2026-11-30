@@ -11,7 +11,7 @@ const { readChoices, lock, download, exportBlender, downloadBlender } = vi.hoist
   exportBlender: vi.fn(),
   downloadBlender: vi.fn(),
 }));
-vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, lockViewingRoomProposal: lock, getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn() }));
+vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, getViewingRoomSubcategoryAlternatives: async () => [], getViewingRoomProductDetails: async () => null, lockViewingRoomProposal: lock, getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn() }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: exportBlender }));
 vi.mock("@/lib/viewingRoomBlenderScene", () => ({ downloadBlenderSceneManifest: downloadBlender }));
 vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
