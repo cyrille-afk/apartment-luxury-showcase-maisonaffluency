@@ -5,7 +5,7 @@ import ViewingRoomExperience from "./ViewingRoomExperience";
 const { readChoices, lock } = vi.hoisted(() => ({ readChoices: vi.fn(), lock: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, lockViewingRoomProposal: lock, getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn() }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
 vi.mock("../Product3DViewer", () => ({ default: () => null }));
 vi.mock("@/lib/viewingRoomProposal", () => ({ downloadViewingRoomProposal: vi.fn() }));
 const unpriced = { id: "console", product_name: "Unpriced Console", category: null, subcategory: null, image_url: null, dimensions: "W 140 cm", width_mm: 1400, depth_mm: 400, height_mm: 800, glb_url: null, lead_time: null, materials: {}, retail_price: null, retail_price_from: false, size_options: [], finish_options: [] };

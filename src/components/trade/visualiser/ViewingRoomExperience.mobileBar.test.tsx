@@ -12,7 +12,7 @@ vi.mock("@/lib/viewingRoom.functions", () => ({
   getResidenceRoomRenders: (...args: unknown[]) => fetchRooms(...args), getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn(),
 }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 vi.mock("../Product3DViewer", () => ({ default: () => <div data-testid="viewer-3d" /> }));
 vi.mock("@/lib/viewingRoomProposal", () => ({ downloadViewingRoomProposal: vi.fn() }));

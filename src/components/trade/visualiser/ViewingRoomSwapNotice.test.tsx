@@ -7,7 +7,7 @@ import { VIEWING_ROOM_SWAP_NOTICE_BODY, VIEWING_ROOM_SWAP_NOTICE_TITLE } from ".
 const { readChoices, lock } = vi.hoisted(() => ({ readChoices: vi.fn(), lock: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, lockViewingRoomProposal: lock, getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn() }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
 vi.mock("../Product3DViewer", () => ({ default: () => null }));
 vi.mock("@/lib/viewingRoomProposal", () => ({ downloadViewingRoomProposal: vi.fn() }));
 
@@ -22,21 +22,20 @@ const open = async () => {
 
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
-it("explains the reload and republish rule when a piece cannot be swapped", async () => {
+it("keeps the removed swap notice out of the collection and offers the advisor request for fixed pieces", async () => {
   readChoices.mockResolvedValue({ items: [slot("a", "Console A", true), slot("b", "Console B", false)], allow_alternatives: true });
   await open();
-  const notice = await screen.findByText(VIEWING_ROOM_SWAP_NOTICE_TITLE);
-  expect(notice).toBeInTheDocument();
-  expect(screen.getByText(VIEWING_ROOM_SWAP_NOTICE_BODY)).toBeInTheDocument();
+  expect(screen.queryByText(VIEWING_ROOM_SWAP_NOTICE_TITLE)).not.toBeInTheDocument();
+  expect(screen.queryByText(VIEWING_ROOM_SWAP_NOTICE_BODY)).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Materials and finishes for Console B" }));
   const tab = await screen.findByRole("tab", { name: "Curated Alternatives" });
   fireEvent.mouseDown(tab, { button: 0, ctrlKey: false });
   fireEvent.click(tab);
   const dialog = await screen.findByRole("dialog");
-  expect(await within(dialog).findByText("This piece is part of the fixed collection.")).toBeInTheDocument();
-  expect(screen.getAllByText(VIEWING_ROOM_SWAP_NOTICE_TITLE).length).toBe(2);
-  expect(screen.getAllByText(VIEWING_ROOM_SWAP_NOTICE_BODY).length).toBe(2);
+  expect(await within(dialog).findByText("Your advisor can curate a compatible alternative for this piece.")).toBeInTheDocument();
+  expect(within(dialog).queryByText(VIEWING_ROOM_SWAP_NOTICE_TITLE)).not.toBeInTheDocument();
+  expect(within(dialog).queryByText(VIEWING_ROOM_SWAP_NOTICE_BODY)).not.toBeInTheDocument();
 });
 
 it("stays out of the way when every piece in the collection can be swapped", async () => {

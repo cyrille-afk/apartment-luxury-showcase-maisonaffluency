@@ -6,7 +6,7 @@ import ViewingRoomExperience from "./ViewingRoomExperience";
 const { readChoices } = vi.hoisted(() => ({ readChoices: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, lockViewingRoomProposal: vi.fn(), getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn() }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
 vi.mock("../Product3DViewer", () => ({ default: () => null }));
 vi.mock("@/lib/viewingRoomProposal", () => ({ downloadViewingRoomProposal: vi.fn() }));
 const item = { id: "sofa", product_name: "Saved Sofa", category: null, subcategory: null, image_url: null, dimensions: "W 190 cm", width_mm: 1900, depth_mm: 900, height_mm: 800, glb_url: null, lead_time: null, materials: {} };

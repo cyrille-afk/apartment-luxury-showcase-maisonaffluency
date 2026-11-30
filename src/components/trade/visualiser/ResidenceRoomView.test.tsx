@@ -81,12 +81,20 @@ it("does not expose furnished saved gallery angles before buyer visualization",(
   expect(screen.getByRole("img")).toHaveAttribute("src",room.shell_url);
   expect(mocks.generate).not.toHaveBeenCalled();
 });
-it("keeps shell-only room assignments read-only until package placement pins exist",() => {
-  render(<ResidenceRoomView {...props} rooms={[{ ...room,slot_ids: [] }]} />);
+it("keeps shell-only room assignments read-only until package placement pins exist",() => {  render(<ResidenceRoomView {...props} rooms={[{ ...room,slot_ids: [] }]} />);
   expect(screen.getByRole("button", { name: "Visualize My Selection" })).toBeDisabled();
 });
 it("does not present saved gallery angles as matching changed furniture",() => {
   render(<ResidenceRoomView {...props} choices={[{ slot_id: "living",product_id: "replacement" }]} rooms={[{ ...room,gallery_views: [{ label: "Front-Left",url: "https://example.com/old.png" }] }]} />);
   expect(screen.queryByRole("group",{ name: "Room camera angles" })).not.toBeInTheDocument();
   expect(screen.getByRole("img")).not.toHaveAttribute("src","https://example.com/old.png");
+});
+it("puts the keyplan tab left of room view and both above the collection actions",() => {
+  render(<ResidenceRoomView {...props} onCustomize={vi.fn()} />);
+  const order = screen.getAllByRole("button").map(button => button.textContent?.trim() ?? "");
+  const at = (label: string) => order.indexOf(label);
+  expect(at("Keyplan")).toBeGreaterThanOrEqual(0);
+  expect(at("Keyplan")).toBeLessThan(at("Room View"));
+  expect(at("Room View")).toBeLessThan(at("Customize Pieces"));
+  expect(at("Customize Pieces")).toBeLessThan(at("Visualize My Selection"));
 });

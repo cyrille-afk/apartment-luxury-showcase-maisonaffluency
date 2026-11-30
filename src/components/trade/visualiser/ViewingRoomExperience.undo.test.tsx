@@ -5,7 +5,7 @@ import ViewingRoomExperience from "./ViewingRoomExperience";
 const { readChoices, lock } = vi.hoisted(() => ({ readChoices: vi.fn(), lock: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions", () => ({ getViewingRoomChoices: readChoices, lockViewingRoomProposal: lock, getResidenceRoomRenders: async () => [], getResidenceVisualizationShells: vi.fn(), generateResidenceVisualization: vi.fn() }));
 vi.mock("@/lib/viewingRoomBlenderScene.functions", () => ({ exportViewingRoomBlenderScene: vi.fn() }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", () => { const chain: any = () => chain; chain.inputValidator = () => chain; chain.middleware = () => chain; chain.handler = () => chain; return { useServerFn: (fn: unknown) => fn, createServerFn: () => chain }; });
 vi.mock("../Product3DViewer", () => ({ default: () => null }));
 vi.mock("@/lib/viewingRoomProposal", () => ({ downloadViewingRoomProposal: vi.fn() }));
 const base = { id: "sofa", product_name: "Original Sofa", category: null, subcategory: null, image_url: null, dimensions: "W 190 cm", width_mm: 1900, depth_mm: 900, height_mm: 800, glb_url: null, lead_time: null, materials: {}, retail_price: 10000, retail_price_from: false, size_options: [{ key: "250", label: "W 250 cm" }], finish_options: [{ key: "velvet-250", size_key: "250", label: "Velvet", dimensions: "W 250 cm", retail_price: 12500, materials: {}, image_url: null, lead_time: null }] };
