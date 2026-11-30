@@ -52,6 +52,10 @@ describe('Specification workflow', () => {
   it('tracks nine stages in the requested design workflow order', () => {
     expect(specificationStages.map(stage => stage.id)).toEqual(['mood-board', 'project-studio', 'comparator', 'annotation', 'visualiser', 'tearsheet', 'specification-sheet', 'ffe-schedule', 'quote']);
   });
+  it('keeps the internal AI Render Studio out of Trade project progress', () => {
+    expect(specificationStages).toHaveLength(9);
+    expect(specificationStages.some(stage => stage.url.includes('ai-render-studio'))).toBe(false);
+  });
   it('keeps project completion independent', () => {
     const rows = [{ project_id: 'one', stage: 'mood-board', completed_at: '2026-11-13' }];
     expect(projectWorkflow('one', rows).count).toBe(1);

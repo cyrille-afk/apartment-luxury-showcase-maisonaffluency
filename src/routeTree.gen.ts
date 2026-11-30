@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApartmentTourRouteImport } from './routes/apartment-tour'
 import { Route as BankWireInstructionsRouteImport } from './routes/bank-wire-instructions'
 import { Route as CartRouteImport } from './routes/cart'
@@ -23,6 +24,7 @@ import { Route as CollectorSignupRouteImport } from './routes/collector-signup'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CuratorsPicksDemoRouteImport } from './routes/curators-picks-demo'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as DesignersHeroLockRouteImport } from './routes/designers-hero-lock'
 import { Route as DevCheckoutTestRouteImport } from './routes/dev-checkout-test'
@@ -60,6 +62,7 @@ import { Route as TradeOnboardingRouteImport } from './routes/trade-onboarding'
 import { Route as TradeProgramRouteImport } from './routes/trade-program'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as clientTradeDashboardRouteImport } from './routes/(client)/trade-dashboard'
+import { Route as AdminAiRenderStudioRouteImport } from './routes/admin.ai-render-studio'
 import { Route as AdminAcquisitionsRouteImport } from './routes/admin_.acquisitions'
 import { Route as AdminClientAcquisitionsRouteImport } from './routes/admin_.client-acquisitions'
 import { Route as AdminOutboundRouteImport } from './routes/admin_.outbound'
@@ -75,6 +78,7 @@ import { Route as CatalogueSplatRouteImport } from './routes/catalogue_.$'
 import { Route as CollectiblesSplatRouteImport } from './routes/collectibles_.$'
 import { Route as CollectionSplatRouteImport } from './routes/collection_.$'
 import { Route as ComplianceDpaTemplateRouteImport } from './routes/compliance_.dpa-template'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DesignerUploadSlugRouteImport } from './routes/designer-upload_.$slug'
 import { Route as DesignerSlugRouteImport } from './routes/designer_.$slug'
 import { Route as DesignersSlugRouteImport } from './routes/designers_.$slug'
@@ -287,6 +291,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApartmentTourRoute = ApartmentTourRouteImport.update({
   id: '/apartment-tour',
   path: '/apartment-tour',
@@ -350,6 +359,11 @@ const ContactRoute = ContactRouteImport.update({
 const CuratorsPicksDemoRoute = CuratorsPicksDemoRouteImport.update({
   id: '/curators-picks-demo',
   path: '/curators-picks-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignersRoute = DesignersRouteImport.update({
@@ -537,6 +551,11 @@ const clientTradeDashboardRoute = clientTradeDashboardRouteImport.update({
   path: '/trade-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAiRenderStudioRoute = AdminAiRenderStudioRouteImport.update({
+  id: '/ai-render-studio',
+  path: '/ai-render-studio',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAcquisitionsRoute = AdminAcquisitionsRouteImport.update({
   id: '/admin_/acquisitions',
   path: '/admin/acquisitions',
@@ -611,6 +630,11 @@ const ComplianceDpaTemplateRoute = ComplianceDpaTemplateRouteImport.update({
   id: '/compliance_/dpa-template',
   path: '/compliance/dpa-template',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
 } as any)
 const DesignerUploadSlugRoute = DesignerUploadSlugRouteImport.update({
   id: '/designer-upload_/$slug',
@@ -1689,6 +1713,7 @@ const TradeApplyCompleteTokenRoute = TradeApplyCompleteTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apartment-tour': typeof ApartmentTourRoute
   '/bank-wire-instructions': typeof BankWireInstructionsRoute
   '/cart': typeof CartRoute
@@ -1702,6 +1727,7 @@ export interface FileRoutesByFullPath {
   '/concierge': typeof ConciergeRoute
   '/contact': typeof ContactRoute
   '/curators-picks-demo': typeof CuratorsPicksDemoRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/designers': typeof DesignersRoute
   '/designers-hero-lock': typeof DesignersHeroLockRoute
   '/dev-checkout-test': typeof DevCheckoutTestRoute
@@ -1739,6 +1765,7 @@ export interface FileRoutesByFullPath {
   '/trade-program': typeof TradeProgramRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/trade-dashboard': typeof clientTradeDashboardRoute
+  '/admin/ai-render-studio': typeof AdminAiRenderStudioRoute
   '/admin/acquisitions': typeof AdminAcquisitionsRoute
   '/admin/client-acquisitions': typeof AdminClientAcquisitionsRoute
   '/admin/outbound': typeof AdminOutboundRoute
@@ -1851,6 +1878,7 @@ export interface FileRoutesByFullPath {
   '/trade/register': typeof TradeRegisterRoute
   '/trade/spec-sheet': typeof TradeSpecSheetRoute
   '/viewing-room/$token': typeof ViewingRoomTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/trade/': typeof TradeIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/compliance/sub-processors': typeof AdminComplianceSubProcessorsRoute
@@ -1963,6 +1991,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apartment-tour': typeof ApartmentTourRoute
   '/bank-wire-instructions': typeof BankWireInstructionsRoute
   '/cart': typeof CartRoute
@@ -2012,6 +2041,7 @@ export interface FileRoutesByTo {
   '/trade-program': typeof TradeProgramRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/trade-dashboard': typeof clientTradeDashboardRoute
+  '/admin/ai-render-studio': typeof AdminAiRenderStudioRoute
   '/admin/acquisitions': typeof AdminAcquisitionsRoute
   '/admin/client-acquisitions': typeof AdminClientAcquisitionsRoute
   '/admin/outbound': typeof AdminOutboundRoute
@@ -2124,6 +2154,7 @@ export interface FileRoutesByTo {
   '/trade/register': typeof TradeRegisterRoute
   '/trade/spec-sheet': typeof TradeSpecSheetRoute
   '/viewing-room/$token': typeof ViewingRoomTokenRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/trade': typeof TradeIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/compliance/sub-processors': typeof AdminComplianceSubProcessorsRoute
@@ -2237,6 +2268,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apartment-tour': typeof ApartmentTourRoute
   '/bank-wire-instructions': typeof BankWireInstructionsRoute
   '/cart': typeof CartRoute
@@ -2250,6 +2282,7 @@ export interface FileRoutesById {
   '/concierge': typeof ConciergeRoute
   '/contact': typeof ContactRoute
   '/curators-picks-demo': typeof CuratorsPicksDemoRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/designers': typeof DesignersRoute
   '/designers-hero-lock': typeof DesignersHeroLockRoute
   '/dev-checkout-test': typeof DevCheckoutTestRoute
@@ -2287,6 +2320,7 @@ export interface FileRoutesById {
   '/trade-program': typeof TradeProgramRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/(client)/trade-dashboard': typeof clientTradeDashboardRoute
+  '/admin/ai-render-studio': typeof AdminAiRenderStudioRoute
   '/admin_/acquisitions': typeof AdminAcquisitionsRoute
   '/admin_/client-acquisitions': typeof AdminClientAcquisitionsRoute
   '/admin_/outbound': typeof AdminOutboundRoute
@@ -2399,6 +2433,7 @@ export interface FileRoutesById {
   '/trade_/register': typeof TradeRegisterRoute
   '/trade_/spec-sheet': typeof TradeSpecSheetRoute
   '/viewing-room/$token': typeof ViewingRoomTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/trade/': typeof TradeIndexRoute
   '/.lovable_/oauth_/consent': typeof DotlovableOauthConsentRoute
   '/admin_/compliance_/sub-processors': typeof AdminComplianceSubProcessorsRoute
@@ -2513,6 +2548,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/apartment-tour'
     | '/bank-wire-instructions'
     | '/cart'
@@ -2526,6 +2562,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/contact'
     | '/curators-picks-demo'
+    | '/dashboard'
     | '/designers'
     | '/designers-hero-lock'
     | '/dev-checkout-test'
@@ -2563,6 +2600,7 @@ export interface FileRouteTypes {
     | '/trade-program'
     | '/unsubscribe'
     | '/trade-dashboard'
+    | '/admin/ai-render-studio'
     | '/admin/acquisitions'
     | '/admin/client-acquisitions'
     | '/admin/outbound'
@@ -2675,6 +2713,7 @@ export interface FileRouteTypes {
     | '/trade/register'
     | '/trade/spec-sheet'
     | '/viewing-room/$token'
+    | '/dashboard/'
     | '/trade/'
     | '/.lovable/oauth/consent'
     | '/admin/compliance/sub-processors'
@@ -2787,6 +2826,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/apartment-tour'
     | '/bank-wire-instructions'
     | '/cart'
@@ -2836,6 +2876,7 @@ export interface FileRouteTypes {
     | '/trade-program'
     | '/unsubscribe'
     | '/trade-dashboard'
+    | '/admin/ai-render-studio'
     | '/admin/acquisitions'
     | '/admin/client-acquisitions'
     | '/admin/outbound'
@@ -2948,6 +2989,7 @@ export interface FileRouteTypes {
     | '/trade/register'
     | '/trade/spec-sheet'
     | '/viewing-room/$token'
+    | '/dashboard'
     | '/trade'
     | '/.lovable/oauth/consent'
     | '/admin/compliance/sub-processors'
@@ -3060,6 +3102,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/apartment-tour'
     | '/bank-wire-instructions'
     | '/cart'
@@ -3073,6 +3116,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/contact'
     | '/curators-picks-demo'
+    | '/dashboard'
     | '/designers'
     | '/designers-hero-lock'
     | '/dev-checkout-test'
@@ -3110,6 +3154,7 @@ export interface FileRouteTypes {
     | '/trade-program'
     | '/unsubscribe'
     | '/(client)/trade-dashboard'
+    | '/admin/ai-render-studio'
     | '/admin_/acquisitions'
     | '/admin_/client-acquisitions'
     | '/admin_/outbound'
@@ -3222,6 +3267,7 @@ export interface FileRouteTypes {
     | '/trade_/register'
     | '/trade_/spec-sheet'
     | '/viewing-room/$token'
+    | '/dashboard/'
     | '/trade/'
     | '/.lovable_/oauth_/consent'
     | '/admin_/compliance_/sub-processors'
@@ -3335,6 +3381,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ApartmentTourRoute: typeof ApartmentTourRoute
   BankWireInstructionsRoute: typeof BankWireInstructionsRoute
   CartRoute: typeof CartRoute
@@ -3348,6 +3395,7 @@ export interface RootRouteChildren {
   ConciergeRoute: typeof ConciergeRoute
   ContactRoute: typeof ContactRoute
   CuratorsPicksDemoRoute: typeof CuratorsPicksDemoRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   DesignersRoute: typeof DesignersRoute
   DesignersHeroLockRoute: typeof DesignersHeroLockRoute
   DevCheckoutTestRoute: typeof DevCheckoutTestRoute
@@ -3460,6 +3508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apartment-tour': {
       id: '/apartment-tour'
       path: '/apartment-tour'
@@ -3549,6 +3604,13 @@ declare module '@tanstack/react-router' {
       path: '/curators-picks-demo'
       fullPath: '/curators-picks-demo'
       preLoaderRoute: typeof CuratorsPicksDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/designers': {
@@ -3810,6 +3872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof clientTradeDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/ai-render-studio': {
+      id: '/admin/ai-render-studio'
+      path: '/ai-render-studio'
+      fullPath: '/admin/ai-render-studio'
+      preLoaderRoute: typeof AdminAiRenderStudioRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin_/acquisitions': {
       id: '/admin_/acquisitions'
       path: '/admin/acquisitions'
@@ -3914,6 +3983,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/compliance/dpa-template'
       preLoaderRoute: typeof ComplianceDpaTemplateRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/designer-upload_/$slug': {
       id: '/designer-upload_/$slug'
@@ -5360,6 +5436,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminAiRenderStudioRoute: typeof AdminAiRenderStudioRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAiRenderStudioRoute: AdminAiRenderStudioRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface DashboardRouteChildren {
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 interface SettingsRouteChildren {
   SettingsStudioRoute: typeof SettingsStudioRoute
 }
@@ -5703,6 +5801,7 @@ const TradeRouteWithChildren = TradeRoute._addFileChildren(TradeRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   ApartmentTourRoute: ApartmentTourRoute,
   BankWireInstructionsRoute: BankWireInstructionsRoute,
   CartRoute: CartRoute,
@@ -5716,6 +5815,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConciergeRoute: ConciergeRoute,
   ContactRoute: ContactRoute,
   CuratorsPicksDemoRoute: CuratorsPicksDemoRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   DesignersRoute: DesignersRoute,
   DesignersHeroLockRoute: DesignersHeroLockRoute,
   DevCheckoutTestRoute: DevCheckoutTestRoute,

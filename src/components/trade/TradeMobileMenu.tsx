@@ -33,7 +33,6 @@ const coreItems = [
   { title: "Clients", url: "/trade/client-management", icon: Users },
   { title: "QUOTES & PROFORMAS", url: "/trade/quotes", icon: FileText },
   { title: "Tools", url: "/trade/tools", icon: Wrench },
-  { title: "AI Render Studio", url: "/tools/ai-render-studio", icon: Image },
   { title: "Settings", url: "/trade/settings", icon: Settings },
 ];
 
@@ -64,8 +63,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
     ? [{ title: "Visualiser Sandbox", url: "/trade/visualiser", icon: Scan }]
     : (hasTradeAccess
     ? coreItems.filter((i) => i.url !== "/trade/me")
-    : coreItems.filter((i) => i.url !== "/trade/concierge"))
-    .filter((i) => i.url !== "/tools/ai-render-studio" || isAdmin);
+    : coreItems.filter((i) => i.url !== "/trade/concierge"));
 
   const isActive = (url: string, end?: boolean) =>
     end ? location.pathname === url : location.pathname.startsWith(url);
@@ -162,6 +160,19 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
                 <span className="flex min-w-0 items-center gap-3">
                   <Shield className="h-4 w-4 shrink-0" />
                   Admin Dashboard
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
+              </Button>
+              <Button variant="ghost"
+                onClick={() => handleNav("/admin/ai-render-studio")}
+                className={cn(
+                  "font-body text-sm text-left transition-colors min-h-12 h-auto px-2 py-3 w-full grid grid-cols-[minmax(0,1fr)_auto] gap-2 whitespace-normal rounded-none",
+                  isActive("/admin/ai-render-studio") ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <Image className="h-4 w-4 shrink-0" />
+                  AI Render Studio
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
               </Button>

@@ -63,6 +63,7 @@ const ActivationWelcome = lazy(() => import("@/components/trade/ActivationWelcom
 
 const ROUTE_TITLES: Record<string, string> = {
   "/trade": "Dashboard",
+  "/dashboard": "Dashboard",
   "/trade/the-collection": "The Collection",
   "/trade/favorites": "Favorites",
   "/trade/gallery": "Gallery",
@@ -660,7 +661,7 @@ const TradeLayout = () => {
                 </div>
               }>
                 <StudioSetupNavigationGate locked={studioLocked} ready={!isTradeUser || (rolesLoaded && !studioSetupLoading)}>
-                  {isTradeUser && !["/trade", "/trade/", "/trade/dashboard"].includes(location.pathname) && <MobileTradeTourNotice />}
+                  {isTradeUser && !["/trade", "/trade/", "/trade/dashboard", "/dashboard", "/dashboard/"].includes(location.pathname) && <MobileTradeTourNotice />}
                   <Outlet />
                 </StudioSetupNavigationGate>
               </Suspense>

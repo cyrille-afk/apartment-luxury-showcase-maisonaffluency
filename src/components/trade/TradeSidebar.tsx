@@ -43,7 +43,6 @@ const topItems: NavItem[] = [
   { title: "THE COLLECTION", url: "/trade/the-collection", icon: MapPin },
   { title: "Favorites", url: "/trade/favorites", icon: Heart },
   { title: "Tools", url: "/trade/tools", icon: Wrench },
-  { title: "AI Render Studio", url: "/tools/ai-render-studio", icon: Image },
   { title: "Trade Concierge (Powered by Felix)", url: "/trade/concierge", icon: Sparkles },
   { title: "AI Extension Sync", url: "/trade/extension-sync", icon: Wand2 },
   { title: "QUOTES & PROFORMAS", url: "/trade/quotes", icon: FileText },
@@ -121,8 +120,7 @@ export function TradeSidebar() {
       ? topItems.filter((i) => i.url !== "/trade/me")
       : topItems.filter((i) => i.url !== "/trade/concierge")
   )
-    .filter((i) => i.url !== "/trade/beta-feedboard" || canSeeBetaFeedboard)
-    .filter((i) => i.url !== "/tools/ai-render-studio" || isAdmin);
+    .filter((i) => i.url !== "/trade/beta-feedboard" || canSeeBetaFeedboard);
   // Sandbox-only mode: the whole portal menu collapses to the Visualiser.
   const navTopItems: NavItem[] = TRADE_SANDBOX_ONLY
     ? [{ title: "Visualiser Sandbox", url: "/trade/visualiser", icon: Scan }]
@@ -472,6 +470,14 @@ export function TradeSidebar() {
                       {collapsed && totalBadge > 0 && (
                         <span className="absolute top-0 right-0 w-2 h-2 bg-muted-foreground" />
                       )}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <NavLink data-tour-id="tour-admin-ai-render-studio" to="/admin/ai-render-studio" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
+                      <Image className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span>AI Render Studio</span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

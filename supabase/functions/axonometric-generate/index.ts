@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
+import { requireAiRenderAdmin } from "../_shared/aiRenderAccess.ts";
 import { withCache } from "../_shared/aiCache.ts";
 import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFlooringPhrase, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
 import { EYE_LEVEL_FLOORING_OPTIONS, resolveFlooringMaterial, resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
@@ -61,17 +62,9 @@ serve(async (req) => {
       // A validated, single-use server job is the only guest pathway; caller payloads are ignored.
       privateJobUser = { id: claimed.data.package_id, email: null };
     }
-    const { data: claimsData, error: authErr } = privateRoomRequest ? { data: null, error: null } : await sb.auth.getClaims(token);
-    const claims = claimsData?.claims as { sub?: string; email?: string } | undefined;
-    const user = privateJobUser ?? (claims?.sub ? { id: claims.sub, email: claims.email ?? null } : null);
-    if (authErr || !user) throw new Error("Unauthorized");
-
-    // Check admin role
-    const { data: roles } = privateRoomRequest ? { data: [] } : await sb.from("user_roles").select("role").eq("user_id", user.id);
-    const isAdmin = privateRoomRequest || roles?.some(
-      (r: any) => r.role === "admin" || r.role === "super_admin"
-    );
-    if (!isAdmin) throw new Error("Admin access required");
+    // Direct browser calls require a verified admin role before any paid AI work.
+    // The only exception is the service-role, single-use private-room job claimed above.
+    const user = privateJobUser ?? await requireAiRenderAdmin(sb, token);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");

@@ -2961,7 +2961,7 @@ const TradeAxonometric = () => {
     if (rolesLoaded && !isAdmin) {
       supabase
         .rpc("log_unauthorized_access", {
-          _route: "/tools/ai-render-studio",
+          _route: "/admin/ai-render-studio",
           _details: {
             timestamp: new Date().toISOString(),
             user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
@@ -2971,7 +2971,7 @@ const TradeAxonometric = () => {
         .then(({ error }) => {
           if (error) console.warn("[axonometric] audit log failed", error);
         });
-      const id = setTimeout(() => navigate("/trade", { replace: true }), 2500);
+      const id = setTimeout(() => navigate("/dashboard", { replace: true }), 0);
       return () => clearTimeout(id);
     }
     return undefined;
@@ -2993,7 +2993,7 @@ const TradeAxonometric = () => {
         </Helmet>
         <h1 className="font-heading text-2xl text-foreground mb-3">Admin Only</h1>
         <p className="font-body text-sm text-muted-foreground max-w-md">
-          AI Render Studio is restricted to admin users. You will be redirected to the Trade lounge shortly.
+          AI Render Studio is restricted to admin users. You are being redirected to your dashboard.
         </p>
       </div>
     );

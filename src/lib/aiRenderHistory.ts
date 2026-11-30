@@ -213,5 +213,5 @@ export function buildImageStudioHref(opts: {
   if (isValidUuid(opts.proposalId)) params.set("proposalId", opts.proposalId);
   if (isValidUuid(opts.projectId)) params.set("project", opts.projectId);
   const query = params.toString();
-  return query ? `/tools/ai-render-studio?${query}` : "/tools/ai-render-studio";
+  return query ? `/admin/ai-render-studio?${query}` : "/admin/ai-render-studio";
 }

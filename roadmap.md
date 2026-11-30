@@ -1,5 +1,11 @@
 # Roadmap
 
+## Admin-only AI Render Studio
+- [x] Remove AI Render Studio from Trade navigation, general Tools, project progress and non-admin Visualiser controls; retain the existing nine-stage workflow.
+- [x] Move the studio to `/admin/ai-render-studio` in the Admin navigation, preserve legacy-link redirects and send non-admin direct visits to `/dashboard`.
+- [x] Verify authenticated admin/super_admin roles before paid image generation, failing closed on Trade roles, missing authentication and role-read errors.
+- [x] Run focused tests, backend checks and signed-in admin/Trade-user browser verification. Twenty frontend tests and four server role tests pass; admin navigation/legacy redirect, Trade-user hiding/dashboard redirect/Visualiser hiding and deployed server rejection verified. Temporary verification records removed.
+
 ## Guided developer-render upload
 - [x] Add fit, crop, zoom and aspect controls followed by an exact-output preview; upload only after explicit confirmation while preserving the existing shell/pins on cancel or failure. Five crop tests plus 23 nearby regressions pass; real signed-in desktop upload and phone crop/preview/cancel pass, with the temporary private upload removed.
 - [x] Add account-scoped named crop presets (`developer_render_crop_presets` with owner-only RLS) saving aspect ratio, zoom, and normalized focal centre so identical framing reapplies across future renders and viewport sizes, with save, update-by-name, apply, and delete controls. Eight unit tests and signed-in desktop/390px phone E2E checks pass; temporary test preset removed.

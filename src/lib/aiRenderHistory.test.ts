@@ -124,9 +124,9 @@ describe("aiRenderHistory", () => {
   });
 
   it("builds Image Studio links carrying valid project and proposal UUIDs while omitting sandbox", () => {
-    expect(buildImageStudioHref({ projectId: "sandbox" })).toBe("/tools/ai-render-studio");
+    expect(buildImageStudioHref({ projectId: "sandbox" })).toBe("/admin/ai-render-studio");
     expect(buildImageStudioHref({ projectId: "f6068253-c046-44f6-a29d-2efe2fedfb31" })).toBe(
-      "/tools/ai-render-studio?project=f6068253-c046-44f6-a29d-2efe2fedfb31",
+      "/admin/ai-render-studio?project=f6068253-c046-44f6-a29d-2efe2fedfb31",
     );
     expect(
       buildImageStudioHref({
@@ -134,7 +134,7 @@ describe("aiRenderHistory", () => {
         projectId: "f6068253-c046-44f6-a29d-2efe2fedfb31",
       }),
     ).toBe(
-      "/tools/ai-render-studio?proposalId=11111111-1111-4111-8111-111111111111&project=f6068253-c046-44f6-a29d-2efe2fedfb31",
+      "/admin/ai-render-studio?proposalId=11111111-1111-4111-8111-111111111111&project=f6068253-c046-44f6-a29d-2efe2fedfb31",
     );
   });
 });
