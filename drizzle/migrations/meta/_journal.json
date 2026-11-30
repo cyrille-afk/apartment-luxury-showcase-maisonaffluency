@@ -2514,6 +2514,13 @@
       "when": 1796048896787,
       "tag": "0358_viewing_room_tier_swatches_and_dedupe_alternatives",
       "breakpoints": true
+    },
+    {
+      "idx": 359,
+      "version": "7",
+      "when": 1796074170864,
+      "tag": "0359_optimize_viewing_room_personalization_performance",
+      "breakpoints": true
     }
   ]
 }
