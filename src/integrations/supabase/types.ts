@@ -14572,6 +14572,92 @@ export type Database = {
         }
         Returns: Json
       }
+      _viewing_room_effective_product: {
+        Args: { _product: string }
+        Returns: {
+          allocation_unit_cap: number
+          asia_lead_time_days: number | null
+          available_finishes: string[]
+          available_from: string | null
+          available_stock_units: number | null
+          base_axis_label: string | null
+          brand_name: string
+          category: string
+          crate_specs: Json
+          created_at: string
+          currency: string
+          default_ship_mode: string | null
+          default_variant_label: string | null
+          depth_mm: number | null
+          description: string | null
+          design_style_tokens: string[]
+          dimensions: string | null
+          dimensions_cubic: Json | null
+          duty_rate: number | null
+          embedded_at: string | null
+          embedding: string | null
+          embedding_source_hash: string | null
+          fabric_options: string[]
+          gallery_images: string[] | null
+          glb_url: string | null
+          height_mm: number | null
+          hs_code: string | null
+          hs_code_rules: Json
+          hs6_code: string | null
+          id: string
+          image_url: string | null
+          in_situ_sg: boolean
+          is_active: boolean
+          is_allocation_restricted: boolean
+          is_contract_grade: boolean
+          is_hidden: boolean
+          is_upholstered: boolean | null
+          lead_time: string | null
+          lead_time_weeks_max: number | null
+          lead_time_weeks_min: number | null
+          lead_weeks_max_override: number | null
+          lead_weeks_min_override: number | null
+          materials: string | null
+          materials_description: string | null
+          meta_description: string | null
+          origin: string | null
+          pack_carton_count: number | null
+          pack_cbm: number | null
+          pack_weight_kg: number | null
+          pdf_urls: Json | null
+          pickup_address: string | null
+          pickup_country: string | null
+          pickup_postcode: string | null
+          price_per_sqm_cents: number | null
+          price_prefix: string | null
+          price_unit: string
+          product_name: string
+          provenance_cn: string | null
+          public_rrp_visible: boolean
+          rrp_price_cents: number | null
+          seat_height_mm: number | null
+          size_variants: Json | null
+          sku: string | null
+          source_pick_id: string | null
+          spec_sheet_url: string | null
+          stock_status_override: string | null
+          style_tags: string[]
+          subcategory: string | null
+          top_axis_label: string | null
+          trade_price_cents: number | null
+          updated_at: string
+          variant_image_map: Json | null
+          variant_placeholder: string | null
+          width_mm: number | null
+          wood_label_override: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "trade_products"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       _viewing_room_footprint_alternatives: {
         Args: { _package_id: string; _slot_id: string }
         Returns: Json

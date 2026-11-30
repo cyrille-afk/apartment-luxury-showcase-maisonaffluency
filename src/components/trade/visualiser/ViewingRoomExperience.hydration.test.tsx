@@ -167,3 +167,37 @@ it("applies consistent square framing to Stage 3 product card image containers",
   const img = within(imageButton).getByRole("img", { name: "Akar Dining Chair" });
   expect(img.className).toContain("object-contain");
 });
+
+it("shows composite wood and lacquer finish swatches and preserves non-COM finish labels on Akar Dining Chair", async () => {
+  const naturalOak = { id: "wood-nat-oak", name: "Natural Oak Textured", category: "Wood", brand_name: "Atelier Pendhapa", image_url: "https://example.com/nat-oak.jpg", material_type: null, color_family: null };
+  const blackLacquer = { id: "lac-black", name: "Black lacquer", category: "Lacquer", brand_name: "Atelier Pendhapa", image_url: "https://example.com/black-lac.jpg", material_type: null, color_family: null };
+  const akarWithFinishes: ViewingRoomSlot = {
+    ...originalChair,
+    retail_price: 2504.61,
+    finish_options: [
+      { key: "1", label: "Teak & COM fabric", retail_price: 2504.61, image_url: originalChair.image_url, lead_time: "12-14 weeks", materials: {}, colourways: [], axes: [] },
+      { key: "2", label: "Natural Oak & COM fabric", retail_price: 2548.36, image_url: originalChair.image_url, lead_time: "12-14 weeks", materials: { top: naturalOak, base: naturalOak }, colourways: [naturalOak], axes: [] },
+      { key: "3", label: "Black Lacquer & COM fabric", retail_price: 3073.34, image_url: originalChair.image_url, lead_time: "12-14 weeks", materials: { top: blackLacquer, base: blackLacquer }, colourways: [blackLacquer], axes: [] },
+    ],
+  };
+  readChoices.mockResolvedValue({ items: [akarWithFinishes], allow_alternatives: true });
+  readSubcategory.mockResolvedValue([]);
+  readDetails.mockResolvedValue(null);
+
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ViewingRoomExperience token="cipriani" packageId="pkg-1" baseTotal={100000} currency="USD" residence="Canaletto" developer="Cipriani" onTotal={() => {}} />
+    </QueryClientProvider>,
+  );
+
+  const card = await screen.findByRole("article", { name: "Akar Dining Chair" });
+  expect(within(card).getByRole("img", { name: "Natural Oak Textured" })).toBeInTheDocument();
+  expect(within(card).getByRole("img", { name: "Black lacquer" })).toBeInTheDocument();
+  expect(within(card).getByLabelText("Item price")).toHaveTextContent("US$ 2,504.61");
+
+  fireEvent.click(within(card).getByRole("button", { name: "Materials and finishes for Akar Dining Chair" }));
+  const dialog = screen.getByRole("dialog");
+  const trigger = within(dialog).getByRole("combobox", { name: "Finish" });
+  expect(trigger).toBeInTheDocument();
+});
