@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { parseCameraSchematic, residenceCameraGeometry } from "@/lib/residenceCameraSchematic";
+import { parseCameraSchematic, residenceCameraGeometry, residenceSchematicMode } from "@/lib/residenceCameraSchematic";
 
 export default function ResidenceCameraSchematic({ data, schematicUrl, floorplanUrl, roomName }: { data: unknown; schematicUrl?: string | null | undefined; floorplanUrl?: string | null | undefined; roomName: string }) {
   const parsed = parseCameraSchematic(data);
@@ -7,10 +7,10 @@ export default function ResidenceCameraSchematic({ data, schematicUrl, floorplan
   const [failedUrl, setFailedUrl] = useState("");
   const active = parsed && parsed.floorplanUrl !== failedUrl ? parsed : null;
   const geometry = active && source?.url === active.floorplanUrl ? residenceCameraGeometry(active, source.width, source.height) : null;
-  const fallback = schematicUrl || floorplanUrl;
+  const fallback = residenceSchematicMode(null, schematicUrl, [floorplanUrl]) === "image" ? schematicUrl : null;
   if (!active) return fallback ? <img src={fallback} alt={`${roomName} camera sightline floor plan`} className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : null;
   return <div className="relative aspect-[4/3] min-h-0 w-full lg:h-full">
-    <img src={active.floorplanUrl} alt={`${roomName} floor plan`} className={geometry ? "hidden" : "h-full w-full object-contain"} onLoad={event => setSource({ url: active.floorplanUrl, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setFailedUrl(active.floorplanUrl)} />
+    <img src={active.floorplanUrl} alt="" className="hidden" onLoad={event => setSource({ url: active.floorplanUrl, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setFailedUrl(active.floorplanUrl)} />
     {geometry && source && <svg role="img" aria-label={`${roomName} camera sightline schematic`} viewBox={`0 0 ${geometry.crop.width} ${geometry.crop.height}`} className="h-full w-full" preserveAspectRatio="xMidYMid meet">
       <image href={active.floorplanUrl} x={-geometry.crop.x} y={-geometry.crop.y} width={source.width} height={source.height} />
       <g stroke="hsl(var(--background))" strokeLinejoin="round" strokeLinecap="round">

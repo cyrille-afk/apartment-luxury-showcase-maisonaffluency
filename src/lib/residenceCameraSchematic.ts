@@ -22,3 +22,11 @@ export function parseCameraSchematic(value: unknown): CameraSchematicData | null
   const parsed = cameraSchematicSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
+
+// Signed URLs for the same asset are still the same floor plan.
+export function residenceSchematicMode(data: unknown, schematicUrl?: string | null, floorplanUrls: (string | null | undefined)[] = []): "live" | "image" | null {
+  if (parseCameraSchematic(data)) return "live";
+  if (!schematicUrl) return null;
+  const identity = (url: string) => url.split(/[?#]/)[0];
+  return floorplanUrls.some(url => url && identity(url) === identity(schematicUrl)) ? null : "image";
+}

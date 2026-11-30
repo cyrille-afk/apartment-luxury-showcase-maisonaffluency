@@ -1,5 +1,10 @@
 # Roadmap
 
+## Stage 3 keyplan and action placement
+- [x] Show saved cropped camera guides; collapse legacy duplicate floor-plan panels until published.
+- [x] Move Customize Pieces and Visualize My Selection below both visuals, opposite the room caption.
+- [x] Verify focused tests and live 2021px/390px/320px buyer views: no duplicate plan, actions below visuals, working Customize scroll, no overflow or page errors. Existing legacy shell has no saved coordinates, so its second panel collapses; no saved images or furniture changed.
+
 ## Published camera schematic coordinates
 - [x] Save camera/crop/source coordinates atomically with published residence shells and mirror package rooms.
 - [x] Show a live cropped SVG camera guide; use the existing residence plan when coordinates are absent.
