@@ -93,7 +93,18 @@ it("room view updates require base64 studio photos and forward browserReferenceI
       .mockResolvedValueOnce({ data: roomWithPkg, error: null });
     mocks.from.mockImplementation((table: string) => {
       if (table === "residence_room_renders") {
-        return { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: roomId, room_name: "Living Room", room_type: "living_room", shell_url: "https://example.com/shell.jpg", slot_ids: [slotId], placement_targets: { [slotId]: { x: 50, y: 60, instruction: "" } } }, error: null }) }) }) }) }) };
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: async () => ({ data: { id: roomId, room_name: "Living Room", room_type: "living_room", shell_url: "https://example.com/shell.jpg", slot_ids: [slotId], placement_targets: { [slotId]: { x: 50, y: 60, instruction: "" } } }, error: null }),
+                }),
+              }),
+            }),
+          }),
+          update: (payload: Record<string, unknown>) => { mocks.updates(payload); return { eq: async () => ({ data: null, error: null }) }; },
+        };
       }
       if (table === "residence_room_shells") {
         return { select: () => ({ eq: async () => ({ data: [], error: null }) }) };
@@ -104,13 +115,14 @@ it("room view updates require base64 studio photos and forward browserReferenceI
       return { update: (payload: Record<string, unknown>) => { mocks.updates(payload); return { eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/out.jpg" }, error: null }) }), in: async () => ({ data: null, error: null }) }) }; } };
     });
     mocks.resolve.mockResolvedValue({ data: "job-1", error: null });
-    mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/out.jpg" }, error: null });
+    mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/out.jpg", hotspots: [{ id: slotId, x: 46.75, y: 71.25 }] }, error: null });
   };
   setup();
   await expect(call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }] })).rejects.toThrow("product photo could not be prepared");
   setup();
   const res = await call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }], referenceImages: { [slotId]: dataUrl } });
-  expect(res).toEqual({ id: "job-1", url: "https://example.com/out.jpg" });
+  expect(res).toEqual({ id: "job-1", url: "https://example.com/out.jpg", hotspots: { [slotId]: { x: 46.75, y: 71.25, instruction: "" } } });
+  expect(mocks.updates).toHaveBeenCalledWith({ hotspots: { [slotId]: { x: 46.75, y: 71.25, instruction: "" } }, updated_at: expect.any(String) });
   const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
   expect(payload.browserReferenceImages).toBe(true);
   expect(payload.placements[0]).toMatchObject({ id: productId, product_id: productId, product_name: "Rift CTS", reference_image_data: dataUrl });
@@ -167,7 +179,7 @@ it("stages direct Stage 3 displayed cards without blocking on mismatched slot_id
       { slot_id: folderOnlySlot, product_id: folderOnlySlot, product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", studio_image_url: "https://example.com/amboseli.jpg", reference_image_data: dataUrl2, dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: null }] },
     ],
   });
-  expect(res).toEqual({ id: "job-2", url: "https://example.com/staged.jpg" });
+  expect(res).toEqual({ id: "job-2", url: "https://example.com/staged.jpg", hotspots: { [pinnedSlot]: { x: 45, y: 76, instruction: "" } } });
   const queueArgs = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1];
   expect(queueArgs?._bypass_allowance).toBe(true);
   expect(mocks.authGetUser).toHaveBeenCalledWith("verified-admin-token");
@@ -282,7 +294,7 @@ it("re-renders a single active piece (Vence Dining Table) from the current room 
     pin: { x: 50, y: 56 },
     otherPieces: [{ product_name: "Rift CTS", brand_name: "Kerstens", dimensions: "108 × 108 × 28 cm" }],
   });
-  expect(res).toEqual({ id: "job-rerender", url: "https://example.com/fixed-vence.jpg" });
+  expect(res).toEqual({ id: "job-rerender", url: "https://example.com/fixed-vence.jpg", hotspots: {} });
   const queuedArgs = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1];
   expect(queuedArgs?._payload).toMatchObject({
     mode: "product_swap",

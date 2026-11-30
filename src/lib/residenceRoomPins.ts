@@ -56,11 +56,12 @@ function avoidOverlap(candidate: { x: number; y: number }, placed: Array<{ x: nu
   return candidate;
 }
 
-/** Guarantee a numbered interactive hotspot pin for every active item in the room. */
+/** Resolve saved furniture centers; staged renders never receive invented role-based coordinates. */
 export function resolveRoomHotspotPins(
   slots: ViewingRoomSlot[],
   selectedPieces: Record<string, ViewingRoomChoice>,
   placementTargets?: Record<string, unknown> | null,
+  options: { allowEstimated?: boolean } = {},
 ): ResidenceRoomPin[] {
   const placed: Array<{ x: number; y: number }> = [];
   const roleCounts: Partial<Record<PinRole, number>> = {};
@@ -94,8 +95,9 @@ export function resolveRoomHotspotPins(
       piece,
     };
   });
-  return preliminary.map(({ pending, piece, ...pin }) => {
-    if (!pending) return pin;
+  return preliminary.flatMap(({ pending, piece, ...pin }) => {
+    if (!pending) return [pin];
+    if (options.allowEstimated === false) return [];
     const role = classifyPinRole(piece);
     const idx = roleCounts[role] ?? 0;
     roleCounts[role] = idx + 1;
@@ -103,6 +105,6 @@ export function resolveRoomHotspotPins(
     const anchor = anchors[idx % anchors.length] ?? { x: 50, y: 60 };
     const pt = avoidOverlap(anchor, placed);
     placed.push(pt);
-    return { ...pin, x: pt.x, y: pt.y };
+    return [{ ...pin, x: pt.x, y: pt.y }];
   });
 }

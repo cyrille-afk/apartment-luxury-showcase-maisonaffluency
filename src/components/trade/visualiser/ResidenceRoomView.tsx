@@ -16,6 +16,8 @@ import ResidenceRoomLightbox, { RoomExpandButton, RoomPinOverlay, type Residence
 import ResidenceCuratedAlternativesDock from "./ResidenceCuratedAlternativesDock";
 import { resolveRoomHotspotPins } from "@/lib/residenceRoomPins";
 
+type RoomHotspots = NonNullable<ResidenceRoom["hotspots"]>;
+
 export default function ResidenceRoomView({
   token,
   packageId,
@@ -56,7 +58,7 @@ export default function ResidenceRoomView({
   const generate = useServerFn(generateResidenceVisualization);
   const rerenderPieceFn = useServerFn(rerenderResidencePiece);
   const surgicalDiffFn = useServerFn(updateResidenceRoomSurgicalDiff);
-  const [results, setResults] = useState<Record<string, { url: string; signature: string; snapshot: Record<string, RoomSlotSnapshot> }>>({});
+  const [results, setResults] = useState<Record<string, { url: string; signature: string; snapshot: Record<string, RoomSlotSnapshot>; hotspots: RoomHotspots }>>({});
   const { mobileView, selectMobileView, revealRoom } = useResidenceMobileView(token, packageId);
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [rerenderingPinId, setRerenderingPinId] = useState<string | null>(null);
@@ -89,7 +91,8 @@ export default function ResidenceRoomView({
   const hasPendingChanges = Boolean(current && diff.changed.length > 0);
   const allRooms = roomId === "all";
   const showSchematic = residenceSchematicMode(room.camera_schematic_data, room.camera_schematic_url, [room.floorplan_url, room.rendered_floorplan_url]) !== null;
-  const pins = resolveRoomHotspotPins(cardSlots, selectedPieces, room.placement_targets);
+  const savedHotspots = room.hotspots && Object.keys(room.hotspots).length ? room.hotspots : room.placement_targets;
+  const pins = resolveRoomHotspotPins(cardSlots, selectedPieces, result?.hotspots ?? savedHotspots, { allowEstimated: !current });
   const activeSlot = inlineActivePin ? cardSlots.find(slot => slot.id === inlineActivePin) ?? null : null;
   const activePinData = activeSlot ? pins.find(pin => pin.id === activeSlot.id) ?? null : null;
   const activeDockAlternatives = activeSlot ? (slotAlternatives ?? activeSlot.alternatives) : [];
@@ -131,7 +134,7 @@ export default function ResidenceRoomView({
           .filter(slot => !changedSlotIds.has(slot.id))
           .map(slot => {
             const piece = selectedPieces[slot.id] ?? slot;
-            return { product_name: piece.product_name, brand_name: piece.brand_name ?? "", dimensions: piece.dimensions };
+            return { slot_id: slot.id, product_name: piece.product_name, brand_name: piece.brand_name ?? "", dimensions: piece.dimensions };
           });
         const updated = await surgicalDiffFn({
           data: {
@@ -144,7 +147,7 @@ export default function ResidenceRoomView({
           },
         });
         if (activeRequest.current === request) {
-          setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot } }));
+          setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot, hotspots: updated.hotspots } }));
           setNotice(`Updated only ${changes.map(c => c.targetPiece.product_name).join(", ")} while keeping the rest of the room untouched.`);
           revealRoom();
         }
@@ -175,7 +178,7 @@ export default function ResidenceRoomView({
       const dropped = cards.filter(card => !activePieces.some(piece => piece.slot_id === card.slot_id)).map(card => card.product_name);
       const generated = await generate({ data: { token, packageId, shellUrl: room.shell_url, roomRenderId: room.id, choices, activePieces } });
       if (activeRequest.current === request) {
-        setResults(all => ({ ...all, [room.id]: { url: generated.url, signature, snapshot: currentSnapshot } }));
+        setResults(all => ({ ...all, [room.id]: { url: generated.url, signature, snapshot: currentSnapshot, hotspots: generated.hotspots } }));
         const skippedNames = dropped.length ? dropped : prepared.skipped.filter(name => !activePieces.some(piece => piece.product_name === name));
         if (skippedNames.length) setNotice(`Staged without ${skippedNames.join(", ")} — photo could not be loaded.`);
         revealRoom();
@@ -201,7 +204,7 @@ export default function ResidenceRoomView({
         .filter(other => other.id !== slot.id)
         .map(other => {
           const active = selectedPieces[other.id] ?? other;
-          return { product_name: active.product_name, brand_name: active.brand_name ?? "", dimensions: active.dimensions };
+            return { slot_id: other.id, product_name: active.product_name, brand_name: active.brand_name ?? "", dimensions: active.dimensions };
         });
       const updated = await rerenderPieceFn({
         data: {
@@ -215,7 +218,7 @@ export default function ResidenceRoomView({
         },
       });
       if (activeRequest.current === request) {
-        setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot } }));
+        setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot, hotspots: updated.hotspots } }));
         setNotice(`Re-rendered ${card.product_name} with its exact catalog reference.`);
         selectInlinePin(null);
       }

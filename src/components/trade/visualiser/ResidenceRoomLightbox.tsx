@@ -48,7 +48,7 @@ export function RoomPinOverlay({
             ? "scale-110 border-[var(--viewing-room-hotspot-active-bg)] bg-[var(--viewing-room-hotspot-active-bg)] text-[var(--viewing-room-hotspot-active-fg)] shadow-md hover:bg-[var(--viewing-room-hotspot-active-bg)] hover:text-[var(--viewing-room-hotspot-active-fg)]"
             : "border-[var(--viewing-room-hotspot-border)] bg-[var(--viewing-room-hotspot-bg)] text-[var(--viewing-room-hotspot-fg)] backdrop-blur-[2px] hover:scale-110 hover:bg-[var(--viewing-room-hotspot-bg)] hover:text-[var(--viewing-room-hotspot-fg)]"}`}
           onPointerDown={event => event.stopPropagation()}
-          onClick={event => { event.stopPropagation(); onSelectPin(isSelected ? null : pin.id); }}
+          onClick={event => { event.stopPropagation(); onSelectPin(pin.id); }}
         ><Plus className={compact ? "size-3" : "size-3.5"} strokeWidth={2} aria-hidden="true" /></Button>
         {!isSelected && <span aria-hidden="true" className={`pointer-events-none absolute top-1/2 z-30 hidden -translate-y-1/2 flex-col items-start whitespace-nowrap rounded-sm border border-border/60 bg-background/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 md:flex ${flipHoverLabel ? "right-full mr-2.5" : "left-full ml-2.5"}`}>
           <span className="font-display text-xs leading-snug text-foreground">{pin.productName}</span>

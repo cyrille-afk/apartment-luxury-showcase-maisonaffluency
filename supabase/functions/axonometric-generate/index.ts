@@ -19,6 +19,8 @@ import { findSideAngle, SIDE_ROOM_ANGLES, roomTurntablePrompt, singleAnglePrompt
 import { angleInspectionPrompt, angleInspectionSchema, angleRetryFeedback, evaluateAngleInspection, MAX_ANGLE_ATTEMPTS, parseAngleInspectionReport, type AngleCheckResult, type AngleViolation } from "../_shared/roomAngleChecks.ts";
 import { FLASH_IMAGE_MODEL, PRO_IMAGE_MODEL, resolveImageRenderModel } from "../_shared/imageRenderTier.ts";
 import { surfaceEditPrompt } from "../_shared/eyeLevelSurfaces.ts";
+import { detectRoomHotspots } from "../_shared/roomHotspotDetection.ts";
+import type { DetectedRoomHotspot } from "../_shared/roomHotspots.ts";
 import { evaluateShellInspection, parseShellInspectionReport, reverseShellInspectionPrompt, reverseShellRetryFeedback, shellInspectionPrompt, shellInspectionSchema, shellRetryFeedback, type ShellCheckResult } from "../_shared/eyeLevelShellChecks.ts";
 import {
   AXO_CUTAWAY_CAMERA_GUARD,
@@ -81,10 +83,15 @@ serve(async (req) => {
     const REPLICATE_API_KEY = Deno.env.get("REPLICATE_API_KEY");
 
     const { imageUrl, mode, style, overlayImages, technicalDrawingUrl, maskDataUrl, placements, referenceImageUrl, refinementPrompt, styleReferenceUrl, skipStyleReference, markerHints, qualityTier, lightingStrength } = body;
-    // mode: "elevation_to_axo" | "section_to_axo" | "stylize" | "composite" | "3d_to_cad" | "cad_overlay" | "cad_dimension_overlay" | "product_swap" | "scene_edit" | "freeform" | "turntable_angle"
+    // mode: "elevation_to_axo" | "section_to_axo" | "stylize" | "composite" | "3d_to_cad" | "cad_overlay" | "cad_dimension_overlay" | "product_swap" | "scene_edit" | "freeform" | "turntable_angle" | "hotspot_detection"
     const useDepthMap = body.useDepthMap !== false; // default ON
 
     if (!imageUrl) throw new Error("imageUrl is required");
+    if (mode === "hotspot_detection") {
+      if (privateRoomRequest || !Array.isArray(placements)) throw new Error("Hotspot detection requires an admin-reviewed furnished render.");
+      const hotspots = await detectRoomHotspots(imageUrl, placements);
+      return new Response(JSON.stringify({ hotspots }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     if (mode === "proposal_refine") requireRoomFurnitureReferences(placements);
     // Browser-prepared product photos are mandatory once requested: never degrade to text-only staging.
     const browserReferences = body.browserReferenceImages === true;
@@ -1461,6 +1468,19 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       );
     }
 
+    // Locate visible furniture centers on the exact final frame, after border/aspect restoration.
+    let detectedHotspots: DetectedRoomHotspot[] = [];
+    if (mode === "eye_level_proposal" || mode === "proposal_refine" || (mode === "product_swap" && body.fullFrameFurnitureEdit === true)) {
+      const hotspotPieces = privatePreparedInputs?.resolvedPieces ?? (Array.isArray(placements) ? placements : []);
+      try {
+        detectedHotspots = await detectRoomHotspots(generatedImage, hotspotPieces);
+        console.log(`[axo-gen] detected ${detectedHotspots.length}/${hotspotPieces.length} furniture centers`);
+      } catch (error) {
+        // Keep the successfully generated image; unresolved pieces retain prior pins and new guesses stay hidden.
+        console.error("[axo-gen] furniture-center detection failed:", error instanceof Error ? error.message : error);
+      }
+    }
+
     // Upload the generated image to storage
     const mimeMatch = generatedImage.match(/^data:(image\/(?:png|jpeg|webp));base64,/i);
     const contentType = mimeMatch?.[1]?.toLowerCase() ?? "image/png";
@@ -1491,6 +1511,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
       JSON.stringify({
         imageUrl: privateRoomRequest ? urlData.publicUrl : generatedImage,
         storedUrl: urlData.publicUrl,
+        hotspots: detectedHotspots,
         text: textResponse,
         cadQa: qaRowsForResponse,
         referenceManifest,

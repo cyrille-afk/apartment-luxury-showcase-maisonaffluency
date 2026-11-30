@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setCookie, getRequestUrl, getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { viewingRoomSchema, viewingRoomItemSchema, viewingRoomSlotSchema, viewingRoomChoiceSchema } from "./viewingRoom";
@@ -10,6 +10,8 @@ import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./re
 import { buildSurgicalRoomDiffHeader } from "./residenceRoomDiff";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
 import { eyeLevelFunctionalRole, eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { returnedHotspots } from "./residenceRenderHotspots";
+import { mergeDetectedRoomHotspots, type RoomHotspotDetectionPiece, type RoomHotspotTarget } from "../../supabase/functions/_shared/roomHotspots";
 
 const token = z.string().min(8).max(128).regex(/^[a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*$/);
 const locator = z.string().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -232,6 +234,24 @@ async function freshRoomImage(url: string) {
   const original = new URL(url);
   return `${original.origin}${signed.pathname}${signed.search}`;
 }
+async function saveDetectedHotspots(
+  client: SupabaseClient<Database>,
+  roomId: string | undefined,
+  previous: unknown,
+  rawDetected: unknown,
+  pieces: RoomHotspotDetectionPiece[],
+): Promise<Record<string, RoomHotspotTarget>> {
+  const detected = returnedHotspots(rawDetected, pieces);
+  const previousTargets = previous && typeof previous === "object" && !Array.isArray(previous)
+    ? previous as Record<string, RoomHotspotTarget>
+    : {};
+  const hotspots = mergeDetectedRoomHotspots(previousTargets, detected);
+  if (roomId && detected.length) {
+    const saved = await client.from("residence_room_renders").update({ hotspots, updated_at: new Date().toISOString() }).eq("id", roomId);
+    if (saved.error) throw new Error("The updated furniture centers couldn’t be saved. Please retry.");
+  }
+  return hotspots;
+}
 async function attachPrivateVisualization(credential: string, packageId: string, visualizationId: string, proposalId: string, items: z.infer<typeof viewingRoomChoiceSchema>[]) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const result = await supabaseAdmin.from("viewing_room_visualizations").select("image_url,selection_signature").eq("id",visualizationId).eq("package_id",packageId).eq("credential_hash",await credentialHash(credential)).eq("status","completed").single();
@@ -257,7 +277,7 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
   if (!access || !layout) throw new Error("Please enter your private access code again.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [result, assignments, plan] = await Promise.all([
-    supabaseAdmin.from("residence_room_renders").select("id,room_name,room_type,shell_url,camera_schematic_url,camera_schematic_data,render_url,slot_ids,selection_signature,placement_targets,gallery_views").eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).order("created_at"),
+    supabaseAdmin.from("residence_room_renders").select("id,room_name,room_type,shell_url,camera_schematic_url,camera_schematic_data,render_url,slot_ids,selection_signature,placement_targets,hotspots,gallery_views").eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).order("created_at"),
     supabaseAdmin.from("residence_room_shells").select("id,room_name,room_type,shell_url,camera_schematic_url,camera_schematic_data").eq("residence_layout_id",layout.id),
     supabaseAdmin.from("residence_layouts").select("rendered_floorplan_url,floorplan_url").eq("id",layout.id).single(),
   ]);
@@ -266,7 +286,7 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
   const rooms = new Map(result.data.map(room => [room.room_name, room]));
   for (const assignment of assignments.data) {
     const saved = rooms.get(assignment.room_name);
-    rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url, camera_schematic_data: assignment.camera_schematic_data } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", placement_targets: null, gallery_views: [] });
+    rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url, camera_schematic_data: assignment.camera_schematic_data } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", placement_targets: null, hotspots: null, gallery_views: [] });
   }
   return Promise.all(z.array(residenceRoomSchema).parse([...rooms.values()]).map(async room => ({ ...room,
     rendered_floorplan_url: floorplanUrl ? await freshRoomImage(floorplanUrl) : null,
@@ -320,6 +340,7 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
       const resolvedProductId = (piece.slot_id && (!piece.product_id || piece.product_id === piece.slot_id) ? boardProductBySlot.get(piece.slot_id) : undefined) ?? piece.product_id ?? piece.slot_id;
       const target = piece.slot_id ? targets[piece.slot_id] : undefined;
       return {
+        ...(piece.slot_id ? { slot_id: piece.slot_id } : {}),
         ...(resolvedProductId ? { id: resolvedProductId, product_id: resolvedProductId } : {}),
         product_name: piece.product_name,
         brand_name: piece.brand_name ?? "",
@@ -356,7 +377,7 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
       const resolvedProductId = slot && piece.product_id === slot.id ? (boardProductBySlot.get(slot.id) ?? piece.product_id) : piece.product_id;
       const referenceImageData = slot ? data.referenceImages?.[slot.id] : undefined;
       if (useBrowserRefs && !referenceImageData) throw new Error(`${piece.product_name}: the product photo could not be prepared. Nothing was generated.`);
-      const enriched = { ...piece, id: resolvedProductId, product_id: resolvedProductId, ...(referenceImageData ? { reference_image_data: referenceImageData } : {}) };
+      const enriched = { ...piece, ...(slot?.id ? { slot_id: slot.id } : {}), id: resolvedProductId, product_id: resolvedProductId, ...(referenceImageData ? { reference_image_data: referenceImageData } : {}) };
       if (!room) return enriched;
       const targets = room.placement_targets as Record<string,unknown>;
       const target = targets[slot?.id ?? ""];
@@ -391,10 +412,11 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
     }
     // Recheck parent access after the potentially long generation.
     if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
+    const hotspots = await saveDetectedHotspots(supabaseAdmin, room?.id, room?.hotspots ?? room?.placement_targets, generation.data.hotspots, placements as unknown as RoomHotspotDetectionPiece[]);
     const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id",queued.data).select("image_url").single();
     if (saved.error || !saved.data.image_url) throw new Error(saved.error?.message || "Could not save visualization result.");
     completed = true;
-    return { id: queued.data, url: saved.data.image_url };
+    return { id: queued.data, url: saved.data.image_url, hotspots };
   } catch (err) {
     const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
     throw new Error(reason ? `Your residence visualization couldn’t be generated (${reason}). Your collection is unchanged; please retry.` : "Your residence visualization couldn’t be generated. Your collection is unchanged; please retry.");
@@ -404,6 +426,7 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
 });
 
 const preservedPieceSummarySchema = z.object({
+  slot_id: z.string().uuid().optional(),
   product_name: z.string().trim().min(1).max(200),
   brand_name: z.string().trim().max(200).optional(),
   dimensions: z.string().trim().max(200).nullable().optional(),
@@ -442,7 +465,7 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
     const [vizRows, roomRow] = await Promise.all([
       supabaseAdmin.from("viewing_room_visualizations").select("image_url").eq("package_id", data.packageId).eq("status", "completed").order("created_at", { ascending: false }).limit(25),
       data.roomRenderId
-        ? supabaseAdmin.from("residence_room_renders").select("id, render_url, placement_targets").eq("id", data.roomRenderId).eq("residence_layout_id", layout.id).eq("furniture_package_id", data.packageId).maybeSingle()
+        ? supabaseAdmin.from("residence_room_renders").select("id, render_url, placement_targets, hotspots").eq("id", data.roomRenderId).eq("residence_layout_id", layout.id).eq("furniture_package_id", data.packageId).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
     ]);
     if (vizRows.error || roomRow.error) throw new Error("Couldn’t verify the current room view.");
@@ -457,7 +480,10 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
       const boardRow = await supabaseAdmin.from("client_board_items").select("product_id").eq("id", data.targetPiece.slot_id).maybeSingle();
       if (boardRow.data?.product_id) resolvedProductId = boardRow.data.product_id;
     }
-    const savedTarget = data.targetPiece.slot_id ? (roomRow.data?.placement_targets as Record<string, unknown> | null)?.[data.targetPiece.slot_id] : undefined;
+    const savedTarget = data.targetPiece.slot_id
+      ? (roomRow.data?.hotspots as Record<string, unknown> | null)?.[data.targetPiece.slot_id]
+        ?? (roomRow.data?.placement_targets as Record<string, unknown> | null)?.[data.targetPiece.slot_id]
+      : undefined;
     const coords = validEyeLevelTarget(savedTarget) ? { x: savedTarget.x, y: savedTarget.y } : data.pin;
     const finishes = (data.targetPiece.selected_finishes ?? []).map(finish => ({ axis: finish.axis, name: finish.name, image_url: finish.image_url ?? null }));
     const finishText = finishes.map(f => `${f.axis}: ${f.name}`).join("; ");
@@ -470,6 +496,7 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
       selected_finishes: finishes,
     });
     const targetPlacement = {
+      ...(data.targetPiece.slot_id ? { slot_id: data.targetPiece.slot_id } : {}),
       ...(resolvedProductId ? { id: resolvedProductId, product_id: resolvedProductId } : {}),
       product_name: data.targetPiece.product_name,
       brand_name: data.targetPiece.brand_name ?? "",
@@ -483,6 +510,7 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
     const otherPlacements = data.otherPieces
       .filter(p => p.product_name.trim().toLowerCase() !== data.targetPiece.product_name.trim().toLowerCase())
       .map(p => ({
+        ...(p.slot_id ? { slot_id: p.slot_id } : {}),
         product_name: p.product_name,
         brand_name: p.brand_name ?? "",
         image_url: "preserved-in-image-1",
@@ -529,10 +557,11 @@ export const rerenderResidencePiece = createServerFn({ method: "POST" })
         throw new Error(detail);
       }
       if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
+      const hotspots = await saveDetectedHotspots(supabaseAdmin, roomRow.data?.id, roomRow.data?.hotspots ?? roomRow.data?.placement_targets, generation.data.hotspots, [targetPlacement, ...otherPlacements]);
       const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id", queued.data).select("image_url").single();
       if (saved.error || !saved.data.image_url) throw new Error(saved.error?.message || "Could not save updated piece render.");
       completed = true;
-      return { id: queued.data, url: saved.data.image_url };
+      return { id: queued.data, url: saved.data.image_url, hotspots };
     } catch (err) {
       const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
       throw new Error(reason ? `Couldn’t re-render ${data.targetPiece.product_name} (${reason}). Your room view is unchanged.` : `Couldn’t re-render ${data.targetPiece.product_name}. Your room view is unchanged.`);
@@ -567,7 +596,7 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
     const [vizRows, roomRow] = await Promise.all([
       supabaseAdmin.from("viewing_room_visualizations").select("image_url").eq("package_id", data.packageId).eq("status", "completed").order("created_at", { ascending: false }).limit(25),
       data.roomRenderId
-        ? supabaseAdmin.from("residence_room_renders").select("id, render_url, gallery_views, placement_targets").eq("id", data.roomRenderId).eq("residence_layout_id", layout.id).eq("furniture_package_id", data.packageId).maybeSingle()
+        ? supabaseAdmin.from("residence_room_renders").select("id, render_url, gallery_views, placement_targets, hotspots").eq("id", data.roomRenderId).eq("residence_layout_id", layout.id).eq("furniture_package_id", data.packageId).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
     ]);
     if (vizRows.error || roomRow.error) throw new Error("Couldn’t verify the current room view.");
@@ -598,6 +627,7 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
     const unchangedPlacements = data.unchangedPieces
       .filter(p => !modifiedLower.has(p.product_name.trim().toLowerCase()))
       .map(p => ({
+        ...(p.slot_id ? { slot_id: p.slot_id } : {}),
         product_name: p.product_name,
         brand_name: p.brand_name ?? "",
         image_url: "preserved-in-image-1",
@@ -614,7 +644,10 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
     for (const change of data.changes) {
       const piece = change.targetPiece;
       const resolvedProductId = (piece.slot_id && (!piece.product_id || piece.product_id === piece.slot_id) ? boardProductBySlot.get(piece.slot_id) : undefined) ?? piece.product_id ?? piece.slot_id ?? null;
-      const savedTarget = piece.slot_id ? (roomRow.data?.placement_targets as Record<string, unknown> | null)?.[piece.slot_id] : undefined;
+      const savedTarget = piece.slot_id
+        ? (roomRow.data?.hotspots as Record<string, unknown> | null)?.[piece.slot_id]
+          ?? (roomRow.data?.placement_targets as Record<string, unknown> | null)?.[piece.slot_id]
+        : undefined;
       const coords = validEyeLevelTarget(savedTarget) ? { x: savedTarget.x, y: savedTarget.y } : change.pin;
       const finishes = (piece.selected_finishes ?? []).map(finish => ({ axis: finish.axis, name: finish.name, image_url: finish.image_url ?? null }));
       const finishText = finishes.map(f => `${f.axis}: ${f.name}`).join("; ");
@@ -632,6 +665,7 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
         : `${diffHeader} Replace ONLY "${change.previousProductName}" (${locationHint}) with an EXACT catalog replica of "${piece.product_name}"${piece.brand_name ? ` by ${piece.brand_name}` : ""} shown in its attached studio reference photo. ${callout}${piece.dimensions ? ` Exact dimensions: ${piece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase "${change.previousProductName}" and its shadow, then render "${piece.product_name}" in the exact same spot, natural perspective, and lighting while keeping every other furniture piece, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% identical.`;
       const studioSource = piece.reference_image_data || (piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : "");
       targetPlacements.push({
+        ...(piece.slot_id ? { slot_id: piece.slot_id } : {}),
         ...(resolvedProductId ? { id: resolvedProductId, product_id: resolvedProductId } : {}),
         product_name: piece.product_name,
         brand_name: piece.brand_name ?? "",
@@ -679,10 +713,11 @@ export const updateResidenceRoomSurgicalDiff = createServerFn({ method: "POST" }
         throw new Error(detail);
       }
       if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
+      const hotspots = await saveDetectedHotspots(supabaseAdmin, roomRow.data?.id, roomRow.data?.hotspots ?? roomRow.data?.placement_targets, generation.data.hotspots, [...targetPlacements, ...unchangedPlacements] as unknown as RoomHotspotDetectionPiece[]);
       const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id", queued.data).select("image_url").single();
       if (saved.error || !saved.data.image_url) throw new Error(saved.error?.message || "Could not save updated room view.");
       completed = true;
-      return { id: queued.data, url: saved.data.image_url };
+      return { id: queued.data, url: saved.data.image_url, hotspots };
     } catch (err) {
       const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
       throw new Error(reason ? `Couldn’t update the room view (${reason}). Your verified room view is unchanged.` : "Couldn’t update the room view. Your verified room view is unchanged.");

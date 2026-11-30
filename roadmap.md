@@ -1,5 +1,11 @@
 # Roadmap
 
+## Stage 3 hotspot dock and exact furniture centers
+- [x] Make every + hotspot select its piece, open the docked Curated Alternatives panel, and retain hover name/maker tooltips.
+- [x] Detect visible furniture centers after every furnished render and both Studio publication paths; save them in residence_room_renders.hotspots without replacing placement guides.
+- [x] Return updated coordinates to buyer views immediately, preserve prior pins for undetected pieces, and stop guessing new staged pins.
+- [x] 145 viewing-room tests pass; backend boot/live checks pass; isolated desktop/mobile browser checks cover exact coordinates, repeated clicks, swapping and keyplan restoration without paid image generation. The live room remains access-code gated.
+
 ## Stage 3 high-definition views and swapping
 - [ ] Send the full-resolution room-shell URL and only 512px product thumbnails; request 2K 16:9 private-room output without changing the selected image model.
 - [ ] Group dining, lounge, lighting and wall pieces into coherent functional zones in the staging prompt.

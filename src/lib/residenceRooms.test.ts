@@ -1,12 +1,16 @@
 import { beforeEach,expect,it,vi } from "vitest";
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(),from: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(),from: vi.fn(),detect: vi.fn() }));
 vi.mock("@tanstack/react-start",() => ({ createServerFn: () => { const b = { middleware: () => b,inputValidator: () => b,handler: (fn: unknown) => fn };return b; } }));
 vi.mock("@/integrations/supabase/auth-middleware",() => ({ requireSupabaseAuth: {} }));
+vi.mock("./residenceRenderHotspots",() => ({ detectPublishedRenderHotspots: mocks.detect }));
 import { getSavedResidenceRoom,saveResidenceRoom,publishStagedRenderToPackage,listResidenceRoomPackages,listMatchingResidenceRooms } from "./residenceRooms.functions";
 import { applySavedRoomPins, residenceKeyplanUrl } from "./residenceRooms";
 import { buildSurgicalRoomDiffHeader, diffRoomSelections, snapshotRoomChoices } from "./residenceRoomDiff";
 type Handler = (args: { data: unknown;context: { supabase: typeof mocks;userId: string } }) => Promise<unknown>;
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.detect.mockImplementation(async (_client: unknown, _url: string, slots: Array<{ id: string }>) => Object.fromEntries(slots.map(slot => [slot.id, { x: 51.25, y: 62.75, instruction: "" }])));
+});
 it("uses the existing residence floor plan when the 3D plan is unassigned", () => {
   expect(residenceKeyplanUrl({ rendered_floorplan_url: null, floorplan_url: "/residence-04.png" })).toBe("/residence-04.png");
   expect(residenceKeyplanUrl({ rendered_floorplan_url: "https://example.com/3d.png", floorplan_url: "/residence-04.png" })).toBe("https://example.com/3d.png");
@@ -50,7 +54,7 @@ it("publishes four angles to the matching saved room without rewriting its shell
   const { data,room,update,upsert } = galleryContext(true);
   await (saveResidenceRoom as unknown as Handler)({ data: { ...data,savedRoomId: room.id,expectedSignature: room.selection_signature },context: { supabase: mocks,userId: "admin" } });
   expect(update).toHaveBeenCalledTimes(1);
-  expect(update).toHaveBeenCalledWith({ gallery_views: data.galleryViews,render_url: data.renderUrl,updated_at: expect.any(String) });
+  expect(update).toHaveBeenCalledWith({ gallery_views: data.galleryViews,render_url: data.renderUrl,hotspots: { "11111111-1111-4111-8111-111111111111": { x: 51.25, y: 62.75, instruction: "" } },updated_at: expect.any(String) });
   expect(upsert).not.toHaveBeenCalled();
 });
 it("refuses gallery publishing after the saved package signature changes",async () => {
@@ -112,7 +116,8 @@ it("only admins can publish a staged render to a package", async () => {
   expect(mocks.from).not.toHaveBeenCalled();
 });
 it("publishes a verified staged render to residence_room_renders while preserving existing shell, camera schematic, and pins", async () => {
-  mocks.rpc.mockResolvedValue({ data: true, error: null });
+  const packageItem = { id: "11111111-1111-4111-8111-111111111111",product_name: "Rift CTS",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: null,dimensions: null,width_mm: null,depth_mm: null,height_mm: null,glb_url: null,lead_time: null,materials: {},retail_price: 1000,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: true,allow_finish_customization: true };
+  mocks.rpc.mockImplementation(async (name: string) => ({ data: name === "has_role" ? true : { items: [packageItem] },error: null }));
   const upsert = vi.fn();
   const existing = {
     id: "room-1",
@@ -128,6 +133,8 @@ it("publishes a verified staged render to residence_room_renders while preservin
   mocks.from.mockImplementation((table: string) => {
     const result = {
       data: table === "furniture_packages" ? { id: "pkg-1", moodboard_id: "board-1", residence_layout_id: "layout-1" }
+        : table === "residence_layouts" ? { developer_project_id: "dev-1" }
+        : table === "developer_projects" ? { access_token: "private-test-token" }
         : table === "residence_room_renders" ? existing
         : table === "residence_room_shells" ? null
         : [{ id: "11111111-1111-4111-8111-111111111111" }],
@@ -149,6 +156,7 @@ it("publishes a verified staged render to residence_room_renders while preservin
     camera_schematic_url: "https://example.com/schematic.png",
     render_url: "https://example.com/verified-staged.png",
     placement_targets: existing.placement_targets,
+    hotspots: { "11111111-1111-4111-8111-111111111111": { x: 51.25, y: 62.75, instruction: "" } },
   }), { onConflict: "furniture_package_id,room_name" });
 });
 it("detects single-item swaps and finish changes and builds an explicit no-extra-furniture preservation prompt", () => {

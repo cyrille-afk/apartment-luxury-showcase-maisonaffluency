@@ -9133,6 +9133,7 @@ export type Database = {
           created_at: string
           furniture_package_id: string
           gallery_views: Json
+          hotspots: Json
           id: string
           placement_targets: Json
           render_url: string | null
@@ -9150,6 +9151,7 @@ export type Database = {
           created_at?: string
           furniture_package_id: string
           gallery_views?: Json
+          hotspots?: Json
           id?: string
           placement_targets?: Json
           render_url?: string | null
@@ -9167,6 +9169,7 @@ export type Database = {
           created_at?: string
           furniture_package_id?: string
           gallery_views?: Json
+          hotspots?: Json
           id?: string
           placement_targets?: Json
           render_url?: string | null

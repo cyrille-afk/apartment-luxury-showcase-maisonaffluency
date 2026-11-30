@@ -20,13 +20,14 @@ const slots: ViewingRoomSlot[] = [
   { id: "dining",product_name: "Dining Table",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: "https://example.com/table.jpg",dimensions: null,width_mm: null,depth_mm: null,height_mm: null,glb_url: null,lead_time: null,materials: {},retail_price: 20000,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: false,allow_finish_customization: true },
 ];
 const room: ResidenceRoom = { id: "room",room_name: "Living Room",room_type: "living_room",shell_url: "https://example.com/shell.jpg",render_url: null,slot_ids: ["living"],selection_signature: roomSelectionKey(choices,["living"]) };
-const publishedRoom: ResidenceRoom = { ...room, render_url: "https://example.com/verified-render.jpg" };
+const publishedRoom: ResidenceRoom = { ...room, render_url: "https://example.com/verified-render.jpg", hotspots: { living: { x: 44, y: 55, instruction: "" } } };
 const props = { token: "private-room",packageId: "package",rooms: [room],roomId: "room",onRoom: vi.fn(),choices,slots,disabled: false };
 it("displays the published verified furnished render immediately on load with Update Room View", () => {
   render(<ResidenceRoomView {...props} rooms={[publishedRoom]} />);
   expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", publishedRoom.render_url);
   expect(screen.getByRole("button", { name: "Update Room View" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "View Rift CTS details" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "View Dining Table details" })).not.toBeInTheDocument();
   expect(mocks.generate).not.toHaveBeenCalled();
 });
 it("starts with the assigned empty shell when no verified furnished render is published yet", () => {
@@ -252,6 +253,8 @@ it("places minimalist + hotspots with no numbers, opens docked Curated Alternati
   fireEvent.click(pinBtn);
   expect(pinBtn).toHaveAttribute("data-hotspot-state", "active");
   expect(pinBtn).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(pinBtn);
+  expect(pinBtn).toHaveAttribute("data-hotspot-state", "active");
   expect(screen.queryByRole("heading", { name: "Architectural Keyplan" })).not.toBeInTheDocument();
   const dock = screen.getByRole("complementary", { name: "Curated alternatives for Rift CTS" });
   expect(within(dock).getByRole("heading", { name: "CURATED ALTERNATIVES · Rift CTS" })).toBeInTheDocument();
@@ -279,14 +282,17 @@ it("places a clickable + hotspot on every active item including unpinned Vence D
     pieces: cards.map(card => ({ ...card, reference_image_data: dataUrl })),
     skipped: [],
   }));
-  mocks.generate.mockResolvedValue({ id: "job-1", url: "https://example.com/staged-v1.jpg" });
-  mocks.rerender.mockResolvedValue({ id: "job-2", url: "https://example.com/staged-v2.jpg" });
+  const stagedHotspots = Object.fromEntries(allSlots.map((slot, index) => [slot.id, { x: 20 + index * 10, y: 55 + index * 5, instruction: "" }]));
+  mocks.generate.mockResolvedValue({ id: "job-1", url: "https://example.com/staged-v1.jpg", hotspots: stagedHotspots });
+  mocks.rerender.mockResolvedValue({ id: "job-2", url: "https://example.com/staged-v2.jpg", hotspots: { ...stagedHotspots, "vence-slot": { x: 51.25, y: 47.75, instruction: "" } } });
   render(<ResidenceRoomView {...props} rooms={[{ ...room, placement_targets: { living: { x: 45, y: 76, instruction: "" } } }]} slots={allSlots} />);
   fireEvent.click(screen.getByRole("button", { name: "Visualize My Selection" }));
   await waitFor(() => expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/staged-v1.jpg"));
   // Every active item gets a clickable + hotspot directly on the staged view.
-  for (const item of allSlots) {
-    expect(screen.getByRole("button", { name: `View ${item.product_name} details` })).toBeInTheDocument();
+  for (const [index, item] of allSlots.entries()) {
+    const pin = screen.getByRole("button", { name: `View ${item.product_name} details` });
+    expect(pin).toBeInTheDocument();
+    expect(pin.parentElement).toHaveStyle({ left: `${20 + index * 10}%`, top: `${55 + index * 5}%` });
   }
   fireEvent.click(screen.getByRole("button", { name: "View Vence Dining Table details" }));
   const rerenderBtn = screen.getByRole("button", { name: "Re-render Exact Piece" });
@@ -305,5 +311,7 @@ it("places a clickable + hotspot on every active item including unpinned Vence D
     }),
   }));
   expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/staged-v2.jpg");
+  const correctedPin = screen.getByRole("button", { name: "View Vence Dining Table details" }).parentElement!;
+  expect(correctedPin).toHaveStyle({ left: "51.25%", top: "47.75%" });
   expect(screen.getByRole("status")).toHaveTextContent("Re-rendered Vence Dining Table");
 });
