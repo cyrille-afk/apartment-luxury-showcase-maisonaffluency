@@ -88,6 +88,8 @@ describe("Eye-level shell candidate review", () => {
     fireEvent.click(approveButton);
     expect(props.onApprove).toHaveBeenCalledOnce();
     expect(props.onRetry).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Discard Preview" }));
+    expect(props.onClose).toHaveBeenCalledOnce();
   });
 
   it("labels a reverse candidate without weakening its approval gate", () => {

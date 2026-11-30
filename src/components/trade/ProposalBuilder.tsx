@@ -337,7 +337,7 @@ export default function ProposalBuilder({
   const approveShellCandidate = () => {
     if (!shellCandidate || shellGenerating) return;
     if (!canApproveShellCandidate(shellCandidate)) {
-      setRenderError("This shell failed the automatic room-match check and cannot be used. Request another attempt or keep your current shell.");
+      setRenderError("This shell failed the automatic room-match check and cannot be used. Request another attempt or discard this preview.");
       return;
     }
     const reversing = shellCandidate.direction === "reverse";

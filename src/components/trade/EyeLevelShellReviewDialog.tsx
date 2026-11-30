@@ -171,7 +171,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
           <DialogDescription>
             {canApprove
               ? "This is only a preview. Your current room stays unchanged until you use this shell."
-              : "This preview did not match your room plan and cannot replace your current shell. Request another attempt or keep your current shell."}
+              : "This preview did not match your room plan and cannot replace your current shell. Request another attempt or discard this preview."}
           </DialogDescription>
         </DialogHeader>
 
@@ -212,7 +212,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4 sm:px-6">
-          <Button type="button" variant="ghost" disabled={generating} onClick={onClose}>Keep Current Shell</Button>
+          <Button type="button" variant="ghost" disabled={generating} onClick={onClose}>Discard Preview</Button>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant={canApprove ? "outline" : "default"} disabled={generating} onClick={onRetry}>
               {generating ? <DotCircleLoader size="sm" /> : <RefreshCw />}Request Another Attempt
