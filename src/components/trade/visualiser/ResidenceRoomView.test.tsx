@@ -3,8 +3,8 @@ import { afterEach,beforeEach,expect,it,vi } from "vitest";
 import ResidenceRoomView from "./ResidenceRoomView";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { ViewingRoomSlot } from "@/lib/viewingRoom";
-const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
-vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
+const mocks = vi.hoisted(() => ({ generate: vi.fn(), rerenderPiece: vi.fn(), prepare: vi.fn() }));
+vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate, rerenderResidencePiece: mocks.rerenderPiece }));
 vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
@@ -141,5 +141,57 @@ it("opens a fullscreen zoomable room with interactive saved furniture pins", () 
   expect(within(dialog).getByRole("button", { name: "Zoom in room view" })).toBeEnabled();
   expect(within(dialog).getByRole("button", { name: "Zoom out room view" })).toBeEnabled();
   fireEvent.click(within(dialog).getByRole("button", { name: "View Rift CTS details" }));
-  expect(within(dialog).getByText("Kerstens · 108 × 108 × 28 cm")).toBeInTheDocument();
+  expect(within(dialog).getAllByText("Kerstens · 108 × 108 × 28 cm").length).toBeGreaterThanOrEqual(1);
+  expect(within(dialog).queryByRole("button", { name: "Re-render Exact Piece" })).not.toBeInTheDocument();
+});
+it("sends all unique displayed room pieces without slicing at 10 and supports pin-level exact piece re-rendering", async () => {
+  const manySlots: ViewingRoomSlot[] = [
+    ...Array.from({ length: 10 }, (_, i) => ({
+      ...slots[1]!,
+      id: `slot-${i + 1}`,
+      product_name: `Unique Piece ${i + 1}`,
+      image_url: `https://example.com/unique-${i + 1}.jpg`,
+    })),
+    { ...slots[0]!, id: "rift-slot", product_name: "Rift CTS", image_url: "https://example.com/rift.jpg" },
+    { ...slots[1]!, id: "moco-slot", product_name: "Moco STS", brand_name: "Kerstens", image_url: "https://example.com/moco.jpg", dimensions: "W 34 × D 26 × H 40 cm" },
+  ];
+  mocks.prepare.mockImplementation(async (cards: Array<Record<string, unknown>>) => ({
+    pieces: cards.map((card, i) => ({ ...card, reference_image_data: `data:image/jpeg;base64,REF${i}` })),
+    skipped: [],
+  }));
+  mocks.generate.mockResolvedValue({ id: "job-full", url: "https://example.com/staged-room.jpg" });
+  mocks.rerenderPiece.mockResolvedValue({ id: "job-fix", url: "https://example.com/fixed-rift.jpg" });
+  render(<ResidenceRoomView
+    {...props}
+    choices={manySlots.map(s => ({ slot_id: s.id, product_id: s.id }))}
+    slots={manySlots}
+    rooms={[{ ...room, placement_targets: { "rift-slot": { x: 45, y: 76, instruction: "" }, "moco-slot": { x: 32, y: 74, instruction: "" } } }]}
+  />);
+  fireEvent.click(screen.getByRole("button", { name: "Visualize My Selection" }));
+  await waitFor(() => expect(mocks.generate).toHaveBeenCalledTimes(1));
+  const sentPieces = mocks.generate.mock.calls[0]?.[0]?.data?.activePieces;
+  expect(sentPieces).toHaveLength(12);
+  expect(sentPieces.map((p: { product_name: string }) => p.product_name)).toContain("Rift CTS");
+  expect(sentPieces.map((p: { product_name: string }) => p.product_name)).toContain("Moco STS");
+
+  fireEvent.click(screen.getByRole("button", { name: "Expand room view" }));
+  const dialog = screen.getByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "View Rift CTS details" }));
+  const rerenderBtn = within(dialog).getByRole("button", { name: "Re-render Exact Piece" });
+  fireEvent.click(rerenderBtn);
+  await waitFor(() => expect(mocks.rerenderPiece).toHaveBeenCalledWith({
+    data: expect.objectContaining({
+      token: "private-room",
+      packageId: "package",
+      roomRenderId: "room",
+      currentRenderUrl: "https://example.com/staged-room.jpg",
+      pin: { x: 45, y: 76 },
+      targetPiece: expect.objectContaining({
+        slot_id: "rift-slot",
+        product_name: "Rift CTS",
+        reference_image_data: "data:image/jpeg;base64,REF0",
+      }),
+    }),
+  }));
+  expect(within(dialog).getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/fixed-rift.jpg");
 });

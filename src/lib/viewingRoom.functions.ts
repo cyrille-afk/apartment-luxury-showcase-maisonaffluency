@@ -8,6 +8,7 @@ import { viewingRoomPath, viewingRoomGatePath, viewingRoomCookieName, isShortVie
 import { activePiecesSignature, activeRoomPieceSchema, approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
 import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./residenceRooms";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
+import { eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
 
 const token = z.string().min(8).max(128).regex(/^[a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*$/);
 const locator = z.string().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -275,7 +276,7 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
     gallery_views: await Promise.all((room.gallery_views ?? []).map(async view => ({ ...view,url: await freshRoomImage(view.url) }))),
   })));
 });
-export const generateResidenceVisualization = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), shellUrl: z.string().url().max(4096), choices: z.array(visualizationChoiceSchema).max(50).default([]), roomRenderId: z.string().uuid().optional(), referenceImages: z.record(z.string().uuid(), z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000)).optional(), activePieces: z.array(activeRoomPieceSchema).min(1).max(10).optional() })).handler(async ({ data }) => {
+export const generateResidenceVisualization = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), shellUrl: z.string().url().max(4096), choices: z.array(visualizationChoiceSchema).max(50).default([]), roomRenderId: z.string().uuid().optional(), referenceImages: z.record(z.string().uuid(), z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000)).optional(), activePieces: z.array(activeRoomPieceSchema).min(1).max(50).optional() })).handler(async ({ data }) => {
   setResponseHeader("Cache-Control","private, no-store");
   const access = await verifiedRoom(data.token);
   const layout = access?.room.layouts.find(row => row.packages.some(pkg => pkg.id === data.packageId));
@@ -400,6 +401,122 @@ export const generateResidenceVisualization = createServerFn({ method: "POST" })
     if (!completed) await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id",queued.data).in("status",["pending","running"]);
   }
 });
+
+const preservedPieceSummarySchema = z.object({
+  product_name: z.string().trim().min(1).max(200),
+  brand_name: z.string().trim().max(200).optional(),
+  dimensions: z.string().trim().max(200).nullable().optional(),
+});
+
+export const rerenderResidencePiece = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    token: locator,
+    packageId: z.string().uuid(),
+    roomRenderId: z.string().uuid().optional(),
+    currentRenderUrl: z.string().url().max(4096).refine(value => value.startsWith("https://")),
+    targetPiece: activeRoomPieceSchema,
+    pin: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }),
+    otherPieces: z.array(preservedPieceSummarySchema).max(50).default([]),
+  }))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const access = await verifiedRoom(data.token);
+    const layout = access?.room.layouts.find(row => row.packages.some(pkg => pkg.id === data.packageId));
+    if (!access || !layout) throw new Error("Please enter your private access code again.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const normalizedUrl = data.currentRenderUrl.split("?")[0] ?? data.currentRenderUrl;
+    const [vizRows, roomRow] = await Promise.all([
+      supabaseAdmin.from("viewing_room_visualizations").select("image_url").eq("package_id", data.packageId).eq("status", "completed").order("created_at", { ascending: false }).limit(25),
+      data.roomRenderId
+        ? supabaseAdmin.from("residence_room_renders").select("id, render_url, placement_targets").eq("id", data.roomRenderId).eq("residence_layout_id", layout.id).eq("furniture_package_id", data.packageId).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+    if (vizRows.error || roomRow.error) throw new Error("Couldn’t verify the current room view.");
+    const allowedUrls = [
+      ...(vizRows.data ?? []).map(row => row.image_url).filter((u): u is string => Boolean(u)),
+      ...(roomRow.data?.render_url ? [roomRow.data.render_url] : []),
+    ];
+    const verifiedRenderUrl = allowedUrls.find(url => url === data.currentRenderUrl || (url.split("?")[0] ?? url) === normalizedUrl);
+    if (!verifiedRenderUrl) throw new Error("Generate or open a current room visualization before re-rendering a piece.");
+    let resolvedProductId = data.targetPiece.product_id ?? data.targetPiece.slot_id;
+    if (data.targetPiece.slot_id && (!data.targetPiece.product_id || data.targetPiece.product_id === data.targetPiece.slot_id) && z.string().uuid().safeParse(data.targetPiece.slot_id).success) {
+      const boardRow = await supabaseAdmin.from("client_board_items").select("product_id").eq("id", data.targetPiece.slot_id).maybeSingle();
+      if (boardRow.data?.product_id) resolvedProductId = boardRow.data.product_id;
+    }
+    const savedTarget = data.targetPiece.slot_id ? (roomRow.data?.placement_targets as Record<string, unknown> | null)?.[data.targetPiece.slot_id] : undefined;
+    const coords = validEyeLevelTarget(savedTarget) ? { x: savedTarget.x, y: savedTarget.y } : data.pin;
+    const finishes = (data.targetPiece.selected_finishes ?? []).map(finish => ({ axis: finish.axis, name: finish.name, image_url: finish.image_url ?? null }));
+    const finishText = finishes.map(f => `${f.axis}: ${f.name}`).join("; ");
+    const callout = eyeLevelSilhouetteCallout({
+      product_name: data.targetPiece.product_name,
+      brand_name: data.targetPiece.brand_name ?? "",
+      category: data.targetPiece.category ?? null,
+      subcategory: data.targetPiece.subcategory ?? null,
+      dimensions: data.targetPiece.dimensions ?? null,
+      selected_finishes: finishes,
+    });
+    const targetPlacement = {
+      ...(resolvedProductId ? { id: resolvedProductId, product_id: resolvedProductId } : {}),
+      product_name: data.targetPiece.product_name,
+      brand_name: data.targetPiece.brand_name ?? "",
+      category: data.targetPiece.category ?? null,
+      subcategory: data.targetPiece.subcategory ?? null,
+      image_url: data.targetPiece.studio_image_url?.startsWith("https://") ? data.targetPiece.studio_image_url : (data.targetPiece.reference_image_data ?? ""),
+      ...(data.targetPiece.reference_image_data ? { reference_image_data: data.targetPiece.reference_image_data } : {}),
+      dimensions: data.targetPiece.dimensions ?? null,
+      selected_finishes: finishes,
+    };
+    const otherPlacements = data.otherPieces
+      .filter(p => p.product_name.trim().toLowerCase() !== data.targetPiece.product_name.trim().toLowerCase())
+      .map(p => ({
+        product_name: p.product_name,
+        brand_name: p.brand_name ?? "",
+        image_url: "preserved-in-image-1",
+        dimensions: p.dimensions ?? null,
+      }));
+    const swapPrompt = `Replace ONLY the piece located at (${coords.x.toFixed(1)}%, ${coords.y.toFixed(1)}%) of IMAGE 1 with an EXACT catalog replica of "${data.targetPiece.product_name}"${data.targetPiece.brand_name ? ` by ${data.targetPiece.brand_name}` : ""} shown in IMAGE 2. ${callout}${data.targetPiece.dimensions ? ` Exact dimensions: ${data.targetPiece.dimensions}.` : ""}${finishText ? ` Selected finishes: ${finishText}.` : ""} Completely erase the incorrect piece currently at that pin and its shadow, then render the exact catalog replica in natural perspective and matching floor reflections while keeping every other furniture piece, wall, window, kitchen, ceiling and floor pixel in IMAGE 1 100% untouched.`;
+    const bypassAllowance = await canBypassVisualizationAllowance();
+    const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", {
+      _package_id: data.packageId,
+      _credential_hash: await credentialHash(access.credential),
+      _selection_signature: `rerender:${data.targetPiece.slot_id ?? resolvedProductId ?? data.targetPiece.product_name}:${Date.now()}`,
+      _payload: {
+        mode: "product_swap",
+        singleItemReferenceReplacement: true,
+        fullFrameFurnitureEdit: true,
+        browserReferenceImages: true,
+        imageUrl: await freshRoomImage(verifiedRenderUrl),
+        qualityTier: "standard",
+        placements: [targetPlacement, ...otherPlacements],
+        swaps: [{
+          prompt: swapPrompt,
+          imageUrl: targetPlacement.reference_image_data || targetPlacement.image_url,
+          productId: resolvedProductId ?? null,
+          productName: data.targetPiece.product_name,
+        }],
+      },
+      _bypass_allowance: bypassAllowance,
+    });
+    if (queued.error || !queued.data) throw new Error("A visualization is already running or your hourly allowance is reached. Please try later.");
+    let completed = false;
+    try {
+      const generation = await supabaseAdmin.functions.invoke("axonometric-generate", { body: { viewingRoomRenderId: queued.data } });
+      if (generation.error || generation.data?.error || !generation.data?.storedUrl) {
+        const detail = await extractEdgeFunctionError(generation);
+        throw new Error(detail);
+      }
+      if (!(await verifiedRoom(data.token))) throw new Error("Access ended");
+      const saved = await supabaseAdmin.from("viewing_room_visualizations").update({ status: "completed", image_url: generation.data.storedUrl, allowance_consumed_at: new Date().toISOString() }).eq("id", queued.data).select("image_url").single();
+      if (saved.error || !saved.data.image_url) throw new Error(saved.error?.message || "Could not save updated piece render.");
+      completed = true;
+      return { id: queued.data, url: saved.data.image_url };
+    } catch (err) {
+      const reason = err instanceof Error && err.message.trim() ? err.message.trim() : null;
+      throw new Error(reason ? `Couldn’t re-render ${data.targetPiece.product_name} (${reason}). Your room view is unchanged.` : `Couldn’t re-render ${data.targetPiece.product_name}. Your room view is unchanged.`);
+    } finally {
+      if (!completed) await supabaseAdmin.from("viewing_room_visualizations").update({ status: "failed" }).eq("id", queued.data).in("status", ["pending", "running"]);
+    }
+  });
 
 async function extractEdgeFunctionError(generation: { data?: { error?: unknown; storedUrl?: unknown } | null; error?: unknown }): Promise<string> {
   if (typeof generation.data?.error === "string" && generation.data.error.trim()) return generation.data.error.trim();

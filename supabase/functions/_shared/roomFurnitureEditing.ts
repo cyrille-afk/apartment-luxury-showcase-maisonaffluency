@@ -1,4 +1,4 @@
-import { eyeLevelShapeGuardrail } from "./eyeLevelPrompt.ts";
+import { eyeLevelShapeGuardrail, eyeLevelSilhouetteCallout } from "./eyeLevelPrompt.ts";
 
 export type RoomFurnitureReference = {
   id?: string; category_role?: string; width_m?: number; depth_m?: number; height_m?: number;
@@ -38,9 +38,9 @@ export function selectSecondaryReferencePhotos(primaryUrl: string, galleryImages
   return results;
 }
 
-export function requireRoomFurnitureReferences(pieces: RoomFurnitureReference[]) {
-  if (!Array.isArray(pieces) || !pieces.length || pieces.length > 10 || pieces.some(p => !p?.product_name || !p.image_url)) {
-    throw new Error("Every active room piece needs its reference photo (1–10 pieces).");
+export function requireRoomFurnitureReferences(pieces: RoomFurnitureReference[], maxPieces = 50) {
+  if (!Array.isArray(pieces) || !pieces.length || pieces.length > maxPieces || pieces.some(p => !p?.product_name || !p.image_url)) {
+    throw new Error(`Every active room piece needs its reference photo (1–${maxPieces} pieces).`);
   }
 }
 
@@ -52,11 +52,16 @@ export function fullFrameFurnitureLock(pieces: RoomFurnitureReference[], targetP
   const riftPiece = pieces.find(p => /\brift\s+cts\b/i.test(p.product_name));
   const riftTargeted = targetProductNames.some(name => /\brift\s+cts\b/i.test(name));
   const riftClause = !riftPiece ? "" : riftTargeted
-    ? ` Rift CTS IS the explicit target of this correction: the center table currently in IMAGE 1 is WRONG (it is stretched into an elongated oval). COMPLETELY ERASE that elongated oval table and its shadow down to clean marble floor, then rebuild a brand-new 1:1 rounded-square (squircle) Rift CTS table from scratch matching ${eyeLevelShapeGuardrail(riftPiece)} and the provided angle photos — with four distinct softly bowed sides and four broad rounded corners, equal width and depth in floor perspective — while keeping every surrounding chair, window, kitchen and the exact aspect ratio of IMAGE 1 100% unchanged.`
+    ? ` Rift CTS IS the explicit target of this correction: the coffee table currently in IMAGE 1 is WRONG (do not keep any fabricated round wooden bowl or elongated oval). COMPLETELY ERASE that incorrect table and its shadow down to clean floor, then rebuild a brand-new exact Rift CTS table from scratch matching ${eyeLevelShapeGuardrail(riftPiece)} and the attached studio photo — thick rough-hewn carved grey travertine stone slab top with recessed walnut/oak block legs, 1:1 rounded-square (squircle) plan with four distinct softly bowed sides and four broad rounded corners — while keeping every surrounding chair, window, kitchen and the exact aspect ratio of IMAGE 1 100% unchanged.`
     : " Specifically keep the exact silhouette, carved stone slab and wood legs of the Rift CTS Coffee Table unchanged. Moving it changes its position ONLY, never its geometry, slab, legs, proportions or materials. Never replace it with a generic table or stretch its footprint.";
+  const targetCallouts = targetProductNames
+    .map(name => pieces.find(p => p.product_name.trim().toLowerCase() === name.trim().toLowerCase()))
+    .filter((p): p is RoomFurnitureReference => Boolean(p && !/\brift\s+cts\b/i.test(p.product_name)))
+    .map(p => ` TARGET STRUCTURAL REPLICA (${p.product_name}): COMPLETELY ERASE the incorrect piece currently at that location in IMAGE 1 and replace it with an exact catalog replica matching ${eyeLevelSilhouetteCallout(p)}`)
+    .join("");
   return `FULL-FRAME SEAMLESS EDIT: IMAGE 1 is the entire current room image, not a cropped patch. Return ONE complete image at the identical framing and aspect ratio. Never crop a rectangular region, paste a patch, create a rectangular cutout, or leave a seam across windows, adjacent pieces or reflections. No inpainting mask is supplied; the marked coordinates identify the target only, not a rectangular edit boundary.
 Keep the entire architectural shell, window mullions, bay view, marble floor reflections, and all other furniture pieces 100% identical; replace ONLY the explicitly specified target item with the specified new item and selected finish, matching the exact natural daylight direction and floor shadows.
-Preserve 100% of the architecture, window mullions, flooring, and all non-swapped furniture pieces exactly as they appear. Modify ONLY the target item specified and its physically necessary contact shadow/reflection. Keep the original camera, lens, positions, sizes, occlusions, colour balance and exposure. Product references are visual ground truth, NEVER permission to restage non-target pieces or reapply their finishes.${riftClause}
+Preserve 100% of the architecture, window mullions, flooring, and all non-swapped furniture pieces exactly as they appear. Modify ONLY the target item specified and its physically necessary contact shadow/reflection. Keep the original camera, lens, positions, sizes, occlusions, colour balance and exposure. Product references are visual ground truth, NEVER permission to restage non-target pieces or reapply their finishes.${riftClause}${targetCallouts}
 ALL ACTIVE ROOM PRODUCTS (labelled reference images follow; preserve every non-target design, silhouette and existing finish):
 ${roomFurnitureReferenceText(pieces)}`;
 }
