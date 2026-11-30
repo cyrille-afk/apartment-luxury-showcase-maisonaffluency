@@ -16,7 +16,7 @@ it("falls back to the correct category for a custom console without taxonomy", (
 });
 function fill() {
   render(<ViewingRoomAlternativeRequest {...props} />);
-  fireEvent.change(screen.getByLabelText("Request Alternative / Price Quote"), { target: { value: "Please quote this armchair in leather." } });
+  fireEvent.change(screen.getByLabelText("Request Alternative / Price Quote"), { target: { value: "Please confirm the price and suggest an alternative." } });
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Buyer" } });
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "buyer@example.com" } });
 }
@@ -30,14 +30,14 @@ it("submits the selected piece through verified room access and confirms the adv
   fireEvent.click(screen.getByRole("button", { name: "Send Request" }));
   await waitFor(() => expect(mocks.submit).toHaveBeenCalledWith({ data: {
     token: "cipriani-residences-miami", packageId: "package-1", pieceId: "chair",
-    name: "Test Buyer", email: "buyer@example.com", message: "Please quote this armchair in leather.", turnstileToken: "verified-token",
+    name: "Test Buyer", email: "buyer@example.com", message: "Please confirm the price and suggest an alternative.", turnstileToken: "verified-token",
   } }));
   const confirmation = await screen.findByRole("status", { name: "Request confirmation" });
   expect(confirmation).toHaveTextContent("Request sent");
   expect(confirmation).toHaveTextContent("Your advisor has been notified with the selected piece and your request details.");
   expect(confirmation).toHaveTextContent("Amboseli Armchair");
   expect(confirmation).toHaveTextContent("Canaletto Penthouse");
-  expect(confirmation).toHaveTextContent("Please quote this armchair in leather.");
+  expect(confirmation).toHaveTextContent("Please confirm the price and suggest an alternative.");
   expect(screen.queryByRole("button", { name: "Send Request" })).not.toBeInTheDocument();
 });
 it("confirms the saved request without falsely claiming a delayed advisor email was sent", async () => {
@@ -54,6 +54,6 @@ it("retains the request for retry when delivery fails", async () => {
   fill(); fireEvent.change(screen.getByLabelText("Verification"), { target: { value: "verified-token" } });
   fireEvent.click(screen.getByRole("button", { name: "Send Request" }));
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("couldn’t be sent"));
-  expect(screen.getByLabelText("Request Alternative / Price Quote")).toHaveValue("Please quote this armchair in leather.");
+  expect(screen.getByLabelText("Request Alternative / Price Quote")).toHaveValue("Please confirm the price and suggest an alternative.");
   expect(screen.getByRole("button", { name: "Send Request" })).toBeEnabled();
 });

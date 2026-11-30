@@ -55,7 +55,7 @@ export const template = {
   previewData: {
     advisorName: 'Cyrille Delval', buyerName: 'Alexandra Chen', buyerEmail: 'alexandra@example.com',
     developerName: 'Cipriani Residences Miami', projectName: 'Cipriani Miami', residence: 'Canaletto Penthouse', collection: 'Bespoke',
-    productName: 'Amboseli Armchair', designerName: 'Yoma', selectedFinish: 'Tundra leather', requestDetails: 'Please quote this armchair in leather and suggest an alternative with a shorter lead time.',
+    productName: 'Amboseli Armchair', designerName: 'Achille Salvagni', requestDetails: 'Please confirm pricing and suggest an alternative with a shorter lead time.',
   },
 } satisfies TemplateEntry
 
