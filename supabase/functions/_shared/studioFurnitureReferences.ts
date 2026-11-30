@@ -1,5 +1,4 @@
 import { requireRoomFurnitureReferences, type RoomFurnitureReference } from "./roomFurnitureEditing.ts";
-import { eyeLevelSilhouetteCallout } from "./eyeLevelPrompt.ts";
 import { Buffer } from "node:buffer";
 
 export type FurnitureImageInput = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
@@ -60,7 +59,7 @@ export async function studioFurnitureInputs(pieces: RoomFurnitureReference[], fe
     return pending;
   };
   const primary: FurnitureImageInput[][] = await Promise.all(pieces.map(async (piece, index) => [
-    { type: "text", text: `REFERENCE IMAGE ${index + 2} (IMAGE ${index + 2}): PRODUCT ${index + 1} — ${piece.product_name} by ${piece.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. ${eyeLevelSilhouetteCallout(piece)} Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
+    { type: "text", text: `REFERENCE IMAGE ${index + 2} (IMAGE ${index + 2}): PRODUCT ${index + 1} — ${piece.product_name} by ${piece.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
     { type: "image_url", image_url: { url: piece.reference_image_data ? await fetchStudioPhoto(piece.reference_image_data, piece.product_name) : await photo(piece.image_url, piece.product_name) } },
   ]));
   const supplements: FurnitureImageInput[] = [];
@@ -108,7 +107,7 @@ export async function safePrivateRoomFurnitureInputs<T extends RoomFurnitureRefe
     const index = resolvedPieces.length;
     resolvedPieces.push({ ...piece, reference_image_data: prepared });
     inputs.push(
-      { type: "text", text: `REFERENCE IMAGE ${index + 2} (IMAGE ${index + 2}): PRODUCT ${index + 1} — ${piece.product_name} by ${piece.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. ${eyeLevelSilhouetteCallout(piece)} Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
+      { type: "text", text: `REFERENCE IMAGE ${index + 2} (IMAGE ${index + 2}): PRODUCT ${index + 1} — ${piece.product_name} by ${piece.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
       { type: "image_url", image_url: { url: prepared } },
     );
   }
@@ -133,8 +132,7 @@ export function multimodalConditioningClause(pieces: RoomFurnitureReference[], b
   const map = pieces.map((p, i) => `Reference Image ${i + 2} = ${p.product_name}`).join("; ");
   const named: string[] = [];
   if (pieces.some(p => /\b[OG]UM\b/i.test(p.product_name) && /arm\s*chair|lounge|chair/i.test(`${p.product_name} ${p.category_role ?? ""}`))) named.push("the exact low-slung wrap-around curved shell of the armchair shown in its photo");
-  if (pieces.some(p => /\brift\s+cts\b/i.test(p.product_name))) named.push("Rift CTS's thick rough-hewn carved grey travertine stone slab top with recessed walnut/oak block legs (NOT a round wooden bowl)");
-  if (pieces.some(p => /\b(?:mono|moco)\s+sts\b/i.test(p.product_name))) named.push("the exact monolithic sculpted stone pedestal silhouette of Mono/Moco STS shown in its attached studio photo (NOT flat cross-legs)");
+  if (pieces.some(p => /\brift\s+cts\b/i.test(p.product_name))) named.push("the carved stone slab of the Rift CTS shown in its photo (in its selected stone finish)");
   return `MULTIMODAL REFERENCE MAP: Reference Image 1 = ${baseLabel}; ${map}.
 You MUST reproduce the exact sculptural silhouettes, bases, legs, and materials shown in Reference Images 2–${last}. Do NOT substitute generic wooden armchairs or plain rectangular tables${named.length ? `—replicate ${named.join(" and ")}` : ""}. Each product appears exactly once, copied from its own reference photo; text names only identify which photo to copy.`;
 }

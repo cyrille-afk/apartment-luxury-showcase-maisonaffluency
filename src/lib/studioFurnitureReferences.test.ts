@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchStudioPhoto, fullResolutionStudioUrl, multimodalConditioningClause, proposalRefinementInputs, safePrivateRoomFurnitureInputs, studioFurnitureInputs } from "../../supabase/functions/_shared/studioFurnitureReferences";
+import { fetchStudioPhoto, fullResolutionStudioUrl, proposalRefinementInputs, safePrivateRoomFurnitureInputs, studioFurnitureInputs } from "../../supabase/functions/_shared/studioFurnitureReferences";
 import type { RoomFurnitureReference } from "../../supabase/functions/_shared/roomFurnitureEditing";
 
 const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 20, 30, 40, 50]);
@@ -87,30 +87,7 @@ describe("original studio photo references", () => {
     expect(result.skipped).toEqual([{ product_name: "Broken Lamp", reason: "HTTP 404" }]);
     const labels = result.inputs.filter(i => i.type === "text").map(i => i.text);
     expect(labels[0]).toContain("REFERENCE IMAGE 2 (IMAGE 2): PRODUCT 1 — Rift CTS");
-    expect(labels[0]).toContain("thick rough-hewn carved grey travertine stone slab top");
-    expect(labels[0]).toContain("NOT a round wooden bowl");
     expect(labels[1]).toContain("REFERENCE IMAGE 3 (IMAGE 3): PRODUCT 2 — Mono STS");
-    expect(labels[1]).toContain("exact sculptural side table shown in its attached studio photo");
-  });
-  it("attaches all unique room product photos without slicing at 4, 5, or 10 and pairs structural callouts", async () => {
-    const manyPieces: RoomFurnitureReference[] = [
-      ...Array.from({ length: 10 }, (_, i) => ({ product_name: `Piece ${i + 1}`, brand_name: "Atelier", image_url: `https://example.com/piece-${i + 1}.jpg` })),
-      { product_name: "Rift CTS", brand_name: "Kerstens", image_url: "https://example.com/rift.jpg", dimensions: "W 108 × D 108 × H 28 cm" },
-      { product_name: "Moco STS", brand_name: "Kerstens", image_url: "https://example.com/moco.jpg", dimensions: "W 34 × D 26 × H 40 cm" },
-    ];
-    const prepare = vi.fn(async (src: string) => `data:image/jpeg;base64,ENC_${src.split("/").pop()}`);
-    const result = await safePrivateRoomFurnitureInputs(manyPieces, prepare);
-    expect(result.resolvedPieces).toHaveLength(12);
-    expect(result.inputs.filter(i => i.type === "image_url")).toHaveLength(12);
-    const labels = result.inputs.filter(i => i.type === "text").map(i => i.text);
-    expect(labels[10]).toContain("REFERENCE IMAGE 12 (IMAGE 12): PRODUCT 11 — Rift CTS");
-    expect(labels[10]).toContain("NOT a round wooden bowl");
-    expect(labels[11]).toContain("REFERENCE IMAGE 13 (IMAGE 13): PRODUCT 12 — Moco STS");
-    expect(labels[11]).toContain("exact sculptural side table shown in its attached studio photo");
-    const clause = multimodalConditioningClause(result.resolvedPieces, "the empty room shell (IMAGE 1)");
-    expect(clause).toContain("Reference Image 12 = Rift CTS");
-    expect(clause).toContain("Reference Image 13 = Moco STS");
-    expect(clause).toContain("NOT a round wooden bowl");
   });
   it("private-room fallback fails with actionable details when every thumbnail breaks", async () => {
     const prepare = vi.fn(async () => { throw new Error("HTTP 404"); });

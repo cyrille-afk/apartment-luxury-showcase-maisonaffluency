@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { requireAiRenderAdmin } from "../_shared/aiRenderAccess.ts";
 import { withCache } from "../_shared/aiCache.ts";
-import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFlooringPhrase, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelSilhouetteCallout, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
+import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFlooringPhrase, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt } from "../_shared/eyeLevelPrompt.ts";
 import { EYE_LEVEL_FLOORING_OPTIONS, resolveFlooringMaterial, resolveSightlineCues, validEyeLevelCamera } from "../_shared/eyeLevelCamera.ts";
 import { requireEyeLevelTargets } from "../_shared/eyeLevelPlacement.ts";
 import { ROOM_TYPES, type RoomType } from "../_shared/roomZone.ts";
@@ -60,9 +60,7 @@ serve(async (req) => {
       if (!serviceKey || token !== serviceKey || !/^[0-9a-f-]{36}$/i.test(body.viewingRoomRenderId)) throw new Error("Unauthorized");
       const svc = createClient(supabaseUrl, serviceKey);
       const claimed = await svc.from("viewing_room_visualizations").update({ status: "running" }).eq("id",body.viewingRoomRenderId).eq("status","pending").gt("created_at",new Date(Date.now()-300000).toISOString()).select("payload,package_id").single();
-      const claimedMode = claimed.data?.payload?.mode;
-      const allowedPrivateMode = claimedMode === "eye_level_proposal" || (claimedMode === "product_swap" && claimed.data?.payload?.singleItemReferenceReplacement === true && claimed.data?.payload?.fullFrameFurnitureEdit === true);
-      if (claimed.error || !claimed.data || !allowedPrivateMode) throw new Error("Visualization unavailable");
+      if (claimed.error || !claimed.data || claimed.data.payload?.mode !== "eye_level_proposal") throw new Error("Visualization unavailable");
       const privateJobId = body.viewingRoomRenderId as string;
       releasePrivateJob = async () => {
         const released = await svc.from("viewing_room_visualizations").update({ status: "failed" }).eq("id", privateJobId).eq("status", "running");
@@ -100,7 +98,7 @@ serve(async (req) => {
     }
     if (body.fullFrameFurnitureEdit) {
       if (mode !== "product_swap" || maskDataUrl) throw new Error("Full-frame furniture correction requires a product swap without a mask.");
-      if (!privateRoomRequest) requireRoomFurnitureReferences(placements);
+      requireRoomFurnitureReferences(placements);
     }
     if (body.singleItemReferenceReplacement === true && (!body.fullFrameFurnitureEdit || mode !== "product_swap" || !Array.isArray(body.swaps) || body.swaps.length !== 1)) {
       throw new Error("Choose exactly one active furniture piece to correct.");
@@ -141,13 +139,13 @@ serve(async (req) => {
       : null;
     let privatePreparedInputs: Awaited<ReturnType<typeof safePrivateRoomFurnitureInputs>> | null = null;
     if (privateRoomRequest && mode === "eye_level_proposal") {
-      const candidatePlacements = Array.isArray(placements) ? placements : [];
+      const candidatePlacements = Array.isArray(placements) ? placements.slice(0, 10) : [];
       privatePreparedInputs = await safePrivateRoomFurnitureInputs(
         candidatePlacements,
         (source, label) => preparePrivateProductThumbnail(source, label, (url, init) => safeFetch(String(url), init), PRIVATE_ROOM_PRODUCT_MAX_PX, 80),
       );
       if (browserReferences) {
-        referenceManifest = await buildReferenceManifest(privatePreparedInputs.resolvedPieces, Math.max(50, privatePreparedInputs.resolvedPieces.length));
+        referenceManifest = await buildReferenceManifest(privatePreparedInputs.resolvedPieces);
       }
     }
     const reverseMasterAspect = reverseShell ? await eyeLevelImageAspect(body.reverseMasterImageUrl) : null;
@@ -532,7 +530,7 @@ ABSOLUTE PROHIBITIONS:
       if (!Array.isArray(activePlacements) || !activePlacements.length || (!privatePreparedInputs && activePlacements.some((p: any) => !p?.image_url || !p?.product_name))) {
         throw new Error("Provide the empty room shell and each selected furniture photo.");
       }
-      prompt = eyeLevelStagingPrompt(activePlacements, { requireTargets: !privateRoomRequest || body.requirePlacementPins === true, hasLayout: Boolean(referenceImageUrl), ...(privateRoomRequest ? { maxPieces: Math.max(50, activePlacements.length) } : {}), ...(body.roomType ? { roomType: body.roomType as RoomType } : {}), ...(typeof refinementPrompt === "string" ? { refinement: refinementPrompt.slice(0, 2000) } : {}) });
+      prompt = eyeLevelStagingPrompt(activePlacements, { requireTargets: !privateRoomRequest || body.requirePlacementPins === true, hasLayout: Boolean(referenceImageUrl), ...(body.roomType ? { roomType: body.roomType as RoomType } : {}), ...(typeof refinementPrompt === "string" ? { refinement: refinementPrompt.slice(0, 2000) } : {}) });
     } else if (mode === "proposal_render") {
       const hasMaterialOverrides = (placements || []).some((p: any) => p.material_override?.trim());
       const productList = (placements || [])
@@ -831,24 +829,10 @@ Style: ${buildStyle()}. The output must look like the SAME render session as the
         .filter(Boolean);
       if (body.singleItemReferenceReplacement === true) {
         const swap = swapList[0];
-        const target = swap && (placements || []).find((p: any) => (swap.productId && (p.product_id === swap.productId || p.id === swap.productId)) || (swap.productName && p.product_name === swap.productName));
+        const target = swap && placements.find((p: any) => swap.productId ? p.product_id === swap.productId : p.product_name === swap.productName);
         if (!target || !swap?.imageUrl) throw new Error("Choose an active room piece with a studio photo to correct.");
-        if (privateRoomRequest) {
-          const preparedTarget = await preparePrivateProductThumbnail(
-            target.reference_image_data || swap.imageUrl,
-            target.product_name || "Target piece",
-            (url, init) => safeFetch(String(url), init),
-            PRIVATE_ROOM_PRODUCT_MAX_PX,
-            80,
-          );
-          content.push(
-            { type: "text", text: `REFERENCE IMAGE 2 (IMAGE 2): EXACT REPLACEMENT TARGET — ${target.product_name} by ${target.brand_name || "recorded maker"}. Original studio photograph: exact visual replica, not a style suggestion. ${eyeLevelSilhouetteCallout(target)} Match silhouette, proportions, base, legs, joinery and materials; no generic substitute or redesign.` },
-            { type: "image_url", image_url: { url: preparedTarget } },
-          );
-        } else {
-          content.push(...await studioFurnitureInputs([{ ...target, image_url: swap.imageUrl, secondary_image_urls: getSecondaryPhotos(swap.productId, swap.productName, swap.imageUrl) }], (url, init) => safeFetch(String(url), init)));
-        }
-        content.push({ type: "text", text: `SINGLE-ITEM REFERENCE REPLACEMENT: IMAGE 2${privateRoomRequest ? "" : " and its labelled swatches/angles"} belongs ONLY to ${target.product_name}. Make an EXACT visual replica matching ${eyeLevelSilhouetteCallout(target)} All other furniture pieces, lighting, windows, walls and flooring are locked by IMAGE 1; do not move, regenerate or restage any other piece. Replace only the marked instance at its exact pin location. No generic substitute or redesigned furniture.` });
+        content.push(...await studioFurnitureInputs([{ ...target, image_url: swap.imageUrl, secondary_image_urls: getSecondaryPhotos(swap.productId, swap.productName, swap.imageUrl) }], (url, init) => safeFetch(String(url), init)));
+        content.push({ type: "text", text: "SINGLE-ITEM REFERENCE REPLACEMENT: IMAGE 2 and its labelled swatches/angles belong ONLY to the selected target. Make an EXACT visual replica of its sculptural silhouette, proportions, legs, joinery and materials. All other items are locked by IMAGE 1 and the active-room preservation list; do not regenerate or restage them. Replace only the marked instance, even when another instance has the same product name. No generic substitute or redesigned furniture." });
       } else for (const s of swapList.slice(0, 10)) {
         content.push({
           type: "image_url",
@@ -1204,12 +1188,7 @@ The final output must be indistinguishable from a professional Corona Renderer 1
 
     console.log(`[axo-gen] mode=${mode}, tier=${tier}, model=${selectedModel}, images=${content.filter((c: any) => c.type === "image_url").length}`);
     if (mode === "eye_level_proposal") content.push({ type: "text", text: "Final priority: immutable IMAGE 1 architecture and the assigned product pins override ALL style/quality/refinement suggestions. Keep original daylight, wall/window/floor lines and existing built-ins. Never invent a kitchen island or place a console against glass or in a kitchen work zone." });
-    if (privateRoomRequest) content.push({
-      type: "text",
-      text: mode === "product_swap"
-        ? "PRIVATE ROOM SINGLE-PIECE OUTPUT: return one crisp 16:9 eye-level image preserving IMAGE 1 (the current room render) 100% identically except for replacing the single targeted piece with an exact replica of IMAGE 2 (its 512px studio product reference)."
-        : "PRIVATE ROOM OUTPUT: return one crisp 16:9 eye-level image matching the 1024px empty room shell (IMAGE 1) and every 512px studio product reference (IMAGE 2 onward), with sharp furniture silhouettes, authentic material detail and exact architectural lines.",
-    });
+    if (privateRoomRequest) content.push({ type: "text", text: "PRIVATE ROOM OUTPUT: return one crisp 16:9 eye-level image matching the 1024px empty room shell (IMAGE 1) and every 512px studio product reference (IMAGE 2 onward), with sharp furniture silhouettes, authentic material detail and exact architectural lines." });
     if (mode === "product_swap" || mode === "proposal_refine") content.push({ type: "text", text: "FINAL EDIT PRIORITY overrides style and premium quality suggestions: preserve the COMPLETE IMAGE 1 framing, aspect ratio, lens, daylight, colour, architectural edges and all non-target furniture exactly. Do not zoom, pan, crop, widen, relight or redesign the room. Return one seamless full-frame image; no patches, inset images, overlays or annotations. Change ONLY explicitly requested furniture and necessary contact shadows/reflections." });
     if (preparedFrame) {
       const f = preparedFrame.frame;

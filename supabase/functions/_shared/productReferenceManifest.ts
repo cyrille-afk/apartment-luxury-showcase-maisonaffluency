@@ -11,8 +11,8 @@ export async function referenceDigest(dataUrl: string): Promise<string> {
 }
 
 /** Browser-prepared requests never fall back to text-only or server-fetched product photos. */
-export function requireBrowserReferences(pieces: BrowserReferencePiece[], maxPieces = 10): void {
-  if (!Array.isArray(pieces) || !pieces.length || pieces.length > maxPieces) throw new Error(`Select between 1 and ${maxPieces} products.`);
+export function requireBrowserReferences(pieces: BrowserReferencePiece[]): void {
+  if (!Array.isArray(pieces) || !pieces.length || pieces.length > 10) throw new Error("Select between 1 and 10 products.");
   for (const piece of pieces) {
     if (typeof piece?.reference_image_data !== "string" || !INLINE_IMAGE.test(piece.reference_image_data)) {
       throw new Error(`${piece?.product_name || "A selected piece"} has no prepared product photo. Nothing was generated.`);
@@ -21,8 +21,8 @@ export function requireBrowserReferences(pieces: BrowserReferencePiece[], maxPie
 }
 
 /** Reference 1 is the base room image; product photos are References 2…N in selection order. */
-export async function buildReferenceManifest(pieces: BrowserReferencePiece[], maxPieces = 10): Promise<ProductReferenceManifestEntry[]> {
-  requireBrowserReferences(pieces, maxPieces);
+export async function buildReferenceManifest(pieces: BrowserReferencePiece[]): Promise<ProductReferenceManifestEntry[]> {
+  requireBrowserReferences(pieces);
   return Promise.all(pieces.map(async (piece, index) => ({
     reference: index + 2, id: piece.id ?? null, product_name: piece.product_name, digest: await referenceDigest(piece.reference_image_data!),
   })));

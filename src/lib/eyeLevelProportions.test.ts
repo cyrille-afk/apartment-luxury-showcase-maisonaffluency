@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eyeLevelMetricDimensions, eyeLevelShapeGuardrail, eyeLevelSilhouetteCallout } from "../../supabase/functions/_shared/eyeLevelPrompt";
+import { eyeLevelMetricDimensions, eyeLevelShapeGuardrail } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 
 describe("recorded eye-level furniture proportions", () => {
@@ -33,19 +33,5 @@ describe("recorded eye-level furniture proportions", () => {
     expect(guardrail).toContain("1:1 rounded-square (squircle)");
     expect(guardrail).toContain("NEVER an elongated oval");
     expect(guardrail).not.toContain("near-circular");
-    expect(guardrail).toContain("thick rough-hewn carved grey travertine stone slab top");
-    expect(guardrail).toContain("NOT a round wooden bowl");
-    expect(guardrail).not.toContain("bowl shell");
-  });
-  it("pairs Rift CTS and Mono/Moco STS with explicit structural callouts", () => {
-    const rift = eyeLevelSilhouetteCallout({ product_name: "Rift CTS", dimensions: "W 108 × D 108 × H 28 cm – 254 kg" });
-    expect(rift).toContain("thick rough-hewn carved grey travertine stone slab top");
-    expect(rift).toContain("recessed walnut/oak square block legs");
-    expect(rift).toContain("NOT a round wooden bowl");
-    for (const name of ["Mono STS", "Moco STS"]) {
-      const sideTable = eyeLevelSilhouetteCallout({ product_name: name, dimensions: "W 34 x D 26 x H 40 cm" });
-      expect(sideTable).toContain("exact sculptural side table shown in its attached studio photo");
-      expect(sideTable).toContain("NOT intersecting flat cross-legs");
-    }
   });
 });
