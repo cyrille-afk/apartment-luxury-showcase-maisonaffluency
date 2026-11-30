@@ -6,6 +6,7 @@ const m = (name: string, category: string) => ({ id: name, name, brand_name: "",
 describe("product finish schema", () => {
   it("GUM separates seat, backrest and wood frame using authored material IDs", () => {
     const schema = findProductSchema("GUM armchair");
+    expect(findProductSchema("OUM armchair by Christophe Delcourt")).toEqual(schema);
     expect(schema?.materialRoles).toEqual({ "09 - Default": "frame", "02 - Default": "upholstery", "01 - Default": "backrest" });
     if (!schema) throw new Error("Missing GUM schema");
     expect(schemaTargets(schema)).toEqual(["all", "upholstery", "backrest", "frame"]);

@@ -2,15 +2,36 @@ import { cleanup,fireEvent,render,screen,waitFor } from "@testing-library/react"
 import { afterEach,expect,it,vi } from "vitest";
 import ResidenceRoomView from "./ResidenceRoomView";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
-const mocks = vi.hoisted(() => ({ generate: vi.fn() }));
+import type { ViewingRoomSlot } from "@/lib/viewingRoom";
+const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
+vi.mock("@/lib/productReferenceImages",() => ({ prepareProductReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
 afterEach(() => { cleanup();vi.resetAllMocks(); });
 const choices = [{ slot_id: "living",product_id: "console" },{ slot_id: "dining",product_id: "table" }];
+const slots: ViewingRoomSlot[] = [
+  { id: "living",product_name: "Rift CTS",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: "https://example.com/rift.jpg",dimensions: "108 × 108 × 28 cm",width_mm: 1080,depth_mm: 1080,height_mm: 280,glb_url: null,lead_time: "16 weeks",materials: {},retail_price: 31962,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: false,allow_finish_customization: true },
+  { id: "dining",product_name: "Dining Table",brand_name: "Kerstens",category: "Tables",subcategory: null,image_url: "https://example.com/table.jpg",dimensions: null,width_mm: null,depth_mm: null,height_mm: null,glb_url: null,lead_time: null,materials: {},retail_price: 20000,retail_price_from: false,size_options: [],finish_options: [],alternatives: [],is_swappable: false,allow_finish_customization: true },
+];
 const room: ResidenceRoom = { id: "room",room_name: "Living Room",room_type: "living_room",shell_url: "https://example.com/shell.jpg",render_url: "https://example.com/render.jpg",slot_ids: ["living"],selection_signature: roomSelectionKey(choices,["living"]) };
-const props = { token: "private-room",packageId: "package",rooms: [room],roomId: "room",onRoom: vi.fn(),choices,disabled: false };
+const props = { token: "private-room",packageId: "package",rooms: [room],roomId: "room",onRoom: vi.fn(),choices,slots,disabled: false };
 it("displays saved room immediately without a new AI call",() => { render(<ResidenceRoomView {...props} />);expect(mocks.generate).not.toHaveBeenCalled(); });
-it("updates the selected room through its saved room id and keeps complete choices for server validation",async () => { mocks.generate.mockResolvedValue({ id: "job",url: "https://example.com/new.jpg" });render(<ResidenceRoomView {...props} />);fireEvent.click(screen.getByRole("button",{ name: "Update Room View" }));await waitFor(() => expect(mocks.generate).toHaveBeenCalledWith({ data: { token: "private-room",packageId: "package",shellUrl: room.shell_url,roomRenderId: room.id,choices } })); });
+it("prepares base64 studio references for active room pieces and sends them on Update Room View",async () => {
+  const dataUrl = "data:image/jpeg;base64,AAAA";
+  mocks.prepare.mockResolvedValue({ pieces: [{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg",reference_image_data: dataUrl }],inputs: [] });
+  mocks.generate.mockResolvedValue({ id: "job",url: "https://example.com/new.jpg" });
+  render(<ResidenceRoomView {...props} />);
+  fireEvent.click(screen.getByRole("button",{ name: "Update Room View" }));
+  await waitFor(() => expect(mocks.generate).toHaveBeenCalledWith({ data: { token: "private-room",packageId: "package",shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages: { living: dataUrl } } }));
+  expect(mocks.prepare).toHaveBeenCalledWith([{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg" }]);
+});
+it("stops Update Room View before calling the server if a product studio photo fails to encode",async () => {
+  mocks.prepare.mockRejectedValue(new Error("Rift CTS: the product photo could not be loaded, so nothing was generated."));
+  render(<ResidenceRoomView {...props} />);
+  fireEvent.click(screen.getByRole("button",{ name: "Update Room View" }));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Rift CTS: the product photo could not be loaded"));
+  expect(mocks.generate).not.toHaveBeenCalled();
+});
 it("locked collections cannot request new room staging",() => { render(<ResidenceRoomView {...props} disabled />);expect(screen.getByRole("button",{ name: "Update Room View" })).toBeDisabled(); });
 it("switches between four saved room angles without generating again",() => {
   const gallery_views = ["Front-Left","Front-Right","Back-Right","Back-Left"].map((label,i) => ({ label,url: `https://example.com/angle-${i}.png` }));

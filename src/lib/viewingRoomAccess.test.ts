@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), resolve: vi.fn(), getCookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.resolve } }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), resolve: vi.fn(), from: vi.fn(), invoke: vi.fn(), getCookie: vi.fn(), setCookie: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.resolve, from: mocks.from, functions: { invoke: mocks.invoke } } }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }) }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: vi.fn(), getCookie: mocks.getCookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequestUrl: () => new URL("https://www.maisonaffluency.com") }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
@@ -74,4 +74,40 @@ it("access status stays silent for valid, unknown or malformed lookups", async (
   mocks.rpc.mockResolvedValueOnce({ data: "invalid", error: null }).mockResolvedValueOnce({ data: null, error: null });
   expect(await call(checkViewingRoomAccess, { token: "active-private-credential" })).toBeNull();
   expect(await call(checkViewingRoomAccess, { token: "unknown-private-credential" })).toBeNull();
+});
+it("room view updates require base64 studio photos and forward browserReferenceImages with resolved product ids", async () => {
+  const pkgId = "86eb31c3-d6b9-4ee8-9346-167a6801451f";
+  const slotId = "e3bcbfdb-82d5-44f0-8347-6e978fd964c0";
+  const productId = "b26d428c-98ce-46e3-befa-d5308b894ba6";
+  const roomId = "b258c7c3-2b2f-4112-807b-d26a867a5ef3";
+  const dataUrl = "data:image/jpeg;base64,AAAA";
+  mocks.getCookie.mockReturnValue("private-test-credential");
+  const roomWithPkg = { ...room, layouts: [{ id: "11111111-1111-4111-8111-111111111111", name: "Canaletto", floorplan_url: null, specs_label: null, room_environment_glb: null, packages: [{ id: pkgId, tier_name: "Bespoke", package_price: 700000, currency: "USD", description: "", lead_time_weeks: 16 }] }] };
+  const personalization = { items: [{ id: slotId, product_name: "Rift CTS", brand_name: "Kerstens", category: "Tables", subcategory: null, image_url: "https://example.com/rift.jpg", dimensions: "108 x 108 x 28 cm", width_mm: 1080, depth_mm: 1080, height_mm: 280, glb_url: null, lead_time: "16 weeks", materials: {}, retail_price: 31962, retail_price_from: false, size_options: [], finish_options: [], alternatives: [], is_swappable: false, allow_finish_customization: true }], allow_alternatives: true };
+  const setup = () => {
+    mocks.rpc.mockReset();
+    mocks.rpc
+      .mockResolvedValueOnce({ data: roomWithPkg, error: null })
+      .mockResolvedValueOnce({ data: personalization, error: null })
+      .mockResolvedValueOnce({ data: roomWithPkg, error: null });
+    mocks.from.mockImplementation((table: string) => {
+      if (table === "residence_room_renders") {
+        return { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ single: async () => ({ data: { id: roomId, room_type: "living_room", shell_url: "https://example.com/shell.jpg", slot_ids: [slotId], placement_targets: { [slotId]: { x: 50, y: 60, instruction: "" } } }, error: null }) }) }) }) }) };
+      }
+      if (table === "client_board_items") {
+        return { select: () => ({ in: async () => ({ data: [{ id: slotId, product_id: productId }], error: null }) }) };
+      }
+      return { update: () => ({ eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/out.jpg" }, error: null }) }) }) }) };
+    });
+    mocks.resolve.mockResolvedValue({ data: "job-1", error: null });
+    mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/out.jpg" }, error: null });
+  };
+  setup();
+  await expect(call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }] })).rejects.toThrow("product photo could not be prepared");
+  setup();
+  const res = await call(generateResidenceVisualization, { token: "cipriani-residences-miami", packageId: pkgId, shellUrl: "https://example.com/shell.jpg", roomRenderId: roomId, choices: [{ slot_id: slotId, product_id: slotId }], referenceImages: { [slotId]: dataUrl } });
+  expect(res).toEqual({ id: "job-1", url: "https://example.com/out.jpg" });
+  const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
+  expect(payload.browserReferenceImages).toBe(true);
+  expect(payload.placements[0]).toMatchObject({ id: productId, product_id: productId, product_name: "Rift CTS", reference_image_data: dataUrl });
 });

@@ -18,6 +18,7 @@ export interface ProductComponentSpec {
 
 export interface ProductFinishSchema {
   name: string;
+  aliases?: string[];
   brand: string;
   components: ProductComponentSpec[];
   /**
@@ -46,7 +47,8 @@ export const PRODUCT_FINISH_SCHEMAS: ProductFinishSchema[] = [
     ],
   },
   {
-    name: "GUM armchair",
+    name: "OUM armchair",
+    aliases: ["GUM armchair"],
     brand: "Christophe Delcourt",
     components: [
       { componentId: "seat", displayName: "Seat Upholstery", part: "upholstery", allowedGroups: ["fabrics", "leathers"] },
@@ -75,7 +77,7 @@ export function findProductSchema(productName?: string | null): ProductFinishSch
   if (!productName) return null;
   const k = key(productName);
   const bare = stripTrailingBrand(k);
-  return PRODUCT_FINISH_SCHEMAS.find((s) => key(s.name) === k || key(s.name) === bare) ?? null;
+  return PRODUCT_FINISH_SCHEMAS.find((s) => [s.name, ...(s.aliases ?? [])].some((n) => key(n) === k || key(n) === bare)) ?? null;
 }
 
 export function schemaTargets(schema: ProductFinishSchema): FinishTarget[] {

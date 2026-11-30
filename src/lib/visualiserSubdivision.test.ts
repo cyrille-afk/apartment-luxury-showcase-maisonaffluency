@@ -11,10 +11,12 @@ beforeAll(async () => {
 describe("selective Catmull-Clark subdivision", () => {
   it("targets tub-chair upholstery and organic lamp curves, not structural parts", () => {
     expect(isCurvedFurniturePart("GUM armchair", "backrest", "Backrest")).toBe(true);
+    expect(isCurvedFurniturePart("OUM armchair by Christophe Delcourt", "backrest", "Backrest")).toBe(true);
     expect(isCurvedFurniturePart("Frenchmen Street Lounge Chair", "upholstery", "FabricAndLeather")).toBe(true);
     expect(isCurvedFurniturePart("Cinnamon Gardens Floor Lamp", null, "Curved Stem")).toBe(true);
     expect(isCurvedFurniturePart("Cinnamon Gardens Floor Lamp", "frame", "WoodenBase")).toBe(true);
     expect(isCurvedFurniturePart("GUM armchair", "frame", "Frame Legs")).toBe(false);
+    expect(isCurvedFurniturePart("OUM armchair by Christophe Delcourt", "frame", "Frame Legs")).toBe(false);
     expect(isCurvedFurniturePart("Cinnamon Gardens Floor Lamp", "base", "Base Plate")).toBe(false);
     expect(isCurvedFurniturePart("Praia da Granja Coffee Table", "top", "Table Top")).toBe(false);
   });

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Lock, ArrowLeftRight, RotateCw, Undo2, FileJson, Layers, Eye } from "lucide-react";
+import { Lock, ArrowLeftRight, RotateCw, Undo2, FileJson, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Product3DViewer from "../Product3DViewer";
 import ViewingRoomAxisFinishes from "./ViewingRoomAxisFinishes";
-import { Product3dBadge } from "../Product3dBadge";
+import { Product3dBadge, productHas3dModel } from "../Product3dBadge";
 import { getViewingRoomChoices, lockViewingRoomProposal, getResidenceRoomRenders } from "@/lib/viewingRoom.functions";
 import { exportViewingRoomBlenderScene } from "@/lib/viewingRoomBlenderScene.functions";
 import { downloadBlenderSceneManifest } from "@/lib/viewingRoomBlenderScene";
@@ -21,7 +21,6 @@ import ViewingRoomSwapNotice from "./ViewingRoomSwapNotice";
 import ViewingRoomProposalPreview from "./ViewingRoomProposalPreview";
 import type { ViewingRoomProposalContext } from "@/lib/viewingRoomProposalData";
 import { readArViewerHandoff } from "@/lib/arViewerHandoff";
-import ResidenceVisualizationDialog, { type ResidenceVisualizationResult } from "./ResidenceVisualizationDialog";
 import { visualizationChoices } from "@/lib/residenceVisualization";
 import ResidenceRoomView from "./ResidenceRoomView";
 
@@ -42,8 +41,6 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const [locked, setLocked] = useState(false);
   const [lockedProposalId, setLockedProposalId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [visualizationOpen, setVisualizationOpen] = useState(false);
-  const [attachedVisualization, setAttachedVisualization] = useState<ResidenceVisualizationResult | null>(null);
   const [clientName, setClientName] = useState("");
   const [projectNotes, setProjectNotes] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -65,10 +62,6 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const alternatives = current?.alternatives ?? [];
   const total = viewingRoomTotal(baseTotal, slots, choices);
   const renderChoices = visualizationChoices(slots, choices);
-  const room = roomQuery.data?.find(row => row.id === selectedRoom) ?? (selectedRoom === "all" ? null : roomQuery.data?.[0]);
-  const visibleSlots = room ? slots.filter(slot => room.slot_ids.includes(slot.id)) : slots;
-  const selectionKey = JSON.stringify(renderChoices);
-  const currentVisualization = attachedVisualization?.selectionKey === selectionKey ? attachedVisualization : null;
   const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
   // A drawer opened before choices loaded holds the read-only fallback piece; adopt the loaded slot once it arrives.
   useEffect(() => { if (query.data && current && draft && draft.id === current.id && !choices[current.id] && draft.finish_options.length === 0 && current.finish_options.length > 0) setDraft(current); }, [query.data, current, draft, choices]);
@@ -119,7 +112,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
     setBusy(true); setFeedback("");
     try {
       key.current ??= crypto.randomUUID();
-      const final = await lock({ data: { token, packageId, requestKey: key.current, choices: renderChoices, ...(currentVisualization ? { visualizationId: currentVisualization.id } : {}) } });
+      const final = await lock({ data: { token, packageId, requestKey: key.current, choices: renderChoices } });
       snapshot.current = final; setLocked(true);
       if (final.proposal_id) setLockedProposalId(final.proposal_id);
       const presentation = { ...final, items: final.items.map((item, index) => {
@@ -157,14 +150,14 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
   const hideMobileBar = Boolean(query.data && !scrolled && Object.keys(choices).length === 0 && !locked && !feedback);
   return <div className="viewing-room bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
     <div className="mx-auto max-w-[1500px] px-6 pt-6 md:px-12">
-      {roomQuery.data && roomQuery.data.length > 0 && <ResidenceRoomView key={packageId} token={token} packageId={packageId} rooms={roomQuery.data} roomId={selectedRoom || roomQuery.data[0]?.id || "all"} onRoom={setSelectedRoom} choices={renderChoices} disabled={busy || locked || !query.data} />}
+      {roomQuery.data && roomQuery.data.length > 0 && <ResidenceRoomView key={packageId} token={token} packageId={packageId} rooms={roomQuery.data} roomId={selectedRoom || roomQuery.data[0]?.id || "all"} onRoom={setSelectedRoom} choices={renderChoices} slots={slots} selectedPieces={choices} disabled={busy || locked || !query.data} />}
       {roomQuery.isError && <div role="status" className="flex flex-wrap items-center gap-3 py-4 text-sm text-muted-foreground">Room views couldn’t load. Your collection is unchanged.<Button variant="outline" disabled={roomQuery.isFetching} onClick={() => void roomQuery.refetch()}><RotateCw className="size-4" />Retry Room Views</Button></div>}
       {recommendationsUnavailable && <div role="status" className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6"><div className="max-w-xl"><p className="font-display text-xl">Recommendations are temporarily unavailable</p><p className="mt-2 text-sm text-muted-foreground">Your collection is still here. You can inspect its pieces and selected materials while we reconnect.{!query.data && " Finish changes and confirmed totals will return when recommendations load."}</p></div>{retryButton}</div>}
       {fixedCollectionVisible && <div className="pt-6"><ViewingRoomSwapNotice /></div>}
       <div aria-label="Client editorial collection" className="grid grid-cols-1 gap-x-8 gap-y-12 py-8 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleSlots.map(slot => { const piece = choices[slot.id] ?? slot; return <article key={slot.id} className="flex min-w-0 flex-col" aria-label={piece.product_name}>
+        {slots.map(slot => { const piece = choices[slot.id] ?? slot; return <article key={slot.id} className="flex min-w-0 flex-col" aria-label={piece.product_name}>
           <div className="relative aspect-[4/5] bg-muted/40">
-            <Product3dBadge glbUrl={piece.glb_url} productName={piece.product_name} onOpen={() => openPiece(slot)} className="left-3 top-3 z-10" />
+            {productHas3dModel(piece.glb_url) && <Product3dBadge glbUrl={piece.glb_url} productName={piece.product_name} onOpen={() => openPiece(slot)} className="left-3 top-3 z-10" />}
             <Button variant="ghost" aria-label={`Materials and finishes for ${piece.product_name}`} onClick={() => openPiece(slot)} className="h-full w-full rounded-none p-6 hover:bg-transparent">{piece.image_url ? <img src={piece.image_url} alt={piece.product_name} className="h-full w-full object-contain" loading="lazy" /> : <span className="text-muted-foreground">Image pending</span>}</Button>
             {slot.is_swappable && <Button variant="outline" disabled={busy || locked} className="absolute right-3 top-3 z-10 h-auto gap-1.5 rounded-none border-border/60 bg-background/85 px-2.5 py-1.5 text-[10px] uppercase backdrop-blur-sm" aria-label={`Swap piece — ${piece.product_name}`} onClick={() => openPiece(slot, "alternatives")}><ArrowLeftRight className="size-3.5" strokeWidth={1.5} />SWAP PIECE</Button>}
           </div>
@@ -180,8 +173,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
     </div>
     <div data-mobile-bar-visible={hideMobileBar ? "false" : "true"} className={`fixed inset-x-0 bottom-0 z-40 grid ${blenderExportButton ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_auto]"} items-center gap-2 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none md:pointer-events-auto md:flex md:flex-wrap md:translate-y-0 md:justify-between md:px-6 md:opacity-100 ${hideMobileBar ? "pointer-events-none translate-y-full opacity-0" : "pointer-events-auto translate-y-0 opacity-100"}`}>
       <div><p className="text-xs text-muted-foreground">Collection Total</p><p className="font-display text-lg sm:text-2xl" aria-label="Collection Total" aria-live="polite">{query.data ? money(total) : "Awaiting confirmed prices"}</p></div>
-      <div className="flex flex-wrap items-center justify-end gap-2">{stageInVisualiserButton}{blenderExportButton}<Button variant="outline" className="max-w-48 whitespace-normal text-xs sm:max-w-none sm:text-sm" disabled={busy || !query.data || !slots.length} onClick={() => setVisualizationOpen(true)}><Eye className="size-4 shrink-0" />Visualize in Your Residence</Button>{proposalButton}</div>
-      {currentVisualization && <p className="col-span-2 text-xs text-muted-foreground md:basis-full">Residence visualization attached · Page 2</p>}
+      <div className="flex flex-wrap items-center justify-end gap-2">{stageInVisualiserButton}{blenderExportButton}{proposalButton}</div>
       {feedback && <p role="status" className={`text-sm md:basis-full ${blenderExportButton ? "" : "col-span-2"}`}>{feedback}</p>}
     </div>
     <Sheet open={!!current && !!draft} onOpenChange={open => { if (!open) { setActive(null); setDraft(null); } }}>
@@ -190,7 +182,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
         <SheetTitle className="pr-8 font-display text-2xl">{draft?.product_name}</SheetTitle><SheetDescription>{draft?.dimensions ?? "Dimensions to be confirmed"}</SheetDescription>
         {draft && current && <>
           <Tabs value={drawerTab} onValueChange={setDrawerTab} className="min-w-0 shrink-0">
-          <TabsList className="grid h-auto w-full grid-cols-2 rounded-none border-b border-border bg-transparent p-0"><TabsTrigger value="finishes" className="whitespace-normal rounded-none px-2 py-3 text-xs">3D &amp; Finishes</TabsTrigger><TabsTrigger value="alternatives" className="whitespace-normal rounded-none px-2 py-3 text-xs">Curated Alternatives</TabsTrigger></TabsList>
+          <TabsList className="grid h-auto w-full grid-cols-2 rounded-none border-b border-border bg-transparent p-0"><TabsTrigger value="finishes" className="whitespace-normal rounded-none px-2 py-3 text-xs">{productHas3dModel(draft.glb_url) ? "3D & Finishes" : "Materials & Finishes"}</TabsTrigger><TabsTrigger value="alternatives" className="whitespace-normal rounded-none px-2 py-3 text-xs">Curated Alternatives</TabsTrigger></TabsList>
           <TabsContent value="finishes" className="pt-4">
           {draft.glb_url ? <Product3DViewer key={draft.id} url={draft.glb_url} alt={draft.product_name} arHandoff={{ kind: "viewing-room", id: current.id, context: packageId, product: draft.id, ...(draft.finish_key ? { finish: draft.finish_key } : {}), ...(draft.size_key ? { size: draft.size_key } : {}), ...(draft.colourway_id ? { colour: draft.colourway_id } : {}), ...(draft.axis_colours ? { axes: draft.axis_colours } : {}) }} furnitureCategory={`${draft.category ?? ""} ${draft.subcategory ?? ""}`} furnitureDimensions={draft.width_mm && draft.depth_mm && draft.height_mm ? { width: draft.width_mm, depth: draft.depth_mm, height: draft.height_mm } : undefined} poster={draft.image_url} autoOpen autoRotate={false} clientEditorial {...(() => { const shown = viewingRoomViewerMaterials(draft); return { fabricLabel: shown.upholstery?.name, backrestFabricLabel: shown["backrest"]?.name, baseTextureUrl: shown.base?.image_url, topTextureUrl: shown.top?.image_url, fabricTextureUrl: shown.upholstery?.image_url, backrestTextureUrl: shown["backrest"]?.image_url }; })()} {...(draft.material_roles ? { materialRoles: draft.material_roles } : {})} /> : draft.image_url && <img src={draft.image_url} alt={draft.product_name} className="aspect-[4/3] w-full object-contain" />}
           <div className="space-y-4 py-4">
@@ -231,7 +223,6 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
         </>}
       </SheetContent>
     </Sheet>
-    <ResidenceVisualizationDialog key={`${token}:${packageId}`} open={visualizationOpen} onOpenChange={setVisualizationOpen} token={token} packageId={packageId} residence={residence} choices={renderChoices} selectionKey={selectionKey} onAttach={result => { setAttachedVisualization(result); setFeedback("Residence visualization selected for your final proposal PDF."); }} {...(currentVisualization ? { attachedId: currentVisualization.id } : {})} />
     <ViewingRoomProposalPreview open={previewOpen} onOpenChange={setPreviewOpen} {...(tierName ? { tierName } : {})} residence={residence} developer={developer} currency={currency} slots={slots} choices={choices} total={total} busy={busy} locked={locked} feedback={feedback} clientName={clientName} projectNotes={projectNotes} onClientNameChange={setClientName} onProjectNotesChange={setProjectNotes} onConfirm={() => void requestProposal()} canExportBlenderScene={canExportBlenderScene} exportingBlender={exportingBlender} onExportBlender={() => void exportBlenderScene()} {...(lockedProposalId ? { stageInVisualiserHref: visualiserProposalPath(lockedProposalId) } : {})} />
   </div>;
 }

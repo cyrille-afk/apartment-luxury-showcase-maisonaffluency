@@ -6,8 +6,10 @@ import { Select,SelectTrigger,SelectValue,SelectContent,SelectItem } from "@/com
 import { generateResidenceVisualization } from "@/lib/viewingRoom.functions";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { VisualizationChoice } from "@/lib/residenceVisualization";
+import { prepareProductReferenceImages } from "@/lib/productReferenceImages";
+import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 
-export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,disabled }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];disabled: boolean }) {
+export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,choices,slots = [],selectedPieces = {},disabled }: { token: string;packageId: string;rooms: ResidenceRoom[];roomId: string;onRoom: (id: string) => void;choices: VisualizationChoice[];slots?: ViewingRoomSlot[];selectedPieces?: Record<string,ViewingRoomChoice>;disabled: boolean }) {
   const generate = useServerFn(generateResidenceVisualization);
   const [angle,setAngle] = useState(0);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
@@ -26,7 +28,20 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
     if (!room || busy) return;
     const request = ++activeRequest.current;
     setBusy(true);setError("");
-    try { const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices } });if (activeRequest.current === request) setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } })); }
+    try {
+      const activeSlots = slots.filter(slot => room.slot_ids.includes(slot.id));
+      if (!activeSlots.length || activeSlots.length !== room.slot_ids.length) {
+        throw new Error("The active room pieces couldn’t be matched. Reload the page and try again.");
+      }
+      const activePieces = activeSlots.map(slot => {
+        const piece = selectedPieces[slot.id] ?? slot;
+        return { slotId: slot.id,id: piece.id,product_name: piece.product_name,image_url: piece.image_url };
+      });
+      const prepared = await prepareProductReferenceImages(activePieces);
+      const referenceImages = Object.fromEntries(prepared.pieces.map(piece => [piece.slotId,piece.reference_image_data]));
+      const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages } });
+      if (activeRequest.current === request) setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } }));
+    }
     catch(e) { setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry."); }
     finally { if (activeRequest.current === request) setBusy(false); }
   }

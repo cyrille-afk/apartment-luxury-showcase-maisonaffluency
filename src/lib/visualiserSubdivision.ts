@@ -15,7 +15,7 @@ export function loadSubdivisionEngine(): Promise<OpenSubdivModule> {
 export function isCurvedFurniturePart(product: string, part: string | null, meshName: string): boolean {
   const name = meshName.replace(/[_-]/g, " ");
   if (/\b(legs?|glides?|feet|foot|frame|structure|socket|bulb|cable|plate)\b/i.test(name)) return false;
-  const chair = /\b(GUM|BOB|Frenchmen Street|tub chair|barrel chair)\b/i.test(product);
+  const chair = /\b(OUM|GUM|BOB|Frenchmen Street|tub chair|barrel chair)\b/i.test(product);
   if (chair) return part === "upholstery" || part === "backrest";
   // Supplier names the Cinnamon Gardens sculptural wooden column "WoodenBase".
   if (/\bCinnamon Gardens\b/i.test(product) && /\bWoodenBase\b/i.test(name)) return true;
