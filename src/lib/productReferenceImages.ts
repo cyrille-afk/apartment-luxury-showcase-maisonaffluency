@@ -56,6 +56,21 @@ async function loadAndResize(source: string): Promise<string> {
 
 export type PreparedReferenceInput = ProductReferenceManifestEntry & { dataUrl: string };
 
+/** Room staging: encode each card independently; a broken photo skips only that piece. */
+export async function prepareAvailableReferenceImages<T extends { product_name: string; image_url: string | null }>(pieces: T[]): Promise<{ pieces: (T & { reference_image_data: string })[]; skipped: string[] }> {
+  const cache = new Map<string, Promise<string>>();
+  const settled = await Promise.allSettled(pieces.map(async piece => {
+    if (!piece.image_url) throw new ProductReferenceError(piece.product_name);
+    let pending = cache.get(piece.image_url);
+    if (!pending) { pending = loadAndResize(piece.image_url); cache.set(piece.image_url, pending); }
+    return { ...piece, reference_image_data: await pending };
+  }));
+  const ready: (T & { reference_image_data: string })[] = [];
+  const skipped: string[] = [];
+  settled.forEach((result, index) => { if (result.status === "fulfilled") ready.push(result.value); else skipped.push(pieces[index]!.product_name); });
+  return { pieces: ready, skipped };
+}
+
 /** Every selected piece must load; one failure rejects the whole request before any AI call. */
 export async function prepareProductReferenceImages<T extends { id?: string | null; product_name: string; image_url: string | null }>(pieces: T[]): Promise<{ pieces: (T & { reference_image_data: string })[]; inputs: PreparedReferenceInput[] }> {
   const cache = new Map<string, Promise<string>>();

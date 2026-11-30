@@ -7,6 +7,58 @@ export const residenceShellsSchema = z.array(residenceShellSchema);
 export type ResidenceShell = z.infer<typeof residenceShellSchema>;
 export const visualizationChoiceSchema = z.object({ slot_id: z.string().uuid(), product_id: z.string().uuid(), finish_key: z.string().max(20).optional(), size_key: z.string().max(300).optional(), colourway_id: z.string().max(80).optional(), axis_colours: z.partialRecord(z.enum(["seat", "backrest", "frame"]), z.string().max(80)).optional() });
 export type VisualizationChoice = z.infer<typeof visualizationChoiceSchema>;
+const httpsUrl = z.string().url().max(2048).refine(value => value.startsWith("https://"));
+const mediaUrl = z.string().max(2048).refine(value => value.startsWith("https://") || value.startsWith("/__l5e/"));
+const base64Image = z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000);
+export const activeRoomPieceSchema = z.object({
+  slot_id: z.string().min(1).max(120).optional(),
+  product_id: z.string().min(1).max(120).optional(),
+  product_name: z.string().trim().min(1).max(200),
+  brand_name: z.string().trim().max(200).optional(),
+  studio_image_url: mediaUrl.nullable().optional(),
+  reference_image_data: base64Image,
+  dimensions: z.string().trim().max(200).nullable().optional(),
+  selected_finishes: z.array(z.object({ axis: z.string().trim().min(1).max(80), name: z.string().trim().min(1).max(200), image_url: httpsUrl.nullable().optional() })).max(12).optional(),
+});
+export type ActiveRoomPiecePayload = z.infer<typeof activeRoomPieceSchema>;
+export function formatCardDimensions(piece: Pick<ViewingRoomChoice, "dimensions" | "width_mm" | "depth_mm" | "height_mm">): string | null {
+  const recorded = piece.dimensions?.trim();
+  if (recorded) return recorded;
+  const parts: string[] = [];
+  const cm = (mm: number | null) => mm != null && Number.isFinite(mm) && mm > 0 ? Math.round(mm / 10) : null;
+  const w = cm(piece.width_mm), d = cm(piece.depth_mm), h = cm(piece.height_mm);
+  if (w != null) parts.push(`W ${w}`);
+  if (d != null) parts.push(`D ${d}`);
+  if (h != null) parts.push(`H ${h}`);
+  return parts.length ? `${parts.join(" × ")} cm` : null;
+}
+export function extractStageCardPiece(slot: ViewingRoomSlot, piece: ViewingRoomChoice) {
+  const mapped = proposalSelectedFinishes(piece).map(finish => ({
+    axis: finish.label,
+    name: finish.name,
+    image_url: finish.image_url?.startsWith("https://") ? finish.image_url : null,
+  }));
+  const finishLabel = !mapped.length && piece.finish_key ? piece.finish_options.find(option => option.key === piece.finish_key)?.label : undefined;
+  return {
+    slot_id: slot.id,
+    product_id: piece.id,
+    product_name: piece.product_name,
+    brand_name: piece.brand_name ?? "",
+    image_url: piece.image_url,
+    studio_image_url: piece.image_url,
+    dimensions: formatCardDimensions(piece),
+    selected_finishes: finishLabel ? [{ axis: "Finish", name: finishLabel, image_url: null }] : mapped,
+  };
+}
+export function activePiecesSignature(pieces: Pick<ActiveRoomPiecePayload, "slot_id" | "product_id" | "product_name" | "dimensions" | "selected_finishes">[]) {
+  return JSON.stringify(pieces.map(piece => ({
+    slot_id: piece.slot_id ?? null,
+    product_id: piece.product_id ?? null,
+    product_name: piece.product_name,
+    dimensions: piece.dimensions ?? null,
+    selected_finishes: (piece.selected_finishes ?? []).map(({ axis, name }) => ({ axis, name })).sort((a, b) => a.axis.localeCompare(b.axis)),
+  })));
+}
 export function visualizationChoices(slots: ViewingRoomSlot[], choices: Record<string, ViewingRoomChoice>): VisualizationChoice[] {
   return slots.map(slot => { const piece = choices[slot.id] ?? slot; return { slot_id: slot.id, product_id: piece.id, ...(piece.finish_key ? { finish_key: piece.finish_key } : {}), ...(piece.size_key ? { size_key: piece.size_key } : {}), ...(piece.colourway_id ? { colourway_id: piece.colourway_id } : {}), ...(piece.axis_colours ? { axis_colours: piece.axis_colours } : {}) }; });
 }

@@ -2,10 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setCookie, getRequestUrl, getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { viewingRoomSchema, viewingRoomItemSchema, viewingRoomSlotSchema, viewingRoomChoiceSchema } from "./viewingRoom";
 import { viewingRoomPath, viewingRoomGatePath, viewingRoomCookieName, isShortViewingRoomCode } from "./viewingRoomLink";
-import { approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
+import { activePiecesSignature, activeRoomPieceSchema, approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
 import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./residenceRooms";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
 
@@ -241,50 +241,93 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
     gallery_views: await Promise.all((room.gallery_views ?? []).map(async view => ({ ...view,url: await freshRoomImage(view.url) }))),
   })));
 });
-export const generateResidenceVisualization = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), shellUrl: z.string().url().max(4096), choices: z.array(visualizationChoiceSchema).max(50), roomRenderId: z.string().uuid().optional(), referenceImages: z.record(z.string().uuid(), z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000)).optional() })).handler(async ({ data }) => {
+export const generateResidenceVisualization = createServerFn({ method: "POST" }).inputValidator(z.object({ token: locator, packageId: z.string().uuid(), shellUrl: z.string().url().max(4096), choices: z.array(visualizationChoiceSchema).max(50).default([]), roomRenderId: z.string().uuid().optional(), referenceImages: z.record(z.string().uuid(), z.string().regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(2_500_000)).optional(), activePieces: z.array(activeRoomPieceSchema).min(1).max(10).optional() })).handler(async ({ data }) => {
   setResponseHeader("Cache-Control","private, no-store");
   const access = await verifiedRoom(data.token);
   const layout = access?.room.layouts.find(row => row.packages.some(pkg => pkg.id === data.packageId));
   if (!access || !layout) throw new Error("Please enter your private access code again.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const roomResult = data.roomRenderId ? await supabaseAdmin.from("residence_room_renders").select("*").eq("id",data.roomRenderId).eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).single() : null;
-  const room = roomResult?.data;
+  const [roomResult, shellRows] = data.roomRenderId
+    ? await Promise.all([
+        supabaseAdmin.from("residence_room_renders").select("*").eq("id",data.roomRenderId).eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).maybeSingle(),
+        supabaseAdmin.from("residence_room_shells").select("id,room_name,room_type,shell_url").eq("residence_layout_id",layout.id),
+      ])
+    : [null, null];
+  const room = roomResult?.data ?? null;
+  const assignedShell = room
+    ? shellRows?.data?.find(row => row.room_name === room.room_name) ?? null
+    : shellRows?.data?.find(row => row.id === data.roomRenderId) ?? null;
+  const resolvedShellUrl = assignedShell?.shell_url ?? room?.shell_url ?? null;
+  const resolvedRoomType = room?.room_type ?? assignedShell?.room_type ?? null;
   if (data.roomRenderId) {
-    if (roomResult?.error || !room) throw new Error("Choose a saved room from this package.");
+    if (roomResult?.error || shellRows?.error || !resolvedShellUrl) throw new Error("Choose a saved room from this package.");
   } else {
     const shells = await supabaseAdmin.from("residence_layouts").select("eye_level_shell_urls").eq("id",layout.id).single();
     if (shells.error || !residenceShellsSchema.parse(shells.data.eye_level_shell_urls).some(shell => shell.url === data.shellUrl)) throw new Error("Choose a saved view of this residence.");
   }
-  const result = await publicClient().rpc("get_viewing_room_personalization", { _token: access.credential, _package_id: data.packageId });
-  if (result.error || !result.data) throw new Error("Collection choices couldn’t load.");
-  const approved = z.object({ items: z.array(viewingRoomSlotSchema), allow_alternatives: z.boolean().default(true) }).parse(result.data);
-  const allPieces = approvedVisualizationPieces(approved.items.map(slot => ({ ...slot, is_swappable: slot.is_swappable && approved.allow_alternatives })), data.choices);
-  const activeSlots = room ? approved.items.filter(s => room.slot_ids.includes(s.id)) : approved.items;
-  const pieces = room ? allPieces.filter((_,i) => room.slot_ids.includes(approved.items[i]?.id ?? "")) : allPieces;
-  if (!pieces.length || (room && pieces.length !== room.slot_ids.length)) throw new Error("The saved room assignments changed. Please contact your residence team.");
-  if (pieces.some(piece => !piece.image_url)) throw new Error("Every collection piece needs a reference photo.");
-  const boardProductBySlot = new Map<string, string>();
-  if (activeSlots.length) {
-    const boardRows = await supabaseAdmin.from("client_board_items").select("id, product_id").in("id", activeSlots.map(s => s.id));
-    for (const row of boardRows.data ?? []) {
-      if (row.id && row.product_id) boardProductBySlot.set(row.id, row.product_id);
+  let useBrowserRefs = false;
+  let placements: Json[];
+  let signature: string;
+  let requirePlacementPins = false;
+  if (data.activePieces?.length) {
+    useBrowserRefs = true;
+    const slotUuids = data.activePieces.map(piece => piece.slot_id).filter((id): id is string => Boolean(id && z.string().uuid().safeParse(id).success));
+    const boardProductBySlot = new Map<string, string>();
+    if (slotUuids.length) {
+      const boardRows = await supabaseAdmin.from("client_board_items").select("id, product_id").in("id", slotUuids);
+      for (const row of boardRows.data ?? []) {
+        if (row.id && row.product_id) boardProductBySlot.set(row.id, row.product_id);
+      }
     }
+    const targets = (room?.placement_targets ?? {}) as Record<string, unknown>;
+    placements = data.activePieces.map(piece => {
+      const resolvedProductId = (piece.slot_id && (!piece.product_id || piece.product_id === piece.slot_id) ? boardProductBySlot.get(piece.slot_id) : undefined) ?? piece.product_id ?? piece.slot_id;
+      const target = piece.slot_id ? targets[piece.slot_id] : undefined;
+      return {
+        ...(resolvedProductId ? { id: resolvedProductId, product_id: resolvedProductId } : {}),
+        product_name: piece.product_name,
+        brand_name: piece.brand_name ?? "",
+        image_url: piece.studio_image_url?.startsWith("https://") ? piece.studio_image_url : piece.reference_image_data,
+        reference_image_data: piece.reference_image_data,
+        dimensions: piece.dimensions ?? null,
+        selected_finishes: (piece.selected_finishes ?? []).map(finish => ({ axis: finish.axis, name: finish.name, image_url: finish.image_url ?? null })),
+        ...(validEyeLevelTarget(target) ? { target } : {}),
+      };
+    });
+    signature = activePiecesSignature(data.activePieces);
+  } else {
+    const result = await publicClient().rpc("get_viewing_room_personalization", { _token: access.credential, _package_id: data.packageId });
+    if (result.error || !result.data) throw new Error("Collection choices couldn’t load.");
+    const approved = z.object({ items: z.array(viewingRoomSlotSchema), allow_alternatives: z.boolean().default(true) }).parse(result.data);
+    const allPieces = approvedVisualizationPieces(approved.items.map(slot => ({ ...slot, is_swappable: slot.is_swappable && approved.allow_alternatives })), data.choices);
+    const activeSlots = room ? approved.items.filter(s => room.slot_ids.includes(s.id)) : approved.items;
+    const pieces = room ? allPieces.filter((_,i) => room.slot_ids.includes(approved.items[i]?.id ?? "")) : allPieces;
+    if (!pieces.length || (room && pieces.length !== room.slot_ids.length)) throw new Error("The saved room assignments changed. Please contact your residence team.");
+    if (pieces.some(piece => !piece.image_url)) throw new Error("Every collection piece needs a reference photo.");
+    const boardProductBySlot = new Map<string, string>();
+    if (activeSlots.length) {
+      const boardRows = await supabaseAdmin.from("client_board_items").select("id, product_id").in("id", activeSlots.map(s => s.id));
+      for (const row of boardRows.data ?? []) {
+        if (row.id && row.product_id) boardProductBySlot.set(row.id, row.product_id);
+      }
+    }
+    useBrowserRefs = Boolean(room || data.referenceImages);
+    requirePlacementPins = Boolean(room);
+    placements = visualizationPlacements(pieces).map((piece,i) => {
+      const slot = activeSlots[i];
+      const resolvedProductId = slot && piece.product_id === slot.id ? (boardProductBySlot.get(slot.id) ?? piece.product_id) : piece.product_id;
+      const referenceImageData = slot ? data.referenceImages?.[slot.id] : undefined;
+      if (useBrowserRefs && !referenceImageData) throw new Error(`${piece.product_name}: the product photo could not be prepared. Nothing was generated.`);
+      const enriched = { ...piece, id: resolvedProductId, product_id: resolvedProductId, ...(referenceImageData ? { reference_image_data: referenceImageData } : {}) };
+      if (!room) return enriched;
+      const targets = room.placement_targets as Record<string,unknown>;
+      const target = targets[slot?.id ?? ""];
+      if (!validEyeLevelTarget(target)) throw new Error("This room needs approved placement pins before updating.");
+      return { ...enriched, target };
+    });
+    signature = room ? roomSelectionKey(data.choices,room.slot_ids) : visualizationSignature(pieces);
   }
-  const useBrowserRefs = Boolean(room || data.referenceImages);
-  const placements = visualizationPlacements(pieces).map((piece,i) => {
-    const slot = activeSlots[i];
-    const resolvedProductId = slot && piece.product_id === slot.id ? (boardProductBySlot.get(slot.id) ?? piece.product_id) : piece.product_id;
-    const referenceImageData = slot ? data.referenceImages?.[slot.id] : undefined;
-    if (useBrowserRefs && !referenceImageData) throw new Error(`${piece.product_name}: the product photo could not be prepared. Nothing was generated.`);
-    const enriched = { ...piece, id: resolvedProductId, product_id: resolvedProductId, ...(referenceImageData ? { reference_image_data: referenceImageData } : {}) };
-    if (!room) return enriched;
-    const targets = room.placement_targets as Record<string,unknown>;
-    const target = targets[slot?.id ?? ""];
-    if (!validEyeLevelTarget(target)) throw new Error("This room needs approved placement pins before updating.");
-    return { ...enriched, target };
-  });
-  const signature = room ? roomSelectionKey(data.choices,room.slot_ids) : visualizationSignature(pieces);
-  const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", { _package_id: data.packageId, _credential_hash: await credentialHash(access.credential), _selection_signature: signature, _payload: { mode: "eye_level_proposal", ...(useBrowserRefs ? { browserReferenceImages: true } : {}), imageUrl: await freshRoomImage(room?.shell_url ?? data.shellUrl), referenceImageUrl: null, qualityTier: "standard", placements, ...(room ? { roomType: room.room_type, requirePlacementPins: true } : {}) } });
+  const queued = await supabaseAdmin.rpc("queue_viewing_room_visualization", { _package_id: data.packageId, _credential_hash: await credentialHash(access.credential), _selection_signature: signature, _payload: { mode: "eye_level_proposal", ...(useBrowserRefs ? { browserReferenceImages: true } : {}), imageUrl: await freshRoomImage(resolvedShellUrl ?? data.shellUrl), referenceImageUrl: null, qualityTier: "standard", placements, ...(resolvedRoomType ? { roomType: resolvedRoomType, requirePlacementPins } : {}) } });
   if (queued.error || !queued.data) throw new Error("A visualization is already running or your hourly allowance is reached. Please try later.");
   try {
     const generation = await supabaseAdmin.functions.invoke("axonometric-generate", { body: { viewingRoomRenderId: queued.data } });

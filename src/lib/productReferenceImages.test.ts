@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { fitWithin, productReferenceSourceUrl } from "./productReferenceImages";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fitWithin, prepareAvailableReferenceImages, productReferenceSourceUrl } from "./productReferenceImages";
 import { buildReferenceManifest, requireBrowserReferences, verifyReferenceManifest } from "../../supabase/functions/_shared/productReferenceManifest";
 
 const jpeg = (tag: string) => `data:image/jpeg;base64,${btoa(tag)}`;
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("product reference images", () => {
   it("resizes to at most 1024px on the long edge without upscaling", () => {
@@ -26,5 +27,24 @@ describe("product reference images", () => {
     expect(verifyReferenceManifest(sent, sent)).toEqual([true, true]);
     expect(verifyReferenceManifest(sent, [sent[0], { ...sent[1]!, digest: "other" }])).toEqual([true, false]);
     expect(verifyReferenceManifest(sent, undefined)).toEqual([false, false]);
+  });
+
+  it("skips a single broken or missing image gracefully while returning encoded base64 for valid cards", async () => {
+    const goodDataUrl = jpeg("ok");
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("broken")
+      ? { ok: false, status: 404 }
+      : { ok: true, status: 200, blob: async () => ({ type: "image/jpeg" }) }));
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => ({ width: 800, height: 600, close: vi.fn() })));
+    const fakeCtx = { fillStyle: "", imageSmoothingQuality: "", fillRect: vi.fn(), drawImage: vi.fn() };
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => tag === "canvas"
+      ? ({ width: 0, height: 0, getContext: () => fakeCtx, toDataURL: () => goodDataUrl } as unknown as HTMLCanvasElement)
+      : document.createElementNS("http://www.w3.org/1999/xhtml", tag)) as typeof document.createElement);
+    const result = await prepareAvailableReferenceImages([
+      { product_name: "Rift CTS", image_url: "https://example.com/rift.jpg" },
+      { product_name: "Broken Lamp", image_url: "https://example.com/broken.jpg" },
+      { product_name: "No Photo Piece", image_url: null },
+    ]);
+    expect(result.pieces).toEqual([{ product_name: "Rift CTS", image_url: "https://example.com/rift.jpg", reference_image_data: goodDataUrl }]);
+    expect(result.skipped).toEqual(["Broken Lamp", "No Photo Piece"]);
   });
 });

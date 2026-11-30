@@ -92,7 +92,10 @@ it("room view updates require base64 studio photos and forward browserReferenceI
       .mockResolvedValueOnce({ data: roomWithPkg, error: null });
     mocks.from.mockImplementation((table: string) => {
       if (table === "residence_room_renders") {
-        return { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ single: async () => ({ data: { id: roomId, room_type: "living_room", shell_url: "https://example.com/shell.jpg", slot_ids: [slotId], placement_targets: { [slotId]: { x: 50, y: 60, instruction: "" } } }, error: null }) }) }) }) }) };
+        return { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: roomId, room_name: "Living Room", room_type: "living_room", shell_url: "https://example.com/shell.jpg", slot_ids: [slotId], placement_targets: { [slotId]: { x: 50, y: 60, instruction: "" } } }, error: null }) }) }) }) }) };
+      }
+      if (table === "residence_room_shells") {
+        return { select: () => ({ eq: async () => ({ data: [], error: null }) }) };
       }
       if (table === "client_board_items") {
         return { select: () => ({ in: async () => ({ data: [{ id: slotId, product_id: productId }], error: null }) }) };
@@ -110,6 +113,52 @@ it("room view updates require base64 studio photos and forward browserReferenceI
   const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
   expect(payload.browserReferenceImages).toBe(true);
   expect(payload.placements[0]).toMatchObject({ id: productId, product_id: productId, product_name: "Rift CTS", reference_image_data: dataUrl });
+});
+it("stages direct Stage 3 displayed cards without blocking on mismatched slot_ids or missing pins", async () => {
+  const pkgId = "86eb31c3-d6b9-4ee8-9346-167a6801451f";
+  const pinnedSlot = "e3bcbfdb-82d5-44f0-8347-6e978fd964c0";
+  const folderOnlySlot = "a9a51a8f-1ce5-4036-9d7e-9ff0fa609fa5";
+  const roomId = "b258c7c3-2b2f-4112-807b-d26a867a5ef3";
+  const dataUrl1 = "data:image/jpeg;base64,AAAA";
+  const dataUrl2 = "data:image/jpeg;base64,BBBB";
+  mocks.getCookie.mockReturnValue("private-test-credential");
+  const roomWithPkg = { ...room, layouts: [{ id: "11111111-1111-4111-8111-111111111111", name: "Canaletto", floorplan_url: null, specs_label: null, room_environment_glb: null, packages: [{ id: pkgId, tier_name: "Bespoke", package_price: 700000, currency: "USD", description: "", lead_time_weeks: 16 }] }] };
+  mocks.rpc.mockReset();
+  mocks.rpc.mockResolvedValue({ data: roomWithPkg, error: null });
+  mocks.from.mockImplementation((table: string) => {
+    if (table === "residence_room_renders") {
+      return { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: roomId, room_name: "Living Room", room_type: "living_room", shell_url: "https://example.com/old-shell.jpg", slot_ids: [pinnedSlot, "deleted-slot-id"], placement_targets: { [pinnedSlot]: { x: 45, y: 76, instruction: "" } } }, error: null }) }) }) }) }) };
+    }
+    if (table === "residence_room_shells") {
+      return { select: () => ({ eq: async () => ({ data: [{ id: "shell-1", room_name: "Living Room", room_type: "living_room", shell_url: "https://example.com/fresh-shell.jpg" }], error: null }) }) };
+    }
+    if (table === "client_board_items") {
+      return { select: () => ({ in: async () => ({ data: [{ id: pinnedSlot, product_id: "b26d428c-98ce-46e3-befa-d5308b894ba6" }], error: null }) }) };
+    }
+    return { update: () => ({ eq: () => ({ select: () => ({ single: async () => ({ data: { image_url: "https://example.com/staged.jpg" }, error: null }) }) }) }) };
+  });
+  mocks.resolve.mockResolvedValue({ data: "job-2", error: null });
+  mocks.invoke.mockResolvedValue({ data: { storedUrl: "https://example.com/staged.jpg" }, error: null });
+  const res = await call(generateResidenceVisualization, {
+    token: "cipriani-residences-miami",
+    packageId: pkgId,
+    shellUrl: "https://example.com/fresh-shell.jpg",
+    roomRenderId: roomId,
+    choices: [],
+    activePieces: [
+      { slot_id: pinnedSlot, product_id: pinnedSlot, product_name: "Rift CTS", brand_name: "Kerstens", studio_image_url: "https://example.com/rift.jpg", reference_image_data: dataUrl1, dimensions: "W 108 × D 108 × H 28 cm", selected_finishes: [] },
+      { slot_id: folderOnlySlot, product_id: folderOnlySlot, product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", studio_image_url: "https://example.com/amboseli.jpg", reference_image_data: dataUrl2, dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: null }] },
+    ],
+  });
+  expect(res).toEqual({ id: "job-2", url: "https://example.com/staged.jpg" });
+  const payload = mocks.resolve.mock.calls.find(([name]) => name === "queue_viewing_room_visualization")?.[1]?._payload;
+  expect(payload.imageUrl).toBe("https://example.com/fresh-shell.jpg");
+  expect(payload.browserReferenceImages).toBe(true);
+  expect(payload.requirePlacementPins).toBe(false);
+  expect(payload.placements).toHaveLength(2);
+  expect(payload.placements[0]).toMatchObject({ product_name: "Rift CTS", reference_image_data: dataUrl1, target: { x: 45, y: 76, instruction: "" } });
+  expect(payload.placements[1]).toMatchObject({ product_name: "Amboseli Armchair", reference_image_data: dataUrl2, dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: null }] });
+  expect(payload.placements[1]).not.toHaveProperty("target");
 });
 it("requesting a fresh viewing-room email code issues and emails a 6-digit code for an invited address", async () => {
   const devId = "4d162109-034f-4c0b-9847-a2799b535852";

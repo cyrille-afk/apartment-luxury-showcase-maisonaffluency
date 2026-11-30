@@ -5,7 +5,7 @@ import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
 import type { ViewingRoomSlot } from "@/lib/viewingRoom";
 const mocks = vi.hoisted(() => ({ generate: vi.fn(), prepare: vi.fn() }));
 vi.mock("@/lib/viewingRoom.functions",() => ({ generateResidenceVisualization: mocks.generate }));
-vi.mock("@/lib/productReferenceImages",() => ({ prepareProductReferenceImages: mocks.prepare }));
+vi.mock("@/lib/productReferenceImages",() => ({ prepareAvailableReferenceImages: mocks.prepare }));
 vi.mock("@tanstack/react-start",() => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
@@ -56,21 +56,50 @@ it("keeps mobile switching usable when browser storage is unavailable", () => {
   fireEvent.click(screen.getByRole("button", { name: "Keyplan" }));
   expect(screen.getByRole("button", { name: "Keyplan" })).toHaveAttribute("aria-pressed", "true");
 });
-it("prepares base64 studio references for active room pieces and sends them on Update Room View",async () => {
+it("builds payload directly from displayed Stage 3 cards including non-3D items outside saved slot_ids",async () => {
   const dataUrl = "data:image/jpeg;base64,AAAA";
-  mocks.prepare.mockResolvedValue({ pieces: [{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg",reference_image_data: dataUrl }],inputs: [] });
+  const dataUrl2 = "data:image/jpeg;base64,BBBB";
+  const chair: ViewingRoomSlot = { ...slots[1]!, id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", image_url: "https://example.com/amboseli.jpg", dimensions: null, width_mm: 790, depth_mm: 770, height_mm: 670, glb_url: null, materials: { upholstery: { id: "m1", name: "Boucle Ivory", category: "Fabric", brand_name: "Dedar", image_url: "https://example.com/ivory.jpg", material_type: null, color_family: null } } };
+  mocks.prepare.mockImplementation(async (cards: Array<Record<string, unknown>>) => ({
+    pieces: cards.map((card, i) => ({ ...card, reference_image_data: i === 0 ? dataUrl : dataUrl2 })),
+    skipped: [],
+  }));
   mocks.generate.mockResolvedValue({ id: "job",url: "https://example.com/new.jpg" });
-  render(<ResidenceRoomView {...props} />);
+  render(<ResidenceRoomView {...props} rooms={[{ ...room, slot_ids: ["stale-deleted-slot"] }]} slots={[slots[0]!, chair]} />);
   fireEvent.click(screen.getByRole("button",{ name: "Visualize My Selection" }));
-  await waitFor(() => expect(mocks.generate).toHaveBeenCalledWith({ data: { token: "private-room",packageId: "package",shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages: { living: dataUrl } } }));
-  expect(mocks.prepare).toHaveBeenCalledWith([{ slotId: "living",id: "living",product_name: "Rift CTS",image_url: "https://example.com/rift.jpg" }]);
+  await waitFor(() => expect(mocks.generate).toHaveBeenCalledWith({
+    data: {
+      token: "private-room",
+      packageId: "package",
+      shellUrl: room.shell_url,
+      roomRenderId: room.id,
+      choices,
+      activePieces: [
+        { slot_id: "living", product_id: "living", product_name: "Rift CTS", brand_name: "Kerstens", studio_image_url: "https://example.com/rift.jpg", dimensions: "108 × 108 × 28 cm", selected_finishes: [], reference_image_data: dataUrl },
+        { slot_id: "chair-non3d", product_id: "chair-non3d", product_name: "Amboseli Armchair", brand_name: "Achille Salvagni Atelier", studio_image_url: "https://example.com/amboseli.jpg", dimensions: "W 79 × D 77 × H 67 cm", selected_finishes: [{ axis: "Upholstery", name: "Boucle Ivory", image_url: "https://example.com/ivory.jpg" }], reference_image_data: dataUrl2 },
+      ],
+    },
+  }));
   expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/new.jpg");
 });
-it("stops Update Room View before calling the server if a product studio photo fails to encode",async () => {
-  mocks.prepare.mockRejectedValue(new Error("Rift CTS: the product photo could not be loaded, so nothing was generated."));
+it("skips a single broken card photo gracefully and stages the remaining active pieces",async () => {
+  const dataUrl = "data:image/jpeg;base64,AAAA";
+  mocks.prepare.mockImplementation(async (cards: Array<Record<string, unknown>>) => ({
+    pieces: [{ ...cards[0]!, reference_image_data: dataUrl }],
+    skipped: ["Dining Table"],
+  }));
+  mocks.generate.mockResolvedValue({ id: "job", url: "https://example.com/new.jpg" });
   render(<ResidenceRoomView {...props} />);
   fireEvent.click(screen.getByRole("button",{ name: "Visualize My Selection" }));
-  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Rift CTS: the product photo could not be loaded"));
+  await waitFor(() => expect(mocks.generate).toHaveBeenCalledTimes(1));
+  expect(screen.getByRole("status")).toHaveTextContent("Staged without Dining Table");
+  expect(screen.getByRole("img", { name: "Living Room — your selected furniture" })).toHaveAttribute("src", "https://example.com/new.jpg");
+});
+it("stops before calling the server only when none of the displayed cards have a loadable photo",async () => {
+  mocks.prepare.mockResolvedValue({ pieces: [], skipped: ["Rift CTS", "Dining Table"] });
+  render(<ResidenceRoomView {...props} />);
+  fireEvent.click(screen.getByRole("button",{ name: "Visualize My Selection" }));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("None of the active room pieces have a loadable studio photo"));
   expect(mocks.generate).not.toHaveBeenCalled();
 });
 it("locked collections cannot request new room staging",() => { render(<ResidenceRoomView {...props} disabled />);expect(screen.getByRole("button",{ name: "Visualize My Selection" })).toBeDisabled(); });
@@ -81,7 +110,10 @@ it("does not expose furnished saved gallery angles before buyer visualization",(
   expect(screen.getByRole("img")).toHaveAttribute("src",room.shell_url);
   expect(mocks.generate).not.toHaveBeenCalled();
 });
-it("keeps shell-only room assignments read-only until package placement pins exist",() => {  render(<ResidenceRoomView {...props} rooms={[{ ...room,slot_ids: [] }]} />);
+it("enables Visualize My Selection for shell-only rooms when displayed collection cards exist, and disables when no cards exist",() => {
+  const { rerender } = render(<ResidenceRoomView {...props} rooms={[{ ...room,slot_ids: [] }]} />);
+  expect(screen.getByRole("button", { name: "Visualize My Selection" })).toBeEnabled();
+  rerender(<ResidenceRoomView {...props} rooms={[{ ...room,slot_ids: [] }]} slots={[]} />);
   expect(screen.getByRole("button", { name: "Visualize My Selection" })).toBeDisabled();
 });
 it("does not present saved gallery angles as matching changed furniture",() => {

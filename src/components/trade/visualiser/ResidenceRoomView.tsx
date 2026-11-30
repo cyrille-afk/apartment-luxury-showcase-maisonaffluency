@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Select,SelectTrigger,SelectValue,SelectContent,SelectItem } from "@/components/ui/select";
 import { generateResidenceVisualization } from "@/lib/viewingRoom.functions";
 import { roomSelectionKey,type ResidenceRoom } from "@/lib/residenceRooms";
-import type { VisualizationChoice } from "@/lib/residenceVisualization";
-import { prepareProductReferenceImages } from "@/lib/productReferenceImages";
+import { extractStageCardPiece,type VisualizationChoice } from "@/lib/residenceVisualization";
+import { prepareAvailableReferenceImages } from "@/lib/productReferenceImages";
 import type { ViewingRoomChoice,ViewingRoomSlot } from "@/lib/viewingRoom";
 import { useResidenceMobileView } from "@/lib/useResidenceMobileView";
 import ResidenceCameraSchematic from "./ResidenceCameraSchematic";
@@ -16,11 +16,12 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
   const generate = useServerFn(generateResidenceVisualization);
   const [results,setResults] = useState<Record<string,{ url: string;signature: string }>>({});
   const { mobileView, selectMobileView, revealRoom } = useResidenceMobileView(token, packageId);
-  const [busy,setBusy] = useState(false),[error,setError] = useState("");
+  const [busy,setBusy] = useState(false),[error,setError] = useState(""),[notice,setNotice] = useState("");
   const activeRequest = useRef(0);
   const room = rooms.find(r => r.id === roomId) ?? rooms[0];
   if (!room) return null;
-  const signature = roomSelectionKey(choices,room.slot_ids);
+  const cardSlots = slots.slice(0, 10);
+  const signature = roomSelectionKey(choices,cardSlots.map(slot => slot.id));
   const result = results[room.id];
   const current = result?.signature === signature ? result.url : null;
   const allRooms = roomId === "all";
@@ -28,21 +29,17 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
   async function update() {
     if (!room || busy) return;
     const request = ++activeRequest.current;
-    setBusy(true);setError("");
+    setBusy(true);setError("");setNotice("");
     try {
-      const activeSlots = slots.filter(slot => room.slot_ids.includes(slot.id));
-      if (!activeSlots.length || activeSlots.length !== room.slot_ids.length) {
-        throw new Error("The active room pieces couldn’t be matched. Reload the page and try again.");
-      }
-      const activePieces = activeSlots.map(slot => {
-        const piece = selectedPieces[slot.id] ?? slot;
-        return { slotId: slot.id,id: piece.id,product_name: piece.product_name,image_url: piece.image_url };
-      });
-      const prepared = await prepareProductReferenceImages(activePieces);
-      const referenceImages = Object.fromEntries(prepared.pieces.map(piece => [piece.slotId,piece.reference_image_data]));
-      const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices,referenceImages } });
+      if (!cardSlots.length) throw new Error("This collection has no pieces to stage yet.");
+      const cards = cardSlots.map(slot => extractStageCardPiece(slot, selectedPieces[slot.id] ?? slot));
+      const prepared = await prepareAvailableReferenceImages(cards);
+      if (!prepared.pieces.length) throw new Error("None of the active room pieces have a loadable studio photo to visualize.");
+      const activePieces = prepared.pieces.map(({ image_url: _image, ...piece }) => piece);
+      const generated = await generate({ data: { token,packageId,shellUrl: room.shell_url,roomRenderId: room.id,choices,activePieces } });
       if (activeRequest.current === request) {
         setResults(all => ({ ...all,[room.id]: { url: generated.url,signature } }));
+        if (prepared.skipped.length) setNotice(`Staged without ${prepared.skipped.join(", ")} — photo could not be loaded.`);
         revealRoom();
       }
     }
@@ -66,9 +63,8 @@ export default function ResidenceRoomView({ token,packageId,rooms,roomId,onRoom,
     </div>}
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2">
       {!allRooms && <p className="break-words text-sm text-muted-foreground">{current ? "Your selected furniture" : `Empty ${room.room_name.toLowerCase()}`}</p>}
-      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>Customize Pieces<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 whitespace-normal" variant="outline" disabled={busy || disabled || !room.slot_ids.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>Customize Pieces<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 whitespace-normal" variant="outline" disabled={busy || disabled || !cardSlots.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : result ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
     </div>
-    {!allRooms && !room.slot_ids.length && <p className="text-sm text-muted-foreground">Furniture placement for this room is awaiting approval.</p>}
-    {busy && <p role="status" className="text-sm text-muted-foreground">Staging your selected room pieces…</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {busy && <p role="status" className="text-sm text-muted-foreground">Staging your selected room pieces…</p>}{notice && !busy && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;
 }
