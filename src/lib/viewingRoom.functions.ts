@@ -6,7 +6,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { viewingRoomSchema, viewingRoomItemSchema, viewingRoomSlotSchema, viewingRoomChoiceSchema } from "./viewingRoom";
 import { viewingRoomPath, viewingRoomGatePath, viewingRoomCookieName, isShortViewingRoomCode } from "./viewingRoomLink";
 import { approvedVisualizationPieces, residenceShellsSchema, visualizationChoiceSchema, visualizationPlacements, visualizationSignature } from "./residenceVisualization";
-import { residenceRoomSchema, roomSelectionKey } from "./residenceRooms";
+import { residenceRoomSchema, roomSelectionKey, residenceKeyplanUrl } from "./residenceRooms";
 import { validEyeLevelTarget } from "./proposalRenderDraft";
 
 const token = z.string().min(8).max(128).regex(/^[a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*$/);
@@ -223,16 +223,17 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
   const [result, assignments, plan] = await Promise.all([
     supabaseAdmin.from("residence_room_renders").select("id,room_name,room_type,shell_url,camera_schematic_url,render_url,slot_ids,selection_signature,gallery_views").eq("residence_layout_id",layout.id).eq("furniture_package_id",data.packageId).order("created_at"),
     supabaseAdmin.from("residence_room_shells").select("id,room_name,room_type,shell_url,camera_schematic_url").eq("residence_layout_id",layout.id),
-    supabaseAdmin.from("residence_layouts").select("rendered_floorplan_url").eq("id",layout.id).single(),
+    supabaseAdmin.from("residence_layouts").select("rendered_floorplan_url,floorplan_url").eq("id",layout.id).single(),
   ]);
   if (result.error || assignments.error || plan.error) throw new Error("Room views couldn’t load.");
+  const floorplanUrl = residenceKeyplanUrl(plan.data);
   const rooms = new Map(result.data.map(room => [room.room_name, room]));
   for (const assignment of assignments.data) {
     const saved = rooms.get(assignment.room_name);
     rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", gallery_views: [] });
   }
   return Promise.all(z.array(residenceRoomSchema).parse([...rooms.values()]).map(async room => ({ ...room,
-    rendered_floorplan_url: plan.data.rendered_floorplan_url ? await freshRoomImage(plan.data.rendered_floorplan_url) : null,
+    rendered_floorplan_url: floorplanUrl ? await freshRoomImage(floorplanUrl) : null,
     camera_schematic_url: room.camera_schematic_url ? await freshRoomImage(room.camera_schematic_url) : null,
     shell_url: await freshRoomImage(room.shell_url), render_url: room.render_url ? await freshRoomImage(room.render_url) : null,
     gallery_views: await Promise.all((room.gallery_views ?? []).map(async view => ({ ...view,url: await freshRoomImage(view.url) }))),

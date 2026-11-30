@@ -39,6 +39,7 @@ import { AiRenderHistoryPanel, type RenderHistoryProjectOption } from "@/compone
 import { AiRenderCompareDialog } from "@/components/trade/AiRenderCompareDialog";
 import { AiRenderPendingQueue, type PendingAxonometricRequest } from "@/components/trade/AiRenderPendingQueue";
 import { AiRenderReferenceStyleControl } from "@/components/trade/AiRenderReferenceStyleControl";
+import PublishResidenceFloorplan from "@/components/trade/PublishResidenceFloorplan";
 import {
   DEFAULT_USE_LOCKED_REF_STYLE,
   findReferenceStyleForMode,
@@ -2299,6 +2300,8 @@ const TradeAxonometricWorkspace = () => {
                     style={filterStyle}
                   />
                 </div>
+
+                {isAdmin && rolesLoaded && <PublishResidenceFloorplan url={result.storedUrl || result.imageUrl} filters={filtersForUrl(result.storedUrl || result.imageUrl)} />}
 
                 <AxonometricTearSheet
                   renderedImage={result.storedUrl || result.imageUrl}

@@ -6,10 +6,19 @@ import { roomTypeSchema } from "./residenceRooms";
 const imageUrl = z.string().url().startsWith("https://").max(4096);
 export const publishResidenceArchitecture = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ layoutId: z.string().uuid(), roomName: z.string().trim().min(1).max(120), roomType: roomTypeSchema, shellUrl: imageUrl, schematicUrl: imageUrl.nullable() }))
+  .inputValidator(z.object({ layoutId: z.string().uuid(), roomName: z.string().trim().min(1).max(120), roomType: roomTypeSchema, shellUrl: imageUrl, schematicUrl: imageUrl.nullable(), floorplanUrl: imageUrl.optional() }))
   .handler(async ({ data, context }) => {
     const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
+    if (data.floorplanUrl) {
+      if (!data.schematicUrl) throw new Error("Prepare the camera schematic before publishing.");
+      const saved = await context.supabase.rpc("publish_complete_residence_architecture", {
+        _layout_id: data.layoutId, _room_name: data.roomName, _room_type: data.roomType,
+        _shell_url: data.shellUrl, _schematic_url: data.schematicUrl, _floorplan_url: data.floorplanUrl,
+      });
+      if (saved.error) throw new Error("The three visuals couldn’t be published. Your saved assignment is unchanged.");
+      return { id: saved.data };
+    }
     const layout = await context.supabase.from("residence_layouts").select("id").eq("id", data.layoutId).single();
     if (layout.error) throw new Error("Choose an available residence.");
     const saved = await context.supabase.from("residence_room_shells").upsert({
@@ -17,6 +26,17 @@ export const publishResidenceArchitecture = createServerFn({ method: "POST" })
       shell_url: data.shellUrl, camera_schematic_url: data.schematicUrl, updated_at: new Date().toISOString(),
     }, { onConflict: "residence_layout_id,room_name" }).select("id").single();
     if (saved.error) throw new Error("The room shell couldn’t be published. Your saved assignment is unchanged.");
+    return saved.data;
+  });
+
+export const publishResidenceFloorplan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ layoutId: z.string().uuid(), floorplanUrl: imageUrl }))
+  .handler(async ({ data, context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const saved = await context.supabase.from("residence_layouts").update({ rendered_floorplan_url: data.floorplanUrl }).eq("id", data.layoutId).select("id").single();
+    if (saved.error) throw new Error("The floor plan couldn’t be published. Your saved plan is unchanged.");
     return saved.data;
   });
 

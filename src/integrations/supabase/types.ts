@@ -15679,6 +15679,17 @@ export type Database = {
           slug: string
         }[]
       }
+      publish_complete_residence_architecture: {
+        Args: {
+          _floorplan_url: string
+          _layout_id: string
+          _room_name: string
+          _room_type: string
+          _schematic_url: string
+          _shell_url: string
+        }
+        Returns: string
+      }
       published_maker_count: { Args: never; Returns: number }
       published_maker_names: { Args: never; Returns: string[] }
       purge_rejected_trade_credentials_dispatch: {

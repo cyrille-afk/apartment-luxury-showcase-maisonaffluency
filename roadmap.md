@@ -1,5 +1,9 @@
 # Roadmap
 
+## Publish all residence visuals
+- [x] Publish shell, rendered camera schematic and full 3D floor plan atomically; add standalone floor-plan publishing beneath the preview, retaining admin checks and existing manager compatibility.
+- [x] 31 tests pass; real admin three-image publish and standalone plan publish succeeded, buyer readback decoded all three images and showed the rendered red camera arrow; existing-plan fallback decoded after reload. Temporary room removed and original residence plan restored; no permanent shell replacement or AI generation.
+
 ## Account mobile-view preference
 - [x] Save explicit Room View/Keyplan choices per account and residence collection, retaining signed-out local fallback; account reads win on return/focus and writes serialize.
 - [x] 18 focused tests pass; real signed-in 390px independent browser contexts restore Keyplan and Room View across devices, show the unchanged empty shell, have no horizontal overflow, and reject a cross-account write. Temporary verification preference removed; no images, furniture or email changed.

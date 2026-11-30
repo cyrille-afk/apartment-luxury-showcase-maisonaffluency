@@ -3,9 +3,13 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn(),from: vi.fn() }));
 vi.mock("@tanstack/react-start",() => ({ createServerFn: () => { const b = { middleware: () => b,inputValidator: () => b,handler: (fn: unknown) => fn };return b; } }));
 vi.mock("@/integrations/supabase/auth-middleware",() => ({ requireSupabaseAuth: {} }));
 import { getSavedResidenceRoom,saveResidenceRoom,listResidenceRoomPackages,listMatchingResidenceRooms } from "./residenceRooms.functions";
-import { applySavedRoomPins } from "./residenceRooms";
+import { applySavedRoomPins, residenceKeyplanUrl } from "./residenceRooms";
 type Handler = (args: { data: unknown;context: { supabase: typeof mocks;userId: string } }) => Promise<unknown>;
 beforeEach(() => vi.resetAllMocks());
+it("uses the existing residence floor plan when the 3D plan is unassigned", () => {
+  expect(residenceKeyplanUrl({ rendered_floorplan_url: null, floorplan_url: "/residence-04.png" })).toBe("/residence-04.png");
+  expect(residenceKeyplanUrl({ rendered_floorplan_url: "https://example.com/3d.png", floorplan_url: "/residence-04.png" })).toBe("https://example.com/3d.png");
+});
 it("only admins can save package-specific room renders",async () => { mocks.rpc.mockResolvedValue({ data: false,error: null });await expect((saveResidenceRoom as unknown as Handler)({ data: {},context: { supabase: mocks,userId: "buyer" } })).rejects.toThrow("Admin access required");expect(mocks.from).not.toHaveBeenCalled(); });
 it("only admins can list residence packages for saving views",async () => { mocks.rpc.mockResolvedValue({ data: false,error: null });await expect((listResidenceRoomPackages as unknown as Handler)({ data: {},context: { supabase: mocks,userId: "buyer" } })).rejects.toThrow("Admin access required");expect(mocks.from).not.toHaveBeenCalled(); });
 function galleryContext(savedRoom = false) {
