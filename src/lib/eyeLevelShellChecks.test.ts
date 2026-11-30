@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { eyeLevelCurvedGlazingInstruction } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { evaluateShellInspection, parseShellInspectionReport, reverseShellInspectionPrompt, reverseShellRetryFeedback, shellInspectionPrompt, shellRetryFeedback, type ShellInspectionReport } from "../../supabase/functions/_shared/eyeLevelShellChecks";
 
 const cues = {
@@ -49,11 +50,17 @@ describe("eye-level shell architecture gate", () => {
     const result = evaluateShellInspection({ ...exactShell, curvedGlazingMatches: false });
     expect(result.passed).toBe(false);
     expect(result.violations).toEqual([expect.objectContaining({ code: "straightened_curve" })]);
+    const promptCurved = eyeLevelCurvedGlazingInstruction(cues);
+    expect(promptCurved).toContain("single, smooth, outward-curving (convex) architectural arc following the balcony edge");
+    expect(promptCurved).toContain("strictly forbid any inward S-curve, wavy glass bend, or projecting inner glass leaf");
     const inspectCurved = shellInspectionPrompt(cues);
     expect(inspectCurved).toContain("REQUIRED CURVED BAY WINDOW CHECK");
     expect(inspectCurved).toContain("straight/linear");
+    expect(inspectCurved).toContain("inward S-curve or wavy glass bend");
+    expect(inspectCurved).toContain("projecting inner glass leaf");
     const retryCurved = shellRetryFeedback(result.violations, exactShell, cues);
-    expect(retryCurved).toContain("genuinely CURVED interior floor-to-ceiling bay window");
+    expect(retryCurved).toContain("single, smooth, outward-curving (convex) architectural arc following the balcony edge");
+    expect(retryCurved).toContain("strictly forbid any inward S-curve, wavy glass bend, or projecting inner glass leaf");
     expect(retryCurved).toContain("NEVER a straight gallery glass wall");
 
     const straightCues = { ...cues, left: "Straight floor-to-ceiling terrace glass windows" };
