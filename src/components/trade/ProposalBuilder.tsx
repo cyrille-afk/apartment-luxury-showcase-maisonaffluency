@@ -47,7 +47,7 @@ import { applySavedRoomPins } from "@/lib/residenceRooms";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROOM_TYPES, validRoomZone, cropRoomPlan, roomCropCamera, type RoomType, type RoomZone } from "@/lib/roomZone";
 import { cameraForRoomCrop, productsForRoomCrop } from "@/lib/roomZoneSelection";
-import { DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, eyeLevelCameraKey, resolveFlooringMaterial, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
+import { activeEyeLevelShell, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, eyeLevelCameraKey, resolveFlooringMaterial, resolveSightlineCues, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, type EyeLevelCamera, type EyeLevelFlooringMaterial, type EyeLevelSightlineCues, type EyeLevelTarget, type ProposalProduct, type ProposalRenderDraft } from "@/lib/proposalRenderDraft";
 import {
   bakeAndUploadFilteredImage,
   bakeImageFiltersToBlob,
@@ -202,9 +202,9 @@ export default function ProposalBuilder({
   const currentShellKey = camera && validEyeLevelCamera(camera) ? eyeLevelCameraKey(cameraPlanUrl, camera) + (roomZone ? JSON.stringify(roomZone) : "") + (activeSightlineCues ? JSON.stringify(activeSightlineCues) : "") + flooringKeySuffix : null;
   const roomProducts = useMemo(() => productsForRoomCrop(selectedProducts, roomZone), [selectedProducts, roomZone]);
   const stagingProducts = renderView === "eye-level" ? roomProducts : selectedProducts;
-  const shellReady = Boolean(eyeLevelShell && (shellSource !== "generated" || sameShellKey(shellKey, currentShellKey)));
-  const proposalBaseUrl = renderView === "eye-level" ? (shellReady ? eyeLevelShell : null) : emptyRoomUrl;
-  const approvedEmptyShell = eyeLevelShell && (shellSource !== "generated" || shellApproved) ? eyeLevelShell : null;
+  const approvedEmptyShell = activeEyeLevelShell(eyeLevelShell, shellSource, shellApproved);
+  const shellMatchesCamera = Boolean(approvedEmptyShell && (shellSource !== "generated" || sameShellKey(shellKey, currentShellKey)));
+  const proposalBaseUrl = renderView === "eye-level" ? approvedEmptyShell : emptyRoomUrl;
   const reverseMasterUrl = approvedEmptyShell || viewResults["eye-level"] || (renderView === "eye-level" ? proposalResult : null);
   const reverseMasterFurnished = !approvedEmptyShell && Boolean(reverseMasterUrl);
   const busy = generating || refining || shellGenerating || shellUploading || exportingPageTwo;
@@ -1782,7 +1782,7 @@ export default function ProposalBuilder({
           <EyeLevelCameraPlan imageUrl={cameraPlanUrl} camera={camera} onChange={updateCamera} disabled={busy} zone={roomZone} onZoneChange={box => changeRoomZone({ ...box,room_type: roomType,room_name: roomName })} filters={effectiveFor(cameraPlanUrl)} sightlineCues={activeSightlineCues} onSightlineCuesChange={setSightlineCues} flooringMaterial={flooringMaterial} onFlooringMaterialChange={setFlooringMaterial} />
           {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}% crop · {roomProducts.length} assigned pieces</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : eyeLevelShell && !shellReady ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
+            <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : approvedEmptyShell && !shellMatchesCamera ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
             {reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight} title="Keep this approved room as visual master and rotate its camera 180° in place"><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? "Reversing Approved Room…" : "Reverse View · 180°"}</Button>}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <PublishResidenceShell shellUrl={approvedEmptyShell} roomName={roomZone.room_name} roomType={roomZone.room_type} disabled={busy || !camera || !validEyeLevelCamera(camera)} filters={effectiveFor(approvedEmptyShell)} prepareImages={async () => {
               if (!approvedEmptyShell || !camera || !user) throw new Error("Approve an empty shell and place its camera first.");
@@ -1795,8 +1795,8 @@ export default function ProposalBuilder({
               ]);
               return { shellUrl, schematicUrl, floorplanUrl, cameraSchematicData: { cropBox: { x: roomZone.x, y: roomZone.y, width: roomZone.width, height: roomZone.height }, cameraPos: { ...camera.position }, targetPos: { ...camera.target }, floorplanUrl: sourceFloorplanUrl } };
             }} />}
-            {isAdmin && rolesLoaded && <SaveResidenceShell url={shellReady ? eyeLevelShell : null} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} proposalFilters={effectiveFor(proposalResult)} />}
-            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={shellReady ? eyeLevelShell : null} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(shellReady ? eyeLevelShell : null)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
+            {isAdmin && rolesLoaded && <SaveResidenceShell url={approvedEmptyShell} proposalUrl={proposalResult} disabled={busy} shellFilters={effectiveFor(approvedEmptyShell)} proposalFilters={effectiveFor(proposalResult)} />}
+            {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <SaveResidenceRoom shellUrl={approvedEmptyShell} renderUrl={proposalResult} zone={roomZone} pieces={roomProducts} disabled={busy} shellFilters={effectiveFor(approvedEmptyShell)} renderFilters={effectiveFor(proposalResult)} onLoadSavedRoom={saved => {
               setEyeLevelShell(saved.shellUrl); setShellKey(currentShellKey); setShellApproved(true); setRenderError(null);
               setSelectedProducts(previous => applySavedRoomPins(previous, saved));
               if (saved.renderUrl) { setViewResults(previous => ({ ...previous, "eye-level": saved.renderUrl })); setProposalResult(saved.renderUrl); }
@@ -1812,10 +1812,9 @@ export default function ProposalBuilder({
           </div>
           {eyeLevelShell ? <EyeLevelPlacementShell url={eyeLevelShell} products={roomProducts} disabled={busy} imageStyle={styleFor(eyeLevelShell)} onTarget={updateTarget} onRemove={lockedProducts?.length ? undefined : removeProduct} /> : <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">{shellGenerating ? "Generating interior…" : "Eye-level shell pending"}</div>}
           {eyeLevelShell && <p className="text-xs text-muted-foreground">{shellSource === "upload" ? "Developer render / room photo" : shellSource === "sandbox" ? "3D Sandbox capture" : "AI-generated shell"}</p>}
-          {eyeLevelShell && !shellReady && <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Camera or plan changed. Keep this room’s existing perspective, or regenerate the shell to apply the new camera.</p>
-            <Button size="sm" variant="outline" disabled={busy || !currentShellKey} onClick={() => { setShellKey(currentShellKey); setRenderError(null); }}><CheckCircle2 className="size-3.5" />Keep this room view</Button>
-          </div>}
+          {approvedEmptyShell && !shellMatchesCamera && (
+            <p className="text-xs text-muted-foreground">Camera, sightlines, or flooring changed since this shell was generated — Generate Proposal uses this room shell, or regenerate to match the updated settings.</p>
+          )}
           <RecentEyeLevelShellsPicker
             localShells={recentShells}
             activeShellUrl={eyeLevelShell}

@@ -12,6 +12,20 @@ export function formatPinProductLabel(name: string): string {
   return name.replace(/\bGUM(?=\s+armchair\b)/gi, "OUM");
 }
 
+/**
+ * Return the active empty eye-level shell usable for proposal staging and saving.
+ * Camera, sightline, or flooring edits after shell approval do not invalidate an
+ * already-approved, uploaded, or sandbox-captured room shell.
+ */
+export function activeEyeLevelShell(
+  shellUrl: string | null | undefined,
+  shellSource: "generated" | "upload" | "sandbox",
+  shellApproved: boolean,
+): string | null {
+  if (!shellUrl) return null;
+  return shellSource !== "generated" || shellApproved ? shellUrl : null;
+}
+
 export function formatPinDimensions(dimensions?: string | null): string {
   if (!dimensions) return "Dimensions unconfirmed";
   const cleaned = dimensions

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraHeading, cameraSideNormals, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, EYE_LEVEL_FLOORING_OPTIONS, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, resolveFlooringMaterial, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
+import { activeEyeLevelShell, cameraHeading, cameraSideNormals, DEFAULT_EYE_LEVEL_FLOORING, defaultSightlineCues, EYE_LEVEL_FLOORING_OPTIONS, eyeLevelCameraKey, formatPinDimensions, formatPinProductLabel, planPoint, resolveFlooringMaterial, restoreProposalRenderDraft, reverseEyeLevelCamera, reverseSightlineCues, sameShellKey, validEyeLevelCamera, requireEyeLevelTargets, validEyeLevelTarget } from "./proposalRenderDraft";
 import { eyeLevelColumnInstruction, eyeLevelCurvedGlazingInstruction, eyeLevelEndWallInstruction, eyeLevelFlooringInstruction, eyeLevelFunctionalRole, eyeLevelReverseShellPrompt, eyeLevelShellPrompt, eyeLevelStagingPrompt, eyeLevelZoneGroupingPrompt, sightlineRequestsColumn, sightlineRequestsCurvedGlazing, sightlineRequestsPassage } from "../../supabase/functions/_shared/eyeLevelPrompt";
 import { EYE_LEVEL_HEIGHT_M, EYE_LEVEL_LENS_MM } from "../../supabase/functions/_shared/eyeLevelCamera";
 const camera = { position: { x: 60, y: 70 }, target: { x: 60, y: 20 } };
@@ -276,5 +276,12 @@ describe("eye-level proposal rules", () => {
 
     expect(restoreProposalRenderDraft({ sourceKey: "plan", flooringMaterial: "herringbone_parquet", products: [] }, "plan")?.flooringMaterial).toBe("herringbone_parquet");
     expect(restoreProposalRenderDraft({ sourceKey: "plan", flooringMaterial: "unknown_material", products: [] }, "plan")?.flooringMaterial).toBeUndefined();
+  });
+  it("keeps an approved, uploaded, or sandbox eye-level shell usable for proposal staging without matching the latest camera key, while blocking unapproved generated shells", () => {
+    expect(activeEyeLevelShell("https://example.com/approved-shell.png", "generated", true)).toBe("https://example.com/approved-shell.png");
+    expect(activeEyeLevelShell("https://example.com/unapproved-shell.png", "generated", false)).toBeNull();
+    expect(activeEyeLevelShell("https://example.com/uploaded-shell.png", "upload", false)).toBe("https://example.com/uploaded-shell.png");
+    expect(activeEyeLevelShell("https://example.com/sandbox-shell.png", "sandbox", false)).toBe("https://example.com/sandbox-shell.png");
+    expect(activeEyeLevelShell(null, "generated", true)).toBeNull();
   });
 });
