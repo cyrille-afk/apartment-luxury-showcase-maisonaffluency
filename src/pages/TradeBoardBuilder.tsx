@@ -61,7 +61,8 @@ import { compileBoardDraftQuote } from "@/lib/boardDraftQuote";
 import { formatMoneyIn } from "@/lib/displayMoney";
 import { DeleteBoardButton } from "@/components/trade/DeleteBoardButton";
 import { SavedMoodBoardBudget } from "@/components/trade/SavedMoodBoardBudget";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { SourceCatalogDrawer } from "@/components/trade/SourceCatalogDrawer";
+import type { SourceCatalogProduct } from "@/lib/sourceCatalogFilter";
 import { moodFolderUrl } from "@/lib/moodFolderEditing";
 
 interface Board {
@@ -103,14 +104,7 @@ interface BoardItem {
   };
 }
 
-interface Product {
-  id: string;
-  product_name: string;
-  brand_name: string;
-  image_url: string | null;
-  image_from_hotspot?: boolean;
-  category: string;
-}
+type Product = SourceCatalogProduct;
 
 type SavedPickFinishes = {
   fabricId?: string | null;
@@ -210,7 +204,6 @@ const TradeBoardBuilder = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const [products, setProducts] = useState<Product[]>([]);
-  const [search, setSearch] = useState("");
   const [copyButtonLabel, setCopyButtonLabel] = useState("Copy Current Link");
   const studioNameFocusRef = useRef<string | null>(null);
   const studioLogoFocusRef = useRef<string | null>(null);
@@ -344,17 +337,15 @@ const TradeBoardBuilder = () => {
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [catalogError, setCatalogError] = useState(false);
   const [addingProduct, setAddingProduct] = useState(false);
-  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
-  const [letterFilter, setLetterFilter] = useState<string | null>(null);
 
-  // Load the full active trade catalog once per dialog open — the A–Z designer
-  // directory and drill-down views are derived client-side from this list.
+  // Load the full active trade catalog once per drawer open — category/subcategory
+  // filters and the A–Z designer directory are derived client-side from this list.
   const loadCatalog = useCallback(async () => {
     if (!user || catalogLoaded) return;
     setCatalogError(false);
     const unique: Product[] = [];
     for (let start = 0; ; start += 500) {
-      const { data, error } = await supabase.from("trade_products").select("id, product_name, brand_name, image_url, category").neq("is_active", false).eq("is_hidden", false).order("brand_name").order("product_name").range(start, start + 499);
+      const { data, error } = await supabase.from("trade_products").select("id, product_name, brand_name, image_url, category, subcategory").neq("is_active", false).eq("is_hidden", false).order("brand_name").order("product_name").range(start, start + 499);
       if (error) { setCatalogError(true); return; }
       unique.push(...(data ?? []));
       if (!data || data.length < 500) break;
@@ -366,51 +357,6 @@ const TradeBoardBuilder = () => {
   }, [user, catalogLoaded]);
 
   useEffect(() => { if (addOpen) loadCatalog(); }, [addOpen, loadCatalog]);
-
-  // Reset drill-down state each time the dialog opens
-  useEffect(() => {
-    if (addOpen) { setSelectedBrand(null); setLetterFilter(null); setSearch(""); }
-  }, [addOpen]);
-
-  const groupedProducts = useMemo(() => {
-    const map = new Map<string, Product[]>();
-    for (const p of products) {
-      const key = p.brand_name || "";
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(p);
-    }
-    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [products]);
-
-  // Designer directory entries: brand name, product count, representative image
-  const designerDirectory = useMemo(() =>
-    groupedProducts.map(([brand, prods]) => ({
-      brand,
-      count: prods.length,
-      image: prods.find(p => p.image_url)?.image_url ?? null,
-    })),
-  [groupedProducts]);
-
-  const availableLetters = useMemo(() =>
-    new Set(designerDirectory.map(d => (d.brand || "#").charAt(0).toUpperCase())),
-  [designerDirectory]);
-
-  const visibleDesigners = useMemo(() =>
-    letterFilter
-      ? designerDirectory.filter(d => (d.brand || "#").charAt(0).toUpperCase() === letterFilter)
-      : designerDirectory,
-  [designerDirectory, letterFilter]);
-
-  const searchResults = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return [];
-    return products.filter(p =>
-      p.product_name?.toLowerCase().includes(q) || p.brand_name?.toLowerCase().includes(q));
-  }, [products, search]);
-
-  const selectedBrandProducts = useMemo(() =>
-    selectedBrand ? (groupedProducts.find(([b]) => b === selectedBrand)?.[1] ?? []) : [],
-  [groupedProducts, selectedBrand]);
 
   const addProduct = async (productId: string) => {
     if (!id || addingProduct || addedIds.has(productId) || clientSafe) return;
@@ -1245,144 +1191,20 @@ const TradeBoardBuilder = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Add products dialog */}
-      <Sheet open={addOpen} onOpenChange={setAddOpen}>
-        <SheetContent className="w-full sm:max-w-2xl h-dvh flex flex-col [&_button]:cursor-pointer">
-          <SheetHeader>
-            <SheetTitle className="font-display pr-10">
-              Source Catalog · {board.title}
-              {addToSubfolder && (
-                <span className="text-sm font-body text-muted-foreground font-normal ml-2">→ {addToSubfolder}</span>
-              )}
-            </SheetTitle>
-          </SheetHeader>
-          <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products…" className="mb-3" />
-          {catalogError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">Catalogue couldn’t load.<Button variant="outline" onClick={() => void loadCatalog()}>Retry</Button></div>}
-          <div className="flex-1 overflow-y-auto min-h-0">
-            {search.trim() ? (
-              /* Global search bypasses the directory entirely */
-              <div className="space-y-1">
-                {searchResults.map(p => (
-                  <button
-                    key={p.id}
-                    disabled={addingProduct || addedIds.has(p.id)}
-                    onClick={() => addProduct(p.id)}
-                    className="w-full flex items-center gap-3 p-2.5 rounded-md hover:bg-muted/50 transition-colors text-left disabled:opacity-40"
-                  >
-                    <div className="w-12 h-12 rounded bg-muted shrink-0 overflow-hidden relative">
-                      {p.image_url ? <img src={p.image_url} alt="" className="w-full h-full object-cover" /> : null}
-                      {p.image_from_hotspot && <HotspotImageBadge className="top-0 left-0 px-1 py-0 text-[8px]" />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-body text-sm text-foreground truncate">{p.product_name}</p>
-                       <p data-trade-sensitive={!clientSafe ? "" : undefined} className="font-body text-xs text-muted-foreground truncate">{clientSafe ? "Curated Collection" : p.brand_name}{p.category ? ` · ${p.category}` : ""}</p>
-                       {!clientSafe && <p data-client-placeholder aria-hidden="true" className="h-3 w-24 bg-muted/60 animate-pulse" />}
-                    </div>
-                    {addedIds.has(p.id) ? (
-                      <Check className="h-4 w-4 text-green-500 shrink-0" />
-                    ) : (
-                      <Plus className="h-4 w-4 text-muted-foreground shrink-0" />
-                    )}
-                  </button>
-                ))}
-                {searchResults.length === 0 && (
-                  <p className="text-center text-muted-foreground text-sm py-8">No matching pieces found</p>
-                )}
-              </div>
-            ) : selectedBrand ? (
-              /* Drill-down: one designer's catalog */
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedBrand(null)}
-                  className="flex items-center gap-1.5 mb-3 font-body text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" /> All Designers & Makers
-                </button>
-                <p className="font-display text-lg text-foreground mb-3">{selectedBrand}</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {selectedBrandProducts.map(p => (
-                    <button
-                      key={p.id}
-                      disabled={addingProduct || addedIds.has(p.id)}
-                      onClick={() => addProduct(p.id)}
-                      className="group rounded-md border border-border/60 overflow-hidden text-left hover:border-foreground/30 transition-colors disabled:opacity-40"
-                    >
-                      <div className="aspect-[4/3] bg-muted overflow-hidden relative">
-                        {p.image_url ? <img src={p.image_url} alt="" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" /> : null}
-                        {p.image_from_hotspot && <HotspotImageBadge className="top-1 left-1 px-1 py-0 text-[8px]" />}
-                        <div className="absolute top-1.5 right-1.5 rounded-full bg-background/80 p-1">
-                          {addedIds.has(p.id) ? (
-                            <Check className="h-3.5 w-3.5 text-green-500" />
-                          ) : (
-                            <Plus className="h-3.5 w-3.5 text-foreground" />
-                          )}
-                        </div>
-                      </div>
-                      <div className="p-2">
-                        <p className="font-body text-xs text-foreground truncate">{p.product_name}</p>
-                        <p className="font-body text-[10px] text-muted-foreground truncate">{p.category}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              /* A–Z directory of Designers & Makers */
-              <div>
-                <div className="flex flex-wrap gap-x-1.5 gap-y-1 mb-4 sticky top-0 bg-popover z-10 py-1">
-                  {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter => {
-                    const enabled = availableLetters.has(letter);
-                    const active = letterFilter === letter;
-                    return (
-                      <button
-                        key={letter}
-                        type="button"
-                        disabled={!enabled}
-                        onClick={() => setLetterFilter(active ? null : letter)}
-                        className={`font-body text-[11px] w-5 h-5 rounded transition-colors ${
-                          active
-                            ? "bg-foreground text-background"
-                            : enabled
-                              ? "text-foreground hover:bg-muted"
-                              : "text-muted-foreground/30 cursor-default"
-                        }`}
-                      >
-                        {letter}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {visibleDesigners.map(d => (
-                    <button
-                      key={d.brand || "unknown"}
-                      type="button"
-                      onClick={() => setSelectedBrand(d.brand)}
-                      className="flex items-center gap-3 p-2 rounded-md border border-border/60 hover:border-foreground/30 transition-colors text-left"
-                    >
-                      <div className="w-10 h-10 rounded bg-muted shrink-0 overflow-hidden">
-                        {d.image ? <img src={d.image} alt="" className="w-full h-full object-cover" /> : null}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-body text-xs uppercase tracking-[0.12em] text-foreground truncate">{d.brand || "Unknown designer"}</p>
-                        <p className="font-body text-[10px] text-muted-foreground">{d.count} {d.count === 1 ? "piece" : "pieces"}</p>
-                      </div>
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    </button>
-                  ))}
-                </div>
-                {visibleDesigners.length === 0 && (
-                  <p className="text-center text-muted-foreground text-sm py-8">No designers under this letter</p>
-                )}
-              </div>
-            )}
-            {!catalogLoaded && products.length === 0 && (
-              <p className="text-center text-muted-foreground text-sm py-8">Loading catalog…</p>
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
+      <SourceCatalogDrawer
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        boardTitle={board.title}
+        addToSubfolder={addToSubfolder}
+        products={products}
+        catalogLoaded={catalogLoaded}
+        catalogError={catalogError}
+        onRetryLoad={() => void loadCatalog()}
+        addedIds={addedIds}
+        addingProduct={addingProduct}
+        clientSafe={clientSafe}
+        onAddProduct={(productId) => void addProduct(productId)}
+      />
     </>
   );
 };
