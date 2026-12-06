@@ -1392,7 +1392,7 @@ const Navigation = (_props: NavigationProps) => {
         <div className="hidden md:flex flex-col items-stretch w-full">
           {/* ROW 1 — wordmark centered independently of its date badge */}
           <div data-header-top-row className="relative flex min-h-16 items-center justify-between border-b border-border/30 py-3">
-            <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-3 xl:gap-4">
+            <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-4 xl:gap-7">
                 <div className="flex shrink-0 items-center gap-2.5 xl:gap-4">
                   {language !== "zh-CN" && (
                     <>
@@ -1402,7 +1402,7 @@ const Navigation = (_props: NavigationProps) => {
                   )}
                   <PublicLanguageSwitcher />
                 </div>
-                <span className="header-utility-divider mx-0.5 h-4 w-px bg-current opacity-25 shrink-0" aria-hidden="true" />
+                <span className="header-utility-divider mx-1 h-4 w-px bg-current opacity-25 shrink-0" aria-hidden="true" />
                 <div
                   className="header-trade-entry flex items-center"
                   onMouseEnter={openTradeMenu}

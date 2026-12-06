@@ -629,17 +629,23 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 @media (min-width: 768px) and (max-width: 1180px) {
   .header-trade-trigger { max-width: 138px; white-space: normal; text-align: left; line-height: 1.2; }
   .global-overlay-header [data-header-top-row] > div:last-child { gap: 10px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 8px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 12px; }
   .header-utility-label { display: none; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .header-trade-trigger { max-width: 112px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 6px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 10px; }
   .global-overlay-header [data-header-top-row] > div:last-child { gap: 6px; }
 }
 @media (min-width: 768px) and (max-width: 899px) {
-  .header-trade-trigger { max-width: 96px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 4px; }
+  .header-trade-trigger { max-width: 88px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 6px; }
+}
+/* 1280–1340: the wordmark has already grown to its largest size while the row is
+   still narrow, so the prompt keeps its two-line form to leave room for the wider
+   gap in front of it. Above this the single line and the full gap both fit. */
+@media (min-width: 1280px) and (max-width: 1340px) {
+  .header-trade-trigger { max-width: 168px; white-space: normal; text-align: left; line-height: 1.2; }
 }
 @media (max-width: 767px) {
   .global-overlay-header { --site-header-height: 6.5rem; }
