@@ -4,6 +4,7 @@ import { X, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORY_LABELS, type JournalCategory } from "@/lib/journal";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface FeaturedArticle {
   slug: string;
@@ -19,10 +20,11 @@ const FeaturedReadBanner = () => {
   const [visible, setVisible] = useState(false);
   const [navHeight, setNavHeight] = useState(96);
   const location = useLocation();
+  const { t } = usePublicLanguage();
 
   // On the homepage the nav is position:fixed, so we need position:fixed too.
   // On journal/article pages the nav is position:sticky in normal flow, so we stay in flow.
-  const isHomepage = location.pathname === "/";
+  const isHomepage = location.pathname === "/" || location.pathname === "/zh";
   const isJournal = location.pathname.startsWith("/journal");
   const isDesigners = location.pathname.startsWith("/designers");
 
@@ -99,7 +101,7 @@ const FeaturedReadBanner = () => {
         className="flex items-center gap-3 min-w-0 group"
       >
         <span className="shrink-0 font-body text-[9px] uppercase tracking-[0.18em] text-primary font-semibold">
-          Featured Read
+          {t("Featured Read")}
         </span>
         <span className="hidden sm:inline text-border/60">|</span>
         <span className="font-display text-sm text-foreground group-hover:text-primary transition-colors truncate">
@@ -113,7 +115,7 @@ const FeaturedReadBanner = () => {
       <button
         onClick={dismiss}
         className="shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
-        aria-label="Dismiss"
+        aria-label={t("Dismiss")}
       >
         <X className="w-3.5 h-3.5" />
       </button>

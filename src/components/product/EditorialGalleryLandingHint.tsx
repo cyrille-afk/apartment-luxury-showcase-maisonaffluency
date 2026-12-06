@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Images } from "lucide-react";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface EditorialGalleryLandingHintProps {
   onClick?: () => void;
@@ -13,6 +14,7 @@ export default function EditorialGalleryLandingHint({
   className,
   tone = "light",
 }: EditorialGalleryLandingHintProps) {
+  const { t } = usePublicLanguage();
   const [visible, setVisible] = useState(true);
   const [mounted, setMounted] = useState(false);
 
@@ -41,7 +43,7 @@ export default function EditorialGalleryLandingHint({
       )}
     >
       {tone !== "hero" && <Images className="h-3.5 w-3.5" />}
-      View Editorial Gallery
+      {t("View Editorial Gallery")}
     </button>
   );
 }

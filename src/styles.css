@@ -1048,6 +1048,22 @@ All colors MUST be HSL.
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+  html[data-public-language="zh-CN"] {
+    --font-display: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  }
+
+  html[data-public-language="zh-CN"] .font-serif {
+    font-family: var(--font-display);
+  }
+
+  html[data-public-language="zh-CN"] .ma-home-hero-primary,
+  html[data-public-language="zh-CN"] .ma-home-hero-secondary,
+  html[data-public-language="zh-CN"] .header-editorial-row,
+  html[data-public-language="zh-CN"] .header-collection-row {
+    letter-spacing: 0.1em;
+  }
+
   .dark {
     --background: 168 15% 12%;
     --foreground: 32 20% 95%;

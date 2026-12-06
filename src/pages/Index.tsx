@@ -6,6 +6,7 @@ import useScrollDepthTracking from "@/hooks/useScrollDepthTracking";
 import { scrollToSection } from "@/lib/scrollToSection";
 import LazyOnVisible from "@/components/LazyOnVisible";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 // Retry wrapper for dynamic imports — handles stale Vite chunks after HMR
 function lazyRetry(factory: () => Promise<{ default: React.ComponentType<any> }>) {
@@ -117,7 +118,7 @@ const isStandaloneHomeLaunch = () => {
   if (typeof window === "undefined") return false;
   const params = new URLSearchParams(window.location.search);
   return (
-    window.location.pathname === "/" &&
+    (window.location.pathname === "/" || window.location.pathname === "/zh") &&
     !window.location.hash &&
     (
       params.get("source") === "pwa" ||
@@ -133,6 +134,7 @@ type IndexProps = {
 
 const Index = ({ categoryMode = false }: IndexProps = {}) => {
   const isMobile = useIsMobile();
+  const { t } = usePublicLanguage();
   const routeIsCategory = categoryMode || isCategoryRoute();
   const [showBanner, setShowBanner] = useState(false);
   const [showNavigation, setShowNavigation] = useState(true);
@@ -451,7 +453,7 @@ const Index = ({ categoryMode = false }: IndexProps = {}) => {
       )}
 
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:rounded focus:shadow-lg focus:border focus:border-border font-body text-sm">
-        Skip to main content
+        {t("Skip to main content")}
       </a>
       <main id="main-content" className="min-h-[100dvh] overflow-x-hidden">
         {/* Hero, gallery, interludes are skipped on /products-category/* so the

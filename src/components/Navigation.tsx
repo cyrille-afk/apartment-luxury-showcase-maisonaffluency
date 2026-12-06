@@ -59,6 +59,9 @@ const GalleryDetailsFloatingNav = React.lazy(() => import("@/components/GalleryD
 // useFeaturedPublicDocument import removed — AD free-download flow discontinued.
 import ShippingDestinationSwitcher from "@/components/ShippingDestinationSwitcher";
 import CartNavButton from "@/components/CartNavButton";
+import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { isPublicHomePath } from "@/lib/publicLanguage";
 const logoIcon = cloudinaryUrl("affluency-logo-icon_mpchum", { width: 200, quality: "auto", crop: "fill" });
 
 type RoomNavKey = "living" | "dining" | "bedroom" | "lighting" | "office" | "decor";
@@ -160,6 +163,7 @@ const preloadRoomMenuPhotos = () => {
 // Scene data is shared with the Room Experience landing page via
 // src/lib/roomPreviewScenes.ts so menu and page never drift apart.
 const RoomVisualPreview = ({ room, selectedRoomSlug, preparedScene, onPieceNavigate, onRoomNavigate }: { room: RoomNavKey; selectedRoomSlug?: string; preparedScene?: RoomPreviewScene; onPieceNavigate: (href: string) => void; onRoomNavigate: (slug: string) => void }) => {
+  const { t } = usePublicLanguage();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(false);
   const [photoReady, setPhotoReady] = useState(false);
@@ -199,11 +203,11 @@ const RoomVisualPreview = ({ room, selectedRoomSlug, preparedScene, onPieceNavig
               </span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="top" align="center" sideOffset={2} onOpenAutoFocus={(event) => event.preventDefault()} className="pointer-events-none w-auto rounded-none border-border bg-background/95 px-3 py-1.5 font-body text-xs font-light tracking-tight text-foreground shadow-sm">Discover Curation</PopoverContent>
+          <PopoverContent side="top" align="center" sideOffset={2} onOpenAutoFocus={(event) => event.preventDefault()} className="pointer-events-none w-auto rounded-none border-border bg-background/95 px-3 py-1.5 font-body text-xs font-light tracking-tight text-foreground shadow-sm">{t("Discover Curation")}</PopoverContent>
         </Popover>
        </div>
       <div className="w-full border-t border-border/40 pt-4">
-        <div className="mb-4 text-center font-body text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">Curated alternatives</div>
+        <div className="mb-4 text-center font-body text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">{t("Curated alternatives")}</div>
             <div className={cn("grid w-full grid-cols-3 gap-x-4 gap-y-6 bg-background transition-all duration-300", readyPieceSources === pieceSources && !scene.pending ? "opacity-100" : "opacity-0")}>
             {scene.pieces.map((piece, index) => (
               <a key={piece.src} href={piece.href} aria-disabled={!piece.href}
@@ -224,7 +228,7 @@ const RoomVisualPreview = ({ room, selectedRoomSlug, preparedScene, onPieceNavig
       </div>
     </div>
     <p className="mt-5 w-full max-w-md border-t border-border/40 pt-4 text-center font-body text-[11px] font-bold leading-relaxed text-crimson-black">
-      Leverage our global designers network and sourcing capabilities to elevate your portfolio of projects
+      {t("Leverage our global designers network and sourcing capabilities to elevate your portfolio of projects")}
     </p>
   </div>
   );
@@ -256,6 +260,7 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
   onFullCatalogue: () => void;
   onPieceNavigate: (href: string) => void;
 }) => {
+  const { t } = usePublicLanguage();
   const menu = PRODUCT_NAV.find((m) => m.key === menuKey) ?? PRODUCT_NAV[0];
   const showShopByRoom = menuKey === "rooms";
   const isProductGrid = menuKey !== "rooms" && menuKey !== "furniture";
@@ -273,18 +278,18 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
     <div data-header-panel className="relative flex min-h-[470px] items-start overflow-visible bg-[hsl(var(--collection-card-canvas))]">
       <div className="w-56 shrink-0 self-stretch border-r border-border/60 py-6 pl-6 pr-4">
         <button type="button" onClick={onFullCatalogue} className="group -mx-3 -my-2 flex w-[calc(100%+1.5rem)] flex-col items-start px-3 py-3 text-left transition-colors hover:bg-[hsl(var(--accent))]/40 focus-visible:outline-hidden">
-          <span className="font-display text-sm font-bold uppercase tracking-[0.18em] text-foreground group-hover:text-primary">All Categories</span>
-          <span className="mt-1 font-body text-[10px] italic tracking-wide text-muted-foreground">Full Catalogue{typeof rawCatalogCount === "number" ? ` (${rawCatalogCount})` : ""}</span>
+          <span className="font-display text-sm font-bold uppercase tracking-[0.18em] text-foreground group-hover:text-primary">{t("All Categories")}</span>
+          <span className="mt-1 font-body text-[10px] italic tracking-wide text-muted-foreground">{t("Full Catalogue")}{typeof rawCatalogCount === "number" ? ` (${rawCatalogCount})` : ""}</span>
         </button>
         {menu.links.length > 0 && (<>
         <div className="mb-5 mt-5 border-b border-border/50" />
         <Button type="button" variant="ghost" onClick={() => onCategoryLink(menu.category, menu.subcategory)} className="mb-3 h-auto justify-start rounded-none px-0 py-1 font-body text-xs font-semibold uppercase tracking-widest text-foreground hover:bg-transparent">
-          {menu.title}
+          {t(menu.title)}
         </Button>
         <div className="ml-1.5 flex flex-col border-l border-border/60 pl-4">
           {menu.links.map((link) => (
             <Button key={link.label} type="button" variant="ghost" onClick={() => onCategoryLink(link.category, link.subcategory)} className="group flex min-h-8 h-auto w-full items-center justify-between gap-2 whitespace-normal rounded-sm px-2 py-1.5 text-left font-body text-xs font-normal text-muted-foreground hover:bg-transparent hover:font-medium hover:text-foreground">
-              <span className="flex-1">{link.label}</span>
+              <span className="flex-1">{t(link.label)}</span>
               {typeof counts?.[link.label] === "number" && counts[link.label] > 0 && (
                 <span className="text-[9px] font-normal tabular-nums tracking-wider text-muted-foreground/70">{counts[link.label]}</span>
               )}
@@ -295,7 +300,7 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
         </>)}
         {showShopByRoom && (<>
         <div className="mb-4 mt-6 border-b border-border/50" />
-        <div className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-muted-foreground">Shop By Room</div>
+        <div className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("Shop By Room")}</div>
         <div className="flex flex-col">
           {SHOP_BY_ROOM_LINKS.map((room) => (
             <Button key={room.slug} type="button" variant="ghost"
@@ -303,7 +308,7 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
               onClick={() => onRoomNavigate(room.slug)}
               className="h-auto min-h-8 justify-start gap-2.5 rounded-none px-0 py-1 text-left font-body text-xs uppercase tracking-widest hover:bg-transparent">
               <span className={cn("size-1.5 shrink-0 rounded-full transition-all", previewRoom === room.slug ? "scale-100 bg-foreground" : "scale-0")} />
-              <span className={cn("tracking-wider", previewRoom === room.slug ? "font-semibold text-foreground" : "font-medium text-muted-foreground/80")}>{room.label}</span>
+              <span className={cn("tracking-wider", previewRoom === room.slug ? "font-semibold text-foreground" : "font-medium text-muted-foreground/80")}>{t(room.label)}</span>
             </Button>
           ))}
         </div>
@@ -325,6 +330,7 @@ interface RoomDropdownPanelProps {
 }
 
 const RoomDropdownPanel = ({ room, activeCategory, onSelectCategory, onCategoryNavigate, onRoomNavigate, onFullCatalogue, onPieceNavigate }: RoomDropdownPanelProps) => {
+  const { t } = usePublicLanguage();
   const [selectedRoom, setSelectedRoom] = useState(0);
   // Single active category: opening one closes any other (across all rooms).
   const [openCategoryKey, setOpenCategoryKey] = useState<string | null>(null);
@@ -345,14 +351,14 @@ const RoomDropdownPanel = ({ room, activeCategory, onSelectCategory, onCategoryN
           className="group -mx-3 -my-2 flex w-[calc(100%+1.5rem)] flex-col items-start rounded-none px-3 py-3 text-left transition-colors duration-200 hover:bg-[hsl(var(--accent))]/40 focus-visible:bg-[hsl(var(--accent))]/40 focus-visible:outline-hidden"
         >
           <span className="font-display text-sm font-bold uppercase tracking-[0.18em] text-foreground transition-colors group-hover:text-primary">
-            All Categories
+            {t("All Categories")}
           </span>
           <span className="mt-1 font-body text-[10px] italic tracking-wide text-muted-foreground transition-colors group-hover:text-foreground">
-            Full Catalogue{typeof rawCatalogCount === "number" ? ` (${rawCatalogCount})` : ""}
+            {t("Full Catalogue")}{typeof rawCatalogCount === "number" ? ` (${rawCatalogCount})` : ""}
           </span>
         </button>
         <div className="mb-6 mt-5 border-b border-border/50" />
-        <div className="mb-6 font-body text-xs font-bold uppercase tracking-widest text-muted-foreground">Shop By Room</div>
+        <div className="mb-6 font-body text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("Shop By Room")}</div>
         <div className="flex flex-col">
           {roomFlyouts[room]?.map((link, index) => {
             const categories = roomNavigation[room];
@@ -363,7 +369,7 @@ const RoomDropdownPanel = ({ room, activeCategory, onSelectCategory, onCategoryN
               <div className="flex items-center gap-2.5 border-b border-border pb-2">
                 <Button type="button" variant="ghost" onClick={() => (selectedRoom === index ? onRoomNavigate(link.slug) : setSelectedRoom(index))} className="h-auto min-h-8 justify-start gap-2.5 rounded-none px-0 py-1 text-left font-body text-xs uppercase tracking-widest hover:bg-transparent">
                   <span className={cn("size-1.5 shrink-0 rounded-full transition-all duration-200", selectedRoom === index ? "scale-100 bg-foreground" : "scale-0 bg-transparent")} />
-                  <span className={cn("tracking-wider transition-colors hover:opacity-80", selectedRoom === index ? "font-semibold text-foreground" : "font-medium text-muted-foreground/80")}>{link.label}</span>
+                  <span className={cn("tracking-wider transition-colors hover:opacity-80", selectedRoom === index ? "font-semibold text-foreground" : "font-medium text-muted-foreground/80")}>{t(link.label)}</span>
                 </Button>
               </div>
               {roomOpen && (
@@ -380,7 +386,7 @@ const RoomDropdownPanel = ({ room, activeCategory, onSelectCategory, onCategoryN
                         aria-expanded={hasItems ? isOpen : undefined}
                         className={cn("group flex min-h-8 h-auto w-full items-center justify-between gap-2 whitespace-normal rounded-sm px-2 py-1.5 text-left font-body text-xs transition-all hover:bg-transparent hover:font-medium hover:text-foreground", isOpen ? "font-medium text-foreground" : "font-normal text-muted-foreground")}
                       >
-                        <span className="flex-1">{item.label}</span>
+                        <span className="flex-1">{t(item.label)}</span>
                         {typeof roomCounts?.[item.category] === "number" && roomCounts[item.category] > 0 && (
                           <span className="text-[9px] font-normal tabular-nums tracking-wider text-muted-foreground/70">{roomCounts[item.category]}</span>
                         )}
@@ -390,7 +396,7 @@ const RoomDropdownPanel = ({ room, activeCategory, onSelectCategory, onCategoryN
                         <div className="mb-2 ml-2 mt-1 flex flex-col border-l border-border/40 pl-4 animate-fade-in">
                           {item.subcategories.map((subcategory) => (
                             <Button key={subcategory} type="button" variant="ghost" onClick={() => onCategoryNavigate(link.slug, item.category, subcategory)} className="min-h-7 h-auto w-full justify-start whitespace-normal rounded-none px-0 py-1 text-left font-body text-xs font-normal leading-snug text-muted-foreground hover:bg-transparent hover:text-foreground">
-                              {subcategory}
+                              {t(subcategory)}
                             </Button>
                           ))}
                         </div>
@@ -467,6 +473,7 @@ interface NavigationProps {
 }
 
 const Navigation = (_props: NavigationProps) => {
+  const { language, t, homePath } = usePublicLanguage();
   // Menu catalogue warm-up is deferred: it starts on the first header
   // interaction, or once the browser is idle after load on desktop widths.
   // Running it during startup blocked the homepage main thread (mobile TBT).
@@ -540,10 +547,11 @@ const Navigation = (_props: NavigationProps) => {
   const { count: favCount } = useWishlist();
   const navigate = useNavigate();
   const location = useLocation();
+  const isHome = isPublicHomePath(location.pathname);
   const isOnCategoryRoute = location.pathname.startsWith("/products-category/");
   const isRouteActive = (href: string) => {
     if (!href.startsWith("/")) return false;
-    if (href === "/") return location.pathname === "/";
+    if (href === "/") return isHome;
     // Designers nav should NOT light up while browsing /products-category/*
     // — that's handled by the "All Categories" mega-menu trigger instead.
     if (href === "/designers" && isOnCategoryRoute) return false;
@@ -778,7 +786,7 @@ const Navigation = (_props: NavigationProps) => {
   }, []);
 
   useEffect(() => {
-    if (isOpen || !pendingSection || window.location.pathname !== "/") return;
+    if (isOpen || !pendingSection || !isPublicHomePath(window.location.pathname)) return;
 
     return deferHashScrollUntilSheetClosed({
       id: pendingSection,
@@ -791,8 +799,8 @@ const Navigation = (_props: NavigationProps) => {
 
   const scrollToTop = () => {
     sessionStorage.removeItem("__scroll_y");
-    if (window.location.pathname !== "/") {
-      navigate("/");
+    if (!isPublicHomePath(window.location.pathname)) {
+      navigate(homePath);
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -824,9 +832,9 @@ const Navigation = (_props: NavigationProps) => {
     const id = href.replace(/^#/, "");
 
     // If not on the homepage, navigate there first with the hash
-    if (window.location.pathname !== "/") {
+    if (!isPublicHomePath(window.location.pathname)) {
       closeMobileMenu();
-      navigate(`/${href}`);
+      navigate(`${homePath}${href}`);
       return;
     }
 
@@ -863,7 +871,7 @@ const Navigation = (_props: NavigationProps) => {
           activeMegaCat === cat && !activeMegaSub ? "text-foreground" : "text-foreground/90 hover:text-foreground"
         )}
       >
-        {cat}
+        {t(cat)}
       </button>
       {SUBCATEGORY_MAP[cat] && (
         <div className="flex flex-col space-y-1 group/list">
@@ -890,7 +898,7 @@ const Navigation = (_props: NavigationProps) => {
                 activeMegaSub === sub && activeMegaCat === cat ? "text-foreground opacity-100" : ""
               )}
             >
-              {sub}
+              {t(sub)}
             </button>
           ))}
         </div>
@@ -988,7 +996,7 @@ const Navigation = (_props: NavigationProps) => {
     {anyDropdownOpen && (
       <NavigationBackdrop onDismiss={closeAllDropdowns} />
     )}
-    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={location.pathname === "/" ? "true" : "false"} data-designers-page={location.pathname === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
+    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={location.pathname === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
       <div className="mx-auto w-full max-w-[1500px] px-6">
         {/* Mobile: single row */}
@@ -997,7 +1005,7 @@ const Navigation = (_props: NavigationProps) => {
             {/* Left-side group: burger + flag; fixed width to mirror right group so the logo stays dead-center */}
             <div className="relative z-10 flex items-center gap-0 w-[88px] xsp:w-[96px] shrink-0 -ml-2 xsp:-ml-1">
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-12 w-12 text-primary" aria-label="Toggle menu">
+                <Button variant="ghost" size="icon" className="h-12 w-12 text-primary" aria-label={t("Toggle menu")}>
                   {isOpen ? <X className="h-8 w-8" strokeWidth={3} /> : <Menu className="h-8 w-8" strokeWidth={3} />}
                 </Button>
               </SheetTrigger>
@@ -1031,22 +1039,22 @@ const Navigation = (_props: NavigationProps) => {
               {tradePartner ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="font-body text-xs text-primary">Studio</Button>
+                    <Button variant="ghost" size="sm" className="font-body text-xs text-primary">{t("Studio")}</Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="bg-background border border-border">
-                    <DropdownMenuItem onClick={() => navigate("/trade")} className="font-body cursor-pointer">Go to Studio</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate("/trade/quotes")} className="font-body cursor-pointer">My Quotes</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/trade")} className="font-body cursor-pointer">{t("Go to Studio")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/trade/quotes")} className="font-body cursor-pointer">{t("My Quotes")}</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => void handleTradeSignOut()} className="font-body cursor-pointer text-destructive">Sign Out</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => void handleTradeSignOut()} className="font-body cursor-pointer text-destructive">{t("Sign Out")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My account"><User className="size-5" strokeWidth={1.5} /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => navigate("/favorites")}>My Favorites & Folders</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/favorites")}>{t("My Favorites & Folders")}</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => void handlePublicSignOut()}>Sign Out</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => void handlePublicSignOut()}>{t("Sign Out")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : <button
@@ -1079,7 +1087,7 @@ const Navigation = (_props: NavigationProps) => {
 
             <SheetContent side="left" className="w-full overflow-y-auto flex flex-col" aria-describedby={undefined}>
               <div className="sr-only">
-                <h2>Navigation Menu</h2>
+                <h2>{t("Navigation Menu")}</h2>
               </div>
               {/* Header branding visible in menu */}
               <div className="flex flex-col items-center pt-2 pb-4 border-b border-border/30 mb-6">
@@ -1094,6 +1102,9 @@ const Navigation = (_props: NavigationProps) => {
                   <span className="h-px w-6 bg-foreground" />
                 </div>
               </div>
+              <div className="mb-3 flex justify-end">
+                <PublicLanguageSwitcher onSelect={closeMobileMenu} />
+              </div>
               <div className="flex flex-col gap-0 pb-40">
                 {/* New In — first */}
                 <button
@@ -1101,7 +1112,7 @@ const Navigation = (_props: NavigationProps) => {
                   className="font-body text-[15px] uppercase tracking-wide text-left transition-colors py-2.5 w-full flex items-center justify-between text-[hsl(var(--gold))] hover:text-primary font-bold animate-fade-in opacity-0"
                   style={{ animationDelay: `0ms`, animationFillMode: 'forwards' }}
                 >
-                  New In
+                  {t("New In")}
                   <ChevronRight className="h-4 w-4" />
                 </button>
 
@@ -1116,7 +1127,7 @@ const Navigation = (_props: NavigationProps) => {
                   >
                     <span className="flex items-center gap-1.5">
                       <LayoutGrid className="h-3.5 w-3.5 text-[hsl(var(--accent))]" />
-                      All Categories
+                      {t("All Categories")}
                     </span>
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -1129,7 +1140,7 @@ const Navigation = (_props: NavigationProps) => {
                     className="font-body text-[15px] uppercase tracking-wide text-left transition-colors py-2.5 w-full flex items-center justify-between text-foreground hover:text-primary font-semibold animate-fade-in opacity-0"
                     style={{ animationDelay: `${(index + 2) * 120}ms`, animationFillMode: 'forwards' }}
                   >
-                    {item.mobileLabel}
+                    {t(item.mobileLabel)}
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 ))}
@@ -1140,7 +1151,7 @@ const Navigation = (_props: NavigationProps) => {
                   className="font-body text-[15px] uppercase tracking-wide text-left transition-colors py-2.5 w-full flex items-center justify-between text-foreground hover:text-primary font-semibold animate-fade-in opacity-0"
                   style={{ animationDelay: `${(visibleLeftNavItems.length + 2) * 120}ms`, animationFillMode: 'forwards' }}
                 >
-                  Journal
+                  {t("Journal")}
                   <ChevronRight className="h-4 w-4" />
                 </button>
 
@@ -1155,7 +1166,7 @@ const Navigation = (_props: NavigationProps) => {
                   >
                     <span className="flex items-center gap-2">
                       <Heart className="h-4 w-4" />
-                      My Favorites
+                      {t("My Favorites")}
                       {favCount > 0 && (
                         <span className="min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold leading-none px-1">
                           {favCount}
@@ -1171,7 +1182,7 @@ const Navigation = (_props: NavigationProps) => {
                     >
                       <span className="flex items-center gap-2">
                         <Pin className="h-4 w-4" />
-                        My Selection
+                        {t("My Selection")}
                         <span className="min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold leading-none px-1">
                           {pinItems.length}
                         </span>
@@ -1189,7 +1200,7 @@ const Navigation = (_props: NavigationProps) => {
                   >
                     <span className="flex items-center gap-2">
                       <Crown className="h-4 w-4" />
-                      Private Collector Access
+                      {t("Private Collector Access")}
                     </span>
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -1206,7 +1217,7 @@ const Navigation = (_props: NavigationProps) => {
                     className="font-body text-[15px] uppercase tracking-wide text-left transition-colors py-2.5 w-full flex items-center justify-between text-foreground hover:text-primary font-semibold"
                   >
                     <span className="flex items-center gap-1.5">
-                      {tradePartner ? "Trade Dashboard" : "Trade"}
+                      {tradePartner ? t("Trade Dashboard") : t("Trade")}
                       <span aria-hidden="true" className="inline-flex items-center rounded-full border border-[hsl(var(--gold))]/30 bg-[hsl(var(--gold))]/10 px-1.5 py-0.5 font-body text-[8px] font-semibold uppercase leading-none tracking-[0.15em] text-[hsl(var(--gold))]">PRO</span>
                     </span>
 
@@ -1219,28 +1230,28 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex min-h-[48px] items-center gap-3 text-left font-body text-[15px] text-foreground transition-colors active:text-primary"
                       >
                         <Briefcase className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        Studio
+                        {t("Studio")}
                       </button>
                       <button
                         onClick={() => { closeMobileMenu(); navigate("/trade/quotes"); }}
                         className="flex min-h-[48px] items-center gap-3 text-left font-body text-[15px] text-foreground transition-colors active:text-primary"
                       >
                         <BookOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        My Quotes
+                        {t("My Quotes")}
                       </button>
                       <button
                         onClick={requestTradeSignOut}
                         className="flex min-h-[48px] items-center gap-3 text-left font-body text-[15px] text-destructive transition-colors"
                       >
                         <LogOut className="h-4 w-4 shrink-0" />
-                        Sign Out
+                        {t("Sign Out")}
                       </button>
                     </div>
                   ) : (
                     <div className="ml-4 mb-1 border-l border-border/30 pl-4 flex flex-col">
-                      <button onClick={() => { closeMobileMenu(); handleNavClick("/trade/login"); }} className="text-left font-body text-[12px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors py-2 font-semibold">Sign-In</button>
-                      <button onClick={() => { closeMobileMenu(); handleNavClick("/trade-program?intent=apply"); }} className="text-left font-body text-[12px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors py-2 font-semibold">Join</button>
-                      <button onClick={() => { closeMobileMenu(); setServicesOpen(true); }} className="text-left font-body text-[12px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors py-2 font-semibold">Request Services</button>
+                      <button onClick={() => { closeMobileMenu(); handleNavClick("/trade/login"); }} className="text-left font-body text-[12px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors py-2 font-semibold">{t("Sign-In")}</button>
+                      <button onClick={() => { closeMobileMenu(); handleNavClick("/trade-program?intent=apply"); }} className="text-left font-body text-[12px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors py-2 font-semibold">{t("Join")}</button>
+                      <button onClick={() => { closeMobileMenu(); setServicesOpen(true); }} className="text-left font-body text-[12px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors py-2 font-semibold">{t("Request Services")}</button>
                     </div>
                   ))}
                 </div>
@@ -1253,7 +1264,7 @@ const Navigation = (_props: NavigationProps) => {
                   className="flex flex-col items-center gap-1 text-foreground hover:text-primary transition-colors"
                 >
                   {tradePartner ? <Briefcase className="h-5 w-5" /> : <User className="h-5 w-5" />}
-                  <span className="font-body text-[9px] uppercase tracking-[0.15em] font-semibold">{tradePartner ? "Studio" : "My Account"}</span>
+                  <span className="font-body text-[9px] uppercase tracking-[0.15em] font-semibold">{tradePartner ? t("Studio") : t("My Account")}</span>
                 </button>
                 <button
                   onClick={() => { closeMobileMenu(); navigate("/favorites"); }}
@@ -1265,7 +1276,7 @@ const Navigation = (_props: NavigationProps) => {
                       {favCount}
                     </span>
                   )}
-                  <span className="font-body text-[9px] uppercase tracking-[0.15em] font-semibold">Wishlist</span>
+                  <span className="font-body text-[9px] uppercase tracking-[0.15em] font-semibold">{t("Wishlist")}</span>
                 </button>
                 <a
                   href="https://wa.me/6591393850"
@@ -1295,7 +1306,7 @@ const Navigation = (_props: NavigationProps) => {
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <span className="flex-1 text-center font-body text-sm uppercase tracking-[0.2em] font-semibold">
-                    All Categories
+                    {t("All Categories")}
                   </span>
                   <div className="w-6" />
                 </div>
@@ -1308,7 +1319,7 @@ const Navigation = (_props: NavigationProps) => {
                         onClick={() => setExpandedCategory(expandedCategory === cat ? null : cat)}
                         className="text-left font-body text-[15px] uppercase tracking-wide transition-colors py-3.5 w-full text-foreground hover:text-primary font-semibold flex items-center justify-between"
                       >
-                        {cat}
+                        {t(cat)}
                         <ChevronRight className={`h-4 w-4 transition-transform duration-200 ${expandedCategory === cat ? "rotate-90" : ""}`} />
                       </button>
                       {expandedCategory === cat && SUBCATEGORY_MAP[cat]?.length > 0 && (
@@ -1320,7 +1331,7 @@ const Navigation = (_props: NavigationProps) => {
                             }}
                             className="block w-full text-left text-[13px] tracking-[0.1em] font-body text-foreground hover:text-primary transition-colors py-2 pl-4 font-semibold"
                           >
-                            All {cat}
+                            {language === "zh-CN" ? `全部${t(cat)}` : `All ${cat}`}
                           </button>
                           {SUBCATEGORY_MAP[cat].map(sub => (
                             <button
@@ -1331,7 +1342,7 @@ const Navigation = (_props: NavigationProps) => {
                               }}
                               className="block w-full text-left text-[13px] tracking-[0.1em] font-body text-muted-foreground hover:text-foreground transition-colors py-2 pl-4"
                             >
-                              {sub}
+                              {t(sub)}
                             </button>
                           ))}
                         </div>
@@ -1346,7 +1357,7 @@ const Navigation = (_props: NavigationProps) => {
                       }}
                       className="font-body text-[10px] uppercase tracking-[0.15em] transition-all duration-300 px-4 py-1.5 rounded-full bg-background border border-border hover:border-foreground text-muted-foreground hover:text-foreground"
                     >
-                      Clear All
+                      {t("Clear All")}
                     </button>
                   </div>
                 </div>
@@ -1367,13 +1378,13 @@ const Navigation = (_props: NavigationProps) => {
         </div>
 
         <div data-header-editorial-row className="header-editorial-row md:hidden">
-          <Button variant="ghost" className="group cursor-pointer" onClick={() => handleNavClick("/designers")}><span className="link-underline-grow">Designers</span></Button>
-          <Button variant="ghost" className="group cursor-pointer" onClick={() => handleNavClick("/gallery")}><span className="link-underline-grow">Our Gallery</span></Button>
-          <Button variant="ghost" className="group cursor-pointer" onClick={() => handleNavClick("/journal")}><span className="link-underline-grow">Journal</span></Button>
+          <Button variant="ghost" className="group cursor-pointer" onClick={() => handleNavClick("/designers")}><span className="link-underline-grow">{t("Designers")}</span></Button>
+          <Button variant="ghost" className="group cursor-pointer" onClick={() => handleNavClick("/gallery")}><span className="link-underline-grow">{t("Our Gallery")}</span></Button>
+          <Button variant="ghost" className="group cursor-pointer" onClick={() => handleNavClick("/journal")}><span className="link-underline-grow">{t("Journal")}</span></Button>
         </div>
         <div className="header-mobile-collections md:hidden" aria-label="Product collections">
           {(["living", "dining", "bedroom", "office", "lighting", "decor"] as RoomNavKey[]).map((room) => (
-            <Button key={room} variant="ghost" onClick={() => navigateToRoom(room === "living" ? "living-room" : room === "dining" ? "dining-room" : room)}>{room}</Button>
+            <Button key={room} variant="ghost" onClick={() => navigateToRoom(room === "living" ? "living-room" : room === "dining" ? "dining-room" : room)}>{t(room)}</Button>
           ))}
         </div>
 
@@ -1397,7 +1408,7 @@ const Navigation = (_props: NavigationProps) => {
                     style={{ fontSize: "17px" }}
                     className="group/trade header-trade-trigger flex h-auto items-center gap-1.5 rounded-none p-0 font-body text-foreground hover:bg-transparent py-2"
                   >
-                    <span className="link-underline-grow italic font-medium" style={{ fontSize: "17px" }}>Are you a designer or architect?</span>
+                    <span className="link-underline-grow italic font-medium" style={{ fontSize: "17px" }}>{t("Are you a designer or architect?")}</span>
                   </Button>
 
                   <div
@@ -1413,19 +1424,19 @@ const Navigation = (_props: NavigationProps) => {
                     <div className="w-[300px] border border-border bg-background py-6 px-8 shadow-lg flex flex-col gap-4">
                       {tradePartner ? (
                         <>
-                          <Button variant="ghost" role="menuitem" onClick={() => { setTradeMenuOpen(false); navigate("/trade"); }} className="h-auto justify-start rounded-none p-0 text-left font-body text-sm text-foreground hover:bg-transparent hover:text-muted-foreground">Go to Studio</Button>
-                          <Button variant="ghost" role="menuitem" onClick={() => { setTradeMenuOpen(false); navigate("/trade/quotes"); }} className="h-auto justify-start rounded-none p-0 text-left font-body text-sm text-foreground hover:bg-transparent hover:text-muted-foreground">My Quotes</Button>
-                          <Button variant="ghost" role="menuitem" onClick={() => void handleTradeSignOut()} className="h-auto justify-start rounded-none p-0 text-left font-body text-sm text-foreground hover:bg-transparent hover:text-muted-foreground">Sign Out</Button>
+                          <Button variant="ghost" role="menuitem" onClick={() => { setTradeMenuOpen(false); navigate("/trade"); }} className="h-auto justify-start rounded-none p-0 text-left font-body text-sm text-foreground hover:bg-transparent hover:text-muted-foreground">{t("Go to Studio")}</Button>
+                          <Button variant="ghost" role="menuitem" onClick={() => { setTradeMenuOpen(false); navigate("/trade/quotes"); }} className="h-auto justify-start rounded-none p-0 text-left font-body text-sm text-foreground hover:bg-transparent hover:text-muted-foreground">{t("My Quotes")}</Button>
+                          <Button variant="ghost" role="menuitem" onClick={() => void handleTradeSignOut()} className="h-auto justify-start rounded-none p-0 text-left font-body text-sm text-foreground hover:bg-transparent hover:text-muted-foreground">{t("Sign Out")}</Button>
                         </>
                       ) : <>
                       <button role="menuitem" onClick={() => { setTradeMenuOpen(false); setMegaMenuOpen(false); handleNavClick("/trade/login"); }} className="text-left font-body text-sm text-foreground hover:text-muted-foreground transition-colors">
-                        Affluency Trade Program Sign-In
+                        {t("Affluency Trade Program Sign-In")}
                       </button>
                       <button role="menuitem" onClick={() => { setTradeMenuOpen(false); setMegaMenuOpen(false); handleNavClick("/trade-program?intent=apply"); }} className="text-left font-body text-sm text-foreground hover:text-muted-foreground transition-colors">
-                        Join The Affluency Trade Program
+                        {t("Join The Affluency Trade Program")}
                       </button>
                       <button role="menuitem" onClick={() => { setTradeMenuOpen(false); setServicesOpen(true); }} className="text-left font-body text-sm text-foreground hover:text-muted-foreground transition-colors">
-                        Request Affluency Trade Services
+                        {t("Request Affluency Trade Services")}
                       </button>
                       </>}
                     </div>
@@ -1455,17 +1466,17 @@ const Navigation = (_props: NavigationProps) => {
 
             <div className="relative z-20 flex shrink-0 items-center gap-5">
 
+              <PublicLanguageSwitcher />
 
-
-              <Button asChild variant="ghost" className="flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs text-foreground hover:bg-transparent"><Link to="/search" aria-label="Search" title="Search" onClick={closeAllDropdowns}><span className="header-utility-label">Search</span><Search className="size-4" strokeWidth={1.25} /></Link></Button>
-              <CartNavButton label="Cart" />
+              <Button asChild variant="ghost" className="flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs text-foreground hover:bg-transparent"><Link to="/search" aria-label={t("Search")} title={t("Search")} onClick={closeAllDropdowns}><span className="header-utility-label">{t("Search")}</span><Search className="size-4" strokeWidth={1.25} /></Link></Button>
+              <CartNavButton label={t("Cart")} />
               <div ref={setAccountMenuAnchor} className="header-account-entry">
               <DropdownMenu modal={false} open={accountMenuOpen} onOpenChange={(open) => { cancelAccountMenuClose(); setAccountMenuOpen(open); if (open) setTradeMenuOpen(false); }}>
                 <DropdownMenuTrigger asChild>
                 <Button variant="ghost" type="button" aria-label="Account menu" className="relative group flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs outline-hidden hover:bg-transparent"
                   onPointerEnter={(event) => { if (event.pointerType === "mouse") openAccountMenu(); }}
                   onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleAccountMenuClose(); }}>
-                  <span className="header-utility-label">Account</span>
+                  <span className="header-utility-label">{t("Account")}</span>
                   <User className="w-[16px] h-[16px] text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.25} />
                 </Button>
                 </DropdownMenuTrigger>
@@ -1476,10 +1487,10 @@ const Navigation = (_props: NavigationProps) => {
                   <div className="rounded-md border border-border bg-background p-1 shadow-lg">
                   {tradePartner ? (
                     <>
-                      <DropdownMenuItem onClick={() => navigate("/trade")}>Go to Studio</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate("/trade/quotes")}>My Quotes</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigate("/trade")}>{t("Go to Studio")}</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigate("/trade/quotes")}>{t("My Quotes")}</DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => void handleTradeSignOut()}>Sign Out</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => void handleTradeSignOut()}>{t("Sign Out")}</DropdownMenuItem>
                     </>
                   ) : user ? (
                     <>
@@ -1491,14 +1502,14 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <Heart className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">My Favorites & Folders</span>
+                        <span className="font-body text-sm">{t("My Favorites & Folders")}</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => navigate("/collector-signup")}
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <Crown className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">Private Collector Access</span>
+                        <span className="font-body text-sm">{t("Private Collector Access")}</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -1506,7 +1517,7 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors text-destructive"
                       >
                         <LogOut className="h-4 w-4" />
-                        <span className="font-body text-sm">Sign Out</span>
+                        <span className="font-body text-sm">{t("Sign Out")}</span>
                       </DropdownMenuItem>
                     </>
                   ) : (
@@ -1516,7 +1527,7 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <UserPlus className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">Sign Up</span>
+                        <span className="font-body text-sm">{t("Sign Up")}</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -1524,7 +1535,7 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <LogIn className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">Log In</span>
+                        <span className="font-body text-sm">{t("Log In")}</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -1532,7 +1543,7 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <Heart className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">My Favorites & Folders</span>
+                        <span className="font-body text-sm">{t("My Favorites & Folders")}</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -1540,14 +1551,14 @@ const Navigation = (_props: NavigationProps) => {
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <Crown className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">Private Collector Access</span>
+                        <span className="font-body text-sm">{t("Private Collector Access")}</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => navigate("/trade-program")}
                         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
                       >
                         <Briefcase className="h-4 w-4 text-primary" />
-                        <span className="font-body text-sm">Trade Program</span>
+                        <span className="font-body text-sm">{t("Trade Program")}</span>
                       </DropdownMenuItem>
                     </>
                   )}
@@ -1560,9 +1571,9 @@ const Navigation = (_props: NavigationProps) => {
           </div>
 
           <div data-header-editorial-row className="header-editorial-row">
-            <Button variant="ghost" className="group cursor-pointer" onClick={() => { closeAllDropdowns(); handleNavClick("/designers"); }}><span className="link-underline-grow">Designers</span></Button>
-            <Button variant="ghost" className="group cursor-pointer" onClick={() => { closeAllDropdowns(); handleNavClick("/gallery"); }}><span className="link-underline-grow">Our Gallery</span></Button>
-            <Button variant="ghost" className="group cursor-pointer" data-nav-journal onClick={() => { closeAllDropdowns(); handleNavClick("/journal"); }}><span className="link-underline-grow">Journal</span></Button>
+            <Button variant="ghost" className="group cursor-pointer" onClick={() => { closeAllDropdowns(); handleNavClick("/designers"); }}><span className="link-underline-grow">{t("Designers")}</span></Button>
+            <Button variant="ghost" className="group cursor-pointer" onClick={() => { closeAllDropdowns(); handleNavClick("/gallery"); }}><span className="link-underline-grow">{t("Our Gallery")}</span></Button>
+            <Button variant="ghost" className="group cursor-pointer" data-nav-journal onClick={() => { closeAllDropdowns(); handleNavClick("/journal"); }}><span className="link-underline-grow">{t("Journal")}</span></Button>
           </div>
           <nav ref={desktopRoomNavRef} data-header-primary-row aria-label="Product collections" className="header-collection-row relative">
               {/* New In — first item in Row 3, minimalist vertical drop-down */}
@@ -1582,7 +1593,7 @@ const Navigation = (_props: NavigationProps) => {
                     newInOpen && "text-foreground"
                   )}
                 >
-                  <span className="link-underline-grow">New In</span>
+                  <span className="link-underline-grow">{t("New In")}</span>
                 </Button>
                 {newInOpen && (
                   <div data-room-menu="new-in" data-header-panel className="absolute left-0 top-full z-50 mt-1 w-56 border border-border/50 bg-background py-3 shadow-xl">
@@ -1594,7 +1605,7 @@ const Navigation = (_props: NavigationProps) => {
                         onClick={() => { setNewInOpen(false); navigate(categoryUrl(link.category, null)); }}
                         className="group flex w-full items-center justify-between gap-2 whitespace-nowrap px-5 py-2 text-left font-body text-xs font-normal text-muted-foreground transition-colors duration-200 hover:bg-[hsl(var(--accent))]/30 hover:text-foreground"
                       >
-                        <span>{link.label}</span>
+                        <span>{t(link.label)}</span>
                         <ChevronRight className="size-2.5 shrink-0 text-muted-foreground" strokeWidth={1.25} />
                       </button>
                     ))}
@@ -1621,7 +1632,7 @@ const Navigation = (_props: NavigationProps) => {
                       megaMenuOpen && activeRoomMenu === menu.key && "text-foreground"
                     )}
                   >
-                    <span className="link-underline-grow">{menu.label}</span>
+                    <span className="link-underline-grow">{t(menu.label)}</span>
                   </Button>
 
                   {megaMenuOpen && activeRoomMenu === menu.key && (

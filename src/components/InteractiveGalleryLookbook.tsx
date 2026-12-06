@@ -22,6 +22,7 @@ import { galleryAlternatives } from "@/lib/galleryAlternatives";
 import { formatPublicRrpForDestination, usePublicRrpMap } from "@/hooks/usePublicRrp";
 import { useShippingDestination } from "@/lib/shippingDestination";
 import type { RoomSlug } from "@/lib/roomCategories";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 type Scene = { title: string; id: string };
 type Space = { key: string; label: string; scenes: Scene[] };
@@ -183,6 +184,7 @@ type Hotspot = {
 type ScenePick = { hotspot: Hotspot; product: PublicLightboxItem; image: string };
 
 function GalleryTour() {
+  const { t } = usePublicLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -247,8 +249,8 @@ function GalleryTour() {
   return (
     <motion.div key="tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-[1500px] px-4 pb-12 pt-3 md:px-10 md:pb-16 md:pt-0">
       <div className="mx-auto mb-6 mt-8 max-w-6xl text-center md:mb-6 md:mt-8">
-        <p className="font-body text-sm font-normal uppercase tracking-[0.35em] text-foreground md:text-base">Maison Affluency · Singapore</p>
-        <p className="mx-auto mt-2 w-full text-center font-body text-[11px] font-light leading-relaxed tracking-[0.12em] text-muted-foreground md:whitespace-nowrap">A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship</p>
+        <p className="font-body text-sm font-normal uppercase tracking-[0.35em] text-foreground md:text-base">{t("Maison Affluency · Singapore")}</p>
+        <p className="mx-auto mt-2 w-full text-center font-body text-[11px] font-light leading-relaxed tracking-[0.12em] text-muted-foreground md:whitespace-nowrap">{t("A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship")}</p>
       </div>
       <div className="w-full bg-muted/30 p-3 md:p-8">
         <div className="relative mx-auto aspect-video w-full max-w-6xl overflow-hidden bg-foreground">
@@ -368,6 +370,7 @@ type InteractiveGalleryLookbookProps = {
 };
 
 export default function InteractiveGalleryLookbook({ initialView = "tour", discoveryRoom }: InteractiveGalleryLookbookProps) {
+  const { t } = usePublicLanguage();
   const [galleryState, setGalleryState] = useState<GalleryState>(discoveryRoom ? { kind: "room", spaceIndex: roomSpace(discoveryRoom) ?? 0 } : initialView === "living-room" ? { kind: "room", spaceIndex: 0 } : { kind: "tour" });
   const [sceneIdx, setSceneIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -740,7 +743,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
     <section aria-label="Interactive Gallery" className={`bg-background text-foreground ${discoveryRoom ? "pb-4" : "pb-16"}`}>
       <header className={`flex items-center justify-center px-6 text-center ${discoveryRoom ? "min-h-20 md:min-h-14 pb-4 pt-7 md:pb-1.5 md:pt-3.5" : "pt-6 pb-2 md:pt-5 md:pb-1.5"}`}>
         <h2 className={`font-body text-[11px] font-medium uppercase tracking-[0.25em] text-foreground/75 md:text-xs ${discoveryRoom ? "md:translate-y-px" : ""}`}>
-          {activeTitle}
+          {t(activeTitle)}
         </h2>
       </header>
 
@@ -749,7 +752,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
           <div className="mx-auto flex w-max items-center gap-9 md:gap-10 lg:gap-12">
             {ribbonItems.map((item) => (
               <Button key={item.key} type="button" variant="ghost" onClick={item.onClick} aria-current={item.active ? "page" : undefined} className={`h-10 shrink-0 snap-start rounded-none border-b px-1 pb-2 pt-0 font-body text-[11px] uppercase tracking-[0.3em] ${item.active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:bg-transparent hover:text-foreground"}`}>
-                {item.label}
+                {t(item.label)}
               </Button>
             ))}
           </div>
@@ -762,7 +765,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
               <div className={`relative mx-auto w-full max-w-full ${activeSceneIsPortrait ? "md:border-x md:border-border/40" : hasScenePicks ? "md:w-full" : "md:w-fit"}`}>
               <div className={`flex w-full items-center justify-between border-b border-border/60 px-4 md:px-0 ${discoveryRoom ? "py-2" : "mt-4 pb-2"}`}>
                 <h2 className="font-body text-[11px] font-bold uppercase tracking-widest text-foreground">
-                  {activeCategory}
+                  {t(activeCategory)}
                 </h2>
                 <div className="flex items-center gap-3">
                   <span className="font-body text-[10px] font-light tracking-wider text-muted-foreground">
@@ -992,7 +995,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
         {drawerOpen && galleryState.kind === "room" && (
           <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ duration: 0.35, ease: "easeOut" }} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 shadow-2xl backdrop-blur" aria-label="Scene carousel" role="dialog">
             <div className="flex items-center justify-between px-6 pt-3">
-              <span className="font-body text-[11px] uppercase tracking-[0.28em] text-muted-foreground">Room scenes</span>
+              <span className="font-body text-[11px] uppercase tracking-[0.28em] text-muted-foreground">{t("Room scenes")}</span>
               <Button type="button" size="icon" variant="ghost" aria-label="Close scene carousel" onClick={() => setDrawerOpen(false)}><X className="size-4" /></Button>
             </div>
             <div className="flex gap-6 overflow-x-auto px-6 pb-5 pt-2">
@@ -1003,7 +1006,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                     return (
                       <Button key={roomScene.id} type="button" variant="ghost" onClick={() => selectScene(spaceIndex, sceneIndex)} aria-label={`${room.label}: ${roomScene.title}`} className="h-auto shrink-0 flex-col items-start rounded-none p-0 text-left hover:bg-transparent">
                         <img src={thumb(roomScene.id)} alt="" loading="lazy" className={`h-20 w-32 object-cover transition ${active ? "ring-2 ring-foreground" : "opacity-70 hover:opacity-100"}`} />
-                        {sceneIndex === 0 && <span className="mt-1 block font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{room.label}</span>}
+                        {sceneIndex === 0 && <span className="mt-1 block font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{t(room.label)}</span>}
                       </Button>
                     );
                   })}

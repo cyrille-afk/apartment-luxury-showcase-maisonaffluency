@@ -18,6 +18,7 @@ import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { bootClient } from "@/lib/clientBoot";
 import HmrStatusBanner from "@/components/dev/HmrStatusBanner";
 import BuildUpdateBanner from "@/components/BuildUpdateBanner";
+import { PublicLanguageProvider } from "@/contexts/PublicLanguageContext";
 import AppRecoveryBoundary from "@/components/AppRecoveryBoundary";
 import { PwaPendingAuthConsumer } from "@/components/PwaPendingAuthConsumer";
 import { mobileManifestHref } from "@/lib/pwaLaunchManifest";
@@ -158,7 +159,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 const CSS_RECOVERY_SCRIPT = appStylesheetRecoveryScript(recoveryCss);
 
 function RootShell({ children }: { children: ReactNode }) {
-  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" || s.location.pathname === "/zh" });
+  const isChineseHome = useRouterState({ select: (s) => s.location.pathname === "/zh" });
   const manifestLocation = useRouterState({ select: (s) => ({ pathname: s.location.pathname, search: s.location.searchStr }) });
   const currentManifestHref = mobileManifestHref(manifestLocation.pathname, manifestLocation.search);
   const [manifestHref, setManifestHref] = useState(currentManifestHref);
@@ -180,7 +182,7 @@ function RootShell({ children }: { children: ReactNode }) {
     return watchAppStylesheetReady(document);
   }, [isHome, hydrated]);
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={isChineseHome ? "zh-CN" : "en"} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={manifestHref} />
         <link
@@ -244,7 +246,9 @@ function RootComponent() {
                       <TradeCopilotProvider>
                         <VisualiserMaterialProvider>
                           <ProjectInventoryProvider>
-                            <Outlet />
+                            <PublicLanguageProvider>
+                              <Outlet />
+                            </PublicLanguageProvider>
                           </ProjectInventoryProvider>
                         </VisualiserMaterialProvider>
                       </TradeCopilotProvider>

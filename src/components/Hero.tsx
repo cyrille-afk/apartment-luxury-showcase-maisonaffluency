@@ -3,6 +3,7 @@ import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { trackEvent, trackCTA } from "@/lib/analytics";
 import { setDarkIosChrome, clearDarkIosChrome } from "@/lib/iosChrome";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 const PrivateTourDialog = lazy(() => import("@/components/PrivateTourDialog"));
 // Fullscreen room viewer — tiny, but only its markup ships in the hero chunk;
 // the full-resolution photo is fetched when the visitor opens it.
@@ -48,6 +49,8 @@ const heroPrimaryCtaClass =
 
 const Hero = () => {
   const navigate = useNavigate();
+  const { language, t } = usePublicLanguage();
+  const isChinese = language === "zh-CN";
   const [tourOpen, setTourOpen] = useState(false);
   const [tourMounted, setTourMounted] = useState(false);
   useEffect(() => {
@@ -117,7 +120,7 @@ const Hero = () => {
           <source media="(min-width: 768px)" srcSet={HERO_SAFARI_FALLBACK_DESKTOP} />
           <img
             src={HERO_SAFARI_FALLBACK}
-            alt="Luxury living room with Asian-inspired murals and designer furniture"
+            alt={t("Luxury living room with Asian-inspired murals and designer furniture")}
             className="absolute inset-0 h-full w-full object-cover object-[50%_0%] md:object-[50%_35%] md:top-0 md:h-full"
             loading="eager"
             decoding="async"
@@ -139,13 +142,12 @@ const Hero = () => {
 
         <div className="w-full max-w-xl md:max-w-4xl md:text-left">
           <h1 className="text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
-            Modern Masters.<br />
-            Iconic Design.
+            {isChinese ? <>当代大师。<br />经典设计。</> : <>Modern Masters.<br />Iconic Design.</>}
           </h1>
 
           <div className="mt-6 flex w-full max-w-3xl flex-col items-start md:mt-10">
             <p className="relative inline-block text-left font-serif text-sm font-medium leading-relaxed text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] hero-fade-in-delayed-3 before:absolute before:-inset-x-3 before:-inset-y-2 before:-z-10 before:rounded-sm before:bg-black/35 before:content-[''] before:backdrop-blur-[1px] before:[mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)] md:text-xl lg:text-2xl">
-              A curated collection of masterworks<br />reeditions and contemporary design<br />for global architectural projects.
+              {isChinese ? <>甄选大师杰作、经典复刻与当代设计，<br />为全球建筑项目呈现非凡之作。</> : <>A curated collection of masterworks<br />reeditions and contemporary design<br />for global architectural projects.</>}
             </p>
 
             <button
@@ -158,7 +160,7 @@ const Hero = () => {
               }}
               className="ma-home-hero-primary group flex translate-x-4 items-center gap-4 border border-white/20 bg-white/5 px-6 py-3.5 font-body text-[11px] font-medium uppercase tracking-[0.25em] text-white backdrop-blur-sm transition-all duration-500 ease-out hover:translate-x-12 hover:border-white hover:bg-white hover:text-black mt-16 md:mt-[7.5rem] md:translate-x-8"
             >
-              <span>Explore the Collection</span>
+              <span>{t("Explore the Collection")}</span>
               <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
             </button>
           </div>
@@ -166,7 +168,7 @@ const Hero = () => {
 
         {/* Mobile / PWA — secondary CTAs centered above the iOS navigation bar */}
         <nav
-          aria-label="Hero secondary actions"
+          aria-label={t("Hero secondary actions")}
           className="ma-home-hero-secondary flex flex-col items-center gap-5 md:hidden absolute inset-x-6 bottom-[calc(env(safe-area-inset-bottom)+2.5rem)] w-auto"
         >
           <button
@@ -177,7 +179,7 @@ const Hero = () => {
             }}
             className="flex min-h-[44px] items-center justify-center font-body text-[11px] font-semibold uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] transition-opacity duration-300 hover:opacity-70"
           >
-            Singapore Gallery Preview
+            {t("Singapore Gallery Preview")}
           </button>
           <span className="h-px w-20 bg-white/30" aria-hidden="true" />
           <button
@@ -185,8 +187,8 @@ const Hero = () => {
             onClick={openTour}
             className="group flex min-h-[44px] flex-col items-center justify-center font-body text-[11px] font-semibold uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] transition-opacity duration-300 hover:opacity-70"
           >
-            <span>Book Private Appointment</span>
-            <span className="text-[9px] font-bold normal-case italic tracking-widest text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">(trade only)</span>
+            <span>{t("Book Private Appointment")}</span>
+            <span className="text-[9px] font-bold normal-case italic tracking-widest text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">{t("(trade only)")}</span>
           </button>
         </nav>
 
@@ -208,7 +210,7 @@ const Hero = () => {
             }}
             className="transition-opacity duration-300 hover:opacity-70"
           >
-            Singapore Gallery Preview
+            {t("Singapore Gallery Preview")}
           </button>
           <span aria-hidden="true" className="h-3 w-px bg-white/40" />
           <button
@@ -216,8 +218,8 @@ const Hero = () => {
             onClick={openTour}
             className="transition-opacity duration-300 hover:opacity-70"
           >
-            Book Private Appointment{" "}
-            <span className="ml-2 tracking-[0.2em] text-white/70">(Trade Only)</span>
+            {t("Book Private Appointment")}{" "}
+            <span className="ml-2 tracking-[0.2em] text-white/70">{t("(Trade Only)")}</span>
           </button>
         </div>
       </nav>

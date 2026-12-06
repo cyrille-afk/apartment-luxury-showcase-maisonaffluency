@@ -332,7 +332,7 @@ export function isPreviewOrDev(): boolean {
 export function HomeRouteSync() {
   const location = useLocation();
   useEffect(() => {
-    const isHome = location.pathname === "/" || location.pathname === "";
+    const isHome = location.pathname === "/" || location.pathname === "/zh" || location.pathname === "";
     const staticHero = document.getElementById("static-hero");
     const staticHeroCopy = document.getElementById("static-hero-copy");
     const staticDesignersHero = document.getElementById("static-designers-hero");
@@ -810,7 +810,7 @@ export function useLegacyAppEffects(): boolean {
 
   useEffect(() => {
     const win = window as any;
-    const isHome = window.location.pathname === "/" || window.location.pathname === "";
+    const isHome = window.location.pathname === "/" || window.location.pathname === "/zh" || window.location.pathname === "";
 
     if (isHome) {
       let idleId: number | null = null;

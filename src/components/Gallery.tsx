@@ -26,6 +26,7 @@ import { fetchCatalogManifest } from "@/lib/catalogManifest";
 import { isPublicGalleryMaker, publicGalleryPicks } from "@/lib/publicGalleryCatalog";
 import { resolveCuratorPickDescription } from "@/lib/curatorPickDescription";
 import { fetchPublicMicMacPins, mergeGalleryPins } from "@/lib/publicGalleryHotspots";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 
 const g = (id: string) => cloudinaryUrl(id, { width: 1200, quality: "auto:good", crop: "fill" });
@@ -384,6 +385,7 @@ const MobileGalleryImageCard = ({ item, isHotspotSection, hotspots, hotspotsRead
 
 const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
   const isMobile = useIsMobile();
+  const { language, t } = usePublicLanguage();
   const ref = useRef(null);
   const isInView = useInView(ref, {
     once: true,
@@ -1027,7 +1029,7 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
         }} className="mb-2 md:mb-4">
             {activeCategory && (
               <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-body mb-2">
-                {filteredExperiences.length} {filteredExperiences.length === 1 ? "scene" : "scenes"} · {activeCategory}
+                {language === "zh-CN" ? `${filteredExperiences.length} 个场景 · ${t(activeCategory)}` : <>{filteredExperiences.length} {filteredExperiences.length === 1 ? "scene" : "scenes"} · {activeCategory}</>}
               </p>
             )}
           </motion.div>
@@ -1039,7 +1041,7 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
             // Find original index for proper lightbox mapping
             const originalSectionIndex = galleryExperiences.indexOf(section);
             const isMobilePillActive = originalSectionIndex === activeMobilePill;
-            return <React.Fragment key={section.experience}>
+            return <React.Fragment key={t(section.experience)}>
               {/* Mobile accordion header — always visible */}
               <button
                 type="button"
@@ -1055,7 +1057,7 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
                 aria-expanded={isMobilePillActive}
                 aria-controls={`gallery-section-${originalSectionIndex}`}
               >
-                <span className="font-serif text-base text-foreground">{section.experience}</span>
+                <span className="font-serif text-base text-foreground">{t(section.experience)}</span>
                 <span className="shrink-0 w-7 h-7 rounded-full border border-foreground/40 flex items-center justify-center text-foreground">
                   {isMobilePillActive ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                 </span>
@@ -1079,7 +1081,7 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
                     <div className="hidden md:block mt-1" />
                     <div className="hidden md:flex items-center mb-0">
                       <span data-felix-target="collection-gallery" className="inline-flex items-center gap-3 font-serif text-sm md:text-base text-foreground font-light tracking-wide">
-                         Interactive Gallery
+                         {t("Interactive Gallery")}
                         <span className="relative flex items-center justify-center w-5 h-5 rounded-full bg-black/70 border border-primary/70">
                           <span className="absolute inset-0 rounded-full border border-primary/30 animate-ping" style={{ animationDuration: "2.2s" }} />
                           <Plus className="relative h-2.5 w-2.5 text-white" />
@@ -1090,12 +1092,12 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
                     <div className="hidden md:flex flex-col items-center text-center mb-3">
                       <div className="flex items-center gap-3">
                         <h3 className="text-xl md:text-2xl lg:text-2xl font-serif text-primary">
-                          {section.experience}
+                          {t(section.experience)}
                         </h3>
                       </div>
                       <div className="mt-1">
                         <p className="text-sm md:text-base text-muted-foreground font-body italic">
-                          {section.subtitle}
+                          {t(section.subtitle)}
                         </p>
                       </div>
                     </div>
@@ -1105,10 +1107,10 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
                     {/* Desktop: centred title, centred subtitle */}
                     <div className="hidden md:flex flex-col items-center text-center mb-3">
                       <h3 className="text-xl md:text-2xl lg:text-2xl font-serif text-primary">
-                        {section.experience}
+                        {t(section.experience)}
                       </h3>
                       <p className="text-sm md:text-base text-muted-foreground font-body italic mt-1">
-                        {section.subtitle}
+                        {t(section.subtitle)}
                       </p>
                     </div>
                   </>
@@ -1244,7 +1246,7 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
                         className={`relative mb-2 overflow-hidden rounded-sm shadow-[0_20px_50px_-10px_rgba(0,0,0,0.4)] transition-all duration-500 group-hover:shadow-[0_25px_60px_-10px_rgba(0,0,0,0.5)] aspect-[4/5]`}
                         onClick={() => openLightbox(originalSectionIndex, index)}
                       >
-                        <img {...galleryImg(item.image, "(max-width: 1024px) 50vw, 25vw", [240, 320, 480, 640, 800])} alt={`${item.title} — ${section.experience} | Maison Affluency curated luxury interiors`} className="h-full w-full object-cover brightness-[1.05] contrast-[1.08] saturate-[1.05] transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.92]" loading="lazy" decoding="async" width={800} height={1000} />
+                        <img {...galleryImg(item.image, "(max-width: 1024px) 50vw, 25vw", [240, 320, 480, 640, 800])} alt={`${item.title} — ${t(section.experience)} | Maison Affluency curated luxury interiors`} className="h-full w-full object-cover brightness-[1.05] contrast-[1.08] saturate-[1.05] transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.92]" loading="lazy" decoding="async" width={800} height={1000} />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                         {/* Pulsating hotspot hint — first card of every section */}
                         {index === 0 && (
@@ -1288,20 +1290,20 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
             className="hidden md:block mt-10 md:mt-16 py-10 md:py-14 text-center"
           >
             <p className="font-body text-xs uppercase tracking-[0.3em] text-primary mb-3">
-              By Appointment
+              {t("By Appointment")}
             </p>
             <h3 className="font-display text-2xl md:text-3xl text-foreground mb-4">
-              Experience the Apartment in Person
+              {t("Experience the Apartment in Person")}
             </h3>
             <p className="font-body text-sm text-muted-foreground max-w-xl mx-auto mb-6">
-              Our Singapore Gallery is open for private viewings. Arrange a guided tour with our curators.
+              {t("Our Singapore Gallery is open for private viewings. Arrange a guided tour with our curators.")}
             </p>
             <button
               onClick={() => setTourDialogOpen(true)}
               className="inline-flex min-h-12 items-center gap-2.5 px-9 py-3.5 bg-foreground text-background font-body text-sm uppercase tracking-[0.2em] rounded-xl shadow-[0_4px_20px_-4px_hsl(var(--foreground)/0.25)] hover:bg-foreground/90 hover:shadow-[0_6px_26px_-4px_hsl(var(--foreground)/0.35)] transition-all duration-300"
             >
               <CalendarDays className="h-4 w-4" />
-              Request a Private Tour
+              {t("Request a Private Tour")}
             </button>
           </motion.div>
         </div>

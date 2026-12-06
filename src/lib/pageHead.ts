@@ -59,6 +59,13 @@ export const STATIC_PAGE_HEADS = {
     path: "/",
     image: HOME_IMAGE,
   },
+  homeZh: {
+    title: "Maison Affluency | 奢华家具与收藏级设计",
+    description: "探索由国际知名设计师与工艺坊打造的收藏级家具、定制室内空间与当代设计。Maison Affluency 位于新加坡。",
+    path: "/zh",
+    image: HOME_IMAGE,
+    imageAlt: "Maison Affluency 新加坡收藏级设计私宅",
+  },
   designers: {
     title: "Designers & Ateliers — Maison Affluency",
     description: "Discover our curated selection of ateliers and designers — from historical masters to contemporary creators of collectible furniture and lighting.",

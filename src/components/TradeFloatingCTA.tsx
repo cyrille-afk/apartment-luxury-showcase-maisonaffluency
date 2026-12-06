@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import { X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 
 const DISMISS_KEY = "trade_cta_dismissed";
 
 const TradeFloatingCTA = () => {
   const { user, loading, isTradeUser, isAdmin } = useAuth();
+  const { t } = usePublicLanguage();
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
     try { return sessionStorage.getItem(DISMISS_KEY) === "1"; } catch { return false; }
@@ -39,7 +41,7 @@ const TradeFloatingCTA = () => {
           <div className="relative bg-foreground/95 backdrop-blur-sm text-background px-7 py-4 rounded-full shadow-lg border border-accent/20 max-w-[92vw]">
             <button
               onClick={dismiss}
-              aria-label="Dismiss"
+              aria-label={t("Dismiss")}
               className="absolute -top-2.5 -right-2.5 p-2 rounded-full bg-foreground border border-background/20 hover:bg-foreground/80 transition-colors shadow-md z-10"
             >
               <X className="w-4 h-4 text-background" />
@@ -47,13 +49,13 @@ const TradeFloatingCTA = () => {
             {/* Desktop: single row */}
             <div className="hidden sm:flex items-center gap-5">
               <p className="font-body text-sm normal-case tracking-[0.15em] whitespace-nowrap">
-                Are you a designer or architect?
+                {t("Are you a designer or architect?")}
               </p>
               <Link
                 to="/trade-program"
                 className="shrink-0 px-5 py-2.5 bg-accent text-black font-body text-sm font-semibold uppercase tracking-[0.15em] rounded-full border border-black/15 shadow-sm hover:bg-accent/90 hover:-translate-y-0.5 hover:shadow-md transition-all whitespace-nowrap"
               >
-                Join Our Trade Program
+                {t("Join Our Trade Program")}
               </Link>
             </div>
           </div>

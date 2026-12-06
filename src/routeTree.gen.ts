@@ -61,6 +61,7 @@ import { Route as TradeFaqRouteImport } from './routes/trade-faq'
 import { Route as TradeOnboardingRouteImport } from './routes/trade-onboarding'
 import { Route as TradeProgramRouteImport } from './routes/trade-program'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as ZhRouteImport } from './routes/zh'
 import { Route as clientTradeDashboardRouteImport } from './routes/(client)/trade-dashboard'
 import { Route as AdminAiRenderStudioRouteImport } from './routes/admin.ai-render-studio'
 import { Route as AdminAcquisitionsRouteImport } from './routes/admin_.acquisitions'
@@ -545,6 +546,11 @@ const TradeProgramRoute = TradeProgramRouteImport.update({
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhRoute = ZhRouteImport.update({
+  id: '/zh',
+  path: '/zh',
   getParentRoute: () => rootRouteImport,
 } as any)
 const clientTradeDashboardRoute = clientTradeDashboardRouteImport.update({
@@ -1771,6 +1777,7 @@ export interface FileRoutesByFullPath {
   '/trade-onboarding': typeof TradeOnboardingRoute
   '/trade-program': typeof TradeProgramRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/zh': typeof ZhRoute
   '/trade-dashboard': typeof clientTradeDashboardRoute
   '/admin/ai-render-studio': typeof AdminAiRenderStudioRoute
   '/admin/acquisitions': typeof AdminAcquisitionsRoute
@@ -2048,6 +2055,7 @@ export interface FileRoutesByTo {
   '/trade-onboarding': typeof TradeOnboardingRoute
   '/trade-program': typeof TradeProgramRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/zh': typeof ZhRoute
   '/trade-dashboard': typeof clientTradeDashboardRoute
   '/admin/ai-render-studio': typeof AdminAiRenderStudioRoute
   '/admin/acquisitions': typeof AdminAcquisitionsRoute
@@ -2328,6 +2336,7 @@ export interface FileRoutesById {
   '/trade-onboarding': typeof TradeOnboardingRoute
   '/trade-program': typeof TradeProgramRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/zh': typeof ZhRoute
   '/(client)/trade-dashboard': typeof clientTradeDashboardRoute
   '/admin/ai-render-studio': typeof AdminAiRenderStudioRoute
   '/admin_/acquisitions': typeof AdminAcquisitionsRoute
@@ -2609,6 +2618,7 @@ export interface FileRouteTypes {
     | '/trade-onboarding'
     | '/trade-program'
     | '/unsubscribe'
+    | '/zh'
     | '/trade-dashboard'
     | '/admin/ai-render-studio'
     | '/admin/acquisitions'
@@ -2886,6 +2896,7 @@ export interface FileRouteTypes {
     | '/trade-onboarding'
     | '/trade-program'
     | '/unsubscribe'
+    | '/zh'
     | '/trade-dashboard'
     | '/admin/ai-render-studio'
     | '/admin/acquisitions'
@@ -3165,6 +3176,7 @@ export interface FileRouteTypes {
     | '/trade-onboarding'
     | '/trade-program'
     | '/unsubscribe'
+    | '/zh'
     | '/(client)/trade-dashboard'
     | '/admin/ai-render-studio'
     | '/admin_/acquisitions'
@@ -3445,6 +3457,7 @@ export interface RootRouteChildren {
   TradeOnboardingRoute: typeof TradeOnboardingRoute
   TradeProgramRoute: typeof TradeProgramRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  ZhRoute: typeof ZhRoute
   clientTradeDashboardRoute: typeof clientTradeDashboardRoute
   AdminAcquisitionsRoute: typeof AdminAcquisitionsRoute
   AdminClientAcquisitionsRoute: typeof AdminClientAcquisitionsRoute
@@ -3876,6 +3889,13 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh': {
+      id: '/zh'
+      path: '/zh'
+      fullPath: '/zh'
+      preLoaderRoute: typeof ZhRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(client)/trade-dashboard': {
@@ -5874,6 +5894,7 @@ const rootRouteChildren: RootRouteChildren = {
   TradeOnboardingRoute: TradeOnboardingRoute,
   TradeProgramRoute: TradeProgramRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  ZhRoute: ZhRoute,
   clientTradeDashboardRoute: clientTradeDashboardRoute,
   AdminAcquisitionsRoute: AdminAcquisitionsRoute,
   AdminClientAcquisitionsRoute: AdminClientAcquisitionsRoute,

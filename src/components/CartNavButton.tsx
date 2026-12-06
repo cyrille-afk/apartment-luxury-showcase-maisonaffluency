@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@/lib/router-compat";
 import { ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import type { PaymentMethod } from "@/components/product/SelectionDrawer";
 
 // The mini-cart sheet is only reachable after a click, so it stays out of the
@@ -36,6 +37,7 @@ export default function CartNavButton({
   label?: string;
 }) {
   const navigate = useNavigate();
+  const { language } = usePublicLanguage();
   const items = useCart();
   const count = cartItemCount(items);
   const [open, setOpen] = useState(false);
@@ -105,7 +107,7 @@ export default function CartNavButton({
       <Button asChild variant="ghost"
         className={cn("relative flex min-h-[40px] min-w-[40px] items-center justify-center gap-2 rounded-none p-1 font-body text-xs transition-colors hover:bg-transparent hover:text-foreground", className)}
       >
-        <Link to="/cart" aria-label={label ?? (count > 0 ? `Your selection, ${count} item${count > 1 ? "s" : ""}` : "Your selection")} onClick={(event) => {
+        <Link to="/cart" aria-label={language === "zh-CN" ? (count > 0 ? `您的选品，共 ${count} 件` : "您的选品") : (label ?? (count > 0 ? `Your selection, ${count} item${count > 1 ? "s" : ""}` : "Your selection"))} onClick={(event) => {
           if (items.length > 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
             event.preventDefault();
             handleClick();
