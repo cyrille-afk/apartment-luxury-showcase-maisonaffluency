@@ -1,5 +1,10 @@
 # Roadmap
 
+## Recurring published hosting timeouts
+- [x] Confirm the failing hosting layer and compare failures before/after the published image migration; verify all 142 migrated image addresses and the live release.
+- [x] Audit deployment/image size evidence and run repeated English/Chinese live availability checks; record findings without equating source size with deployment size. All 142 CDN addresses passed; ten largest images decode with exact byte sizes; 102/102 six-page checks over eight minutes, 18 domain checks and four unique-query loads passed. Desktop/mobile rendering verified. Findings: audits/hosting-timeouts-2026-12-06.md; deployed server artifact size remains unavailable, so no permanent recovery or bundle-causation claim.
+- [ ] Resolve the recurring 45-second deployment-storage read stall. Blocked on hosting-platform repair: the failure occurs while the platform loads the app, outside application error handling; no supported storage-repair control is exposed to this project.
+
 ## Remaining Chinese directory and public Trade Program copy
 - [x] Translate the desktop/mobile designer-count links and public Trade Program page, application form, benefits, reviews, sourcing controls, shipping explanations and security widget without changing names or submitted values.
 - [x] Verify the real Chinese desktop designer expansion, Chinese/English desktop/mobile Trade Program fields and metadata, unchanged country values, and no overflow or page errors. Ten existing language/image regressions pass. No applications, emails or paid generations submitted; mobile uses its existing separate searchable directory.
