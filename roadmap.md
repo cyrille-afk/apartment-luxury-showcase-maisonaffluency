@@ -1,5 +1,9 @@
 # Roadmap
 
+## Chinese hotspot lightboxes
+- [x] Translate shared public lightbox dimension prose, measurement axes/units, count qualifiers, the reported material subtitle, trade-pricing notices and action/curator-note labels; preserve names, finish values and numeric measurements.
+- [x] Read all shared lightbox callers (desktop/mobile Gallery, designer profiles, Favorites, New In and room ProductGrid) and the shared finish/specification renderers. Verified real Orsay desktop/mobile Chinese and desktop English hotspots, plus the real desktop Sira gallery hotspot: Chinese size prose, 4/5/6-door counts, metric/imperial dimensions and notice; zero page overflow. A separate 320px Sira profile-card check could not locate that card and is not counted as verified.
+
 ## Chinese public-page formatting recheck
 - [x] Rechecked every Chinese public route template and all 44 linked catalogue/category routes at desktop and mobile sizes, including scrolled content, filters, menus, biographies, room grids and direct product URLs.
 - [x] Restored the Chinese Designers first-paint route guard and normalized profile-return handling; long designer/product names now wrap on narrow cards instead of being clipped, while desktop and English layouts remain unchanged.

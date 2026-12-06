@@ -39,7 +39,7 @@ import { designerBrowsePath, productBrowsePath } from "@/lib/tradeBrowsing";
 import PicturedFinishesStrip from "@/components/product/PicturedFinishesStrip";
 import DimensionText from "@/components/product/DimensionText";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
-import { translatePublicPrice } from "@/lib/publicLanguage";
+import { translatePublicDimensionText, translatePublicPrice, translatePublicProductDescriptor } from "@/lib/publicLanguage";
 
 /** Mirrors the slugifier used by FeaturedDesigners + PublicProductPage.
  *  Accents are transliterated (GÉLULE → gelule) so the generated URL matches
@@ -136,6 +136,7 @@ function writeLocalFavorites(ids: Set<string>) {
 }
 
 function useLocalFavorites() {
+  const { t } = usePublicLanguage();
   const [ids, setIds] = useState<Set<string>>(() => readLocalFavorites());
   const hasShownPromptRef = useRef(false);
 
@@ -152,10 +153,10 @@ function useLocalFavorites() {
       if (wasAdding && next.size >= 3 && !hasShownPromptRef.current) {
         hasShownPromptRef.current = true;
         import("sonner").then(({ toast }) =>
-          toast("Save your favourites permanently", {
-            description: "Create a free account so your favourites sync across devices.",
+          toast(t("Save your favourites permanently"), {
+            description: t("Create a free account so your favourites sync across devices."),
             action: {
-              label: "Sign up",
+              label: t("Sign up"),
               onClick: () => window.location.assign("/trade-program"),
             },
             duration: 8000,
@@ -165,7 +166,7 @@ function useLocalFavorites() {
 
       return next;
     });
-  }, []);
+  }, [t]);
 
   return { isFavorited, toggleFavorite };
 }
@@ -185,7 +186,7 @@ const DimensionsButtonGrid = ({
   selectedIndex?: number | null;
   onSelect?: (idx: number) => void;
 }) => {
-  const { t } = usePublicLanguage();
+  const { language, t } = usePublicLanguage();
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   if (lines.length === 0) return null;
 
@@ -221,7 +222,7 @@ const DimensionsButtonGrid = ({
               </p>
               {d.qual && (
                 <p className="font-body text-[10px] text-muted-foreground/70 mt-0.5">
-                  {d.qual}
+                  {translatePublicDimensionText(language, d.qual)}
                 </p>
               )}
             </Button>
@@ -814,7 +815,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                   return cap ? (
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[85%]">
                       <span className="font-body text-[11px] text-muted-foreground bg-background/80 backdrop-blur-sm px-3 py-1 rounded-full border border-border/30 block text-center whitespace-nowrap overflow-hidden text-ellipsis">
-                        {cap}
+                        {translatePublicProductDescriptor(language, cap)}
                       </span>
                     </div>
                   ) : null;
@@ -894,7 +895,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                   </h2>
                   {product.subtitle && product.subtitle.trim() !== designerDisplay?.trim() && (
                     <p className="font-body text-[11px] md:text-xs text-muted-foreground mt-1">
-                      {product.subtitle}
+                      {translatePublicProductDescriptor(language, product.subtitle)}
                     </p>
                   )}
                   {showMemberTradePrice && netTradePriceCents ? (
@@ -904,7 +905,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                           {formatTradePrice(netTradePriceCents)}
                         </p>
                         <span className="font-body text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                          Net Trade Price
+                          {t("Net Trade Price")}
                         </span>
                         {effectiveTradeDiscount.capped && capPercent && (
                           <TooltipProvider delayDuration={160}>
@@ -914,7 +915,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  aria-label="Brand margin notice"
+                                  aria-label={t("Brand margin notice")}
                                   className="h-6 w-6 rounded-full text-muted-foreground/70 hover:bg-muted hover:text-foreground"
                                 >
                                   <Info className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -927,10 +928,14 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                                 className="z-[10020] w-[min(340px,calc(100vw-2rem))] rounded-none border-border/70 bg-background/98 px-4 py-3 shadow-xl backdrop-blur-md"
                               >
                                 <p className="font-body text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-                                  Brand Margin Notice
+                                  {t("Brand Margin Notice")}
                                 </p>
                                 <p className="mt-2 font-body text-xs leading-relaxed text-foreground/85">
-                                  This masterwork is handcrafted under strict heritage atelier licenses. Due to the limited artisan production scale and brand pricing structures, this piece qualifies for a specialized trade discount of <strong className="font-semibold text-foreground">{capPercent}</strong> rather than your standard <strong className="font-semibold text-foreground">{tierLabel} Tier rate</strong>.
+                                  {language === "zh-CN" ? <>
+                                    这件大师作品由传统工艺工坊按严格许可要求手工制作。由于工匠产量有限及品牌定价结构，此单品适用 <strong className="font-semibold text-foreground">{capPercent}</strong> 的专属行业折扣，而非您所在 <strong className="font-semibold text-foreground">{tierLabel} 等级</strong>的标准折扣。
+                                  </> : <>
+                                    This masterwork is handcrafted under strict heritage atelier licenses. Due to the limited artisan production scale and brand pricing structures, this piece qualifies for a specialized trade discount of <strong className="font-semibold text-foreground">{capPercent}</strong> rather than your standard <strong className="font-semibold text-foreground">{tierLabel} Tier rate</strong>.
+                                  </>}
                                 </p>
                               </TooltipContent>
                             </Tooltip>
@@ -940,7 +945,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                       {baseRetailPriceCents && (
                         <p className="mt-1 font-body text-[10px] tracking-[0.04em] text-muted-foreground">
                           <span className="line-through decoration-muted-foreground/50">
-                            Retail: {formatTradePrice(baseRetailPriceCents)}
+                            {t("Retail")}: {formatTradePrice(baseRetailPriceCents)}
                           </span>
                         </p>
                       )}
@@ -1054,7 +1059,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                       href="/trade-program"
                       className="border border-border/60 bg-background px-4 py-3 text-center font-body text-[9px] uppercase leading-relaxed tracking-[0.18em] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
                     >
-                      Exclusive trade privileges available. Join our Trade Program to unlock pricing mutations.
+                      {t("Exclusive trade privileges available. Join our Trade Program to unlock pricing mutations.")}
                     </a>
                   )}
                 </div>
@@ -1078,7 +1083,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
               {designNotes.map((n, i) => (
                 <div key={n.label}>
                   <p className={cn("mb-2.5 py-1.5 font-body text-[10px] uppercase tracking-[0.18em]", i === 0 ? "inline-flex rounded-[1px] bg-muted px-3 font-semibold text-foreground" : "text-muted-foreground")}>
-                    {n.label}
+                    {t(n.label)}
                   </p>
                   <p className="font-body text-xs leading-normal text-foreground/85">{n.text}</p>
                 </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublicHomePath, publicLanguageFromPath, translatePublicControlText, translatePublicPrice, translatePublicText } from "./publicLanguage";
+import { isPublicHomePath, publicLanguageFromPath, translatePublicControlText, translatePublicDimensionText, translatePublicPrice, translatePublicProductDescriptor, translatePublicText } from "./publicLanguage";
 import { curatingTeam } from "@/components/CuratingTeam";
 
 describe("public Simplified Chinese localization", () => {
@@ -54,6 +54,22 @@ describe("public Simplified Chinese localization", () => {
       ["Elsa Lemarignier", "联合创始人兼首席产品官"],
     ]);
     expect(curatingTeam.every((m) => Boolean(m.bioZh))).toBe(true);
+  });
+
+  it("translates hotspot dimension prose, axes, units and door counts without changing measurements", () => {
+    expect(translatePublicDimensionText("zh-CN", "Various sizes available")).toBe("提供多种尺寸");
+    expect(translatePublicDimensionText("zh-CN", "Bespoke Dimensions upon request")).toBe("可按要求定制尺寸");
+    expect(translatePublicDimensionText("zh-CN", "4 Doors")).toBe("4 扇门");
+    expect(translatePublicDimensionText("zh-CN", "W 172 x D 48 x H 81 cm")).toBe("宽 172 × 深 48 × 高 81 厘米");
+    expect(translatePublicDimensionText("zh-CN", "W 67.7 x D 18.9 x H 31.9 in")).toBe("宽 67.7 × 深 18.9 × 高 31.9 英寸");
+    expect(translatePublicDimensionText("en", "W 172 x D 48 x H 81 cm")).toBe("W 172 x D 48 x H 81 cm");
+    expect(translatePublicDimensionText("zh-CN", "Textured oak with wax finish")).toBe("Textured oak with wax finish");
+  });
+
+  it("translates the reported material subtitle and trade notice while preserving finish names", () => {
+    expect(translatePublicProductDescriptor("zh-CN", "Diasec on Aluminium")).toBe("铝材 Diasec 装裱工艺");
+    expect(translatePublicProductDescriptor("zh-CN", "French Bronze")).toBe("French Bronze");
+    expect(translatePublicText("zh-CN", "Exclusive trade privileges available. Join our Trade Program to unlock pricing mutations.")).toBe("行业客户可享专属权益。加入我们的行业客户计划，即可解锁价格信息。");
   });
 
   it("translates designer profile back and sort controls without touching English", () => {

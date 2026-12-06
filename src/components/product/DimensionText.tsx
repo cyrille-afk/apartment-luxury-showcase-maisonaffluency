@@ -1,4 +1,6 @@
 import { splitDimensionQualifier, toImperialLine } from "@/lib/formatDimensions";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicDimensionText } from "@/lib/publicLanguage";
 
 /** Units must belong to a numeric measurement, not ordinary prose such as "in oak". */
 export function hasDimensionMeasurement(text: string): boolean {
@@ -18,7 +20,8 @@ export function splitDimensionHeights(text: string): { main: string; heights: st
 }
 
 export default function DimensionText({ text, inlineHeights = false }: { text: string; inlineHeights?: boolean }) {
-  if (!hasDimensionMeasurement(text)) return <>{text}</>;
+  const { language } = usePublicLanguage();
+  if (!hasDimensionMeasurement(text)) return <>{translatePublicDimensionText(language, text)}</>;
   const { dim, qual } = splitDimensionQualifier(text);
   const [metric, suppliedImperial] = dim.split(/\s*\|\s*/);
   const imperial = suppliedImperial || toImperialLine(metric);
@@ -26,16 +29,18 @@ export default function DimensionText({ text, inlineHeights = false }: { text: s
   return <span className="block" data-dimension-lines>
     {rows.map((row, index) => {
       const { main, heights } = splitDimensionHeights(row);
+      const localizedMain = translatePublicDimensionText(language, main);
+      const localizedHeights = translatePublicDimensionText(language, heights);
       return <span key={index} className={index ? "mt-1 block text-xs text-muted-foreground" : "block"}>
         {inlineHeights ? <span className="block">
-          <span className="whitespace-nowrap">{main}</span>
-          {heights && <span className="whitespace-nowrap">{` / ${heights}`}</span>}
+          <span className="whitespace-nowrap">{localizedMain}</span>
+          {localizedHeights && <span className="whitespace-nowrap">{` / ${localizedHeights}`}</span>}
         </span> : <>
-          <span className="block whitespace-normal break-words">{main}</span>
-          {heights && <span className="block whitespace-normal break-words">{heights}</span>}
+          <span className="block whitespace-normal break-words">{localizedMain}</span>
+          {localizedHeights && <span className="block whitespace-normal break-words">{localizedHeights}</span>}
         </>}
       </span>;
     })}
-    {qual && <span className="mt-1 block text-xs text-muted-foreground">{qual}</span>}
+    {qual && <span className="mt-1 block text-xs text-muted-foreground">{translatePublicDimensionText(language, qual)}</span>}
   </span>;
 }

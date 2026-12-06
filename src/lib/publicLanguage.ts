@@ -258,7 +258,18 @@ const ZH_TEXT: Record<string, string> = {
   "No image": "暂无图片",
   "Dimensions": "尺寸",
   "Dimensions available": "可选尺寸",
+  "Various sizes available": "提供多种尺寸",
+  "Bespoke Dimensions upon request": "可按要求定制尺寸",
+  "Exclusive trade privileges available. Join our Trade Program to unlock pricing mutations.": "行业客户可享专属权益。加入我们的行业客户计划，即可解锁价格信息。",
+  "Save your favourites permanently": "永久保存您的收藏",
+  "Create a free account so your favourites sync across devices.": "创建免费账户，即可跨设备同步收藏。",
+  "Sign up": "注册",
+  "Brand margin notice": "品牌折扣说明",
+  "Brand Margin Notice": "品牌折扣说明",
   "Curator Notes": "策展笔记",
+  "Form": "形态",
+  "Function": "功能",
+  "Texture": "质感",
   "Close": "关闭",
   "Previous alternatives": "上一组替代单品",
   "Next alternatives": "下一组替代单品",
@@ -639,6 +650,48 @@ export function translatePublicPrice(language: PublicLanguage, label: string | n
     .replace(/^From\s+/i, "起 ")
     .replace(/ \/ per piece$/i, "／件")
     .replace(/ \/ each$/i, "／件");
+}
+
+const ZH_PRODUCT_DESCRIPTORS: Record<string, string> = {
+  "Diasec on Aluminium": "铝材 Diasec 装裱工艺",
+};
+
+/** Translate an allowlisted specification subtitle without altering finish or product names. */
+export function translatePublicProductDescriptor(language: PublicLanguage, text: string): string {
+  return language === "zh-CN" ? (ZH_PRODUCT_DESCRIPTORS[text] ?? text) : text;
+}
+
+/** Localise dimension prose, axes, units and count qualifiers without changing measurements. */
+export function translatePublicDimensionText(language: PublicLanguage, text: string): string {
+  if (language !== "zh-CN") return text;
+  const exact = translatePublicText(language, text);
+  if (exact !== text) return exact;
+  const count = text.trim().match(/^(\d+)\s+(doors?|drawers?|shelves|shelfs?|lights?|seats?|modules?)$/i);
+  if (count?.[1] && count[2]) {
+    const nouns: Record<string, string> = { door: "扇门", drawer: "个抽屉", shelf: "层搁板", light: "盏灯", seat: "个座位", module: "个模块" };
+    const key = count[2].toLowerCase().replace(/s$/, "").replace(/^shelve$/, "shelf");
+    return `${count[1]} ${nouns[key] ?? count[2]}`;
+  }
+  // Materials and product names also pass through DimensionText. Only actual
+  // recorded measurements may have axes, separators or units rewritten.
+  if (!/\d+(?:[.,]\d+)?\s*(?:[WDLH]\s*)?(?:cm|mm|m|in|inches)\b/i.test(text)) return text;
+  const axes: Record<string, string> = { w: "宽", d: "深", h: "高", l: "长", sh: "座高", ah: "扶手高", ar: "扶手高", dia: "直径", diam: "直径" };
+  return text
+    .replace(/\bSeat\s+Height\.?\s*(?=\d)/gi, "座高 ")
+    .replace(/\bArm\s+Height\.?\s*(?=\d)/gi, "扶手高 ")
+    .replace(/\b(SH|AH|AR|W|D|H|L|Dia|Diam)\.?\s*(?=\d)/gi, (_match, axis: string) => `${axes[axis.toLowerCase()] ?? axis} `)
+    .replace(/(\d+(?:[.,]\d+)?)\s*(W|D|H|L)\b/gi, (_match, value: string, axis: string) => `${axes[axis.toLowerCase()] ?? axis} ${value}`)
+    .replace(/\s*[xX×]\s*/g, " × ")
+    .replace(/(\d+(?:[.,]\d+)?)\s*(cm|mm|m|in|inches)\b/gi, (_match, value: string, unit: string) => {
+      const units: Record<string, string> = { cm: "厘米", mm: "毫米", m: "米", in: "英寸", inches: "英寸" };
+      return `${value} ${units[unit.toLowerCase()] ?? unit}`;
+    })
+    .replace(/\bwide\b/gi, "宽")
+    .replace(/\bdeep\b/gi, "深")
+    .replace(/\bhigh\b/gi, "高")
+    .replace(/\blong\b/gi, "长")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** Translate generated control labels while leaving their underlying values intact. */
