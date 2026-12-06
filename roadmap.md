@@ -8,6 +8,7 @@
 - [x] Translate the hero, homepage room-gallery headings, footer, desktop/mobile menus, account/trade actions and all 50 catalogue navigation labels; preserve product names, English route/filter identities and linked-page scope.
 - [x] Verify Chinese metadata/first-paint route handling, direct /zh loading, language persistence, English return, desktop/mobile menus and gallery with no page errors or horizontal overflow. Eight focused tests, type-checking and preview build pass.
 - [x] Regional exclusivity: the user confirmed "Do not publish". No exclusivity claim goes on the public site; none had been added, so nothing needed removing.
+- [x] Group the current destination flag/ISO and an EN/CN language dropdown beside the Trade prompt; show the Chinese flag and 简体中文 in the menu, remove the separate wordmark flag, and verify desktop/tablet/mobile selection. Eight focused tests and real 768/820/1024/1280/1440px plus 390px browser checks pass with no overlap, overflow or page errors.
 
 ## Monthly orders-paid trend
 - [x] Add a twelve-month Orders Paid chart to Stage 3 Engagement using the existing admin-checked payment-notice/bank-transfer aggregate, excluding test payments and omitting amounts/customer data.

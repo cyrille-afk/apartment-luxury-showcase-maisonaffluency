@@ -1442,17 +1442,13 @@ const Navigation = (_props: NavigationProps) => {
                     </div>
                   </div>
                 </div>
+                <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
                 <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
                 <PublicLanguageSwitcher />
             </div>
 
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
-              {/* Currency flag — mirrored left of the wordmark, balancing the Est. 2017 badge on the right */}
               <div className="relative">
-                <div className="absolute right-full top-1/2 mr-2 lg:mr-3 xl:mr-5 flex -translate-y-1/2 items-center gap-2">
-                  <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
-                  <span className="h-3 w-px bg-foreground/40" aria-hidden="true" />
-                </div>
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
                 <span className="font-brand text-lg tracking-[0.12em] lg:text-2xl lg:tracking-[0.18em] xl:text-3xl font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
