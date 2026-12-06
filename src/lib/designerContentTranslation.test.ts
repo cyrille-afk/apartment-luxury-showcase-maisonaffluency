@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   collectDesignerAndProductNames,
+  chunkProtectedDesignerContent,
   designerContentSourceHash,
   protectDesignerContent,
   restoreDesignerContent,
@@ -25,7 +26,7 @@ describe("designer Chinese content translation", () => {
 
   it("restores designer names, product names, HTML and links exactly", () => {
     const names = collectDesignerAndProductNames([designer], ["MA Chair"]);
-    const protectedContent = protectDesignerContent(designer.biography!, names);
+    const protectedContent = protectDesignerContent(designer.biography || "", names);
     expect(Object.keys(protectedContent.tokens)).toHaveLength(5);
     const chinese = protectedContent.text
       .replace(" designed the ", " 设计了 ")
@@ -48,5 +49,22 @@ describe("designer Chinese content translation", () => {
     expect(restored).toContain(url);
     expect(restored).toContain("Alex Proba");
     expect(restored).toContain("| left");
+  });
+
+  it("preserves overlapping short names without protecting generated tokens", () => {
+    const source = 'MA Chair by MA. <a href="/MA">MA Chair</a>';
+    const protectedContent = protectDesignerContent(source, ["MA", "MA Chair"]);
+    expect(Object.values(protectedContent.tokens)).toEqual(["MA Chair", "MA", '<a href="/MA">', "MA Chair", "</a>"]);
+    expect(restoreDesignerContent(protectedContent.text, protectedContent)).toBe(source);
+  });
+
+  it("bounds long biographies without splitting exact-name protection tokens", () => {
+    const source = `${"Long biography. ".repeat(400)}MA Chair`;
+    const protectedContent = protectDesignerContent(source, ["MA Chair"]);
+    const chunks = chunkProtectedDesignerContent(protectedContent.text);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.every((chunk) => chunk.length <= 2000)).toBe(true);
+    expect(restoreDesignerContent(chunks.join(""), protectedContent)).toBe(source);
+    expect(chunks.filter((chunk) => chunk.includes("__MA_PROTECTED_0001__"))).toHaveLength(1);
   });
 });

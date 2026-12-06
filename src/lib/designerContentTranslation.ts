@@ -70,15 +70,27 @@ export function protectDesignerContent(source: string, publishedNames: string[])
 
   // Protect markup and destinations before names so replacement cannot alter HTML.
   const structural = /<!--[\s\S]*?-->|<[^>]+>|\]\((?:https?:\/\/|\/)[^)\s]+\)|https?:\/\/[^\s|<>"']+/g;
-  text = text.replace(structural, (match) => protect(match));
-
   const names = Array.from(new Set(publishedNames.map((name) => name.trim()).filter((name) => name.length >= 2)))
     .sort((a, b) => b.length - a.length);
-  for (const name of names) {
-    // Published spelling/casing is protected; lowercase common nouns still translate.
-    text = text.replace(new RegExp(escapeRegExp(name), "g"), (match) => protect(match));
-  }
+  // One pass: short names such as MA must never match inside generated tokens.
+  const pattern = [structural.source, ...names.map(escapeRegExp)].join("|");
+  text = text.replace(new RegExp(pattern, "g"), (match) => protect(match));
   return { text, tokens };
+}
+
+/** Bound requests without splitting a protected name, URL or markup token. */
+export function chunkProtectedDesignerContent(text: string, limit = 2000): string[] {
+  const chunks: string[] = [];
+  let chunk = "";
+  for (const part of text.match(/__MA_PROTECTED_\d+__|[\s\S]/g) || []) {
+    if (chunk.length + part.length > limit && chunk) {
+      chunks.push(chunk);
+      chunk = "";
+    }
+    chunk += part;
+  }
+  if (chunk) chunks.push(chunk);
+  return chunks;
 }
 
 export function restoreDesignerContent(translated: string, protectedContent: ProtectedContent): string {

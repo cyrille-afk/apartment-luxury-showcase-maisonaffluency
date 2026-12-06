@@ -22,10 +22,11 @@ export function useDesignerContentTranslation(designer: DesignerContentSource | 
     staleTime: Infinity,
     retry: 1,
     queryFn: async () => {
+      if (!designer) return null;
       const { data, error } = await supabase
         .from("designer_content_translations")
         .select("biography, philosophy, notable_works, specialty, source_hash")
-        .eq("designer_id", designer!.id)
+        .eq("designer_id", designer.id)
         .eq("locale", "zh-CN")
         .maybeSingle();
       if (error) throw error;

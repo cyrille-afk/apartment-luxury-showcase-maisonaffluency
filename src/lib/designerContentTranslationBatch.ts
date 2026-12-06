@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
   collectDesignerAndProductNames,
+  chunkProtectedDesignerContent,
   DESIGNER_TRANSLATION_FIELDS,
   designerContentSourceHash,
   protectDesignerContent,
@@ -52,14 +53,19 @@ async function fetchProductNames(): Promise<string[]> {
 async function translateField(text: string, names: string[]): Promise<string> {
   if (!text.trim()) return "";
   const protectedContent = protectDesignerContent(text, names);
-  await waitForRateSlot();
-  const { data, error } = await supabase.functions.invoke("translate-text", {
-    body: { text: protectedContent.text, lang: "zh" },
-  });
-  if (error) throw error;
-  const translated = (data as { translated?: string } | null)?.translated;
-  if (!translated?.trim()) throw new Error("Empty translation");
-  return restoreDesignerContent(translated, protectedContent);
+  const translations: string[] = [];
+  for (const chunk of chunkProtectedDesignerContent(protectedContent.text)) {
+    if (!chunk.trim()) { translations.push(chunk); continue; }
+    await waitForRateSlot();
+    const { data, error } = await supabase.functions.invoke("translate-text", {
+      body: { text: chunk, lang: "zh" },
+    });
+    if (error) throw error;
+    const translated = (data as { translated?: string } | null)?.translated;
+    if (!translated?.trim()) throw new Error("Empty translation");
+    translations.push(translated);
+  }
+  return restoreDesignerContent(translations.join(""), protectedContent);
 }
 
 /**
@@ -88,7 +94,8 @@ export async function translateDesignerProfilesToChinese(
     while (nextIndex < pending.length) {
       const index = nextIndex;
       nextIndex += 1;
-      const designer = pending[index]!;
+      const designer = pending[index];
+      if (!designer) continue;
       onProgress({ running: true, completed, total: pending.length, failed: failed.length, currentName: designer.name });
       try {
         const translatedFields = {} as Record<DesignerTranslationField, string>;
