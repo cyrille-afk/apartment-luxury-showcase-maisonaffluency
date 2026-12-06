@@ -4,8 +4,8 @@
 - [x] Verify each Maison Affluency finding against the live public site and source; separate extraction errors from genuine gaps.
 - [x] Expose distinct Private Collector and Trade paths in the desktop account menu, add Private Collector access to mobile navigation, and replace the professional-only footer with inclusive audience wording.
 - [x] Verify the build, focused navigation regressions, live public evidence, and desktop/mobile destinations; no page errors or mobile overflow.
-- [ ] Localise the public site only after the user confirms the priority language; the existing /cn page is an invitation gate, not a translated public catalogue.
-- [ ] Publish regional exclusivity only after the user confirms the currently approved brand and claim; the report may have confused ecart.paris with a brand named .paris.
+- [ ] Localise the public site in Simplified Chinese (Mandarin) first — the user's confirmed priority language. The existing /cn page is an invitation gate, not a translated public catalogue. Work awaits the user's go-ahead.
+- [x] Regional exclusivity: the user confirmed "Do not publish". No exclusivity claim goes on the public site; none had been added, so nothing needed removing.
 
 ## Monthly orders-paid trend
 - [x] Add a twelve-month Orders Paid chart to Stage 3 Engagement using the existing admin-checked payment-notice/bank-transfer aggregate, excluding test payments and omitting amounts/customer data.
