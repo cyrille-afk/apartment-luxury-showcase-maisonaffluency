@@ -8,6 +8,11 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -36,10 +41,12 @@ interface Props {
   flagClassName?: string;
   /** Show the ISO country code next to the flag (compact mode). */
   showIso?: boolean;
+  /** Reveal the destination + currency in a panel while the flag is hovered. */
+  hoverPreview?: boolean;
 }
 
 
-export default function ShippingDestinationSwitcher({ className, compact, flagClassName, showIso }: Props) {
+export default function ShippingDestinationSwitcher({ className, compact, flagClassName, showIso, hoverPreview }: Props) {
   const current = useShippingDestination();
   const checkoutForm = useCheckoutForm();
   const [open, setOpen] = useState(false);
@@ -58,39 +65,70 @@ export default function ShippingDestinationSwitcher({ className, compact, flagCl
     setOpen(false);
   };
 
+  const flagButton = (
+    <button
+      type="button"
+      onClick={() => handleOpenChange(true)}
+      aria-label={`Change shipping destination. Currently shipping to ${current.name}`}
+      className={cn(
+        "flex items-center gap-1.5 transition-opacity hover:opacity-70 outline-hidden",
+        compact && (showIso ? "min-h-11 px-1 justify-center" : "min-h-11 min-w-11 justify-center"),
+        className
+      )}
+    >
+      <span
+        className={cn(
+          compact ? "text-xl leading-none" : "text-2xl leading-none",
+          flagClassName
+        )}
+        aria-hidden="true"
+      >
+        {isoToFlag(current.iso)}
+      </span>
+      {compact && showIso && (
+        <span className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground whitespace-nowrap">
+          {current.iso}
+        </span>
+      )}
+      {!compact && (
+        <span className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground whitespace-nowrap">
+          {current.iso} · {current.currency}
+        </span>
+      )}
+    </button>
+  );
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => handleOpenChange(true)}
-        aria-label={`Change shipping destination. Currently shipping to ${current.name}`}
-        className={cn(
-          "flex items-center gap-1.5 transition-opacity hover:opacity-70 outline-hidden",
-          compact && (showIso ? "min-h-11 px-1 justify-center" : "min-h-11 min-w-11 justify-center"),
-          className
-        )}
-      >
-        <span
-          className={cn(
-            compact ? "text-xl leading-none" : "text-2xl leading-none",
-            flagClassName
-          )}
-          aria-hidden="true"
-        >
-          {isoToFlag(current.iso)}
-        </span>
-        {compact && showIso && (
-          <span className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground whitespace-nowrap">
-            {current.iso}
-          </span>
-        )}
-        {!compact && (
-          <span className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground whitespace-nowrap">
-            {current.iso} · {current.currency}
-          </span>
-        )}
-
-      </button>
+      {hoverPreview ? (
+        <HoverCard openDelay={120} closeDelay={160}>
+          <HoverCardTrigger asChild>{flagButton}</HoverCardTrigger>
+          <HoverCardContent
+            align="start"
+            sideOffset={10}
+            className="w-[250px] rounded-none border-border bg-background p-4 font-body text-foreground shadow-lg"
+          >
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Shipping destination
+            </p>
+            <p className="mt-1.5 flex items-center gap-2 font-brand text-sm tracking-wide">
+              <span aria-hidden="true" className="text-lg leading-none">
+                {isoToFlag(current.iso)}
+              </span>
+              {current.name}
+            </p>
+            <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Currency
+            </p>
+            <p className="mt-1.5 font-brand text-sm tracking-wide">{current.currency}</p>
+            <p className="mt-3 border-t border-border/60 pt-2 text-[11px] italic text-muted-foreground">
+              Click the flag to change destination &amp; currency
+            </p>
+          </HoverCardContent>
+        </HoverCard>
+      ) : (
+        flagButton
+      )}
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-md">
