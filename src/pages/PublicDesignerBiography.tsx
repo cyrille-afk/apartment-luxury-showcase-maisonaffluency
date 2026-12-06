@@ -53,10 +53,14 @@ export default function PublicDesignerBiography() {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>{language === "zh-CN" ? `${name} — 完整设计师档案 | Maison Affluency` : `${name} — Portrait | Maison Affluency`}</title>
-        <meta
+        <meta data-public-localized="true"
           name="description"
           content={language === "zh-CN" ? `${name} 的完整档案：发展历程、工艺与工作室的设计理念。` : `The full portrait of ${name}: history, craftsmanship and the studio's design philosophy.`}
         />
+        <meta data-public-localized="true" property="og:title" content={language === "zh-CN" ? `${name} — 完整设计师档案 | Maison Affluency` : `${name} — Portrait | Maison Affluency`} />
+        <meta data-public-localized="true" property="og:description" content={language === "zh-CN" ? `${name} 的完整档案：发展历程、工艺与工作室的设计理念。` : `The full portrait of ${name}: history, craftsmanship and the studio's design philosophy.`} />
+        <meta data-public-localized="true" name="twitter:title" content={language === "zh-CN" ? `${name} — 完整设计师档案 | Maison Affluency` : `${name} — Portrait | Maison Affluency`} />
+        <meta data-public-localized="true" name="twitter:description" content={language === "zh-CN" ? `${name} 的完整档案：发展历程、工艺与工作室的设计理念。` : `The full portrait of ${name}: history, craftsmanship and the studio's design philosophy.`} />
       </Helmet>
 
       {!insideTrade && <Navigation />}

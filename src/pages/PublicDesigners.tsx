@@ -17,6 +17,9 @@ function warmDesignerProfileChunk() {
   void import("./PublicDesignerProfile");
 }
 import Navigation from "@/components/Navigation";
+import { Helmet } from "react-helmet-async";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { STATIC_PAGE_HEADS } from "@/lib/pageHead";
 import DesignersHoverHero from "@/components/DesignersHoverHero";
 
 
@@ -86,6 +89,11 @@ function ScrollLockedDesigners({
   initialLetter?: string;
   initialExpand?: string;
 }) {
+  const { language } = usePublicLanguage();
+  const metadata = language === "zh-CN" ? {
+    title: "设计师与工坊 — Maison Affluency",
+    description: "探索 Maison Affluency 精选设计师与工坊，从历史大师到当代创作者，发现收藏级家具、灯具与手工艺作品。",
+  } : STATIC_PAGE_HEADS.designers;
   const hasDeepLink = Boolean(initialLetter || initialExpand);
   const [isMobileOrPwa, setIsMobileOrPwa] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -251,6 +259,14 @@ function ScrollLockedDesigners({
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-foreground">
+      <Helmet>
+        <title>{metadata.title}</title>
+        <meta data-public-localized="true" name="description" content={metadata.description} />
+        <meta data-public-localized="true" property="og:title" content={metadata.title} />
+        <meta data-public-localized="true" property="og:description" content={metadata.description} />
+        <meta data-public-localized="true" name="twitter:title" content={metadata.title} />
+        <meta data-public-localized="true" name="twitter:description" content={metadata.description} />
+      </Helmet>
       <Navigation surface="dark" />
 
       <div className={locked ? "h-[var(--designers-landing-vh,100lvh)] overflow-hidden" : ""}>

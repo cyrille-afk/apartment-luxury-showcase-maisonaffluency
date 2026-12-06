@@ -34,6 +34,7 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
     "@type": "CollectionPage",
     name: title,
     description,
+    inLanguage: language,
     url: canonical,
     isPartOf: { "@type": "WebSite", name: "Maison Affluency", url: "https://www.maisonaffluency.com" },
   };
@@ -53,11 +54,11 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
   return (
     <Helmet>
       <title>{title}</title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
+      <meta data-public-localized="true" name="description" content={description} />
+      <meta data-public-localized="true" property="og:title" content={title} />
+      <meta data-public-localized="true" property="og:description" content={description} />
+      <meta data-public-localized="true" name="twitter:title" content={title} />
+      <meta data-public-localized="true" name="twitter:description" content={description} />
       <script type="application/ld+json">{JSON.stringify(collectionLd)}</script>
       <script type="application/ld+json">{JSON.stringify(crumbsLd)}</script>
     </Helmet>

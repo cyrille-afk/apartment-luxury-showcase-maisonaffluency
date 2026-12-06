@@ -245,7 +245,11 @@ const NewIn = () => {
     <>
       <Helmet>
         <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
+        <meta data-public-localized="true" name="description" content={pageDescription} />
+        <meta data-public-localized="true" property="og:title" content={pageTitle} />
+        <meta data-public-localized="true" property="og:description" content={pageDescription} />
+        <meta data-public-localized="true" name="twitter:title" content={pageTitle} />
+        <meta data-public-localized="true" name="twitter:description" content={pageDescription} />
       </Helmet>
 
       <Navigation />

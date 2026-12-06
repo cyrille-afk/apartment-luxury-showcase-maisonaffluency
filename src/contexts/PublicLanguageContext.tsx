@@ -1,5 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "@/lib/router-compat";
+import { Helmet } from "react-helmet-async";
+import { publicLanguageMetadata } from "@/lib/publicSeoLanguage";
+import { mirrorLocalizedHead } from "@/lib/localizedHeadMirror";
 import {
   PUBLIC_LANGUAGE_STORAGE_KEY,
   publicLanguageFromPath,
@@ -60,6 +63,14 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     try { window.localStorage.setItem(PUBLIC_LANGUAGE_STORAGE_KEY, next); } catch { /* Storage is optional. */ }
   }, []);
 
+  useEffect(() => {
+    const sync = () => mirrorLocalizedHead(document.head);
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
+    return () => observer.disconnect();
+  }, []);
+
   const value = useMemo<PublicLanguageContextValue>(() => ({
     language,
     homePath: language === "zh-CN" ? "/zh" : "/",
@@ -67,7 +78,14 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     t: (text: string) => translatePublicText(language, text),
   }), [language, setLanguage]);
 
-  return <PublicLanguageContext.Provider value={value}>{children}</PublicLanguageContext.Provider>;
+  const metadata = publicLanguageMetadata(language);
+  return <PublicLanguageContext.Provider value={value}>
+    <Helmet>
+      <meta data-public-localized="true" httpEquiv="Content-Language" content={metadata.language} />
+      <meta data-public-localized="true" property="og:locale" content={metadata.locale} />
+    </Helmet>
+    {children}
+  </PublicLanguageContext.Provider>;
 }
 
 export function usePublicLanguage(): PublicLanguageContextValue {

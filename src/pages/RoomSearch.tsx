@@ -280,9 +280,11 @@ export default function RoomSearch() {
       {!room && language === "zh-CN" && (
         <Helmet>
           <title>搜索产品系列 | Maison Affluency</title>
-          <meta name="description" content="搜索 Maison Affluency 精选设计师与收藏级家具。" />
-          <meta property="og:title" content="搜索产品系列 | Maison Affluency" />
-          <meta property="og:description" content="探索 Maison Affluency 系列中的设计师与单品。" />
+          <meta data-public-localized="true" name="description" content="搜索 Maison Affluency 精选设计师与收藏级家具。" />
+          <meta data-public-localized="true" property="og:title" content="搜索产品系列 | Maison Affluency" />
+          <meta data-public-localized="true" property="og:description" content="探索 Maison Affluency 系列中的设计师与单品。" />
+          <meta data-public-localized="true" name="twitter:title" content="搜索产品系列 | Maison Affluency" />
+          <meta data-public-localized="true" name="twitter:description" content="搜索 Maison Affluency 精选设计师与收藏级家具。" />
         </Helmet>
       )}
       <Navigation alwaysVisible />

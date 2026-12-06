@@ -6,6 +6,7 @@ import { useParams, useNavigate, Link, useLocation, Navigate } from "@/lib/route
 import { absoluteUrl } from "@/config/site";
 import { productSeoText } from "@/lib/seoText";
 import { Helmet } from "react-helmet-async";
+import { productChineseSeo } from "@/lib/publicSeoLanguage";
 import { Heart, Pin, FileText, Layers, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft, Truck, Loader2, Award, Compass } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isPwaStandaloneDisplay } from "@/lib/pwaMode";
@@ -2396,11 +2397,13 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
       {(() => {
         const canonical = absoluteUrl(location.pathname);
         const ogImg = toOgImage(product.image_url || images[0] || null);
-        const { title: englishMetaTitle, description: desc } = productSeoText({
+        const { title: englishMetaTitle, description: englishDescription } = productSeoText({
           name: product.title, maker: designerDisplay,
           description: product.description, materials: product.materials,
         });
-        const metaTitle = language === "zh-CN" ? `${pageTitle} — Maison Affluency` : englishMetaTitle;
+        const chineseSeo = productChineseSeo(product.title, designerDisplay);
+        const metaTitle = language === "zh-CN" ? chineseSeo.title : englishMetaTitle;
+        const desc = language === "zh-CN" ? chineseSeo.description : englishDescription;
         const ldDims = parseDimensions(product.dimensions);
 
         // ---- Offer ---------------------------------------------------------
@@ -2459,19 +2462,19 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
           <Helmet key={location.pathname}>
             <meta name="robots" content="index, follow" />
             <title>{metaTitle}</title>
-            <meta name="description" content={desc} />
+            <meta data-public-localized="true" name="description" content={desc} />
             <meta property="og:type" content="product" />
             <meta property="og:site_name" content="Maison Affluency" />
-            <meta property="og:title" content={metaTitle} />
-            <meta property="og:description" content={desc} />
+            <meta data-public-localized="true" property="og:title" content={metaTitle} />
+            <meta data-public-localized="true" property="og:description" content={desc} />
             <meta property="og:url" content={canonical} />
             <meta property="og:image" content={ogImg} />
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
             <meta property="og:image:alt" content={`${product.title} by ${designerDisplay}`} />
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:title" content={metaTitle} />
-            <meta name="twitter:description" content={desc} />
+            <meta data-public-localized="true" name="twitter:title" content={metaTitle} />
+            <meta data-public-localized="true" name="twitter:description" content={desc} />
             <meta name="twitter:image" content={ogImg} />
             <script type="application/ld+json">{JSON.stringify(productLd)}</script>
             <script type="application/ld+json">{JSON.stringify(crumbsLd)}</script>
