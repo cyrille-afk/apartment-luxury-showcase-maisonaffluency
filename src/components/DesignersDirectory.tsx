@@ -1500,10 +1500,10 @@ const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: 
               const showSubtitleBelow = !!composed.remainingSubtitle && !isYear && !isForPattern && !isReEdition;
               return (
                 <>
-                  <p className="block w-full truncate whitespace-nowrap font-body text-[10px] font-semibold uppercase tracking-wider text-foreground antialiased">
+                  <p className="block w-full break-words font-body text-[10px] font-semibold uppercase tracking-wider text-foreground antialiased md:truncate md:whitespace-nowrap">
                     {brandLine}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 font-body text-xs font-medium leading-snug text-muted-foreground antialiased">
+                  <p className="mt-0.5 font-body text-xs font-medium leading-snug text-muted-foreground antialiased md:line-clamp-1">
                     {composed.title}{isYear ? ` (${sub})` : ''}
                   </p>
                   {showSubtitleBelow && (
@@ -1904,7 +1904,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
   // Restore scroll to the originating designer card after closing a Gallery
   // lightbox launched from an On View thumbnail on the standalone directory.
   useEffect(() => {
-    if (!location.pathname.startsWith('/designers')) return;
+    if (!englishPublicPath(location.pathname).startsWith('/designers')) return;
     const id = sessionStorage.getItem('pendingDesignerScrollId');
     if (!id) return;
 

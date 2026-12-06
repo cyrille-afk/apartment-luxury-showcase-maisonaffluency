@@ -1,5 +1,10 @@
 # Roadmap
 
+## Chinese public-page formatting recheck
+- [x] Rechecked every Chinese public route template and all 44 linked catalogue/category routes at desktop and mobile sizes, including scrolled content, filters, menus, biographies, room grids and direct product URLs.
+- [x] Restored the Chinese Designers first-paint route guard and normalized profile-return handling; long designer/product names now wrap on narrow cards instead of being clipped, while desktop and English layouts remain unchanged.
+- [x] Passed 88 loaded-content category checks with no overflow, clipping, collisions or page errors, plus 106 interaction/layout checks at 320–2021px and 49 focused route/language tests; the desktop Designers Chinese/English geometry matches exactly.
+
 ## Recurring published hosting timeouts
 - [x] Confirm the failing hosting layer and compare failures before/after the published image migration; verify all 142 migrated image addresses and the live release.
 - [x] Audit deployment/image size evidence and run repeated English/Chinese live availability checks; record findings without equating source size with deployment size. All 142 CDN addresses passed; ten largest images decode with exact byte sizes; 102/102 six-page checks over eight minutes, 18 domain checks and four unique-query loads passed. Desktop/mobile rendering verified. Findings: audits/hosting-timeouts-2026-12-06.md; deployed server artifact size remains unavailable, so no permanent recovery or bundle-causation claim.

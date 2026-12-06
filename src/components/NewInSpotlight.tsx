@@ -356,7 +356,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                 )}
               </div>
 
-              <div className="mt-3 flex h-12 w-full items-start justify-between gap-4 px-1">
+              <div className="mt-3 flex w-full flex-col items-stretch gap-1 px-1 sm:h-12 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="flex min-w-0 flex-1 flex-col text-left">
                 {(() => {
                   const composed = composeTitle(pick.title, pick.subtitle);
@@ -418,7 +418,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                           <Link
                             to={`${location.pathname.startsWith("/trade/") ? "/trade/gallery" : "/designers"}/${brandSlug}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="group/designer block w-full cursor-pointer truncate whitespace-nowrap font-body text-[10px] font-semibold uppercase tracking-wider text-foreground antialiased transition-colors duration-300 ease-in-out hover:text-foreground/70"
+                            className="group/designer block w-full cursor-pointer break-words font-body text-[10px] font-semibold uppercase tracking-wider text-foreground antialiased transition-colors duration-300 ease-in-out hover:text-foreground/70 sm:truncate sm:whitespace-nowrap"
                           >
                             <span className="relative inline-block max-w-full pb-1 align-bottom">
                               {consistentBrandLine}
@@ -426,14 +426,14 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                             </span>
                           </Link>
                          ) : brandLine ? (
-                          <span className="block w-full truncate whitespace-nowrap font-body text-[10px] font-semibold uppercase tracking-wider text-foreground antialiased">
+                          <span className="block w-full break-words font-body text-[10px] font-semibold uppercase tracking-wider text-foreground antialiased sm:truncate sm:whitespace-nowrap">
                              {consistentBrandLine}
                           </span>
                          ) : (
                            <span aria-hidden="true" className="block h-5" />
                          )}
                       {/* Product name — secondary, elegant italic */}
-                      <h3 className="mt-0.5 line-clamp-1 font-body text-xs font-medium leading-snug text-muted-foreground antialiased">
+                      <h3 className="mt-0.5 font-body text-xs font-medium leading-snug text-muted-foreground antialiased sm:line-clamp-1">
                         {credits.title}
                       </h3>
                     </>
@@ -441,7 +441,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                 })()}
               </div>
               {/* Price — bottom right, aligned to product title baseline */}
-              <div className="shrink-0 whitespace-nowrap text-right">
+              <div className="whitespace-nowrap sm:shrink-0 sm:text-right">
                 <p className="whitespace-nowrap font-body text-xs font-semibold text-foreground antialiased">
                   {translatePublicPrice(language, formatPublicRrpForDestination(publicRrpMap[pick.id], dest.currency)) || t("Price upon Request")}
                 </p>
