@@ -95,6 +95,7 @@ function upsertMeta(attr: "name" | "property", key: string, content: string): HT
  * No product grid is rendered on this landing.
  */
 function RoomExperience({ room, roomLabel }: { room: RoomSlug; roomLabel: string }) {
+  const { language, t } = usePublicLanguage();
   const scene = useRoomPreviewScene(room);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(false);
@@ -126,7 +127,7 @@ function RoomExperience({ room, roomLabel }: { room: RoomSlug; roomLabel: string
               </Button>
             </PopoverTrigger>
             <PopoverContent side="top" align="center" sideOffset={2} onOpenAutoFocus={(event) => event.preventDefault()} className="pointer-events-none w-auto rounded-none border-border bg-background/95 px-3 py-1.5 font-body text-xs font-light tracking-tight text-foreground shadow-sm">
-              Discover Curation
+              {t("Discover Curation")}
             </PopoverContent>
           </Popover>
         </div>
@@ -134,8 +135,10 @@ function RoomExperience({ room, roomLabel }: { room: RoomSlug; roomLabel: string
 
       {/* 2. Curated alternatives row, directly beneath the scene */}
       <section className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="mb-1 text-center font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Curated Alternatives</div>
-        <h2 className="mb-8 text-center font-serif text-lg tracking-wide text-foreground">Shop the {scene.hotspot.label} in this {roomLabel}</h2>
+        <div className="mb-1 text-center font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{t("Curated alternatives")}</div>
+        <h2 className="mb-8 text-center font-serif text-lg tracking-wide text-foreground">
+          {language === "zh-CN" ? `选购此${t(roomLabel)}中的 ${t(scene.hotspot.label)}` : `Shop the ${scene.hotspot.label} in this ${roomLabel}`}
+        </h2>
         <div className={cn("grid grid-cols-1 gap-6 transition-all duration-300 sm:grid-cols-3", selected && "ring-1 ring-primary ring-offset-4 ring-offset-background")}>
           {scene.pieces.map((piece, index) => (
             <div key={piece.src} className={cn("overflow-hidden border-2 bg-muted transition-all duration-300", selected && index === scene.highlightIndex ? "border-primary opacity-100" : "border-transparent opacity-90")}>
@@ -156,7 +159,7 @@ function RoomExperience({ room, roomLabel }: { room: RoomSlug; roomLabel: string
       {/* 3. Trade messaging block — footer anchor */}
       <section className="mx-auto w-full max-w-6xl px-6 pb-20 pt-4">
         <p className="mx-auto mt-3 max-w-2xl text-center font-body text-sm font-semibold leading-relaxed tracking-wide text-crimson-black">
-          Leverage our global designers network and sourcing capabilities to elevate your portfolio of projects
+          {t("Leverage our global designers network and sourcing capabilities to elevate your portfolio of projects")}
         </p>
       </section>
     </div>

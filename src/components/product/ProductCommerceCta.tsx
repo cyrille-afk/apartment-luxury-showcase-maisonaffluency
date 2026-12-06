@@ -653,7 +653,7 @@ export default function ProductCommerceCta({
           professionalWorkspace={isTradeWorkspace}
           isOpen={miniCartOpen}
           onClose={() => setMiniCartOpen(false)}
-          lines={cartItems.length > 1 ? cartItems.map((item) => ({ key: item.key, finishes: item.finishSwatches, brand: item.designerName, title: item.title, configuration: item.finishLabel, dimensionsLabel: dimensionsFromVariantLabel(item.finishLabel), imageUrl: item.imageUrl, quantity: item.quantity, priceLabel: item.unitPriceCents > 0 ? formatMoney(item.unitPriceCents * item.quantity, item.currency) : "Price upon Request", netPriceLabel: isTradeWorkspace && item.unitPriceCents > 0 ? formatMoney((item.netUnitPriceCents ?? apply(item.unitPriceCents)) * item.quantity, item.currency) : null, leadTime: item.leadTime })) : undefined}
+          lines={cartItems.length > 1 ? cartItems.map((item) => ({ key: item.key, finishes: item.finishSwatches, brand: item.designerName, title: item.title, configuration: item.finishLabel, dimensionsLabel: dimensionsFromVariantLabel(item.finishLabel), imageUrl: item.imageUrl, quantity: item.quantity, priceLabel: item.unitPriceCents > 0 ? formatMoney(item.unitPriceCents * item.quantity, item.currency) : t("Price upon Request"), netPriceLabel: isTradeWorkspace && item.unitPriceCents > 0 ? formatMoney((item.netUnitPriceCents ?? apply(item.unitPriceCents)) * item.quantity, item.currency) : null, leadTime: item.leadTime })) : undefined}
           onLineQuantityChange={setCartQuantity}
           onRemoveLine={removeFromCart}
           subtotalLabel={cartItems.length > 1 ? formatMoney(cartSubtotalCents(cartItems), cartItems[0]?.currency) : undefined}
@@ -666,7 +666,7 @@ export default function ProductCommerceCta({
           dimensionsLabel={dimensionsLabel}
           leadTime={leadTime}
           priceLabel={
-            quoteOnlySelection ? "Price upon Request" : retailLabel || rrpLabel || null
+            quoteOnlySelection ? t("Price upon Request") : translatePublicPrice(language, retailLabel || rrpLabel || null)
           }
           netPriceLabel={quoteOnlySelection ? null : displayNet}
           imageUrl={imageUrl}

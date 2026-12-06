@@ -37,7 +37,7 @@ export default function CartNavButton({
   label?: string;
 }) {
   const navigate = useNavigate();
-  const { language } = usePublicLanguage();
+  const { language, t } = usePublicLanguage();
   const items = useCart();
   const count = cartItemCount(items);
   const [open, setOpen] = useState(false);
@@ -139,7 +139,7 @@ export default function CartNavButton({
               priceLabel:
                 i.unitPriceCents > 0
                   ? formatMoney(i.unitPriceCents * i.quantity, i.currency)
-                  : "Price upon Request",
+                  : t("Price upon Request"),
             }))}
             subtotalLabel={
               items.some((i) => i.unitPriceCents > 0)

@@ -531,6 +531,13 @@ const ZH_TEXT: Record<string, string> = {
   "The Designers": "精选设计师",
   "Maison Affluency Index": "Maison Affluency 设计师名录",
   "Search a Designer": "搜索设计师",
+  "Curated Pairings": "策展搭配",
+  "Curated to Accompany Your Selection": "为您的甄选倾心搭配",
+  "Choose Finishes & Quantity": "选择饰面与数量",
+  "No, thank you": "暂不需要",
+  "Curators' picks coming soon": "策展精选即将上线",
+  "Retail Price": "建议零售价",
+  "Select finishes": "选择饰面",
 
   // Homepage hero and gallery.
   "Explore the Collection": "探索精选系列",

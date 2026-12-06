@@ -23,6 +23,7 @@ import { formatPublicRrpForDestination, usePublicRrpMap } from "@/hooks/usePubli
 import { useShippingDestination } from "@/lib/shippingDestination";
 import type { RoomSlug } from "@/lib/roomCategories";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 type Scene = { title: string; id: string };
 type Space = { key: string; label: string; scenes: Scene[] };
@@ -353,6 +354,7 @@ function CuratorsCanvas() {
 
 /** Editorial hotspot pin: fine-lined ring, quiet by default, label + pulse on hover (Shop by Room). */
 function HotspotPin({ hotspot, editorial, active, raised, onOpen, onPreview }: { hotspot: Hotspot; editorial?: boolean; active?: boolean; raised?: boolean; onOpen: () => void; onPreview?: () => void }) {
+  const { language } = usePublicLanguage();
   if (!editorial) {
     return (
       <Button key={hotspot.id} type="button" variant="ghost" size="icon" aria-label={`View ${hotspot.product_name}`} onClick={onOpen} className={`group absolute ${raised ? "z-40" : "z-10"} group-hover:z-50 size-11 -translate-x-1/2 -translate-y-1/2 rounded-full p-0 hover:bg-transparent md:size-9`} style={{ left: `${hotspot.x_percent}%`, top: `${hotspot.y_percent}%` }}>
@@ -376,7 +378,7 @@ function HotspotPin({ hotspot, editorial, active, raised, onOpen, onPreview }: {
           {hotspot.product_name}
         </span>
         {hotspot.designer_name && (
-          <span className="mt-0.5 font-body text-[9px] font-light uppercase tracking-[0.22em] text-muted-foreground">by {hotspot.designer_name}</span>
+          <span className="mt-0.5 font-body text-[9px] font-light uppercase tracking-[0.22em] text-muted-foreground">{language === "zh-CN" ? `出自 ${hotspot.designer_name}` : `by ${hotspot.designer_name}`}</span>
         )}
       </span>
     </Button>
@@ -390,7 +392,7 @@ type InteractiveGalleryLookbookProps = {
 };
 
 export default function InteractiveGalleryLookbook({ initialView = "tour", discoveryRoom }: InteractiveGalleryLookbookProps) {
-  const { t } = usePublicLanguage();
+  const { language, t } = usePublicLanguage();
   const [galleryState, setGalleryState] = useState<GalleryState>(discoveryRoom ? { kind: "room", spaceIndex: roomSpace(discoveryRoom) ?? 0 } : initialView === "living-room" ? { kind: "room", spaceIndex: 0 } : { kind: "tour" });
   const [sceneIdx, setSceneIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -873,7 +875,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                       className="absolute inset-x-3 bottom-3 top-auto z-10 flex max-h-[72%] flex-col overflow-y-auto rounded-md border border-border/60 bg-background/95 p-3 shadow-[var(--shadow-elegant)] backdrop-blur-md"
                                     >
                                       <div className="mb-3 flex items-start justify-between gap-3 border-b border-border/60 pb-3">
-                                        <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-foreground">{t("Curated alternatives")}: {selectedHotspot.product_name}</div>
+                                        <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-foreground">{language === "zh-CN" ? `${t("Curated alternatives")}：${selectedHotspot.product_name}` : `${t("Curated alternatives")}: ${selectedHotspot.product_name}`}</div>
                                         <Button type="button" variant="ghost" size="icon-sm" aria-label="Close curated alternatives" onClick={() => { setDockDismissed(true); setActivePin(null); setDockClosedViaX(true); }} className="size-7 shrink-0 p-0"><X className="size-4" /></Button>
                                       </div>
                                       <div key={`${selectedHotspot.id}-${dockRotation}`} className="grid grid-cols-3 gap-2 animate-fade-in md:flex md:flex-col md:gap-3">
@@ -888,7 +890,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                                 <span className="mt-0.5 line-clamp-2 block font-display text-xs italic leading-snug text-muted-foreground">{pick.title}</span>
                                               </span>
                                               <span className="shrink-0 pt-0.5 text-right font-body text-[9px] font-semibold leading-tight text-foreground">
-                                                {formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency) || t("Price upon Request")}
+                                                {translatePublicPrice(language, formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency)) || t("Price upon Request")}
                                               </span>
                                             </span>
                                           </Button>
@@ -925,7 +927,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                             className={`absolute top-0 z-40 hidden h-full w-[340px] flex-col gap-4 rounded-sm border border-[#2D2D30] bg-[#1E1E1F] px-4 pb-4 pt-0 text-[#F9F9F7] lg:flex ${dockSide === "right" ? "left-[calc(100%+2rem)]" : dockSide === "left" ? "right-[calc(100%+2rem)]" : "right-0"}`}
                           >
                             <div className="-mx-4 flex w-auto shrink-0 items-center justify-between gap-3 rounded-t-sm border-b border-[#EBEAE4] bg-[#F9F9F7] p-4">
-                              <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-[#1E1E1F]">{t("Curated alternatives")}: {selectedHotspot.product_name}</div>
+                              <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-[#1E1E1F]">{language === "zh-CN" ? `${t("Curated alternatives")}：${selectedHotspot.product_name}` : `${t("Curated alternatives")}: ${selectedHotspot.product_name}`}</div>
                               <Button type="button" variant="ghost" size="icon-sm" aria-label="Close curated alternatives" onClick={() => { setDockDismissed(true); setActivePin(null); setDockClosedViaX(true); }} className="size-7 shrink-0 p-0 text-[#1E1E1F] hover:bg-black/5 hover:text-[#1E1E1F]"><X className="size-4" /></Button>
                             </div>
                             <div key={`${selectedHotspot.id}-${dockRotation}`} className="flex min-h-0 flex-1 flex-col gap-4 animate-fade-in">
@@ -940,7 +942,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                       <span className="mt-0.5 line-clamp-2 block font-display text-xs italic leading-snug text-[#4A4A4A]">{pick.title}</span>
                                     </span>
                                     <span className="shrink-0 pt-0.5 text-right font-body text-[9px] font-semibold leading-tight text-[#1E1E1F]">
-                                      {formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency) || t("Price upon Request")}
+                                      {translatePublicPrice(language, formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency)) || t("Price upon Request")}
                                     </span>
                                   </span>
                                 </Button>

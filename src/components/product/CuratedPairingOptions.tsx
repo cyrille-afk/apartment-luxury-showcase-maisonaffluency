@@ -14,10 +14,13 @@ import { buildProductFinishMap, resolveVariantImageIndex } from "@/lib/variantIm
 import type { PairingProduct } from "@/lib/curatedPairings";
 import { toast } from "sonner";
 import { pairingSwatchFor } from "@/lib/pairingFinishVisuals";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 type Swatch = { name: string; image_url: string | null };
 
 export default function CuratedPairingOptions({ piece, onExplore }: { piece: PairingProduct; onExplore: () => void }) {
+  const { language, t } = usePublicLanguage();
   const { data: detail, isPending: detailPending, isError } = useCuratorPickDetail(piece.id);
   const { data: price, isPending: pricePending } = usePublicRrp(piece.id);
   const { displayRow, toDisplayCents } = usePublicRrpDisplay(price);
@@ -81,7 +84,7 @@ export default function CuratedPairingOptions({ piece, onExplore }: { piece: Pai
         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-none" aria-label={`Increase ${piece.title} quantity`} disabled={quantity >= 99} onClick={() => setQuantity(quantity + 1)}><Plus className="h-3 w-3" /></Button>
       </div>
     </div>
-    <p aria-live="polite" className="font-body text-xs text-muted-foreground">{unit ? formatPublicRrpCents(toDisplayCents(unit * quantity), { ...displayRow, rrp_price_cents: unit * quantity, currency: displayRow?.currency || "USD", price_unit: null, price_prefix: "" }, "") : complete ? "Price upon Request" : "Select finishes"}</p>
+    <p aria-live="polite" className="font-body text-xs text-muted-foreground">{unit ? translatePublicPrice(language, formatPublicRrpCents(toDisplayCents(unit * quantity), { ...displayRow, rrp_price_cents: unit * quantity, currency: displayRow?.currency || "USD", price_unit: null, price_prefix: "" }, "")) : complete ? t("Price upon Request") : t("Select finishes")}</p>
     {unit && !isError && (rows.length > 0 || (!swatchesPending && !swatchesError && !swatches.length)) ? <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal rounded-none px-3 text-xs" onClick={add}>Add to Selection</Button> : <Button asChild variant="link" className="h-auto whitespace-normal px-0 text-xs"><Link to={piece.path} state={{ curatedPairing: true }} onClick={onExplore}>{isError || !complete ? "View Piece" : "Request Quote & Customisation"}</Link></Button>}
   </div>;
 }

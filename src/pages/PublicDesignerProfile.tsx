@@ -67,6 +67,7 @@ import { useShippingDestination } from "@/lib/shippingDestination";
 import NotFound from "@/pages/NotFound";
 import { ECART_REEDITION_LABEL, formatCuratorialEditionLine, isEcartReedition, getHouseEditionLabel, profileEditionLine } from "@/lib/editionLabel";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
 // Collectible profiles are public; product-page gating lives in PublicProductPage.
 
@@ -1940,7 +1941,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                         {/* Price slot — bottom right on sm+, full-width line under the title on mobile */}
                         <div className="whitespace-nowrap sm:shrink-0 sm:text-right">
                            <p className="whitespace-nowrap font-body text-xs font-semibold text-foreground antialiased">
-                            {formatPublicRrpForDestination(publicRrpMap[pick.id], dest.currency) || "Price upon Request"}
+                            {translatePublicPrice(language, formatPublicRrpForDestination(publicRrpMap[pick.id], dest.currency)) || t("Price upon Request")}
                           </p>
                         </div>
                       </div>
@@ -1957,7 +1958,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
           {picks.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center bg-muted/10 rounded-xl">
               <Package className="w-8 h-8 text-muted-foreground/30 mb-3" />
-              <p className="font-body text-sm text-muted-foreground">Curators' picks coming soon</p>
+              <p className="font-body text-sm text-muted-foreground">{t("Curators' picks coming soon")}</p>
             </div>
           )}
 
