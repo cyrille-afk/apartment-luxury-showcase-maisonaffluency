@@ -1,3 +1,4 @@
+import { PUBLIC_TRADE_ZH } from "./publicTradeTranslations";
 import { hasChineseRoute } from "./publicLocalizedRoutes";
 
 export type PublicLanguage = "en" | "zh-CN";
@@ -17,6 +18,7 @@ export function publicLanguageFromPath(pathname: string): PublicLanguage | null 
 }
 
 const ZH_TEXT: Record<string, string> = {
+  ...PUBLIC_TRADE_ZH,
   // Primary navigation and account controls.
   "Designers": "设计师",
   "Designers & Makers": "设计师与工匠",

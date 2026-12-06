@@ -41,10 +41,11 @@ interface TurnstileProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   theme?: "light" | "dark" | "auto";
+  language?: "en" | "zh-CN";
   className?: string;
 }
 
-export default function Turnstile({ onVerify, onExpire, theme = "auto", className }: TurnstileProps) {
+export default function Turnstile({ onVerify, onExpire, theme = "auto", language, className }: TurnstileProps) {
   const ref = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 
@@ -56,6 +57,7 @@ export default function Turnstile({ onVerify, onExpire, theme = "auto", classNam
         widgetIdRef.current = window.turnstile.render(ref.current, {
           sitekey: TURNSTILE_SITE_KEY,
           theme,
+          ...(language ? { language } : {}),
           callback: (token: string) => onVerify(token),
           "expired-callback": () => {
             onExpire?.();
@@ -73,7 +75,7 @@ export default function Turnstile({ onVerify, onExpire, theme = "auto", classNam
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [language]);
 
   return <div ref={ref} className={className} />;
 }

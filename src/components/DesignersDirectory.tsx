@@ -814,6 +814,7 @@ function MobileLetterRow({
   designersWithIgPosts?: Set<string>;
   anchorId: string;
 }) {
+  const { language } = usePublicLanguage();
   const matchesExpand = !!(initialExpand && designers.some((d) => d.name === initialExpand || d.founder === initialExpand));
   const [open, setOpen] = useState<boolean>(!!defaultOpen || matchesExpand);
   const [openParent, setOpenParent] = useState<string | null>(matchesExpand ? initialExpand! : null);
@@ -884,7 +885,7 @@ function MobileLetterRow({
                     onClick={() => setShowAll(true)}
                     className="relative py-2 font-body text-[11px] uppercase tracking-[0.28em] text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-foreground"
                   >
-                    View all {designers.length} cards
+                    {language === "zh-CN" ? `查看全部 ${designers.length} 张卡片` : `View all ${designers.length} cards`}
                   </button>
                 </div>
               )}
@@ -981,6 +982,7 @@ function LetterGroupBody({
   /** True only for the first alphabetical group — its first row loads eagerly. */
   eagerFirstRow?: boolean;
 }) {
+  const { language } = usePublicLanguage();
   const matchesExpand = initialExpand && designers.some((d) => d.name === initialExpand || d.founder === initialExpand);
   const [openParent, setOpenParent] = useState<string | null>(matchesExpand ? initialExpand! : null);
   // Progressive disclosure is based on actual top-level cards, not occupied
@@ -1052,7 +1054,7 @@ function LetterGroupBody({
             onClick={() => setShowAll(true)}
             className="relative py-2 font-body text-[11px] uppercase tracking-[0.28em] text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100"
           >
-            View all {totalDesignerCount} designers
+            {language === "zh-CN" ? `查看全部 ${totalDesignerCount} 位设计师` : `View all ${totalDesignerCount} designers`}
           </button>
         </div>
       )}

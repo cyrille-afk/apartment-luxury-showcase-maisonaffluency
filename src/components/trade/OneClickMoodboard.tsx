@@ -1,3 +1,5 @@
+import { translatePublicPrice } from "@/lib/publicLanguage";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowRight, Image as ImageIcon, Loader2, LockKeyhole } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -120,6 +122,7 @@ export type MoodboardSourcing = ReturnType<typeof useMoodboardSourcing>;
 
 /* ─── Input controls: tabs, text field, action button ─── */
 export function MoodboardControls({ mb, embedded = false }: { mb: MoodboardSourcing; embedded?: boolean }) {
+  const { language, t } = usePublicLanguage();
   const { mode, setMode, prompt, setPrompt, reference, setReference, error, setError, generating, submit } = mb;
 
   const tabClass = (active: boolean) =>
@@ -129,22 +132,22 @@ export function MoodboardControls({ mb, embedded = false }: { mb: MoodboardSourc
 
   return (
     <div className={embedded ? "mt-8 border-t border-moodboard-ink/10 pt-6" : ""}>
-      <p className="mb-3 font-body text-xs uppercase tracking-[0.2em] text-moodboard-teal">Sourcing atelier / 01</p>
-      <h2 id="moodboard-heading" className={`max-w-2xl font-display leading-tight text-moodboard-ink ${embedded ? "text-xl md:text-2xl" : "text-3xl md:text-5xl"}`}>One-Click Moodboard Generator</h2>
+      <p className="mb-3 font-body text-xs uppercase tracking-[0.2em] text-moodboard-teal">{t("Sourcing atelier / 01")}</p>
+      <h2 id="moodboard-heading" className={`max-w-2xl font-display leading-tight text-moodboard-ink ${embedded ? "text-xl md:text-2xl" : "text-3xl md:text-5xl"}`}>{t("One-Click Moodboard Generator")}</h2>
 
       <form onSubmit={submit} className={embedded ? "mt-5" : "mt-8"}>
-        <div className={`mb-5 gap-0 border-b border-moodboard-ink/10 ${embedded ? "flex flex-wrap" : "flex flex-col sm:flex-row"}`} role="group" aria-label="Moodboard input type">
-          <Button type="button" variant="ghost" onClick={() => { setMode("prompt"); setError(""); }} aria-pressed={mode === "prompt"} className={tabClass(mode === "prompt")}>Source by object / piece</Button>
-          <Button type="button" variant="ghost" onClick={() => { setMode("reference"); setError(""); }} aria-pressed={mode === "reference"} className={tabClass(mode === "reference")}><ImageIcon aria-hidden="true" className="mr-2 size-3.5" />Image / Pinterest URL</Button>
+        <div className={`mb-5 gap-0 border-b border-moodboard-ink/10 ${embedded ? "flex flex-wrap" : "flex flex-col sm:flex-row"}`} role="group" aria-label={t("Moodboard input type")}>
+          <Button type="button" variant="ghost" onClick={() => { setMode("prompt"); setError(""); }} aria-pressed={mode === "prompt"} className={tabClass(mode === "prompt")}>{t("Source by object / piece")}</Button>
+          <Button type="button" variant="ghost" onClick={() => { setMode("reference"); setError(""); }} aria-pressed={mode === "reference"} className={tabClass(mode === "reference")}><ImageIcon aria-hidden="true" className="mr-2 size-3.5" />{t("Image / Pinterest URL")}</Button>
         </div>
         <div className={`flex flex-col gap-3 ${embedded ? "" : "sm:flex-row"}`}>
-          <label htmlFor="moodboard-input" className="sr-only">{mode === "prompt" ? "Object or piece to source" : "Image or Pinterest URL"}</label>
-          <Input id="moodboard-input" key={mode} type={mode === "prompt" ? "text" : "url"} value={mode === "prompt" ? prompt : reference} onChange={(event) => { (mode === "prompt" ? setPrompt : setReference)(event.target.value); setError(""); }} required maxLength={500} placeholder={mode === "prompt" ? "E.g. Ash dining chairs" : "https://www.pinterest.com/pin/..."} className="h-12 flex-1 rounded-none border-moodboard-ink/20 bg-card px-4 text-moodboard-ink placeholder:text-moodboard-ink/40 focus-visible:ring-moodboard-teal" />
+          <label htmlFor="moodboard-input" className="sr-only">{mode === "prompt" ? t("Object or piece to source") : t("Image or Pinterest URL")}</label>
+          <Input id="moodboard-input" key={mode} type={mode === "prompt" ? "text" : "url"} value={mode === "prompt" ? (language === "zh-CN" && prompt === DEFAULT_OBJECT_QUERY ? t(DEFAULT_OBJECT_QUERY) : prompt) : reference} onChange={(event) => { (mode === "prompt" ? setPrompt : setReference)(event.target.value); setError(""); }} required maxLength={500} placeholder={mode === "prompt" ? t("E.g. Ash dining chairs") : "https://www.pinterest.com/pin/..."} className="h-12 flex-1 rounded-none border-moodboard-ink/20 bg-card px-4 text-moodboard-ink placeholder:text-moodboard-ink/40 focus-visible:ring-moodboard-teal" />
           <Button type="submit" disabled={generating} className="h-12 shrink-0 rounded-none bg-moodboard-teal px-7 text-xs uppercase tracking-[0.18em] text-moodboard-teal-foreground hover:bg-moodboard-teal/90">
-            {generating ? <><Loader2 aria-hidden="true" className="animate-spin" /> Curating…</> : <>Generate edit <ArrowRight aria-hidden="true" /></>}
+            {generating ? <><Loader2 aria-hidden="true" className="animate-spin" /> {t("Curating…")}</> : <>{t("Generate edit")} <ArrowRight aria-hidden="true" /></>}
           </Button>
         </div>
-        {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-sm text-destructive">{t(error)}</p>}
       </form>
     </div>
   );
@@ -152,6 +155,7 @@ export function MoodboardControls({ mb, embedded = false }: { mb: MoodboardSourc
 
 /* ─── Output display: skeletons, the edit header, product grid, lock banner ─── */
 export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourcing; embedded?: boolean }) {
+  const { language, t } = usePublicLanguage();
   const guideName = useAIGuideName();
   const { submitted, generating, matches, suggestions, chooseSuggestion, isLoading, isError, rrpMap, destination, unlocked, email, setEmail, capturing, captureError, captureLead } = mb;
 
@@ -164,13 +168,13 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
   const cardBody = (pick: { id?: string; title: string; materials?: string | null }, designerName: string, locked: boolean) => (
     <div className={`flex flex-1 flex-col justify-between ${embedded ? "min-h-28 p-2.5" : "min-h-32 p-4"}`}>
       <div>
-        <p className="truncate text-[10px] uppercase tracking-wider text-moodboard-teal">{locked ? "More from the collection" : designerName}</p>
-        <h4 className="mt-1 truncate font-display text-base text-moodboard-ink">{locked ? "Selection locked" : pick.title}</h4>
-        <p className="mt-1 truncate text-xs text-moodboard-ink/60">{locked ? "Materials hidden" : pick.materials || "Mixed materials"}</p>
+        <p className="truncate text-[10px] uppercase tracking-wider text-moodboard-teal">{locked ? t("More from the collection") : designerName}</p>
+        <h4 className="mt-1 truncate font-display text-base text-moodboard-ink">{locked ? t("Selection locked") : pick.title}</h4>
+        <p className="mt-1 truncate text-xs text-moodboard-ink/60">{locked ? t("Materials hidden") : pick.materials || t("Mixed materials")}</p>
       </div>
       <div className={`mt-3 gap-2 border-t border-moodboard-ink/10 pt-3 text-xs ${embedded ? "flex flex-col" : "flex items-center justify-between"}`}>
-        <span className="shrink-0 text-moodboard-ink/50">{locked ? "Sourcing ID" : `ID ${sourcingId(pick.id ?? pick.title)}`}</span>
-        <span className={`${embedded ? "leading-snug" : "truncate"} font-medium text-moodboard-teal`}>{locked ? "Locked" : embedded ? "Price upon Request" : formatPublicRrpForDestination(rrpMap[pick.id ?? "undefined"], destination.currency) ?? "Price upon Request"}</span>
+        <span className="shrink-0 text-moodboard-ink/50">{locked ? t("Sourcing ID") : `ID ${sourcingId(pick.id ?? pick.title)}`}</span>
+        <span className={`${embedded ? "leading-snug" : "truncate"} font-medium text-moodboard-teal`}>{locked ? t("Locked") : embedded ? t("Price upon Request") : translatePublicPrice(language, formatPublicRrpForDestination(rrpMap[pick.id ?? "undefined"], destination.currency)) ?? t("Price upon Request")}</span>
       </div>
     </div>
   );
@@ -189,8 +193,8 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
     <div key={key} className="relative h-full">
       <div aria-hidden="true" className="pointer-events-none h-full select-none opacity-60 blur-[6px]">{card}</div>
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-moodboard-cream/50 p-4 text-center backdrop-blur-[2px]">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-moodboard-ink">Further sourcing pending</p>
-        <p className="mt-1 text-[10px] text-moodboard-ink/60">Material verification required</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-moodboard-ink">{t("Further sourcing pending")}</p>
+        <p className="mt-1 text-[10px] text-moodboard-ink/60">{t("Material verification required")}</p>
       </div>
     </div>
   );
@@ -207,22 +211,22 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
   const unlockPanel = (
     <div className="border-t-2 border-moodboard-teal bg-card/90 p-6 shadow-elegant backdrop-blur-md md:p-8">
       <LockKeyhole className="mb-4 size-5 text-moodboard-teal" aria-hidden="true" />
-      <h4 className="font-display text-xl leading-snug text-moodboard-ink">Unlock the Complete Sourcing Matrix.</h4>
-      <p className="mt-2 text-sm leading-relaxed text-moodboard-ink/60">Sign up for a free professional profile to reveal live pricing tiers, trade discounts, and global freight estimates.</p>
+      <h4 className="font-display text-xl leading-snug text-moodboard-ink">{t("Unlock the Complete Sourcing Matrix.")}</h4>
+      <p className="mt-2 text-sm leading-relaxed text-moodboard-ink/60">{t("Sign up for a free professional profile to reveal live pricing tiers, trade discounts, and global freight estimates.")}</p>
       <form onSubmit={captureLead} className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <label htmlFor="moodboard-email" className="sr-only">Professional email address</label>
-        <Input id="moodboard-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your professional email" className="h-11 rounded-none border-moodboard-ink/20 bg-card text-moodboard-ink placeholder:text-moodboard-ink/40 focus-visible:ring-moodboard-teal sm:min-w-0 sm:flex-1" />
-        <Button type="submit" disabled={capturing} className="h-11 shrink-0 rounded-none bg-moodboard-teal px-5 text-xs uppercase tracking-[0.18em] text-moodboard-teal-foreground hover:bg-moodboard-teal/90">{capturing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <>Unlock <ArrowRight aria-hidden="true" /></>}</Button>
+        <label htmlFor="moodboard-email" className="sr-only">{t("Professional email address")}</label>
+        <Input id="moodboard-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("Your professional email")} className="h-11 rounded-none border-moodboard-ink/20 bg-card text-moodboard-ink placeholder:text-moodboard-ink/40 focus-visible:ring-moodboard-teal sm:min-w-0 sm:flex-1" />
+        <Button type="submit" disabled={capturing} className="h-11 shrink-0 rounded-none bg-moodboard-teal px-5 text-xs uppercase tracking-[0.18em] text-moodboard-teal-foreground hover:bg-moodboard-teal/90">{capturing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <>{t("Unlock")} <ArrowRight aria-hidden="true" /></>}</Button>
       </form>
-      {captureError && <p role="alert" className="mt-2 text-xs text-destructive">{captureError}</p>}
-      <p className="mt-3 text-xs text-moodboard-ink/50">Access is granted after trade verification. Already verified? <Link to="/trade/login" className="text-moodboard-teal underline-offset-2 hover:underline">Sign in</Link></p>
+      {captureError && <p role="alert" className="mt-2 text-xs text-destructive">{t(captureError)}</p>}
+      <p className="mt-3 text-xs text-moodboard-ink/50">{t("Access is granted after trade verification. Already verified?")} <Link to="/trade/login" className="text-moodboard-teal underline-offset-2 hover:underline">{t("Sign in")}</Link></p>
     </div>
   );
 
   // Clickable material refinements: shown whenever nothing in the edit is
   // verified yet — including alongside the similar-inventory cards.
   const suggestionsLine = suggestions.length > 0 ? <p className="mt-3 max-w-xl font-body text-sm leading-7 text-moodboard-ink/65">
-    However, you can explore our curated selections in {suggestions.map((suggestion, index) => <span key={suggestion.query}>
+    {t("However, you can explore our curated selections in")} {suggestions.map((suggestion, index) => <span key={suggestion.query}>
       {index > 0 ? (index === suggestions.length - 1 ? ", or " : ", ") : ""}
       <Button type="button" variant="link" onClick={() => chooseSuggestion(suggestion.query)} className="h-auto p-0 align-baseline font-display text-base text-moodboard-teal underline decoration-moodboard-teal/30 underline-offset-4 hover:decoration-moodboard-teal">{suggestion.label}</Button>
     </span>)}.
@@ -231,7 +235,7 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
   return (
     <div aria-live="polite">
       {generating && (
-        <div role="status" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Curating your edit">
+        <div role="status" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("Curating your edit")}>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex h-full flex-col animate-pulse border border-moodboard-ink/10 bg-card">
               <div className="aspect-square bg-moodboard-ink/5" />
@@ -244,19 +248,19 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
       {submitted && !generating && (
         <>
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-moodboard-ink/10 pb-4">
-            <div><p className="font-body text-[11px] uppercase tracking-[0.2em] text-moodboard-teal">The edit</p><h3 className="mt-1 font-display text-xl text-moodboard-ink">Selected for your brief</h3></div>
-            <span className="font-body text-xs text-moodboard-ink/50">{submitted.mode === "prompt" ? (similarCount > 0 ? `${verifiedCount} verified · ${similarCount} in verification` : `${matches.length} pieces · Curated collection`) : `${matches.length} pieces · Curated from your source`}</span>
+            <div><p className="font-body text-[11px] uppercase tracking-[0.2em] text-moodboard-teal">{t("The edit")}</p><h3 className="mt-1 font-display text-xl text-moodboard-ink">{t("Selected for your brief")}</h3></div>
+            <span className="font-body text-xs text-moodboard-ink/50">{submitted.mode === "prompt" ? (similarCount > 0 ? (language === "zh-CN" ? `${verifiedCount} 件已确认 · ${similarCount} 件待确认` : `${verifiedCount} verified · ${similarCount} in verification`) : (language === "zh-CN" ? `${matches.length} 件单品 · 精选系列` : `${matches.length} pieces · Curated collection`)) : (language === "zh-CN" ? `${matches.length} 件单品 · 根据您的参考甄选` : `${matches.length} pieces · Curated from your source`)}</span>
           </div>
           {submitted.mode === "reference" && (isImageReference(submitted.value)
-            ? <p className="mb-5 text-xs leading-relaxed text-moodboard-ink/60">Reference links are matched by their readable words, not by analyzing the image. Describe its colors and materials for a more precise edit.</p>
-            : <p className="mb-5 text-xs leading-relaxed text-moodboard-ink/60">Analyzing website source for matching collection architecture…</p>)}
-          {similarCount > 0 && !isLoading && !isError && <p className="mb-5 text-xs leading-relaxed text-moodboard-ink/60">Verified pieces lead the edit. The remaining cards are similar collection pieces, shown while their materials are being confirmed.</p>}
+            ? <p className="mb-5 text-xs leading-relaxed text-moodboard-ink/60">{t("Reference links are matched by their readable words, not by analyzing the image. Describe its colors and materials for a more precise edit.")}</p>
+            : <p className="mb-5 text-xs leading-relaxed text-moodboard-ink/60">{t("Analyzing website source for matching collection architecture…")}</p>)}
+          {similarCount > 0 && !isLoading && !isError && <p className="mb-5 text-xs leading-relaxed text-moodboard-ink/60">{t("Verified pieces lead the edit. The remaining cards are similar collection pieces, shown while their materials are being confirmed.")}</p>}
           {verifiedCount === 0 && similarCount > 0 && !isLoading && !isError && <div className="mb-5">{suggestionsLine}</div>}
-          {isLoading && <p className="py-10 text-sm text-moodboard-ink/60" role="status">Preparing the collection…</p>}
-          {isError && <p className="py-10 text-sm text-destructive" role="alert">The collection could not load. Please try again.</p>}
+          {isLoading && <p className="py-10 text-sm text-moodboard-ink/60" role="status">{t("Preparing the collection…")}</p>}
+          {isError && <p className="py-10 text-sm text-destructive" role="alert">{t("The collection could not load. Please try again.")}</p>}
           {!isLoading && !isError && matches.length === 0 && <div className="py-10">
-            <p className="font-display text-lg leading-relaxed text-moodboard-ink">{submitted?.value ? `No pieces in our collection match “${submitted.value}” exactly.` : "No pieces are available right now. Please try again later."}</p>
-            {suggestionsLine ?? (submitted?.value ? <p className="mt-3 text-sm text-moodboard-ink/60">Try a different colour or material.</p> : null)}
+            <p className="font-display text-lg leading-relaxed text-moodboard-ink">{submitted?.value ? (language === "zh-CN" ? `精选系列中暂无与“${submitted.value}”完全匹配的单品。` : `No pieces in our collection match “${submitted.value}” exactly.`) : t("No pieces are available right now. Please try again later.")}</p>
+            {suggestionsLine ?? (submitted?.value ? <p className="mt-3 text-sm text-moodboard-ink/60">{t("Try a different colour or material.")}</p> : null)}
           </div>}
           {matches.length > 0 && <>
             <div className={embedded ? "grid grid-cols-1 gap-3 sm:grid-cols-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
@@ -268,14 +272,14 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
             </div>
             {(embedded || matches.length > 3 || (!unlocked && matches.length > 0)) && <div className="relative mt-4">
               {embedded ? <div className="relative overflow-hidden border border-moodboard-ink/10 bg-moodboard-cream p-4">
-                <div aria-hidden="true" className="pointer-events-none select-none space-y-3 blur-md"><div className="flex justify-between border-b border-moodboard-ink/10 pb-3"><span>Supplier & atelier network</span><span>Availability</span></div><div className="flex justify-between"><span>Material specification · Lead times</span><span>Trade margin</span></div><div className="flex justify-between"><span>Project presentation · Client export</span><span>Locked</span></div></div>
+                <div aria-hidden="true" className="pointer-events-none select-none space-y-3 blur-md"><div className="flex justify-between border-b border-moodboard-ink/10 pb-3"><span>{t("Supplier & atelier network")}</span><span>{t("Availability")}</span></div><div className="flex justify-between"><span>{t("Material specification · Lead times")}</span><span>{t("Trade margin")}</span></div><div className="flex justify-between"><span>{t("Project presentation · Client export")}</span><span>{t("Locked")}</span></div></div>
                 <div className="absolute inset-0 bg-moodboard-cream/35 backdrop-blur-sm" aria-hidden="true" />
                 <div className="relative z-10 mx-auto max-w-md border-t-2 border-moodboard-teal bg-card p-5 shadow-elegant">
                   <LockKeyhole className="mb-3 size-5 text-moodboard-teal" aria-hidden="true" />
-                  <h4 className="font-display text-lg leading-snug text-moodboard-ink">Unlock {guideName}'s Complete Automated Sourcing Engine.</h4>
-                  <p className="mt-2 text-xs leading-relaxed text-moodboard-ink/70">Finish your Trade Program registration below to run unlimited image visual searches, calculate project margins instantly, and download white-label PDF client presentations.</p>
-                  <Button type="button" onClick={() => document.getElementById("email")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="mt-4 w-full rounded-none bg-moodboard-teal text-moodboard-teal-foreground hover:bg-moodboard-teal/90">Continue registration <ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
-                  <p className="mt-3 text-xs text-moodboard-ink/50">Access follows trade verification. Already verified? <Link to="/trade/login" className="text-moodboard-teal underline-offset-2 hover:underline">Sign in</Link></p>
+                  <h4 className="font-display text-lg leading-snug text-moodboard-ink">{language === "zh-CN" ? `解锁 ${guideName} 的完整自动选品引擎。` : `Unlock ${guideName}'s Complete Automated Sourcing Engine.`}</h4>
+                  <p className="mt-2 text-xs leading-relaxed text-moodboard-ink/70">{t("Finish your Trade Program registration below to run unlimited image visual searches, calculate project margins instantly, and download white-label PDF client presentations.")}</p>
+                  <Button type="button" onClick={() => document.getElementById("email")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="mt-4 w-full rounded-none bg-moodboard-teal text-moodboard-teal-foreground hover:bg-moodboard-teal/90">{t("Continue registration")} <ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
+                  <p className="mt-3 text-xs text-moodboard-ink/50">{t("Access follows trade verification. Already verified?")} <Link to="/trade/login" className="text-moodboard-teal underline-offset-2 hover:underline">{t("Sign in")}</Link></p>
                 </div>
               </div> : <>
               {matches.slice(3).length > 0 && (
@@ -304,12 +308,13 @@ export function MoodboardResults({ mb, embedded = false }: { mb: MoodboardSourci
 
 /* ─── Standalone (non-embedded) page section ─── */
 export default function OneClickMoodboard() {
+  const { language, t } = usePublicLanguage();
   const mb = useMoodboardSourcing();
   return (
     <section aria-labelledby="moodboard-heading" className="bg-moodboard-cream py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-6 md:px-12">
         <MoodboardControls mb={mb} />
-        <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-moodboard-ink/60">Start with a piece or a reference link. Explore a precise edit from the Maison Affluency collection.</p>
+        <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-moodboard-ink/60">{t("Start with a piece or a reference link. Explore a precise edit from the Maison Affluency collection.")}</p>
         <div className="mt-10">
           <MoodboardResults mb={mb} />
         </div>

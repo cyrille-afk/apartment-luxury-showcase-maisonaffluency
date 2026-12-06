@@ -1,3 +1,4 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Truck, FileCheck2 } from "lucide-react";
@@ -56,6 +57,13 @@ const REGION_COPY: Record<RegionKey, { ddp: string; dap: string }> = {
 };
 
 const ShippingTermsExplainer = () => {
+  const { t, language } = usePublicLanguage();
+  const countryNames = new Intl.DisplayNames([language], { type: "region" });
+  const englishNames = new Intl.DisplayNames(["en"], { type: "region" });
+  const countryLabel = (name: string) => {
+    const iso = ["GB", "FR", "DE", "IT", "ES", "NL", "CH", "US", "CA", "AE", "SG", "HK", "AU", "JP"].find((code) => englishNames.of(code) === name);
+    return iso ? countryNames.of(iso) || name : t(name);
+  };
   const supportedCountries = useMemo(() => DESTINATIONS.map((d) => d.country), []);
   const inferredDefault = useMemo(
     () => inferSupportedCountry(supportedCountries, "United Kingdom"),
@@ -86,10 +94,10 @@ const ShippingTermsExplainer = () => {
             id="shipping-terms-explainer-title"
             className="font-display text-2xl md:text-3xl text-foreground mb-3"
           >
-            Shipping Terms — DDP or DAP?
+            {t("Shipping Terms — DDP or DAP?")}
           </h2>
           <p className="font-body text-sm text-muted-foreground max-w-2xl mx-auto">
-            Choose your destination to see how each Incoterm applies to your project.
+            {t("Choose your destination to see how each Incoterm applies to your project.")}
           </p>
         </motion.div>
 
@@ -99,7 +107,7 @@ const ShippingTermsExplainer = () => {
             htmlFor="shipping-explainer-country"
             className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground text-center sm:text-left"
           >
-            Destination
+            {t("Destination")}
           </label>
           <div className="relative">
             <select
@@ -110,7 +118,7 @@ const ShippingTermsExplainer = () => {
             >
               {DESTINATIONS.map((d) => (
                 <option key={d.country} value={d.country}>
-                  {d.country}
+                  {countryLabel(d.country)}
                 </option>
               ))}
             </select>
@@ -122,7 +130,7 @@ const ShippingTermsExplainer = () => {
 
         {/* VAT / tax note for the chosen destination */}
         <p className="font-body text-xs md:text-sm text-center text-muted-foreground mb-8 italic">
-          Tax & duty profile for {destination.country}: <span className="not-italic text-foreground/80">{destination.vatNote}</span>
+          {language === "zh-CN" ? `${countryLabel(destination.country)}的税费与关税：` : `Tax & duty profile for ${destination.country}:`} <span className="not-italic text-foreground/80">{t(destination.vatNote)}</span>
         </p>
 
         {/* DDP vs DAP cards */}
@@ -138,15 +146,15 @@ const ShippingTermsExplainer = () => {
               <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-foreground/5 text-foreground">
                 <Truck className="w-4 h-4" />
               </span>
-              <h3 className="font-display text-lg text-foreground">DDP — Delivered Duty Paid</h3>
+              <h3 className="font-display text-lg text-foreground">{t("DDP — Delivered Duty Paid")}</h3>
             </div>
             <p className="font-body text-sm leading-relaxed text-muted-foreground mb-4">
-              {copy.ddp}
+              {t(copy.ddp)}
             </p>
             <ul className="font-body text-xs text-foreground/80 space-y-1.5">
-              <li>• Single all-inclusive landed price</li>
-              <li>• We are Importer of Record</li>
-              <li>• Best for residential & turn-key projects</li>
+              <li>{t("• Single all-inclusive landed price")}</li>
+              <li>{t("• We are Importer of Record")}</li>
+              <li>{t("• Best for residential & turn-key projects")}</li>
             </ul>
           </motion.article>
 
@@ -161,21 +169,21 @@ const ShippingTermsExplainer = () => {
               <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-foreground/5 text-foreground">
                 <FileCheck2 className="w-4 h-4" />
               </span>
-              <h3 className="font-display text-lg text-foreground">DAP — Delivered At Place</h3>
+              <h3 className="font-display text-lg text-foreground">{t("DAP — Delivered At Place")}</h3>
             </div>
             <p className="font-body text-sm leading-relaxed text-muted-foreground mb-4">
-              {copy.dap}
+              {t(copy.dap)}
             </p>
             <ul className="font-body text-xs text-foreground/80 space-y-1.5">
-              <li>• Lower freight invoice; you pay duty/VAT directly</li>
-              <li>• Your studio or broker is Importer of Record</li>
-              <li>• Best when input VAT is reclaimable</li>
+              <li>{t("• Lower freight invoice; you pay duty/VAT directly")}</li>
+              <li>{t("• Your studio or broker is Importer of Record")}</li>
+              <li>{t("• Best when input VAT is reclaimable")}</li>
             </ul>
           </motion.article>
         </div>
 
         <p className="font-body text-xs text-center text-muted-foreground mt-6">
-          Final Incoterm is confirmed on your quotation — switch any time before deposit.
+          {t("Final Incoterm is confirmed on your quotation — switch any time before deposit.")}
         </p>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { prefillCountryForPhone } from "@/lib/phoneCountry";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { captureOutreachClick } from "@/lib/outreachLink";
@@ -116,6 +117,7 @@ const testimonials = [
 
 /* ─── Mobile Benefits Carousel ─── */
 const MobileBenefitsCarousel = ({ benefits }: { benefits: { title: string; description: string; image: string; objectPosition?: string }[] }) => {
+  const { t } = usePublicLanguage();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -143,15 +145,15 @@ const MobileBenefitsCarousel = ({ benefits }: { benefits: { title: string; descr
             <div className="aspect-[4/3] overflow-hidden">
               <img
                 src={benefit.image}
-                alt={benefit.title}
+                alt={t(benefit.title)}
                 className={`w-full h-full object-cover ${benefit.objectPosition ? `object-${benefit.objectPosition}` : 'object-bottom'}`}
                 loading="lazy"
               />
             </div>
             <div className="p-4">
-              <p className="font-body text-[9px] tracking-[0.25em] uppercase text-accent mb-2">Trade Program Benefits</p>
-              <h3 className="font-display text-sm text-foreground mb-1.5">{benefit.title}</h3>
-              <p className="font-body text-xs leading-relaxed text-muted-foreground text-justify">{benefit.description}</p>
+              <p className="font-body text-[9px] tracking-[0.25em] uppercase text-accent mb-2">{t("Trade Program Benefits")}</p>
+              <h3 className="font-display text-sm text-foreground mb-1.5">{t(benefit.title)}</h3>
+              <p className="font-body text-xs leading-relaxed text-muted-foreground text-justify">{t(benefit.description)}</p>
             </div>
           </div>
         ))}
@@ -168,6 +170,7 @@ const MobileBenefitsCarousel = ({ benefits }: { benefits: { title: string; descr
 
 /* ─── Mobile Testimonials (truncated) ─── */
 const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; name: string; title: string; location: string }[] }) => {
+  const { language, t: translate } = usePublicLanguage();
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? testimonials : testimonials.slice(0, 1);
 
@@ -185,10 +188,10 @@ const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; n
             className="relative bg-background border border-border rounded-sm p-8 flex flex-col"
           >
             <Quote className="w-5 h-5 text-accent/50 mb-4 shrink-0" />
-            <p className="font-body text-sm leading-relaxed text-muted-foreground flex-1 text-justify">"{t.quote}"</p>
+            <p className="font-body text-sm leading-relaxed text-muted-foreground flex-1 text-justify">"{translate(t.quote)}"</p>
             <div className="mt-6 pt-4 border-t border-border">
               <p className="font-display text-sm text-foreground">{t.name}</p>
-              <p className="font-body text-xs text-muted-foreground mt-0.5">{t.title} · {t.location}</p>
+              <p className="font-body text-xs text-muted-foreground mt-0.5">{translate(t.title)} · {translate(t.location)}</p>
             </div>
           </motion.div>
         ))}
@@ -199,10 +202,10 @@ const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; n
         {visible.map((t, i) => (
           <div key={i} className="bg-background border border-border rounded-sm p-6 flex flex-col">
             <Quote className="w-5 h-5 text-accent/50 mb-4 shrink-0" />
-            <p className="font-body text-sm leading-relaxed text-muted-foreground flex-1">"{t.quote}"</p>
+            <p className="font-body text-sm leading-relaxed text-muted-foreground flex-1">"{translate(t.quote)}"</p>
             <div className="mt-4 pt-3 border-t border-border">
               <p className="font-display text-sm text-foreground">{t.name}</p>
-              <p className="font-body text-xs text-muted-foreground mt-0.5">{t.title} · {t.location}</p>
+              <p className="font-body text-xs text-muted-foreground mt-0.5">{translate(t.title)} · {translate(t.location)}</p>
             </div>
           </div>
         ))}
@@ -211,7 +214,7 @@ const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; n
             onClick={() => setShowAll(true)}
             className="w-full py-3 font-body text-xs tracking-[0.15em] uppercase text-accent border border-accent/30 rounded-sm hover:bg-accent/5 transition-colors"
           >
-            Show {testimonials.length - 1} more reviews
+            {language === "zh-CN" ? `查看更多 ${testimonials.length - 1} 条评价` : `Show ${testimonials.length - 1} more reviews`}
           </button>
         )}
         {showAll && testimonials.length > 1 && (
@@ -219,7 +222,7 @@ const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; n
             onClick={() => setShowAll(false)}
             className="w-full py-3 font-body text-xs tracking-[0.15em] uppercase text-muted-foreground border border-border rounded-sm hover:bg-muted/30 transition-colors"
           >
-            Show less
+            {translate("Show less")}
           </button>
         )}
       </div>
@@ -257,6 +260,13 @@ const HeroJoinForm = ({
   turnstileToken,
   setTurnstileToken,
 }: HeroJoinFormProps) => {
+  const { language, t } = usePublicLanguage();
+  const countryNames = new Intl.DisplayNames([language], { type: "region" });
+  const englishNames = new Intl.DisplayNames(["en"], { type: "region" });
+  const countryLabel = (name: string) => {
+    const iso = ISO_REGIONS.find((code) => englishNames.of(code) === name);
+    return iso ? countryNames.of(iso) || name : name;
+  };
   const credentialFileRef = useRef<HTMLInputElement>(null);
   const [prefillParams] = useSearchParams();
   const prefillEmail = (prefillParams.get("email") || "").slice(0, 254);
@@ -325,48 +335,48 @@ const HeroJoinForm = ({
             <path d="M4.5 12.5l5 5L19.5 6" />
           </svg>
           <p className={cn("font-display text-lg sm:text-2xl", ghost ? "text-background" : "text-foreground")}>
-            Thank You for Your Interest.
+            {t("Thank You for Your Interest.")}
           </p>
           <p className={cn("mt-1.5 max-w-xs font-body text-[11px] leading-relaxed sm:text-xs md:max-w-sm", ghost ? "text-background/90" : "text-muted-foreground")}>
-            An invitation link has been sent to your work email. Our team will review your credentials shortly.
+            {t("An invitation link has been sent to your work email. Our team will review your credentials shortly.")}
           </p>
         </motion.div>
   ) : (
     <form onSubmit={submitApplication} className={cn("mx-auto flex w-full max-w-lg flex-col gap-3 md:mx-0", ghost && "max-w-md")}>
       <div>
-        <label htmlFor={ghost ? "mobile-email" : "email"} className={labelCls}>Work Email</label>
-        <input id={ghost ? "mobile-email" : "email"} type="email" name="email" defaultValue={prefillEmail} required maxLength={254} autoComplete="email" placeholder="Your work email" className={inputCls} />
+        <label htmlFor={ghost ? "mobile-email" : "email"} className={labelCls}>{t("Work Email")}</label>
+        <input id={ghost ? "mobile-email" : "email"} type="email" name="email" defaultValue={prefillEmail} required maxLength={254} autoComplete="email" placeholder={t("Your work email")} className={inputCls} />
       </div>
       <div>
-        <label htmlFor={ghost ? "mobile-fullName" : "fullName"} className={labelCls}>Full Name</label>
-        <input id={ghost ? "mobile-fullName" : "fullName"} name="fullName" defaultValue={prefillName} required minLength={2} maxLength={120} autoComplete="name" placeholder="Your full name" className={inputCls} />
+        <label htmlFor={ghost ? "mobile-fullName" : "fullName"} className={labelCls}>{t("Full Name")}</label>
+        <input id={ghost ? "mobile-fullName" : "fullName"} name="fullName" defaultValue={prefillName} required minLength={2} maxLength={120} autoComplete="name" placeholder={t("Your full name")} className={inputCls} />
       </div>
       <div>
-        <label htmlFor={ghost ? "mobile-company" : "company"} className={labelCls}>Company / Firm Name</label>
-        <input id={ghost ? "mobile-company" : "company"} name="company" defaultValue={prefillFirm} required maxLength={200} autoComplete="organization" placeholder="Studio name" className={inputCls} />
+        <label htmlFor={ghost ? "mobile-company" : "company"} className={labelCls}>{t("Company / Firm Name")}</label>
+        <input id={ghost ? "mobile-company" : "company"} name="company" defaultValue={prefillFirm} required maxLength={200} autoComplete="organization" placeholder={t("Studio name")} className={inputCls} />
       </div>
       <div>
-        <label htmlFor={ghost ? "mobile-country" : "country"} className={labelCls}>Country</label>
+        <label htmlFor={ghost ? "mobile-country" : "country"} className={labelCls}>{t("Country")}</label>
         <select id={ghost ? "mobile-country" : "country"} name="country" required defaultValue="" autoComplete="country-name" className={cn(inputCls, "text-xs uppercase")}>
-          <option value="" disabled>Select your country</option>
-          {APPLICATION_COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          <option value="" disabled>{t("Select your country")}</option>
+          {APPLICATION_COUNTRIES.map((c) => <option key={c} value={c}>{countryLabel(c)}</option>)}
         </select>
       </div>
       <div>
-        <label htmlFor={ghost ? "mobile-phone" : "phone"} className={labelCls}>Phone Number</label>
-        <input id={ghost ? "mobile-phone" : "phone"} type="tel" name="phone" defaultValue={prefillPhone} required minLength={7} maxLength={30} autoComplete="tel" placeholder="E.G., +1 212 555 0199" className={inputCls} onBlur={(e) => { const sel = e.currentTarget.form?.elements.namedItem("country") as HTMLSelectElement | null; const guess = prefillCountryForPhone(e.currentTarget.value); if (sel && !sel.value && guess && APPLICATION_COUNTRIES.includes(guess)) sel.value = guess; }} />
+        <label htmlFor={ghost ? "mobile-phone" : "phone"} className={labelCls}>{t("Phone Number")}</label>
+        <input id={ghost ? "mobile-phone" : "phone"} type="tel" name="phone" defaultValue={prefillPhone} required minLength={7} maxLength={30} autoComplete="tel" placeholder={t("E.G., +1 212 555 0199")} className={inputCls} onBlur={(e) => { const sel = e.currentTarget.form?.elements.namedItem("country") as HTMLSelectElement | null; const guess = prefillCountryForPhone(e.currentTarget.value); if (sel && !sel.value && guess && APPLICATION_COUNTRIES.includes(guess)) sel.value = guess; }} />
       </div>
       <div>
-        <label htmlFor={ghost ? "mobile-website" : "website"} className={labelCls}>Website or Instagram Handle</label>
-        <input id={ghost ? "mobile-website" : "website"} name="website" defaultValue={prefillWebsite} minLength={3} maxLength={300} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-required="true" aria-invalid={Boolean(portfolioError)} aria-describedby={portfolioError ? (ghost ? "mobile-website-error" : "website-error") : undefined} onChange={() => portfolioError && setPortfolioError(null)} placeholder="e.g., yourwebsite.com or @instagramhandle" className={inputCls} />
-        {portfolioError && <p id={ghost ? "mobile-website-error" : "website-error"} role="alert" className="mt-1.5 text-left font-body text-[10px] uppercase tracking-wide text-destructive">{portfolioError}</p>}
+        <label htmlFor={ghost ? "mobile-website" : "website"} className={labelCls}>{t("Website or Instagram Handle")}</label>
+        <input id={ghost ? "mobile-website" : "website"} name="website" defaultValue={prefillWebsite} minLength={3} maxLength={300} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-required="true" aria-invalid={Boolean(portfolioError)} aria-describedby={portfolioError ? (ghost ? "mobile-website-error" : "website-error") : undefined} onChange={() => portfolioError && setPortfolioError(null)} placeholder={t("e.g., yourwebsite.com or @instagramhandle")} className={inputCls} />
+        {portfolioError && <p id={ghost ? "mobile-website-error" : "website-error"} role="alert" className="mt-1.5 text-left font-body text-[10px] uppercase tracking-wide text-destructive">{t(portfolioError)}</p>}
       </div>
       <div>
-        <label htmlFor={ghost ? "mobile-regNumber" : "regNumber"} className={labelCls}>Business Registration / Tax ID</label>
-        <input id={ghost ? "mobile-regNumber" : "regNumber"} name="regNumber" required minLength={3} maxLength={120} placeholder="e.g. UEN, VAT, EIN" className={inputCls} />
+        <label htmlFor={ghost ? "mobile-regNumber" : "regNumber"} className={labelCls}>{t("Business Registration / Tax ID")}</label>
+        <input id={ghost ? "mobile-regNumber" : "regNumber"} name="regNumber" required minLength={3} maxLength={120} placeholder={t("e.g. UEN, VAT, EIN")} className={inputCls} />
       </div>
       <div>
-        <span className={labelCls}>Professional Certification or Portfolio File Upload (Optional)</span>
+        <span className={labelCls}>{t("Professional Certification or Portfolio File Upload (Optional)")}</span>
         <input
           ref={credentialFileRef}
           type="file"
@@ -384,12 +394,13 @@ const HeroJoinForm = ({
               : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
           )}
         >
-          <span className="truncate">{joinCredentialFile ? joinCredentialFile.name : "Upload certification or portfolio file"}</span>
+          <span className="truncate">{joinCredentialFile ? joinCredentialFile.name : t("Upload certification or portfolio file")}</span>
           <Upload className="ml-3 h-3.5 w-3.5 shrink-0" />
         </button>
       </div>
       <div className="my-4 flex w-full justify-start p-0">
         <Turnstile
+          language={language}
           theme={ghost ? "dark" : "light"}
           className="m-0 h-[65px] w-[300px] shrink-0 p-0"
           onVerify={setTurnstileToken}
@@ -399,25 +410,26 @@ const HeroJoinForm = ({
       <button
         type="submit"
         disabled={isLoading || joinLoading || !turnstileToken}
-        aria-label={isLoading ? "Submitting application" : undefined}
+        aria-label={isLoading ? t("Submitting application") : undefined}
         aria-busy={isLoading}
         className="flex h-10 md:h-12 w-full items-center justify-center bg-chip-affinity font-body text-[10px] font-semibold uppercase tracking-widest text-chip-affinity-foreground transition-colors hover:bg-foreground disabled:cursor-not-allowed disabled:bg-chip-affinity disabled:text-chip-affinity-foreground disabled:opacity-100"
       >
         {isLoading || joinLoading ? (
           <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
-          "Submit Application"
+          t("Submit Application")
         )}
       </button>
-      {joinError && <p className={cn("text-center font-body text-[11px] md:text-left", ghost ? "text-background" : "text-destructive")}>{joinError}</p>}
+      {joinError && <p className={cn("text-center font-body text-[11px] md:text-left", ghost ? "text-background" : "text-destructive")}>{t(joinError)}</p>}
       <p className={cn("mt-4 pt-1 text-center font-body text-[11px] tracking-wide md:text-left md:text-xs", ghost ? "text-background/95" : "text-muted-foreground")}>
-        Already registered? <Link to="/trade/login" className={cn("underline underline-offset-2 transition-colors", ghost ? "text-background hover:text-background/80" : "text-foreground hover:text-foreground/80")}>Sign in</Link>
+        {t("Already registered?")} <Link to="/trade/login" className={cn("underline underline-offset-2 transition-colors", ghost ? "text-background hover:text-background/80" : "text-foreground hover:text-foreground/80")}>{t("Sign in")}</Link>
       </p>
     </form>
   );
 };
 
 const TradeLanding = () => {
+  const { language, t } = usePublicLanguage();
   useEffect(() => { captureOutreachClick(); }, []);
   useEffect(() => {
     setImageIosChrome(TRADE_PROGRAM_HERO_IMAGE);
@@ -543,6 +555,10 @@ const TradeLanding = () => {
   return (
     <>
       <Helmet>
+        <title data-public-localized="true">{language === "zh-CN" ? "行业客户计划 — Maison Affluency" : "Trade Program — Maison Affluency"}</title>
+        <meta data-public-localized="true" name="description" content={language === "zh-CN" ? "加入 Maison Affluency 行业客户计划，享受专属价格、客户顾问、定制采购与运输保险服务。面向建筑师与室内设计师。" : "Join Maison Affluency's Trade Program for architects and interior designers — exclusive pricing, dedicated advisors, custom sourcing, and insured shipping."} />
+        <meta data-public-localized="true" property="og:title" content={language === "zh-CN" ? "行业客户计划 — Maison Affluency" : "Trade Program — Maison Affluency"} />
+        <meta data-public-localized="true" property="og:description" content={language === "zh-CN" ? "建筑师与室内设计师专属计划：行业客户价格、定制服务与全球配送。" : "Trade pricing, bespoke services and global shipping for architects and interior designers."} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
@@ -602,10 +618,10 @@ const TradeLanding = () => {
               className="relative w-[85%] max-w-xl text-justify md:w-full md:pr-8 md:text-left lg:pr-12"
             >
               <h1 className="text-center font-display text-xl leading-[1.15] text-foreground tracking-wide md:text-left md:text-3xl md:whitespace-normal lg:text-4xl">
-                <span className="hidden md:block md:whitespace-nowrap">Welcome to</span>
-                <span className="hidden md:block md:whitespace-nowrap">Our <span className="text-accent">Trade Program</span></span>
-                <span className="block whitespace-nowrap md:hidden">Welcome to Our</span>
-                <span className="mt-0.5 block whitespace-nowrap text-accent md:hidden">Trade Program</span>
+                <span className="hidden md:block md:whitespace-nowrap">{t("Welcome to")}</span>
+                <span className="hidden md:block md:whitespace-nowrap">{t("Our")} <span className="text-accent">{t("Trade Program")}</span></span>
+                <span className="block whitespace-nowrap md:hidden">{t("Welcome to Our")}</span>
+                <span className="mt-0.5 block whitespace-nowrap text-accent md:hidden">{t("Trade Program")}</span>
               </h1>
               <div className="relative z-30 mx-auto mt-4 w-full bg-background py-3 md:mx-0 md:bg-transparent md:p-0">
                 <HeroJoinForm
@@ -640,8 +656,8 @@ const TradeLanding = () => {
         <div className="hidden w-full bg-background border-b border-border md:block">
           <p className="max-w-5xl mx-auto px-6 py-2.5 text-center font-body text-[11px] md:text-xs text-muted-foreground uppercase tracking-[0.18em]">
             {isUKVariant
-              ? "Shipping to the UK from European ateliers — France, Italy & beyond"
-              : "Shipping worldwide from European & global ateliers — France, Italy, Australia & beyond"}
+              ? t("Shipping to the UK from European ateliers — France, Italy & beyond")
+              : t("Shipping worldwide from European & global ateliers — France, Italy, Australia & beyond")}
           </p>
         </div>
 
@@ -650,7 +666,7 @@ const TradeLanding = () => {
           <div className="mx-auto grid max-w-5xl grid-cols-2 gap-0 px-4 md:grid-cols-4 md:px-0 md:divide-x md:divide-border">
             {stats.map((stat, i) => (
               <motion.div
-                key={stat.label}
+                key={t(stat.label)}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -658,17 +674,17 @@ const TradeLanding = () => {
                 className="flex min-h-[48px] flex-col items-center justify-center px-1 py-1.5 md:min-h-0 md:px-2 md:py-5"
               >
                 <span className="font-display text-base text-foreground tracking-wide md:text-3xl">
-                  {stat.value}
+                  {t(stat.value)}
                 </span>
                 <span className="mt-0.5 text-center font-body text-[8px] uppercase tracking-[0.08em] text-foreground md:mt-1 md:text-xs md:tracking-[0.15em] md:text-muted-foreground">
-                  {stat.label}
+                  {t(stat.label)}
                 </span>
               </motion.div>
             ))}
           </div>
         </div>
         <p className="w-full text-center text-[10px] text-neutral-400 font-light uppercase tracking-[0.2em] mt-6 mb-12 block">
-          Digital selection expanding weekly. Full physical archive available on demand.
+          {t("Digital selection expanding weekly. Full physical archive available on demand.")}
         </p>
 
         {/* Featured Issue download banner removed — AD issue no longer offered as free download in the trade area. */}
@@ -686,13 +702,13 @@ const TradeLanding = () => {
           className="mx-auto px-6 py-10 md:py-16 flex flex-col items-center"
         >
           <h2 className="w-[70rem] max-w-full font-display text-xl md:text-2xl lg:text-3xl text-foreground mb-6 text-center md:whitespace-nowrap">
-            Discover Your Exclusive Trade Benefits<br className="md:hidden" /> and Bespoke Services
+            {t("Discover Your Exclusive Trade Benefits and Bespoke Services")}
           </h2>
           <p className="w-[70rem] max-w-full font-body text-sm md:text-base leading-relaxed text-muted-foreground text-justify">
-            Channeling the essence of high-end European craftsmanship and design, Maison Affluency is proud to work with leading design professionals, including architects, interior designers, and real estate developers across the Middle East and Asia Pacific regions.
+            {t("Channeling the essence of high-end European craftsmanship and design, Maison Affluency is proud to work with leading design professionals, including architects, interior designers, and real estate developers across the Middle East and Asia Pacific regions.")}
           </p>
           <p className="w-[70rem] max-w-full font-body text-sm md:text-base leading-relaxed text-muted-foreground text-justify mt-4">
-            Tailored for a community of professionals who value time, quality, and commitment, Maison Affluency Trade Program unlocks a suite of exclusive benefits, specifically conceived to meet design professionals' needs and bring your creative visions to life. Whether it is creating a one-off bespoke piece or supporting you on larger-scale projects, Maison Affluency dedicated Trade Team provides customised support to deliver seamless luxury residential projects, from first contact to post-sale assistance.
+            {t("Tailored for a community of professionals who value time, quality, and commitment, Maison Affluency Trade Program unlocks a suite of exclusive benefits, specifically conceived to meet design professionals' needs and bring your creative visions to life. Whether it is creating a one-off bespoke piece or supporting you on larger-scale projects, Maison Affluency dedicated Trade Team provides customised support to deliver seamless luxury residential projects, from first contact to post-sale assistance.")}
           </p>
         </motion.div>
 
@@ -708,19 +724,19 @@ const TradeLanding = () => {
                 className="min-w-0"
               >
                 <p className="font-body text-xs tracking-[0.25em] uppercase text-accent mb-4">
-                  What You Unlock
+                  {t("What You Unlock")}
                 </p>
                 <h2 className="font-display text-2xl md:text-3xl lg:text-4xl text-foreground mb-5 leading-tight">
-                  Elevate your studio workflow.
+                  {t("Elevate your studio workflow.")}
                 </h2>
                 <p className="font-body text-sm md:text-base leading-relaxed text-muted-foreground text-justify">
-                  Joining the Maison Affluency Trade Program gives you exclusive pricing, dedicated logistical support, and immediate access to Felix.
+                  {t("Joining the Maison Affluency Trade Program gives you exclusive pricing, dedicated logistical support, and immediate access to Felix.")}
                 </p>
                 <p className="font-body text-sm leading-relaxed text-muted-foreground text-justify mt-4">
-                  Felix is our proprietary AI curation copilot built natively into your trade dashboard. Upload a mood board, and Felix will instantly cross-reference our global inventory to source matching masterworks, calculate trade margins, and generate bespoke PDF client presentations in seconds.
+                  {t("Felix is our proprietary AI curation copilot built natively into your trade dashboard. Upload a mood board, and Felix will instantly cross-reference our global inventory to source matching masterworks, calculate trade margins, and generate bespoke PDF client presentations in seconds.")}
                 </p>
                 <p className="font-body text-sm leading-relaxed text-muted-foreground text-justify mt-3">
-                  Tailor your studio experience: Felix can be renamed to whatever suits your firm's culture.
+                  {t("Tailor your studio experience: Felix can be renamed to whatever suits your firm's culture.")}
                 </p>
                 <MoodboardControls mb={moodboard} embedded />
               </motion.div>
@@ -737,11 +753,11 @@ const TradeLanding = () => {
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <p className="font-body text-[10px] uppercase tracking-[0.18em] text-[hsl(var(--gold))]">
-                    Felix · AI Curatorial Guide
+                    {t("Felix · AI Curatorial Guide")}
                   </p>
                 </div>
                 <h3 className="font-display text-xl md:text-2xl italic text-foreground mb-5">
-                  Meet Felix: Your Digital Studio Assistant
+                  {t("Meet Felix: Your Digital Studio Assistant")}
                 </h3>
                 <MoodboardResults mb={moodboard} embedded />
               </motion.div>
@@ -766,7 +782,7 @@ const TradeLanding = () => {
                 <div className="flex-1 min-w-0 aspect-[4/3] overflow-hidden relative">
                   <img
                     src={benefit.image}
-                    alt={benefit.title}
+                    alt={t(benefit.title)}
                     className={`w-full h-full object-cover ${benefit.objectPosition ? `object-${benefit.objectPosition}` : 'object-bottom'}`}
                     loading="lazy"
                     decoding="async"
@@ -780,12 +796,12 @@ const TradeLanding = () => {
                   transition={{ duration: 0.8 }}
                   className="flex-1 min-w-0 flex flex-col justify-center items-start text-left py-12"
                 >
-                  <p className="font-body text-xs tracking-[0.25em] uppercase text-accent mb-8">Trade Program Benefits</p>
+                  <p className="font-body text-xs tracking-[0.25em] uppercase text-accent mb-8">{t("Trade Program Benefits")}</p>
                   <h2 className="font-display text-xl lg:text-2xl text-foreground mb-4">
-                    {benefit.title}
+                    {t(benefit.title)}
                   </h2>
                   <p className="font-body text-base leading-relaxed text-muted-foreground text-justify">
-                    {benefit.description}
+                    {t(benefit.description)}
                   </p>
                 </motion.div>
               </div>
@@ -803,12 +819,12 @@ const TradeLanding = () => {
               transition={{ duration: 0.7 }}
               className="text-center mb-8 md:mb-10"
             >
-              <p className="font-body text-xs tracking-[0.25em] uppercase text-accent mb-4">Our Curated Network</p>
+              <p className="font-body text-xs tracking-[0.25em] uppercase text-accent mb-4">{t("Our Curated Network")}</p>
               <h2 className="font-display text-2xl md:text-3xl text-foreground mb-3">
-                Designers & Ateliers Library
+                {t("Designers & Ateliers Library")}
               </h2>
               <p className="font-body text-sm text-muted-foreground max-w-lg mx-auto">
-                Browse our curated directory of exceptional designers and specialist workshops from around the world.
+                {t("Browse our curated directory of exceptional designers and specialist workshops from around the world.")}
               </p>
             </motion.div>
 
@@ -816,7 +832,7 @@ const TradeLanding = () => {
               <div className="relative rounded-sm overflow-hidden aspect-[21/9] md:aspect-[3/1]">
                 <img
                   src={cloudinaryUrl("v1773838925/1_6Jp3vJWe7VFlFHZ9WhSJng_u6ai93", { width: 1600, height: 600, quality: "auto:good", crop: "fill", gravity: "auto" })}
-                  alt="Designers & Ateliers Library"
+                  alt={t("Designers & Ateliers Library")}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                   loading="lazy"
                 />
@@ -825,16 +841,16 @@ const TradeLanding = () => {
                   <div className="flex items-center gap-4 md:gap-8 mb-4">
                     <div>
                       <p className="font-display text-3xl md:text-5xl text-background drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">32</p>
-                      <p className="font-body text-[10px] md:text-xs tracking-[0.2em] uppercase text-background/80">Ateliers</p>
+                      <p className="font-body text-[10px] md:text-xs tracking-[0.2em] uppercase text-background/80">{t("Ateliers")}</p>
                     </div>
                     <div className="w-px h-10 md:h-14 bg-background/30" />
                     <div>
                       <p className="font-display text-3xl md:text-5xl text-background drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">274</p>
-                      <p className="font-body text-[10px] md:text-xs tracking-[0.2em] uppercase text-background/80">Designers</p>
+                      <p className="font-body text-[10px] md:text-xs tracking-[0.2em] uppercase text-background/80">{t("Designers")}</p>
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-2 bg-background/15 backdrop-blur-sm border border-background/30 text-background px-5 py-2.5 font-body text-xs uppercase tracking-wider rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)]">
-                    Explore the Library
+                    {t("Explore the Library")}
                   </span>
                 </div>
               </div>
@@ -863,13 +879,12 @@ const TradeLanding = () => {
               transition={{ duration: 0.7 }}
               className="text-center mb-12 md:mb-16"
             >
-              <p className="font-body text-sm md:text-base tracking-[0.3em] uppercase text-[hsl(var(--gold))] mb-6 font-bold drop-shadow-[0_0_12px_hsl(var(--gold)/0.5)]">Exclusive Tool</p>
+              <p className="font-body text-sm md:text-base tracking-[0.3em] uppercase text-[hsl(var(--gold))] mb-6 font-bold drop-shadow-[0_0_12px_hsl(var(--gold)/0.5)]">{t("Exclusive Tool")}</p>
               <h2 className="font-display text-2xl md:text-4xl lg:text-5xl text-background mb-5">
-                From Floor Plan to Furnished
+                {t("From Floor Plan to Furnished")}
               </h2>
               <p className="font-body text-sm md:text-base leading-relaxed text-background/70 max-w-2xl mx-auto">
-                Upload your architectural drawings and watch them transform into fully furnished 3D visualisations, 
-                featuring products from our curated portfolio. A first-of-its-kind tool for design professionals.
+                {t("Upload your architectural drawings and watch them transform into fully furnished 3D visualisations, featuring products from our curated portfolio. A first-of-its-kind tool for design professionals.")}
               </p>
             </motion.div>
 
@@ -881,7 +896,7 @@ const TradeLanding = () => {
                 transition={{ duration: 0.7, delay: 0.1 }}
                 className="relative"
               >
-                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-background mb-3">Your Drawing</p>
+                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-background mb-3">{t("Your Drawing")}</p>
                 <div className="aspect-[4/3] rounded-sm overflow-hidden border border-background/10">
                   <img
                     src={optimizeImageUrl(studioBeforeImg, "f_auto,q_auto,w_900,c_limit")}
@@ -899,7 +914,7 @@ const TradeLanding = () => {
                 transition={{ duration: 0.7, delay: 0.3 }}
                 className="relative"
               >
-                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-background mb-3">3D Studio Result</p>
+                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-background mb-3">{t("3D Studio Result")}</p>
                 <div className="aspect-[4/3] rounded-sm overflow-hidden border border-background/10">
                   <img
                     src={optimizeImageUrl(studioAfterImg, "f_auto,q_auto,w_900,c_limit")}
@@ -919,9 +934,9 @@ const TradeLanding = () => {
               className="text-center mt-10 md:mt-14"
             >
               <div className="flex flex-wrap justify-center gap-8 md:gap-14 font-body text-xs tracking-wider uppercase text-background">
-                <span>AI-Powered Rendering</span>
-                <span>Up to 10 Products</span>
-                <span>Before / After Comparison</span>
+                <span>{t("AI-Powered Rendering")}</span>
+                <span>{t("Up to 10 Products")}</span>
+                <span>{t("Before / After Comparison")}</span>
               </div>
             </motion.div>
             </div>
@@ -939,10 +954,10 @@ const TradeLanding = () => {
               className="text-center mb-10 md:mb-14"
             >
               <h2 className="font-display text-2xl md:text-3xl text-foreground mb-3">
-                Trusted by Design Professionals
+                {t("Trusted by Design Professionals")}
               </h2>
               <p className="font-body text-sm text-muted-foreground mx-auto">
-                Hear from architects and interior designers who rely on our trade program for their projects.
+                {t("Hear from architects and interior designers who rely on our trade program for their projects.")}
               </p>
             </motion.div>
 
@@ -976,10 +991,10 @@ const TradeLanding = () => {
             className="text-center mb-10 md:mb-14"
           >
             <h2 className="font-display text-2xl md:text-3xl text-foreground mb-3">
-              How It Works
+              {t("How It Works")}
             </h2>
             <p className="font-body text-sm text-muted-foreground max-w-lg mx-auto">
-              Getting started takes less than five minutes.
+              {t("Getting started takes less than five minutes.")}
             </p>
           </motion.div>
 
@@ -1001,10 +1016,10 @@ const TradeLanding = () => {
                   {item.step}
                 </span>
                 <h3 className="font-display text-base md:text-lg text-foreground mt-3 mb-2">
-                  {item.title}
+                  {t(item.title)}
                 </h3>
                 <p className="font-body text-sm leading-relaxed text-muted-foreground">
-                  {item.desc}
+                  {t(item.desc)}
                 </p>
               </motion.div>
             ))}
@@ -1028,22 +1043,22 @@ const TradeLanding = () => {
             className="relative z-10 max-w-3xl mx-auto px-8 pt-16 pb-[max(4rem,env(safe-area-inset-bottom)+3rem)] md:py-24 text-center"
           >
             <h2 className="font-display text-2xl md:text-3xl text-white mb-5">
-              Ready to Get Started?
+              {t("Ready to Get Started?")}
             </h2>
             <p className="font-body text-sm md:text-base text-white mb-10 max-w-xl mx-auto leading-relaxed font-medium">
-              Join a community of architects and interior designers who trust Maison Affluency for their most ambitious projects.
+              {t("Join a community of architects and interior designers who trust Maison Affluency for their most ambitious projects.")}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
               <button
                 onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); window.setTimeout(() => (document.getElementById("email") ?? document.getElementById("mobile-email"))?.focus({ preventScroll: true }), 500); }}
                 className="inline-flex items-center px-8 py-3 bg-[hsl(var(--gold))] hover:bg-[hsl(var(--gold)/0.9)] text-white border border-[hsl(var(--gold))] font-body text-xs uppercase tracking-[0.2em] rounded-none transition-all duration-300 font-bold min-w-[160px] justify-center"
               >
-                Apply Now
+                {t("Apply Now")}
               </button>
               <p className="font-body text-sm text-white font-medium">
-                Already a member?{" "}
+                {t("Already a member?")}{" "}
                 <Link to="/trade/login" className="text-white underline underline-offset-4 hover:text-white/90 transition-colors font-bold">
-                  Sign in
+                  {t("Sign in")}
                 </Link>
               </p>
             </div>

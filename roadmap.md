@@ -1,5 +1,9 @@
 # Roadmap
 
+## Remaining Chinese directory and public Trade Program copy
+- [x] Translate the desktop/mobile designer-count links and public Trade Program page, application form, benefits, reviews, sourcing controls, shipping explanations and security widget without changing names or submitted values.
+- [x] Verify the real Chinese desktop designer expansion, Chinese/English desktop/mobile Trade Program fields and metadata, unchanged country values, and no overflow or page errors. Ten existing language/image regressions pass. No applications, emails or paid generations submitted; mobile uses its existing separate searchable directory.
+
 ## Chinese catalogue metadata
 - [x] Add selected-language titles, descriptions and language metadata to designer profiles/biographies, the designer directory and catalogue/product pages; retain exact names, English defaults and existing canonical URLs. Chinese selection uses zh-CN / zh_CN; English retains en / en_SG. Existing default server metadata remains English on shared URLs; no duplicate-language URLs or misleading hreflang alternates were invented.
 - [x] Verify metadata after language changes and navigation: 40 real desktop/mobile Chinese/English page checks plus immediate EN→CN→EN menu switching pass; 22 focused regressions pass and preview build is clean. React 19 hoisted duplicate tags mirror explicitly marked current-language values without detaching React-owned nodes or modifying canonical/image/robots tags. Public changes require the next publish.
