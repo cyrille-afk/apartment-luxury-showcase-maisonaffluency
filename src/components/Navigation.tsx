@@ -1181,6 +1181,20 @@ const Navigation = (_props: NavigationProps) => {
                   )}
                 </div>
 
+                {!tradePartner && (
+                  <button
+                    onClick={() => { closeMobileMenu(); navigate("/collector-signup"); }}
+                    className="font-body text-[15px] uppercase tracking-wide text-left transition-colors py-2.5 w-full flex items-center justify-between text-foreground hover:text-primary font-semibold animate-fade-in opacity-0"
+                    style={{ animationDelay: `${(visibleLeftNavItems.length + 3) * 120}ms`, animationFillMode: 'forwards' }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Crown className="h-4 w-4" />
+                      Private Collector Access
+                    </span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                )}
+
                 {/* Trade — expandable accordion */}
                 <div
                   className="mt-6 pt-4 border-t border-border/50 animate-fade-in opacity-0"
@@ -1479,6 +1493,13 @@ const Navigation = (_props: NavigationProps) => {
                         <Heart className="h-4 w-4 text-primary" />
                         <span className="font-body text-sm">My Favorites & Folders</span>
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => navigate("/collector-signup")}
+                        className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
+                      >
+                        <Crown className="h-4 w-4 text-primary" />
+                        <span className="font-body text-sm">Private Collector Access</span>
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={() => void handlePublicSignOut()}
@@ -1512,6 +1533,21 @@ const Navigation = (_props: NavigationProps) => {
                       >
                         <Heart className="h-4 w-4 text-primary" />
                         <span className="font-body text-sm">My Favorites & Folders</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => navigate("/collector-signup")}
+                        className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
+                      >
+                        <Crown className="h-4 w-4 text-primary" />
+                        <span className="font-body text-sm">Private Collector Access</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => navigate("/trade-program")}
+                        className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-muted transition-colors"
+                      >
+                        <Briefcase className="h-4 w-4 text-primary" />
+                        <span className="font-body text-sm">Trade Program</span>
                       </DropdownMenuItem>
                     </>
                   )}

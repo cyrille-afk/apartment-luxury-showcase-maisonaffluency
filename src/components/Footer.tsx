@@ -43,7 +43,7 @@ const Footer = () => {
           <p className="mb-0 font-body text-xs text-muted-foreground text-center">
             <span className="block">© {currentYear} Affluency ETC Pte Ltd.</span>
             <span className="block">All rights reserved.</span>
-            <span className="block">For professional use only.</span>
+            <span className="block">For collectors &amp; design professionals.</span>
           </p>
         </div>
       </div>
