@@ -1,6 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 const FAMILY_LABEL: Record<string, string> = {
   metal: "Metal",
@@ -27,6 +28,7 @@ interface Props {
  * primary-finish facet filter.
  */
 const AlsoContainsFinishes: React.FC<Props> = ({ pickId, productId, className }) => {
+  const { t } = usePublicLanguage();
   const { data } = useQuery({
     queryKey: ["also-contains-finishes", pickId || null, productId || null],
     enabled: !!(pickId || productId),
@@ -58,13 +60,13 @@ const AlsoContainsFinishes: React.FC<Props> = ({ pickId, productId, className })
   if (!data || data.length === 0) return null;
 
   const labels = data
-    .map((f) => FAMILY_LABEL[f] || f)
+    .map((f) => t(FAMILY_LABEL[f] || f))
     .sort((a, b) => a.localeCompare(b));
 
   return (
     <p className={`text-[11px] tracking-[0.05em] text-muted-foreground/80 ${className || ""}`}>
       <span className="uppercase tracking-[0.15em] text-[10px] text-muted-foreground/60 mr-1.5">
-        Also contains
+        {t("Also contains")}
       </span>
       {labels.join(" · ")}
     </p>

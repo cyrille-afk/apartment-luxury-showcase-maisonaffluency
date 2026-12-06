@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface InventoryBadgeProps {
   label: string;
@@ -11,6 +12,7 @@ interface InventoryBadgeProps {
  * corner of a card image, matching an elite art-gallery label aesthetic.
  */
 export function InventoryBadge({ label, className }: InventoryBadgeProps) {
+  const { t } = usePublicLanguage();
   return (
     <span
       className={cn(
@@ -18,7 +20,7 @@ export function InventoryBadge({ label, className }: InventoryBadgeProps) {
         className
       )}
     >
-      {label}
+      {t(label)}
     </span>
   );
 }

@@ -8,6 +8,8 @@ import DimensionText, { hasDimensionMeasurement } from "@/components/product/Dim
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicControlText } from "@/lib/publicLanguage";
 
 
 interface ExpandableSpecProps {
@@ -98,6 +100,8 @@ export default function ExpandableSpec({
   swatchMode = false,
   forceDropdown = false,
 }: ExpandableSpecProps) {
+  const { language, t } = usePublicLanguage();
+  const localizedPlaceholder = placeholder ? translatePublicControlText(language, placeholder) : placeholder;
 
   const disabledSet = new Set(disabledIndices ?? []);
   let lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -157,7 +161,7 @@ export default function ExpandableSpec({
   const showDiameterHint = isMobile && lines.some((l) => l.includes("Ø"));
   const diameterHint = showDiameterHint ? (
     <span className="block font-body text-[9px] uppercase tracking-[0.2em] text-muted-foreground/70 mb-1">
-      Diameter
+      {t("Diameter")}
     </span>
   ) : null;
 
@@ -175,7 +179,7 @@ export default function ExpandableSpec({
   // Single value → plain row (unless forceDropdown keeps it an explicit picker)
   if (lines.length === 1 && !forceDropdown) {
     const label = singleValueLabel?.trim();
-    const display = label ? `${label}: ${lines[0]}` : lines[0];
+    const display = label ? `${t(label)}: ${lines[0]}` : lines[0];
     return (
       <div className={rowClasses}>
         <div className="flex-1 min-w-0">
@@ -295,7 +299,7 @@ export default function ExpandableSpec({
               onClick={clear}
               className="w-full text-left font-body text-xs md:text-sm py-3 md:py-2 text-muted-foreground italic hover:text-foreground transition-colors"
             >
-              Clear selection
+              {t("Clear selection")}
             </button>
           </li>
         )}
@@ -355,7 +359,7 @@ export default function ExpandableSpec({
         >
           <span className="flex-1 min-w-0 whitespace-normal break-words leading-relaxed">
             {diameterHint}
-            {hasSelection ? <DimensionText text={`${selectedValueLabel ? `${selectedValueLabel}: ` : ""}${lines[selectedIdx ?? 0]}`} inlineHeights={inlineHeights} /> : placeholder}
+            {hasSelection ? <DimensionText text={`${selectedValueLabel ? `${t(selectedValueLabel)}: ` : ""}${lines[selectedIdx ?? 0]}`} inlineHeights={inlineHeights} /> : localizedPlaceholder}
           </span>
 
           <ChevronRight
@@ -386,10 +390,10 @@ export default function ExpandableSpec({
             }}
           >
             <DrawerContent className="rounded-t-[14px] border-border/60">
-              <DrawerTitle className="sr-only">{placeholder}</DrawerTitle>
+              <DrawerTitle className="sr-only">{localizedPlaceholder}</DrawerTitle>
               <div className="px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground pb-3">
-                  {placeholder}
+                  {localizedPlaceholder}
                 </p>
 
                 <ul
@@ -409,7 +413,7 @@ export default function ExpandableSpec({
             className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70 pb-3"
             role="note"
           >
-            Finishes auto-detected — please confirm at quote
+            {t("Finishes auto-detected — please confirm at quote")}
           </p>
         )}
         {helperText && (

@@ -51,6 +51,7 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.publicLanguage = language;
+    document.documentElement.lang = language === "zh-CN" ? "zh-CN" : "en";
     return () => { delete document.documentElement.dataset.publicLanguage; };
   }, [language]);
 

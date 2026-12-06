@@ -11,6 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 export type PdfEntry = { label: string; url: string; filename?: string };
 
@@ -39,6 +40,7 @@ export default function SpecSheetButton({
   icon,
 }: Props) {
   const { clientSafe } = useClientSafeMode();
+  const { t } = usePublicLanguage();
   if (clientSafe) return null;
   // Consolidate into a single list
   const entries: PdfEntry[] = pdfUrls && pdfUrls.length > 0
@@ -68,7 +70,7 @@ export default function SpecSheetButton({
           className={className || "flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all border border-[hsl(var(--pdf-red))]/30 text-[hsl(var(--pdf-red))] hover:bg-[hsl(var(--pdf-red))]/10 hover:border-[hsl(var(--pdf-red))] cursor-pointer"}
         >
           {icon ?? <FileDown size={13} />}
-          Spec Sheet
+          {t("Spec Sheet")}
         </button>
       );
     }
@@ -104,7 +106,7 @@ export default function SpecSheetButton({
             className={className || "flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all border border-[hsl(var(--pdf-red))]/30 text-[hsl(var(--pdf-red))] hover:bg-[hsl(var(--pdf-red))]/10 hover:border-[hsl(var(--pdf-red))] cursor-pointer"}
           >
             {icon ?? <FileDown size={13} />}
-            Spec Sheets
+            {t("Spec Sheets")}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[160px]">

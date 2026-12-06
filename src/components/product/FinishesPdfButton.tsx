@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { FinishSwatch } from "@/lib/finishesSelectionPdf";
 import { buildSpecSheetUrl, openSpecSheet } from "@/lib/specSheetUrl";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 // jsPDF stays out of the public product bundle — loaded on click only.
 const loadFinishesPdf = () => import("@/lib/finishesSelectionPdf");
@@ -38,6 +39,7 @@ export default function FinishesPdfButton({
   onBeforeDocumentOpen,
 }: Props) {
   const { toast } = useToast();
+  const { t } = usePublicLanguage();
   const [loading, setLoading] = useState(false);
 
   const handleClick = async () => {
@@ -116,7 +118,7 @@ export default function FinishesPdfButton({
         icon ?? <Layers size={14} strokeWidth={1.25} className="shrink-0" />
       )}
       <span className="flex items-center gap-1.5">
-        Fabric &amp; Finishes
+        {t("Fabric & Finishes")}
         {!loading && (
           <span className="px-1 py-0.5 border border-current/30 rounded text-[9px] leading-none tracking-wider">
             PDF
@@ -133,7 +135,7 @@ export default function FinishesPdfButton({
       <DropdownMenuTrigger asChild>{action}</DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={(event) => { event.preventDefault(); void handleClick(); }}>
-          Fabric &amp; Finishes Selection
+          {t("Fabric & Finishes Selection")}
         </DropdownMenuItem>
         {finishDocuments.map((entry) => (
           <DropdownMenuItem key={entry.url} onSelect={() => {

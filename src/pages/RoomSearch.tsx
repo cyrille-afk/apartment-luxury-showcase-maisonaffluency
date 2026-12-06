@@ -9,6 +9,8 @@ import { useRoomPreviewScene } from "@/hooks/useRoomPreviewScene";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { Helmet } from "react-helmet-async";
 
 // Room hero assets reused from the header mega-menu so the shared link
 // preview shows the same vignette the navigation pathway advertises.
@@ -163,13 +165,14 @@ function RoomExperience({ room, roomLabel }: { room: RoomSlug; roomLabel: string
 
 /** Shop By Room: the original hotspot gallery canvas precedes the filtered catalogue. */
 export default function RoomSearch() {
+  const { language, t } = usePublicLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const roomParam = searchParams.get("room");
   const room = resolveRoomSlug(roomParam);
   const gridLanding = searchParams.get("view") === "grid";
   const query = searchParams.get("q") ?? "";
-  const roomLabel = room ? ROOM_LABELS[room] : "Room not found";
+  const roomLabel = room ? t(ROOM_LABELS[room]) : t("Room not found");
 
   // Original head values captured at mount so unmount restores the
   // default gallery/homepage metadata (no leakage onto standard grids).
@@ -206,10 +209,14 @@ export default function RoomSearch() {
 
     const universe = ROOM_UNIVERSES[room];
     const curated = ROOM_CURATED[room];
-    const title = `${universe} | ${curated} | Maison Affluency`;
+    const title = language === "zh-CN"
+      ? `${t(universe)} | ${t(curated)} | Maison Affluency`
+      : `${universe} | ${curated} | Maison Affluency`;
     // Drop the leading article so the sentence reads naturally.
     const universePhrase = universe.toLowerCase().replace(/^(an?|the)\s+/, "");
-    const description = `Explore a fully curated ${universePhrase} designed for trade professionals. Source authentic collectible furniture, architectural seating, and premium centerpieces directly from our digital gallery portfolio.`;
+    const description = language === "zh-CN"
+      ? `探索 Maison Affluency 为设计专业人士打造的${t(curated)}，从数字画廊甄选收藏级家具、建筑感座椅与精致焦点单品。`
+      : `Explore a fully curated ${universePhrase} designed for trade professionals. Source authentic collectible furniture, architectural seating, and premium centerpieces directly from our digital gallery portfolio.`;
     const roomUrl = `${SITE_ORIGIN}/search?room=${room}`;
 
     document.title = title;
@@ -230,7 +237,7 @@ export default function RoomSearch() {
       upsertMeta("property", "og:image", absolute);
       upsertMeta("name", "twitter:image", absolute);
     }
-  }, [room]);
+  }, [room, language, t]);
 
   // Revert to default gallery meta on unmount so metadata never leaks
   // onto standard collection grids.
@@ -270,6 +277,14 @@ export default function RoomSearch() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {!room && language === "zh-CN" && (
+        <Helmet>
+          <title>搜索产品系列 | Maison Affluency</title>
+          <meta name="description" content="搜索 Maison Affluency 精选设计师与收藏级家具。" />
+          <meta property="og:title" content="搜索产品系列 | Maison Affluency" />
+          <meta property="og:description" content="探索 Maison Affluency 系列中的设计师与单品。" />
+        </Helmet>
+      )}
       <Navigation alwaysVisible />
       <main className="min-h-[70vh] pt-[var(--header-h)]">
         {room ? (
@@ -279,9 +294,9 @@ export default function RoomSearch() {
           </>
         ) : roomParam ? (
           <div className="mx-auto max-w-7xl px-6 py-20">
-            <h1 className="font-display text-3xl text-foreground">Room not found</h1>
+            <h1 className="font-display text-3xl text-foreground">{t("Room not found")}</h1>
             <p className="mt-3 font-body text-sm text-muted-foreground">
-              Choose a room from the menu to browse the collection.
+              {t("Choose a room from the menu to browse the collection.")}
             </p>
           </div>
         ) : (

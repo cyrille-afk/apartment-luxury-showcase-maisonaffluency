@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { categoryHeadData } from "@/lib/categoryHead";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface Props {
   category: string;
@@ -14,11 +15,19 @@ interface Props {
  * (react-helmet-async resolves to the most recently mounted matching tag).
  */
 export default function CategorySeo({ category, subcategory, categorySlug, subcategorySlug }: Props) {
+  const { language, t } = usePublicLanguage();
   const path = subcategorySlug
     ? `/products-category/${categorySlug}/${subcategorySlug}`
     : `/products-category/${categorySlug}`;
   const canonical = `https://www.maisonaffluency.com${path}`;
-  const { title, description } = categoryHeadData(category, subcategory, path);
+  const englishHead = categoryHeadData(category, subcategory, path);
+  const label = subcategory || category;
+  const title = language === "zh-CN" ? `${t(label)} — Maison Affluency` : englishHead.title;
+  const description = language === "zh-CN"
+    ? subcategory
+      ? `探索 Maison Affluency ${t(category)}系列中的精选${t(subcategory)}，汇集设计师与工坊的收藏级作品。`
+      : `探索 Maison Affluency 精选${t(category)}，汇集国际知名设计师与工坊的收藏级作品。`
+    : englishHead.description;
 
   const collectionLd = {
     "@context": "https://schema.org",
@@ -33,16 +42,22 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.maisonaffluency.com" },
-      { "@type": "ListItem", position: 2, name: category, item: `https://www.maisonaffluency.com/products-category/${categorySlug}` },
+      { "@type": "ListItem", position: 1, name: t("Home"), item: "https://www.maisonaffluency.com" },
+      { "@type": "ListItem", position: 2, name: t(category), item: `https://www.maisonaffluency.com/products-category/${categorySlug}` },
       ...(subcategory && subcategorySlug
-        ? [{ "@type": "ListItem", position: 3, name: subcategory, item: canonical }]
+        ? [{ "@type": "ListItem", position: 3, name: t(subcategory), item: canonical }]
         : []),
     ],
   };
 
   return (
     <Helmet>
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
       <script type="application/ld+json">{JSON.stringify(collectionLd)}</script>
       <script type="application/ld+json">{JSON.stringify(crumbsLd)}</script>
     </Helmet>

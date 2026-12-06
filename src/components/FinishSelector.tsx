@@ -13,6 +13,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicControlText } from "@/lib/publicLanguage";
 
 interface Fabric {
   id: string;
@@ -382,6 +384,7 @@ export function saveFinishSelection(pickId: string, axis: string, id: string) {
 }
 
 export default function FinishSelector({ pickId, className, productTitle, productCategory, onUpholsteryTierChange, onFabricChange, onHasFabricsChange, onWoodFinishChange, onWoodFinishPricingChange, onWoodFinishesAvailable, onPreviewSwatchesResolved, includePricing = false, onSwatchImagesChange, woodLabel, upholsteryLabel, secondaryUpholsteryLabel, onSecondaryUpholsteryTierChange, showUpholsterySection = true, showWoodSection = true, hideBaseAccordion = false, woodFilter, topFilter, sharedBaseTopSwatches = false, disabledBaseNames, disabledTopNames, selectedBasePairing, selectedTopPairing, topLabel, onTopFinishChange, onFrameFinishChange, frameOptions, baseAxisOptions, topAxisOptions, disabledBaseOptions, disabledTopOptions, axisBaseLabel, onTopFinishSwatchChange, onFinishesMissingImagesChange, currentGalleryIndex, photoLedFinishes = false, preselectFabricName, onFinishGroupingResolved, onDisplayedFinishesChange, onQuoteFinishesChange }: FinishSelectorProps) {
+  const { language, t } = usePublicLanguage();
 
   const isRugProduct = /\brugs?\b/i.test(`${productTitle || ""} ${productCategory || ""}`);
   const isRugComponentSwatch = (fabric: Pick<Fabric, "name" | "category">) => {
@@ -1086,7 +1089,7 @@ export default function FinishSelector({ pickId, className, productTitle, produc
               {tileButton}
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs">
-              No image for this finish
+              {t("No image for this finish")}
             </TooltipContent>
           </Tooltip>
         ) : (
@@ -1469,7 +1472,7 @@ export default function FinishSelector({ pickId, className, productTitle, produc
            caption keeps context without a second, redundant menu. */
         <div className="flex items-baseline justify-between gap-4 pt-3">
           <span className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            {args.label.replace(/^select (your|the)\s+/i, "")}
+            {translatePublicControlText(language, args.label.replace(/^select (your|the)\s+/i, ""))}
           </span>
           {headerNames && (
             <span className="font-body text-[12px] text-foreground/85 truncate max-w-[55%] text-right">
@@ -1485,7 +1488,7 @@ export default function FinishSelector({ pickId, className, productTitle, produc
           className="w-full py-4 flex items-center text-left border-b border-border/60"
         >
           <span className="font-body text-sm tracking-wide text-muted-foreground flex-1">
-            {args.label}
+            {translatePublicControlText(language, args.label)}
           </span>
           {headerNames && (() => {
             const chip = pictured.length > 1 ? null : args.tiles.find((t) => t.name === headerNames)?.image_url;
@@ -1666,7 +1669,7 @@ export default function FinishSelector({ pickId, className, productTitle, produc
           className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left"
         >
           <span className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-            {label}
+            {translatePublicControlText(language, label)}
           </span>
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs text-neutral-400 font-medium truncate max-w-[180px]">
@@ -1944,12 +1947,12 @@ export default function FinishSelector({ pickId, className, productTitle, produc
                   }}
                   className="px-4 py-2 bg-foreground text-background font-body text-[11px] tracking-[0.18em] uppercase hover:bg-foreground/90 transition"
                 >
-                  Confirm choice
+                  {t("Confirm choice")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setZoomed(null)}
-                  aria-label="Close"
+                  aria-label={t("Close")}
                   className="w-9 h-9 rounded-full bg-background ring-1 ring-border flex items-center justify-center text-foreground/80 hover:text-foreground"
                 >
                   <X className="w-4 h-4" />
@@ -1982,7 +1985,7 @@ export default function FinishSelector({ pickId, className, productTitle, produc
                 return (
                   <div className="mt-5 pt-5 border-t border-border/60">
                     <p className="font-body text-[11px] tracking-[0.18em] uppercase text-muted-foreground mb-3">
-                      {stripLabel}
+                      {translatePublicControlText(language, stripLabel)}
                     </p>
 
                     <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">

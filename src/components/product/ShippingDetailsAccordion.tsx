@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/bodyScrollLock";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 /**
  * Logistics trigger. "inline" sits beneath the price with a sentence of
@@ -16,6 +17,7 @@ export default function ShippingDetailsAccordion({
   className?: string;
   variant?: "inline" | "row";
 }) {
+  const { t } = usePublicLanguage();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +51,7 @@ export default function ShippingDetailsAccordion({
       onClick={() => setOpen(true)}
       className="uppercase tracking-wider text-foreground font-medium underline underline-offset-4 decoration-[0.5px] transition-opacity hover:opacity-60"
     >
-      View Logistics
+      {t("View Logistics")}
     </button>
   );
 
@@ -63,14 +65,14 @@ export default function ShippingDetailsAccordion({
             aria-haspopup="dialog"
             className="flex items-center w-full py-2.5 md:py-4 text-left font-body text-sm text-foreground font-medium transition-colors hover:text-foreground/80 focus:outline-hidden focus-visible:ring-0"
           >
-            <span className="flex-1 min-w-0">View Logistics</span>
+            <span className="flex-1 min-w-0">{t("View Logistics")}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
           </button>
         </div>
       ) : (
         <div className={cn("mt-2", className)}>
           <p className="font-body text-xs leading-relaxed text-muted-foreground">
-            White-glove delivery &amp; professional installation available worldwide.{" "}
+            {t("White-glove delivery & professional installation available worldwide.")}{" "}
             {button}
           </p>
         </div>
@@ -81,12 +83,12 @@ export default function ShippingDetailsAccordion({
           className="fixed inset-0 z-[90] flex items-center justify-center p-4 md:p-8 overscroll-none touch-none"
           role="dialog"
           aria-modal="true"
-          aria-label="Logistics & White-Glove Installation"
+          aria-label={t("Logistics & White-Glove Installation")}
         >
           {/* Backdrop */}
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t("Close")}
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
           />
@@ -100,7 +102,7 @@ export default function ShippingDetailsAccordion({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close"
+              aria-label={t("Close")}
               className="absolute right-4 bottom-4 md:bottom-auto md:top-4 z-10 p-1 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="h-4 w-4" strokeWidth={1.25} />
@@ -109,51 +111,45 @@ export default function ShippingDetailsAccordion({
             {/* SECTION 1 — Header */}
             <div className="px-6 md:px-10 pt-8 md:pt-10 pb-6 border-b border-neutral-200">
               <h2 className="font-body text-xs md:text-sm uppercase tracking-[0.28em] font-medium">
-                Logistics &amp; White-Glove Installation
+                {t("Logistics & White-Glove Installation")}
               </h2>
             </div>
 
             {/* SECTION 2 — The Standard */}
             <div className="px-6 md:px-10 py-6 md:py-8 border-b border-neutral-200">
               <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-3">
-                Museum-Grade Crating
+                {t("Museum-Grade Crating")}
               </p>
               <p className="font-body text-xs leading-relaxed text-muted-foreground">
-                Every commission is crated to museum standards and shipped fully insured,
-                door to door, via our dedicated fine-furniture logistics partners.
+                {t("Every commission is crated to museum standards and shipped fully insured, door to door, via our dedicated fine-furniture logistics partners.")}
               </p>
             </div>
 
             {/* SECTION 3 — White-Glove Delivery */}
             <div className="px-6 md:px-10 py-6 md:py-8 border-b border-neutral-200">
               <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-3">
-                White-Glove Service &amp; Installation
+                {t("White-Glove Service & Installation")}
               </p>
               <p className="font-body text-xs leading-relaxed text-muted-foreground">
-                Includes two-person placement in the room of your choice, professional
-                assembly, full unpacking, inspection, and complete debris removal.
+                {t("Includes two-person placement in the room of your choice, professional assembly, full unpacking, inspection, and complete debris removal.")}
               </p>
             </div>
 
             {/* SECTION 4 — Duties & Scheduling */}
             <div className="px-6 md:px-10 py-6 md:py-8 border-b border-neutral-200">
               <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-3">
-                Duties &amp; Storage
+                {t("Duties & Storage")}
               </p>
               <p className="font-body text-xs leading-relaxed text-muted-foreground">
-                Duties and customs are handled directly for you. Scheduled delivery to
-                your site, secure storage, and staged delivery setups are available at
-                no additional handling fee.
+                {t("Duties and customs are handled directly for you. Scheduled delivery to your site, secure storage, and staged delivery setups are available at no additional handling fee.")}
               </p>
             </div>
 
             {/* SECTION 5 — Notice Highlight Block */}
             <div className="p-4 md:p-5 bg-neutral-50 border-b border-neutral-200">
               <p className="font-body text-xs leading-relaxed text-neutral-800">
-                <span className="font-medium uppercase tracking-widest">Notice — </span>
-                Freight, installation, and duties are quoted separately once the
-                destination is confirmed. Your dedicated design advisor will present a
-                single, all-inclusive landed figure.
+                <span className="font-medium uppercase tracking-widest">{t("Notice — ")}</span>
+                {t("Freight, installation, and duties are quoted separately once the destination is confirmed. Your dedicated design advisor will present a single, all-inclusive landed figure.")}
               </p>
             </div>
           </div>

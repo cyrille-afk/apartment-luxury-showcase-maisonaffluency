@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { setStickyCommerceDockHeight } from "@/lib/stickyCommerceDock";
 import RetailPrice from "@/components/product/RetailPrice";
 import type { SelectedFinishSwatch } from "./SelectedFinishSwatches";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicControlText, translatePublicPrice } from "@/lib/publicLanguage";
 
 /**
  * Multi-tier product commerce CTA.
@@ -105,6 +107,7 @@ function QuantitySelector({
   onChange: (v: number) => void;
   compact?: boolean;
 }) {
+  const { t } = usePublicLanguage();
   return (
     <div
       className={cn(
@@ -113,13 +116,13 @@ function QuantitySelector({
       )}
     >
       <span className="font-body text-xs font-medium uppercase tracking-widest text-muted-foreground">
-        Quantity:
+        {t("Quantity:")}
       </span>
       {/* Thin-bordered counter box — mirrors the Select Your Finish dropdowns */}
       <div className="flex h-10 w-36 items-center justify-between rounded-none border border-border/60 px-3">
         <button
           type="button"
-          aria-label="Decrease quantity"
+          aria-label={t("Decrease quantity")}
           disabled={value <= 1}
           onClick={() => onChange(Math.max(1, value - 1))}
           className="flex h-8 w-8 items-center justify-center rounded-none border border-transparent text-foreground transition-all hover:border-border hover:bg-muted/50 disabled:opacity-30"
@@ -131,7 +134,7 @@ function QuantitySelector({
         </span>
         <button
           type="button"
-          aria-label="Increase quantity"
+          aria-label={t("Increase quantity")}
           disabled={value >= 99}
           onClick={() => onChange(Math.min(99, value + 1))}
           className="flex h-8 w-8 items-center justify-center rounded-none border border-transparent text-foreground transition-all hover:border-border hover:bg-muted/50 disabled:opacity-30"
@@ -154,21 +157,22 @@ function PriceBlock({
   trade: boolean;
   from: boolean;
 }) {
+  const { language, t } = usePublicLanguage();
   if (trade && netLabel) {
     return (
       <div className="flex flex-col gap-1">
         <p className="font-body text-[11px] tracking-[0.04em] text-muted-foreground line-through decoration-muted-foreground/50">
-          {rrpLabel ? `Retail: ${from ? "From " : ""}${rrpLabel}` : "Retail on request"}
+          {rrpLabel ? `${t("Retail")}: ${from ? `${t("From")} ` : ""}${translatePublicPrice(language, rrpLabel)}` : t("Retail on request")}
         </p>
         <p className="font-display text-2xl leading-none text-foreground">
-          {from ? "From " : ""}{netLabel} <span className="font-body text-xs tracking-widest uppercase text-muted-foreground">Net Trade Price</span>
+          {from ? `${t("From")} ` : ""}{netLabel} <span className="font-body text-xs tracking-widest uppercase text-muted-foreground">{t("Net Trade Price")}</span>
         </p>
       </div>
     );
   }
   return (
     <p className="font-display text-xl leading-none text-foreground">
-      {rrpLabel ? `${from ? "From " : ""}${rrpLabel}` : "Price upon Request"}
+      {rrpLabel ? `${from ? `${t("From")} ` : ""}${translatePublicPrice(language, rrpLabel)}` : t("Price upon Request")}
     </p>
   );
 }
@@ -200,6 +204,7 @@ export default function ProductCommerceCta({
   leadTime,
   utilityLinks,
 }: ProductCommerceCtaProps) {
+  const { language, t } = usePublicLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const fromPairing = (location.state as { curatedPairing?: boolean } | null)?.curatedPairing === true;
@@ -547,12 +552,12 @@ export default function ProductCommerceCta({
       <div className="flex min-h-11 w-full items-center justify-between gap-3">
         <div className="mobile-product-commerce-summary min-w-0 flex-1">
           {clientSafe ? <RetailPrice label={retailLabel} /> : <span className="font-display text-base leading-tight truncate block">
-            {clientSafe ? rrpLabel ?? "Price upon Request" : tradeApproved ? netLabel ?? rrpLabel ?? "Price upon Request" : rrpLabel ?? "Price upon Request"}
+            {translatePublicPrice(language, clientSafe ? rrpLabel : tradeApproved ? netLabel ?? rrpLabel : rrpLabel) ?? t("Price upon Request")}
           </span>}
-          <span className="font-body text-[9px] uppercase tracking-[0.12em] text-muted-foreground truncate">Excl. shipping &amp; duties</span>
+          <span className="font-body text-[9px] uppercase tracking-[0.12em] text-muted-foreground truncate">{t("Excl. shipping & duties")}</span>
         </div>
         <Button type="button" onClick={handleMobilePrimary} disabled={placingOrder} className={cn(primaryBtn, "mobile-product-commerce-action h-11 shrink-0 w-auto px-5 whitespace-nowrap")}>
-          {placingOrder ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : mobilePrimaryLabel}
+          {placingOrder ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t(mobilePrimaryLabel)}
         </Button>
       </div>
     </div>
@@ -566,7 +571,7 @@ export default function ProductCommerceCta({
       <div className="hidden md:flex flex-col gap-3 rounded-none border border-border/60 bg-muted/30 p-5 md:p-6">
         {leadTime && (
           <p className="font-body text-[11px] uppercase tracking-widest text-neutral-500">
-            Production lead time: {cleanLeadTime(leadTime)}
+            {t("Production lead time:")} {translatePublicControlText(language, cleanLeadTime(leadTime))}
           </p>
         )}
         {tradeApproved && clientSafe ? <RetailPrice label={retailLabel} /> : tradeApproved && displayNet ? (
@@ -579,11 +584,11 @@ export default function ProductCommerceCta({
             {/* Trade Studio orders continue directly; public views retain intake. */}
             <Button type="button" data-commerce-primary onClick={primaryAction} disabled={placingOrder} className={primaryBtn}>
               {placingOrder && <Loader2 className="h-3.5 w-3.5 animate-spin mr-2" />}
-              {placingOrder ? "Opening checkout…" : primaryLabel}
+              {placingOrder ? t("Opening checkout…") : t(primaryLabel)}
             </Button>
             {/* Secondary: co-pilot workspace planning. */}
             <Link to={workspaceHref} data-commerce-secondary state={redirectTo ? { from: redirectTo } : undefined} className={secondaryBtn}>
-              Add to Co-Pilot Workspace
+              {t("Add to Co-Pilot Workspace")}
             </Link>
             <button
               type="button"
@@ -591,7 +596,7 @@ export default function ProductCommerceCta({
               onClick={openBespoke}
               className={secondaryBtn}
             >
-              Request a Bespoke Quote / Customisation
+              {t("Request a Bespoke Quote / Customisation")}
             </button>
           </>
         ) : (
@@ -612,7 +617,7 @@ export default function ProductCommerceCta({
                   className={primaryBtn}
                 >
                   {placingOrder && <Loader2 className="h-3.5 w-3.5 animate-spin mr-2" />}
-                  {placingOrder ? "Opening checkout…" : primaryLabel}
+                  {placingOrder ? t("Opening checkout…") : t(primaryLabel)}
                 </Button>
               </>
             )}
@@ -625,7 +630,7 @@ export default function ProductCommerceCta({
               onClick={openBespoke}
               className={isUnpriced ? primaryBtn : secondaryBtn}
             >
-              Request a Bespoke Quote / Customisation
+              {t("Request a Bespoke Quote / Customisation")}
             </button>
           </>
         )}
@@ -719,13 +724,13 @@ export default function ProductCommerceCta({
           showAttachmentDropzone={intakeFor === "bespoke"}
           finalLabel={
             intakeFor === "bespoke"
-              ? desktopDirectBespoke ? "Submit Specifications" : "Continue to Bespoke Details"
-              : "Continue to Your Selection"
+              ? t(desktopDirectBespoke ? "Submit Specifications" : "Continue to Bespoke Details")
+              : t("Continue to Your Selection")
           }
           productId={productId}
           productTitle={productTitle}
           designerName={designerName}
-          priceLabel={retailLabel || rrpLabel || "Price upon Request"}
+          priceLabel={retailLabel || rrpLabel || t("Price upon Request")}
           finishLabel={
             orderFinishLabel ||
             (selectedFinishes.length ? selectedFinishes.join(" / ") : null) ||

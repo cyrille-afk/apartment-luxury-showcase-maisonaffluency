@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ProductMotionValue } from "@/lib/productMotionOptions";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface ProductMotionSelectorProps {
   value: ProductMotionValue;
@@ -16,13 +17,14 @@ export default function ProductMotionSelector({
   value,
   onChange,
 }: ProductMotionSelectorProps) {
+  const { t } = usePublicLanguage();
   return (
     <fieldset className="border-y border-border/60 py-4">
-      <legend className="sr-only">Motion Option</legend>
+      <legend className="sr-only">{t("Motion Option")}</legend>
       <p className="mb-3 font-body text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-        Motion Option
+        {t("Motion Option")}
       </p>
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Motion Option">
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Motion Option")}>
         {OPTIONS.map((option) => {
           const selected = value === option.value;
           return (
@@ -49,7 +51,7 @@ export default function ProductMotionSelector({
                   : "border-border/70 bg-background text-foreground hover:bg-muted/60",
               )}
             >
-              {option.label}
+              {t(option.label)}
             </Button>
           );
         })}

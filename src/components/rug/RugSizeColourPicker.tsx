@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 export interface RugSelection {
   sizeLabel: string;        // e.g. "300 × 400 cm" or "Custom: 220 × 350 cm"
@@ -72,6 +73,7 @@ export default function RugSizeColourPicker({
   hidePrice = false,
   onChange,
 }: Props) {
+  const { language, t } = usePublicLanguage();
   // Parse stock sizes from the variant.base column (or label as fallback).
   const stockSizes = useMemo(() => {
     const seen = new Set<string>();
@@ -177,7 +179,7 @@ export default function RugSizeColourPicker({
     <div className="space-y-5">
       {!hidePrice && (
         <p className="font-body text-sm text-muted-foreground">
-          Please select your desired options to update the price
+          {t("Please select your desired options to update the price")}
         </p>
       )}
 
@@ -188,7 +190,7 @@ export default function RugSizeColourPicker({
           <SelectTrigger className={rowTriggerClass}>
             <span className="flex items-center gap-2">
               <SpecGlyph symbol="📐" />
-              Select Your {sizeAxis}
+              {language === "zh-CN" ? `选择${t(sizeAxis)}` : <>Select Your {sizeAxis}</>}
             </span>
             <span className="flex items-center gap-3 text-sm text-muted-foreground">
               <SelectValue placeholder="" />
@@ -201,7 +203,7 @@ export default function RugSizeColourPicker({
               </SelectItem>
             ))}
             <SelectItem value={CUSTOM_SIZE_KEY} className="font-body text-sm cursor-pointer italic">
-              Enter your dimensions
+              {t("Enter your dimensions")}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -214,7 +216,7 @@ export default function RugSizeColourPicker({
           <SelectTrigger className={cn(rowTriggerClass, "border-b border-border/60")}>
             <span className="flex items-center gap-2">
               <Palette size={16} className="text-[hsl(var(--gold))]" />
-              Select Your {colourAxis}
+              {language === "zh-CN" ? `选择${t(colourAxis)}` : <>Select Your {colourAxis}</>}
             </span>
             <span className="flex items-center gap-3 text-sm text-muted-foreground">
               <SelectValue placeholder="" />
@@ -228,7 +230,7 @@ export default function RugSizeColourPicker({
               </SelectItem>
             ))}
             <SelectItem value={CUSTOM_COLOUR_KEY} className="font-body text-sm cursor-pointer italic">
-              Enter your custom {colourAxis.toLowerCase()}
+              {language === "zh-CN" ? `输入自定义${t(colourAxis)}` : <>Enter your custom {colourAxis.toLowerCase()}</>}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -239,7 +241,7 @@ export default function RugSizeColourPicker({
         <div className="space-y-2">
           <div className="flex items-end gap-3 flex-wrap">
             <label className="flex flex-col gap-1">
-              <span className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Length</span>
+              <span className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">{t("Length")}</span>
               <input
                 type="number"
                 inputMode="decimal"
@@ -250,7 +252,7 @@ export default function RugSizeColourPicker({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Width</span>
+              <span className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">{t("Width")}</span>
               <input
                 type="number"
                 inputMode="decimal"
@@ -279,7 +281,7 @@ export default function RugSizeColourPicker({
             </div>
           </div>
           {(widthCm == null || lengthCm == null) && (lengthInput || widthInput) && (
-            <p className="font-body text-[11px] text-destructive">Kindly add both length and width.</p>
+            <p className="font-body text-[11px] text-destructive">{t("Kindly add both length and width.")}</p>
           )}
           {widthCm != null && lengthCm != null && (
             <p className="font-body text-[11px] text-muted-foreground">
@@ -294,7 +296,7 @@ export default function RugSizeColourPicker({
           type="text"
           value={customColour}
           onChange={(e) => setCustomColour(e.target.value)}
-          placeholder={`Describe your ${colourAxis.toLowerCase()}`}
+          placeholder={language === "zh-CN" ? `描述您的${t(colourAxis)}` : `Describe your ${colourAxis.toLowerCase()}`}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
         />
       )}
@@ -305,14 +307,14 @@ export default function RugSizeColourPicker({
         <>
           <div className="rounded-md border border-border/60 bg-muted/30 p-3 flex items-baseline justify-between">
             <span className="font-body text-xs uppercase tracking-[0.12em] text-muted-foreground">
-              {totalCents != null ? "Price for your selection" : "Enter dimensions for a price"}
+              {t(totalCents != null ? "Price for your selection" : "Enter dimensions for a price")}
             </span>
             <span className="font-display text-lg text-foreground">
               {totalCents != null ? formatPrice(totalCents, currency) : "—"}
             </span>
           </div>
           <p className="font-body text-[11px] text-muted-foreground">
-            Calculated at {formatPrice(pricePerSqmCents, currency)} / m². Final lead time confirmed after order.
+            {language === "zh-CN" ? `按 ${formatPrice(pricePerSqmCents, currency)}／平方米计算。最终交付周期将在下单后确认。` : <>Calculated at {formatPrice(pricePerSqmCents, currency)} / m². Final lead time confirmed after order.</>}
           </p>
         </>
       )}

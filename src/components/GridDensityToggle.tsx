@@ -1,6 +1,7 @@
 import { Grid3X3, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 /**
  * Pill-style 3/4-column grid density toggle — the same control used on the
@@ -19,6 +20,7 @@ export default function GridDensityToggle({
   className?: string;
   disabled?: boolean;
 }) {
+  const { language } = usePublicLanguage();
   return (
     <div
       className={cn(
@@ -37,9 +39,9 @@ export default function GridDensityToggle({
             type="button"
             disabled={disabled}
             onClick={() => onChange(cols)}
-            aria-label={`Display ${cols} columns`}
+            aria-label={language === "zh-CN" ? `以 ${cols} 列显示` : `Display ${cols} columns`}
             aria-pressed={active}
-            title={`Display ${cols} columns`}
+            title={language === "zh-CN" ? `以 ${cols} 列显示` : `Display ${cols} columns`}
             className={cn(
               "shrink-0 transition-all disabled:opacity-40",
               !active && "text-muted-foreground hover:text-foreground",

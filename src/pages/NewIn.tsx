@@ -8,11 +8,13 @@ import NewInSpotlight from "@/components/NewInSpotlight";
 import SliderDots from "@/components/ui/SliderDots";
 import { useNewInDesigners } from "@/hooks/useDesigner";
 import { cn } from "@/lib/utils";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 const Footer = lazy(() => import("@/components/Footer"));
 
 /* ── Mobile carousel with dot indicators ── */
 function MobileDesignerCarousel({ designers, initialIndex = 0 }: { designers: ReturnType<typeof useNewInDesigners>["data"]; initialIndex?: number }) {
+  const { t } = usePublicLanguage();
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: "start", startIndex: initialIndex });
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const [containerHeight, setContainerHeight] = useState<number | undefined>(undefined);
@@ -61,13 +63,13 @@ function MobileDesignerCarousel({ designers, initialIndex = 0 }: { designers: Re
         onSelect={(i) => emblaApi?.scrollTo(i)}
         variant="dark"
         className="py-4"
-        ariaPrefix="Go to designer"
+        ariaPrefix={t("Go to designer")}
       />
 
       {/* Designer name label + share */}
       <div className="px-6 pb-3 flex items-center justify-between">
         <p className="font-body text-[10px] uppercase tracking-[0.35em] text-muted-foreground">
-          New In — {designers[selectedIndex]?.display_name || designers[selectedIndex]?.name}
+          {t("New In")} — {designers[selectedIndex]?.display_name || designers[selectedIndex]?.name}
         </p>
         <ShareMenu
           url="https://www.maisonaffluency.com/new-in-og.html"
@@ -102,6 +104,7 @@ function MobileDesignerCarousel({ designers, initialIndex = 0 }: { designers: Re
 
 /* ── Desktop sticky jump nav ── */
 function DesktopJumpNav({ designers }: { designers: ReturnType<typeof useNewInDesigners>["data"] }) {
+  const { t } = usePublicLanguage();
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const isScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -174,7 +177,7 @@ function DesktopJumpNav({ designers }: { designers: ReturnType<typeof useNewInDe
             showLabel={false}
           />
           <span className="font-body text-xs uppercase tracking-[0.2em] font-bold text-foreground bg-muted px-3 py-1 rounded-full">
-            New In
+            {t("New In")}
           </span>
         </div>
         <div className="flex items-center gap-6">
@@ -200,6 +203,7 @@ function DesktopJumpNav({ designers }: { designers: ReturnType<typeof useNewInDe
 
 /* ── Main Page ── */
 const NewIn = () => {
+  const { language, t } = usePublicLanguage();
   const { data: designers = [], isLoading } = useNewInDesigners();
   const [searchParams] = useSearchParams();
   const returnDesigner = searchParams.get("designer");
@@ -226,13 +230,14 @@ const NewIn = () => {
 
   const firstDesigner = designers[0];
 
-  const pageTitle = firstDesigner
-    ? `New In — ${firstDesigner.display_name || firstDesigner.name} | Maison Affluency`
-    : "New In | Maison Affluency";
+  const firstDesignerName = firstDesigner?.display_name || firstDesigner?.name;
+  const pageTitle = language === "zh-CN"
+    ? `${t("New In")}${firstDesignerName ? ` — ${firstDesignerName}` : ""} | Maison Affluency`
+    : firstDesignerName ? `New In — ${firstDesignerName} | Maison Affluency` : "New In | Maison Affluency";
 
-  const pageDescription = firstDesigner
-    ? `Discover ${firstDesigner.display_name || firstDesigner.name} — explore their curated collection at Maison Affluency.`
-    : "Discover new designers and curated collections at Maison Affluency.";
+  const pageDescription = language === "zh-CN"
+    ? firstDesignerName ? `探索 ${firstDesignerName} 在 Maison Affluency 的精选系列。` : "探索 Maison Affluency 的新设计师与精选系列。"
+    : firstDesignerName ? `Discover ${firstDesignerName} — explore their curated collection at Maison Affluency.` : "Discover new designers and curated collections at Maison Affluency.";
 
   const ogImage = firstDesigner?.hero_image_url || firstDesigner?.image_url || "";
 
@@ -245,7 +250,7 @@ const NewIn = () => {
 
       <Navigation />
       <main className="min-h-screen bg-background">
-      <h1 className="sr-only">New In at Maison Affluency</h1>
+      <h1 className="sr-only">{t("New In at Maison Affluency")}</h1>
 
       <div className="pt-[var(--header-h)]">
         {/* Mobile: swipeable carousel with dots */}
@@ -270,13 +275,13 @@ const NewIn = () => {
 
         {isLoading && (
           <div className="max-w-7xl mx-auto px-6 md:px-12 py-24 text-center">
-            <p className="font-body text-sm text-muted-foreground">Loading…</p>
+            <p className="font-body text-sm text-muted-foreground">{t("Loading…")}</p>
           </div>
         )}
 
         {!isLoading && designers.length === 0 && (
           <div className="max-w-7xl mx-auto px-6 md:px-12 py-24 text-center">
-            <p className="font-body text-sm text-muted-foreground">No new designers at the moment. Check back soon.</p>
+            <p className="font-body text-sm text-muted-foreground">{t("No new designers at the moment. Check back soon.")}</p>
           </div>
         )}
       </div>

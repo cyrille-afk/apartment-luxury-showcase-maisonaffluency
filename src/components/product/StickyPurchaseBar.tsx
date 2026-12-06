@@ -3,6 +3,8 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { setStickyProductBarActive } from "@/lib/stickyProductBar";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 export interface StickyPurchaseBarProps {
   /** Product name, e.g. "Portal Dining Table" */
@@ -49,6 +51,7 @@ export function StickyPurchaseBar({
   topOffset,
   visible,
 }: StickyPurchaseBarProps) {
+  const { language, t } = usePublicLanguage();
   const [armed, setArmed] = useState(false);
   const { direction, scrollY } = useScrollDirection();
 
@@ -133,7 +136,7 @@ export function StickyPurchaseBar({
             {price ? (
               <span className="text-muted-foreground">
                 {" — "}
-                {price}
+                {translatePublicPrice(language, price)}
                 {currencyCode ? (
                   <span className="text-muted-foreground/70"> {currencyCode}</span>
                 ) : null}
@@ -158,7 +161,7 @@ export function StickyPurchaseBar({
                 )}
               >
                 {placingOrder && <Loader2 className="h-3 w-3 animate-spin mr-2" />}
-                <span>{placingOrder ? "Opening checkout…" : primaryLabel}</span>
+                <span>{placingOrder ? t("Opening checkout…") : t(primaryLabel)}</span>
               </button>
             )}
             {secondaryLabel ? (
@@ -171,12 +174,12 @@ export function StickyPurchaseBar({
                   "transition-colors hover:bg-muted/60"
                 )}
               >
-                {secondaryLabel}
+                {t(secondaryLabel)}
               </button>
             ) : null}
           </div>
           <p className="mt-1 font-body text-[9px] font-light uppercase tracking-widest text-muted-foreground/60 leading-none whitespace-nowrap">
-            White-Glove Delivery&ensp;·&ensp;Secure Checkout by Stripe
+            {t("White-Glove Delivery · Secure Checkout by Stripe")}
           </p>
         </div>
 

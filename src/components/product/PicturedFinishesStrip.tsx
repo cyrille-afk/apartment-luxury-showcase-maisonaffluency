@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { finishPhotoIndex, picturedFinishesForImage } from "@/lib/picturedFinishes";
 import { Button } from "@/components/ui/button";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicControlText } from "@/lib/publicLanguage";
 
 type Swatch = { fabric_id: string; name: string; image_url: string | null; image_indices: number[]; category: string | null };
 
@@ -28,6 +30,7 @@ export default function PicturedFinishesStrip({
   onSelectImage?: (index: number) => void;
   imageCount?: number;
 }) {
+  const { language, t } = usePublicLanguage();
   const [swatches, setSwatches] = useState<Swatch[]>([]);
 
   useEffect(() => {
@@ -81,7 +84,7 @@ export default function PicturedFinishesStrip({
       ) : (
         <span className="h-3.5 w-3.5 rounded-full bg-muted" />
       )}
-      <span className="font-light text-muted-foreground">{label}:</span>
+      <span className="font-light text-muted-foreground">{translatePublicControlText(language, label)}:</span>
       <span className="font-medium text-foreground">{s.name}</span>
     </span>
     );
@@ -91,9 +94,9 @@ export default function PicturedFinishesStrip({
       <Button
         type="button"
         variant="ghost"
-        aria-label={`Show ${s.name} product photo`}
+        aria-label={language === "zh-CN" ? `显示 ${s.name} 产品图片` : `Show ${s.name} product photo`}
         aria-pressed={s.image_indices.includes((activeIndex ?? 0) + 1)}
-        title={`Show ${s.name} product photo`}
+        title={language === "zh-CN" ? `显示 ${s.name} 产品图片` : `Show ${s.name} product photo`}
         className="h-auto whitespace-normal rounded-none px-1 py-1 text-left text-[11px]"
         onClick={() => onSelectImage(index)}
       >
@@ -107,7 +110,7 @@ export default function PicturedFinishesStrip({
       aria-live="polite"
       className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border border-border/50 bg-muted/30 px-4 py-3 font-body text-[11px]"
     >
-      <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Pictured Finishes</span>
+      <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("Pictured Finishes")}</span>
       {groups.flatMap((group) => group.items.map((s) => <Item key={s.fabric_id} label={group.label} s={s} />))}
     </div>
   );

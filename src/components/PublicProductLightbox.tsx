@@ -38,6 +38,8 @@ import { useProductDesignNotes } from "@/hooks/useProductDesignNotes";
 import { designerBrowsePath, productBrowsePath } from "@/lib/tradeBrowsing";
 import PicturedFinishesStrip from "@/components/product/PicturedFinishesStrip";
 import DimensionText from "@/components/product/DimensionText";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 /** Mirrors the slugifier used by FeaturedDesigners + PublicProductPage.
  *  Accents are transliterated (GÉLULE → gelule) so the generated URL matches
@@ -183,6 +185,7 @@ const DimensionsButtonGrid = ({
   selectedIndex?: number | null;
   onSelect?: (idx: number) => void;
 }) => {
+  const { t } = usePublicLanguage();
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   if (lines.length === 0) return null;
 
@@ -195,7 +198,7 @@ const DimensionsButtonGrid = ({
   return (
     <div>
       <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-2.5">
-        {parsed.length > 1 ? "Dimensions available" : "Dimensions"}
+        {t(parsed.length > 1 ? "Dimensions available" : "Dimensions")}
       </p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {parsed.map((d, i) => {
@@ -233,6 +236,7 @@ const DimensionsButtonGrid = ({
 
 
 const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, onSelectRelated, inline, contextualPanel = false, categoryDiscovery }: Props) => {
+  const { language, t } = usePublicLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const isMobile = useIsMobile();
@@ -363,7 +367,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
   // Publicly visible RRP (only for products flagged public_rrp_visible, e.g. Apparatus).
   const { data: publicRrp } = usePublicRrp(product?.restricted_gallery_pin ? undefined : product?.id);
   const { displayRow: publicRrpDisplayRow } = usePublicRrpDisplay(publicRrp);
-  const publicPriceLabel = formatPublicRrp(publicRrpDisplayRow);
+  const publicPriceLabel = translatePublicPrice(language, formatPublicRrp(publicRrpDisplayRow));
   const accountDiscount = useAccountDiscount();
   const { showTradePrice, tierLabel } = useTradePriceMode();
   const showMemberTradePrice = accountDiscount.eligible && showTradePrice;
@@ -664,17 +668,17 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    {categoryDiscovery ? categoryDiscovery.heading(product) : <>More from {product.designer_slug === "dagmar-london" && product.subtitle?.trim() === "Arnold Madsen" ? "Dagmar" : designerDisplay}</>}
+                    {categoryDiscovery ? t(categoryDiscovery.heading(product)) : <>{t("More from")} {product.designer_slug === "dagmar-london" && product.subtitle?.trim() === "Arnold Madsen" ? "Dagmar" : designerDisplay}</>}
                   </p>
                   {relatedProducts.length > 4 && (() => {
                     const maxSlide = relatedProducts.length - 4;
                     const btn = (off: boolean) => cn("flex size-7 items-center justify-center rounded-full border transition-all", off ? "cursor-not-allowed border-border/40 text-muted-foreground/40" : "border-border text-foreground hover:bg-muted/40");
                     return (
                       <div className="flex items-center gap-1.5">
-                        <button type="button" onClick={() => setRelatedSlide((i) => Math.max(0, i - 1))} disabled={relatedSlide === 0} aria-label="Previous alternatives" className={btn(relatedSlide === 0)}>
+                        <button type="button" onClick={() => setRelatedSlide((i) => Math.max(0, i - 1))} disabled={relatedSlide === 0} aria-label={t("Previous alternatives")} className={btn(relatedSlide === 0)}>
                           <ChevronLeft className="size-3.5" strokeWidth={1.5} />
                         </button>
-                        <button type="button" onClick={() => setRelatedSlide((i) => Math.min(maxSlide, i + 1))} disabled={relatedSlide >= maxSlide} aria-label="Next alternatives" className={btn(relatedSlide >= maxSlide)}>
+                        <button type="button" onClick={() => setRelatedSlide((i) => Math.min(maxSlide, i + 1))} disabled={relatedSlide >= maxSlide} aria-label={t("Next alternatives")} className={btn(relatedSlide >= maxSlide)}>
                           <ChevronRight className="size-3.5" strokeWidth={1.5} />
                         </button>
                       </div>
@@ -749,7 +753,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
             <button
               onClick={requestClose}
               className="p-2.5 rounded-full bg-foreground/15 text-foreground hover:bg-foreground/25 active:bg-foreground/30 transition-all"
-              aria-label="Close"
+              aria-label={t("Close")}
             >
               <X size={20} />
             </button>
@@ -763,7 +767,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
               top: "max(0.75rem, env(safe-area-inset-top))",
               right: "max(0.75rem, env(safe-area-inset-right))",
             }}
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             <X size={18} />
           </button>
@@ -784,7 +788,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                     )}
                     {imageFailed && (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="font-body text-sm text-muted-foreground">Image unavailable</span>
+                        <span className="font-body text-sm text-muted-foreground">{t("Image unavailable")}</span>
                       </div>
                     )}
                     <img
@@ -800,7 +804,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                     />
                   </>
                 ) : (
-                  <span className="font-body text-sm text-muted-foreground">No image</span>
+                  <span className="font-body text-sm text-muted-foreground">{t("No image")}</span>
                 )}
 
                 {/* Image caption */}
@@ -821,7 +825,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                   <FavoriteFolderPicker pickId={product.id} align="start" side="top">
                     <button
                       onClick={(e) => e.stopPropagation()}
-                      title={favorited ? "Manage folders" : "Favorite"}
+                      title={t(favorited ? "Manage folders" : "Favorite")}
                       className={cn(
                         "flex items-center justify-center w-9 h-9 rounded-full backdrop-blur-md transition-all shadow-md",
                         favorited
@@ -835,7 +839,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
 
                   <button data-trade-sensitive
                     onClick={() => togglePin(compareItem)}
-                    title={pinned ? "Pinned" : "Pin to Selection"}
+                    title={t(pinned ? "Pinned" : "Pin to Selection")}
                     className={cn(
                       "flex items-center justify-center w-9 h-9 rounded-full backdrop-blur-md transition-all shadow-md",
                       pinned
@@ -1034,7 +1038,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                       }}
                       className="group flex items-center justify-center gap-2 px-5 py-3 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all w-full bg-foreground text-background hover:bg-foreground/90"
                     >
-                      Explore piece
+                      {t("Explore piece")}
                       <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
                     </button>
                   ) : (
@@ -1042,7 +1046,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                       href="/trade-program"
                       className="flex items-center justify-center gap-2 px-5 py-3 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all w-full bg-foreground text-background hover:bg-foreground/90"
                     >
-                      {publicPriceLabel || "Price Upon Request"}
+                      {publicPriceLabel || t("Price Upon Request")}
                     </a>
                   )}
                   {!showMemberTradePrice && (
@@ -1068,7 +1072,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
             className="w-full border-t border-border/40 mt-3 md:mt-4 pt-3 md:pt-4 pb-3 md:pb-4"
           >
             <h3 className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-4">
-              Curator Notes
+              {t("Curator Notes")}
             </h3>
             <div className={cn("grid grid-cols-1 gap-4 md:gap-8", designNotes.length >= 4 ? "md:grid-cols-4" : designNotes.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
               {designNotes.map((n, i) => (

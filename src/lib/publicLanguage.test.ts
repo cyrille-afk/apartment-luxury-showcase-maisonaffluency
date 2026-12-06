@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublicHomePath, publicLanguageFromPath, translatePublicText } from "./publicLanguage";
+import { isPublicHomePath, publicLanguageFromPath, translatePublicControlText, translatePublicPrice, translatePublicText } from "./publicLanguage";
 
 describe("public Simplified Chinese localization", () => {
   it("uses a dedicated Chinese homepage without touching the /cn invitation gate", () => {
@@ -23,8 +23,21 @@ describe("public Simplified Chinese localization", () => {
     expect(translatePublicText("zh-CN", "Singapore Gallery Preview")).toBe("新加坡画廊预览");
   });
 
-  it("keeps English unchanged and never invents a translation for an unknown product name", () => {
+  it("keeps English unchanged and never invents a translation for an unknown product or designer name", () => {
     expect(translatePublicText("en", "Designers")).toBe("Designers");
     expect(translatePublicText("zh-CN", "Akar Dining Chair")).toBe("Akar Dining Chair");
+    expect(translatePublicText("zh-CN", "Pierre Augustin Rose")).toBe("Pierre Augustin Rose");
+  });
+
+  it("translates price labels without changing currency or amount", () => {
+    expect(translatePublicPrice("zh-CN", "From $3,450")).toBe("起 $3,450");
+    expect(translatePublicPrice("zh-CN", "$3,450 / per piece")).toBe("$3,450／件");
+    expect(translatePublicPrice("en", "From $3,450")).toBe("From $3,450");
+  });
+
+  it("translates product controls while preserving finish values and dimensions", () => {
+    expect(translatePublicControlText("zh-CN", "Select Your Base Finish")).toBe("选择底座饰面");
+    expect(translatePublicControlText("zh-CN", "12–16 weeks")).toBe("12–16 周");
+    expect(translatePublicControlText("zh-CN", "Tundra Leather")).toBe("Tundra Leather");
   });
 });

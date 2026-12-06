@@ -31,6 +31,8 @@ import { PortraitCtaLink } from "@/components/ui/portrait-cta-link";
 import SwipeAlternateProductImage from "@/components/product/SwipeAlternateProductImage";
 import { useShippingDestination } from "@/lib/shippingDestination";
 import { ECART_REEDITION_LABEL, formatCuratorialEditionLine, isEcartReedition, getHouseEditionLabel, profileEditionLine } from "@/lib/editionLabel";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 const transition: Transition = { duration: 0.7, ease: [0.16, 1, 0.3, 1] };
 
@@ -82,6 +84,7 @@ interface NewInSpotlightProps {
 }
 
 const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", profileOnly = false, picksOverride, brandLabelOverride, pickDesignerSlugOverride, relatedPicksOverride, pageDesignerName }: NewInSpotlightProps) => {
+  const { language, t } = usePublicLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const portraitHref = `${location.pathname.startsWith("/trade/") ? "/trade/gallery" : "/designers"}/${designer.slug}/biography`;
@@ -241,10 +244,10 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
         </div>
         <div className="min-w-0 justify-self-start md:flex md:flex-1 md:items-center md:justify-center">
           <h3 className={titleClassName}>
-            Curators' Picks
+            {t("Curators' Picks")}
           </h3>
           <div className={cn(mobileBadgeClassName)}>
-            <h3 className={mobileTitleClassName}>Curators' Picks</h3>
+            <h3 className={mobileTitleClassName}>{t("Curators' Picks")}</h3>
           </div>
         </div>
         <div className="flex items-center justify-self-end justify-end gap-2 md:min-w-0 md:flex-1">
@@ -252,7 +255,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
           <button
             onClick={() => setMobileGridCols((prev) => (prev === 1 ? 2 : 1))}
             className="md:hidden flex items-center p-1.5 rounded transition-all hover:opacity-70"
-            aria-label={`Switch to ${mobileGridCols === 1 ? 2 : 1} column grid`}
+            aria-label={language === "zh-CN" ? `切换为 ${mobileGridCols === 1 ? 2 : 1} 列网格` : `Switch to ${mobileGridCols === 1 ? 2 : 1} column grid`}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               {mobileGridCols === 2 ? (
@@ -438,7 +441,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
               {/* Price — bottom right, aligned to product title baseline */}
               <div className="shrink-0 whitespace-nowrap text-right">
                 <p className="whitespace-nowrap font-body text-xs font-semibold text-foreground antialiased">
-                  {formatPublicRrpForDestination(publicRrpMap[pick.id], dest.currency) || "Price upon Request"}
+                  {translatePublicPrice(language, formatPublicRrpForDestination(publicRrpMap[pick.id], dest.currency)) || t("Price upon Request")}
                 </p>
               </div>
             </div>
@@ -489,7 +492,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
 
               <div className="mt-3 w-full">
                 <PortraitCtaLink
-                  label="View The Full Portrait"
+                  label={t("View The Full Portrait")}
                   className="text-[10px] uppercase tracking-widest text-neutral-800 font-medium inline-flex items-center gap-4"
                   onClick={() => {
                     if (ctaPressed) return;
@@ -527,7 +530,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                     </div>
                     <span className="relative text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-normal mt-3 md:mt-4 md:mb-0">
                       <Instagram className="absolute right-full top-1/2 mr-2 w-3.5 h-3.5 -translate-y-1/2" strokeWidth={1.5} />
-                      From the Studio
+                      {t("From the Studio")}
                     </span>
                   </div>
                 </div>
@@ -583,7 +586,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
           >
             {showEyebrow && (
               <span className="font-body text-[10px] uppercase tracking-[0.35em] text-muted-foreground mb-2 block">
-                New In
+                {t("New In")}
               </span>
             )}
             <div className="flex items-center gap-3 mb-8">
@@ -627,7 +630,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                       ctaPressed && "translate-x-0 opacity-100"
                     )}
                   />
-                  <span className="relative z-10">View The Full Portrait</span>
+                  <span className="relative z-10">{t("View The Full Portrait")}</span>
                   <span
                     className={cn(
                       "pointer-events-none absolute right-5 top-1/2 h-px w-8 -translate-y-1/2 bg-current opacity-100 transition-all duration-300",
@@ -653,7 +656,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                   <div className="relative shrink-0">
                     <Instagram className="absolute right-full top-1/2 mr-2 w-3.5 h-3.5 -translate-y-1/2 text-foreground/60" />
                     <span className="block font-display text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-foreground/60 font-semibold">
-                      From the Studio
+                      {t("From the Studio")}
                     </span>
                   </div>
                   <div className="h-px flex-1 bg-foreground/15" />

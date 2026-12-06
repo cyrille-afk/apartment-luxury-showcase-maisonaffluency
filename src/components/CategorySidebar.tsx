@@ -3,6 +3,7 @@ import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP } from "@/lib/productTaxonomy";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface CategorySidebarProps {
   activeCategory: string | null;
@@ -17,6 +18,7 @@ interface CategorySidebarProps {
 }
 
 const CategorySidebar: React.FC<CategorySidebarProps> = ({ activeCategory, activeSubcategory, onSelect, className, itemCounts, sectionLabel, onOpenChange, isOpen: controlledOpen, children }) => {
+  const { t } = usePublicLanguage();
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
@@ -79,7 +81,7 @@ const CategorySidebar: React.FC<CategorySidebarProps> = ({ activeCategory, activ
               : "bg-white/60 border-border/40 text-muted-foreground/50 cursor-default"
           )}
         >
-          Clear All
+          {t("Clear All")}
         </button>
       </div>
 
@@ -120,7 +122,7 @@ const CategorySidebar: React.FC<CategorySidebarProps> = ({ activeCategory, activ
                     isActiveCat ? "text-foreground font-semibold" : "text-foreground hover:text-foreground"
                   )}
                 >
-                  {cat}
+                  {t(cat)}
                 </span>
                 {hasSubcats && (
                   <button
@@ -169,7 +171,7 @@ const CategorySidebar: React.FC<CategorySidebarProps> = ({ activeCategory, activ
                               : "text-foreground hover:text-foreground"
                           )}
                         >
-                          <span className="min-w-0 truncate">{sub}</span>
+                          <span className="min-w-0 truncate">{t(sub)}</span>
                           {itemCounts && itemCounts[sub] !== undefined && (
                             <span className="shrink-0 text-[9px] text-muted-foreground/70 font-normal tabular-nums">
                               {itemCounts[sub]}
@@ -193,6 +195,7 @@ const CategorySidebar: React.FC<CategorySidebarProps> = ({ activeCategory, activ
 
 /** Collapsible "CATEGORIES" heading; closed by default so all sidebar sections start collapsed. */
 const CategoriesAccordion: React.FC<{ defaultOpen?: boolean; children: React.ReactNode }> = ({ defaultOpen, children }) => {
+  const { t } = usePublicLanguage();
   const [open, setOpen] = useState(!!defaultOpen);
   return (
     <div className="flex flex-col">
@@ -202,7 +205,7 @@ const CategoriesAccordion: React.FC<{ defaultOpen?: boolean; children: React.Rea
         className="flex w-full items-center justify-between py-2 px-1 text-left border-b border-border/20"
       >
         <span className="font-body text-[11px] uppercase tracking-[0.2em] text-foreground font-semibold">
-          Categories
+          {t("Categories")}
         </span>
         <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-90")} />
       </button>

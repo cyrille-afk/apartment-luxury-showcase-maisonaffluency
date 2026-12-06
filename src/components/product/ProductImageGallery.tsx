@@ -13,6 +13,7 @@ import { isPwaStandaloneDisplay } from "@/lib/pwaMode";
 import { useLightboxSwipe } from "@/hooks/useLightboxSwipe";
 import PresentationMode from "@/components/product/PresentationMode";
 import CornerTooltip from "@/components/product/CornerTooltip";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 
 
@@ -151,6 +152,7 @@ const CrossfadeImage: React.FC<{ src: string; alt: string; pointerEventsNone?: b
 
 
 const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, overlay, bottomRightOverlay, firstImageBadge, activeIndex: controlledIndex, activeIndexNonce, onIndexChange, caption, compact, mobileMenuItems, pickId }) => {
+  const { language, t } = usePublicLanguage();
   const isMobile = useIsMobile();
   const isPwa = isPwaStandaloneDisplay();
   const isMobileOrPwa = isMobile || isPwa;
@@ -513,14 +515,14 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                   galleryHintVisible ? "opacity-100" : "opacity-0",
                 )}
               >
-                View Editorial Gallery
+                {t("View Editorial Gallery")}
               </span>
             )}
             {isMobileOrPwa && mobileMenuItems ? (
               <DropdownMenu>
-                <CornerTooltip label="Editorial Gallery" side="top" align="end">
+                <CornerTooltip label={t("Editorial Gallery")} side="top" align="end">
                   <DropdownMenuTrigger
-                    aria-label="Editorial Gallery and more actions"
+                    aria-label={t("Editorial Gallery and more actions")}
                     className="relative isolate flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-primary-foreground/35 bg-transparent text-primary-foreground shadow-none touch-manipulation animate-gallery-icon-pulse hover:bg-transparent hover:text-primary-foreground before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-foreground/35 before:backdrop-blur-[2px] before:[mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]"
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -529,16 +531,16 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                 </CornerTooltip>
                 <DropdownMenuContent align="end" className="min-w-[190px]">
                   <DropdownMenuItem onSelect={() => setPresentOpen(true)} className="gap-2.5 font-body text-[11px] uppercase tracking-[0.16em]">
-                    <Expand size={16} strokeWidth={1.5} /> Presentation
+                    <Expand size={16} strokeWidth={1.5} /> {t("Presentation")}
                   </DropdownMenuItem>
                   {mobileMenuItems}
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <CornerTooltip label="Editorial Gallery" side="top" align="end">
+              <CornerTooltip label={t("Editorial Gallery")} side="top" align="end">
                 <button
                   type="button"
-                  aria-label="Editorial Gallery"
+                  aria-label={t("Editorial Gallery")}
                   className="relative isolate flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-primary-foreground/35 bg-transparent text-primary-foreground shadow-none touch-manipulation animate-gallery-icon-pulse hover:bg-transparent hover:text-primary-foreground before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-foreground/35 before:backdrop-blur-[2px] before:[mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -626,14 +628,14 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
           <>
             <button
               onClick={() => goTo(activeIndex - 1)}
-              aria-label="Previous image"
+              aria-label={t("Previous image")}
               className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/80 backdrop-blur-sm border border-border/50 items-center justify-center transition-opacity opacity-0 group-hover:opacity-100"
             >
               <ChevronLeft size={20} className="text-foreground" />
             </button>
             <button
               onClick={() => goTo(activeIndex + 1)}
-              aria-label="Next image"
+              aria-label={t("Next image")}
               className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/80 backdrop-blur-sm border border-border/50 items-center justify-center transition-opacity opacity-0 group-hover:opacity-100"
             >
               <ChevronRight size={20} className="text-foreground" />
@@ -653,7 +655,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                 key={i}
                 type="button"
                 onClick={() => goTo(i)}
-                aria-label={`View image ${i + 1} of ${images.length}`}
+                aria-label={language === "zh-CN" ? `查看第 ${i + 1} 张图片，共 ${images.length} 张` : `View image ${i + 1} of ${images.length}`}
                 className={cn(
                   "flex-1 rounded-full transition-all duration-200",
                   i === activeIndex

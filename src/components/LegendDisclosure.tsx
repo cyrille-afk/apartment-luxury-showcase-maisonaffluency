@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { parseTechnicalSpecs } from "@/lib/technicalSpecs";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface LegendDisclosureProps {
   icon: ReactNode;
@@ -25,7 +26,8 @@ export default function LegendDisclosure({
   fallbackLabel = "Technical Specs",
   defaultOpen = false,
 }: LegendDisclosureProps) {
-  const { label, bodyLines, collapsible } = parseTechnicalSpecs(text, fallbackLabel);
+  const { t } = usePublicLanguage();
+  const { label, bodyLines, collapsible } = parseTechnicalSpecs(text, t(fallbackLabel));
   void icon;
 
   const [open, setOpen] = useState(defaultOpen);
@@ -47,7 +49,7 @@ export default function LegendDisclosure({
         )}
       >
         <span className="flex-1 min-w-0 whitespace-normal break-words leading-relaxed">
-          {label}
+          {t(label)}
         </span>
         <ChevronRight
           className={cn(
@@ -56,7 +58,7 @@ export default function LegendDisclosure({
           )}
         />
       </Button> : (
-        <p className="py-2.5 md:py-4 font-body text-sm text-foreground font-medium">{label}</p>
+        <p className="py-2.5 md:py-4 font-body text-sm text-foreground font-medium">{t(label)}</p>
       )}
       {(!collapsible || open) && bodyLines.length > 0 && (
         <div className="pb-3 md:pb-4 pr-2 flex flex-col gap-1">

@@ -115,6 +115,8 @@ import { computeDisplayPrice } from "@/lib/productPricing";
 import { UserRoleProvider, useUserRole, DevRoleToggle, type UserRole } from "@/contexts/UserRoleContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import NotFound from "@/pages/NotFound";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicControlText, translatePublicPrice } from "@/lib/publicLanguage";
 
 
 /* ------------------------------------------------------------------ */
@@ -1294,6 +1296,7 @@ const VariantSelectors: React.FC<{
 /*  Page component                                                     */
 /* ------------------------------------------------------------------ */
 const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presentation = false }) => {
+  const { language, t } = usePublicLanguage();
   const { id: tradeProductId, slug: designerSlug, productSlug } = useParams<{ id?: string; slug?: string; productSlug: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -1429,6 +1432,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
   if (displayRrpLabel && hasSelectedVariant && selectionIsExact) {
     displayRrpLabel = displayRrpLabel.replace(/^From\s+/i, "");
   }
+  const localizedRrpLabel = translatePublicPrice(language, displayRrpLabel);
 
 
   // ---- Dev role-preview state (mock auth) -------------------------------
@@ -1874,7 +1878,8 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
     !!product.subtitle &&
     (product.title.toLowerCase().includes(product.subtitle.toLowerCase()) ||
       product.subtitle.toLowerCase().includes(product.title.toLowerCase()));
-  const pageTitle = `${product.title}${product.subtitle && !subtitleEchoesTitle ? ` ${product.subtitle}` : ""} by ${designerDisplay}`;
+  const pageTitle = `${product.title}${product.subtitle && !subtitleEchoesTitle ? ` ${product.subtitle}` : ""}${language === "zh-CN" ? " — " : " by "}${designerDisplay}`;
+  const localizeCrumbs = (items: Crumb[]) => items.map((crumb) => crumb.label === product.title ? crumb : { ...crumb, label: t(crumb.label) });
 
   // Build brand summary from biography: strip media URLs (lines starting with http) and pipe-delimited captions.
   const brandSummary = (() => {
@@ -2321,7 +2326,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
             )}
           >
             <Heart size={12} strokeWidth={1.25} className={cn(iconClass, favorited && "fill-current")} />
-            {favorited ? "Saved" : "Favorite"}
+            {t(favorited ? "Saved" : "Favorite")}
           </button>
         </FavoriteFolderPicker>
 
@@ -2340,7 +2345,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
           )}
         >
           <Pin size={12} strokeWidth={1.25} className={cn(iconClass, pinned && "fill-current")} />
-          {pinned ? "Pinned" : "Pin to Selection"}
+          {t(pinned ? "Pinned" : "Pin to Selection")}
         </button>
 
         {hasSheet ? (
@@ -2391,10 +2396,11 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
       {(() => {
         const canonical = absoluteUrl(location.pathname);
         const ogImg = toOgImage(product.image_url || images[0] || null);
-        const { title: metaTitle, description: desc } = productSeoText({
+        const { title: englishMetaTitle, description: desc } = productSeoText({
           name: product.title, maker: designerDisplay,
           description: product.description, materials: product.materials,
         });
+        const metaTitle = language === "zh-CN" ? `${pageTitle} — Maison Affluency` : englishMetaTitle;
         const ldDims = parseDimensions(product.dimensions);
 
         // ---- Offer ---------------------------------------------------------
@@ -2509,18 +2515,18 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
             onClick={() => navigate(fromPath || (presentation ? `/trade/gallery/${designer.slug}` : fallbackGridPath))}
             className="mb-4 hidden md:inline-flex items-center gap-1.5 font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
+            <ArrowLeft className="h-3.5 w-3.5" /> {t("Back")}
 
           </button>
 
           <div className="hidden md:block">
             <Breadcrumbs
-              items={buildProductBreadcrumbs({
-                root: { label: "Home", to: "/" },
+              items={localizeCrumbs(buildProductBreadcrumbs({
+                root: { label: t("Home"), to: "/" },
                 category: product.category,
                 subcategory: product.subcategory,
                 title: product.title,
-              })}
+              }))}
               className="mb-6"
             />
           </div>
@@ -2528,12 +2534,12 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
           {/* Mobile breadcrumbs — 1stdibs style: single line, "/" separators, no product title */}
           <div className="md:hidden -mt-2 mb-3">
             <Breadcrumbs
-              items={buildProductBreadcrumbs({
-                root: { label: "Home", to: "/" },
+              items={localizeCrumbs(buildProductBreadcrumbs({
+                root: { label: t("Home"), to: "/" },
                 category: product.category,
                 subcategory: product.subcategory,
                 // omit title on mobile
-              })}
+              }))}
               variant="compact"
               linkLast
             />
@@ -2570,7 +2576,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                   /* Favorite / studio save stays top-right. */
                   <div className="flex items-center gap-3">
                     {user && hasTradeAccess ? (
-                      <CornerTooltip label="Save to Studio" side="bottom" align="end">
+                      <CornerTooltip label={t("Save to Studio")} side="bottom" align="end">
                         <StudioSaveButton
                           pickId={product.id}
                           productTitle={product.title}
@@ -2578,11 +2584,11 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                         />
                       </CornerTooltip>
                     ) : (
-                      <CornerTooltip label={favorited ? "Saved to Favorites" : "Save to Favorites"} side="bottom" align="end">
+                      <CornerTooltip label={t(favorited ? "Saved to Favorites" : "Save to Favorites")} side="bottom" align="end">
                         <FavoriteFolderPicker pickId={product.id} align="end" side="bottom" requireAuth={requireAuth}>
                           <button
                             onClick={(e) => e.stopPropagation()}
-                            aria-label={favorited ? "Saved to favorites" : "Add to favorites"}
+                            aria-label={t(favorited ? "Saved to favorites" : "Add to favorites")}
                             className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-border/50 bg-background/90 shadow-sm backdrop-blur-sm"
                           >
                             <Heart size={20} strokeWidth={1.5} className={cn(favorited ? "fill-destructive text-destructive" : "text-foreground/80")} />
@@ -2597,7 +2603,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                   // not the shortened display name — using designerDisplay produces a 404 link.
                   const shareUrl = buildPieceOgUrl(designer.name, product.title, product.subtitle);
                   return (
-                    <CornerTooltip label="Share" side="bottom" align="start">
+                    <CornerTooltip label={t("Share")} side="bottom" align="start">
                       <ShareMenu
                         url={shareUrl}
                         message={`${product.title} by ${designerDisplay} — Maison Affluency: ${shareUrl}`}
@@ -2624,8 +2630,8 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
 
 
               {!isMobileOrPwa && curatorNoteSections.length > 0 && (
-                <section aria-label="Curator notes" className="mt-7 border-t border-border/50 pt-5">
-                  <h2 className="mb-3 font-display text-2xl italic text-foreground">Curator Notes</h2>
+                <section aria-label={t("Curator notes")} className="mt-7 border-t border-border/50 pt-5">
+                  <h2 className="mb-3 font-display text-2xl italic text-foreground">{t("Curator Notes")}</h2>
                   {/* Product page: notes read vertically beneath the gallery; only the lead note is highlighted. */}
                   <div className="flex flex-col gap-4">
                     {curatorNoteSections.map(({ label, text, Icon }, noteIdx) => {
@@ -2700,9 +2706,9 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                       <VariantFinishSelectors section="supplemental" renderMaterialsDescription={false} />
                       {finishesMissingImages.length > 0 && (
                         <p className="font-body text-[11px] text-muted-foreground italic mt-1">
-                          No reference image on file for{" "}
-                          <span className="text-foreground">{finishesMissingImages.join(", ")}</span>.
-                          We'll note this on your enquiry so our concierge can confirm visuals.
+                          {language === "zh-CN" ? "以下饰面暂无参考图片：" : "No reference image on file for "}
+                          <span className="text-foreground">{finishesMissingImages.join(", ")}</span>{language === "zh-CN" ? "。" : "."}
+                          {language === "zh-CN" ? "我们将在您的咨询中注明，以便礼宾团队确认图片。" : "We'll note this on your enquiry so our concierge can confirm visuals."}
                         </p>
                       )}
                     </div>
@@ -2772,7 +2778,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                             <div className="font-body text-sm leading-relaxed text-muted-foreground font-normal">
                               <OriginStoryDrawer label={originLine} maker={designerDisplay} />
 
-                              {leadLine && <p className="mt-0.5">{leadLine}</p>}
+                              {leadLine && <p className="mt-0.5">{translatePublicControlText(language, leadLine)}</p>}
                             </div>
                           </div>
                         </>
@@ -2837,25 +2843,26 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                       <div className="mt-6">
                         <p className="font-body font-light text-base md:text-lg tabular-nums tracking-[0.01em]">
                           {hasFromPrefix && (
-                            <span className="text-muted-foreground text-[11px] uppercase tracking-[0.22em] align-middle mr-2">From</span>
+                            <span className="text-muted-foreground text-[11px] uppercase tracking-[0.22em] align-middle mr-2">{t("From")}</span>
                           )}
                           <span className="text-foreground align-middle">{mockNetLabel}</span>
-                          <span className="ml-2 align-middle font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Net Trade Price</span>
+                          <span className="ml-2 align-middle font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{t("Net Trade Price")}</span>
                         </p>
                         {retailPlainLabel && (
                           <p className="mt-1 font-body text-[11px] tracking-[0.04em] text-muted-foreground">
-                            <span className="line-through decoration-muted-foreground/50">Retail: {retailPlainLabel}</span>
+                            <span className="line-through decoration-muted-foreground/50">{t("Retail")}: {retailPlainLabel}</span>
                           </p>
                         )}
                       </div>
                     ) : displayRrpLabel ? (
                       <div data-felix-target={presentation ? "client-view-product-price" : undefined} className="mt-6">
-                        {presentation ? <RetailPrice label={displayRrpLabel} /> : <p className="font-body font-light text-base md:text-lg tabular-nums tracking-[0.01em]">
+                        {presentation ? <RetailPrice label={localizedRrpLabel} /> : <p className="font-body font-light text-base md:text-lg tabular-nums tracking-[0.01em]">
                           {(() => {
-                            const spaceIdx = displayRrpLabel.indexOf(" ");
-                            if (spaceIdx === -1) return <span className="text-foreground">{displayRrpLabel}</span>;
-                            const prefix = displayRrpLabel.slice(0, spaceIdx);
-                            const rest = displayRrpLabel.slice(spaceIdx + 1);
+                            const visibleLabel = localizedRrpLabel || displayRrpLabel;
+                            const spaceIdx = visibleLabel.indexOf(" ");
+                            if (spaceIdx === -1) return <span className="text-foreground">{visibleLabel}</span>;
+                            const prefix = visibleLabel.slice(0, spaceIdx);
+                            const rest = visibleLabel.slice(spaceIdx + 1);
                             return (
                               <>
                                 <span className="text-muted-foreground text-[11px] uppercase tracking-[0.22em] align-middle mr-2">{prefix}</span>
@@ -2866,11 +2873,11 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                         </p>}
                         {isTradeUnverifiedView && (
                           <p className="mt-1.5 font-body text-[10px] uppercase tracking-[0.18em] text-amber-600">
-                            Trade Program Verification Pending
+                            {t("Trade Program Verification Pending")}
                           </p>
                         )}
                       </div>
-                    ) : presentation ? <p data-felix-target="client-view-product-price" className="mt-6 font-body text-sm text-muted-foreground">Price upon Request</p> : null}
+                    ) : presentation ? <p data-felix-target="client-view-product-price" className="mt-6 font-body text-sm text-muted-foreground">{t("Price upon Request")}</p> : null}
                   </div>
 
                   <VariantSelectorsProvider
@@ -2900,9 +2907,9 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                       <VariantFinishSelectors renderMaterialsDescription={false} />
                       {finishesMissingImages.length > 0 && (
                         <p className="font-body text-[11px] text-muted-foreground italic mt-1">
-                          No reference image on file for{" "}
-                          <span className="text-foreground">{finishesMissingImages.join(", ")}</span>.
-                          We'll note this on your enquiry so our concierge can confirm visuals.
+                          {language === "zh-CN" ? "以下饰面暂无参考图片：" : "No reference image on file for "}
+                          <span className="text-foreground">{finishesMissingImages.join(", ")}</span>{language === "zh-CN" ? "。" : "."}
+                          {language === "zh-CN" ? "我们将在您的咨询中注明，以便礼宾团队确认图片。" : "We'll note this on your enquiry so our concierge can confirm visuals."}
                         </p>
                       )}
                     </div>
@@ -2963,7 +2970,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
 
                   {presentation && product.lead_time?.trim() && (
                     <p className="font-body text-sm leading-relaxed text-muted-foreground">
-                      Production lead time: {formatHandcrafted(null, product.lead_time)}
+                      {t("Production lead time:")} {translatePublicControlText(language, formatHandcrafted(null, product.lead_time) || product.lead_time)}
                     </p>
                   )}
 
@@ -2976,7 +2983,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                       <>
                         <div className="border-b border-border/60 pb-3 flex items-start">
                           <div className="font-body text-sm leading-relaxed text-muted-foreground font-normal">
-                            <p>{handcrafted}</p>
+                            <p>{translatePublicControlText(language, handcrafted)}</p>
                           </div>
                         </div>
                       </>
@@ -3064,7 +3071,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                       onClick={openSelectionDrawer}
                       className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-luxury-micro font-body text-[11px] md:text-xs uppercase tracking-[0.12em] transition-all w-full text-center bg-foreground text-background hover:bg-foreground/90"
                     >
-                      Place an Order
+                      {t("Place an Order")}
                     </button>
                   </div>
                 );
@@ -3075,10 +3082,11 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
               <Dialog open={specSheetLocked} onOpenChange={setSpecSheetLocked}>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle className="font-display text-xl">Spec sheets are trade access</DialogTitle>
+                    <DialogTitle className="font-display text-xl">{t("Spec sheets are trade access")}</DialogTitle>
                     <DialogDescription className="font-body text-sm leading-relaxed">
-                      Technical documentation for the {product.title} is reserved for verified trade
-                      members. Sign in above, or apply for trade access — approval takes a day or two.
+                      {language === "zh-CN"
+                        ? `${product.title} 的技术文档仅供已认证行业客户查看。请在上方登录，或申请行业客户权限——审核通常需要一至两天。`
+                        : <>Technical documentation for the {product.title} is reserved for verified trade members. Sign in above, or apply for trade access — approval takes a day or two.</>}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="flex flex-wrap gap-2 pt-2">
@@ -3086,13 +3094,13 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                       to={`/trade/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
                       className="inline-flex items-center justify-center px-5 py-3 rounded-luxury-micro bg-foreground text-background font-body text-[11px] uppercase tracking-[0.12em] hover:bg-foreground/90 transition-colors"
                     >
-                      Sign in to view
+                      {t("Sign in to view")}
                     </Link>
                     <Link
                       to="/trade-program"
                       className="inline-flex items-center justify-center px-5 py-3 rounded-luxury-micro border border-foreground/40 text-foreground font-body text-[11px] uppercase tracking-[0.12em] hover:bg-foreground/5 transition-colors"
                     >
-                      Apply for trade access
+                      {t("Apply for trade access")}
                     </Link>
                   </div>
                 </DialogContent>
@@ -3139,7 +3147,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                 {/* Mobile-only heading: shown above the carousel */}
                 <div className="lg:hidden order-1">
                   <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
-                    {(product.subtitle || / by /i.test(product.title) || relatedPicks.some((rp) => rp.subtitle || / by /i.test(rp.title))) ? "From the Same Maker" : "From the Same Designer"}
+                    {t((product.subtitle || / by /i.test(product.title) || relatedPicks.some((rp) => rp.subtitle || / by /i.test(rp.title))) ? "From the Same Maker" : "From the Same Designer")}
                   </p>
                   <h2 className="flex flex-col items-start">
                     <Link
@@ -3175,7 +3183,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                             onClick={() => setBioExpanded((v) => !v)}
                             className="mt-2 inline-flex items-center gap-1 font-body text-[11px] uppercase tracking-[0.15em] text-foreground hover:text-primary transition-colors"
                           >
-                            {bioExpanded ? "Read less" : "Read more"}
+                            {t(bioExpanded ? "Read less" : "Read more")}
                             <ChevronDown
                               size={12}
                               className={cn("transition-transform duration-200", bioExpanded && "rotate-180")}
@@ -3197,7 +3205,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                         size="icon"
                         onClick={() => setRelatedIndex((i) => Math.max(0, i - 1))}
                         disabled={safeIndex === 0}
-                        aria-label="Previous pieces"
+                        aria-label={t("Previous pieces")}
                         className="h-9 w-9 rounded-none border-border bg-background text-foreground hover:border-foreground"
                       >
                         <ChevronLeft size={16} strokeWidth={1.5} />
@@ -3208,7 +3216,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                         size="icon"
                         onClick={() => setRelatedIndex((i) => Math.min(maxIndex, i + 1))}
                         disabled={safeIndex >= maxIndex}
-                        aria-label="Next pieces"
+                        aria-label={t("Next pieces")}
                         className="h-9 w-9 rounded-none border-border bg-background text-foreground hover:border-foreground"
                       >
                         <ChevronRight size={16} strokeWidth={1.5} />
@@ -3247,7 +3255,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                               {rp.title}
                             </p>
                             <p className="font-body text-[10px] text-muted-foreground tracking-wide mt-1">
-                              {formatPublicRrpForDestination((relatedRrpMap as any)[rp.id], rrpDisplayCurrency) || "Price upon Request"}
+                              {translatePublicPrice(language, formatPublicRrpForDestination((relatedRrpMap as any)[rp.id], rrpDisplayCurrency)) || t("Price upon Request")}
                             </p>
                           </div>
                         </Link>
@@ -3296,7 +3304,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                             {rp.title}
                           </p>
                           <p className="font-body text-xs text-muted-foreground tracking-wide mt-1">
-                            {formatPublicRrpForDestination((relatedRrpMap as any)[rp.id], rrpDisplayCurrency) || "Price upon Request"}
+                            {translatePublicPrice(language, formatPublicRrpForDestination((relatedRrpMap as any)[rp.id], rrpDisplayCurrency)) || t("Price upon Request")}
                           </p>
                         </div>
                       </Link>
@@ -3309,7 +3317,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                 <div className="hidden lg:block lg:col-span-4 lg:pr-4 lg:order-1">
                   <div>
                     <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
-                      {(product.subtitle || / by /i.test(product.title) || relatedPicks.some((rp) => rp.subtitle || / by /i.test(rp.title))) ? "From the Same Maker" : "From the Same Designer"}
+                      {t((product.subtitle || / by /i.test(product.title) || relatedPicks.some((rp) => rp.subtitle || / by /i.test(rp.title))) ? "From the Same Maker" : "From the Same Designer")}
                     </p>
                     <h2 className="flex flex-col items-start mb-5">
                       <Link

@@ -6,6 +6,7 @@ import type { Designer } from "@/hooks/useDesigner";
 import { useDesignerFinishFamilies } from "@/hooks/useDesignerFinishFamilies";
 import { pickMatchesCategoryFilter } from "@/lib/pickCategoryFilter";
 import { originToCountries } from "@/lib/productOrigin";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 /**
  * Extra facet sections (Finishes, Place of Origin) rendered INSIDE the
@@ -192,6 +193,7 @@ interface SectionProps {
 }
 
 const Section: React.FC<SectionProps> = ({ heading, paramKey, options, active, pathname, params, scrollYRef, defaultOpen }) => {
+  const { t } = usePublicLanguage();
   const [open, setOpen] = React.useState(defaultOpen || !!active);
   if (!options.length) return null;
   return (
@@ -201,7 +203,7 @@ const Section: React.FC<SectionProps> = ({ heading, paramKey, options, active, p
         className="flex w-full items-center justify-between py-2 px-1 text-left"
       >
         <span className="font-body text-[11px] uppercase tracking-[0.2em] text-foreground font-semibold">
-          {heading}
+          {t(heading)}
           {active && (
             <span className="ml-2 inline-flex items-center justify-center rounded-full bg-foreground text-background text-[9px] w-4 h-4">1</span>
           )}
@@ -236,7 +238,7 @@ const Section: React.FC<SectionProps> = ({ heading, paramKey, options, active, p
                 >
                   <span className="flex items-center gap-1.5">
                     {isActive && <X className="h-3 w-3" aria-hidden />}
-                    {opt.label}
+                    {t(opt.label)}
                   </span>
                   <span className="text-[9px] text-muted-foreground/70">{opt.count}</span>
                 </Link>

@@ -35,6 +35,8 @@ import { useFilterGridLayout } from "@/components/useFilterGridLayout";
 import { LEAD_TIME_BUCKETS, leadTimeBuckets } from "@/lib/leadTimeBuckets";
 import { originToCountries } from "@/lib/productOrigin";
 import { ROOM_MATERIAL_CATEGORIES, roomMaterialCategories } from "@/lib/roomMaterialCategories";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 const EMPTY_ROOM_FACETS: RoomFacetValues = { category: null, designer: null, leadTime: null, craft: null, handmade: null, material: null };
 const ROOM_FACET_KEYS: RoomFacet[] = ["category", "designer", "leadTime", "craft", "handmade", "material"];
@@ -229,6 +231,7 @@ function mergeWithDbPicks(hardcoded: ProductItem[], dbPicks: ProductItem[]): Pro
 const CATALOGUE_PAGE_SIZE = 60; // 3 columns x 20 rows
 
 const ProductGrid = ({ sectionScope, roomSlug, roomCategory, roomSubcategory, compactTop, showAll, searchQuery }: { sectionScope?: "designers" | "collectibles" | "ateliers"; roomSlug?: RoomSlug; roomCategory?: string | null; roomSubcategory?: string | null; compactTop?: boolean; showAll?: boolean; searchQuery?: string }) => {
+  const { language, t } = usePublicLanguage();
   const { isPinned, togglePin, items: compareItems } = useCompare();
   const { data: dbPicks, isLoading: dbPicksLoading } = useDbCuratorPicks();
   const queryClient = useQueryClient();
@@ -263,11 +266,11 @@ const ProductGrid = ({ sectionScope, roomSlug, roomCategory, roomSubcategory, co
   const roomDiscovery = useMemo(() => roomSlug ? {
     heading: (it: PublicLightboxItem) => {
       const parent = parentOfSub(it.subcategory) || it.category;
-      if (parent === "Seating") return "In Dialogue: Curated Seating";
-      if (roomSlug === "living-room") return "In Dialogue: Alternative Centerpieces";
-      return "In Dialogue: Alternative Curations";
+      if (parent === "Seating") return t("In Dialogue: Curated Seating");
+      if (roomSlug === "living-room") return t("In Dialogue: Alternative Centerpieces");
+      return t("In Dialogue: Alternative Curations");
     },
-  } : undefined, [roomSlug]);
+  } : undefined, [roomSlug, t]);
   const openItem = (item: ProductItem) => {
     if (roomSlug) setRoomLightbox(toRoomLightboxItem(item));
     else navigate(productHref(item.pick));
@@ -449,7 +452,14 @@ function singularizeSub(s: string): string {
 
   if (!isActive && !showAll) return null;
 
-  const filterLabel = roomSlug ? `${ROOM_LABELS[roomSlug]}${roomSubcategory || roomCategory ? ` — ${roomSubcategory || roomCategory}` : ""}` : showAll ? "Full Catalogue" : subcategory || category || (textQuery ? `Search: “${textQuery}”` : "");
+  const filterLabel = roomSlug ? `${t(ROOM_LABELS[roomSlug])}${roomSubcategory || roomCategory ? ` — ${t(roomSubcategory || roomCategory || "")}` : ""}` : showAll ? t("Full Catalogue") : subcategory || category ? t(subcategory || category || "") : (textQuery ? `${t("Search")}: “${textQuery}”` : "");
+  const resultScope = filterSource === 'collectibles' ? 'Collectible Design'
+    : filterSource === 'brands' ? 'all Ateliers'
+    : filterSource === 'designers' ? 'all Designers'
+    : 'all collections';
+  const resultCountLabel = language === "zh-CN"
+    ? `${filtered.length} 件单品，来自${t(resultScope)}`
+    : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"} across ${resultScope}`;
 
   // Build breadcrumbs (Home → Category → Subcategory) when a category filter is active.
   const crumbs: Crumb[] = (() => {
@@ -459,16 +469,16 @@ function singularizeSub(s: string): string {
       normalizeCategory(category?.trim() || undefined, rawSub || undefined) ||
       getParentCategoryFromSubcategory(rawSub) ||
       null;
-    const items: Crumb[] = [{ label: "Home", to: "/" }];
+    const items: Crumb[] = [{ label: t("Home"), to: "/" }];
     if (canonicalCat) {
       if (canonicalSub) {
-        items.push({ label: canonicalCat, to: categoryUrl(canonicalCat, null) });
-        items.push({ label: canonicalSub });
+        items.push({ label: t(canonicalCat), to: categoryUrl(canonicalCat, null) });
+        items.push({ label: t(canonicalSub) });
       } else {
-        items.push({ label: canonicalCat });
+        items.push({ label: t(canonicalCat) });
       }
     } else if (textQuery) {
-      items.push({ label: `Search: “${textQuery}”` });
+      items.push({ label: `${t("Search")}: “${textQuery}”` });
     }
     return items;
   })();
@@ -490,17 +500,13 @@ function singularizeSub(s: string): string {
               dbPicksLoading && !dbPicks ? (
                 <span
                   className="inline-flex items-center gap-2 mt-1 w-64 align-middle"
-                  aria-label="Loading pieces count"
+                  aria-label={t("Loading pieces count")}
                 >
                   <span className="block h-3 w-56 rounded bg-muted animate-pulse" />
                 </span>
               ) : (
                 <p className="font-body text-sm text-[hsl(var(--accent))] mt-1">
-                  {filtered.length} {filtered.length === 1 ? "piece" : "pieces"} across{" "}
-                  {filterSource === 'collectibles' ? 'Collectible Design'
-                    : filterSource === 'brands' ? 'all Ateliers'
-                    : filterSource === 'designers' ? 'all Designers'
-                    : 'all collections'}
+                  {resultCountLabel}
                 </p>
               )
             ) : null}
@@ -516,7 +522,7 @@ function singularizeSub(s: string): string {
                   <button
                     onClick={() => setGridCols(gridCols === 3 ? 4 : 3)}
                     className="flex items-center p-1.5 rounded transition-all hover:opacity-70"
-                    aria-label={`Switch to ${gridCols === 3 ? 4 : 3} column grid`}
+                    aria-label={language === "zh-CN" ? `切换为 ${gridCols === 3 ? 4 : 3} 列网格` : `Switch to ${gridCols === 3 ? 4 : 3} column grid`}
                   >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                       {gridCols === 3 ? (
@@ -537,7 +543,7 @@ function singularizeSub(s: string): string {
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="text-xs">
-                  {gridCols === 3 ? "Display 4" : "Display 3"}
+                  {t(gridCols === 3 ? "Display 4" : "Display 3")}
                 </TooltipContent>
               </Tooltip>
               </TooltipProvider>
@@ -553,7 +559,7 @@ function singularizeSub(s: string): string {
               className="flex items-center gap-1.5 px-5 py-2 rounded-full border border-[hsl(var(--gold))] bg-white shadow-[0_0_0_1px_hsl(var(--gold)/0.3)] hover:shadow-[0_0_0_2px_hsl(var(--gold)/0.5)] font-body text-xs uppercase tracking-[0.15em] text-foreground transition-all duration-300"
             >
               <X className="h-3.5 w-3.5" />
-              Clear Filter
+              {t("Clear Filter")}
             </button>
             )}
           </div>
@@ -587,7 +593,7 @@ function singularizeSub(s: string): string {
                className={`group flex h-full cursor-pointer flex-col [contain:layout_style] ${roomSlug ? "" : "justify-between"}`}
               tabIndex={0}
               role="link"
-              aria-label={`View ${item.pick.title} product details`}
+              aria-label={language === "zh-CN" ? `查看 ${item.pick.title} 产品详情` : `View ${item.pick.title} product details`}
               onClick={() => openItem(item)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") openItem(item);
@@ -616,7 +622,7 @@ function singularizeSub(s: string): string {
                         designer: item.designerName,
                         imageUrl: item.pick.image,
                       });
-                    }, "save pieces to your favorites");
+                    }, t("save pieces to your favorites"));
                   }}
                   className={cn(
                     "absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/90 shadow-sm backdrop-blur-sm transition-colors hover:bg-background",
@@ -624,8 +630,8 @@ function singularizeSub(s: string): string {
                       ? "text-destructive"
                       : "text-foreground/75 hover:text-foreground",
                   )}
-                  aria-label={item.pick.id && isFavorited(item.pick.id) ? `Remove ${item.pick.title} from favorites` : `Add ${item.pick.title} to favorites`}
-                  title={item.pick.id && isFavorited(item.pick.id) ? "Remove from favorites" : "Add to favorites"}
+                  aria-label={item.pick.id && isFavorited(item.pick.id) ? `${t("Remove from favorites")} · ${item.pick.title}` : `${t("Add to favorites")} · ${item.pick.title}`}
+                  title={t(item.pick.id && isFavorited(item.pick.id) ? "Remove from favorites" : "Add to favorites")}
                 >
                   <Heart
                     className={cn("h-4 w-4", item.pick.id && isFavorited(item.pick.id) && "fill-current")}
@@ -645,7 +651,7 @@ function singularizeSub(s: string): string {
                       : "bg-black/40 text-white/70 md:opacity-0 md:group-hover:opacity-100 hover:bg-black/60",
                     compareItems.length >= 3 && !isPinned(item.pick.title, item.designerId) && "pointer-events-none"
                   )}
-                  aria-label={isPinned(item.pick.title, item.designerId) ? "Remove from comparison" : "Add to comparison"}
+                  aria-label={t(isPinned(item.pick.title, item.designerId) ? "Remove from comparison" : "Add to comparison")}
                 >
                   <Scale size={14} />
                 </button>
@@ -675,7 +681,7 @@ function singularizeSub(s: string): string {
                 </div>
                  <div className={`shrink-0 text-left md:text-right ${roomSlug ? "md:max-w-[46%]" : "md:whitespace-nowrap"}`}>
                    <p className="whitespace-nowrap font-body text-xs font-semibold text-foreground antialiased">
-                     {formatPublicRrpForDestination(publicRrpMap[item.pick.id || ""], destination.currency) || "Price upon Request"}
+                     {translatePublicPrice(language, formatPublicRrpForDestination(publicRrpMap[item.pick.id || ""], destination.currency)) || t("Price upon Request")}
                   </p>
                 </div>
               </div>
@@ -684,18 +690,18 @@ function singularizeSub(s: string): string {
         </motion.div>
         </div>
         {showAll && pageCount > 1 && (
-          <nav aria-label="Catalogue pages" style={{ fontFamily: "var(--font-body)" }} className="mt-16 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-body text-sm font-light tracking-[0.12em] text-foreground">
-            <button style={{ fontFamily: "Inter, sans-serif" }} type="button" disabled={currentPage === 1} onClick={() => goToPage(currentPage - 1)} className="px-2 py-1 transition-opacity hover:opacity-60 disabled:pointer-events-none disabled:opacity-30">Previous</button>
+          <nav aria-label={t("Catalogue pages")} style={{ fontFamily: "var(--font-body)" }} className="mt-16 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-body text-sm font-light tracking-[0.12em] text-foreground">
+            <button style={{ fontFamily: "Inter, sans-serif" }} type="button" disabled={currentPage === 1} onClick={() => goToPage(currentPage - 1)} className="px-2 py-1 transition-opacity hover:opacity-60 disabled:pointer-events-none disabled:opacity-30">{t("Previous")}</button>
             {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
               <button style={{ fontFamily: "Inter, sans-serif" }} key={n} type="button" aria-current={n === currentPage ? "page" : undefined} onClick={() => goToPage(n)} className={cn("min-w-6 border-b px-1 py-1 transition-opacity hover:opacity-60", n === currentPage ? "border-foreground font-normal" : "border-transparent text-muted-foreground")}>{n}</button>
             ))}
-            <button style={{ fontFamily: "Inter, sans-serif" }} type="button" disabled={currentPage === pageCount} onClick={() => goToPage(currentPage + 1)} className="px-2 py-1 transition-opacity hover:opacity-60 disabled:pointer-events-none disabled:opacity-30">Next</button>
+            <button style={{ fontFamily: "Inter, sans-serif" }} type="button" disabled={currentPage === pageCount} onClick={() => goToPage(currentPage + 1)} className="px-2 py-1 transition-opacity hover:opacity-60 disabled:pointer-events-none disabled:opacity-30">{t("Next")}</button>
           </nav>
         )}
         {hasMore && <div ref={sentinelRef} data-catalog-sentinel aria-hidden="true" className="h-1 w-full" />}
         {!dbPicksLoading && filtered.length === 0 && (
           <p className="py-20 text-center font-body text-sm text-muted-foreground">
-            No pieces are currently available for this room.
+            {t("No pieces are currently available for this room.")}
           </p>
         )}
       </div>

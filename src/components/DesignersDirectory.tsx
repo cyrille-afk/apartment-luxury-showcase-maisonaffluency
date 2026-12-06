@@ -55,6 +55,8 @@ import { applyCuratorPickOrder, sortCuratorPicks } from "@/lib/curatorPickSort";
 import { lastNameInitial, sortNameKey } from "@/lib/nameFormat";
 import { originToCountry, originToCountries } from "@/lib/productOrigin";
 import AlphabetDesignerPicker from "@/components/trade/AlphabetDesignerPicker";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { translatePublicPrice } from "@/lib/publicLanguage";
 
 const LETTERS = [...("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")), "#"];
 
@@ -1377,6 +1379,7 @@ function pickSlugify(s: string) {
 }
 
 const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: PickItem; onFavorite?: (id: string) => void; isFavorited?: boolean; rrp?: PublicRrpRow | null; hideFavorite?: boolean }) => {
+  const { language, t } = usePublicLanguage();
   const navigate = useNavigate();
   const destinationCurrency = useShippingDestination().currency;
   const productSlug = pickSlugify(pick.title + (pick.subtitle ? `-${pick.subtitle}` : ""));
@@ -1401,7 +1404,7 @@ const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: 
         {pick.is_trade_only ? (
           <div className="absolute top-3 left-3 z-20 pointer-events-none">
             <span className="inline-block font-body text-[10px] uppercase tracking-[0.14em] text-background bg-foreground/85 backdrop-blur-sm rounded-full px-3 py-1 shadow-sm">
-              Trade Only
+              {t("Trade Only")}
             </span>
           </div>
         ) : null}
@@ -1447,7 +1450,7 @@ const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: 
                     ? "bg-white text-red-500"
                     : "bg-black/40 text-white hover:bg-black/60"
                 )}
-                title={isFavorited ? "Manage folders" : "Save to favorites"}
+                title={t(isFavorited ? "Manage folders" : "Save to favorites")}
               >
                 <Heart className={cn("w-3.5 h-3.5", isFavorited && "fill-current")} />
               </span>
@@ -1468,13 +1471,13 @@ const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: 
             {pick.is_trade_only ? (
               <>
                 <p className="font-body text-[10px] text-primary uppercase tracking-[0.12em]">
-                  Reserved for the Trade
+                  {t("Reserved for the Trade")}
                 </p>
                 <p className="font-display text-sm tracking-wide leading-tight">
                   {pick.title}
                 </p>
                 <p className="font-body text-[11px] text-muted-foreground">
-                  Brand details available to verified trade members.
+                  {t("Brand details available to verified trade members.")}
                 </p>
               </>
             ) : (() => {
@@ -1503,7 +1506,7 @@ const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: 
             })()}
           </div>
           <p className="shrink-0 whitespace-nowrap text-left font-body text-xs font-semibold text-foreground antialiased md:text-right">
-            {formatPublicRrpForDestination(rrp, destinationCurrency) || "Price upon Request"}
+            {translatePublicPrice(language, formatPublicRrpForDestination(rrp, destinationCurrency)) || t("Price upon Request")}
           </p>
       </div>
 
@@ -1538,6 +1541,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
   mode = "designers",
 }) => {
   const location = useLocation();
+  const { language, t } = usePublicLanguage();
   const sectionRef = useRef<HTMLDivElement>(null);
   const filterScrollYRef = useRef(0);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
@@ -1975,13 +1979,13 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                 <div className="hidden md:block w-[320px] flex-shrink-0 aspect-[4/3] bg-muted/20 rounded-lg overflow-hidden">
                   <CldPicture
                     src={hero ? hero.image : "https://res.cloudinary.com/dif1oamtj/image/upload/w_640,q_auto,f_auto,c_fill/v1774537853/02travel-look-samuel-tmagArticle_ocja5c.jpg"}
-                    alt={hero ? hero.title : "Designers & Makers"}
+                    alt={t(hero ? hero.title : "Designers & Makers")}
                     className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 w-full">
                   <div className="flex items-start justify-between gap-3 mb-1.5 md:mb-2">
                     <h2 className="text-xl md:text-3xl lg:text-4xl font-serif text-foreground leading-tight">
-                      {hero ? hero.title : "Designers & Makers"}
+                      {t(hero ? hero.title : "Designers & Makers")}
                     </h2>
                     <div className="md:hidden flex-shrink-0 mt-1 -mr-1">
                       <ShareMenu
@@ -1992,8 +1996,8 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                   </div>
                   <p className="text-[12px] md:text-base text-muted-foreground font-body max-w-3xl leading-snug md:leading-relaxed mb-1 md:mb-4 text-justify">
                     {hero
-                      ? hero.summary
-                      : "Discover the visionary designers whose exceptional work currently defines Maison Affluency Singapore. Each brings their unique perspective and masterful craftsmanship to create pieces that transcend ordinary furniture."}
+                      ? t(hero.summary)
+                      : t("Discover the visionary designers whose exceptional work currently defines Maison Affluency Singapore. Each brings their unique perspective and masterful craftsmanship to create pieces that transcend ordinary furniture.")}
                   </p>
                   <div className="hidden md:inline-flex">
                     <ShareMenu
@@ -2032,8 +2036,8 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                   if (!open && selectedCategory) broadcastFilter(selectedCategory, selectedSubcategory);
                 }}>
                   <SheetTrigger asChild>
-                    <button className="group flex items-center gap-1.5 text-foreground/70 hover:text-foreground transition-colors duration-200 relative" aria-label="Filter">
-                      <span className="text-[11px] font-body uppercase tracking-[0.22em] font-medium">Filter</span>
+                    <button className="group flex items-center gap-1.5 text-foreground/70 hover:text-foreground transition-colors duration-200 relative" aria-label={t("Filter")}>
+                      <span className="text-[11px] font-body uppercase tracking-[0.22em] font-medium">{t("Filter")}</span>
                       <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
                       {selectedCategory && (
                         <span className="absolute -top-1 -right-2 h-1.5 w-1.5 bg-primary rounded-full" aria-hidden="true" />
@@ -2045,10 +2049,10 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                       <div className="mx-auto w-10 h-1 bg-border rounded-full mb-3" />
                       <div className="flex items-center justify-between">
                         <SheetTitle className="font-serif text-base text-foreground flex items-center gap-2 text-left">
-                          <SlidersHorizontal className="h-4 w-4" /> Filter
+                          <SlidersHorizontal className="h-4 w-4" /> {t("Filter")}
                         </SheetTitle>
                         {selectedCategory && (
-                          <button onClick={() => setSelectedCategory(null)} className="px-3 py-1 rounded-full border border-[hsl(var(--gold))] bg-white text-xs font-body font-medium text-foreground shadow-sm hover:shadow-md transition-all duration-200">Clear</button>
+                          <button onClick={() => setSelectedCategory(null)} className="px-3 py-1 rounded-full border border-[hsl(var(--gold))] bg-white text-xs font-body font-medium text-foreground shadow-sm hover:shadow-md transition-all duration-200">{t("Clear")}</button>
                         )}
                       </div>
                     </SheetHeader>
@@ -2064,7 +2068,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                                   else setSelectedCategory(category, true);
                                 }}
                               />
-                              <span className="text-sm text-foreground font-body">{category}</span>
+                              <span className="text-sm text-foreground font-body">{t(category)}</span>
                             </label>
                             {selectedCategory === category && SUBCATEGORY_MAP[category]?.length > 0 && (
                               <div className="ml-8 mt-1 mb-2 space-y-1 border-l border-border/40 pl-3">
@@ -2072,7 +2076,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                                   onClick={() => setSelectedSubcategory(null)}
                                   className={`block text-[11px] tracking-[0.15em] font-body transition-all duration-300 py-1.5 ${!selectedSubcategory ? 'text-primary' : 'text-foreground/60 hover:text-primary'}`}
                                 >
-                                  All {category}
+                                  {language === "zh-CN" ? `全部${t(category)}` : `All ${category}`}
                                 </button>
                                 {SUBCATEGORY_MAP[category].map(sub => (
                                   <button
@@ -2080,7 +2084,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                                     onClick={() => { setSelectedSubcategory(selectedSubcategory === sub ? null : sub); setFilterOpen(false); }}
                                     className={`block text-[11px] tracking-[0.15em] font-body transition-all duration-300 py-1.5 ${selectedSubcategory === sub ? 'text-[hsl(var(--accent))] font-semibold' : 'text-foreground/60 hover:text-primary'}`}
                                   >
-                                    {sub}
+                                    {t(sub)}
                                   </button>
                                 ))}
                               </div>
@@ -2094,7 +2098,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                         onClick={() => setFilterOpen(false)}
                         className="w-full h-11 rounded-full bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] hover:opacity-90 transition-opacity"
                       >
-                        Apply
+                        {t("Apply")}
                       </button>
                     </div>
                   </SheetContent>
@@ -2103,16 +2107,16 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
           {/* Results count stays inside the mobile utility bar. */}
           {(searchQuery || activeFilterCount > 0) && (
             mode === "products" && picksLoading ? (
-              <div className="flex items-center gap-2 w-64" aria-label="Loading pieces count">
+              <div className="flex items-center gap-2 w-64" aria-label={t("Loading pieces count")}>
                 <div className="h-3 w-56 rounded bg-muted animate-pulse" />
               </div>
             ) : (
               <p className="text-left text-[10px] text-muted-foreground font-body tracking-wider">
                 {filteredPicks
-                  ? `${filteredPicks.length} piece${filteredPicks.length !== 1 ? 's' : ''} found`
-                  : `${totalCount} designer${totalCount !== 1 ? 's' : ''} found`}
-                {selectedCategory && !selectedSubcategory && <span> · {selectedCategory}</span>}
-                {selectedSubcategory && <span> · {selectedSubcategory}</span>}
+                  ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : `${filteredPicks.length} piece${filteredPicks.length !== 1 ? 's' : ''} found`
+                  : language === "zh-CN" ? `${totalCount} 位设计师` : `${totalCount} designer${totalCount !== 1 ? 's' : ''} found`}
+                {selectedCategory && !selectedSubcategory && <span> · {t(selectedCategory)}</span>}
+                {selectedSubcategory && <span> · {t(selectedSubcategory)}</span>}
               </p>
             )
           )}
@@ -2204,9 +2208,9 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                 window.setTimeout(() => window.scrollTo({ top: y, left: 0, behavior: "instant" as ScrollBehavior }), 120);
               }}
               className="group flex items-center gap-1.5 text-foreground/70 hover:text-foreground transition-colors duration-200 relative"
-              aria-label="Filter"
+              aria-label={t("Filter")}
             >
-              <span className="text-[11px] font-body uppercase tracking-[0.22em] font-medium">Filter</span>
+              <span className="text-[11px] font-body uppercase tracking-[0.22em] font-medium">{t("Filter")}</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${sidebarOpen ? "rotate-180" : "group-hover:translate-y-0.5"}`} />
               {activeFilterCount > 0 && (
                 <span className="absolute -top-1 -right-2 h-1.5 w-1.5 bg-primary rounded-full" aria-hidden="true" />
@@ -2220,8 +2224,8 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter by designer…"
-                aria-label="Filter by designer"
+                placeholder={t("Filter by designer…")}
+                aria-label={t("Filter by designer")}
                 className="w-full bg-transparent border-0 border-b border-border/60 focus:border-foreground/60 focus:outline-hidden pl-6 pr-6 py-2 font-body text-sm placeholder:text-muted-foreground/70 transition-colors duration-200 [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
@@ -2229,7 +2233,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                   type="button"
                   onClick={() => setSearchQuery("")}
                   className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Clear designer filter"
+                  aria-label={t("Clear designer filter")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -2237,7 +2241,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
             </div>
             {(searchQuery || activeFilterCount > 0) && (
               <p className="ml-auto text-[10px] text-muted-foreground font-body whitespace-nowrap">
-                {filteredPicks ? `${filteredPicks.length} pieces` : `${totalCount} designers`}
+                {filteredPicks ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : `${filteredPicks.length} pieces` : language === "zh-CN" ? `${totalCount} 位设计师` : `${totalCount} designers`}
               </p>
             )}
           </div>
@@ -2284,13 +2288,13 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                 </div>
               )}
               {!isLoading && mode === "products" && picksLoading ? (
-                <div className="flex items-center justify-center py-32" aria-label="Loading pieces">
+                <div className="flex items-center justify-center py-32" aria-label={t("Loading pieces")}>
                   <DotCircleLoader size="md" />
                 </div>
               ) : !isLoading && filteredPicks ? (
                 filteredPicks.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-32 text-center">
-                    <p className="font-body text-sm text-muted-foreground">No pieces match this filter.</p>
+                    <p className="font-body text-sm text-muted-foreground">{t("No pieces match this filter.")}</p>
                   </div>
                 ) : (
                   <div className={`grid gap-6 md:gap-8 lg:gap-8 grid-cols-2 ${sidebarOpen ? 'md:grid-cols-3 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
@@ -2304,7 +2308,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                   {!isLoading && filteredItems.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-32 text-center">
                       <p className="font-body text-sm text-muted-foreground">
-                        {searchQuery ? "No designers match your search." : "Content coming soon — we're curating this collection."}
+                        {t(searchQuery ? "No designers match your search." : "Content coming soon — we're curating this collection.")}
                       </p>
                     </div>
                   )}
@@ -2340,13 +2344,13 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
               </div>
             )}
               {!isLoading && mode === "products" && picksLoading ? (
-                <div className="flex items-center justify-center py-32" aria-label="Loading pieces">
+                <div className="flex items-center justify-center py-32" aria-label={t("Loading pieces")}>
                   <DotCircleLoader size="md" />
                 </div>
               ) : !isLoading && filteredPicks ? (
               filteredPicks.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-32 text-center">
-                  <p className="font-body text-sm text-muted-foreground">No pieces match this filter.</p>
+                  <p className="font-body text-sm text-muted-foreground">{t("No pieces match this filter.")}</p>
                 </div>
               ) : (
                   <div data-category-results className="grid gap-6 md:gap-8 lg:gap-8 grid-cols-2 scroll-header-offset">
@@ -2359,7 +2363,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
               <>
                 {!isLoading && filteredItems.length === 0 && (
                   <div className="flex flex-col items-center justify-center py-32 text-center">
-                    <p className="font-body text-sm text-muted-foreground">{searchQuery ? "No designers match your search." : "Content coming soon."}</p>
+                    <p className="font-body text-sm text-muted-foreground">{t(searchQuery ? "No designers match your search." : "Content coming soon.")}</p>
                   </div>
                 )}
                 {!isLoading && alphaGroups.length > 0 && (
@@ -2387,13 +2391,13 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
         {showTradeCTA && (
           <div className="mt-16 text-center">
             <Link to="/trade" className="inline-flex items-center gap-2 px-8 py-3 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-md hover:opacity-90 transition-opacity">
-              Join Our Trade Program
+              {t("Join Our Trade Program")}
             </Link>
           </div>
         )}
         {shouldShowCatalogueFootnote(Boolean(user), authLoading) && (
           <p data-catalogue-footnote className="mt-16 mb-2 text-center font-serif text-[11px] leading-relaxed text-muted-foreground/50">
-            A curated edit. Further collections through our concierge.
+            {t("A curated edit. Further collections through our concierge.")}
           </p>
         )}
       </div>
