@@ -9,9 +9,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
-      // Top toasts must clear the fixed header (114px desktop, 80px mobile);
-      // bottom/left/right toasts keep the default 24px offset.
-      offset={{ top: typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? 88 : 122 }}
+      // Top toasts must clear the fixed header on every viewport:
+      // desktop uses the three-row --header-h (10.25rem); mobile (<=600px) uses
+      // Sonner's separate mobileOffset with --mobile-nav-height (includes iOS safe-area).
+      offset={{ top: "calc(var(--header-h, 10.25rem) + 12px)" }}
+      mobileOffset={{ top: "calc(var(--mobile-nav-height, 6rem) + 12px)" }}
       toastOptions={{
         classNames: {
           toast:

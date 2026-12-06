@@ -1392,7 +1392,7 @@ const Navigation = (_props: NavigationProps) => {
         <div className="hidden md:flex flex-col items-stretch w-full">
           {/* ROW 1 — wordmark centered independently of its date badge */}
           <div data-header-top-row className="relative flex min-h-16 items-center justify-between border-b border-border/30 py-3">
-            <div className="header-utility-left">
+            <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-2.5 xl:gap-4">
                 <div
                   className="header-trade-entry flex items-center"
                   onMouseEnter={openTradeMenu}
@@ -1442,17 +1442,19 @@ const Navigation = (_props: NavigationProps) => {
                     </div>
                   </div>
                 </div>
+                <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
+                <PublicLanguageSwitcher />
             </div>
 
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
               {/* Currency flag — mirrored left of the wordmark, balancing the Est. 2017 badge on the right */}
               <div className="relative">
-                <div className="absolute right-full top-1/2 mr-5 flex -translate-y-1/2 items-center gap-2">
+                <div className="absolute right-full top-1/2 mr-3 xl:mr-5 flex -translate-y-1/2 items-center gap-2">
                   <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
                   <span className="h-3 w-px bg-foreground/40" aria-hidden="true" />
                 </div>
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
-                <span className="font-brand text-xl lg:text-3xl font-normal tracking-[0.18em] text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                <span className="font-brand text-xl lg:text-2xl xl:text-3xl font-normal tracking-[0.18em] text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
                 </span>
                 <span className="pointer-events-none absolute left-full top-1/2 ml-5 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap md:inline-flex" aria-hidden="true">
@@ -1465,8 +1467,6 @@ const Navigation = (_props: NavigationProps) => {
             </div>
 
             <div className="relative z-20 flex shrink-0 items-center gap-5">
-
-              <PublicLanguageSwitcher />
 
               <Button asChild variant="ghost" className="flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs text-foreground hover:bg-transparent"><Link to="/search" aria-label={t("Search")} title={t("Search")} onClick={closeAllDropdowns}><span className="header-utility-label">{t("Search")}</span><Search className="size-4" strokeWidth={1.25} /></Link></Button>
               <CartNavButton label={t("Cart")} />

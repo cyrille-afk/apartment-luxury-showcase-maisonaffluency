@@ -75,33 +75,60 @@ function shouldSkipUpdateUi(): boolean {
   return false;
 }
 
-async function hardReload() {
-  if (hasFabricWorkInProgress()) return;
-  if (isProtectedPath()) return;
+let reloading = false;
+
+function withTimeout(promise: Promise<unknown>, ms: number): Promise<void> {
+  return Promise.race([
+    promise.then(() => undefined, () => undefined),
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, ms);
+    }),
+  ]);
+}
+
+export async function hardReload(
+  navigate: (url: string) => void = (url) => window.location.replace(url),
+  fallbackReload: () => void = () => window.location.reload(),
+) {
+  if (reloading) return;
+  reloading = true;
 
   // Purge service workers + Cache Storage so the new build's HTML/JS is
   // actually fetched from the network on the next navigation. Without this,
   // a precached shell can keep serving the old bundle even after reload.
+  // Bound cleanup with a short timeout so a stalled SW/cache promise never
+  // blocks an explicit user refresh click.
+  const cleanups: Promise<unknown>[] = [];
   try {
     if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+      cleanups.push(
+        navigator.serviceWorker.getRegistrations().then((regs) =>
+          Promise.all(regs.map((r) => r.unregister().catch(() => {}))),
+        ),
+      );
     }
   } catch { /* noop */ }
   try {
     if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+      cleanups.push(
+        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k).catch(() => false)))),
+      );
     }
   } catch { /* noop */ }
+  if (cleanups.length > 0) {
+    await withTimeout(Promise.allSettled(cleanups), 600);
+  }
 
   // Cache-bust the navigation so intermediaries don't hand us the stale HTML.
   try {
     const url = new URL(window.location.href);
     url.searchParams.set("v", Date.now().toString());
-    window.location.replace(url.toString());
+    navigate(url.toString());
   } catch {
-    window.location.reload();
+    fallbackReload();
+  } finally {
+    // Release guard after a short grace window in case navigation is cancelled.
+    window.setTimeout(() => { reloading = false; }, 1500);
   }
 }
 
@@ -161,7 +188,6 @@ export default function BuildUpdateBanner() {
         action: {
           label: "Refresh now",
           onClick: (e) => {
-            e?.preventDefault?.();
             void hardReload();
           },
         },

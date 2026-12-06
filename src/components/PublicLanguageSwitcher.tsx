@@ -18,7 +18,7 @@ export default function PublicLanguageSwitcher({ className, onSelect }: { classN
   };
 
   return (
-    <div role="group" aria-label="Language / 语言" className={cn("flex shrink-0 items-center gap-1.5 font-body text-[10px] font-medium tracking-[0.08em]", className)}>
+    <div role="group" data-language-switcher aria-label="Language / 语言" className={cn("flex shrink-0 items-center gap-1 font-body text-[10px] font-medium tracking-[0.08em]", className)}>
       <button
         type="button"
         lang="en"

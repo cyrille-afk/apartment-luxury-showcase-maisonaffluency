@@ -432,7 +432,12 @@ body[data-nav-dropdown-open] .directory-scroll-cue { visibility: hidden; }
   .directory-scroll-cue-pulse { animation: none; mask-image: none; }
 }
 body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.inset-x-0 { height: 100%; }
-body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.pointer-events-none > .relative { padding-top: calc(var(--header-h) + 24px); }
+@media (max-width: 767px) {
+  body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.pointer-events-none > .relative { padding-top: calc(var(--mobile-nav-height, 6rem) + 8px); }
+}
+@media (min-width: 768px) {
+  body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.pointer-events-none > .relative { padding-top: calc(var(--header-h) + 24px); }
+}
 .header-trade-entry { position: relative; }
 .header-trade-menu { position: absolute; top: 100%; margin-top: 8px; padding-top: 0; }
 /* Keep Radix keyboard/dismissal behavior, but anchor only to Account's box. */
@@ -515,9 +520,12 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   background: transparent;
   line-height: 1.2;
 }
-.global-overlay-header [data-header-top-row] :is(button, a):not([role="menu"] *):not([data-header-panel] *) {
+.global-overlay-header [data-header-top-row] :is(button, a):not([role="menu"] *):not([data-header-panel] *):not([data-language-switcher] *) {
   min-height: 40px;
   min-width: 40px;
+}
+.global-overlay-header [data-header-top-row] [data-language-switcher] button {
+  min-height: 40px;
 }
 /* Homepage: subtle guard so links stay legible over the busy wallpaper. */
 [data-site-header].global-overlay-header {
@@ -618,9 +626,10 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   }
 }
 .header-mobile-collections, .global-overlay-header > div > .header-editorial-row { display: none; }
-@media (min-width: 768px) and (max-width: 1100px) {
-  .header-trade-trigger { max-width: 200px; white-space: normal; text-align: left; }
+@media (min-width: 768px) and (max-width: 1180px) {
+  .header-trade-trigger { max-width: 138px; white-space: normal; text-align: left; line-height: 1.2; }
   .global-overlay-header [data-header-top-row] > div:last-child { gap: 10px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 8px; }
   .header-utility-label { display: none; }
 }
 @media (max-width: 767px) {

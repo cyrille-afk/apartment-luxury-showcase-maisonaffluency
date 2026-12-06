@@ -1084,42 +1084,6 @@ const DesignersHoverHero = () => {
 
   // When the landing list is taller than the locked mobile/PWA viewport, let it
   // scroll natively and keep the background photo synced to the visible row.
-  useEffect(() => {
-    if (searchOpen || !isMobileOrPwa) return;
-    const scroller = contentScrollRef.current;
-    if (!scroller) return;
-
-    const updateActiveFromScroll = () => {
-      if (scroller.scrollHeight <= scroller.clientHeight + 2) return;
-      const scrollerRect = scroller.getBoundingClientRect();
-      const targetY = scrollerRect.top + scrollerRect.height * 0.34;
-      const links = Array.from(
-        scroller.querySelectorAll<HTMLAnchorElement>("[data-featured-designer-slug]")
-      );
-      let bestSlug: string | null = null;
-      let bestDistance = Number.POSITIVE_INFINITY;
-
-      for (const link of links) {
-        const rect = link.getBoundingClientRect();
-        const center = rect.top + rect.height / 2;
-        const distance = Math.abs(center - targetY);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          bestSlug = link.dataset.featuredDesignerSlug ?? null;
-        }
-      }
-
-      if (bestSlug) setActiveSlug((current) => (current === bestSlug ? current : bestSlug));
-    };
-
-    scroller.addEventListener("scroll", updateActiveFromScroll, { passive: true });
-    window.addEventListener("resize", updateActiveFromScroll);
-    return () => {
-      scroller.removeEventListener("scroll", updateActiveFromScroll);
-      window.removeEventListener("resize", updateActiveFromScroll);
-    };
-  }, [isMobileOrPwa, searchOpen, items]);
-
   // Mobile/PWA: forward touch/wheel gestures anywhere on the hero (including
   // the featured photo area outside the list column) so the user can advance
   // through featured designers from anywhere on the hero — not only when their
@@ -1145,38 +1109,16 @@ const DesignersHoverHero = () => {
       // Mobile browser must step one designer at a time. Allowing native panning
       // before the swipe threshold lets Safari physically drag the names column
       // upward, so the browser branch blocks native scroll from the first move.
-      // PWA keeps its existing step behavior untouched.
+      // PWA uses the same pinned step behavior so the designer list never drifts
+      // under the header while scrolling.
     const canUseNativeListScroll = () => false;
-
-    const keepActiveDesignerVisible = (slug: string) => {
-      if (!isMobileBrowser) return;
-      window.requestAnimationFrame(() => {
-        const scroller = contentScrollRef.current;
-        const link = scroller?.querySelector<HTMLElement>(
-          `[data-featured-designer-slug="${slug}"]`
-        );
-        if (!scroller || !link) return;
-        const scrollerRect = scroller.getBoundingClientRect();
-        const linkRect = link.getBoundingClientRect();
-        const topLimit = scrollerRect.top + scrollerRect.height * 0.22;
-        const bottomLimit = scrollerRect.top + scrollerRect.height * 0.62;
-
-        if (linkRect.top < topLimit) {
-          scroller.scrollBy({ top: linkRect.top - topLimit, behavior: "smooth" });
-        } else if (linkRect.bottom > bottomLimit) {
-          scroller.scrollBy({ top: linkRect.bottom - bottomLimit, behavior: "smooth" });
-        }
-      });
-    };
 
     const advance = (dir: 1 | -1) => {
       setActiveSlug((current) => {
         const idx = items.findIndex((d) => d.slug === current);
         const base = idx === -1 ? 0 : idx;
         const nextIdx = Math.min(items.length - 1, Math.max(0, base + dir));
-        const nextSlug = items[nextIdx].slug;
-        keepActiveDesignerVisible(nextSlug);
-        return nextSlug;
+        return items[nextIdx].slug;
       });
     };
 
@@ -1262,7 +1204,7 @@ const DesignersHoverHero = () => {
       if (y === undefined) return;
       touchLastY = y;
       const delta = touchStartY - y;
-      if (isMobileBrowser && e.cancelable) {
+      if (isMobileOrPwa && e.cancelable) {
         e.preventDefault();
       }
       // If overflow scroller exists, forward incremental pixels smoothly.
@@ -1277,7 +1219,7 @@ const DesignersHoverHero = () => {
       }
       // Otherwise, step-advance on threshold and reset baseline.
       if (Math.abs(delta) >= SWIPE_THRESHOLD) {
-        stepFromDelta(delta, () => { if (!isMobileBrowser && e.cancelable) e.preventDefault(); }, true);
+        stepFromDelta(delta, () => { if (!isMobileOrPwa && e.cancelable) e.preventDefault(); }, true);
         touchStartY = y;
       }
     };
@@ -1936,7 +1878,7 @@ const DesignersHoverHero = () => {
       onMouseLeave={() => {}}
       className={cn(
         "relative w-full bg-black text-foreground overflow-hidden",
-        isMobileBrowser ? "touch-none" : "touch-pan-y",
+        isMobileOrPwa ? "touch-none" : "touch-pan-y",
         isStandalone
           ? "h-[calc(var(--designers-landing-vh,100svh)-var(--header-h))] md:h-[85vh]"
           : // Background frame uses 100lvh so dark hero always covers Safari's
@@ -2026,7 +1968,7 @@ const DesignersHoverHero = () => {
           "relative flex flex-col h-full px-6 sm:px-12 md:px-20 lg:px-20 pointer-events-auto md:overflow-hidden md:h-full",
 
             isStandalone
-              ? "overflow-y-auto justify-start overscroll-contain touch-pan-y pt-4 short:pt-3 pb-[calc(10rem+env(safe-area-inset-bottom))] md:pt-8 lg:pt-5 md:pb-8 md:justify-start md:overflow-hidden [-webkit-overflow-scrolling:touch]"
+              ? "overflow-y-hidden justify-start overscroll-contain touch-none pt-4 short:pt-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pt-8 lg:pt-5 md:pb-8 md:justify-start md:overflow-hidden"
               : // Mobile browser: the section already starts below the fixed
                 // header, so do not add var(--header-h) again here. Keep the
                 // designer list high while leaving room for the Directory link.
@@ -2060,7 +2002,7 @@ const DesignersHoverHero = () => {
                 className={cn(
                   "relative select-none",
                   isMobileOrPwa ? "inline-block" : "block w-full",
-                  isMobileBrowser ? "touch-none" : isMobileOrPwa ? "touch-pan-y" : "touch-none",
+                  "touch-none",
                   // Desktop: no nested scroller — the column stretches to its
                   // full natural height and the page scrolls as one track.
                   !isMobileOrPwa && "md:h-auto md:max-h-none md:overflow-visible"

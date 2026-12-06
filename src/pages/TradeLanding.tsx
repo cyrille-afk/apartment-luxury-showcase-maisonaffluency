@@ -527,9 +527,12 @@ const TradeLanding = () => {
   useEffect(() => {
     const hash = window.location.hash;
     if (hash === "#register" || hash === "#apply" || searchParams.get("intent") === "apply") {
-      setTimeout(() => document.getElementById("email")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+      // The application form sits directly beneath the welcome heading at the top
+      // of the hero; scrolling #email into the center hid "Welcome to Our Trade
+      // Program" under the mobile header. Keep the top of the hero in view.
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
-  }, [navigate, searchParams]);
+  }, [searchParams]);
 
 
 
@@ -573,7 +576,7 @@ const TradeLanding = () => {
         {/* Full official site header (fixed) */}
         <Navigation />
         {/* Spacer reserving the fixed header's footprint */}
-        <div aria-hidden className="h-24 md:h-[var(--header-h)] pt-[env(safe-area-inset-top)]" />
+        <div aria-hidden className="h-[var(--mobile-nav-height)] md:h-[var(--header-h)]" />
 
         {/* ─── Split-screen Hero ─── */}
         <div className="relative flex min-h-[calc(100svh-6rem)] w-full flex-col md:grid md:grid-cols-12 md:min-h-[calc(100vh-var(--header-h)-136px)]">
@@ -588,7 +591,7 @@ const TradeLanding = () => {
             </div>
           )}
           {/* Left Side: title (mobile) / title + form (desktop) */}
-          <div className="relative z-20 flex h-auto w-full items-center justify-center bg-background px-6 pb-10 pt-2 md:col-start-3 md:col-span-4 md:justify-start md:px-0 md:py-8">
+          <div className="relative z-20 flex h-auto w-full items-center justify-center bg-background px-6 pb-10 pt-4 md:col-start-3 md:col-span-4 md:justify-start md:px-0 md:py-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
