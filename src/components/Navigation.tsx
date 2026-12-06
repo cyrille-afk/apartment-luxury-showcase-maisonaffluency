@@ -998,12 +998,12 @@ const Navigation = (_props: NavigationProps) => {
     )}
     <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={location.pathname === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
-      <div className="mx-auto w-full max-w-[1500px] px-6">
+      <div className="mx-auto w-full max-w-[1500px] px-4 min-[360px]:px-6">
         {/* Mobile: single row */}
         <div className="relative flex h-20 xsp:h-24 items-center justify-between md:hidden">
           <Sheet open={isOpen} onOpenChange={handleMobileMenuOpenChange}>
             {/* Left-side group: burger + flag; fixed width to mirror right group so the logo stays dead-center */}
-            <div className="relative z-10 flex items-center gap-0 w-[88px] xsp:w-[96px] shrink-0 -ml-2 xsp:-ml-1">
+            <div className="relative z-10 flex items-center gap-0 w-[76px] min-[360px]:w-[80px] min-[390px]:w-[96px] shrink-0 -ml-2 xsp:-ml-1">
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-12 w-12 text-primary" aria-label={t("Toggle menu")}>
                   {isOpen ? <X className="h-8 w-8" strokeWidth={3} /> : <Menu className="h-8 w-8" strokeWidth={3} />}
@@ -1018,7 +1018,7 @@ const Navigation = (_props: NavigationProps) => {
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="flex flex-col items-center max-w-[calc(100%-176px)] xsp:max-w-[calc(100%-192px)] pointer-events-auto">
                 <button onClick={scrollToTop} className="group flex min-h-[44px] cursor-pointer items-center whitespace-nowrap">
-                  <span data-testid="mobile-brand-logo" className="font-brand text-[15px] font-normal tracking-normal text-foreground transition-all duration-300 group-hover:text-primary">
+                  <span data-testid="mobile-brand-logo" className="font-brand text-[11px] min-[360px]:text-[13px] min-[390px]:text-[15px] font-normal tracking-normal text-foreground transition-all duration-300 group-hover:text-primary">
                     MAISON AFFLUENCY
                   </span>
                 </button>
@@ -1033,7 +1033,7 @@ const Navigation = (_props: NavigationProps) => {
             {/* Right-side group: sign-in + cart; fixed width to mirror left group so the logo stays dead-center */}
             <div
               className={cn(
-                "relative z-10 flex items-center justify-end gap-1 w-[88px] xsp:w-[96px] shrink-0"
+                "relative z-10 flex items-center justify-end gap-1 w-[76px] min-[360px]:w-[80px] min-[390px]:w-[96px] shrink-0"
               )}
             >
               {tradePartner ? (

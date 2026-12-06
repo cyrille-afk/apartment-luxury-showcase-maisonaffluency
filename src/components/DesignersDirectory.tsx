@@ -2047,12 +2047,12 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                   <SheetContent side="bottom" className="rounded-t-2xl max-h-[85vh] p-0 flex flex-col">
                     <SheetHeader className="px-5 pt-4 pb-3 border-b border-border/40 flex-shrink-0">
                       <div className="mx-auto w-10 h-1 bg-border rounded-full mb-3" />
-                      <div className="flex items-center justify-between">
-                        <SheetTitle className="font-serif text-base text-foreground flex items-center gap-2 text-left">
-                          <SlidersHorizontal className="h-4 w-4" /> {t("Filter")}
+                      <div className="flex items-center justify-between gap-3 pr-10">
+                        <SheetTitle className="min-w-0 font-serif text-base text-foreground flex items-center gap-2 text-left">
+                          <SlidersHorizontal className="h-4 w-4 shrink-0" /> {t("Filter")}
                         </SheetTitle>
                         {selectedCategory && (
-                          <button onClick={() => setSelectedCategory(null)} className="px-3 py-1 rounded-full border border-[hsl(var(--gold))] bg-white text-xs font-body font-medium text-foreground shadow-sm hover:shadow-md transition-all duration-200">{t("Clear")}</button>
+                          <button onClick={() => setSelectedCategory(null)} className="shrink-0 px-3 py-1 rounded-full border border-[hsl(var(--gold))] bg-white text-xs font-body font-medium text-foreground shadow-sm hover:shadow-md transition-all duration-200">{t("Clear")}</button>
                         )}
                       </div>
                     </SheetHeader>
