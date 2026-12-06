@@ -19,7 +19,7 @@ import { DirectoryScrollCue } from "@/components/DirectoryScrollCue";
 import { setDarkIosChrome, clearDarkIosChrome } from "@/lib/iosChrome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@/lib/router-compat";
-import { motion, animate, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { filterDesignerDirectory, directorySearchDetails, directoryRefinement, directorySearchInitial } from "@/lib/designerDirectoryFilter";
 import { recordDirectoryActivity, recordDirectoryRefinement, prepareDirectoryProfile } from "@/lib/directoryActivity";
@@ -714,7 +714,6 @@ const DesignersHoverHero = () => {
   const [isRestoringLetter, setIsRestoringLetter] = useState(false);
   const [restoredOnlyLetter, setRestoredOnlyLetter] = useState<string | null>(() => restoredLetterRef.current);
   const contentScrollRef = useRef<HTMLDivElement>(null);
-  const entryHintPlayedRef = useRef(false);
   const directoryRef = useRef<HTMLDivElement>(null);
   const mastersRef = useRef<HTMLSpanElement>(null);
   const activeTitleRef = useRef<HTMLSpanElement>(null);
@@ -779,55 +778,6 @@ const DesignersHoverHero = () => {
   }, []);
   const isMobileOrPwa = isMobileViewport || isMobileHook || isStandalone;
   const isMobileBrowser = (isMobileViewport || isMobileHook) && !isStandalone;
-
-  // Mobile entry hint: lift the visible directory panel, then bounce it home.
-  // The mobile-browser hero has no scroll range, so scrollTop cannot provide
-  // this cue there. Moving the full panel makes the hint visible in both the
-  // browser and PWA layouts without changing its real scroll position.
-  useEffect(() => {
-    if (!isMobileOrPwa || typeof window === "undefined") return;
-
-    // Only skip when the hint has actually completed once. Marking it played
-    // up-front made React's double-invoked effects (dev/preview StrictMode)
-    // swallow the animation entirely: the first pass set the flag, the cleanup
-    // cancelled the timer, and the second pass bailed out.
-    if (entryHintPlayedRef.current) return;
-
-    let cancelled = false;
-    let timer: number | null = null;
-    let controls: ReturnType<typeof animate> | null = null;
-    let attempts = 0;
-    const cancel = () => {
-      cancelled = true;
-      if (timer) window.clearTimeout(timer);
-      controls?.stop();
-      if (contentScrollRef.current) contentScrollRef.current.style.transform = "";
-    };
-
-    const start = () => {
-      if (cancelled) return;
-      const panel = contentScrollRef.current;
-      if (!panel) {
-        attempts += 1;
-        if (attempts < 30) timer = window.setTimeout(start, 100);
-        return;
-      }
-
-      controls = animate(panel, { y: [0, -40, -40, 0] }, {
-        duration: 1.15,
-        times: [0, 0.35, 0.52, 1],
-        ease: ["easeOut", "linear", "backOut"],
-        onComplete: () => {
-          entryHintPlayedRef.current = true;
-          if (contentScrollRef.current) contentScrollRef.current.style.transform = "";
-        },
-      });
-    };
-
-    timer = window.setTimeout(start, 500);
-
-    return () => cancel();
-  }, [isMobileOrPwa]);
 
 
   const navRef = useRef<HTMLElement>(null);
@@ -2093,16 +2043,16 @@ const DesignersHoverHero = () => {
                       key={group.label}
                       className={cn(
                         "flex flex-col text-left",
-                        groupIdx > 0 && "mt-2 short:mt-1 md:mt-3"
+                        groupIdx > 0 && "mt-1.5 short:mt-1 md:mt-3"
                       )}
                     >
                       <span
                         ref={groupIdx === 0 ? mastersRef : undefined}
-                        className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] uppercase tracking-[0.32em] font-body font-black text-gold-bright drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] mb-1 md:mb-1.5"
+                        className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] uppercase tracking-[0.32em] font-body font-black text-gold-bright drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] mb-0.5 md:mb-1.5"
                       >
                         {group.label}
                       </span>
-                      <ul className="flex flex-col gap-[2px] short:gap-0 md:gap-1 text-left">
+                      <ul className="flex flex-col gap-0 md:gap-1 text-left">
                         {group.designers
                           .filter((d) => !isMobileOrPwa || !MOBILE_ONLY_EXCLUDED_DESIGNERS.has(d.slug))
                           .map((d, dIdx, arr) => {
@@ -2122,7 +2072,7 @@ const DesignersHoverHero = () => {
                             <li
                               key={d.slug}
                               ref={isLastItem ? lastItemRef : undefined}
-                              className="text-left leading-[1.25] short:leading-[1.15] sm:leading-[1.55]"
+                              className="text-left leading-[1.2] short:leading-[1.12] sm:leading-[1.55]"
                             >
                               <button
                                 type="button"
@@ -2137,7 +2087,7 @@ const DesignersHoverHero = () => {
                                 className={cn(
                                   "cursor-pointer appearance-none bg-transparent border-0 p-0 m-0 text-left",
                                   "inline-block whitespace-nowrap relative",
-                                  "text-[15px] short:text-[14px] sm:text-base md:text-[18px] leading-[1.25] short:leading-[1.15] sm:leading-[1.55]",
+                                  "text-[14px] short:text-[13px] sm:text-base md:text-[18px] leading-[1.2] short:leading-[1.12] sm:leading-[1.55]",
                                   "font-display font-light tracking-normal",
                                   "transition-all duration-[1200ms] ease-out",
                                   "drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]",

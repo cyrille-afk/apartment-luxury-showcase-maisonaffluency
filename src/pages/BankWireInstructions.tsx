@@ -181,7 +181,7 @@ export default function BankWireInstructions() {
 
       <Navigation borderless />
 
-      <main className="mx-auto max-w-2xl px-6 py-12 font-sans text-zinc-900 antialiased">
+      <main className="mx-auto max-w-2xl px-6 pt-[calc(var(--header-h)+2rem)] pb-12 font-sans text-zinc-900 antialiased">
         <div className="text-center">
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-sm border border-emerald-100 bg-emerald-50/60 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-emerald-800">
             <Check className="h-3 w-3" />

@@ -1449,15 +1449,15 @@ const Navigation = (_props: NavigationProps) => {
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
               {/* Currency flag — mirrored left of the wordmark, balancing the Est. 2017 badge on the right */}
               <div className="relative">
-                <div className="absolute right-full top-1/2 mr-3 xl:mr-5 flex -translate-y-1/2 items-center gap-2">
+                <div className="absolute right-full top-1/2 mr-2 lg:mr-3 xl:mr-5 flex -translate-y-1/2 items-center gap-2">
                   <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
                   <span className="h-3 w-px bg-foreground/40" aria-hidden="true" />
                 </div>
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
-                <span className="font-brand text-xl lg:text-2xl xl:text-3xl font-normal tracking-[0.18em] text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                <span className="font-brand text-lg tracking-[0.12em] lg:text-2xl lg:tracking-[0.18em] xl:text-3xl font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
                 </span>
-                <span className="pointer-events-none absolute left-full top-1/2 ml-5 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap md:inline-flex" aria-hidden="true">
+                <span className="pointer-events-none absolute left-full top-1/2 ml-5 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap lg:inline-flex" aria-hidden="true">
                   <span className="h-3 w-px bg-foreground/40" />
                   <span className="font-body text-[9px] font-bold uppercase tracking-[0.3em] text-foreground/70 lg:text-[10px]">Est. 2017</span>
                 </span>

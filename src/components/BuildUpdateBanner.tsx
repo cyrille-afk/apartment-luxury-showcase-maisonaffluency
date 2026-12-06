@@ -172,6 +172,11 @@ export default function BuildUpdateBanner() {
       // In creative tools / mid-edit, hold the notice back and retry later —
       // it surfaces as soon as the user leaves the editor.
       if (isProtectedPath() || hasFabricWorkInProgress()) return;
+      // Wait until the deferred <Sonner /> toaster has mounted and subscribed;
+      // emitting toast() before it mounts drops the notification silently.
+      if (typeof document !== "undefined" && !document.querySelector('section[aria-label*="Notifications"]')) {
+        return;
+      }
       armed.current = true;
       pending = false;
       stopRetry();
@@ -199,7 +204,7 @@ export default function BuildUpdateBanner() {
       pending = true;
       tryShow();
       if (pending && !retry) {
-        retry = setInterval(tryShow, 15_000);
+        retry = setInterval(tryShow, 1_500);
         window.addEventListener("popstate", tryShow);
         window.addEventListener("focus", tryShow);
       }
