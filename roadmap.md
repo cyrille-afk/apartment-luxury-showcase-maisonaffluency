@@ -3,7 +3,9 @@
 ## Recurring published hosting timeouts
 - [x] Confirm the failing hosting layer and compare failures before/after the published image migration; verify all 142 migrated image addresses and the live release.
 - [x] Audit deployment/image size evidence and run repeated English/Chinese live availability checks; record findings without equating source size with deployment size. All 142 CDN addresses passed; ten largest images decode with exact byte sizes; 102/102 six-page checks over eight minutes, 18 domain checks and four unique-query loads passed. Desktop/mobile rendering verified. Findings: audits/hosting-timeouts-2026-12-06.md; deployed server artifact size remains unavailable, so no permanent recovery or bundle-causation claim.
+- [x] Relay confirmed pre-app `R2ReadStalledError` timestamps, Cloudflare Ray IDs, content hash/loader ID, and audit findings to Lovable via internal team feedback, draft a tracked-support submission packet, and verify live availability at 13:00–13:01 UTC (9/9 public URLs HTTP 200; scheduled hourly `uptime-monitor-5m` 4/4 HTTP 200; no new 5xx after 12:34:22Z).
 - [ ] Resolve the recurring 45-second deployment-storage read stall. Blocked on hosting-platform repair: the failure occurs while the platform loads the app, outside application error handling; no supported storage-repair control is exposed to this project.
+- [ ] Submit a tracked support case if an email ticket/follow-up is needed (internal agent feedback does not open a tracked support ticket) and continue live monitoring outside this chat session (scheduled `uptime-monitor-5m` runs hourly at `:00`; nothing runs from chat after the turn ends).
 
 ## Remaining Chinese directory and public Trade Program copy
 - [x] Translate the desktop/mobile designer-count links and public Trade Program page, application form, benefits, reviews, sourcing controls, shipping explanations and security widget without changing names or submitted values.

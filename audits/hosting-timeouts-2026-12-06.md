@@ -38,3 +38,14 @@ The observed 45-second failures occur in the hosting platform's deployment-stora
 Hosting-platform repair is required for the deployment-storage stall; the project has no exposed control to repair that delivery layer. No database resize, application retry loop, language removal, or blind republish was performed: none is an evidenced remedy for this failure. No application behavior, pricing, access, images, or saved data was changed during this investigation.
 
 Other older server logs contain product-render invalid-URL errors, and visitor telemetry recorded two isolated browser errors in 24 hours. These are separate from the identified hosting-storage failure and were not conflated with its cause.
+
+## Escalation record and follow-up availability check (13:00–13:01 UTC)
+
+- Relayed the confirmed pre-app `R2ReadStalledError` findings to the Lovable team via internal feedback (not a tracked support ticket; submit at `https://lovable.dev/support` or `support@lovable.dev` for a tracked case).
+- Verified exact latest 503 identifiers in published worker logs:
+  - `2026-12-06T12:32:31.456Z` — `GET https://www.maisonaffluency.com/journal?v=1796560306075` — `503` — `cf_ray: a65b4f399f2eb044`
+  - `2026-12-06T12:34:22.273Z` — `GET https://www.maisonaffluency.com/designers` — `503` — `cf_ray: a65b51ed5d92b044`
+  - Shared metadata: `project_id: 02208d51-b513-401f-a97f-9e38a2a4260f`, `content_hash: 56de3637c8591b33fb2e52d93f4ee519a4407bf33f1a527dd18ccbbdf5adfeda`, `loader_id: 02208d51-b513-401f-a97f-9e38a2a4260f:56de3637c8591b33fb2e52d93f4ee519a4407bf33f1a527dd18ccbbdf5adfeda:storage:r2:101ce0ed-1644-5fd2-bfe6-b40cb44fb07e-a1::nitro-waituntil-v1:rrb:amg:paid:lifecycle:site:www.maisonaffluency.com`, `buildId: mxbthu63-osyf3n` (`builtAt: 2026-12-06T12:28:30.299Z`).
+- Follow-up live checks:
+  - 13:00:12–13:00:13 UTC: scheduled `uptime-monitor-5m` (currently scheduled hourly `0 * * * *`) recorded HTTP 200 on `/`, `/designers`, `/gallery`, `/trade-program`, with zero recorded incidents today (hourly cadence does not catch brief stalls between runs).
+  - 13:00:51–13:01:03 UTC: 9 of 9 live URLs (`/`, `/gallery`, `/designers`, `/trade-program`, `/journal`, `/zh`, `/zh/designers`, `/status`, `/version.json`) returned HTTP 200 (max 2.869s), no hosting fallback; `lovable app-health status/events` remained empty and no new 5xx appeared in published logs after 12:34:22.273Z.
