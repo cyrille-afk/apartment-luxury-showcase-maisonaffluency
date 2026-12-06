@@ -1393,6 +1393,13 @@ const Navigation = (_props: NavigationProps) => {
           {/* ROW 1 — wordmark centered independently of its date badge */}
           <div data-header-top-row className="relative flex min-h-16 items-center justify-between border-b border-border/30 py-3">
             <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-2.5 xl:gap-4">
+                {language !== "zh-CN" && (
+                  <>
+                    <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
+                    <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
+                  </>
+                )}
+                <PublicLanguageSwitcher />
                 <div
                   className="header-trade-entry flex items-center"
                   onMouseEnter={openTradeMenu}
@@ -1442,13 +1449,6 @@ const Navigation = (_props: NavigationProps) => {
                     </div>
                   </div>
                 </div>
-                {language !== "zh-CN" && (
-                  <>
-                    <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
-                    <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
-                  </>
-                )}
-                <PublicLanguageSwitcher />
             </div>
 
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
