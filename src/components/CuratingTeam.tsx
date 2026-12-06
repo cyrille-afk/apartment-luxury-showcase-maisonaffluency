@@ -6,27 +6,36 @@ import { scrollToSection } from "@/lib/scrollToSection";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Linkedin } from "lucide-react";
 import { cloudinaryUrl } from "@/lib/cloudinary";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 const cyrilleDelvalImg = cloudinaryUrl("IMG_2542_1_kc4fvs", { width: 800, quality: "auto", crop: "fill" });
 const elsaLemarignierImg = cloudinaryUrl("v1790667442/WhatsApp_Image_2026-09-29_at_3.36.14_PM_cp9gae", { width: 800, quality: "auto", crop: "fill" });
 
-export const curatingTeam: { id: number; name: string; role: string; image: string; bio: ReactNode; linkedin: string }[] = [
+export const curatingTeam: { id: number; name: string; role: string; roleZh: string; image: string; bio: ReactNode; bioZh: ReactNode; linkedin: string }[] = [
   {
     id: 1,
     name: "Cyrille Delval",
     role: "Co-Founder and CEO",
+    roleZh: "联合创始人兼首席执行官",
     image: cyrilleDelvalImg,
     bio: "Whilst juggling a demanding investment banking career in NYC and London over the course of 15 years, Cyrille majored in History of Art at the renown Birkbeck College, University of London. This lead him to a serial entrepreneurship life where business and passion mingle. As Affluency co-founder, Cyrille leads Maison Affluency's development in Southeast Asia and the Middle East, sharing his passion for exceptional craftsmanship and unique design pieces.",
+    bioZh: "在纽约与伦敦投身竞争激烈的投资银行业长达 15 年之余，Cyrille 在伦敦大学伯贝克学院（Birkbeck College, University of London）主修艺术史。这段经历引领他走上连续创业之路，将商业远见与艺术热忱融为一体。作为 Affluency 联合创始人，Cyrille 主导 Maison Affluency 在东南亚及中东地区的业务拓展，倾心分享其对非凡匠心工艺与独特设计臻品的热爱。",
     linkedin: "https://www.linkedin.com/in/cyrilledelval/",
   },
   {
     id: 2,
     name: "Elsa Lemarignier",
     role: "Co-Founder and CPO",
+    roleZh: "联合创始人兼首席产品官",
     image: elsaLemarignierImg,
     bio: (
       <>
         After attending the Ecole du Louvre, Elsa opened her gallery in Paris Carré Rive Gauche where she curated a unique design collection with prominent designers such as Ron Arad, whose comprehensive monograph <em className="font-bold italic">Ron Arad Architecture: Projects & Realisations</em> she co-authored and contributed to. As Affluency co-founder, her mission is to seek out and select exceptional design, art and collectible pieces around the world, showcasing exceptional craftsmanship.
+      </>
+    ),
+    bioZh: (
+      <>
+        毕业于卢浮宫学院（Ecole du Louvre）后，Elsa 在巴黎左岸（Carré Rive Gauche）创办了自己的画廊，与 Ron Arad 等著名设计师合作策展独树一帜的设计收藏，并参与合著其权威专著 <em className="font-bold italic">Ron Arad Architecture: Projects &amp; Realisations</em>。作为 Affluency 联合创始人，她的使命是放眼全球，发掘并甄选卓越的设计、艺术与收藏级作品，呈现非凡的匠人造诣。
       </>
     ),
     linkedin: "https://www.linkedin.com/in/elsa-lemarignier-4b50b119/",
@@ -34,6 +43,7 @@ export const curatingTeam: { id: number; name: string; role: string; image: stri
 ];
 
 const CuratingTeam = () => {
+  const { language, t } = usePublicLanguage();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
   const [selectedMember, setSelectedMember] = useState<typeof curatingTeam[0] | null>(null);
@@ -50,10 +60,10 @@ const CuratingTeam = () => {
       <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12">
         <div className="text-center md:text-left">
           <h3 className="font-display text-2xl md:text-3xl text-primary mb-2">
-            The Curating Team
+            {t("The Curating Team")}
           </h3>
           <p className="text-muted-foreground font-body italic">
-            The heart and soul of the gallery and designers selection
+            {t("The heart and soul of the gallery and designers selection")}
           </p>
         </div>
 
@@ -143,10 +153,10 @@ const CuratingTeam = () => {
                     )}
                   </div>
                   <p className="text-sm md:text-base text-muted-foreground font-body mb-4">
-                    {member.role}
+                    {language === "zh-CN" ? member.roleZh : member.role}
                   </p>
                   <p className="text-sm text-muted-foreground font-body text-justify max-w-sm">
-                    {member.bio}
+                    {language === "zh-CN" ? member.bioZh : member.bio}
                   </p>
                 </div>
               </DialogContent>
@@ -155,7 +165,7 @@ const CuratingTeam = () => {
               {member.name}
             </h4>
             <p className="text-sm md:text-base text-foreground/80 font-body tracking-wide uppercase">
-              {member.role}
+              {language === "zh-CN" ? member.roleZh : member.role}
             </p>
           </motion.div>
         ))}
@@ -178,7 +188,7 @@ const CuratingTeam = () => {
             transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
           />
           <span className="font-body text-sm bg-white px-6 py-2 rounded-full border border-[hsl(var(--gold))] shadow-[0_0_0_1px_hsl(var(--gold)/0.3)] group-hover:shadow-[0_0_0_2px_hsl(var(--gold)/0.5)] text-foreground transition-all duration-300">
-            Back to Gallery
+            {t("Back to Gallery")}
           </span>
         </button>
       </motion.div>

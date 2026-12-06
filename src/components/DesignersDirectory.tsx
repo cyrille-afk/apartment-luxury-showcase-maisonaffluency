@@ -644,6 +644,7 @@ function ParentBrandCard({ item, isOpen, onToggle, designerCount, hasIgPosts, pr
 // ─── Single Designer Card ────────────────────────────────────────────────────
 function SingleDesignerCard({ item, fallbackGalleryIndexByDesigner, hasIgPosts, priority = false }: { item: Designer; fallbackGalleryIndexByDesigner?: Record<string, number[]>; hasIgPosts?: boolean; /** Above-the-fold (first grid row) — load eagerly. */ priority?: boolean }) {
   const { displayName } = parseDesignerDisplayName(item);
+  const { t } = usePublicLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
   const cardImageUrl = item.image_url || item.hero_image_url;
@@ -744,7 +745,7 @@ function SingleDesignerCard({ item, fallbackGalleryIndexByDesigner, hasIgPosts, 
         {/* "Discover the Product" pill — mobile/PWA only, shown once tap reveals the pick */}
         {hasHoverPick && (
           <div className={`md:hidden pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center transition-opacity duration-300 px-3 bg-black/20 ${mobileRevealed ? 'opacity-100' : 'opacity-0'}`}>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white font-body text-[9px] uppercase tracking-[0.15em]">Discover the Product</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white font-body text-[9px] uppercase tracking-[0.15em]">{t("Discover the Product")}</span>
           </div>
         )}
 
@@ -2030,7 +2031,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                       : "all"
                   }
                   onChange={(v) => setSearchQuery(v === "all" ? "" : v)}
-                  allLabel="Search a Designer"
+                  allLabel={t("Search a Designer")}
                   selectClassName="px-4 h-8 text-[12px] bg-background border border-[hsl(var(--gold))] shadow-sm rounded-full focus:border-primary/60 focus:shadow-md font-body"
                 />
               </div>
@@ -2135,10 +2136,10 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
               <div className="grid grid-cols-12 gap-8 items-end">
                 <div className="col-span-4">
                   <h2 className="font-serif text-3xl lg:text-[2.6rem] leading-[1.05] text-foreground">
-                    The Designers
+                    {t("The Designers")}
                   </h2>
                   <p className="mt-2 text-[10px] lg:text-[11px] font-body uppercase tracking-[0.32em] text-muted-foreground">
-                    Maison Affluency Index
+                    {t("Maison Affluency Index")}
                   </p>
                 </div>
                 {/* When the A–Z bar below is enabled it owns the index —

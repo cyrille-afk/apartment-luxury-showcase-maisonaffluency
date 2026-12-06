@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isPublicHomePath, publicLanguageFromPath, translatePublicControlText, translatePublicPrice, translatePublicText } from "./publicLanguage";
+import { curatingTeam } from "@/components/CuratingTeam";
 
 describe("public Simplified Chinese localization", () => {
   it("uses a dedicated Chinese homepage without touching the /cn invitation gate", () => {
@@ -41,5 +42,17 @@ describe("public Simplified Chinese localization", () => {
     expect(translatePublicControlText("zh-CN", "Select Your Base Finish")).toBe("选择底座饰面");
     expect(translatePublicControlText("zh-CN", "12–16 weeks")).toBe("12–16 周");
     expect(translatePublicControlText("zh-CN", "Tundra Leather")).toBe("Tundra Leather");
+  });
+
+  it("translates directory search labels and provides Chinese founder profiles", () => {
+    expect(translatePublicText("zh-CN", "Search directory")).toBe("搜索设计师名录");
+    expect(translatePublicText("zh-CN", "Discover the Collection")).toBe("探索完整系列");
+    expect(translatePublicText("zh-CN", "Masters")).toBe("设计大师");
+    expect(translatePublicText("zh-CN", "Contemporary Talents")).toBe("当代新锐");
+    expect(curatingTeam.map((m) => [m.name, m.roleZh])).toEqual([
+      ["Cyrille Delval", "联合创始人兼首席执行官"],
+      ["Elsa Lemarignier", "联合创始人兼首席产品官"],
+    ]);
+    expect(curatingTeam.every((m) => Boolean(m.bioZh))).toBe(true);
   });
 });

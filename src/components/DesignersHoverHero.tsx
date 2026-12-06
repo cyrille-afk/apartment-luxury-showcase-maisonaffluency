@@ -37,6 +37,7 @@ import { getCachedCatalog } from "@/lib/catalogSource";
 import { sortNameKey, lastNameInitial, displayDesignerName } from "@/lib/nameFormat";
 import { cldResponsiveImg } from "@/lib/cloudinary";
 import { isPwaStandaloneDisplay } from "@/lib/pwaMode";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import featuredDesignersSeed from "@/data/featuredDesigners.json";
 import featuredDesignerGroups from "@/data/featuredDesignerGroups.json";
 
@@ -165,6 +166,7 @@ function DesignerGridCard({
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t } = usePublicLanguage();
   const baseRaw = useCardPhoto
     ? (designer.image_url || designer.hero_image_url || pickGridImage(designer))
     : pickGridImage(designer);
@@ -304,7 +306,7 @@ function DesignerGridCard({
           >
             <span className="relative inline-flex items-center whitespace-nowrap pl-0 pr-14 transition-[padding] duration-300 group-hover:pl-20 group-hover:pr-0">
               <span className="pointer-events-none absolute left-0 top-1/2 h-px w-12 translate-x-2 -translate-y-1/2 bg-current opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
-              <span className="relative z-10">Discover the Curation</span>
+              <span className="relative z-10">{t("Discover the Curation")}</span>
               <span className="pointer-events-none absolute right-5 top-1/2 h-px w-8 -translate-y-1/2 bg-current opacity-100 transition-all duration-300 group-hover:translate-x-6 group-hover:opacity-0" />
               <ArrowRight
                 className="pointer-events-none absolute right-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 transition-all duration-300 group-hover:-translate-x-1 group-hover:opacity-0"
@@ -649,6 +651,7 @@ const DesignersHoverHero = () => {
   const { data: designers } = useFeaturedDesigners();
   const { data: allDesigners = [] } = useAllDesignersLite();
   const { data: firstPickMap } = useAllFirstPickImages();
+  const { language, t } = usePublicLanguage();
   const designerCount = useMemo(
     () => allDesigners.filter((d: any) => d.is_published).length,
     [allDesigners]
@@ -1767,7 +1770,7 @@ const DesignersHoverHero = () => {
             align === "right" && "text-right"
           )}
         >
-          Directory
+          {t("Directory")}
         </span>
 
         <button
@@ -1799,7 +1802,7 @@ const DesignersHoverHero = () => {
 
         >
           <Search className={cn("h-3.5 w-3.5 not-italic", isMobileOrPwa ? "text-white/70" : "text-white/45")} aria-hidden="true" />
-          Search {makerCountLabel} Designers
+          {language === "zh-CN" ? `搜索 ${makerCountLabel} 位设计师` : `Search ${makerCountLabel} Designers`}
         </button>
 
         {/* Live network footprint — sits beneath the search field */}
@@ -1808,7 +1811,9 @@ const DesignersHoverHero = () => {
           isMobileOrPwa ? "w-full" : "min-w-[340px] max-w-[360px]",
           isMobileOrPwa && "hidden"
         )}>
-          {makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly
+          {language === "zh-CN"
+            ? `已上线 ${makerCountLabel} 位设计大师档案，每周持续呈现全新数字工坊与独家精选系列`
+            : `${makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly`}
         </p>
 
         {/* Subtle divider separating the search utility from the Masters list */}
@@ -1973,7 +1978,7 @@ const DesignersHoverHero = () => {
                         ref={groupIdx === 0 ? mastersRef : undefined}
                         className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] uppercase tracking-[0.32em] font-body font-black text-gold-bright drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] mb-1 md:mb-1.5"
                       >
-                        {group.label}
+                        {t(group.label)}
                       </span>
                        <ul className="flex flex-col gap-[2px] short:gap-0 md:gap-0 text-left">
                          {group.designers.map((d, dIdx) => {
@@ -2050,7 +2055,7 @@ const DesignersHoverHero = () => {
                         ref={groupIdx === 0 ? mastersRef : undefined}
                         className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] uppercase tracking-[0.32em] font-body font-black text-gold-bright drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] mb-0.5 md:mb-1.5"
                       >
-                        {group.label}
+                        {t(group.label)}
                       </span>
                       <ul className="flex flex-col gap-0 md:gap-1 text-left">
                         {group.designers
@@ -2192,9 +2197,9 @@ const DesignersHoverHero = () => {
               >
                 <div className="relative w-20 h-20 rounded-full bg-black/25 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center shadow-2xl transition-transform duration-500 ease-out scale-[0.72] group-hover:scale-100">
                   <div className="absolute inset-1.5 rounded-full border border-dashed border-white/10 animate-[spin_20s_linear_infinite]" />
-                  <span className="font-serif italic text-white text-[11px] tracking-[0.2em]">View</span>
+                  <span className="font-serif italic text-white text-[11px] tracking-[0.2em]">{t("View")}</span>
                   <div className="w-5 h-px bg-white/40 my-1" />
-                  <span className="text-white/40 text-[7px] uppercase tracking-[0.3em] font-body">Profile</span>
+                  <span className="text-white/40 text-[7px] uppercase tracking-[0.3em] font-body">{t("Profile")}</span>
                 </div>
               </div>
             </SilentLink>
@@ -2241,7 +2246,7 @@ const DesignersHoverHero = () => {
                   className="mt-3 inline-flex items-center gap-3 px-3 py-2 text-[10px] uppercase tracking-[0.35em] font-body font-medium text-white/70 group-hover:text-white transition-colors animate-in fade-in duration-1000 delay-200 fill-mode-both touch-manipulation"
                 >
                   <span className="w-8 h-px bg-white/40 group-hover:bg-white/70 transition-colors" aria-hidden="true" />
-                  <span>Discover the Collection</span>
+                  <span>{t("Discover the Collection")}</span>
                   <motion.span
                     aria-hidden="true"
                     animate={{ x: [0, 4] }}
@@ -2300,7 +2305,7 @@ const DesignersHoverHero = () => {
                 });
               }
             }}
-            placeholder="Search directory"
+            placeholder={t("Search directory")}
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -2320,7 +2325,9 @@ const DesignersHoverHero = () => {
           )}
         </div>
         <p className="mt-2.5 max-w-md text-center font-serif text-[11px] leading-relaxed text-white">
-          {makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly
+          {language === "zh-CN"
+            ? `已上线 ${makerCountLabel} 位设计大师档案，每周持续呈现全新数字工坊与独家精选系列`
+            : `${makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly`}
         </p>
       </div>
 
@@ -2390,7 +2397,7 @@ const DesignersHoverHero = () => {
                 />
                 {desktopDirectoryMode === "az" && (
                   <span className="hidden font-body text-[10px] uppercase tracking-[0.24em] text-white/60 lg:block">
-                    Designer Directory // A–Z
+                    {t("Designer Directory // A–Z")}
                   </span>
                 )}
                 <input
@@ -2416,7 +2423,7 @@ const DesignersHoverHero = () => {
                       });
                     }
                   }}
-                  placeholder={`Search ${makerCountLabel} designers…`}
+                  placeholder={language === "zh-CN" ? `搜索 ${makerCountLabel} 位设计师…` : `Search ${makerCountLabel} designers…`}
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -2502,7 +2509,7 @@ const DesignersHoverHero = () => {
               {!isSearching && groupedResults.length === 0 ? (
                 <div className="px-4 py-10 flex flex-col items-center gap-3" aria-live="polite">
                   <div className="h-6 w-6 rounded-full border-2 border-white/20 border-t-white/70 animate-spin" aria-hidden="true" />
-                  <p className="text-xs font-body text-white/50 uppercase tracking-[0.2em]">Loading directory…</p>
+                  <p className="text-xs font-body text-white/50 uppercase tracking-[0.2em]">{t("Loading directory…")}</p>
                   <div className="grid grid-cols-2 gap-3 w-full mt-4 lg:hidden">
                     {Array.from({ length: 6 }).map((_, i) => (
                       <div key={i} className="aspect-[4/5] rounded-none bg-white/[0.04] animate-pulse" />
@@ -2511,7 +2518,7 @@ const DesignersHoverHero = () => {
                 </div>
               ) : isSearching && groupedResults.length === 0 ? (
                 <p className="px-4 py-8 text-center text-sm font-body text-white/50">
-                  No designers match “{searchQuery}”.
+                  {language === "zh-CN" ? `未找到匹配“${searchQuery}”的设计师。` : `No designers match “${searchQuery}”.`}
                 </p>
               ) : (
                 <>

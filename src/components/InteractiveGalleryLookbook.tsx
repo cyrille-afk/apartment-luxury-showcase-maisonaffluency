@@ -184,7 +184,7 @@ type Hotspot = {
 type ScenePick = { hotspot: Hotspot; product: PublicLightboxItem; image: string };
 
 function GalleryTour() {
-  const { t } = usePublicLanguage();
+  const { language, t } = usePublicLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -289,27 +289,47 @@ function GalleryTour() {
         </div>
       </div>
       <div
-        aria-label="About the Maison Affluency residence"
+        aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : "About the Maison Affluency residence"}
         className="box-content mx-auto mt-6 max-w-6xl space-y-6 px-3 font-body text-sm font-light leading-relaxed text-muted-foreground md:px-8"
       >
-        <p>
-          In Singapore, District 10 stands as the pinnacle of Prestige, an affluent residential enclave where a dense concentration of foreign embassies and ultra-luxury high-rises seamlessly coexist with the sprawling of estates of Good Class Bungalows. It is within this neighborhood, which blends architectural opulence with the historic, lush greenery of the UNESCO-listed Singapore Botanic Gardens that Maison Affluency unveils its first residence.
-        </p>
-        <p>
-          Located on the 16th floor of a condominium, this large private residence, high above the city, offers seven curated rooms in which collectible design and fine furniture are lived with, not displayed. Each room is composed as a complete interior: bespoke seating and hand-knotted rugs, sculptural lighting in alabaster and hand-blown glass, marquetry desks, artist ceramics and re-editions of twentieth-century masterworks, all made by the ateliers we represent.
-        </p>
-        <p>
-          The pages that follow document the residence room by room. Every piece is listed with its maker, materials and dimensions, and its recommended retail price in Singapore dollars. Pieces marked Price upon Request are unique works, custom commissions or made-to-measure editions quoted individually.
-        </p>
-        <p>
-          Every piece can be ordered in bespoke dimensions, finishes and fabrics. Our advisors accompany architects, interior designers and private collectors from selection through white-glove installation, worldwide.
-        </p>
+        {language === "zh-CN" ? (
+          <>
+            <p>
+              在新加坡，第 10 邮区向来是尊贵宅邸的典范——这一显赫的住宅区汇聚了众多外国使馆与超奢华高层住宅，并与绵延开阔的优质洋房（Good Class Bungalows）相映成趣。正是在这片将建筑气度与联合国教科文组织世界遗产——新加坡植物园的葱郁绿意融为一体的核心地段，Maison Affluency 揭幕了其首座私邸画廊。
+            </p>
+            <p>
+              这座宽敞的私人府邸坐落于公寓第 16 层，凌空俯瞰城市天际线，内设七间精心策展的空间。在这里，收藏级设计与臻品家具并非被束之高阁，而是真实地融入日常起居。每一间空间皆以完整室内作品呈现：定制座椅与手工打结地毯、雪花石膏与手工吹制玻璃雕塑灯具、细木镶嵌书桌、艺术家陶瓷，以及二十世纪经典杰作的复刻版——全部出自我们代理的匠人工坊之手。
+            </p>
+            <p>
+              接下来的各个篇章将逐一呈现这座私邸的每一处空间。每件作品均注明其创作者、材质、尺寸，以及以新加坡元标示的建议零售价；标注“价格请咨询”的作品则为独一无二的孤品、定制委托作品或需单独报价的专属订制版本。
+            </p>
+            <p>
+              每件作品均可按需定制尺寸、饰面与面料。我们的专属顾问将全程陪伴建筑师、室内设计师及私人藏家，从甄选搭配直至全球范围内的白手套交付与安装。
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              In Singapore, District 10 stands as the pinnacle of Prestige, an affluent residential enclave where a dense concentration of foreign embassies and ultra-luxury high-rises seamlessly coexist with the sprawling of estates of Good Class Bungalows. It is within this neighborhood, which blends architectural opulence with the historic, lush greenery of the UNESCO-listed Singapore Botanic Gardens that Maison Affluency unveils its first residence.
+            </p>
+            <p>
+              Located on the 16th floor of a condominium, this large private residence, high above the city, offers seven curated rooms in which collectible design and fine furniture are lived with, not displayed. Each room is composed as a complete interior: bespoke seating and hand-knotted rugs, sculptural lighting in alabaster and hand-blown glass, marquetry desks, artist ceramics and re-editions of twentieth-century masterworks, all made by the ateliers we represent.
+            </p>
+            <p>
+              The pages that follow document the residence room by room. Every piece is listed with its maker, materials and dimensions, and its recommended retail price in Singapore dollars. Pieces marked Price upon Request are unique works, custom commissions or made-to-measure editions quoted individually.
+            </p>
+            <p>
+              Every piece can be ordered in bespoke dimensions, finishes and fabrics. Our advisors accompany architects, interior designers and private collectors from selection through white-glove installation, worldwide.
+            </p>
+          </>
+        )}
       </div>
     </motion.div>
   );
 }
 
 function CuratorsCanvas() {
+  const { language } = usePublicLanguage();
   return (
     <motion.div key="curators" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto min-h-[68vh] w-full max-w-[1280px] px-4 py-10 md:px-0 md:py-14">
       <div className="mx-auto grid w-full max-w-[1040px] gap-6 md:grid-cols-2 md:gap-8">
@@ -321,8 +341,8 @@ function CuratorsCanvas() {
                 <h3 className="font-display text-2xl font-light leading-none text-foreground md:text-3xl">{member.name}</h3>
                 <span role="img" aria-label="French founder" className="text-base leading-none">🇫🇷</span>
               </div>
-              <p className="mt-3 font-body text-[10px] font-light uppercase tracking-[0.2em] text-muted-foreground">{member.role}</p>
-              <p className="mt-6 max-w-[46ch] font-body text-sm font-light leading-relaxed text-muted-foreground">{member.bio}</p>
+              <p className="mt-3 font-body text-[10px] font-light uppercase tracking-[0.2em] text-muted-foreground">{language === "zh-CN" ? member.roleZh : member.role}</p>
+              <p className="mt-6 max-w-[46ch] font-body text-sm font-light leading-relaxed text-muted-foreground">{language === "zh-CN" ? member.bioZh : member.bio}</p>
             </div>
           </motion.article>
         ))}
@@ -496,10 +516,10 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
 
   const categoryDiscovery = useMemo(() => discoveryRoom ? {
     heading: (item: PublicLightboxItem) => {
-      if ((parentOfSub(item.subcategory) || item.category) === "Seating") return "In Dialogue: Curated Seating";
-      return discoveryRoom === "living-room" ? "In Dialogue: Alternative Centerpieces" : "In Dialogue: Alternative Curations";
+      if ((parentOfSub(item.subcategory) || item.category) === "Seating") return t("In Dialogue: Curated Seating");
+      return discoveryRoom === "living-room" ? t("In Dialogue: Alternative Centerpieces") : t("In Dialogue: Alternative Curations");
     },
-  } : undefined, [discoveryRoom]);
+  } : undefined, [discoveryRoom, t]);
 
   const hotspotsForScene = useCallback(
     (scene: Scene) => hotspots.filter((hotspot) => normalize(hotspot.image_identifier) === normalize(scene.title)),
@@ -853,7 +873,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                       className="absolute inset-x-3 bottom-3 top-auto z-10 flex max-h-[72%] flex-col overflow-y-auto rounded-md border border-border/60 bg-background/95 p-3 shadow-[var(--shadow-elegant)] backdrop-blur-md"
                                     >
                                       <div className="mb-3 flex items-start justify-between gap-3 border-b border-border/60 pb-3">
-                                        <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-foreground">Curated alternatives: {selectedHotspot.product_name}</div>
+                                        <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-foreground">{t("Curated alternatives")}: {selectedHotspot.product_name}</div>
                                         <Button type="button" variant="ghost" size="icon-sm" aria-label="Close curated alternatives" onClick={() => { setDockDismissed(true); setActivePin(null); setDockClosedViaX(true); }} className="size-7 shrink-0 p-0"><X className="size-4" /></Button>
                                       </div>
                                       <div key={`${selectedHotspot.id}-${dockRotation}`} className="grid grid-cols-3 gap-2 animate-fade-in md:flex md:flex-col md:gap-3">
@@ -868,7 +888,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                                 <span className="mt-0.5 line-clamp-2 block font-display text-xs italic leading-snug text-muted-foreground">{pick.title}</span>
                                               </span>
                                               <span className="shrink-0 pt-0.5 text-right font-body text-[9px] font-semibold leading-tight text-foreground">
-                                                {formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency) || "Price upon Request"}
+                                                {formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency) || t("Price upon Request")}
                                               </span>
                                             </span>
                                           </Button>
@@ -905,7 +925,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                             className={`absolute top-0 z-40 hidden h-full w-[340px] flex-col gap-4 rounded-sm border border-[#2D2D30] bg-[#1E1E1F] px-4 pb-4 pt-0 text-[#F9F9F7] lg:flex ${dockSide === "right" ? "left-[calc(100%+2rem)]" : dockSide === "left" ? "right-[calc(100%+2rem)]" : "right-0"}`}
                           >
                             <div className="-mx-4 flex w-auto shrink-0 items-center justify-between gap-3 rounded-t-sm border-b border-[#EBEAE4] bg-[#F9F9F7] p-4">
-                              <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-[#1E1E1F]">Curated alternatives: {selectedHotspot.product_name}</div>
+                              <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-[#1E1E1F]">{t("Curated alternatives")}: {selectedHotspot.product_name}</div>
                               <Button type="button" variant="ghost" size="icon-sm" aria-label="Close curated alternatives" onClick={() => { setDockDismissed(true); setActivePin(null); setDockClosedViaX(true); }} className="size-7 shrink-0 p-0 text-[#1E1E1F] hover:bg-black/5 hover:text-[#1E1E1F]"><X className="size-4" /></Button>
                             </div>
                             <div key={`${selectedHotspot.id}-${dockRotation}`} className="flex min-h-0 flex-1 flex-col gap-4 animate-fade-in">
@@ -920,7 +940,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                       <span className="mt-0.5 line-clamp-2 block font-display text-xs italic leading-snug text-[#4A4A4A]">{pick.title}</span>
                                     </span>
                                     <span className="shrink-0 pt-0.5 text-right font-body text-[9px] font-semibold leading-tight text-[#1E1E1F]">
-                                      {formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency) || "Price upon Request"}
+                                      {formatPublicRrpForDestination(dockRrpMap[pick.id], dockDestination.currency) || t("Price upon Request")}
                                     </span>
                                   </span>
                                 </Button>
