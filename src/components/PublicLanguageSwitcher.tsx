@@ -32,10 +32,29 @@ export default function PublicLanguageSwitcher({ className, onSelect }: { classN
           <button
             type="button"
             aria-label={`Choose language. Current language ${language === "en" ? "English" : "Simplified Chinese"}`}
-            className="flex min-h-8 items-center gap-1 px-0.5 text-foreground transition-opacity hover:opacity-60"
+            className={cn(
+              "flex min-h-8 items-center text-foreground transition-opacity hover:opacity-60",
+              language === "zh-CN" ? "gap-2 px-1" : "gap-1 px-0.5"
+            )}
           >
-            <span lang={language === "en" ? "en" : "zh-CN"}>{language === "en" ? "EN" : "CN"}</span>
-            <ChevronDown className="size-3" strokeWidth={1.5} aria-hidden="true" />
+            {language === "zh-CN" ? (
+              <>
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className="text-base lg:text-lg leading-none">🇨🇳</span>
+                  <span className="font-body text-[11px] font-normal uppercase tracking-[0.18em] whitespace-nowrap">CN</span>
+                </span>
+                <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
+                <span className="flex items-center gap-1">
+                  <span lang="zh-CN" className="text-[11px] font-medium tracking-normal whitespace-nowrap">简体中文</span>
+                  <ChevronDown className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                </span>
+              </>
+            ) : (
+              <>
+                <span lang="en">EN</span>
+                <ChevronDown className="size-3" strokeWidth={1.5} aria-hidden="true" />
+              </>
+            )}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" sideOffset={8} className="min-w-[190px] rounded-none border-border bg-background p-1 font-body text-foreground">

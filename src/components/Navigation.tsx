@@ -1442,8 +1442,12 @@ const Navigation = (_props: NavigationProps) => {
                     </div>
                   </div>
                 </div>
-                <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
-                <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
+                {language !== "zh-CN" && (
+                  <>
+                    <ShippingDestinationSwitcher compact showIso flagClassName="text-base lg:text-lg" />
+                    <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
+                  </>
+                )}
                 <PublicLanguageSwitcher />
             </div>
 

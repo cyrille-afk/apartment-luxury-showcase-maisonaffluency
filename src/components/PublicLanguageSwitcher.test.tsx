@@ -50,4 +50,16 @@ describe("PublicLanguageSwitcher", () => {
     expect(mocks.navigate).toHaveBeenCalledWith("/zh", { state: { preserveScroll: true }, publicLanguage: "zh-CN" });
     expect(onSelect).toHaveBeenCalledOnce();
   });
+
+  it("displays the Chinese flag, CN, and 简体中文 on the trigger when Chinese is active", () => {
+    mocks.language = "zh-CN";
+    mocks.pathname = "/zh";
+    render(<PublicLanguageSwitcher />);
+
+    const trigger = screen.getByRole("button", { name: "Choose language. Current language Simplified Chinese" });
+    expect(trigger).toHaveTextContent("🇨🇳");
+    expect(trigger).toHaveTextContent("CN");
+    expect(trigger).toHaveTextContent("简体中文");
+    expect(trigger).not.toHaveTextContent("SG");
+  });
 });
