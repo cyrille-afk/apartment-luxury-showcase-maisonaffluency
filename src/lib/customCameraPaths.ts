@@ -105,10 +105,10 @@ export async function persistCustomPath(mode: StorageMode, path: CustomCameraPat
   if (mode === "layout") {
     if (!layoutId) throw new Error("Save the layout first to attach paths to it");
     const existing = await listLayoutPaths(layoutId);
-    const { error } = await supabase.from("ai_curated_layouts").update({ camera_paths: [...existing.filter((p) => p.id !== clean.id), clean] as unknown as Json }).eq("id", layoutId);
+    const { error } = await supabase.from("ai_curated_layouts").update({ camera_paths: [...existing.filter((p) => p.id !== clean.id), clean] as unknown as NonNullable<Json> }).eq("id", layoutId);
     if (error) throw error;
   } else if (mode === "account") {
-    const { error } = await supabase.from("user_saved_camera_paths").insert({ name: clean.name, mode: clean.mode, nodes: clean.nodes as unknown as Json, description: clean.description ?? null });
+    const { error } = await supabase.from("user_saved_camera_paths").insert({ name: clean.name, mode: clean.mode, nodes: clean.nodes as unknown as NonNullable<Json>, description: clean.description ?? null });
     if (error) throw error;
   } else {
     const key = layoutId ?? "unsaved";
@@ -178,7 +178,7 @@ export async function syncLocalPathsToAccount(): Promise<Map<string, string>> {
     const remaining: CustomCameraPath[] = [];
     for (const p of readLocalPaths(layoutId)) {
       const { data, error } = await supabase.from("user_saved_camera_paths")
-        .insert({ name: (p.name || "Custom path").slice(0, 120), mode: p.mode, nodes: sanitize(p.nodes) as unknown as Json, description: p.description?.slice(0, 1000) ?? null })
+        .insert({ name: (p.name || "Custom path").slice(0, 120), mode: p.mode, nodes: sanitize(p.nodes) as unknown as NonNullable<Json>, description: p.description?.slice(0, 1000) ?? null })
         .select("id").single();
       if (error || !data) remaining.push(p); else moved.set(p.id, data.id);
     }

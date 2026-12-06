@@ -27,7 +27,7 @@ export async function saveProjectSnapshot(projectKey: string, name: string, data
   const clean = name.trim();
   if (!clean || clean.length > 120) throw new Error("Enter a snapshot name of up to 120 characters.");
   const frozen = validateSnapshot(data);
-  const { data: saved, error } = await supabase.from("project_layout_snapshots").insert({ project_key: projectKey, name: clean, data: frozen as unknown as Json, piece_count: frozen.scene.objects.length, thumbnail: thumbnail ?? null }).select("id,name,created_at,piece_count,thumbnail").single();
+  const { data: saved, error } = await supabase.from("project_layout_snapshots").insert({ project_key: projectKey, name: clean, data: frozen as unknown as NonNullable<Json>, piece_count: frozen.scene.objects.length, thumbnail: thumbnail ?? null }).select("id,name,created_at,piece_count,thumbnail").single();
   if (error) throw error;
   return saved;
 }

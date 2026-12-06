@@ -286,7 +286,7 @@ export const getResidenceRoomRenders = createServerFn({ method: "POST" }).inputV
   const rooms = new Map(result.data.map(room => [room.room_name, room]));
   for (const assignment of assignments.data) {
     const saved = rooms.get(assignment.room_name);
-    rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url, camera_schematic_data: assignment.camera_schematic_data } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", placement_targets: null, hotspots: null, gallery_views: [] });
+    rooms.set(assignment.room_name, saved ? { ...saved, shell_url: assignment.shell_url, camera_schematic_url: assignment.camera_schematic_url, camera_schematic_data: assignment.camera_schematic_data } : { ...assignment, render_url: null, slot_ids: [], selection_signature: "", placement_targets: {}, hotspots: {}, gallery_views: [] });
   }
   return Promise.all(z.array(residenceRoomSchema).parse([...rooms.values()]).map(async room => ({ ...room,
     rendered_floorplan_url: floorplanUrl ? await freshRoomImage(floorplanUrl) : null,

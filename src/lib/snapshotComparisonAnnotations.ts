@@ -26,7 +26,7 @@ export async function saveComparisonAnnotations(projectKey: string, left: string
   if (!session.session) throw new Error('Sign in to save annotations.');
   const { error } = await supabase.from('project_snapshot_comparison_annotations').upsert({
     user_id: session.session.user.id, project_key: projectKey, left_snapshot_id: left, right_snapshot_id: right,
-    annotations: annotations as Json, updated_at: new Date().toISOString(),
+    annotations: annotations as unknown as NonNullable<Json>, updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id,project_key,left_snapshot_id,right_snapshot_id' });
   if (error) throw error;
 }export type SavedComparison = { leftId: string; rightId: string; updatedAt: string; summary: string; noteCount: number };

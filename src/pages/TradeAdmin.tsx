@@ -13,7 +13,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Link } from "@/lib/router-compat";
-import { Inbox, AlertTriangle, ShieldCheck, Mail, Presentation } from "lucide-react";
+import { Inbox, AlertTriangle, ShieldCheck, Mail, Presentation, MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AdminPriceHistory from "@/components/admin/AdminPriceHistory";
 import AdminPaidOrders from "@/components/admin/AdminPaidOrders";
@@ -362,6 +362,11 @@ const TradeAdmin = () => {
     <div className="max-w-5xl space-y-6">
       <AdminPaidOrders />
       <AdminPriceHistory />
+      <Link to="/trade/admin/stage-3-analytics" className="flex items-center gap-3 px-4 py-3 rounded-md border border-border group">
+        <MousePointerClick className="h-4 w-4 text-muted-foreground" />
+        <span className="font-display text-sm flex-1">Stage 3 Engagement</span>
+        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+      </Link>
       <Link to="/trade/admin/ar-analytics" className="flex items-center gap-3 px-4 py-3 rounded-md border border-border group">
         <Presentation className="h-4 w-4 text-muted-foreground" />
         <span className="font-display text-sm flex-1">AR Experience</span>

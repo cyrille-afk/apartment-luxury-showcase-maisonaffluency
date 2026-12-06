@@ -240,6 +240,7 @@ import { Route as TradeAdminServiceRequestsRouteImport } from './routes/trade.ad
 import { Route as TradeAdminSharePreviewRouteImport } from './routes/trade.admin_.share-preview'
 import { Route as TradeAdminShippingRatesRouteImport } from './routes/trade.admin_.shipping-rates'
 import { Route as TradeAdminShippingSurchargesRouteImport } from './routes/trade.admin_.shipping-surcharges'
+import { Route as TradeAdminStage3AnalyticsRouteImport } from './routes/trade.admin_.stage-3-analytics'
 import { Route as TradeAdminStripeMetricsRouteImport } from './routes/trade.admin_.stripe-metrics'
 import { Route as TradeAdminStudiosRouteImport } from './routes/trade.admin_.studios'
 import { Route as TradeAdminSuppliersRouteImport } from './routes/trade.admin_.suppliers'
@@ -1472,6 +1473,12 @@ const TradeAdminShippingSurchargesRoute =
     path: '/admin/shipping-surcharges',
     getParentRoute: () => TradeRoute,
   } as any)
+const TradeAdminStage3AnalyticsRoute =
+  TradeAdminStage3AnalyticsRouteImport.update({
+    id: '/admin_/stage-3-analytics',
+    path: '/admin/stage-3-analytics',
+    getParentRoute: () => TradeRoute,
+  } as any)
 const TradeAdminStripeMetricsRoute = TradeAdminStripeMetricsRouteImport.update({
   id: '/admin_/stripe-metrics',
   path: '/admin/stripe-metrics',
@@ -1943,6 +1950,7 @@ export interface FileRoutesByFullPath {
   '/trade/admin/share-preview': typeof TradeAdminSharePreviewRoute
   '/trade/admin/shipping-rates': typeof TradeAdminShippingRatesRoute
   '/trade/admin/shipping-surcharges': typeof TradeAdminShippingSurchargesRoute
+  '/trade/admin/stage-3-analytics': typeof TradeAdminStage3AnalyticsRoute
   '/trade/admin/stripe-metrics': typeof TradeAdminStripeMetricsRoute
   '/trade/admin/studios': typeof TradeAdminStudiosRoute
   '/trade/admin/suppliers': typeof TradeAdminSuppliersRoute
@@ -2219,6 +2227,7 @@ export interface FileRoutesByTo {
   '/trade/admin/share-preview': typeof TradeAdminSharePreviewRoute
   '/trade/admin/shipping-rates': typeof TradeAdminShippingRatesRoute
   '/trade/admin/shipping-surcharges': typeof TradeAdminShippingSurchargesRoute
+  '/trade/admin/stage-3-analytics': typeof TradeAdminStage3AnalyticsRoute
   '/trade/admin/stripe-metrics': typeof TradeAdminStripeMetricsRoute
   '/trade/admin/studios': typeof TradeAdminStudiosRoute
   '/trade/admin/suppliers': typeof TradeAdminSuppliersRoute
@@ -2498,6 +2507,7 @@ export interface FileRoutesById {
   '/trade/admin_/share-preview': typeof TradeAdminSharePreviewRoute
   '/trade/admin_/shipping-rates': typeof TradeAdminShippingRatesRoute
   '/trade/admin_/shipping-surcharges': typeof TradeAdminShippingSurchargesRoute
+  '/trade/admin_/stage-3-analytics': typeof TradeAdminStage3AnalyticsRoute
   '/trade/admin_/stripe-metrics': typeof TradeAdminStripeMetricsRoute
   '/trade/admin_/studios': typeof TradeAdminStudiosRoute
   '/trade/admin_/suppliers': typeof TradeAdminSuppliersRoute
@@ -2778,6 +2788,7 @@ export interface FileRouteTypes {
     | '/trade/admin/share-preview'
     | '/trade/admin/shipping-rates'
     | '/trade/admin/shipping-surcharges'
+    | '/trade/admin/stage-3-analytics'
     | '/trade/admin/stripe-metrics'
     | '/trade/admin/studios'
     | '/trade/admin/suppliers'
@@ -3054,6 +3065,7 @@ export interface FileRouteTypes {
     | '/trade/admin/share-preview'
     | '/trade/admin/shipping-rates'
     | '/trade/admin/shipping-surcharges'
+    | '/trade/admin/stage-3-analytics'
     | '/trade/admin/stripe-metrics'
     | '/trade/admin/studios'
     | '/trade/admin/suppliers'
@@ -3332,6 +3344,7 @@ export interface FileRouteTypes {
     | '/trade/admin_/share-preview'
     | '/trade/admin_/shipping-rates'
     | '/trade/admin_/shipping-surcharges'
+    | '/trade/admin_/stage-3-analytics'
     | '/trade/admin_/stripe-metrics'
     | '/trade/admin_/studios'
     | '/trade/admin_/suppliers'
@@ -5118,6 +5131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeAdminShippingSurchargesRouteImport
       parentRoute: typeof TradeRoute
     }
+    '/trade/admin_/stage-3-analytics': {
+      id: '/trade/admin_/stage-3-analytics'
+      path: '/admin/stage-3-analytics'
+      fullPath: '/trade/admin/stage-3-analytics'
+      preLoaderRoute: typeof TradeAdminStage3AnalyticsRouteImport
+      parentRoute: typeof TradeRoute
+    }
     '/trade/admin_/stripe-metrics': {
       id: '/trade/admin_/stripe-metrics'
       path: '/admin/stripe-metrics'
@@ -5598,6 +5618,7 @@ interface TradeRouteChildren {
   TradeAdminSharePreviewRoute: typeof TradeAdminSharePreviewRoute
   TradeAdminShippingRatesRoute: typeof TradeAdminShippingRatesRoute
   TradeAdminShippingSurchargesRoute: typeof TradeAdminShippingSurchargesRoute
+  TradeAdminStage3AnalyticsRoute: typeof TradeAdminStage3AnalyticsRoute
   TradeAdminStripeMetricsRoute: typeof TradeAdminStripeMetricsRoute
   TradeAdminStudiosRoute: typeof TradeAdminStudiosRoute
   TradeAdminSuppliersRoute: typeof TradeAdminSuppliersRoute
@@ -5756,6 +5777,7 @@ const TradeRouteChildren: TradeRouteChildren = {
   TradeAdminSharePreviewRoute: TradeAdminSharePreviewRoute,
   TradeAdminShippingRatesRoute: TradeAdminShippingRatesRoute,
   TradeAdminShippingSurchargesRoute: TradeAdminShippingSurchargesRoute,
+  TradeAdminStage3AnalyticsRoute: TradeAdminStage3AnalyticsRoute,
   TradeAdminStripeMetricsRoute: TradeAdminStripeMetricsRoute,
   TradeAdminStudiosRoute: TradeAdminStudiosRoute,
   TradeAdminSuppliersRoute: TradeAdminSuppliersRoute,

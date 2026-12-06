@@ -1,5 +1,10 @@
 # Roadmap
 
+## Stage 3 analytics dashboard
+- [x] Add an admin-only dated dashboard with daily hotspot activations, alternative selections and completed swaps.
+- [x] Show hover/touch and restore/inspection breakdowns without identities, prices, room/product names or credentials; verify tests and desktop/mobile access.
+- [x] Verified published 29 Nov–6 Dec snapshot: 7 activations (5 hover, 2 touch), 2 alternative selections and 2 completed swaps. Seventy-three focused tests pass; build OK. Real Admin dashboard card navigation, desktop/mobile charts and signed-out privacy pass without errors or overflow. Snapshot is explicitly not live; Orders paid each month remains covered by project.order_paid.
+
 ## Stage 3 action analytics
 - [x] Track hover/touch hotspot activations, alternative inspection/selection and successful swaps through the existing visitor analytics.
 - [x] 29 tests pass; 42 catalog entries validate with three new privacy-safe events. Isolated desktop/mobile browser spies confirm hover, one touch activation, inspection and successful swap calls. Live event delivery awaits published visitor activity; no identities, prices or room credentials recorded. Orders paid each month already has project.order_paid coverage.

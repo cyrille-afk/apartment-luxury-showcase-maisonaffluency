@@ -49,7 +49,7 @@ export async function listLayouts(): Promise<SavedLayout[]> {
 }
 
 export async function saveLayout(input: { id?: string; title: string; brief: LayoutBrief; scene: AICuratedSceneSchema; products: LayoutProductSnapshot[]; projectId?: string | null }): Promise<SavedLayout> {
-  const row = { ...(input.projectId ? { project_id: input.projectId } : {}), title: input.title.trim().slice(0, 120) || "Untitled layout", brief: input.brief as unknown as Json, scene: input.scene as unknown as Json, products: input.products as unknown as Json };
+  const row = { ...(input.projectId ? { project_id: input.projectId } : {}), title: input.title.trim().slice(0, 120) || "Untitled layout", brief: input.brief as unknown as NonNullable<Json>, scene: input.scene as unknown as NonNullable<Json>, products: input.products as unknown as NonNullable<Json> };
   const q = input.id
     ? supabase.from("ai_curated_layouts").update(row).eq("id", input.id).select(COLS).single()
     : supabase.from("ai_curated_layouts").insert(row).select(COLS).single();
