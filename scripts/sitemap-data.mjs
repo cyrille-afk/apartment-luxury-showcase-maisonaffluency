@@ -15,6 +15,14 @@ export function categorySitemapRoutes() {
   });
 }
 
+export function chineseSitemapRoutes(routes) {
+  return routes.filter(({ loc }) => loc === "/" || loc === "/designers" || loc === "/new-in" || loc === "/gallery"
+    || /^\/designers\/[^/]+(?:\/[^/]+)?$/.test(loc)
+    || /^\/products\/[^/]+$/.test(loc)
+    || /^\/products-category\/[^/]+(?:\/[^/]+)?$/.test(loc))
+    .map(({ loc, changefreq, priority }) => ({ loc: loc === "/" ? "/zh" : `/zh${loc}`, changefreq, priority }));
+}
+
 /** A query failure must abort generation, never silently drop a content family. */
 export async function readSitemapPages(queryPage, pageSize = 250) {
   const rows = [];

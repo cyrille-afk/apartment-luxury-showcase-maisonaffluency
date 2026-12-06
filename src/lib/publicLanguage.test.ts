@@ -7,6 +7,8 @@ describe("public Simplified Chinese localization", () => {
     expect(publicLanguageFromPath("/zh/")).toBe("zh-CN");
     expect(publicLanguageFromPath("/")).toBe("en");
     expect(publicLanguageFromPath("/cn")).toBeNull();
+    expect(publicLanguageFromPath("/zh/designers/adrien-messie")).toBe("zh-CN");
+    expect(publicLanguageFromPath("/designers/adrien-messie")).toBe("en");
   });
 
   it("recognizes only the English and Chinese homepages", () => {

@@ -178,6 +178,11 @@ import { Route as TradeProcessingRouteImport } from './routes/trade_.processing'
 import { Route as TradeRegisterRouteImport } from './routes/trade_.register'
 import { Route as TradeSpecSheetRouteImport } from './routes/trade_.spec-sheet'
 import { Route as ViewingRoomTokenRouteImport } from './routes/viewing-room.$token'
+import { Route as ZhDesignersRouteImport } from './routes/zh_.designers'
+import { Route as ZhGalleryRouteImport } from './routes/zh_.gallery'
+import { Route as ZhNewInRouteImport } from './routes/zh_.new-in'
+import { Route as ZhProductsRouteImport } from './routes/zh_.products'
+import { Route as ZhSearchRouteImport } from './routes/zh_.search'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable_.oauth_.consent'
 import { Route as AdminComplianceSubProcessorsRouteImport } from './routes/admin_.compliance_.sub-processors'
 import { Route as ApiPublicCatalogueImagesRouteImport } from './routes/api/public/catalogue-images'
@@ -272,6 +277,9 @@ import { Route as TradeToolsFfeRouteImport } from './routes/trade.tools_.ffe'
 import { Route as TradeVisualiserSharedRoomsRouteImport } from './routes/trade.visualiser_.shared-rooms'
 import { Route as TradeConciergeSidebarRouteImport } from './routes/trade_.concierge_.sidebar'
 import { Route as ViewingRoomProposalTokenRouteImport } from './routes/viewing-room_.proposal.$token'
+import { Route as ZhDesignersSlugRouteImport } from './routes/zh_.designers_.$slug'
+import { Route as ZhProductsCategoryCategorySlugRouteImport } from './routes/zh_.products-category_.$categorySlug'
+import { Route as ZhProductsProductSlugRouteImport } from './routes/zh_.products_.$productSlug'
 import { Route as ApiProcurementAcknowledgePoIdRouteImport } from './routes/api_.procurement_.acknowledge_.$poId'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -287,6 +295,9 @@ import { Route as TradeProductsSlugProductSlugRouteImport } from './routes/trade
 import { Route as TradeProjectsIdStudioRouteImport } from './routes/trade.projects_.$id_.studio'
 import { Route as TradeQuotesQuoteIdReviewRouteImport } from './routes/trade.quotes_.$quoteId_.review'
 import { Route as TradeApplyCompleteTokenRouteImport } from './routes/trade_.apply_.complete_.$token'
+import { Route as ZhDesignersSlugProductSlugRouteImport } from './routes/zh_.designers_.$slug_.$productSlug'
+import { Route as ZhDesignersSlugBiographyRouteImport } from './routes/zh_.designers_.$slug_.biography'
+import { Route as ZhProductsCategoryCategorySlugSubcategorySlugRouteImport } from './routes/zh_.products-category_.$categorySlug_.$subcategorySlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -1135,6 +1146,31 @@ const ViewingRoomTokenRoute = ViewingRoomTokenRouteImport.update({
   path: '/viewing-room/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhDesignersRoute = ZhDesignersRouteImport.update({
+  id: '/zh_/designers',
+  path: '/zh/designers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhGalleryRoute = ZhGalleryRouteImport.update({
+  id: '/zh_/gallery',
+  path: '/zh/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhNewInRoute = ZhNewInRouteImport.update({
+  id: '/zh_/new-in',
+  path: '/zh/new-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhProductsRoute = ZhProductsRouteImport.update({
+  id: '/zh_/products',
+  path: '/zh/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhSearchRoute = ZhSearchRouteImport.update({
+  id: '/zh_/search',
+  path: '/zh/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable_/oauth_/consent',
   path: '/.lovable/oauth/consent',
@@ -1639,6 +1675,22 @@ const ViewingRoomProposalTokenRoute =
     path: '/viewing-room/proposal/$token',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ZhDesignersSlugRoute = ZhDesignersSlugRouteImport.update({
+  id: '/zh_/designers_/$slug',
+  path: '/zh/designers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhProductsCategoryCategorySlugRoute =
+  ZhProductsCategoryCategorySlugRouteImport.update({
+    id: '/zh_/products-category_/$categorySlug',
+    path: '/zh/products-category/$categorySlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ZhProductsProductSlugRoute = ZhProductsProductSlugRouteImport.update({
+  id: '/zh_/products_/$productSlug',
+  path: '/zh/products/$productSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProcurementAcknowledgePoIdRoute =
   ApiProcurementAcknowledgePoIdRouteImport.update({
     id: '/api_/procurement_/acknowledge_/$poId',
@@ -1723,6 +1775,24 @@ const TradeApplyCompleteTokenRoute = TradeApplyCompleteTokenRouteImport.update({
   path: '/trade/apply/complete/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhDesignersSlugProductSlugRoute =
+  ZhDesignersSlugProductSlugRouteImport.update({
+    id: '/zh_/designers_/$slug_/$productSlug',
+    path: '/zh/designers/$slug/$productSlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ZhDesignersSlugBiographyRoute =
+  ZhDesignersSlugBiographyRouteImport.update({
+    id: '/zh_/designers_/$slug_/biography',
+    path: '/zh/designers/$slug/biography',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ZhProductsCategoryCategorySlugSubcategorySlugRoute =
+  ZhProductsCategoryCategorySlugSubcategorySlugRouteImport.update({
+    id: '/zh_/products-category_/$categorySlug_/$subcategorySlug',
+    path: '/zh/products-category/$categorySlug/$subcategorySlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1892,6 +1962,11 @@ export interface FileRoutesByFullPath {
   '/trade/register': typeof TradeRegisterRoute
   '/trade/spec-sheet': typeof TradeSpecSheetRoute
   '/viewing-room/$token': typeof ViewingRoomTokenRoute
+  '/zh/designers': typeof ZhDesignersRoute
+  '/zh/gallery': typeof ZhGalleryRoute
+  '/zh/new-in': typeof ZhNewInRoute
+  '/zh/products': typeof ZhProductsRoute
+  '/zh/search': typeof ZhSearchRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/trade/': typeof TradeIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -1988,6 +2063,9 @@ export interface FileRoutesByFullPath {
   '/trade/visualiser/shared-rooms': typeof TradeVisualiserSharedRoomsRoute
   '/trade/concierge/sidebar': typeof TradeConciergeSidebarRoute
   '/viewing-room/proposal/$token': typeof ViewingRoomProposalTokenRoute
+  '/zh/designers/$slug': typeof ZhDesignersSlugRoute
+  '/zh/products-category/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
+  '/zh/products/$productSlug': typeof ZhProductsProductSlugRoute
   '/api/procurement/acknowledge/$poId': typeof ApiProcurementAcknowledgePoIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -2003,6 +2081,9 @@ export interface FileRoutesByFullPath {
   '/trade/projects/$id/studio': typeof TradeProjectsIdStudioRoute
   '/trade/quotes/$quoteId/review': typeof TradeQuotesQuoteIdReviewRoute
   '/trade/apply/complete/$token': typeof TradeApplyCompleteTokenRoute
+  '/zh/designers/$slug/$productSlug': typeof ZhDesignersSlugProductSlugRoute
+  '/zh/designers/$slug/biography': typeof ZhDesignersSlugBiographyRoute
+  '/zh/products-category/$categorySlug/$subcategorySlug': typeof ZhProductsCategoryCategorySlugSubcategorySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -2170,6 +2251,11 @@ export interface FileRoutesByTo {
   '/trade/register': typeof TradeRegisterRoute
   '/trade/spec-sheet': typeof TradeSpecSheetRoute
   '/viewing-room/$token': typeof ViewingRoomTokenRoute
+  '/zh/designers': typeof ZhDesignersRoute
+  '/zh/gallery': typeof ZhGalleryRoute
+  '/zh/new-in': typeof ZhNewInRoute
+  '/zh/products': typeof ZhProductsRoute
+  '/zh/search': typeof ZhSearchRoute
   '/dashboard': typeof DashboardIndexRoute
   '/trade': typeof TradeIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -2266,6 +2352,9 @@ export interface FileRoutesByTo {
   '/trade/visualiser/shared-rooms': typeof TradeVisualiserSharedRoomsRoute
   '/trade/concierge/sidebar': typeof TradeConciergeSidebarRoute
   '/viewing-room/proposal/$token': typeof ViewingRoomProposalTokenRoute
+  '/zh/designers/$slug': typeof ZhDesignersSlugRoute
+  '/zh/products-category/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
+  '/zh/products/$productSlug': typeof ZhProductsProductSlugRoute
   '/api/procurement/acknowledge/$poId': typeof ApiProcurementAcknowledgePoIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -2281,6 +2370,9 @@ export interface FileRoutesByTo {
   '/trade/projects/$id/studio': typeof TradeProjectsIdStudioRoute
   '/trade/quotes/$quoteId/review': typeof TradeQuotesQuoteIdReviewRoute
   '/trade/apply/complete/$token': typeof TradeApplyCompleteTokenRoute
+  '/zh/designers/$slug/$productSlug': typeof ZhDesignersSlugProductSlugRoute
+  '/zh/designers/$slug/biography': typeof ZhDesignersSlugBiographyRoute
+  '/zh/products-category/$categorySlug/$subcategorySlug': typeof ZhProductsCategoryCategorySlugSubcategorySlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -2451,6 +2543,11 @@ export interface FileRoutesById {
   '/trade_/register': typeof TradeRegisterRoute
   '/trade_/spec-sheet': typeof TradeSpecSheetRoute
   '/viewing-room/$token': typeof ViewingRoomTokenRoute
+  '/zh_/designers': typeof ZhDesignersRoute
+  '/zh_/gallery': typeof ZhGalleryRoute
+  '/zh_/new-in': typeof ZhNewInRoute
+  '/zh_/products': typeof ZhProductsRoute
+  '/zh_/search': typeof ZhSearchRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/trade/': typeof TradeIndexRoute
   '/.lovable_/oauth_/consent': typeof DotlovableOauthConsentRoute
@@ -2547,6 +2644,9 @@ export interface FileRoutesById {
   '/trade/visualiser_/shared-rooms': typeof TradeVisualiserSharedRoomsRoute
   '/trade_/concierge_/sidebar': typeof TradeConciergeSidebarRoute
   '/viewing-room_/proposal/$token': typeof ViewingRoomProposalTokenRoute
+  '/zh_/designers_/$slug': typeof ZhDesignersSlugRoute
+  '/zh_/products-category_/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
+  '/zh_/products_/$productSlug': typeof ZhProductsProductSlugRoute
   '/api_/procurement_/acknowledge_/$poId': typeof ApiProcurementAcknowledgePoIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -2562,6 +2662,9 @@ export interface FileRoutesById {
   '/trade/projects_/$id_/studio': typeof TradeProjectsIdStudioRoute
   '/trade/quotes_/$quoteId_/review': typeof TradeQuotesQuoteIdReviewRoute
   '/trade_/apply_/complete_/$token': typeof TradeApplyCompleteTokenRoute
+  '/zh_/designers_/$slug_/$productSlug': typeof ZhDesignersSlugProductSlugRoute
+  '/zh_/designers_/$slug_/biography': typeof ZhDesignersSlugBiographyRoute
+  '/zh_/products-category_/$categorySlug_/$subcategorySlug': typeof ZhProductsCategoryCategorySlugSubcategorySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -2733,6 +2836,11 @@ export interface FileRouteTypes {
     | '/trade/register'
     | '/trade/spec-sheet'
     | '/viewing-room/$token'
+    | '/zh/designers'
+    | '/zh/gallery'
+    | '/zh/new-in'
+    | '/zh/products'
+    | '/zh/search'
     | '/dashboard/'
     | '/trade/'
     | '/.lovable/oauth/consent'
@@ -2829,6 +2937,9 @@ export interface FileRouteTypes {
     | '/trade/visualiser/shared-rooms'
     | '/trade/concierge/sidebar'
     | '/viewing-room/proposal/$token'
+    | '/zh/designers/$slug'
+    | '/zh/products-category/$categorySlug'
+    | '/zh/products/$productSlug'
     | '/api/procurement/acknowledge/$poId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2844,6 +2955,9 @@ export interface FileRouteTypes {
     | '/trade/projects/$id/studio'
     | '/trade/quotes/$quoteId/review'
     | '/trade/apply/complete/$token'
+    | '/zh/designers/$slug/$productSlug'
+    | '/zh/designers/$slug/biography'
+    | '/zh/products-category/$categorySlug/$subcategorySlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -3011,6 +3125,11 @@ export interface FileRouteTypes {
     | '/trade/register'
     | '/trade/spec-sheet'
     | '/viewing-room/$token'
+    | '/zh/designers'
+    | '/zh/gallery'
+    | '/zh/new-in'
+    | '/zh/products'
+    | '/zh/search'
     | '/dashboard'
     | '/trade'
     | '/.lovable/oauth/consent'
@@ -3107,6 +3226,9 @@ export interface FileRouteTypes {
     | '/trade/visualiser/shared-rooms'
     | '/trade/concierge/sidebar'
     | '/viewing-room/proposal/$token'
+    | '/zh/designers/$slug'
+    | '/zh/products-category/$categorySlug'
+    | '/zh/products/$productSlug'
     | '/api/procurement/acknowledge/$poId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -3122,6 +3244,9 @@ export interface FileRouteTypes {
     | '/trade/projects/$id/studio'
     | '/trade/quotes/$quoteId/review'
     | '/trade/apply/complete/$token'
+    | '/zh/designers/$slug/$productSlug'
+    | '/zh/designers/$slug/biography'
+    | '/zh/products-category/$categorySlug/$subcategorySlug'
   id:
     | '__root__'
     | '/'
@@ -3291,6 +3416,11 @@ export interface FileRouteTypes {
     | '/trade_/register'
     | '/trade_/spec-sheet'
     | '/viewing-room/$token'
+    | '/zh_/designers'
+    | '/zh_/gallery'
+    | '/zh_/new-in'
+    | '/zh_/products'
+    | '/zh_/search'
     | '/dashboard/'
     | '/trade/'
     | '/.lovable_/oauth_/consent'
@@ -3387,6 +3517,9 @@ export interface FileRouteTypes {
     | '/trade/visualiser_/shared-rooms'
     | '/trade_/concierge_/sidebar'
     | '/viewing-room_/proposal/$token'
+    | '/zh_/designers_/$slug'
+    | '/zh_/products-category_/$categorySlug'
+    | '/zh_/products_/$productSlug'
     | '/api_/procurement_/acknowledge_/$poId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -3402,6 +3535,9 @@ export interface FileRouteTypes {
     | '/trade/projects_/$id_/studio'
     | '/trade/quotes_/$quoteId_/review'
     | '/trade_/apply_/complete_/$token'
+    | '/zh_/designers_/$slug_/$productSlug'
+    | '/zh_/designers_/$slug_/biography'
+    | '/zh_/products-category_/$categorySlug_/$subcategorySlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -3504,6 +3640,11 @@ export interface RootRouteChildren {
   TradeRegisterRoute: typeof TradeRegisterRoute
   TradeSpecSheetRoute: typeof TradeSpecSheetRoute
   ViewingRoomTokenRoute: typeof ViewingRoomTokenRoute
+  ZhDesignersRoute: typeof ZhDesignersRoute
+  ZhGalleryRoute: typeof ZhGalleryRoute
+  ZhNewInRoute: typeof ZhNewInRoute
+  ZhProductsRoute: typeof ZhProductsRoute
+  ZhSearchRoute: typeof ZhSearchRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   AdminComplianceSubProcessorsRoute: typeof AdminComplianceSubProcessorsRoute
   ApiPublicCatalogueImagesRoute: typeof ApiPublicCatalogueImagesRoute
@@ -3518,11 +3659,17 @@ export interface RootRouteChildren {
   StudiosSlugInsightsRoute: typeof StudiosSlugInsightsRoute
   TradeConciergeSidebarRoute: typeof TradeConciergeSidebarRoute
   ViewingRoomProposalTokenRoute: typeof ViewingRoomProposalTokenRoute
+  ZhDesignersSlugRoute: typeof ZhDesignersSlugRoute
+  ZhProductsCategoryCategorySlugRoute: typeof ZhProductsCategoryCategorySlugRoute
+  ZhProductsProductSlugRoute: typeof ZhProductsProductSlugRoute
   ApiProcurementAcknowledgePoIdRoute: typeof ApiProcurementAcknowledgePoIdRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   SharedBoardProjectSlugBoardSlugRoute: typeof SharedBoardProjectSlugBoardSlugRoute
   TradeApplyCompleteTokenRoute: typeof TradeApplyCompleteTokenRoute
+  ZhDesignersSlugProductSlugRoute: typeof ZhDesignersSlugProductSlugRoute
+  ZhDesignersSlugBiographyRoute: typeof ZhDesignersSlugBiographyRoute
+  ZhProductsCategoryCategorySlugSubcategorySlugRoute: typeof ZhProductsCategoryCategorySlugSubcategorySlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -4710,6 +4857,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViewingRoomTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh_/designers': {
+      id: '/zh_/designers'
+      path: '/zh/designers'
+      fullPath: '/zh/designers'
+      preLoaderRoute: typeof ZhDesignersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/gallery': {
+      id: '/zh_/gallery'
+      path: '/zh/gallery'
+      fullPath: '/zh/gallery'
+      preLoaderRoute: typeof ZhGalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/new-in': {
+      id: '/zh_/new-in'
+      path: '/zh/new-in'
+      fullPath: '/zh/new-in'
+      preLoaderRoute: typeof ZhNewInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/products': {
+      id: '/zh_/products'
+      path: '/zh/products'
+      fullPath: '/zh/products'
+      preLoaderRoute: typeof ZhProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/search': {
+      id: '/zh_/search'
+      path: '/zh/search'
+      fullPath: '/zh/search'
+      preLoaderRoute: typeof ZhSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable_/oauth_/consent': {
       id: '/.lovable_/oauth_/consent'
       path: '/.lovable/oauth/consent'
@@ -5368,6 +5550,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViewingRoomProposalTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh_/designers_/$slug': {
+      id: '/zh_/designers_/$slug'
+      path: '/zh/designers/$slug'
+      fullPath: '/zh/designers/$slug'
+      preLoaderRoute: typeof ZhDesignersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/products-category_/$categorySlug': {
+      id: '/zh_/products-category_/$categorySlug'
+      path: '/zh/products-category/$categorySlug'
+      fullPath: '/zh/products-category/$categorySlug'
+      preLoaderRoute: typeof ZhProductsCategoryCategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/products_/$productSlug': {
+      id: '/zh_/products_/$productSlug'
+      path: '/zh/products/$productSlug'
+      fullPath: '/zh/products/$productSlug'
+      preLoaderRoute: typeof ZhProductsProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api_/procurement_/acknowledge_/$poId': {
       id: '/api_/procurement_/acknowledge_/$poId'
       path: '/api/procurement/acknowledge/$poId'
@@ -5471,6 +5674,27 @@ declare module '@tanstack/react-router' {
       path: '/trade/apply/complete/$token'
       fullPath: '/trade/apply/complete/$token'
       preLoaderRoute: typeof TradeApplyCompleteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/designers_/$slug_/$productSlug': {
+      id: '/zh_/designers_/$slug_/$productSlug'
+      path: '/zh/designers/$slug/$productSlug'
+      fullPath: '/zh/designers/$slug/$productSlug'
+      preLoaderRoute: typeof ZhDesignersSlugProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/designers_/$slug_/biography': {
+      id: '/zh_/designers_/$slug_/biography'
+      path: '/zh/designers/$slug/biography'
+      fullPath: '/zh/designers/$slug/biography'
+      preLoaderRoute: typeof ZhDesignersSlugBiographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh_/products-category_/$categorySlug_/$subcategorySlug': {
+      id: '/zh_/products-category_/$categorySlug_/$subcategorySlug'
+      path: '/zh/products-category/$categorySlug/$subcategorySlug'
+      fullPath: '/zh/products-category/$categorySlug/$subcategorySlug'
+      preLoaderRoute: typeof ZhProductsCategoryCategorySlugSubcategorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -5941,6 +6165,11 @@ const rootRouteChildren: RootRouteChildren = {
   TradeRegisterRoute: TradeRegisterRoute,
   TradeSpecSheetRoute: TradeSpecSheetRoute,
   ViewingRoomTokenRoute: ViewingRoomTokenRoute,
+  ZhDesignersRoute: ZhDesignersRoute,
+  ZhGalleryRoute: ZhGalleryRoute,
+  ZhNewInRoute: ZhNewInRoute,
+  ZhProductsRoute: ZhProductsRoute,
+  ZhSearchRoute: ZhSearchRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   AdminComplianceSubProcessorsRoute: AdminComplianceSubProcessorsRoute,
   ApiPublicCatalogueImagesRoute: ApiPublicCatalogueImagesRoute,
@@ -5957,11 +6186,18 @@ const rootRouteChildren: RootRouteChildren = {
   StudiosSlugInsightsRoute: StudiosSlugInsightsRoute,
   TradeConciergeSidebarRoute: TradeConciergeSidebarRoute,
   ViewingRoomProposalTokenRoute: ViewingRoomProposalTokenRoute,
+  ZhDesignersSlugRoute: ZhDesignersSlugRoute,
+  ZhProductsCategoryCategorySlugRoute: ZhProductsCategoryCategorySlugRoute,
+  ZhProductsProductSlugRoute: ZhProductsProductSlugRoute,
   ApiProcurementAcknowledgePoIdRoute: ApiProcurementAcknowledgePoIdRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   SharedBoardProjectSlugBoardSlugRoute: SharedBoardProjectSlugBoardSlugRoute,
   TradeApplyCompleteTokenRoute: TradeApplyCompleteTokenRoute,
+  ZhDesignersSlugProductSlugRoute: ZhDesignersSlugProductSlugRoute,
+  ZhDesignersSlugBiographyRoute: ZhDesignersSlugBiographyRoute,
+  ZhProductsCategoryCategorySlugSubcategorySlugRoute:
+    ZhProductsCategoryCategorySlugSubcategorySlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

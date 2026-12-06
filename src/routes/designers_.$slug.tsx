@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { PageLoadingSkeleton, PublicDesignerProfile } from "@/app/legacyShell";
 import { getDesignerHead } from "@/lib/designerSeo.functions";
+import { publicLanguageLinks } from "@/lib/publicLocalizedRoutes";
 
 export const Route = createFileRoute("/designers_/$slug")({
   // Server-rendered per-designer preview tags; a lookup failure must never block the page.
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/designers_/$slug")({
     const seo = loaderData?.seo;
     if (!seo) return {};
     return {
+      links: publicLanguageLinks(new URL(seo.url).pathname),
       meta: [
         { title: seo.seoTitle },
         { name: "description", content: seo.description },

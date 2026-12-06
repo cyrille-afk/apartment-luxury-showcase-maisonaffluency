@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { PageLoadingSkeleton, PublicDesignerBiography } from "@/app/legacyShell";
+import { getDesignerHead } from "@/lib/designerSeo.functions";
+import { publicLanguageLinks } from "@/lib/publicLocalizedRoutes";
 
 export const Route = createFileRoute("/designers_/$slug_/biography")({
-  head: ({ params }) => {
-    const name = params.slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  loader: async ({ params }) => ({ seo: await getDesignerHead({ data: { slug: params.slug } }) }),
+  head: ({ params, loaderData }) => {
+    const name = loaderData?.seo?.title.split(" — ")[0] || params.slug;
     const title = `${name} — Portrait | Maison Affluency`;
     const description = `The full portrait of ${name}: history, craftsmanship and the studio's design philosophy.`;
-    return { meta: [
+    return { links: publicLanguageLinks(`/designers/${params.slug}/biography`), meta: [
       { title },
       { name: "description", content: description },
       { property: "og:title", content: title },

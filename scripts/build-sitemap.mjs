@@ -14,7 +14,7 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { accountSitemapRoutes, categorySitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
+import { accountSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
 
 const ROOT = process.cwd();
 
@@ -243,6 +243,22 @@ async function loadDynamicRoutes() {
     throw new Error(`[sitemap] products query failed: ${err?.message ?? err}`);
   }
 
+  // Canonical slug-based product pages use only the public pick projection and
+  // published maker credits, never protected pricing or profile data.
+  const { data: credits, error: creditsError } = await supabase.rpc("public_catalog_designer_credits");
+  if (creditsError) throw creditsError;
+  const makers = new Map((credits || []).map((maker) => [maker.id, maker.slug]));
+  const picks = await readSitemapPages((from, to) => supabase
+    .from("designer_curator_picks_public").select("id, slug, designer_id")
+    .not("slug", "is", null).order("id").range(from, to));
+  for (const pick of picks) {
+    const makerSlug = makers.get(pick.designer_id);
+    if (!pick.slug || !makerSlug) continue;
+    routes.push({ loc: `/designers/${makerSlug}/${pick.slug}`, changefreq: "weekly", priority: "0.6" });
+  }
+  // Biography addresses are public only for the same published profiles.
+  routes.push(...routes.filter((row) => /^\/designers\/[^/]+$/.test(row.loc))
+    .map((row) => ({ ...row, loc: `${row.loc}/biography` })));
   return routes;
 }
 
@@ -262,7 +278,8 @@ async function main() {
     return;
   }
 
-  const dynamic = await loadDynamicRoutes();
+  const englishDynamic = await loadDynamicRoutes();
+  const dynamic = [...englishDynamic, ...chineseSitemapRoutes([...STATIC_ROUTES, ...englishDynamic])];
 
   // No <lastmod> for static routes: the build date is not a page-specific
   // content timestamp and would mislead crawlers on every deploy.

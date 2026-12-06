@@ -414,7 +414,11 @@ export function useGroupedDesignerPicks(designer: Designer | null | undefined, {
 export function useAllDesigners(
   { includeTradeOnly = false }: { includeTradeOnly?: boolean } = {},
 ) {
-  return useQuery({
+  return useQuery(allDesignersQueryOptions(includeTradeOnly));
+}
+
+export function allDesignersQueryOptions(includeTradeOnly = false) {
+  return queryOptions({
     queryKey: queryKeys.designersAll(includeTradeOnly),
     queryFn: async () => {
       let q = supabase.from("designers").select("*").order("name", { ascending: true });

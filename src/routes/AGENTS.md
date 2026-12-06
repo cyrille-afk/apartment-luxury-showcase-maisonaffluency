@@ -1,0 +1,1 @@
+- Chinese public routes reuse existing pages and public-only query caches; publicLocalizedRoutes owns paired language URLs and navigation, with Chinese metadata and cached biographies available during SSR — preserves English slugs and excludes private routes.

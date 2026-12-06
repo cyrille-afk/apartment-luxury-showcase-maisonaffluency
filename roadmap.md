@@ -1161,3 +1161,7 @@
 ## Eye-level shell crop fidelity
 - [x] Reject generated shells whose architecture, camera direction, glazing/openings, fixed kitchen, or empty-room inventory does not match the submitted crop; regenerate with concrete violations and never replace the current shell with an unchecked room.
 - [x] Run 32 focused regressions, function boot/deploy/live checks, and two real cropped-shell runs. All six fabricated candidates were rejected and the current shell stayed unchanged; no candidate has passed yet, so crop-to-shell generation is not claimed visually fixed. Proposal Builder now exposes the detailed rejection instead of a generic transport error. Uploaded developer/empty-room photos remain the exact-architecture path.
+
+## Dedicated Chinese search pages
+- [x] Add /zh designer, biography, product and catalogue addresses with Chinese initial metadata and content, preserving English addresses and exact names.
+- [x] Pair language links and navigation; generated sitemap verifies 967 Chinese addresses among 3,018 public URLs. Forty focused regressions, desktop/phone address and menu checks, six initial-response crawler checks and preview build pass. Live URLs require publishing; Google indexing is not yet verified.

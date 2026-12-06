@@ -18,7 +18,7 @@ describe("category search metadata", () => {
         expect(description.length).toBeLessThanOrEqual(160);
         expect(titles.has(title)).toBe(false);
         titles.add(title);
-        expect(meta.find((tag) => tag.property === "og:url")?.content).toBe(`https://www.maisonaffluency.com${path}`);
+        expect(meta.find((tag) => "property" in tag && tag.property === "og:url")?.content).toBe(`https://www.maisonaffluency.com${path}`);
       }
     }
   });

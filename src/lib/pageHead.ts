@@ -1,5 +1,6 @@
 import { absoluteUrl } from "@/config/site";
 import { seoDescription, seoText } from "@/lib/seoText";
+import { publicLanguageLinks } from "./publicLocalizedRoutes";
 
 /**
  * Server-rendered social preview tags (WhatsApp, LinkedIn, Slack read only the
@@ -42,7 +43,7 @@ export function buildPageHead({ title, description, path, image, imageAlt, type 
       { name: "twitter:image", content: image },
     );
   }
-  return { meta };
+  return { meta, links: publicLanguageLinks(path) };
 }
 
 const CLD = "https://res.cloudinary.com/dif1oamtj/image/upload/w_1200,h_630,c_fill,q_auto:best,f_jpg";

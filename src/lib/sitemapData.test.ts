@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { accountSitemapRoutes, categorySitemapRoutes, readSitemapPages } from "../../scripts/sitemap-data.mjs";
+import { accountSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, readSitemapPages } from "../../scripts/sitemap-data.mjs";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP } from "./productTaxonomy";
 import { categoryUrl } from "./categorySlugs";
 
 describe("sitemap completeness", () => {
+  it("adds Chinese public content without private routes or fabricated timestamps", () => {
+    const routes = chineseSitemapRoutes([
+      { loc: "/", changefreq: "weekly", priority: "1.0" },
+      { loc: "/designers/adrien-messie/biography", changefreq: "monthly", priority: "0.7" },
+      { loc: "/trade/login", changefreq: "monthly", priority: "0.5" },
+      ...categorySitemapRoutes(),
+    ]);
+    expect(routes.map(row => row.loc)).toContain("/zh");
+    expect(routes.map(row => row.loc)).toContain("/zh/designers/adrien-messie/biography");
+    expect(routes.map(row => row.loc)).toContain("/zh/products-category/seating");
+    expect(routes.map(row => row.loc)).not.toContain("/zh/trade/login");
+    expect(routes.some(row => "lastmod" in row)).toBe(false);
+  });
   it("includes the public sign-in landing but excludes password recovery and retired registration", () => {
     expect(accountSitemapRoutes.map((row) => row.loc)).toEqual(["/trade/login"]);
     expect(accountSitemapRoutes.map((row) => row.loc)).not.toContain("/reset-password");

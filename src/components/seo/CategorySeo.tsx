@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { categoryHeadData } from "@/lib/categoryHead";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { useLocation } from "@/lib/router-compat";
 
 interface Props {
   category: string;
@@ -19,7 +20,8 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
   const path = subcategorySlug
     ? `/products-category/${categorySlug}/${subcategorySlug}`
     : `/products-category/${categorySlug}`;
-  const canonical = `https://www.maisonaffluency.com${path}`;
+  const location = useLocation();
+  const canonical = `https://www.maisonaffluency.com${location.pathname}`;
   const englishHead = categoryHeadData(category, subcategory, path);
   const label = subcategory || category;
   const title = language === "zh-CN" ? `${t(label)} — Maison Affluency` : englishHead.title;

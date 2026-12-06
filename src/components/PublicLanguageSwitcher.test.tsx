@@ -47,7 +47,7 @@ describe("PublicLanguageSwitcher", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "切换为简体中文" }));
 
     expect(mocks.setLanguage).toHaveBeenCalledWith("zh-CN");
-    expect(mocks.navigate).toHaveBeenCalledWith("/zh", { state: { preserveScroll: true } });
+    expect(mocks.navigate).toHaveBeenCalledWith("/zh", { state: { preserveScroll: true }, publicLanguage: "zh-CN" });
     expect(onSelect).toHaveBeenCalledOnce();
   });
 });

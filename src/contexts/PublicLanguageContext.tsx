@@ -71,14 +71,15 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, []);
 
+  const effectiveLanguage = routeLanguage ?? language;
   const value = useMemo<PublicLanguageContextValue>(() => ({
-    language,
-    homePath: language === "zh-CN" ? "/zh" : "/",
+    language: effectiveLanguage,
+    homePath: effectiveLanguage === "zh-CN" ? "/zh" : "/",
     setLanguage,
-    t: (text: string) => translatePublicText(language, text),
-  }), [language, setLanguage]);
+    t: (text: string) => translatePublicText(effectiveLanguage, text),
+  }), [effectiveLanguage, setLanguage]);
 
-  const metadata = publicLanguageMetadata(language);
+  const metadata = publicLanguageMetadata(effectiveLanguage);
   return <PublicLanguageContext.Provider value={value}>
     <Helmet>
       <meta data-public-localized="true" httpEquiv="Content-Language" content={metadata.language} />

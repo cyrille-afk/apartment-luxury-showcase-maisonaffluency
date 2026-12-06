@@ -4,6 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { designerSeoDescription, designerSeoTitle, displayName } from "@/lib/designerSeo";
 import { isChildBrandDesigner } from "@/lib/designerHierarchy";
 import { getDesignerOpenGraph } from "@/lib/designerOpenGraph";
+import { designerChineseSeo } from "./publicSeoLanguage";
 
 export type DesignerHeadData = ReturnType<typeof getDesignerOpenGraph> & { seoTitle: string };
 
@@ -14,10 +15,10 @@ export type DesignerHeadData = ReturnType<typeof getDesignerOpenGraph> & { seoTi
  * (published, non-trade-only designers) are ever returned.
  */
 export const getDesignerHead = createServerFn({ method: "GET" })
-  .inputValidator((input: { slug: string }) => {
+  .inputValidator((input: { slug: string; language?: "en" | "zh-CN" }) => {
     const slug = String(input?.slug ?? "").trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{0,159}$/.test(slug)) throw new Error("Invalid designer slug");
-    return { slug };
+    return { slug, language: input.language === "zh-CN" ? "zh-CN" : "en" };
   })
   .handler(async ({ data }): Promise<DesignerHeadData | null> => {
     const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -31,6 +32,7 @@ export const getDesignerHead = createServerFn({ method: "GET" })
       .select("slug, name, founder, specialty, biography, hero_image_url, image_url, is_independent")
       .eq("slug", data.slug)
       .eq("trade_only", false)
+      .eq("is_published", true)
       .maybeSingle();
     if (error || !designer) return null;
 
@@ -50,6 +52,11 @@ export const getDesignerHead = createServerFn({ method: "GET" })
       description,
       heroImage: designer.hero_image_url || designer.image_url,
     });
+    if (data.language === "zh-CN") {
+      const localized = designerChineseSeo(name, designer.founder);
+      return { ...og, title: localized.title, seoTitle: localized.title, description: localized.description,
+        url: og.url.replace("/designers/", "/zh/designers/") };
+    }
     return {
       ...og,
       seoTitle: designerSeoTitle(name, designer.founder, isChild, designer.slug, designer.specialty),

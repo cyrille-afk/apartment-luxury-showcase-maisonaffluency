@@ -1,3 +1,5 @@
+import { hasChineseRoute } from "./publicLocalizedRoutes";
+
 export type PublicLanguage = "en" | "zh-CN";
 
 export const PUBLIC_LANGUAGE_STORAGE_KEY = "ma-public-language-v1";
@@ -9,8 +11,8 @@ export function isPublicHomePath(pathname: string): boolean {
 
 export function publicLanguageFromPath(pathname: string): PublicLanguage | null {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (normalized === "/zh") return "zh-CN";
-  if (normalized === "/") return "en";
+  if (normalized === "/zh" || normalized.startsWith("/zh/")) return "zh-CN";
+  if (hasChineseRoute(normalized)) return "en";
   return null;
 }
 

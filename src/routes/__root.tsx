@@ -182,7 +182,7 @@ function RootShell({ children }: { children: ReactNode }) {
     return watchAppStylesheetReady(document);
   }, [isHome, hydrated]);
   return (
-    <html lang={isChineseHome ? "zh-CN" : "en"} suppressHydrationWarning>
+    <html lang={manifestLocation.pathname === "/zh" || manifestLocation.pathname.startsWith("/zh/") ? "zh-CN" : "en"} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={manifestHref} />
         <link

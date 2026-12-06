@@ -1,7 +1,8 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useLocation, useNavigate } from "@/lib/router-compat";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
-import { isPublicHomePath, type PublicLanguage } from "@/lib/publicLanguage";
+import { type PublicLanguage } from "@/lib/publicLanguage";
+import { hasChineseRoute, localizedPublicHref } from "@/lib/publicLocalizedRoutes";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,8 +20,8 @@ export default function PublicLanguageSwitcher({ className, onSelect }: { classN
     if (next === language) return;
     setLanguage(next);
     onSelect?.();
-    if (isPublicHomePath(location.pathname)) {
-      navigate(next === "zh-CN" ? "/zh" : "/", { state: { preserveScroll: true } });
+    if (hasChineseRoute(location.pathname)) {
+      navigate(localizedPublicHref(`${location.pathname}${location.search || ""}${location.hash ? `#${location.hash.replace(/^#/, "")}` : ""}`, next), { state: { preserveScroll: true }, publicLanguage: next });
     }
   };
 

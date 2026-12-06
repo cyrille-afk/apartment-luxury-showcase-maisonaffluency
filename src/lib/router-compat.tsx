@@ -37,6 +37,8 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { isProductDetailPath, isTradeNavigation } from "@/lib/collectionScrollPolicy";
+import { localizedPublicHref } from "./publicLocalizedRoutes";
+import type { PublicLanguage } from "./publicLanguage";
 
 // ---------- shared URL parsing ----------
 
@@ -66,7 +68,7 @@ function parseTo(input: To): { pathname: string; search?: Record<string, string>
 // ---------- useNavigate ----------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type NavigateOptions = { replace?: boolean; state?: any; preventScrollReset?: boolean };
+type NavigateOptions = { replace?: boolean; state?: any; preventScrollReset?: boolean; publicLanguage?: PublicLanguage };
 
 type NavigateFn = {
   (to: To, options?: NavigateOptions): void;
@@ -81,7 +83,9 @@ export function useNavigate(): NavigateFn {
       router.history.go(to);
       return;
     }
-    const { pathname, search, hash } = parseTo(to);
+    const currentPath = router.state.location.pathname;
+    const language = options?.publicLanguage ?? (currentPath === "/zh" || currentPath.startsWith("/zh/") ? "zh-CN" : "en");
+    const { pathname, search, hash } = parseTo(localizedPublicHref(toString(to), language));
     tsNav({
       to: pathname,
       search: search as never,
@@ -197,8 +201,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   { to, replace, state, children, ...rest },
   ref,
 ) {
-  const { pathname, search, hash } = parseTo(to);
   const router = useRouter();
+  const currentPath = tsLocation().pathname;
+  const { pathname, search, hash } = parseTo(localizedPublicHref(toString(to), currentPath === "/zh" || currentPath.startsWith("/zh/") ? "zh-CN" : "en"));
   return (
     <TSLink
       ref={ref as never}

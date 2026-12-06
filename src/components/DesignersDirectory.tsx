@@ -7,7 +7,7 @@ import { Link } from "@/lib/router-compat";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, X, Layers, Plus, SlidersHorizontal, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { getCachedCatalog } from "@/lib/catalogSource";
 import { filterPublicPicks } from "@/lib/publicCatalogVisibility";
@@ -48,7 +48,8 @@ import FavoriteFolderPicker from "@/components/FavoriteFolderPicker";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isPwaStandaloneDisplay } from "@/lib/pwaMode";
 
-import { categoryUrl } from "@/lib/categorySlugs";
+import { categoryUrl, categoryFromSlug, subcategoryFromSlugs } from "@/lib/categorySlugs";
+import { englishPublicPath, localizedPublicHref } from "@/lib/publicLocalizedRoutes";
 import { readPendingCategoryFilter } from "@/lib/pendingCategoryFilter";
 import { cleanBrandLine, composeTitle } from "@/lib/curatorPickLegend";
 import { applyCuratorPickOrder, sortCuratorPicks } from "@/lib/curatorPickSort";
@@ -348,7 +349,11 @@ type PickItem = {
 };
 
 function useFullCuratorPicks(enabled: boolean) {
-  return useQuery({
+  return useQuery(fullCuratorPicksQueryOptions(enabled));
+}
+
+export function fullCuratorPicksQueryOptions(enabled = true) {
+  return queryOptions({
     queryKey: queryKeys.curatorPicksDirectory(),
     queryFn: async () => {
       const cached = await getCachedCatalog();
@@ -380,12 +385,12 @@ function useFullCuratorPicks(enabled: boolean) {
       );
       return sortCuratorPicks(visiblePicks).map((p): PickItem => {
 
-        const d = designerMap.get(p.designer_id)!;
+        const d = designerMap.get(p.designer_id);
         return {
           ...p,
-          designer_name: d.name,
-          designer_slug: d.slug,
-          designer_founder: d.founder || null,
+          designer_name: d?.name || "",
+          designer_slug: d?.slug || "",
+          designer_founder: d?.founder || null,
           is_trade_only: false,
         };
       });
@@ -1542,6 +1547,10 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
 }) => {
   const location = useLocation();
   const { language, t } = usePublicLanguage();
+  const pathParts = englishPublicPath(location.pathname).split("/");
+  const routeCategory = pathParts[1] === "products-category" ? categoryFromSlug(pathParts[2]) : null;
+  const routeSubcategory = routeCategory && pathParts[2] && pathParts[3]
+    ? subcategoryFromSlugs(pathParts[2], pathParts[3])?.subcategory || null : null;
   const sectionRef = useRef<HTMLDivElement>(null);
   const filterScrollYRef = useRef(0);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
@@ -1568,14 +1577,10 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
 
   // Category/subcategory filter state — initialize from URL params if present
   const [selectedCategory, setSelectedCategoryRaw] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    const params = new URLSearchParams(window.location.search);
-    return params.get("category") || null;
+    return routeCategory || new URLSearchParams(location.search).get("category") || null;
   });
   const [selectedSubcategory, setSelectedSubcategoryRaw] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    const params = new URLSearchParams(window.location.search);
-    return params.get("subcategory") || null;
+    return routeSubcategory || new URLSearchParams(location.search).get("subcategory") || null;
   });
   const [filterOpen, setFilterOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -1699,12 +1704,12 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
     // so the Designers nav item stays highlighted.
     if (mode === "designers") return;
     // If a category is selected, push the slug URL. Otherwise return to homepage.
-    const target = cat ? categoryUrl(cat, sub) : "/";
+    const target = localizedPublicHref(cat ? categoryUrl(cat, sub) : "/", language);
     const current = window.location.pathname + window.location.search;
     if (current !== target) {
       window.history.pushState({}, "", target);
     }
-  }, [mode]);
+  }, [mode, language]);
 
   const setSelectedCategory = useCallback((cat: string | null, skipBroadcast?: boolean) => {
     setSelectedCategoryRaw(cat);

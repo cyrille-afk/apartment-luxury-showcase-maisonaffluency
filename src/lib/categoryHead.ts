@@ -3,6 +3,7 @@ import { buildPageHead } from "./pageHead";
 import { seoDescription, seoTitle } from "./seoText";
 import { getCategoryHero } from "@/constants/categoryHeroes";
 import { toOgImage } from "./ogImage";
+import { translatePublicText, type PublicLanguage } from "./publicLanguage";
 
 export function categoryHeadData(category: string, subcategory: string | null, path: string) {
   const label = subcategory || category;
@@ -16,12 +17,21 @@ export function categoryHeadData(category: string, subcategory: string | null, p
   };
 }
 
-export function buildCategoryHead(categorySlug: string, subcategorySlug?: string) {
+export function buildCategoryHead(categorySlug: string, subcategorySlug?: string, language: PublicLanguage = "en") {
   const category = categoryFromSlug(categorySlug);
   const sub = subcategorySlug ? subcategoryFromSlugs(categorySlug, subcategorySlug) : null;
   if (!category || (subcategorySlug && !sub)) {
     return { meta: [{ title: "Collection not found — Maison Affluency" }, { name: "robots", content: "noindex, nofollow" }] };
   }
   const path = `/products-category/${categorySlug}${subcategorySlug ? `/${subcategorySlug}` : ""}`;
-  return buildPageHead(categoryHeadData(category, sub?.subcategory || null, path));
+  const data = categoryHeadData(category, sub?.subcategory || null, path);
+  if (language === "en") return buildPageHead(data);
+  const t = (text: string) => translatePublicText(language, text);
+  const head = buildPageHead({ ...data, path: `/zh${path}`,
+    title: `${t(sub?.subcategory || category)} — Maison Affluency`,
+    description: sub
+      ? `探索 Maison Affluency ${t(category)}系列中的精选${t(sub.subcategory)}，汇集设计师与工坊的收藏级作品。`
+      : `探索 Maison Affluency 精选${t(category)}，汇集国际知名设计师与工坊的收藏级作品。`,
+  });
+  return { ...head, meta: [...head.meta, { property: "og:locale", content: "zh_CN" }, { httpEquiv: "Content-Language", content: "zh-CN" }] };
 }
