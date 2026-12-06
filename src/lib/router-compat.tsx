@@ -37,7 +37,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { isProductDetailPath, isTradeNavigation } from "@/lib/collectionScrollPolicy";
-import { localizedPublicHref } from "./publicLocalizedRoutes";
+import { englishPublicPath, localizedPublicHref } from "./publicLocalizedRoutes";
 import type { PublicLanguage } from "./publicLanguage";
 
 // ---------- shared URL parsing ----------
@@ -105,7 +105,9 @@ export function useNavigate(): NavigateFn {
 function useDirectoryStableLocation() {
   return useRouterState({
     select: (state) =>
-      state.resolvedLocation?.pathname === "/designers" && state.location.pathname !== "/designers"
+      state.resolvedLocation &&
+      englishPublicPath(state.resolvedLocation.pathname) === "/designers" &&
+      englishPublicPath(state.location.pathname) !== "/designers"
         ? state.resolvedLocation
         : state.location,
   });

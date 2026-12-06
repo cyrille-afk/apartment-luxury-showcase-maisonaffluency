@@ -14,7 +14,7 @@ export const PUBLIC_TRADE_ZH: Record<string, string> = {
   "Phone Number": "电话号码",
   "E.G., +1 212 555 0199": "例如：+1 212 555 0199",
   "Website or Instagram Handle": "网站或 Instagram 账号",
-  "e.g., yourwebsite.com or @instagramhandle": "例如：yourwebsite.com 或 @instagramhandle",
+  "e.g., yourwebsite.com or @instagramhandle": "例如：website.com 或 @instagram",
   "Business Registration / Tax ID": "企业注册号／税务识别号",
   "e.g. UEN, VAT, EIN": "例如：UEN、VAT、EIN",
   "Professional Certification or Portfolio File Upload (Optional)": "上传专业资质或作品集（选填）",

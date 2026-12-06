@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Image, Palette, Gem, MessageCircle } from "lucide-react";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { trackCTA } from "@/lib/analytics";
+import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
 
 const WHATSAPP_URL = "https://wa.me/6591393850";
 
@@ -21,7 +22,7 @@ const StickyBottomNav = () => {
   // after category/subcategory deep-links scroll users straight into the grid.
   useEffect(() => {
     const getThreshold = () => {
-      const isCategoryLanding = /^\/products-category\//.test(window.location.pathname);
+      const isCategoryLanding = /^\/products-category\//.test(englishPublicPath(window.location.pathname));
       return isCategoryLanding ? 120 : Math.max(640, Math.round(window.innerHeight * 0.9));
     };
 

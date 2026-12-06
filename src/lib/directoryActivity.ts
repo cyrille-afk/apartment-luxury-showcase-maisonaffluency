@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { hasConsent } from '@/lib/consent/consentStore';
+import { englishPublicPath } from './publicLocalizedRoutes';
 
 export type DirectoryDay = { day: string; searches: number; letters: number; profiles: number; opens: number; dismissed: number };
 export type DirectoryActivity = { updated_at: string; started_at: string | null; days: DirectoryDay[]; letters: { letter: string; count: number }[]; reasons: { reason: string; count: number }[] };
@@ -69,7 +70,7 @@ export function dismissalRate(opens: number, dismissed: number): number | null {
   return opens > 0 ? dismissed / opens * 100 : null;
 }
 export function profileSlug(path: string): string | null {
-  return path.match(/^\/(?:designers|trade\/gallery)\/([a-z0-9][a-z0-9-]{0,159})\/?$/)?.[1] ?? null;
+  return englishPublicPath(path).match(/^\/(?:designers|trade\/gallery)\/([a-z0-9][a-z0-9-]{0,159})\/?$/)?.[1] ?? null;
 }
 let pending: Promise<unknown> = Promise.resolve();
 export function recordDirectoryRefinement(modalId: string | null, details: DirectoryRefinement['search_details']) {

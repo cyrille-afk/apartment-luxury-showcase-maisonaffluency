@@ -62,6 +62,7 @@ import CartNavButton from "@/components/CartNavButton";
 import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { isPublicHomePath } from "@/lib/publicLanguage";
+import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
 
 const livingRoomAmbient = livingRoomAmbientAsset.url;
 const diningRoomAmbient = diningRoomAmbientAsset.url;
@@ -552,15 +553,17 @@ const Navigation = (_props: NavigationProps) => {
   const { count: favCount } = useWishlist();
   const navigate = useNavigate();
   const location = useLocation();
+  const basePath = englishPublicPath(location.pathname);
   const isHome = isPublicHomePath(location.pathname);
-  const isOnCategoryRoute = location.pathname.startsWith("/products-category/");
+  const isOnCategoryRoute = basePath.startsWith("/products-category/");
   const isRouteActive = (href: string) => {
     if (!href.startsWith("/")) return false;
     if (href === "/") return isHome;
     // Designers nav should NOT light up while browsing /products-category/*
     // — that's handled by the "All Categories" mega-menu trigger instead.
     if (href === "/designers" && isOnCategoryRoute) return false;
-    return location.pathname === href || location.pathname.startsWith(href + "/");
+    const targetBase = englishPublicPath(href);
+    return basePath === targetBase || basePath.startsWith(targetBase + "/");
   };
   const [isOpen, setIsOpen] = useState(false);
   const [pendingSection, setPendingSection] = useState<string | null>(null);
@@ -748,7 +751,7 @@ const Navigation = (_props: NavigationProps) => {
         if (current) {
           // On /products-category/* the route owns the highlight (All Categories).
           // Don't let an in-page #designers section steal it.
-          if (window.location.pathname.startsWith("/products-category/")) {
+          if (englishPublicPath(window.location.pathname).startsWith("/products-category/")) {
             setActiveSection("");
           } else {
             setActiveSection(sectionToNav[current] ?? `#${current}`);
@@ -861,7 +864,7 @@ const Navigation = (_props: NavigationProps) => {
           setActiveMegaSub(null);
           setMegaMenuOpen(false);
           const target = categoryUrl(cat, null);
-          if (window.location.pathname === target) {
+          if (englishPublicPath(window.location.pathname) === target) {
             window.dispatchEvent(new CustomEvent("syncCategoryFilter", {
               detail: { category: cat, subcategory: null, source: "designers" },
             }));
@@ -888,7 +891,7 @@ const Navigation = (_props: NavigationProps) => {
                 setActiveMegaSub(sub);
                 setMegaMenuOpen(false);
                 const target = categoryUrl(cat, sub);
-                if (window.location.pathname === target) {
+                if (englishPublicPath(window.location.pathname) === target) {
                   window.dispatchEvent(new CustomEvent("syncCategoryFilter", {
                     detail: { category: cat, subcategory: sub, source: "designers" },
                   }));
@@ -1001,7 +1004,7 @@ const Navigation = (_props: NavigationProps) => {
     {anyDropdownOpen && (
       <NavigationBackdrop onDismiss={closeAllDropdowns} />
     )}
-    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={location.pathname === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
+    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
       <div className="mx-auto w-full max-w-[1500px] px-4 min-[360px]:px-6">
         {/* Mobile: single row */}

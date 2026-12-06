@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORY_LABELS, type JournalCategory } from "@/lib/journal";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
 
 interface FeaturedArticle {
   slug: string;
@@ -26,7 +27,7 @@ const FeaturedReadBanner = () => {
   // On journal/article pages the nav is position:sticky in normal flow, so we stay in flow.
   const isHomepage = location.pathname === "/" || location.pathname === "/zh";
   const isJournal = location.pathname.startsWith("/journal");
-  const isDesigners = location.pathname.startsWith("/designers");
+  const isDesigners = englishPublicPath(location.pathname).startsWith("/designers");
 
   useEffect(() => {
     // Defer the featured-article fetch off the LCP critical path — the banner

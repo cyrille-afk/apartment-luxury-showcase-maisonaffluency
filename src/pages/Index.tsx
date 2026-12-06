@@ -7,6 +7,7 @@ import { scrollToSection } from "@/lib/scrollToSection";
 import LazyOnVisible from "@/components/LazyOnVisible";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
 
 // Retry wrapper for dynamic imports — handles stale Vite chunks after HMR
 function lazyRetry(factory: () => Promise<{ default: React.ComponentType<any> }>) {
@@ -97,7 +98,7 @@ function parseSectionHash(hash: string): string | null {
  *  and the scroll target (#designers) exists for CategoryRoute's poller. */
 const isCategoryRoute = () =>
   typeof window !== "undefined" &&
-  /^\/products-category\//.test(window.location.pathname);
+  /^\/products-category\//.test(englishPublicPath(window.location.pathname));
 
 /** Global flag so components can skip entrance animations on deep-link */
 export const isDeepLink = () =>

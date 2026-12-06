@@ -79,8 +79,11 @@ describe('directory activity rules', () => {
   });
   it('counts only profile paths on public and Trade', () => {
     expect(profileSlug('/designers/michel-amar-studio')).toBe('michel-amar-studio');
+    expect(profileSlug('/zh/designers/michel-amar-studio')).toBe('michel-amar-studio');
     expect(profileSlug('/trade/gallery/michel-amar-studio')).toBe('michel-amar-studio');
     expect(profileSlug('/designers/michel-amar-studio/jules-lamp')).toBeNull();
+    expect(profileSlug('/zh/designers/michel-amar-studio/jules-lamp')).toBeNull();
     expect(profileSlug('/designers')).toBeNull();
+    expect(profileSlug('/zh/designers')).toBeNull();
   });
 });

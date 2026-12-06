@@ -2,6 +2,7 @@
 // sections can pick up the active filter from URL navigation even if they
 // missed the one-shot `syncCategoryFilter` event.
 import { categoryFromSlug, subcategoryFromSlugs } from "./categorySlugs";
+import { englishPublicPath } from "./publicLocalizedRoutes";
 
 export type PendingCategoryFilter = {
   category: string | null;
@@ -36,7 +37,7 @@ export function readPendingCategoryFilter(): PendingCategoryFilter {
   if (stored && (stored.category || stored.subcategory)) return stored;
 
   try {
-    const path = window.location.pathname;
+    const path = englishPublicPath(window.location.pathname);
     const m = path.match(/^\/products-category\/([^/]+)(?:\/([^/]+))?\/?$/);
     if (!m) return null;
     const cat = categoryFromSlug(m[1]);

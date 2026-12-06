@@ -55,4 +55,12 @@ describe("public Simplified Chinese localization", () => {
     ]);
     expect(curatingTeam.every((m) => Boolean(m.bioZh))).toBe(true);
   });
+
+  it("translates designer profile back and sort controls without touching English", () => {
+    expect(translatePublicText("zh-CN", "Default Sorting")).toBe("默认排序");
+    expect(translatePublicText("zh-CN", "Price: Low to High")).toBe("价格：从低到高");
+    expect(translatePublicText("zh-CN", "New Launch")).toBe("最新推出");
+    expect(translatePublicText("zh-CN", "Back to Product")).toBe("返回产品");
+    expect(translatePublicText("en", "Default Sorting")).toBe("Default Sorting");
+  });
 });

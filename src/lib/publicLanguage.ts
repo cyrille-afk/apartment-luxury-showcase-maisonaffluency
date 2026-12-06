@@ -620,6 +620,12 @@ const ZH_TEXT: Record<string, string> = {
   "Featured Read": "精选阅读",
   "Dismiss": "关闭",
   "Skip to main content": "跳转至主要内容",
+  "Back to Product": "返回产品",
+  "Back to Article": "返回文章",
+  "Default Sorting": "默认排序",
+  "Price: Low to High": "价格：从低到高",
+  "Price: High to Low": "价格：从高到低",
+  "New Launch": "最新推出",
 };
 
 export function translatePublicText(language: PublicLanguage, text: string): string {

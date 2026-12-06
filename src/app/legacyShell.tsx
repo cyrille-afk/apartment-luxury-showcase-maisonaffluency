@@ -1,6 +1,7 @@
 /* Shared route helpers and lazy page components ported from the pre-TanStack App.tsx. */
 import AdminOnly from "@/components/trade/AdminOnly";
 import { isCollectionLanding, isProductDetailPath, routeScrollBehavior, shouldResetRouteScroll } from "@/lib/collectionScrollPolicy";
+import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
 import { isTradeGalleryListing, readTradeGalleryState } from "@/lib/tradeGalleryState";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import LegacyRouteRedirect from "@/components/LegacyRouteRedirect";
@@ -399,7 +400,7 @@ export function ScrollToTopOnNavigate() {
     const state = location.state as { preserveScroll?: boolean; smoothScroll?: boolean } | null;
     if (state?.preserveScroll) return;
     const isLockedDesignersLanding =
-      location.pathname === "/designers" &&
+      englishPublicPath(location.pathname) === "/designers" &&
       !location.search &&
       (window.matchMedia?.("(max-width: 767px)").matches ||
         window.matchMedia?.("(display-mode: standalone)").matches ||
@@ -463,20 +464,23 @@ export function RouteScrollLockFailsafe() {
       window.addEventListener("resize", markFloatingWhatsAppWidgets);
     }
 
-    const isPublicProductDetail = /^\/designers\/[^/]+\/[^/]+\/?$/.test(location.pathname);
+    const basePath = englishPublicPath(location.pathname);
+    const isPublicProductDetail =
+      (/^\/designers\/[^/]+\/[^/]+\/?$/.test(basePath) && !/\/biography\/?$/.test(basePath)) ||
+      /^\/products\/[^/]+\/?$/.test(basePath);
     const isProductDetail =
       isPublicProductDetail;
     document.documentElement.classList.toggle("product-detail-root", isProductDetail);
     document.documentElement.classList.toggle("public-product-canvas", isPublicProductDetail);
-    if (location.pathname !== "/designers") releaseDesignersLandingScrollLock();
+    if (basePath !== "/designers") releaseDesignersLandingScrollLock();
     // Dark iOS chrome is opt-in for the hero + designers landing only. Any
     // other route must clear it, otherwise a leftover black canvas shows
     // behind the iOS toolbar (e.g. deep-linking into a designer profile from
     // a dark route whose unmount cleanup never ran).
     if (
-      location.pathname !== "/" &&
-      location.pathname !== "/designers" &&
-      location.pathname !== "/trade-program"
+      basePath !== "/" &&
+      basePath !== "/designers" &&
+      basePath !== "/trade-program"
     ) {
       clearDarkIosChrome();
     }
@@ -499,7 +503,7 @@ export function PreviewViewContinuity() {
   const location = useLocation();
   const anchorIdRef = useRef<string | undefined>(undefined);
 
-  const isLockedDesignersLanding = location.pathname === "/designers" && !location.search;
+  const isLockedDesignersLanding = englishPublicPath(location.pathname) === "/designers" && !location.search;
   const requiresStableTop = isCollectionLanding(location.pathname);
 
 

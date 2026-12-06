@@ -12,6 +12,9 @@ describe("Collection scroll ownership", () => {
     expect(isProductDetailPath("/trade/products/4c5447ce-abd1-4c16-80a7-c3c41738f7a8")).toBe(true);
     expect(isProductDetailPath("/trade/products/michel-amar-studio/puzzle-dining-table")).toBe(true);
     expect(isProductDetailPath("/designers/michel-amar-studio/jules-lamp")).toBe(true);
+    expect(isProductDetailPath("/zh/designers/michel-amar-studio/jules-lamp")).toBe(true);
+    expect(isProductDetailPath("/zh/products/jules-lamp")).toBe(true);
+    expect(isProductDetailPath("/zh/designers/michel-amar-studio/biography")).toBe(false);
     expect(isProductDetailPath("/trade/gallery/michel-amar-studio")).toBe(false);
   });
   it("resets repeated Collection navigation to the heading", () => {

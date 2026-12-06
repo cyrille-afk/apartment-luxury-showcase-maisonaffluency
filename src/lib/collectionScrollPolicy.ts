@@ -1,3 +1,5 @@
+import { englishPublicPath } from "./publicLocalizedRoutes";
+
 export function isCollectionLanding(pathname: string) {
   return pathname.replace(/\/+$/, "") === "/trade/the-collection";
 }
@@ -22,11 +24,11 @@ export function routeScrollBehavior(pathname: string, allowSmooth: boolean, prev
 /** Product detail pages must land instantly — a smooth scroll-to-top from a deep
  *  listing position reads as an "elevator" before the product appears. */
 export function isProductDetailPath(pathname: string) {
-  const p = pathname.replace(/\/+$/, "");
+  const p = englishPublicPath(pathname).replace(/\/+$/, "");
   return (
     /^\/trade\/products\/[^/]+(\/[^/]+)?$/.test(p) ||
     /^\/products\/[^/]+$/.test(p) ||
     /^\/product\/[^/]+$/.test(p) ||
-    /^\/designers\/[^/]+\/[^/]+$/.test(p)
+    (/^\/designers\/[^/]+\/[^/]+$/.test(p) && !p.endsWith("/biography"))
   );
 }

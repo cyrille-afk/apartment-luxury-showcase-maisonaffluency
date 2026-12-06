@@ -1201,7 +1201,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                 className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors font-body text-[11px] uppercase tracking-[0.15em]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Product
+                {t("Back to Product")}
               </Link>
             ) : fromJournal ? (
               <Link
@@ -1209,7 +1209,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                 className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors font-body text-[11px] uppercase tracking-[0.15em]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Article
+                {t("Back to Article")}
               </Link>
             ) : (
               <Link
@@ -1237,7 +1237,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                 className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors font-body text-[11px] uppercase tracking-[0.15em]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                {fromNewIn ? "New In" : "Designers"}
+                {t(fromNewIn ? "New In" : "Designers")}
               </Link>
             )}
           </div>
@@ -1518,16 +1518,16 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                     }
                     className="font-body text-[11px] uppercase tracking-[0.14em]"
                   >
-                    {c}
+                    {t(c)}
                   </DropdownMenuCheckboxItem>
                 ));
 
                 const sortOptions = (
                   <>
-                    <option value="default">Default Sorting</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="new">New Launch</option>
+                    <option value="default">{t("Default Sorting")}</option>
+                    <option value="price-asc">{t("Price: Low to High")}</option>
+                    <option value="price-desc">{t("Price: High to Low")}</option>
+                    <option value="new">{t("New Launch")}</option>
                   </>
                 );
 
@@ -1541,7 +1541,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                           className="inline-flex items-center gap-2 font-body text-[10px] uppercase tracking-widest text-foreground focus:outline-hidden disabled:opacity-40"
                         >
                           <SlidersHorizontal className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
-                          Filter
+                          {t("Filter")}
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="rounded-none">
                           {filterItems}
@@ -1555,12 +1555,12 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                         >
                           <span className="max-w-[38vw] truncate">
                             {sortMode === "price-asc"
-                              ? "Price: Low to High"
+                              ? t("Price: Low to High")
                               : sortMode === "price-desc"
-                                ? "Price: High to Low"
+                                ? t("Price: High to Low")
                                 : sortMode === "new"
-                                  ? "New Launch"
-                                  : "Default Sorting"}
+                                  ? t("New Launch")
+                                  : t("Default Sorting")}
                           </span>
                           <ChevronDown className="h-3 w-3 text-muted-foreground" strokeWidth={1} aria-hidden="true" />
                         </DropdownMenuTrigger>
@@ -1569,10 +1569,10 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                             value={sortMode}
                             onValueChange={(v) => setSortMode(v as typeof sortMode)}
                           >
-                            <DropdownMenuRadioItem value="default" className="font-body text-[11px] uppercase tracking-[0.14em]">Default Sorting</DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="price-asc" className="font-body text-[11px] uppercase tracking-[0.14em]">Price: Low to High</DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="price-desc" className="font-body text-[11px] uppercase tracking-[0.14em]">Price: High to Low</DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="new" className="font-body text-[11px] uppercase tracking-[0.14em]">New Launch</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value="default" className="font-body text-[11px] uppercase tracking-[0.14em]">{t("Default Sorting")}</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value="price-asc" className="font-body text-[11px] uppercase tracking-[0.14em]">{t("Price: Low to High")}</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value="price-desc" className="font-body text-[11px] uppercase tracking-[0.14em]">{t("Price: High to Low")}</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value="new" className="font-body text-[11px] uppercase tracking-[0.14em]">{t("New Launch")}</DropdownMenuRadioItem>
                           </DropdownMenuRadioGroup>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -1586,7 +1586,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                           disabled={categories.length === 0}
                           className="inline-flex items-center gap-2.5 font-body text-[11px] uppercase tracking-[0.18em] text-foreground hover:text-foreground/70 transition-colors disabled:opacity-40"
                         >
-                          Filter
+                          {t("Filter")}
                           <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1} aria-hidden="true" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" className="rounded-none">

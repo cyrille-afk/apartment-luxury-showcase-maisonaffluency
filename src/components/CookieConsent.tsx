@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
 import {
   ALLOW_ALL,
   DENY_ALL,
@@ -56,7 +57,7 @@ const CATEGORIES: {
 
 const shouldDeferOnDesignersMobileHero = (): boolean => {
   if (typeof window === "undefined") return false;
-  if (window.location.pathname !== "/designers") return false;
+  if (englishPublicPath(window.location.pathname) !== "/designers") return false;
   if (!window.matchMedia?.("(max-width: 767px)").matches) return false;
   const hero = document.getElementById("designers-hover-hero");
   if (!hero) return false;
