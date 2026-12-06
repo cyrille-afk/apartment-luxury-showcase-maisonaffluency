@@ -17,6 +17,30 @@ export interface Stage3Snapshot {
   days: Stage3Day[];
 }
 
+export interface OrdersPaidMonth { month: string; label: string; orders: number }
+export interface OrdersPaidSourceRow { month: string; order_count: number }
+
+// The existing admin RPC returns one row per month/source/currency. Only its
+// counts cross the server boundary; amounts and customer data never do.
+export function ordersPaidMonthly(rows: OrdersPaidSourceRow[], now = new Date()): OrdersPaidMonth[] {
+  const totals = new Map<string, number>();
+  for (const row of rows) {
+    const count = Number(row.order_count);
+    if (Number.isFinite(count) && count >= 0) totals.set(row.month, (totals.get(row.month) ?? 0) + count);
+  }
+  const current = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  return Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(current);
+    date.setUTCMonth(current.getUTCMonth() - (11 - index));
+    const month = date.toISOString().slice(0, 10);
+    return {
+      month,
+      label: new Intl.DateTimeFormat('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(date),
+      orders: totals.get(month) ?? 0,
+    };
+  });
+}
+
 const zero: Stage3Counts = {
   hotspotActivations: 0,
   hoverActivations: 0,

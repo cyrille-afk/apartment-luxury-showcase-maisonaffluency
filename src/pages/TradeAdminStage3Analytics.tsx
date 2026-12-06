@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { Link } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { ResponsiveContainer, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { ResponsiveContainer, LineChart, Line, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { ArrowLeft, MousePointerClick } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -31,6 +31,7 @@ function Dashboard() {
   const { totals } = data;
   const series = stage3DailySeries(data);
   const hasActivity = totals.hotspotActivations + totals.alternativeSelections + totals.completedSwaps > 0;
+  const paidOrdersTotal = data.ordersPaid.months.reduce((sum, month) => sum + month.orders, 0);
   const cards = [
     ['Hotspot activations', totals.hotspotActivations],
     ['Alternative selections', totals.alternativeSelections],
@@ -68,6 +69,22 @@ function Dashboard() {
         <Line type="monotone" dataKey="alternativeSelections" name="Alternative selections" stroke="hsl(var(--gold))" strokeWidth={2} />
         <Line type="monotone" dataKey="completedSwaps" name="Completed swaps" stroke="hsl(var(--primary))" strokeWidth={2} />
       </LineChart></ResponsiveContainer></div>
+    </section>
+    <section className="space-y-4 border-y border-border py-6" aria-labelledby="orders-paid-heading">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div><h2 id="orders-paid-heading" className="font-display text-xl">Orders paid each month</h2><p className="text-xs text-muted-foreground mt-2">Verified payment notices plus bank transfers marked paid · Live order records · UTC · Test payments excluded</p></div>
+        {!data.ordersPaid.error && <div className="text-right"><p className="text-xs text-muted-foreground">12-month total</p><p className="font-display text-2xl mt-1">{paidOrdersTotal}</p></div>}
+      </header>
+      {data.ordersPaid.error ? <p role="alert" className="text-sm text-destructive">{data.ordersPaid.error}</p> : <>
+        {!paidOrdersTotal && <p className="text-sm text-muted-foreground">No paid orders in the last 12 months.</p>}
+        <div className="h-64 w-full" aria-label="Monthly paid orders chart"><ResponsiveContainer><BarChart data={data.ordersPaid.months}>
+          <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 11 }} minTickGap={24} />
+          <YAxis allowDecimals={false} />
+          <Tooltip />
+          <Bar dataKey="orders" name="Orders paid" fill="hsl(var(--gold))" />
+        </BarChart></ResponsiveContainer></div>
+      </>}
     </section>
     <section className="grid md:grid-cols-2 gap-8 border-y border-border py-6">
       <div>

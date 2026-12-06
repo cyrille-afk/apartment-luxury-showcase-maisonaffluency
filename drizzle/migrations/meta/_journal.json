@@ -2549,6 +2549,13 @@
       "when": 1796079592403,
       "tag": "0363_project_quantities_into_viewing_room_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 364,
+      "version": "7",
+      "when": 1796537675190,
+      "tag": "0364_fix_paid_orders_monthly_currency",
+      "breakpoints": true
     }
   ]
 }

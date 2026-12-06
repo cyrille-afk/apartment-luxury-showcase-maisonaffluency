@@ -1,5 +1,10 @@
 # Roadmap
 
+## Monthly orders-paid trend
+- [x] Add a twelve-month Orders Paid chart to Stage 3 Engagement using the existing admin-checked payment-notice/bank-transfer aggregate, excluding test payments and omitting amounts/customer data.
+- [x] Verify monthly aggregation, zero-filled months, inline failure handling, admin authorization, build and real desktop/mobile rendering.
+- [x] Migration 0364 fixes the shared report's ambiguous currency column, restoring both the new trend and original paid-orders table. Sixteen focused tests pass; build OK. Real desktop/mobile charts show twelve count-only months, readable labels, no errors/overflow and an honest current total of 0 paid orders; the existing admin table also recovers. Orders paid each month is now directly visible and remains counted by project.order_paid.
+
 ## Stage 3 analytics dashboard
 - [x] Add an admin-only dated dashboard with daily hotspot activations, alternative selections and completed swaps.
 - [x] Show hover/touch and restore/inspection breakdowns without identities, prices, room/product names or credentials; verify tests and desktop/mobile access.
