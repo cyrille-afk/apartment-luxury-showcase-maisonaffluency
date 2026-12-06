@@ -14,11 +14,17 @@ import { Helmet } from "react-helmet-async";
 
 // Room hero assets reused from the header mega-menu so the shared link
 // preview shows the same vignette the navigation pathway advertises.
-import livingRoomVignette from "@/assets/living-room-hero.jpg";
-import diningRoomVignette from "@/assets/intimate-dining.jpg";
-import bedroomVignette from "@/assets/master-suite.jpg";
-import lightingVignette from "@/assets/dining-room.jpg";
-import officeVignette from "@/assets/home-office-desk.jpg";
+import livingRoomVignetteAsset from "@/assets/living-room-hero.jpg.asset.json";
+import diningRoomVignetteAsset from "@/assets/intimate-dining.jpg.asset.json";
+import bedroomVignetteAsset from "@/assets/master-suite.jpg.asset.json";
+import lightingVignetteAsset from "@/assets/dining-room.jpg.asset.json";
+import officeVignetteAsset from "@/assets/home-office-desk.jpg.asset.json";
+
+const livingRoomVignette = livingRoomVignetteAsset.url;
+const diningRoomVignette = diningRoomVignetteAsset.url;
+const bedroomVignette = bedroomVignetteAsset.url;
+const lightingVignette = lightingVignetteAsset.url;
+const officeVignette = officeVignetteAsset.url;
 
 /** Evocative "universe" name used in titles/descriptions per room. */
 const ROOM_UNIVERSES: Record<RoomSlug, string> = {

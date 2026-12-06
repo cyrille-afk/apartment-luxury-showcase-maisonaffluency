@@ -9,7 +9,7 @@
  * emailed to the buyer by the `send-proforma-invoice` function.
  */
 import jsPDF from "jspdf";
-import affluencyLogoUrl from "@/assets/affluency-quote-logo.jpg";
+import affluencyLogoUrlAsset from "@/assets/affluency-quote-logo.jpg.asset.json";
 import {
   CORPORATE_IDENTITY,
   type PaymentDetailRow,
@@ -17,6 +17,8 @@ import {
 } from "@/config/tradePaymentChannels";
 import { calculateCeilingBudget, type CeilingBudgetInput } from "@/lib/ceilingBudget";
 import { formatPdfDate, formatPdfMoney, type PdfLocalePreset } from "@/lib/pdfFormatting";
+
+const affluencyLogoUrl = affluencyLogoUrlAsset.url;
 
 const FG = [26, 26, 26] as const;
 const MUTED = [110, 110, 110] as const;

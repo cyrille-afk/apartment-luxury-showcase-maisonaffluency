@@ -3,8 +3,10 @@ import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import affluencyLogo from "@/assets/affluency-logo-full.jpeg";
+import affluencyLogoAsset from "@/assets/affluency-logo-full.jpeg.asset.json";
 import { redeemViewingRoomAccess, requestViewingRoomEmailCode, verifyViewingRoomEmailCode } from "@/lib/viewingRoom.functions";
+
+const affluencyLogo = affluencyLogoAsset.url;
 
 type GateStep = "code" | "request" | "verify";
 

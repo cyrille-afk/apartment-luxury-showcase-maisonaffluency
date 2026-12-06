@@ -291,11 +291,11 @@ const VIDEO_POSTER_FALLBACKS: Record<string, string> = {
   "https://youtu.be/OaRgw7VoeY0":
     "https://res.cloudinary.com/dif1oamtj/image/upload/v1774856563/Screen_Shot_2026-03-30_at_3.41.52_PM_sezoxs.png",
   "https://www.youtube.com/watch?v=hQ0_HOzRKwI":
-    "/images/lbv-dior-poster.jpg",
+    "/__l5e/assets-v1/37d2d036-73b8-42d6-8ec2-bdc3d0384918/lbv-dior-poster.jpg",
   "https://youtu.be/6o-b80DxkzE":
-    "/images/alex-proba-second-studio-poster.jpg",
+    "/__l5e/assets-v1/44bbe496-77b8-48b7-8368-1801ccf688de/alex-proba-second-studio-poster.jpg",
   "https://www.youtube.com/watch?v=6o-b80DxkzE":
-    "/images/alex-proba-second-studio-poster.jpg",
+    "/__l5e/assets-v1/44bbe496-77b8-48b7-8368-1801ccf688de/alex-proba-second-studio-poster.jpg",
   "https://www.youtube.com/watch?v=aXUsRNl_FqI":
     "/images/valeria-nascimento-video-poster.jpg",
   "https://youtu.be/aXUsRNl_FqI":

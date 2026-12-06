@@ -1,13 +1,21 @@
 // Shared "Shop By Room" preview scenes — consumed by the header mega-menu
 // preview panel and the dedicated Room Experience landing page so both show
 // the same vignette, hotspot, and curated alternatives.
-import livingRoomHero from "@/assets/living-room-hero.jpg";
-import officeHero from "@/assets/home-office-desk.jpg";
-import diningRoomHero from "@/assets/intimate-dining.jpg";
-import bedroomHero from "@/assets/master-suite.jpg";
-import marbleCoffeeTable from "@/assets/curators-picks/adam-courts-void-table.jpg";
-import sculpturalCoffeeTable from "@/assets/curators-picks/noe-mineral-flower-coffee-table.png";
-import woodCoffeeTable from "@/assets/curators-picks/man-of-parts-coffee-table.png";
+import livingRoomHeroAsset from "@/assets/living-room-hero.jpg.asset.json";
+import officeHeroAsset from "@/assets/home-office-desk.jpg.asset.json";
+import diningRoomHeroAsset from "@/assets/intimate-dining.jpg.asset.json";
+import bedroomHeroAsset from "@/assets/master-suite.jpg.asset.json";
+import marbleCoffeeTableAsset from "@/assets/curators-picks/adam-courts-void-table.jpg.asset.json";
+import sculpturalCoffeeTableAsset from "@/assets/curators-picks/noe-mineral-flower-coffee-table.png.asset.json";
+import woodCoffeeTableAsset from "@/assets/curators-picks/man-of-parts-coffee-table.png.asset.json";
+
+const livingRoomHero = livingRoomHeroAsset.url;
+const officeHero = officeHeroAsset.url;
+const diningRoomHero = diningRoomHeroAsset.url;
+const bedroomHero = bedroomHeroAsset.url;
+const marbleCoffeeTable = marbleCoffeeTableAsset.url;
+const sculpturalCoffeeTable = sculpturalCoffeeTableAsset.url;
+const woodCoffeeTable = woodCoffeeTableAsset.url;
 
 export interface RoomScenePiece {
   src: string;

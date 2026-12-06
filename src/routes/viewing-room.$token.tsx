@@ -9,10 +9,12 @@ import { ViewingRoomAccessGate } from "@/components/trade/ViewingRoomAccessGate"
 import ViewingRoomCollectionCard from "@/components/trade/ViewingRoomCollectionCard";
 import { residenceArea, residenceDisplaySpecs } from "@/lib/viewingRoomPresentation";
 import { viewingRoomAccessToken, isLegacyViewingRoomLink, isShortViewingRoomCode } from "@/lib/viewingRoomLink";
-import affluencyLogo from "@/assets/affluency-logo-full.jpeg";
+import affluencyLogoAsset from "@/assets/affluency-logo-full.jpeg.asset.json";
 import { readViewingRoomReturn } from "@/lib/viewingRoomLink";
 import { siteBuildLabel } from "@/lib/siteVersion";
 import { useAuth } from "@/hooks/useAuth";
+
+const affluencyLogo = affluencyLogoAsset.url;
 const Viewer = lazy(() => import("@/components/trade/visualiser/ViewingRoomExperience"));
 const roomQuery = (token: string) => queryOptions({ queryKey: ["developer-viewing-room", token], queryFn: () => getViewingRoom({ data: { token } }), retry: false, staleTime: 0, refetchInterval: 15000, refetchIntervalInBackground: true, refetchOnWindowFocus: "always" });
 

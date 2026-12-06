@@ -5,7 +5,9 @@ import { Loader2 } from "lucide-react";
 import { GUIDE_LOADERS, GUIDE_SLUG_ALIASES } from "./guides/registry";
 import { trackEvent } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
-import logoMark from "@/assets/maison-affluency-mark.jpg";
+import logoMarkAsset from "@/assets/maison-affluency-mark.jpg.asset.json";
+
+const logoMark = logoMarkAsset.url;
 
 export default function TradeGuideDetail() {
   const { slug } = useParams();

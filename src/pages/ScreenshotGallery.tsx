@@ -12,13 +12,13 @@ interface ScreenshotItem {
 
 const SCREENSHOTS: ScreenshotItem[] = [
   {
-    src: "/designers-hero-lock/mobile-current.png",
+    src: "/__l5e/assets-v1/fb0a2e5b-1f75-4222-acab-4b8be564d368/mobile-current.png",
     filename: "mobile-current.png",
     deviceLabel: "Mobile — 393px",
     description: "Current build, captured 2026-10-11 (Directory search bottom-right)",
   },
   {
-    src: "/designers-hero-lock/desktop-current.png",
+    src: "/__l5e/assets-v1/722b938a-ab48-4880-a46a-f0a199b781e3/desktop-current.png",
     filename: "desktop-current.png",
     deviceLabel: "Desktop — 1440px",
     description: "Current build, captured 2026-10-11",

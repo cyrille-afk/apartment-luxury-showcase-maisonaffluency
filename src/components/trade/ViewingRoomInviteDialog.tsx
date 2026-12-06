@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import affluencyLogo from "@/assets/affluency-logo-full.jpeg";
+import affluencyLogoAsset from "@/assets/affluency-logo-full.jpeg.asset.json";
+
+const affluencyLogo = affluencyLogoAsset.url;
 
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 

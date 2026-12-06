@@ -4,9 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProjectWorkspace } from "@/contexts/ProjectWorkspaceContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import affluencyLogo from "@/assets/affluency-quote-logo.jpg";
+import affluencyLogoAsset from "@/assets/affluency-quote-logo.jpg.asset.json";
 import { quoteBrandingStorageKey, resolveQuoteBranding, type QuoteFolderBranding } from "@/lib/quoteBranding";
 import type { Studio } from "@/hooks/useStudio";
+
+const affluencyLogo = affluencyLogoAsset.url;
 
 export function useQuoteBranding(quoteId: string, projectId: string | null, userId: string | undefined, studio: Studio | null, enabled = true) {
   const workspace = useProjectWorkspace();

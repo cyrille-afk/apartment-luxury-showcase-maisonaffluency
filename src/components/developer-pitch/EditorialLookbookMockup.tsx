@@ -1,6 +1,9 @@
 import { Box, ArrowLeftRight, ChevronDown, X, Check } from 'lucide-react';
-import sandy from '@/assets/curators-picks/man-of-parts-sandy-cove-sofa.png';
-import rua from '@/assets/curators-picks/man-of-parts-rua-leblon.png';
+import sandyAsset from '@/assets/curators-picks/man-of-parts-sandy-cove-sofa.png.asset.json';
+import ruaAsset from '@/assets/curators-picks/man-of-parts-rua-leblon.png.asset.json';
+
+const sandy = sandyAsset.url;
+const rua = ruaAsset.url;
 
 /** Presentation-only composite: catalogue photography, not a live guest session. */
 export function EditorialLookbookMockup() {

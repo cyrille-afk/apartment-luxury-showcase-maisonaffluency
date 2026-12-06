@@ -10,8 +10,8 @@ declare module "react" {
 import * as THREE from "three";
 import { OAK_TILE_SIZE_M, OAK_ROUGHNESS } from "@/lib/visualiserSurfacePatterns";
 import { useProceduralMaps } from "./ProceduralWallMaterial";
-import cementImage from "@/assets/room-micro-cement.jpg";
-import woolImage from "@/assets/cream-wool-rug.jpg";
+import cementImageAsset from "@/assets/room-micro-cement.jpg.asset.json";
+import woolImageAsset from "@/assets/cream-wool-rug.jpg.asset.json";
 import { roundedRugGeometry, RUG_TOP_Y } from "@/lib/visualiserRug";
 import { rugYaw } from "@/lib/visualiserRugRotation";
 import { berberWeaveHeight, usesPilePhotograph } from "@/lib/visualiserRugWeave";
@@ -26,6 +26,9 @@ import ArchitecturalShadowGap from "./ArchitecturalShadowGap";
 import { ARCHITECTURAL_RENDERING as R } from "@/lib/visualiserArchitecturalRendering";
 import { GROUND_LAYERS, GROUND_OVERLAY_OFFSET } from "@/lib/visualiserGroundLayers";
 import type { CeilingSettings } from "@/lib/visualiserCeilingSettings";
+
+const cementImage = cementImageAsset.url;
+const woolImage = woolImageAsset.url;
 
 /** Isolate UV repeats and linear data maps from the shared image cache. */
 function useSurfaceMaps(url: string, repeat: number, polished: boolean, glare = 50, repeatY = repeat) {

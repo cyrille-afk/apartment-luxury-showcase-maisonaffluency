@@ -1,5 +1,5 @@
 import { downloadDocumentPdf } from "@/lib/appPdfDownload";
-import coverLogo from "@/assets/affluency-quote-logo.jpg";
+import coverLogoAsset from "@/assets/affluency-quote-logo.jpg.asset.json";
 import { Helmet } from "react-helmet-async";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { replacementCandidates, type ReplacementProduct } from "@/lib/specSheetReplacement";
@@ -29,6 +29,8 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { Check, FileDown, ImageIcon, Search, Upload, X, Replace } from "lucide-react";
+
+const coverLogo = coverLogoAsset.url;
 
 /* ------------------------------------------------------------------ */
 /* Types & constants                                                   */

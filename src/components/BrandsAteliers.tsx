@@ -165,8 +165,11 @@ const martaSalaElisabeth = cloudinaryUrl("Screen_Shot_2026-02-26_at_8.04.52_AM_f
 const martaSalaMurena = cloudinaryUrl("Screen_Shot_2026-03-05_at_6.44.00_PM_xkggyx", { width: 1200, quality: "auto:good", crop: "fill" });
 
 // Ozone Light Curators' Picks image
-import ozoneClassiqueV from "@/assets/curators-picks/ozone-classique-v.jpg";
-import ozoneBrasiliaPl from "@/assets/curators-picks/ozone-brasilia-pl.jpg";
+import ozoneClassiqueVAsset from "@/assets/curators-picks/ozone-classique-v.jpg.asset.json";
+import ozoneBrasiliaPlAsset from "@/assets/curators-picks/ozone-brasilia-pl.jpg.asset.json";
+
+const ozoneClassiqueV = ozoneClassiqueVAsset.url;
+const ozoneBrasiliaPl = ozoneBrasiliaPlAsset.url;
 
 
 // Atelier-only Curators' Picks data (for brands not in FeaturedDesigners or Collectibles)

@@ -12,8 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { clearDarkIosChrome, setImageIosChrome } from "@/lib/iosChrome";
 
 import { optimizeImageUrl } from "@/lib/cloudinary-optimize";
-import tradeClientAdvisorImg from "@/assets/trade-client-advisor.jpg";
-import projectFoldersImg from "@/assets/benefit-project-folders.jpg";
+import tradeClientAdvisorImgAsset from "@/assets/trade-client-advisor.jpg.asset.json";
+import projectFoldersImgAsset from "@/assets/benefit-project-folders.jpg.asset.json";
 const studioBeforeImgFallback = "https://res.cloudinary.com/dif1oamtj/image/upload/v1773976063/Screen_Shot_2026-03-20_at_11.05.23_AM_fo0aaz.png";
 const studioAfterImgFallback = "https://res.cloudinary.com/dif1oamtj/image/upload/v1773975478/Screen_Shot_2026-03-20_at_10.57.13_AM_yiqv4q.png";
 import { loadHeroOverrides, getHeroCacheEntry } from "@/components/trade/SectionHero";
@@ -23,6 +23,9 @@ import Turnstile from "@/components/Turnstile";
 import ShippingTermsExplainer from "@/components/trade/ShippingTermsExplainer";
 import { MoodboardControls, MoodboardResults, useMoodboardSourcing } from "@/components/trade/OneClickMoodboard";
 import { getTradeProgramShareUrl, TRADE_PROGRAM_SHARE_IMAGE } from "@/lib/tradeShareUrl";
+
+const tradeClientAdvisorImg = tradeClientAdvisorImgAsset.url;
+const projectFoldersImg = projectFoldersImgAsset.url;
 // Guarded share URL: falls back to the static OG bridge unless the clean route is
 // verified to serve Trade Program tags to crawlers (see src/lib/tradeShareUrl.ts).
 const TRADE_PROGRAM_SHARE_URL = getTradeProgramShareUrl();

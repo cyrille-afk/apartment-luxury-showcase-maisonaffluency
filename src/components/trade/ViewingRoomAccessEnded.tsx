@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { ArrowRight, Check, Copy, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import affluencyLogo from "@/assets/affluency-logo-full.jpeg";
+import affluencyLogoAsset from "@/assets/affluency-logo-full.jpeg.asset.json";
+
+const affluencyLogo = affluencyLogoAsset.url;
 
 export const VIEWING_ROOM_CONTACT_EMAIL = "concierge@maisonaffluency.com";
 

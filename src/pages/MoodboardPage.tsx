@@ -1,7 +1,9 @@
 import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import OneClickMoodboard from "@/components/trade/OneClickMoodboard";
-import heroImage from "@/assets/moodboard-hero.jpg";
+import heroImageAsset from "@/assets/moodboard-hero.jpg.asset.json";
+
+const heroImage = heroImageAsset.url;
 
 const FOOTER_LINKS = [
   { label: "About Us", to: "/journal" },

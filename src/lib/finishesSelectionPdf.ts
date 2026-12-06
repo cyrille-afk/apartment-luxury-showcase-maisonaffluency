@@ -10,8 +10,10 @@
  * Pure client-side via jsPDF so no print dialog chrome is injected.
  */
 import jsPDF from "jspdf";
-import affluencyLogoUrl from "@/assets/affluency-quote-logo.jpg";
+import affluencyLogoUrlAsset from "@/assets/affluency-quote-logo.jpg.asset.json";
 import { optimizeImageUrl } from "@/lib/cloudinary-optimize";
+
+const affluencyLogoUrl = affluencyLogoUrlAsset.url;
 
 export interface FinishSwatch {
   name: string;

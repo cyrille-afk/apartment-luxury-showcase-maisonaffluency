@@ -41,10 +41,10 @@ import {
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP } from "@/lib/productTaxonomy";
 import { categoryUrl } from "@/lib/categorySlugs";
-import livingRoomAmbient from "@/assets/living-room-hero.jpg";
-import diningRoomAmbient from "@/assets/dining-room.jpg";
-import intimateDiningAmbient from "@/assets/intimate-dining.jpg";
-import calmingBedroomAmbient from "@/assets/master-suite.jpg";
+import livingRoomAmbientAsset from "@/assets/living-room-hero.jpg.asset.json";
+import diningRoomAmbientAsset from "@/assets/dining-room.jpg.asset.json";
+import intimateDiningAmbientAsset from "@/assets/intimate-dining.jpg.asset.json";
+import calmingBedroomAmbientAsset from "@/assets/master-suite.jpg.asset.json";
 import { useRoomPreviewScene, useWarmRoomPreviewScenes } from "@/hooks/useRoomPreviewScene";
 import type { RoomPreviewScene } from "@/lib/roomPreviewScenes";
 import { useDbCuratorPicks, useMasterCatalogRawCount } from "@/hooks/useDbCuratorPicks";
@@ -62,6 +62,11 @@ import CartNavButton from "@/components/CartNavButton";
 import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { isPublicHomePath } from "@/lib/publicLanguage";
+
+const livingRoomAmbient = livingRoomAmbientAsset.url;
+const diningRoomAmbient = diningRoomAmbientAsset.url;
+const intimateDiningAmbient = intimateDiningAmbientAsset.url;
+const calmingBedroomAmbient = calmingBedroomAmbientAsset.url;
 const logoIcon = cloudinaryUrl("affluency-logo-icon_mpchum", { width: 200, quality: "auto", crop: "fill" });
 
 type RoomNavKey = "living" | "dining" | "bedroom" | "lighting" | "office" | "decor";

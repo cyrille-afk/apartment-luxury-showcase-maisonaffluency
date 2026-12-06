@@ -31,8 +31,11 @@ import { useTierVolumeLocale } from "@/hooks/useTierVolumeLocale";
 import { useStudio } from "@/hooks/useStudio";
 import { isSampleProject } from "@/lib/onboardingProject";
 import { Button } from "@/components/ui/button";
-import dashboard3dStudioImage from "@/assets/dashboard-3d-style-neutrals.jpg";
-import dashboardWalkthroughImage from "@/assets/studio-after-render.jpg";
+import dashboard3dStudioImageAsset from "@/assets/dashboard-3d-style-neutrals.jpg.asset.json";
+import dashboardWalkthroughImageAsset from "@/assets/studio-after-render.jpg.asset.json";
+
+const dashboard3dStudioImage = dashboard3dStudioImageAsset.url;
+const dashboardWalkthroughImage = dashboardWalkthroughImageAsset.url;
 
 interface BrandFolder {
   brand_name: string;

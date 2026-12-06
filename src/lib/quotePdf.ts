@@ -16,7 +16,7 @@
  */
 import jsPDF from "jspdf";
 import { productAttribution } from "./productAttribution";
-import affluencyLogoUrl from "@/assets/affluency-quote-logo.jpg";
+import affluencyLogoUrlAsset from "@/assets/affluency-quote-logo.jpg.asset.json";
 import { optimizeImageUrl } from "@/lib/cloudinary-optimize";
 import { appendHkDapPage, type HkDapPageArgs } from "@/lib/hkDapPdf";
 import { appendUkDdpPage, type UkDdpPageArgs } from "@/lib/ukDdpPdf";
@@ -27,6 +27,8 @@ import { formatPdfDate, formatPdfMoney, type PdfLocalePreset } from "@/lib/pdfFo
 import { getQuoteBankTransfer } from "@/config/quoteBankTransfer";
 import { displayNameForContact } from "@/lib/quoteContact";
 import type { QuoteFreightAudit } from "@/lib/quoteFreightBreakdown";
+
+const affluencyLogoUrl = affluencyLogoUrlAsset.url;
 
 // Maison palette — matches studio-guide / UK DDP PDFs
 const JADE = [12, 49, 47] as const;        // #0C312F

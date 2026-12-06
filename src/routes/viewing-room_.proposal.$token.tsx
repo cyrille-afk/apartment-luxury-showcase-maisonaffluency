@@ -9,7 +9,9 @@ import { proposalConfiguredTotal, proposalSelectedFinishes } from "@/lib/viewing
 import { formatPdfDate, formatPdfMoney } from "@/lib/pdfFormatting";
 import { productAttribution } from "@/lib/productAttribution";
 import { viewingRoomLeadTime } from "@/lib/viewingRoom";
-import affluencyLogo from "@/assets/affluency-logo-full.jpeg";
+import affluencyLogoAsset from "@/assets/affluency-logo-full.jpeg.asset.json";
+
+const affluencyLogo = affluencyLogoAsset.url;
 
 const proposalQuery = (shareToken: string) =>
   queryOptions({

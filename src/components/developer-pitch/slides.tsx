@@ -6,12 +6,15 @@ import logo from '@/assets/developer-pitch/cipriani-logo-raster.asset.json';
 import manager from '@/assets/developer-pitch/manager-specs-usd150.asset.json';
 import residences from '@/assets/developer-pitch/residences-readable.asset.json';
 import mark from '@/assets/developer-pitch/affluency-mark.asset.json';
-import sandy from '@/assets/curators-picks/man-of-parts-sandy-cove-sofa.png';
-import rua from '@/assets/curators-picks/man-of-parts-rua-leblon.png';
+import sandyAsset from '@/assets/curators-picks/man-of-parts-sandy-cove-sofa.png.asset.json';
+import ruaAsset from '@/assets/curators-picks/man-of-parts-rua-leblon.png.asset.json';
 const yoma = 'https://res.cloudinary.com/dif1oamtj/image/upload/w_900,q_auto:good,f_auto/v1780485285/kerstens_yoma_2692-2692_zfyrbw.jpg';
 import { SlideFrame } from './SlideFrame';
 import { EditorialLookbookMockup } from './EditorialLookbookMockup';
 import { PARTNERSHIP_INQUIRY_EMAIL } from '@/lib/partnershipInquiry';
+
+const sandy = sandyAsset.url;
+const rua = ruaAsset.url;
 
 export const slideTitles = [
   'Turnkey Collectible Interiors', 'Two Worlds, One Turnkey Experience', 'The Developer’s Vested Interest', 'The 4-Stage Partnership Workflow',
