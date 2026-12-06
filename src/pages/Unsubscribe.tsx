@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "@/lib/router-compat";
+import { Link, useSearchParams } from "@/lib/router-compat";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const Unsubscribe = () => {
@@ -52,6 +53,15 @@ const Unsubscribe = () => {
             </button>
           </div>
         )}
+        <div className="pt-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 font-body text-xs uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Home
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { z } from "zod";
-import { Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Lock, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "Please enter your full name").max(120),
@@ -19,6 +22,7 @@ const CollectorSignup = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = usePublicLanguage();
 
   const [status, setStatus] = useState<"idle" | "submitting" | "existing" | "submitted">("idle");
   const [existingStatus, setExistingStatus] = useState<string | null>(null);
@@ -95,9 +99,20 @@ const CollectorSignup = () => {
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
-      <div className="min-h-screen bg-background">
-        <div className="max-w-2xl mx-auto px-6 py-16">
-          <div className="mb-8">
+      <div className="min-h-screen bg-background text-foreground flex flex-col">
+        <Navigation />
+
+        <main className="flex-1 w-full">
+          <div className="max-w-2xl mx-auto px-6 pt-[calc(var(--header-h)+2rem)] pb-16 md:pb-24">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {t("Back to Gallery")}
+            </Link>
+
+            <div className="mb-8">
             <div className="inline-flex items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full border border-primary/20 bg-primary/5">
               <ShieldCheck className="h-3 w-3 text-primary" />
               <span className="font-body text-[10px] uppercase tracking-[0.12em] text-primary">By Application</span>
@@ -202,7 +217,10 @@ const CollectorSignup = () => {
               </p>
             </form>
           )}
-        </div>
+          </div>
+        </main>
+
+        <Footer />
       </div>
     </>
   );
