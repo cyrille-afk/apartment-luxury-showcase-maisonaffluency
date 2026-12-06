@@ -33,6 +33,7 @@ import { useShippingDestination } from "@/lib/shippingDestination";
 import { ECART_REEDITION_LABEL, formatCuratorialEditionLine, isEcartReedition, getHouseEditionLabel, profileEditionLine } from "@/lib/editionLabel";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { translatePublicPrice } from "@/lib/publicLanguage";
+import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
 
 const transition: Transition = { duration: 0.7, ease: [0.16, 1, 0.3, 1] };
 
@@ -85,6 +86,7 @@ interface NewInSpotlightProps {
 
 const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", profileOnly = false, picksOverride, brandLabelOverride, pickDesignerSlugOverride, relatedPicksOverride, pageDesignerName }: NewInSpotlightProps) => {
   const { language, t } = usePublicLanguage();
+  const { content: localizedContent } = useDesignerContentTranslation(designer);
   const navigate = useNavigate();
   const location = useLocation();
   const portraitHref = `${location.pathname.startsWith("/trade/") ? "/trade/gallery" : "/designers"}/${designer.slug}/biography`;
@@ -207,8 +209,8 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
   // Extract only the first renderable paragraph from the biography
   // (the field contains media URLs, pipe-separated metadata, etc.)
   const firstBioParagraph = useMemo(() => {
-    if (!designer.biography) return "";
-    const blocks = designer.biography.split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
+    if (!localizedContent.biography) return "";
+    const blocks = localizedContent.biography.split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
     let text = "";
     for (const block of blocks) {
       const firstToken = block.split(/\s*\|\s*/)[0]?.trim() || "";
@@ -224,7 +226,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
       text = text.slice(0, idx + breakAfter.length);
     }
     return text;
-  }, [designer.biography]);
+  }, [localizedContent.biography]);
 
   const renderCuratorsPicksSection = ({
     barClassName = "mb-6",

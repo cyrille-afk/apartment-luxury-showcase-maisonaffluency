@@ -74,6 +74,9 @@ serve(async (req) => {
 RULES:
 - Preserve all Markdown formatting (line breaks, italics with _underscores_, bold, lists).
 - Preserve all template placeholders exactly as written, including: {first_name_comma}, {first_name}, {concierge_name}. Do not translate or modify them.
+- Preserve every token matching __MA_PROTECTED_0000__ exactly once and exactly as written; never translate, renumber, omit or duplicate it.
+- Preserve HTML/Markdown tags, URLs and media-pipe structure exactly. Translate only visible prose and captions.
+- Keep every designer, maker, brand, product, collection and artwork name in its original published language and spelling.
 - Keep brand names like "Maison Affluency", "AI Trade Concierge", "Concierge", "tearsheet", "brief", "Gallery" in the original language unless naturally translated.
 - Output ONLY the translated text — no quotes, no commentary, no preamble.`;
 

@@ -2556,6 +2556,13 @@
       "when": 1796537675190,
       "tag": "0364_fix_paid_orders_monthly_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 365,
+      "version": "7",
+      "when": 1796547197298,
+      "tag": "0365_designer_simplified_chinese_translations",
+      "breakpoints": true
     }
   ]
 }

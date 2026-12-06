@@ -56,6 +56,7 @@ import { recoverDesignerEditorDraft } from "./designerEditorRecovery";
 import AdminPriceHistory from "@/components/admin/AdminPriceHistory";
 import { priceDifferences, startPriceAttempt, finishPriceAttempt, type PriceSnapshot } from "@/lib/adminPriceHistory";
 import { completePriceSave, PRICE_EDITOR_FIELDS, type PriceSaveState } from "@/lib/priceSaveFeedback";
+import { translateDesignerProfilesToChinese, type DesignerTranslationProgress } from "@/lib/designerContentTranslationBatch";
 
 const EditorialBiography = lazy(() => import("@/components/EditorialBiography"));
 
@@ -2348,6 +2349,7 @@ const TradeDesignersAdmin = () => {
   const [previewMobile, setPreviewMobile] = useState(false);
   const [previewDebug, setPreviewDebug] = useState(false);
   const [visibleRowCount, setVisibleRowCount] = useState(INITIAL_DESIGNER_ROWS);
+  const [chineseProgress, setChineseProgress] = useState<DesignerTranslationProgress>({ running: false, completed: 0, total: 0, failed: 0 });
 
   // Synchronous, cheap persistence of the navigation state. Runs on every
   // change (no debounce) so the open designer survives any reload — including
@@ -2446,7 +2448,7 @@ const TradeDesignersAdmin = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("designers")
-        .select("id, slug, name, display_name, specialty, biography, philosophy, notable_works, image_url, hero_image_url, source, is_published, trade_only, biography_images, links, instagram_handle, instagram_handle_2, parent_badge_label, max_trade_discount");
+        .select("id, slug, name, display_name, founder, specialty, biography, philosophy, notable_works, image_url, hero_image_url, source, is_published, trade_only, biography_images, links, instagram_handle, instagram_handle_2, parent_badge_label, max_trade_discount");
       if (error) throw error;
       return (data || [])
         .map((row) => ({
@@ -2461,6 +2463,23 @@ const TradeDesignersAdmin = () => {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
   });
+
+  const handleChineseTranslation = async () => {
+    if (chineseProgress.running) return;
+    setChineseProgress({ running: true, completed: 0, total: 0, failed: 0 });
+    try {
+      const result = await translateDesignerProfilesToChinese(designers, setChineseProgress);
+      toast({
+        title: result.failed.length ? "Chinese translation partially completed" : "Chinese profiles saved",
+        description: `${result.translated} translated · ${result.skipped} unchanged${result.failed.length ? ` · ${result.failed.length} need retry` : ""}`,
+        variant: result.failed.length ? "destructive" : "default",
+      });
+      await queryClient.invalidateQueries({ queryKey: ["designer-content-translation"] });
+    } catch (error) {
+      toast({ title: "Chinese translation could not start", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+      setChineseProgress((current) => ({ ...current, running: false }));
+    }
+  };
 
   // Once designers are loaded, scroll the previously expanded row into view
   // so returning from another page lands you exactly where you left off.
@@ -2783,14 +2802,26 @@ const TradeDesignersAdmin = () => {
       </Helmet>
 
       <div className="space-y-6">
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h1 className="font-display text-2xl tracking-wide">Designer Editor</h1>
             <p className="text-sm text-muted-foreground mt-1">
               {designers.length} designers · Search, filter, and edit biographies inline.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleChineseTranslation()}
+              disabled={chineseProgress.running || designers.length === 0}
+              className="h-auto gap-1.5 px-3 py-1.5 text-xs font-body"
+              title="Translate changed designer biographies into Simplified Chinese; designer and product names stay unchanged"
+            >
+              {chineseProgress.running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+              {chineseProgress.running ? `中文 ${chineseProgress.completed}/${chineseProgress.total}` : "Translate Chinese"}
+            </Button>
             <AdminPriceHistory />
             {(() => {
               const expanded = designers.find((d) => d.id === expandedId);

@@ -3712,6 +3712,51 @@ export type Database = {
         }
         Relationships: []
       }
+      designer_content_translations: {
+        Row: {
+          biography: string | null
+          created_at: string
+          designer_id: string
+          locale: string
+          notable_works: string | null
+          philosophy: string | null
+          source_hash: string
+          specialty: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          biography?: string | null
+          created_at?: string
+          designer_id: string
+          locale: string
+          notable_works?: string | null
+          philosophy?: string | null
+          source_hash: string
+          specialty?: string | null
+          updated_at?: string
+        }
+        Update: {
+          biography?: string | null
+          created_at?: string
+          designer_id?: string
+          locale?: string
+          notable_works?: string | null
+          philosophy?: string | null
+          source_hash?: string
+          specialty?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "designer_content_translations_designer_id_fkey"
+            columns: ["designer_id"]
+            isOneToOne: false
+            referencedRelation: "designers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       designer_curator_picks: {
         Row: {
           allocation_unit_cap: number

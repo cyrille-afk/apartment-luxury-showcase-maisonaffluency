@@ -7,6 +7,7 @@ import { optimizeImageUrl } from "@/lib/cloudinary-optimize";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { biographyPictureGroups } from "@/lib/biographyPictureGroups";
 import { placeCtaAfterParagraph, type CtaPlacement } from "@/lib/biographyCtaPlacement";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import {
   renderParagraph,
   parseMediaLine,
@@ -271,6 +272,7 @@ export default function EditorialBiographyColumns({
   closePortraitLabel?: string;
   onClosePortrait?: () => void;
 }) {
+  const { t } = usePublicLanguage();
   const blocks = toBlocks(biography, biographyImages);
   const isMobile = useIsMobile();
 
@@ -366,7 +368,7 @@ export default function EditorialBiographyColumns({
               {showCollectionCta && collectionCtaHref && (
                 <div className="flex justify-center">
                   <Link to={collectionCtaHref} className="inline-flex items-center gap-3 border border-foreground/20 px-7 py-3 text-foreground/70 hover:text-foreground transition-colors">
-                    <span className="font-body text-[10px] uppercase tracking-[0.34em]">{collectionCtaLabel}</span>
+                    <span className="font-body text-[10px] uppercase tracking-[0.34em]">{t(collectionCtaLabel)}</span>
                     <ArrowRight className="h-3 w-3" strokeWidth={1.25} />
                   </Link>
                 </div>
@@ -441,7 +443,7 @@ export default function EditorialBiographyColumns({
                       className="group inline-flex items-center gap-3 border border-foreground/20 px-7 py-3 md:px-9 md:py-3.5 hover:border-foreground/60 transition-colors duration-300"
                     >
                       <span className="font-body text-[10px] md:text-[11px] uppercase tracking-[0.34em] text-foreground/70 group-hover:text-foreground transition-colors">
-                        {collectionCtaLabel}
+                        {t(collectionCtaLabel)}
                       </span>
                       <ArrowRight className="h-3 w-3 text-foreground/50 group-hover:text-foreground group-hover:translate-x-1 transition-all duration-300" strokeWidth={1.25} />
                     </Link>
@@ -465,7 +467,7 @@ export default function EditorialBiographyColumns({
                 >
                   <X className="h-3 w-3 transition-transform group-hover:rotate-90" strokeWidth={1.25} />
                   <span className="underline-offset-4 group-hover:underline">
-                    {closePortraitLabel}
+                    {t(closePortraitLabel)}
                   </span>
                 </button>
               </div>

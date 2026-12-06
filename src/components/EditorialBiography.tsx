@@ -6,6 +6,7 @@ import { useNavigate } from "@/lib/router-compat";
 import { optimizeImageUrl } from "@/lib/cloudinary-optimize";
 import { sanitizeBiographyCitations } from "@/lib/sanitizeBiographyCitations";
 import { captionFromUrl } from "@/lib/sanitizeFilenameCaption";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 
 interface EditorialBiographyProps {
@@ -328,6 +329,7 @@ export function VideoBlock({
   /** Strip the outer card framing (margins, shadow, rounding) for a clean native embed. */
   bare?: boolean;
 }) {
+  const { t } = usePublicLanguage();
   const caption = overrideCaption ?? captionFromUrl(url);
   const embedUrl = getEmbedUrl(url);
   const [playing, setPlaying] = useState(false);
@@ -514,7 +516,7 @@ export function VideoBlock({
             <button
               onClick={() => setPlaying(true)}
               className="w-full relative group cursor-pointer block"
-              aria-label={`Play ${caption || "video"}`}
+              aria-label={`${t("Play")} ${caption || t("video")}`}
             >
               <img
                 src={optimizeImageUrl(currentPosterUrl)}
@@ -542,10 +544,10 @@ export function VideoBlock({
               <button
                 onClick={toggleMute}
                 className={`absolute top-3 right-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-sm text-white/90 hover:bg-black/80 hover:text-white transition-all duration-300 text-[11px] font-body tracking-wide ${muteVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none group-hover/yt:opacity-100 group-hover/yt:translate-y-0 group-hover/yt:pointer-events-auto"}`}
-                aria-label={isMuted ? "Unmute" : "Mute"}
+                aria-label={isMuted ? t("Unmute") : t("Mute")}
               >
                 {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                <span className="uppercase">{isMuted ? "Unmute" : "Mute"}</span>
+                <span className="uppercase">{isMuted ? t("Unmute") : t("Mute")}</span>
               </button>
             </div>
           )
@@ -576,7 +578,7 @@ export function VideoBlock({
             <button
               onClick={() => setPlaying(true)}
               className="w-full h-full relative group cursor-pointer"
-              aria-label={`Play ${caption || "video"}`}
+              aria-label={`${t("Play")} ${caption || t("video")}`}
             >
               <img
                 src={optimizeImageUrl(currentPosterUrl)}
@@ -603,7 +605,7 @@ export function VideoBlock({
           <button
             onClick={() => setPlaying(true)}
             className={`group cursor-pointer ${showsBareCover ? "relative block w-full" : "absolute inset-0 w-full h-full"}`}
-            aria-label={`Play ${caption || "video"}`}
+            aria-label={`${t("Play")} ${caption || t("video")}`}
           >
             {currentPosterUrl ? (
               <img
@@ -776,6 +778,7 @@ function FullWidthImageBlock({ url, designerName, index, overrideCaption }: { ur
 /*  Mobile Collapsible — collapses long text on small screens          */
 /* ------------------------------------------------------------------ */
 function MobileCollapsible({ paragraphs }: { paragraphs: string[] }) {
+  const { t } = usePublicLanguage();
   const isMobile = useIsMobile();
   const [expanded, setExpanded] = useState(false);
   const shouldCollapse = isMobile && paragraphs.length > MOBILE_COLLAPSE_THRESHOLD;
@@ -799,7 +802,7 @@ function MobileCollapsible({ paragraphs }: { paragraphs: string[] }) {
           onClick={() => setExpanded(true)}
           className="mt-4 flex items-center gap-1.5 font-display text-[11px] tracking-[0.15em] uppercase text-primary/70 hover:text-primary transition-colors"
         >
-          Read more
+          {t("Read more")}
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
       )}
@@ -840,6 +843,7 @@ function CollapsibleBiographyWrapper({
   /** If set, collapse after this element index (0-based). Otherwise uses max-height. */
   collapseAfterIndex?: number;
 }) {
+  const { t } = usePublicLanguage();
   const [expanded, setExpanded] = useState(false);
   const handleExpand = () => (onExpandOverride ? onExpandOverride() : setExpanded(true));
   const clearfix = "after:content-[''] after:block after:clear-both";
@@ -865,7 +869,7 @@ function CollapsibleBiographyWrapper({
               className="inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background font-display text-[12px] tracking-[0.18em] uppercase rounded-full hover:bg-foreground/85 transition-colors shadow-md"
             >
               <ChevronDown className="w-3.5 h-3.5" />
-              View full profile
+              {t("View full profile")}
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -901,7 +905,7 @@ function CollapsibleBiographyWrapper({
             className="relative z-10 mt-5 inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background font-display text-[12px] tracking-[0.18em] uppercase rounded-full hover:bg-foreground/85 transition-colors shadow-md"
           >
             <ChevronDown className="w-3.5 h-3.5" />
-            View full profile
+            {t("View full profile")}
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>

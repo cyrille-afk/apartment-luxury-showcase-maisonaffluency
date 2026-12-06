@@ -65,6 +65,8 @@ import SwipeAlternateProductImage from "@/components/product/SwipeAlternateProdu
 import { useShippingDestination } from "@/lib/shippingDestination";
 import NotFound from "@/pages/NotFound";
 import { ECART_REEDITION_LABEL, formatCuratorialEditionLine, isEcartReedition, getHouseEditionLabel, profileEditionLine } from "@/lib/editionLabel";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
 // Collectible profiles are public; product-page gating lives in PublicProductPage.
 
 const transition = { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const };
@@ -208,6 +210,7 @@ function ProfileCollapsible({
   highlight?: boolean;
   onExpandFlash?: () => void;
 }) {
+  const { t } = usePublicLanguage();
   const [sp] = useSearchParams();
   const [internalExpanded, setInternalExpanded] = useState(() => sp.get("expanded") === "true");
   const controlled = typeof expandedProp === "boolean";
@@ -228,7 +231,7 @@ function ProfileCollapsible({
             key="expanded"
             id={panelId}
             role="region"
-            aria-label="Full designer profile"
+            aria-label={t("Full designer profile")}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -283,7 +286,7 @@ function ProfileCollapsible({
           aria-controls={panelId}
           className="group inline-flex items-center gap-3 px-7 py-3 border border-foreground/25 text-foreground font-body text-[11px] tracking-[0.22em] uppercase hover:border-foreground/60 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
         >
-          {expanded ? "Close full profile" : "View full profile"}
+          {t(expanded ? "Close full profile" : "View full profile")}
           {expanded ? (
             <ChevronUp className="w-3.5 h-3.5 transition-transform" aria-hidden="true" />
           ) : (
@@ -322,6 +325,8 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
     [searchParams, slug]
   );
   const { data: designer, isLoading } = useDesigner(slug, { includeTradeOnly: isTradeUser || isAdmin });
+  const { language, t } = usePublicLanguage();
+  const { content: localizedContent, isLoading: translationLoading } = useDesignerContentTranslation(designer);
   const [pickCols, setPickCols] = useState<"auto" | "two" | "one" | "four">("auto");
   const [sortMode, setSortMode] = useState<"default" | "price-asc" | "price-desc" | "new">("default");
   const [activeCategories, setActiveCategories] = useState<string[]>([]);
@@ -478,7 +483,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
 
   // Child designers must never inherit biography text, philosophy, or media from
   // the parent brand — parent bios embed inline image/video URLs that would leak.
-  const displayBiography = designer?.biography;
+  const displayBiography = localizedContent.biography;
   const displayBiographyImages = designer?.biography_images;
   // Babled now uses the standard New In format (same as Pierre Bonnefille).
   // Kept as a flag so the bespoke layout can be re-enabled if needed.
@@ -487,7 +492,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
   // Desktop only — on mobile/PWA they fall back to the standard designer layout.
   const useNewInSpotlightFormat = designer?.slug === "emmanuel-babled" && !isMobile;
 
-  const displayPhilosophy = designer?.philosophy;
+  const displayPhilosophy = localizedContent.philosophy;
 
   const { data: publicRrpMap = {} } = usePublicRrpMap(picks.map((p: any) => p.id));
 
@@ -715,7 +720,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
   void startsWithInlineImage;
 
   const bioWordCount = (displayBiography || "").replace(/<[^>]+>/g, " ").replace(/https?:\S+/g, "").trim().split(/\s+/).filter(Boolean).length;
-  const showThinContentFallback = bioWordCount < 60;
+  const showThinContentFallback = language === "en" && !translationLoading && bioWordCount < 60;
   const thinContentFallback = showThinContentFallback
     ? buildThinContentFallback({ name: designer.name, founder: designer.founder, specialty: designer.specialty, isChildDesigner, slug: designer.slug })
     : "";
@@ -800,7 +805,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
         return (
           <>
             <div className="mt-4 md:mt-0 w-full max-w-[600px] md:col-start-1 md:col-span-5 md:row-start-1">
-                <h2 className="font-display text-[11px] tracking-[0.28em] uppercase text-muted-foreground mb-4">About</h2>
+                <h2 className="font-display text-[11px] tracking-[0.28em] uppercase text-muted-foreground mb-4">{t("About")}</h2>
                 {introEditorialBio ? (
                   <EditorialBiography
                     biography={introEditorialBio}
@@ -861,7 +866,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
   const rightColPad = "md:pl-14 lg:pl-20 xl:pl-24";
   const portraitToggle = (
     <PortraitCtaLink
-      label={newInExpanded ? "Close The Full Portrait" : "View The Full Portrait"}
+      label={t(newInExpanded ? "Close The Full Portrait" : "View The Full Portrait")}
       reversed={newInExpanded}
       expanded={newInExpanded}
       onClick={() => {
@@ -906,7 +911,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
 
   const portraitLink = (
     <PortraitCtaLink
-      label={portraitOpen ? "Close The Full Portrait" : "View The Full Portrait"}
+      label={t(portraitOpen ? "Close The Full Portrait" : "View The Full Portrait")}
       onClick={portraitOpen ? closePortrait : openPortrait}
       reversed={portraitOpen}
       expanded={portraitOpen}
@@ -924,12 +929,12 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
             biography={displayBiography || editorialBio || ""}
             biographyImages={displayBiographyImages || []}
             designerName={designer.name}
-            eyebrow="The Full Portrait"
+            eyebrow={t("The Full Portrait")}
             footer={
               <div className="h-auto text-foreground">
                 {designer.hero_photo_credit && (
                   <p className="mb-4 font-body text-[10px] uppercase tracking-[0.15em] text-foreground/40">
-                    Photo: {designer.hero_photo_credit}
+                    {t("Photo:")} {designer.hero_photo_credit}
                   </p>
                 )}
                 {portraitLink}
@@ -972,7 +977,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
           </p>
 
           <PortraitCtaLink
-            label="View The Full Portrait"
+            label={t("View The Full Portrait")}
             onClick={openPortrait}
             expanded={portraitOpen}
             className="self-start"
@@ -982,7 +987,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
       </div>
       {designer?.hero_photo_credit && (
         <p className="mt-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70">
-          Photo: {designer.hero_photo_credit}
+          {t("Photo:")} {designer.hero_photo_credit}
         </p>
       )}
     </section>
@@ -1095,7 +1100,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                     aria-label="View the full designer portrait"
                     className="group/portrait-link md:hidden inline-flex items-center gap-2 mt-2 px-1 py-3.5 min-h-[44px] font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-all duration-300"
                   >
-                    View Full Portrait
+                    {t("View Full Portrait")}
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-300 group-hover/portrait-link:translate-x-1"
                       strokeWidth={1.5}
@@ -1186,7 +1191,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
         )}>
           <div className={cn("flex items-center justify-between")}>
             {presentation ? (
-              <Link to={tradeGalleryReturnPath(location.pathname)} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground font-body text-[11px] uppercase"><ArrowLeft className="h-3.5 w-3.5" />{tradeGalleryReturnPath(location.pathname).startsWith("/trade/gallery") ? "Back to Gallery" : "The Collection"}</Link>
+              <Link to={tradeGalleryReturnPath(location.pathname)} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground font-body text-[11px] uppercase"><ArrowLeft className="h-3.5 w-3.5" />{t(tradeGalleryReturnPath(location.pathname).startsWith("/trade/gallery") ? "Back to Gallery" : "The Collection")}</Link>
             ) : fromProduct ? (
               <Link
                 to={fromProduct}
@@ -1304,7 +1309,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
 
                 {designer.hero_photo_credit && (
                   <p className="absolute bottom-1 right-4 md:right-6 text-[10px] uppercase tracking-[0.15em] text-white/50 z-10">
-                    Photo: {designer.hero_photo_credit}
+                    {t("Photo:")} {designer.hero_photo_credit}
                   </p>
                 )}
               </motion.div>
@@ -1343,7 +1348,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                           key={brand}
                           className="inline-flex items-center px-2 py-0.5 rounded-full bg-foreground/5 text-muted-foreground font-body text-[10px] uppercase tracking-[0.15em]"
                         >
-                          In collaboration with {brand}
+                          {language === "zh-CN" ? `合作品牌：${brand}` : <>In collaboration with {brand}</>}
                         </span>
                       ))}
                     </div>
@@ -1380,7 +1385,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                           key={brand}
                           className="inline-flex items-center px-2 py-0.5 rounded-full bg-foreground/5 text-muted-foreground font-body text-[10px] uppercase tracking-[0.15em]"
                         >
-                          In collaboration with {brand}
+                          {language === "zh-CN" ? `合作品牌：${brand}` : <>In collaboration with {brand}</>}
                         </span>
                       ))}
                     </div>
@@ -1408,7 +1413,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                   </div>
                   {designer.hero_photo_credit && (
                     <p className="mt-2 text-right text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                      Photo: {designer.hero_photo_credit}
+                      {t("Photo:")} {designer.hero_photo_credit}
                     </p>
                   )}
                 </div>
