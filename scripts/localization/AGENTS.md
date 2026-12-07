@@ -1,0 +1,2 @@
+- Translation generation runs only as an explicit one-off sandbox job, never on visits; protected names and source revision checks preserve originals and prices.
+- Product-description imports use the signed-in account's private drafts; only a tool-reviewed service approval publishes them after completeness and integrity checks — members cannot publish catalogue translations.

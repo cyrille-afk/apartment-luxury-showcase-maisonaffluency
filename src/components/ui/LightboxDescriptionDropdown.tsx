@@ -14,6 +14,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFrenchProductDescription } from "@/hooks/useFrenchProductDescription";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface Props {
   description: string | null | undefined;
@@ -21,6 +23,8 @@ interface Props {
 }
 
 const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) => {
+  const displayDescription = useFrenchProductDescription(description);
+  const { language } = usePublicLanguage();
   const [expanded, setExpanded] = useState(false);
 
   const reactId = useId();
@@ -72,7 +76,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
         aria-expanded={expanded}
         aria-controls={expanded ? panelId : undefined}
         aria-describedby={ariaDescribedBy}
-        aria-label={expanded ? "Hide product description" : "Read product description"}
+        aria-label={language === "fr" ? (expanded ? "Masquer la description du produit" : "Lire la description du produit") : (expanded ? "Hide product description" : "Read product description")}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5",
           "bg-white/85 backdrop-blur-md border border-white/60 shadow-sm",
@@ -80,7 +84,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
           "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-1"
         )}
       >
-        <span aria-hidden="true">{expanded ? "Close" : "Creation"}</span>
+        <span aria-hidden="true">{language === "fr" ? (expanded ? "Fermer" : "Création") : (expanded ? "Close" : "Creation")}</span>
         <ChevronDown
           aria-hidden="true"
           size={11}
@@ -97,7 +101,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
             id={panelId}
             ref={panelRef}
             role="region"
-            aria-label="Product description"
+            aria-label={language === "fr" ? "Description du produit" : "Product description"}
             tabIndex={-1}
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -110,7 +114,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
             )}
           >
             <p className="font-body text-[12px] text-foreground/90 leading-snug whitespace-pre-line max-h-[min(60vh,420px)] overflow-y-auto pr-1">
-              {description}
+              {displayDescription}
             </p>
           </motion.div>
         )}

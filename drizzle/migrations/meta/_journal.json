@@ -2570,6 +2570,27 @@
       "when": 1796603581394,
       "tag": "0366_french_editorial_content",
       "breakpoints": true
+    },
+    {
+      "idx": 367,
+      "version": "7",
+      "when": 1796616401000,
+      "tag": "0367_french_product_description_projections",
+      "breakpoints": true
+    },
+    {
+      "idx": 368,
+      "version": "7",
+      "when": 1796616477656,
+      "tag": "0368_french_product_description_approval_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 369,
+      "version": "7",
+      "when": 1796616893640,
+      "tag": "0369_restrict_french_description_column_access",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,10 @@
 # Roadmap
 
+## French product descriptions
+- [x] Translate all 1,189 populated source rows (573 unique descriptions), with zero missing names, numeric differences or unresolved tokens.
+- [x] Save and approve separate French projections; source-table checksums and exact descriptions match the pre-translation audit, including original prices and identities.
+- [x] Verify French/English real product switching and mobile reload, public/Trade read isolation and blocked member approval writes; 16 tests pass. Shared description dropdown exercised in rendering tests; populated private Trade lightbox not browser-verified because the available account has no studio.
+
 ## French public language option
 - [x] Add FR alongside EN and CN with a persisted French selection, preserving English as default and existing public addresses.
 - [x] Translate shared navigation, homepage, catalogue and product controls, price and measurement labels into French without changing product/designer names or catalogue identities. Editorial biographies, articles and dedicated Trade workspace content are not a full French translation in this round.

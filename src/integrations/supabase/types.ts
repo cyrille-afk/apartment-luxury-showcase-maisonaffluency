@@ -7537,6 +7537,43 @@ export type Database = {
           },
         ]
       }
+      product_description_content_fr: {
+        Row: {
+          approved: boolean
+          created_at: string
+          description_fr: string
+          id: string
+          product_id: string
+          source_description: string
+          source_hash: string
+          source_table: string
+          submitted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          created_at?: string
+          description_fr: string
+          id?: string
+          product_id: string
+          source_description: string
+          source_hash: string
+          source_table: string
+          submitted_by?: string
+        }
+        Update: {
+          approved?: boolean
+          created_at?: string
+          description_fr?: string
+          id?: string
+          product_id?: string
+          source_description?: string
+          source_hash?: string
+          source_table?: string
+          submitted_by?: string
+        }
+        Relationships: []
+      }
       product_descriptor_links: {
         Row: {
           created_at: string
@@ -15621,6 +15658,10 @@ export type Database = {
           job_revision: string
           worker_lease: string
         }
+        Returns: boolean
+      }
+      french_product_description_is_public: {
+        Args: { p_id: string }
         Returns: boolean
       }
       generate_viewing_room_short_code: {

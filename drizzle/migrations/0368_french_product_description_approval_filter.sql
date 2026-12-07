@@ -1,0 +1,1 @@
+GRANT SELECT (approved) ON public.product_description_content_fr TO anon,authenticated;

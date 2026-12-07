@@ -79,6 +79,7 @@ import {
   makeSwatchAxisFilter,
 } from "@/lib/finishDuplication";
 import { useAuth } from "@/hooks/useAuth";
+import { useFrenchProductDescription } from "@/hooks/useFrenchProductDescription";
 import { normalizeFinishOption } from "@/lib/finishNormalization";
 import StudioSaveButton from "@/components/product/StudioSaveButton";
 import RetailPrice from "@/components/product/RetailPrice";
@@ -1393,6 +1394,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
     navigate,
   ]);
   const { data: visiblePublicRrp } = usePublicRrp(data?.product?.id);
+  const frenchDescription = useFrenchProductDescription(data?.product?.description);
   const designNotes = useProductDesignNotes(data?.product?.id);
   const presentationPricing = tradeResult.data?.pricing;
   const publicRrpRow = presentation ? {
@@ -2405,7 +2407,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
         });
         const chineseSeo = productChineseSeo(product.title, designerDisplay);
         const metaTitle = language === "zh-CN" ? chineseSeo.title : englishMetaTitle;
-        const desc = language === "zh-CN" ? chineseSeo.description : englishDescription;
+        const desc = language === "zh-CN" ? chineseSeo.description : language === "fr" && frenchDescription !== product.description && frenchDescription ? productSeoText({ name: product.title, maker: designerDisplay, description: frenchDescription }).description : englishDescription;
         const ldDims = parseDimensions(product.dimensions);
 
         // ---- Offer ---------------------------------------------------------
