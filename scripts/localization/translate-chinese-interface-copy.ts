@@ -27,7 +27,8 @@ for (const group of ["trade", "admin", "viewing"] as Group[]) {
 let next = 0;
 let failed = false;
 const tokens = (text: string) => text.match(/__MA_(?:VALUE|PROTECTED)_\d+__/g) ?? [];
-const numbers = (text: string) => text.match(/\d+(?:\.\d+)?%?/g) ?? [];
+const cn: Record<string,string> = {"一":"1","二":"2","两":"2","三":"3","四":"4","五":"5","六":"6","七":"7","八":"8","九":"9","十":"10"};
+const numbers = (text: string) => text.replace(/[一二两三四五六七八九十]/g, (c) => ` ${cn[c]} `).match(/\d+(?:\.\d+)?%?/g) ?? [];
 const protectedNames = ["Maison Affluency", "Affluency", "Felix", "Google", "Stripe", "Twilio", "Cloudinary", "Cloudflare", "Turnstile", "Lovable", "Quick Look", "WebXR", "Supabase"];
 const assertPreserved = (source: string, translated: string) => {
   if (JSON.stringify(tokens(source)) !== JSON.stringify(tokens(translated))) throw new Error(`Placeholder mismatch: ${source}`);
