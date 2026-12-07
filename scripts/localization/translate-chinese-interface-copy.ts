@@ -63,8 +63,9 @@ await Promise.all(Array.from({ length: 4 }, async () => {
       parsed.translations.forEach((value: unknown, index: number) => {
         const source = keys[index]!;
         if (typeof value !== "string" || !value.trim()) throw new Error(`Empty translation: ${source}`);
-        assertPreserved(source, value);
-        saved[group][source] = value;
+        const translation = source.includes("3D") ? value.replace(/三维/g, "3D") : value;
+        assertPreserved(source, translation);
+        saved[group][source] = translation;
       });
       completed += keys.length;
       writeFileSync(checkpoint, JSON.stringify(saved));

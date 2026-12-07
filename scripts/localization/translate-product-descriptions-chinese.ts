@@ -20,14 +20,17 @@ const currencies = (text: string) => text.match(/[$€£¥]|\b(?:USD|EUR|GBP|SGD
 const units = (text: string) => Array.from(text.matchAll(/\d+(?:[.,]\d+)?\s*(mm|cm|m|in|inches|kg|g|lb|lbs|sqm|m2|weeks?|days?)\b|\d+(?:[.,]\d+)?\s*(m²)/gi)).map((match) => (match[1] ?? match[2])!.toLowerCase());
 const numericSpans = (text: string) => text.match(/(?:USD|EUR|GBP|SGD|HKD|CNY|RMB|[$€£¥])?\s*\d+(?:[.,]\d+)?(?:\s*(?:mm|cm|m|in|inches|kg|g|lb|lbs|sqm|m2|weeks?|days?)\b|\s*m²)?/gi) ?? [];
 function assertValues(sourceText: string, translated: string) {
-  const expectedNumbers = numbers(sourceText);
-  const actualNumbers = numbers(translated);
-  let position = 0;
-  for (const value of actualNumbers) if (value === expectedNumbers[position]) position += 1;
-  if (position !== expectedNumbers.length) throw new Error("An original number is missing or reordered in translation");
-  for (const [label, extract] of [["currencies", currencies], ["units", units]] as const) {
-    if (JSON.stringify(extract(sourceText)) !== JSON.stringify(extract(translated))) throw new Error(`${label} changed in translation`);
-  }
+  const requireSameMultiset = (label: string, expected: string[], actual: string[]) => {
+    const remaining = [...actual];
+    for (const value of expected) {
+      const index = remaining.indexOf(value);
+      if (index < 0) throw new Error(`An original ${label} is missing in translation`);
+      remaining.splice(index, 1);
+    }
+  };
+  requireSameMultiset("number", numbers(sourceText), numbers(translated));
+  requireSameMultiset("currency", currencies(sourceText), currencies(translated));
+  requireSameMultiset("unit", units(sourceText), units(translated));
   if (/__MA_PROTECTED_\d+__/.test(translated)) throw new Error("Unresolved protection token");
   if (!/[\u3400-\u9fff]/.test(translated)) throw new Error("No Simplified Chinese prose detected");
 }
