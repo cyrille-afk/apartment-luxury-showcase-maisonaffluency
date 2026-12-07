@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -72,6 +73,7 @@ const TEST_FIELDS: { key: TestFieldKey; label: string; hint: string; placeholder
 ];
 
 export default function TradeAdminPaymentSettings() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -126,7 +128,7 @@ export default function TradeAdminPaymentSettings() {
     if (missingField || invalidField) {
       const field = missingField ?? invalidField;
       toast({
-        title: "Check the highlighted field",
+        title: frenchCopy("Check the highlighted field"),
         description: field
           ? `${field.label}: ${missingField ? "This value is required." : fieldError(field.key)}`
           : "Check the three Stripe values.",
@@ -158,10 +160,10 @@ export default function TradeAdminPaymentSettings() {
       setAttemptedSave(false);
       await refetch();
       await qc.invalidateQueries({ queryKey: ["payment-mode"] });
-      toast({ title: "Production credentials saved", description: "Live Stripe mode is now active." });
+      toast({ title: frenchCopy("Production credentials saved"), description: frenchCopy("Live Stripe mode is now active.") });
     } catch (e) {
       toast({
-        title: "Could not save credentials",
+        title: frenchCopy("Could not save credentials"),
         description: e instanceof Error ? e.message : "Unexpected error",
         variant: "destructive",
       });
@@ -186,25 +188,21 @@ export default function TradeAdminPaymentSettings() {
 
     if (kind === "live") {
       toast({
-        title: "That looks like a Live Key",
+        title: frenchCopy("That looks like a Live Key"),
         description: status?.envLiveKey
           ? "Live mode is locked on via infrastructure environment variables — paste this key into the Live fields above."
           : "It looks like you're entering a Live Key. Would you like to switch the system configuration to Live Mode first?",
         action: status?.envLiveKey ? undefined : (
-          <ToastAction altText="Switch to Live Mode" onClick={() => toggleLiveMode(true)}>
-            Switch to Live Mode
-          </ToastAction>
+          <ToastAction altText="Switch to Live Mode" onClick={() => toggleLiveMode(true)}> <FrenchText text={"Switch to Live Mode"} /> </ToastAction>
         ),
       });
     } else {
       toast({
-        title: "That looks like a Test Key",
+        title: frenchCopy("That looks like a Test Key"),
         description:
-          "It looks like you're entering a Test Key. It belongs in the Test credentials section below — or switch the system configuration to Test Mode.",
+          frenchCopy("It looks like you're entering a Test Key. It belongs in the Test credentials section below — or switch the system configuration to Test Mode."),
         action: status?.envLiveKey ? undefined : (
-          <ToastAction altText="Switch to Test Mode" onClick={() => toggleLiveMode(false)}>
-            Switch to Test Mode
-          </ToastAction>
+          <ToastAction altText="Switch to Test Mode" onClick={() => toggleLiveMode(false)}> <FrenchText text={"Switch to Test Mode"} /> </ToastAction>
         ),
       });
     }
@@ -220,7 +218,7 @@ export default function TradeAdminPaymentSettings() {
       await qc.invalidateQueries({ queryKey: ["payment-mode"] });
     } catch (e) {
       toast({
-        title: "Could not change mode",
+        title: frenchCopy("Could not change mode"),
         description: e instanceof Error ? e.message : "Unexpected error",
         variant: "destructive",
       });
@@ -259,7 +257,7 @@ export default function TradeAdminPaymentSettings() {
       toast({ title: `${FIELDS.find((field) => field.key === key)?.label} saved securely` });
     } catch (e) {
       toast({
-        title: "Could not save this key",
+        title: frenchCopy("Could not save this key"),
         description: e instanceof Error ? e.message : "Unexpected error",
         variant: "destructive",
       });
@@ -309,7 +307,7 @@ export default function TradeAdminPaymentSettings() {
       toast({ title: `${TEST_FIELDS.find((f) => f.key === key)?.label} saved securely` });
     } catch (e) {
       toast({
-        title: "Could not save this key",
+        title: frenchCopy("Could not save this key"),
         description: e instanceof Error ? e.message : "Unexpected error",
         variant: "destructive",
       });
@@ -338,10 +336,10 @@ export default function TradeAdminPaymentSettings() {
       if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
       setRecipientsDirty(false);
       await refetch();
-      toast({ title: "Team notification directory saved", description: "Every alert now goes to each number individually." });
+      toast({ title: frenchCopy("Team notification directory saved"), description: frenchCopy("Every alert now goes to each number individually.") });
     } catch (e) {
       toast({
-        title: "Could not save the directory",
+        title: frenchCopy("Could not save the directory"),
         description: e instanceof Error ? e.message : "Unexpected error",
         variant: "destructive",
       });
@@ -372,7 +370,7 @@ export default function TradeAdminPaymentSettings() {
       setTimeout(() => setRevealedSaved((r) => ({ ...r, [field]: false })), 2500);
     } catch (e) {
       toast({
-        title: "Could not copy saved key",
+        title: frenchCopy("Could not copy saved key"),
         description: e instanceof Error ? e.message : "Unexpected error",
         variant: "destructive",
       });
@@ -409,7 +407,7 @@ export default function TradeAdminPaymentSettings() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-10">
       <Helmet>
-        <title>Payment Settings | Maison Affluency Trade</title>
+        <title>{frenchCopy("Payment Settings | Maison Affluency Trade")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -417,101 +415,89 @@ export default function TradeAdminPaymentSettings() {
         to="/trade/admin/sales-funnel"
         className="inline-flex items-center gap-2 font-body text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to sales funnel
-      </Link>
+        <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={"Back to sales funnel"} /> </Link>
 
       <header className="mt-6 border-b border-border pb-6">
-        <h1 className="font-display text-3xl tracking-tight">Payment Settings</h1>
-        <p className="mt-2 max-w-xl font-body text-sm text-muted-foreground">
-          Production Stripe credentials for the trade portal. Values are stored encrypted at rest and are never
-          returned to the browser — only a masked fingerprint is shown.
-        </p>
+        <h1 className="font-display text-3xl tracking-tight"><FrenchText text={"Payment Settings"} /></h1>
+        <p className="mt-2 max-w-xl font-body text-sm text-muted-foreground"> <FrenchText text={"Production Stripe credentials for the trade portal. Values are stored encrypted at rest and are never returned to the browser — only a masked fingerprint is shown."} /> </p>
       </header>
 
       <section className="mt-8 rounded-sm border border-border bg-card p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground">Current mode</p>
+            <p className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Current mode"} /></p>
             <p className="mt-1 font-display text-xl">
-              {isLoading ? "Checking…" : status?.liveMode ? "Live production" : "Test / sandbox"}
+              {isLoading ? frenchCopy("Checking…") : status?.liveMode ? frenchCopy("Live production") : frenchCopy("Test / sandbox")}
             </p>
             {!isLoading && (
               <p className="mt-1 font-body text-xs text-muted-foreground">
                 {status?.activeSource === "env"
-                  ? "Injected from Environment Variables"
+                  ? frenchCopy("Injected from Environment Variables")
                   : status?.activeSource === "payment_settings"
-                    ? "Loaded from Saved Database Settings"
-                    : "No keys configured"}
+                    ? frenchCopy("Loaded from Saved Database Settings")
+                    : frenchCopy("No keys configured")}
                 {status?.activeSource === "env" && status?.publishableKeyAlias
                   ? ` · ${status.publishableKeyAlias}`
                   : ""}
               </p>
             )}
             {!isLoading && !status?.liveMode && (
-              <p className="mt-1 font-body text-xs text-muted-foreground">
-                No live secret key resolved — all charges stay in Stripe test mode.
-              </p>
+              <p className="mt-1 font-body text-xs text-muted-foreground"> <FrenchText text={"No live secret key resolved — all charges stay in Stripe test mode."} /> </p>
             )}
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="flex items-center gap-3">
-              <span className="font-body text-xs text-muted-foreground">Live mode</span>
+              <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Live mode"} /></span>
               <Switch
                 checked={envLocked ? true : Boolean(status?.savedLiveEnabled ?? status?.liveMode)}
                 disabled={envLocked}
-                title={envLocked ? "Live mode is locked via infrastructure environment variables." : undefined}
+                title={envLocked ? frenchCopy("Live mode is locked via infrastructure environment variables.") : undefined}
                 onCheckedChange={toggleLiveMode}
               />
             </div>
             {envLocked && (
               <span
-                title="Live mode is locked via infrastructure environment variables."
+                title={frenchCopy("Live mode is locked via infrastructure environment variables.")}
                 className="inline-flex items-center gap-1.5 rounded-sm border border-[hsl(var(--jade))]/40 bg-[hsl(var(--jade))]/10 px-2 py-1 font-body text-[10px] uppercase tracking-[0.14em] text-[hsl(var(--jade))]"
               >
-                <Lock className="h-3 w-3" /> Locked by environment
-              </span>
+                <Lock className="h-3 w-3" /> <FrenchText text={"Locked by environment"} /> </span>
             )}
           </div>
         </div>
 
         {!isLoading && envLocked && (
-          <p className="mt-3 rounded-sm border border-border/70 bg-background px-3 py-2 font-body text-xs text-muted-foreground">
-            Live mode is locked via infrastructure environment variables (<code>STRIPE_SECRET_KEY</code>). Saved
-            database keys are ignored while it is present.
-          </p>
+          <p className="mt-3 rounded-sm border border-border/70 bg-background px-3 py-2 font-body text-xs text-muted-foreground"> <FrenchText text={"Live mode is locked via infrastructure environment variables ("} /><code><FrenchText text={"STRIPE_SECRET_KEY"} /></code><FrenchText text={"). Saved database keys are ignored while it is present."} /> </p>
         )}
 
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-sm border border-border/70 bg-background px-3 py-2">
-            <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              Environment status
-            </dt>
+            <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground"> <FrenchText text={"Environment status"} /> </dt>
             <dd className="mt-1 font-body text-sm">
               {status?.envKeyPresent
                 ? status?.envLiveKey
-                  ? "Active key · live"
-                  : "Active key · test"
-                : "Missing"}
+                  ? frenchCopy("Active key · live")
+                  : frenchCopy("Active key · test")
+                : frenchCopy("Missing")}
             </dd>
           </div>
           <div className="rounded-sm border border-border/70 bg-background px-3 py-2">
-            <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Saved status</dt>
+            <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Saved status"} /></dt>
             <dd className="mt-1 font-body text-sm">
               {status?.savedLiveConfigured
                 ? status?.savedLiveEnabled
-                  ? "Configured · enabled"
-                  : "Configured · switched off"
-                : "Not configured"}
+                  ? frenchCopy("Configured · enabled")
+                  : frenchCopy("Configured · switched off")
+                : frenchCopy("Not configured")}
             </dd>
           </div>
           <div className="rounded-sm border border-border/70 bg-background px-3 py-2">
-            <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Webhook status</dt>
+            <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Webhook status"} /></dt>
             <dd className="mt-1 font-body text-sm">
               {status?.webhookStatus === "connected"
-                ? "Connected"
+                ? frenchCopy("Connected")
                 : status?.webhookStatus === "mismatched"
-                  ? "Mismatched · secret belongs to the other mode"
-                  : "Failed · no signing secret"}
+                  ? frenchCopy("Mismatched · secret belongs to the other mode")
+                  : frenchCopy("Failed · no signing secret")}
             </dd>
           </div>
         </dl>
@@ -519,22 +505,22 @@ export default function TradeAdminPaymentSettings() {
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
           {FIELDS.map((f) => (
             <div key={f.key} className="rounded-sm border border-border/70 bg-background px-3 py-2">
-              <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{f.label}</dt>
+              <dt className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{frenchCopy(f.label)}</dt>
               <dd className="mt-1 flex items-center justify-between gap-2 font-body text-sm">
                 {status?.[f.key] ? (
                   <span className="inline-flex items-center gap-1.5 text-[hsl(var(--jade))]">
                     <ShieldCheck className="h-3.5 w-3.5" /> {status[f.key]}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">Not configured</span>
+                  <span className="text-muted-foreground"><FrenchText text={"Not configured"} /></span>
                 )}
                 {status?.[f.key] && (
                   <button
                     type="button"
-                    aria-label={`Copy saved ${f.label}`}
+                    aria-label={`Copy saved ${frenchCopy(f.label)}`}
                     onClick={() => copySavedField(f.key)}
                     className="text-muted-foreground hover:text-foreground"
-                    title="Copy saved key to clipboard"
+                    title={frenchCopy("Copy saved key to clipboard")}
                   >
                     {revealedSaved[f.key] ? (
                       <Check className="h-3.5 w-3.5 text-[hsl(var(--jade))]" />
@@ -552,12 +538,12 @@ export default function TradeAdminPaymentSettings() {
       </section>
 
       <section className="mt-6 rounded-sm border border-border bg-card p-6">
-        <h2 className="font-display text-xl">Production credentials</h2>
+        <h2 className="font-display text-xl"><FrenchText text={"Production credentials"} /></h2>
         <div className="mt-5 space-y-5">
           {FIELDS.map((f) => (
             <div key={f.key}>
               <Label htmlFor={f.key} className="font-body text-xs uppercase tracking-[0.16em]">
-                {f.label}
+                {frenchCopy(f.label)}
               </Label>
               <div className="mt-2 flex gap-2">
                 <div className="relative flex-1">
@@ -566,7 +552,7 @@ export default function TradeAdminPaymentSettings() {
                   type={revealed[f.key] ? "text" : "password"}
                   autoComplete="off"
                   spellCheck={false}
-                  placeholder={f.placeholder}
+                  placeholder={frenchCopy(f.placeholder)}
                   value={values[f.key]}
                   onChange={(e) => {
                     const nextValue = e.target.value.replace(/\s/g, "");
@@ -581,7 +567,7 @@ export default function TradeAdminPaymentSettings() {
                   />
                   <button
                   type="button"
-                  aria-label={revealed[f.key] ? "Hide value" : "Reveal value"}
+                  aria-label={revealed[f.key] ? frenchCopy("Hide value") : frenchCopy("Reveal value")}
                   onClick={() => setRevealed((r) => ({ ...r, [f.key]: !r[f.key] }))}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
@@ -595,7 +581,7 @@ export default function TradeAdminPaymentSettings() {
                   onClick={() => saveField(f.key)}
                   className="shrink-0 font-body text-xs"
                 >
-                  {savingField === f.key ? "Saving…" : "Save key"}
+                  {savingField === f.key ? frenchCopy("Saving…") : frenchCopy("Save key")}
                 </Button>
               </div>
               <p
@@ -609,10 +595,10 @@ export default function TradeAdminPaymentSettings() {
               >
                 {fieldError(f.key) ??
                   (savedFields[f.key]
-                    ? "Saved ✓ stored securely — the box is intentionally blank."
+                    ? frenchCopy("Saved ✓ stored securely — the box is intentionally blank.")
                     : attemptedSave && !values[f.key].trim() && !status?.[f.key]
-                      ? "This value is required."
-                      : f.hint)}
+                      ? frenchCopy("This value is required.")
+                      : frenchCopy(f.hint))}
               </p>
             </div>
           ))}
@@ -624,29 +610,26 @@ export default function TradeAdminPaymentSettings() {
           className="mt-6 w-full bg-[hsl(var(--jade))] font-body text-sm tracking-[0.08em] text-primary-foreground hover:bg-[hsl(var(--jade))]/90 sm:w-auto"
         >
           <Lock className="mr-2 h-4 w-4" />
-          {saving ? "Saving…" : status?.liveMode ? "Replace All Production Credentials" : "Save All Production Credentials"}
+          {saving ? frenchCopy("Saving…") : status?.liveMode ? frenchCopy("Replace All Production Credentials") : frenchCopy("Save All Production Credentials")}
         </Button>
         {!complete && !saving && (
           <p className="mt-3 font-body text-xs text-muted-foreground">
             {invalid
-              ? "Fix the highlighted value, then press Save again."
-              : "Enter all three values, then press Save. Any problem will be identified precisely."}
+              ? frenchCopy("Fix the highlighted value, then press Save again.")
+              : frenchCopy("Enter all three values, then press Save. Any problem will be identified precisely.")}
           </p>
         )}
       </section>
 
       <section className="mt-6 rounded-sm border border-amber-500/40 bg-card p-6">
-        <h2 className="font-display text-xl">Test credentials</h2>
-        <p className="mt-2 max-w-xl font-body text-sm text-muted-foreground">
-          Saved separately from live keys. With a test secret key stored, every funnel card gains a{" "}
-          <span className="text-foreground">Test mode</span> toggle that generates Stripe test-mode checkout
-          links — safe with dummy cards such as 4242 4242 4242 4242.
-        </p>
+        <h2 className="font-display text-xl"><FrenchText text={"Test credentials"} /></h2>
+        <p className="mt-2 max-w-xl font-body text-sm text-muted-foreground"> <FrenchText text={"Saved separately from live keys. With a test secret key stored, every funnel card gains a"} />{" "}
+          <span className="text-foreground"><FrenchText text={"Test mode"} /></span> <FrenchText text={"toggle that generates Stripe test-mode checkout links — safe with dummy cards such as 4242 4242 4242 4242."} /> </p>
         <div className="mt-5 space-y-5">
           {TEST_FIELDS.map((f) => (
             <div key={f.key}>
               <Label htmlFor={f.key} className="font-body text-xs uppercase tracking-[0.16em]">
-                {f.label}
+                {frenchCopy(f.label)}
               </Label>
               <div className="mt-2 flex gap-2">
                 <div className="relative flex-1">
@@ -655,7 +638,7 @@ export default function TradeAdminPaymentSettings() {
                     type={testRevealed[f.key] ? "text" : "password"}
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder={f.placeholder}
+                    placeholder={frenchCopy(f.placeholder)}
                     value={testValues[f.key]}
                     onChange={(e) => {
                       const nextValue = e.target.value.replace(/\s/g, "");
@@ -666,7 +649,7 @@ export default function TradeAdminPaymentSettings() {
                   />
                   <button
                     type="button"
-                    aria-label={testRevealed[f.key] ? "Hide value" : "Reveal value"}
+                    aria-label={testRevealed[f.key] ? frenchCopy("Hide value") : frenchCopy("Reveal value")}
                     onClick={() => setTestRevealed((r) => ({ ...r, [f.key]: !r[f.key] }))}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
@@ -680,7 +663,7 @@ export default function TradeAdminPaymentSettings() {
                   onClick={() => saveTestField(f.key)}
                   className="shrink-0 font-body text-xs"
                 >
-                  {savingTestField === f.key ? "Saving…" : "Save key"}
+                  {savingTestField === f.key ? frenchCopy("Saving…") : frenchCopy("Save key")}
                 </Button>
               </div>
               <div className="mt-1 flex items-center justify-between gap-2">
@@ -695,18 +678,18 @@ export default function TradeAdminPaymentSettings() {
                 >
                   {testFieldError(f.key) ??
                     (savedTestFields[f.key]
-                      ? "Saved ✓ stored securely — the box is intentionally blank."
+                      ? frenchCopy("Saved ✓ stored securely — the box is intentionally blank.")
                       : status?.[f.key]
                         ? `Configured: ${status[f.key]}`
-                        : f.hint)}
+                        : frenchCopy(f.hint))}
                 </p>
                 {status?.[f.key] && (
                   <button
                     type="button"
-                    aria-label={`Copy saved ${f.label}`}
+                    aria-label={`Copy saved ${frenchCopy(f.label)}`}
                     onClick={() => copySavedField(f.key)}
                     className="text-muted-foreground hover:text-foreground"
-                    title="Copy saved key to clipboard"
+                    title={frenchCopy("Copy saved key to clipboard")}
                   >
                     {revealedSaved[f.key] ? (
                       <Check className="h-3.5 w-3.5 text-[hsl(var(--jade))]" />
@@ -724,12 +707,8 @@ export default function TradeAdminPaymentSettings() {
       </section>
 
       <section className="mt-6 rounded-sm border border-border bg-card p-6">
-        <h2 className="font-display text-xl">Team notification directory</h2>
-        <p className="mt-2 max-w-xl font-body text-sm text-muted-foreground">
-          WhatsApp does not allow automated posting into a group chat, so every deposit alert and itemised
-          checklist is broadcast individually — at the same moment — to each number below. Separate numbers with
-          commas, in international format.
-        </p>
+        <h2 className="font-display text-xl"><FrenchText text={"Team notification directory"} /></h2>
+        <p className="mt-2 max-w-xl font-body text-sm text-muted-foreground"> <FrenchText text={"WhatsApp does not allow automated posting into a group chat, so every deposit alert and itemised checklist is broadcast individually — at the same moment — to each number below. Separate numbers with commas, in international format."} /> </p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Input
             id="whatsappRecipients"
@@ -750,31 +729,26 @@ export default function TradeAdminPaymentSettings() {
             onClick={saveRecipients}
             className="shrink-0 font-body text-xs"
           >
-            {savingRecipients ? "Saving…" : "Save directory"}
+            {savingRecipients ? frenchCopy("Saving…") : frenchCopy("Save directory")}
           </Button>
         </div>
         <p className="mt-1 font-body text-xs text-muted-foreground">
           {recipientCount > 0
-            ? `${recipientCount} recipient${recipientCount === 1 ? "" : "s"} will receive every payment and quote alert.`
-            : "No recipients yet — alerts will fall back to the legacy admin number."}
+            ? `${recipientCount} recipient${recipientCount === 1 ? "" : frenchCopy("s")} will receive every payment and quote alert.`
+            : frenchCopy("No recipients yet — alerts will fall back to the legacy admin number.")}
         </p>
       </section>
 
       <section className="mt-6 rounded-sm border border-border bg-card p-6">
-        <h2 className="font-display text-xl">Production webhook endpoint</h2>
-        <p className="mt-2 font-body text-sm text-muted-foreground">
-          Add this URL in Stripe → Developers → Webhooks, subscribing to
-          <span className="text-foreground"> checkout.session.completed</span> and
-          <span className="text-foreground"> payment_intent.succeeded</span>. Every event is signature-verified with
-          the signing secret above before any pipeline card moves.
-        </p>
+        <h2 className="font-display text-xl"><FrenchText text={"Production webhook endpoint"} /></h2>
+        <p className="mt-2 font-body text-sm text-muted-foreground"> <FrenchText text={"Add this URL in Stripe → Developers → Webhooks, subscribing to"} /> <span className="text-foreground"> <FrenchText text={"checkout.session.completed"} /></span> <FrenchText text={"and"} /> <span className="text-foreground"> <FrenchText text={"payment_intent.succeeded"} /></span><FrenchText text={". Every event is signature-verified with the signing secret above before any pipeline card moves."} /> </p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
           <code className="flex-1 overflow-x-auto rounded-sm border border-border bg-background px-3 py-2 font-mono text-xs">
             {status?.webhookUrl ?? "…"}
           </code>
           <Button variant="outline" onClick={copyWebhook} className="font-body text-xs">
             {copied ? <Check className="mr-2 h-3.5 w-3.5" /> : <Copy className="mr-2 h-3.5 w-3.5" />}
-            {copied ? "Copied" : "Copy URL"}
+            {copied ? frenchCopy("Copied") : frenchCopy("Copy URL")}
           </Button>
         </div>
       </section>

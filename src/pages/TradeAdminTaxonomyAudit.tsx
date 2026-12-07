@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useMemo, useState } from "react";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -96,6 +97,7 @@ function classifyPick(pick: Pick): AuditRow {
 }
 
 export default function TradeAdminTaxonomyAudit() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -146,10 +148,10 @@ export default function TradeAdminTaxonomyAudit() {
       .eq("id", row.pick.id);
     setBusy(false);
     if (error) {
-      toast({ title: "Failed to apply fix", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to apply fix"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Fixed", description: `${row.pick.title} → ${row.suggestedCategory} / ${row.suggestedSubcategory}` });
+    toast({ title: frenchCopy("Fixed"), description: `${row.pick.title} → ${row.suggestedCategory} / ${row.suggestedSubcategory}` });
     qc.invalidateQueries({ queryKey: ["taxonomy-audit-picks"] });
     qc.invalidateQueries({ queryKey: ["trade-live-products"] });
   }
@@ -171,7 +173,7 @@ export default function TradeAdminTaxonomyAudit() {
     }
     setBusy(false);
     toast({
-      title: "Bulk fix complete",
+      title: frenchCopy("Bulk fix complete"),
       description: `${ok} updated${fail ? `, ${fail} failed` : ""}.`,
       variant: fail > 0 ? "destructive" : "default",
     });
@@ -182,22 +184,20 @@ export default function TradeAdminTaxonomyAudit() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <Helmet>
-        <title>Taxonomy Audit — Maison Affluency</title>
+        <title>{frenchCopy("Taxonomy Audit — Maison Affluency")}</title>
       </Helmet>
 
       <div className="flex items-center gap-3 mb-6">
         <Link
           to="/trade/admin-dashboard"
           className="p-1.5 rounded-md hover:bg-muted transition-colors"
-          aria-label="Back to admin dashboard"
+          aria-label={frenchCopy("Back to admin dashboard")}
         >
           <ArrowLeft className="h-4 w-4 text-muted-foreground" />
         </Link>
         <div>
-          <h1 className="text-2xl font-serif">Taxonomy Audit</h1>
-          <p className="text-sm text-muted-foreground">
-            Curator picks whose category or subcategory would be filtered out of the canonical grids.
-          </p>
+          <h1 className="text-2xl font-serif"><FrenchText text={"Taxonomy Audit"} /></h1>
+          <p className="text-sm text-muted-foreground"> <FrenchText text={"Curator picks whose category or subcategory would be filtered out of the canonical grids."} /> </p>
         </div>
       </div>
 
@@ -231,33 +231,28 @@ export default function TradeAdminTaxonomyAudit() {
 
       {/* Bulk action */}
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-        <div className="text-sm text-muted-foreground">
-          Showing <span className="font-medium text-foreground">{visible.length}</span> of {audit.flagged.length} flagged
-          {filter !== "all" && (
+        <div className="text-sm text-muted-foreground"> <FrenchText text={"Showing"} /> <span className="font-medium text-foreground">{visible.length}</span> <FrenchText text={"of"} /> {audit.flagged.length} <FrenchText text={"flagged"} /> {filter !== "all" && (
             <>
-              {" "}
-              · filter: <Badge variant="outline">{ISSUE_LABELS[filter].label}</Badge>
+              {" "} <FrenchText text={"· filter:"} /> <Badge variant="outline">{ISSUE_LABELS[filter].label}</Badge>
             </>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="secondary">{autoFixableCount} auto-resolvable</Badge>
+          <Badge variant="secondary">{autoFixableCount} <FrenchText text={"auto-resolvable"} /></Badge>
           <Button onClick={applyAll} disabled={busy || autoFixableCount === 0} size="sm">
-            <Wand2 className="h-4 w-4 mr-2" />
-            Fix all auto-resolvable
-          </Button>
+            <Wand2 className="h-4 w-4 mr-2" /> <FrenchText text={"Fix all auto-resolvable"} /> </Button>
         </div>
       </div>
 
       {/* Table */}
       <Card>
         {isLoading ? (
-          <div className="p-8 text-center text-muted-foreground">Loading…</div>
+          <div className="p-8 text-center text-muted-foreground"><FrenchText text={"Loading…"} /></div>
         ) : visible.length === 0 ? (
           <div className="p-12 text-center">
             <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-600 mb-3" />
             <p className="text-sm text-muted-foreground">
-              {audit.flagged.length === 0 ? "All picks pass canonical taxonomy checks." : "No picks match this filter."}
+              {audit.flagged.length === 0 ? frenchCopy("All picks pass canonical taxonomy checks.") : frenchCopy("No picks match this filter.")}
             </p>
           </div>
         ) : (
@@ -265,12 +260,12 @@ export default function TradeAdminTaxonomyAudit() {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium">Pick</th>
-                  <th className="text-left px-4 py-3 font-medium">Designer</th>
-                  <th className="text-left px-4 py-3 font-medium">Current</th>
-                  <th className="text-left px-4 py-3 font-medium">Issues</th>
-                  <th className="text-left px-4 py-3 font-medium">Suggested</th>
-                  <th className="text-right px-4 py-3 font-medium">Action</th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Pick"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Designer"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Current"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Issues"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Suggested"} /></th>
+                  <th className="text-right px-4 py-3 font-medium"><FrenchText text={"Action"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -299,9 +294,9 @@ export default function TradeAdminTaxonomyAudit() {
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="text-xs text-muted-foreground">Cat</div>
+                        <div className="text-xs text-muted-foreground"><FrenchText text={"Cat"} /></div>
                         <div className="font-mono text-xs">{row.pick.category || <em className="text-muted-foreground">∅</em>}</div>
-                        <div className="text-xs text-muted-foreground mt-1">Sub</div>
+                        <div className="text-xs text-muted-foreground mt-1"><FrenchText text={"Sub"} /></div>
                         <div className="font-mono text-xs">{row.pick.subcategory || <em className="text-muted-foreground">∅</em>}</div>
                       </td>
                       <td className="px-4 py-3">
@@ -319,11 +314,11 @@ export default function TradeAdminTaxonomyAudit() {
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="text-xs text-muted-foreground">Cat</div>
+                        <div className="text-xs text-muted-foreground"><FrenchText text={"Cat"} /></div>
                         <div className={`font-mono text-xs ${sameCat ? "" : "text-emerald-700 dark:text-emerald-400"}`}>
                           {row.suggestedCategory}
                         </div>
-                        <div className="text-xs text-muted-foreground mt-1">Sub</div>
+                        <div className="text-xs text-muted-foreground mt-1"><FrenchText text={"Sub"} /></div>
                         <div className={`font-mono text-xs ${sameSub ? "" : "text-emerald-700 dark:text-emerald-400"}`}>
                           {row.suggestedSubcategory}
                         </div>
@@ -334,9 +329,7 @@ export default function TradeAdminTaxonomyAudit() {
                           variant={row.autoFixable ? "default" : "outline"}
                           disabled={busy || !row.autoFixable}
                           onClick={() => applyFix(row)}
-                        >
-                          Apply fix
-                        </Button>
+                        > <FrenchText text={"Apply fix"} /> </Button>
                       </td>
                     </tr>
                   );
@@ -347,10 +340,8 @@ export default function TradeAdminTaxonomyAudit() {
         )}
       </Card>
 
-      <p className="text-xs text-muted-foreground mt-6">
-        Canonical categories: {CATEGORY_ORDER.join(" · ")}. Suggestions use the same inference logic as the public/trade
-        grids ({" "}
-        <code className="font-mono">inferSubcategory</code> + <code className="font-mono">normalizeCategory</code>).
+      <p className="text-xs text-muted-foreground mt-6"> <FrenchText text={"Canonical categories:"} /> {CATEGORY_ORDER.join(" · ")}<FrenchText text={". Suggestions use the same inference logic as the public/trade grids ("} />{" "}
+        <code className="font-mono"><FrenchText text={"inferSubcategory"} /></code> + <code className="font-mono"><FrenchText text={"normalizeCategory"} /></code>).
       </p>
     </div>
   );
@@ -369,6 +360,7 @@ function SummaryCard({
   active: boolean;
   tone: "info" | "warning" | "destructive";
 }) {
+  const frenchCopy = useFrenchCopy();
   const toneClass =
     tone === "destructive"
       ? "border-destructive/40"

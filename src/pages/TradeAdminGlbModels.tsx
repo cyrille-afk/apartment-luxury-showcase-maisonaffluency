@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -22,6 +23,7 @@ type SortKey = "updated_desc" | "updated_asc" | "name_asc" | "name_desc";
 const PAGE_SIZE = 24;
 
 const TradeAdminGlbModels: React.FC = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
 
   const [search, setSearch] = useState("");
@@ -138,7 +140,7 @@ const TradeAdminGlbModels: React.FC = () => {
     // Belt-and-braces: also clear the legacy column for products that were never
     // migrated (e.g. glb_url written before the variants table existed).
     await supabase.from("trade_products").update({ glb_url: null }).eq("id", row.id);
-    toast.success("All 3D models removed");
+    toast.success(frenchCopy("All 3D models removed"));
     if (selected?.id === row.id) setSelected({ ...row, glb_url: null });
     setReloadKey((k) => k + 1);
   };
@@ -149,14 +151,14 @@ const TradeAdminGlbModels: React.FC = () => {
   );
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
   }
   if (!isAdmin) return <Navigate to="/trade" replace />;
 
   return (
     <>
       <Helmet>
-        <title>3D Models · Trade Admin</title>
+        <title>{frenchCopy("3D Models · Trade Admin")}</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <div className="min-h-screen bg-background">
@@ -165,20 +167,17 @@ const TradeAdminGlbModels: React.FC = () => {
             to="/trade/admin"
             className="inline-flex items-center gap-1 font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground mb-6"
           >
-            <ChevronLeft size={14} /> Back to Trade Admin
-          </Link>
+            <ChevronLeft size={14} /> <FrenchText text={"Back to Trade Admin"} /> </Link>
 
           <div className="flex items-start justify-between gap-6 flex-wrap mb-2">
             <h1 className="font-display text-3xl flex items-center gap-3">
-              <Box size={22} /> 3D Models
-            </h1>
+              <Box size={22} /> <FrenchText text={"3D Models"} /> </h1>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={startUpload}
                 className="inline-flex items-center gap-2 bg-foreground text-background font-body text-[12px] uppercase tracking-[0.14em] px-5 py-3 rounded-md hover:opacity-90 transition-opacity"
               >
-                <Upload size={15} /> Upload a 3D model
-              </button>
+                <Upload size={15} /> <FrenchText text={"Upload a 3D model"} /> </button>
               <button
                 onClick={startBulkUpload}
                 className={`inline-flex items-center gap-2 font-body text-[12px] uppercase tracking-[0.14em] px-5 py-3 rounded-md transition-colors ${
@@ -187,8 +186,7 @@ const TradeAdminGlbModels: React.FC = () => {
                     : "border border-foreground text-foreground hover:bg-foreground hover:text-background"
                 }`}
               >
-                <Layers size={15} /> Bulk upload
-              </button>
+                <Layers size={15} /> <FrenchText text={"Bulk upload"} /> </button>
               <button
                 onClick={startCatalogUpload}
                 className={`inline-flex items-center gap-2 font-body text-[12px] uppercase tracking-[0.14em] px-5 py-3 rounded-md transition-colors ${
@@ -197,14 +195,13 @@ const TradeAdminGlbModels: React.FC = () => {
                     : "border border-foreground text-foreground hover:bg-foreground hover:text-background"
                 }`}
               >
-                <Box size={15} /> Catalog upload
-              </button>
+                <Box size={15} /> <FrenchText text={"Catalog upload"} /> </button>
             </div>
           </div>
           <p className="font-body text-sm text-muted-foreground mb-10 max-w-2xl">
             {catalogMode
-              ? "Create a spatial catalog item or replace its model. Raw GLBs are optimized in your browser before upload."
-              : "Attach a 3D model per size variant (e.g. 2-seater vs 3-seater, or W 180 vs W 220). Upload .glb, .gltf, .3ds, or an .obj bundle — the trade product page and concierge tearsheet drawer will pick the right model automatically based on the size the user selects."}
+              ? frenchCopy("Create a spatial catalog item or replace its model. Raw GLBs are optimized in your browser before upload.")
+              : frenchCopy("Attach a 3D model per size variant (e.g. 2-seater vs 3-seater, or W 180 vs W 220). Upload .glb, .gltf, .3ds, or an .obj bundle — the trade product page and concierge tearsheet drawer will pick the right model automatically based on the size the user selects.")}
           </p>
 
           {catalogMode && <CatalogGlbUpload />}
@@ -213,22 +210,18 @@ const TradeAdminGlbModels: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  {search.trim() ? "Search results" : browseMode === "all" ? "All products A–Z" : "Products with a 3D model"}
+                  {search.trim() ? frenchCopy("Search results") : browseMode === "all" ? frenchCopy("All products A–Z") : frenchCopy("Products with a 3D model")}
                 </label>
                 {!search.trim() && (
                   <div className="flex gap-1 font-body text-[10px] uppercase tracking-[0.12em]">
                     <button
                       onClick={() => setBrowseMode("with3d")}
                       className={`px-2 py-1 rounded ${browseMode === "with3d" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-                    >
-                      With 3D
-                    </button>
+                    > <FrenchText text={"With 3D"} /> </button>
                     <button
                       onClick={() => setBrowseMode("all")}
                       className={`px-2 py-1 rounded ${browseMode === "all" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-                    >
-                      All A–Z
-                    </button>
+                    > <FrenchText text={"All A–Z"} /> </button>
                   </div>
                 )}
               </div>
@@ -239,7 +232,7 @@ const TradeAdminGlbModels: React.FC = () => {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search product or brand…"
+                  placeholder={frenchCopy("Search product or brand…")}
                   className="w-full pl-9 pr-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:outline-hidden focus:border-foreground/40"
                 />
               </div>
@@ -247,17 +240,15 @@ const TradeAdminGlbModels: React.FC = () => {
               <div className="border border-border rounded-md divide-y divide-border max-h-[60vh] overflow-y-auto">
                 {searching && (
                   <div className="px-3 py-4 text-muted-foreground text-sm flex items-center gap-2">
-                    <Loader2 size={14} className="animate-spin" /> Searching…
-                  </div>
+                    <Loader2 size={14} className="animate-spin" /> <FrenchText text={"Searching…"} /> </div>
                 )}
                 {!searching && browseMode === "all" && !allLoaded && !search.trim() && (
                   <div className="px-3 py-4 text-muted-foreground text-sm flex items-center gap-2">
-                    <Loader2 size={14} className="animate-spin" /> Loading catalogue…
-                  </div>
+                    <Loader2 size={14} className="animate-spin" /> <FrenchText text={"Loading catalogue…"} /> </div>
                 )}
                 {!searching && list.length === 0 && (browseMode !== "all" || allLoaded || search.trim()) && (
                   <div className="px-3 py-6 text-muted-foreground text-sm text-center">
-                    {search.trim() ? "No products match." : browseMode === "all" ? "No active products." : "No products have a 3D model yet."}
+                    {search.trim() ? frenchCopy("No products match.") : browseMode === "all" ? frenchCopy("No active products.") : frenchCopy("No products have a 3D model yet.")}
                   </div>
                 )}
                 {list.map((row) => (
@@ -278,7 +269,7 @@ const TradeAdminGlbModels: React.FC = () => {
                       <div className="font-body text-[11px] text-muted-foreground truncate">{row.brand_name || "—"}</div>
                     </div>
                     {row.glb_url && (
-                      <span className="font-body text-[10px] uppercase tracking-[0.12em] text-emerald-600">3D</span>
+                      <span className="font-body text-[10px] uppercase tracking-[0.12em] text-emerald-600"><FrenchText text={"3D"} /></span>
                     )}
                   </button>
                 ))}
@@ -290,9 +281,7 @@ const TradeAdminGlbModels: React.FC = () => {
               {bulkMode ? (
                 <GlbBulkUpload onChange={() => setReloadKey((k) => k + 1)} />
               ) : !selected ? (
-                <div className="border border-dashed border-border rounded-md p-10 text-center text-muted-foreground font-body text-sm">
-                  Select a product on the left to upload or replace its 3D model — or use Bulk upload to add several products for one designer at once.
-                </div>
+                <div className="border border-dashed border-border rounded-md p-10 text-center text-muted-foreground font-body text-sm"> <FrenchText text={"Select a product on the left to upload or replace its 3D model — or use Bulk upload to add several products for one designer at once."} /> </div>
               ) : (
                 <GlbVariantManager
                   key={selected.id}
@@ -310,11 +299,9 @@ const TradeAdminGlbModels: React.FC = () => {
             <div className="flex items-baseline justify-between mb-6 flex-wrap gap-3">
               <div>
                 <h2 className="font-display text-2xl flex items-center gap-2">
-                  <Box size={18} /> GLB library
-                </h2>
+                  <Box size={18} /> <FrenchText text={"GLB library"} /> </h2>
                 <p className="font-body text-xs text-muted-foreground mt-1">
-                  {withGlb.length} product{withGlb.length === 1 ? "" : "s"} with a 3D model. Click a card to load it above for replacement or removal.
-                </p>
+                  {withGlb.length} <FrenchText text={"product"} />{withGlb.length === 1 ? "" : frenchCopy("s")} <FrenchText text={"with a 3D model. Click a card to load it above for replacement or removal."} /> </p>
               </div>
             </div>
 
@@ -325,7 +312,7 @@ const TradeAdminGlbModels: React.FC = () => {
                   type="text"
                   value={managerSearch}
                   onChange={(e) => setManagerSearch(e.target.value)}
-                  placeholder="Filter by product name…"
+                  placeholder={frenchCopy("Filter by product name…")}
                   className="w-full pl-9 pr-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:outline-hidden focus:border-foreground/40"
                 />
               </div>
@@ -336,7 +323,7 @@ const TradeAdminGlbModels: React.FC = () => {
                   onChange={(e) => setManagerBrand(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:outline-hidden focus:border-foreground/40 appearance-none"
                 >
-                  <option value="">All brands</option>
+                  <option value=""><FrenchText text={"All brands"} /></option>
                   {Array.from(new Set(withGlb.map((r) => r.brand_name).filter(Boolean) as string[]))
                     .sort((a, b) => a.localeCompare(b))
                     .map((b) => (
@@ -349,21 +336,19 @@ const TradeAdminGlbModels: React.FC = () => {
                   value={managerSort}
                   onChange={(e) => setManagerSort(e.target.value as SortKey)}
                   className="w-full pl-3 pr-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:outline-hidden focus:border-foreground/40 appearance-none"
-                  aria-label="Sort GLB library"
+                  aria-label={frenchCopy("Sort GLB library")}
                 >
-                  <option value="updated_desc">Newest uploads first</option>
-                  <option value="updated_asc">Oldest uploads first</option>
-                  <option value="name_asc">Name A → Z</option>
-                  <option value="name_desc">Name Z → A</option>
+                  <option value="updated_desc"><FrenchText text={"Newest uploads first"} /></option>
+                  <option value="updated_asc"><FrenchText text={"Oldest uploads first"} /></option>
+                  <option value="name_asc"><FrenchText text={"Name A → Z"} /></option>
+                  <option value="name_desc"><FrenchText text={"Name Z → A"} /></option>
                 </select>
               </div>
               {(managerSearch || managerBrand) && (
                 <button
                   onClick={() => { setManagerSearch(""); setManagerBrand(""); setManagerPage(1); }}
                   className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground px-3"
-                >
-                  Clear
-                </button>
+                > <FrenchText text={"Clear"} /> </button>
               )}
             </div>
 
@@ -401,7 +386,7 @@ const TradeAdminGlbModels: React.FC = () => {
               if (total === 0) {
                 return (
                   <div className="border border-dashed border-border rounded-md p-10 text-center text-muted-foreground font-body text-sm">
-                    {withGlb.length === 0 ? "No products have a 3D model yet." : "No models match the current filters."}
+                    {withGlb.length === 0 ? frenchCopy("No products have a 3D model yet.") : frenchCopy("No models match the current filters.")}
                   </div>
                 );
               }
@@ -409,10 +394,9 @@ const TradeAdminGlbModels: React.FC = () => {
               return (
                 <>
                   <div className="flex items-center justify-between mb-3 font-body text-[11px] text-muted-foreground">
-                    <span>
-                      Showing {start + 1}–{Math.min(start + PAGE_SIZE, total)} of {total}
+                    <span> <FrenchText text={"Showing"} /> {start + 1}–{Math.min(start + PAGE_SIZE, total)} <FrenchText text={"of"} /> {total}
                     </span>
-                    <span className="uppercase tracking-[0.12em]">Page {page} / {totalPages}</span>
+                    <span className="uppercase tracking-[0.12em]"><FrenchText text={"Page"} /> {page} / {totalPages}</span>
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -433,7 +417,7 @@ const TradeAdminGlbModels: React.FC = () => {
                             ) : (
                               <div className="w-full h-full flex items-center justify-center text-muted-foreground"><Box size={22} /></div>
                             )}
-                            <span className="absolute top-2 left-2 font-body text-[9px] uppercase tracking-[0.14em] bg-emerald-600 text-white px-1.5 py-0.5 rounded">3D</span>
+                            <span className="absolute top-2 left-2 font-body text-[9px] uppercase tracking-[0.14em] bg-emerald-600 text-white px-1.5 py-0.5 rounded"><FrenchText text={"3D"} /></span>
                           </div>
                           <div className="p-3">
                             <div className="font-body text-sm truncate">{row.product_name}</div>
@@ -452,14 +436,12 @@ const TradeAdminGlbModels: React.FC = () => {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 font-body text-[10px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
                           >
-                            <ExternalLink size={11} /> GLB
-                          </a>
+                            <ExternalLink size={11} /> <FrenchText text={"GLB"} /> </a>
                           <button
                             onClick={() => handleRemove(row)}
                             className="inline-flex items-center gap-1 font-body text-[10px] text-destructive hover:underline underline-offset-2"
                           >
-                            <Trash2 size={11} /> Remove
-                          </button>
+                            <Trash2 size={11} /> <FrenchText text={"Remove"} /> </button>
                         </div>
                       </div>
                     ))}
@@ -471,16 +453,12 @@ const TradeAdminGlbModels: React.FC = () => {
                         onClick={() => setManagerPage(1)}
                         disabled={page === 1}
                         className="px-2.5 py-1 border border-border rounded font-body text-xs disabled:opacity-40 hover:bg-muted/40"
-                      >
-                        « First
-                      </button>
+                      > <FrenchText text={"« First"} /> </button>
                       <button
                         onClick={() => setManagerPage((p) => Math.max(1, p - 1))}
                         disabled={page === 1}
                         className="px-2.5 py-1 border border-border rounded font-body text-xs disabled:opacity-40 hover:bg-muted/40"
-                      >
-                        ‹ Prev
-                      </button>
+                      > <FrenchText text={"‹ Prev"} /> </button>
                       <span className="font-body text-xs text-muted-foreground px-2">
                         {page} / {totalPages}
                       </span>
@@ -488,16 +466,12 @@ const TradeAdminGlbModels: React.FC = () => {
                         onClick={() => setManagerPage((p) => Math.min(totalPages, p + 1))}
                         disabled={page === totalPages}
                         className="px-2.5 py-1 border border-border rounded font-body text-xs disabled:opacity-40 hover:bg-muted/40"
-                      >
-                        Next ›
-                      </button>
+                      > <FrenchText text={"Next ›"} /> </button>
                       <button
                         onClick={() => setManagerPage(totalPages)}
                         disabled={page === totalPages}
                         className="px-2.5 py-1 border border-border rounded font-body text-xs disabled:opacity-40 hover:bg-muted/40"
-                      >
-                        Last »
-                      </button>
+                      > <FrenchText text={"Last »"} /> </button>
                     </div>
                   )}
                 </>

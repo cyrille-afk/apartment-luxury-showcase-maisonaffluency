@@ -1,3 +1,5 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
@@ -123,6 +125,7 @@ const formatPrice = (cents: number | null, currency: string = "SGD") => {
 };
 
 const TradeQuotesAdmin = () => {
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const { isAdmin, isSuperAdmin, loading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -182,9 +185,9 @@ const TradeQuotesAdmin = () => {
 
   return (
     <>
-      <Helmet><title>Manage Quotes — Trade Portal — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Manage Quotes — Trade Portal — Maison Affluency")}</title></Helmet>
       <div className="max-w-5xl">
-        <SectionHero section="quotes-admin" title="Quote Management" subtitle="Review submitted quotes and set final pricing." />
+        <SectionHero section="quotes-admin" title={frenchCopy("Quote Management")} subtitle="Review submitted quotes and set final pricing." />
 
         <div className="flex gap-2 mb-6 flex-wrap">
           {(["submitted", "priced", "confirmed", "paid", "all"] as const).map((f) => (
@@ -205,7 +208,7 @@ const TradeQuotesAdmin = () => {
         {loading ? (
           <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <QuoteCardSkeleton key={i} />)}</div>
         ) : quotes.length === 0 ? (
-          <p className="font-body text-sm text-muted-foreground py-8 text-center">No {filter} quotes.</p>
+          <p className="font-body text-sm text-muted-foreground py-8 text-center"><FrenchText text={"No"} /> {filter} <FrenchText text={"quotes."} /></p>
         ) : (
           <div className="space-y-3">
             {quotes.map((quote) => {
@@ -220,12 +223,12 @@ const TradeQuotesAdmin = () => {
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-1 flex-wrap">
-                        <h3 className="font-display text-sm text-foreground">QU-{quote.id.slice(0, 6).toUpperCase()}</h3>
+                        <h3 className="font-display text-sm text-foreground"><FrenchText text={"QU-"} />{quote.id.slice(0, 6).toUpperCase()}</h3>
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body uppercase tracking-wider ${config.className}`}>
                           <StatusIcon className="h-3 w-3" />{config.label}
                         </span>
                         {quote.item_count && quote.item_count > 0 && (
-                          <span className="font-body text-[10px] text-muted-foreground">{quote.item_count} items</span>
+                          <span className="font-body text-[10px] text-muted-foreground">{quote.item_count} <FrenchText text={"items"} /></span>
                         )}
                         <span className="font-body text-[10px] text-muted-foreground">{quote.currency}</span>
                       </div>
@@ -237,7 +240,7 @@ const TradeQuotesAdmin = () => {
                         </p>
                       )}
                       {quote.client_name && (
-                        <p className="font-body text-[10px] text-muted-foreground mt-0.5">Project: {quote.client_name}</p>
+                        <p className="font-body text-[10px] text-muted-foreground mt-0.5"><FrenchText text={"Project:"} /> {quote.client_name}</p>
                       )}
                       <p className="font-body text-[10px] text-muted-foreground/60 mt-1">
                         {quote.submitted_at && `Submitted ${new Date(quote.submitted_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`}
@@ -259,6 +262,8 @@ const TradeQuotesAdmin = () => {
 
 /** Admin detail view — set item prices, add notes, send pricing */
 const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; onBack: () => void; onRevision: (id: string) => void }) => {
+  const { language } = usePublicLanguage();
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [items, setItems] = useState<AdminQuoteItem[]>([]);
@@ -541,21 +546,21 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
       window.__lovableEvents?.track?.("project.quote_pricing_saved", { source: "admin_quotes", line_count: items.length, pricing_update: quote?.status === "priced" });
       let notificationFailed = false;
       try {
-        const { data, error } = await supabase.functions.invoke("send-quote-priced", { body: { quoteId } });
+        const { data, error } = await supabase.functions.invoke("send-quote-priced", { body: { quoteId, language: language === "fr" ? "fr" : "en" } });
         notificationFailed = Boolean(error || data?.error);
       } catch { notificationFailed = true; }
       toast(notificationFailed
-        ? { title: "Pricing saved; notification failed", description: "The prices are saved, but the email could not be sent.", variant: "destructive" }
-        : { title: "Pricing sent", description: "The user can now review and confirm." });
+        ? { title: frenchCopy("Pricing saved; notification failed"), description: frenchCopy("The prices are saved, but the email could not be sent."), variant: "destructive" }
+        : { title: frenchCopy("Pricing sent"), description: frenchCopy("The user can now review and confirm.") });
       onBack();
     } catch {
-      toast({ title: "Pricing not saved", description: "Check every piece’s price and try again. No pricing email was sent.", variant: "destructive" });
+      toast({ title: frenchCopy("Pricing not saved"), description: frenchCopy("Check every piece’s price and try again. No pricing email was sent."), variant: "destructive" });
     } finally { setSaving(false); }
   };
 
   const handleSaveNotes = async () => {
     await supabase.from("trade_quotes").update({ admin_notes: adminNotes || null } as any).eq("id", quoteId);
-    toast({ title: "Notes saved" });
+    toast({ title: frenchCopy("Notes saved") });
   };
 
   const handleDeleteQuote = async () => {
@@ -563,7 +568,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
     const { error, count } = await supabase.from("trade_quotes").delete({ count: "exact" }).eq("id", quoteId);
     if (error || itemsError || count === 0) {
       toast({
-        title: "Delete failed",
+        title: frenchCopy("Delete failed"),
         description: (error || itemsError)?.message || "Nothing was deleted — you may not have permission for this quote.",
         variant: "destructive",
       });
@@ -571,7 +576,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
       return;
     }
     await queryClient.invalidateQueries({ queryKey: ["sales-funnel"] });
-    toast({ title: "Quote deleted" });
+    toast({ title: frenchCopy("Quote deleted") });
     onBack();
   };
 
@@ -593,7 +598,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
       toast({ title: draftId === quoteId ? "Reopened as draft" : "Draft revision opened", description: draftId === quoteId ? "Client can revise the quote." : "The issued quote is preserved; changes belong to the new draft." });
       onRevision(draftId);
     } catch {
-      toast({ title: "Could not open draft", description: "The quote is unchanged. Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not open draft"), description: frenchCopy("The quote is unchanged. Please try again."), variant: "destructive" });
     } finally { setSaving(false); }
   };
 
@@ -607,7 +612,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
       status: "cancelled",
       admin_notes: merged,
     } as any).eq("id", quoteId);
-    toast({ title: "Quote cancelled" });
+    toast({ title: frenchCopy("Quote cancelled") });
     setSaving(false);
     onBack();
   };
@@ -651,8 +656,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
   return (
     <div className="max-w-4xl">
       <button onClick={onBack} className="inline-flex items-center gap-1.5 font-body text-xs text-muted-foreground hover:text-foreground transition-colors mb-4">
-        <ArrowLeft className="h-3.5 w-3.5" /> All Quotes
-      </button>
+        <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={"All Quotes"} /> </button>
 
       <div className="border border-border rounded-lg bg-background">
         <div className="px-4 md:px-6"><QuoteAuditTimeline quoteId={quoteId} /></div>
@@ -660,12 +664,12 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
         <div className="border-b border-border p-4 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-display text-xl text-foreground">QU-{quoteId.slice(0, 6).toUpperCase()}</h2>
+              <h2 className="font-display text-xl text-foreground"><FrenchText text={"QU-"} />{quoteId.slice(0, 6).toUpperCase()}</h2>
               {quote?.client_name && <p className="font-display text-sm text-muted-foreground uppercase tracking-wider mt-1">{quote.client_name}</p>}
               <p className="font-body text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
-                <span>Currency: {currencySymbol(currency)} {currency}</span>
+                <span><FrenchText text={"Currency:"} /> {currencySymbol(currency)} {currency}</span>
                 {fxSource !== "identity" && <FxSourceBadge source={fxSource} />}
-                {quote?.notes && <span>· User notes: <span className="italic">"{quote.notes}"</span></span>}
+                {quote?.notes && <span><FrenchText text={"· User notes:"} /> <span className="italic">"{quote.notes}"</span></span>}
               </p>
               {fxPairs.length > 0 && <FxAppliedRates pairs={fxPairs} className="mt-1" />}
 
@@ -689,10 +693,10 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
           ) : (
             <>
               <div className="hidden md:grid grid-cols-[1fr_80px_120px_100px] gap-4 pb-3 border-b border-border">
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest">Item</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-center">Qty</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right">Unit Price</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right">Amount</span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest"><FrenchText text={"Item"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-center"><FrenchText text={"Qty"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right"><FrenchText text={"Unit Price"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right"><FrenchText text={"Amount"} /></span>
               </div>
 
               <div className="divide-y divide-border">
@@ -730,10 +734,9 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
                             <p className="font-body text-[10px] text-muted-foreground">{leadLabel}</p>
                           )}
                           {showCatalogHint && (
-                            <p className="font-body text-[10px] text-muted-foreground/60">
-                              Suggested {catalog.match === "fuzzy" ? "(≈)" : "(catalog)"}: {formatPrice(catalog.cents, catalog.currency)}
+                            <p className="font-body text-[10px] text-muted-foreground/60"> <FrenchText text={"Suggested"} /> {catalog.match === "fuzzy" ? "(≈)" : frenchCopy("(catalog)")}: {formatPrice(catalog.cents, catalog.currency)}
                               {catalog.match === "fuzzy" && catalog.matched_name && (
-                                <span className="italic"> · from "{catalog.matched_name}"</span>
+                                <span className="italic"> <FrenchText text={"· from \""} />{catalog.matched_name}"</span>
                               )}
                             </p>
                           )}
@@ -755,8 +758,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
                           />
                         </div>
                         {effectiveOwnerDiscountPct > 0 && cents > 0 && (
-                          <p className="font-body text-[9px] text-emerald-600/80 text-right mt-0.5">
-                            After {(effectiveOwnerDiscountPct * 100).toFixed(0)}% trade: {formatPrice(discountedUnit, currency)}
+                          <p className="font-body text-[9px] text-emerald-600/80 text-right mt-0.5"> <FrenchText text={"After"} /> {(effectiveOwnerDiscountPct * 100).toFixed(0)}<FrenchText text={"% trade:"} /> {formatPrice(discountedUnit, currency)}
                           </p>
                         )}
                       </div>
@@ -767,7 +769,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
                       </div>
                       {/* Mobile layout */}
                       <div className="flex items-center justify-between mt-2 md:hidden gap-2">
-                        <span className="font-body text-xs text-muted-foreground">Qty: {item.quantity}</span>
+                        <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Qty:"} /> {item.quantity}</span>
                         <div className="relative flex-1 max-w-[140px]">
                           <span className="absolute left-2 top-1/2 -translate-y-1/2 font-body text-xs text-muted-foreground">{currencySymbol(currency)}</span>
                           <input
@@ -810,38 +812,34 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
                     return (
                       <div className="w-72 space-y-1">
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span>{effectiveOwnerDiscountPct > 0 ? "Goods (after discount)" : "Goods (MSRP)"}</span>
+                          <span>{effectiveOwnerDiscountPct > 0 ? frenchCopy("Goods (after discount)") : frenchCopy("Goods (MSRP)")}</span>
                           <span>{gbp.ready ? fmtGbp(gbp.goodsGbpCents) : "…"}</span>
                         </div>
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span>Shipping FR → GB</span>
+                          <span><FrenchText text={"Shipping FR → GB"} /></span>
                           <span>{gbp.ready ? fmtGbp(gbp.shippingGbpCents) : "…"}</span>
                         </div>
                         {gbp.dutyGbpCents > 0 && (
                           <div className="flex justify-between font-body text-xs text-muted-foreground">
-                            <span>Import duty</span>
+                            <span><FrenchText text={"Import duty"} /></span>
                             <span>{fmtGbp(gbp.dutyGbpCents)}</span>
                           </div>
                         )}
                         {gbp.vatGbpCents > 0 && (
                           <div className="flex justify-between font-body text-xs text-muted-foreground">
-                            <span>UK VAT</span>
+                            <span><FrenchText text={"UK VAT"} /></span>
                             <span>{fmtGbp(gbp.vatGbpCents)}</span>
                           </div>
                         )}
                         <div className="flex justify-between font-display text-sm text-foreground pt-2 border-t border-border">
-                          <span className="uppercase tracking-wider">Total GBP · DDP London</span>
+                          <span className="uppercase tracking-wider"><FrenchText text={"Total GBP · DDP London"} /></span>
                           <span className="font-medium">
                             {gbp.ready ? fmtGbp(gbp.totalGbpCents) : "…"}
                           </span>
                         </div>
-                        <p className="font-body text-[10px] text-muted-foreground/80 leading-relaxed pt-1">
-                          Indicative. EUR→GBP @ {gbp.fxEurGbp?.toFixed(4)} (+2% FX buffer). DDP — duty &amp; VAT included. Adjust CBM/weight in the panel below.
-                        </p>
+                        <p className="font-body text-[10px] text-muted-foreground/80 leading-relaxed pt-1"> <FrenchText text={"Indicative. EUR→GBP @"} /> {gbp.fxEurGbp?.toFixed(4)} <FrenchText text={"(+2% FX buffer). DDP — duty & VAT included. Adjust CBM/weight in the panel below."} /> </p>
                         {gbp.fxIsFallback && (
-                          <p className="font-body text-[10px] text-amber-700 leading-relaxed">
-                            ⚠ Live FX unavailable — figures use a fallback indicative rate. Treat the GBP total as approximate (≈).
-                          </p>
+                          <p className="font-body text-[10px] text-amber-700 leading-relaxed"> <FrenchText text={"⚠ Live FX unavailable — figures use a fallback indicative rate. Treat the GBP total as approximate (≈)."} /> </p>
                         )}
                       </div>
                     );
@@ -851,23 +849,23 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
                   return (
                     <div className="w-72 space-y-1">
                       <div className="flex justify-between font-body text-xs text-muted-foreground">
-                        <span>Subtotal</span>
+                        <span><FrenchText text={"Subtotal"} /></span>
                         <span>{subtotalCents > 0 ? formatPrice(subtotalCents, currency) : "—"}</span>
                       </div>
                       {effectiveOwnerDiscountPct > 0 && subtotalCents > 0 && (
                         <div className="flex justify-between font-body text-xs text-emerald-600/80">
-                          <span>Trade discount ({(effectiveOwnerDiscountPct * 100).toFixed(0)}% · {ownerTierLabel})</span>
+                          <span><FrenchText text={"Trade discount ("} />{(effectiveOwnerDiscountPct * 100).toFixed(0)}% · {ownerTierLabel})</span>
                           <span>− {formatPrice(discountCents, currency)}</span>
                         </div>
                       )}
                       {showGst && (
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span>GST (9%)</span>
+                          <span><FrenchText text={"GST (9%)"} /></span>
                           <span>{formatPrice(gstCents, currency)}</span>
                         </div>
                       )}
                       <div className="flex justify-between font-display text-sm text-foreground pt-2 border-t border-border">
-                        <span className="uppercase tracking-wider">Total {currency}</span>
+                        <span className="uppercase tracking-wider"><FrenchText text={"Total"} /> {currency}</span>
                         <span className="font-medium">
                           {subtotalCents > 0 ? formatPrice(totalCents, currency) : "—"}
                         </span>
@@ -887,7 +885,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
                       goodsAfterDiscountCents={goodsAfter}
                       quoteCurrency={currency}
                       defaultExpanded={true}
-                      title="UK landed cost (DDP, GBP) — admin preview"
+                      title={frenchCopy("UK landed cost (DDP, GBP) — admin preview")}
                       quoteRef={`QU-${quoteId.slice(0, 6).toUpperCase()}`}
                       clientName={quote?.client_name ?? null}
                       initialCbm={landedCostSettings.cbm}
@@ -900,10 +898,8 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
               })()}
               {subtotalCents > 0 && !clientCountry && (
                 <div className="mt-4 rounded-md border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-                  <p className="font-medium text-foreground">Select a delivery country</p>
-                  <p className="mt-1">
-                    Link a client with a billing country before showing any destination-specific landed-cost panel.
-                  </p>
+                  <p className="font-medium text-foreground"><FrenchText text={"Select a delivery country"} /></p>
+                  <p className="mt-1"> <FrenchText text={"Link a client with a billing country before showing any destination-specific landed-cost panel."} /> </p>
                 </div>
               )}
             </>
@@ -912,17 +908,15 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
 
         {/* Admin notes */}
         <div className="border-t border-border p-4 md:p-6">
-          <label className="font-body text-[10px] text-muted-foreground uppercase tracking-widest block mb-2">Admin Notes (visible to client)</label>
+          <label className="font-body text-[10px] text-muted-foreground uppercase tracking-widest block mb-2"><FrenchText text={"Admin Notes (visible to client)"} /></label>
           <textarea
             value={adminNotes}
             onChange={(e) => setAdminNotes(e.target.value)}
-            placeholder="Add pricing notes, lead times, special conditions…"
+            placeholder={frenchCopy("Add pricing notes, lead times, special conditions…")}
             rows={3}
             className="w-full px-3 py-2 bg-background border border-border rounded-md font-body text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden focus:ring-1 focus:ring-primary/30 resize-none text-[16px] sm:text-sm"
           />
-          <button onClick={handleSaveNotes} className="mt-1 font-body text-[10px] text-muted-foreground hover:text-foreground uppercase tracking-wider transition-colors">
-            Save Notes
-          </button>
+          <button onClick={handleSaveNotes} className="mt-1 font-body text-[10px] text-muted-foreground hover:text-foreground uppercase tracking-wider transition-colors"> <FrenchText text={"Save Notes"} /> </button>
         </div>
 
         {/* Action */}
@@ -933,22 +927,20 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
               disabled={saving}
               className="inline-flex items-center gap-2 px-3 py-2 border border-destructive/30 text-destructive font-body text-[10px] uppercase tracking-[0.1em] rounded-md hover:bg-destructive/10 transition-colors disabled:opacity-40"
             >
-              <XCircle className="h-3.5 w-3.5" /> Cancel Quote
-            </button>
+              <XCircle className="h-3.5 w-3.5" /> <FrenchText text={"Cancel Quote"} /> </button>
             <button
               onClick={handleRequestChanges}
               disabled={saving}
               className="inline-flex items-center gap-2 px-4 py-2 border border-border font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-muted transition-colors text-foreground disabled:opacity-40"
             >
-              <Edit3 className="h-3.5 w-3.5" /> Request Changes
-            </button>
+              <Edit3 className="h-3.5 w-3.5" /> <FrenchText text={"Request Changes"} /> </button>
             <button
               onClick={handleSendPricing}
               disabled={saving || subtotalCents === 0}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground/90 transition-colors disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5" />
-              {saving ? "Sending…" : quote?.status === "priced" ? "Update Pricing" : "Send Pricing"}
+              {saving ? frenchCopy("Sending…") : quote?.status === "priced" ? frenchCopy("Update Pricing") : frenchCopy("Send Pricing")}
             </button>
           </div>
         )}
@@ -960,23 +952,18 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
               onClick={() => setConfirmDelete(true)}
               className="inline-flex items-center gap-1.5 font-body text-[10px] text-destructive hover:text-destructive/80 uppercase tracking-wider transition-colors"
             >
-              <Trash2 className="h-3.5 w-3.5" /> Delete Quote
-            </button>
+              <Trash2 className="h-3.5 w-3.5" /> <FrenchText text={"Delete Quote"} /> </button>
           ) : (
             <div className="flex items-center gap-3">
-              <span className="font-body text-xs text-destructive">Delete this quote permanently?</span>
+              <span className="font-body text-xs text-destructive"><FrenchText text={"Delete this quote permanently?"} /></span>
               <button
                 onClick={handleDeleteQuote}
                 className="px-3 py-1.5 bg-destructive text-destructive-foreground font-body text-xs uppercase tracking-wider rounded-md hover:bg-destructive/90 transition-colors"
-              >
-                Confirm Delete
-              </button>
+              > <FrenchText text={"Confirm Delete"} /> </button>
               <button
                 onClick={() => setConfirmDelete(false)}
                 className="px-3 py-1.5 border border-border font-body text-xs uppercase tracking-wider rounded-md hover:bg-muted transition-colors"
-              >
-                Cancel
-              </button>
+              > <FrenchText text={"Cancel"} /> </button>
             </div>
           )}
         </div>

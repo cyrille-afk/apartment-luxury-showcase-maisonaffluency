@@ -1,3 +1,4 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { downloadDocumentPdf } from "@/lib/appPdfDownload";
@@ -91,6 +92,7 @@ const longDate = (value?: string | null) =>
 
 export default function PODocumentViewer({ document: po, onOpenChange, onStatusChange }: Props) {
   const frenchTemplate = useFrenchTemplate();
+  const { language } = usePublicLanguage();
   const frenchCopy = useFrenchCopy();
   const sheetRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -166,6 +168,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
     });
     try {
       const pdfBase64 = purchaseOrderPdfBase64({
+        language: language === "fr" ? "fr" : "en",
         poNumber: po.po_number,
         quoteRef: po.quote_ref,
         currency: po.currency || "EUR",

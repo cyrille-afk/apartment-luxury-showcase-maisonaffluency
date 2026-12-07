@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,6 +15,8 @@ import { Plus, Upload, Trash2 } from "lucide-react";
 import { labelForMode } from "@/lib/shippingEstimator";
 
 export default function TradeAdminShippingRates() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -36,7 +40,7 @@ export default function TradeAdminShippingRates() {
       const { error } = await supabase.from("shipping_lanes").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-shipping-lanes"] }); toast.success("Lane deleted"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-shipping-lanes"] }); toast.success(frenchCopy("Lane deleted")); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -81,7 +85,7 @@ export default function TradeAdminShippingRates() {
       } catch (e) { errors++; }
     }
     qc.invalidateQueries({ queryKey: ["admin-shipping-lanes"] });
-    toast.success(`Imported ${inserted} rows · ${errors} errors`);
+    toast.success(frenchTemplate("Imported __MA_VALUE_0__ rows · __MA_VALUE_1__ errors", [inserted, errors]));
   };
 
   if (loading) return null;
@@ -89,25 +93,21 @@ export default function TradeAdminShippingRates() {
 
   return (
     <>
-      <Helmet><title>Shipping Rates Admin — Trade Portal</title></Helmet>
+      <Helmet><title>{frenchCopy("Shipping Rates Admin — Trade Portal")}</title></Helmet>
 
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4 md:pr-36">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Shipping rate matrix</h1>
-            <p className="font-body text-sm text-muted-foreground mt-1">
-              Manage carrier lanes and per-cbm/per-kg rate brackets that power the shipping estimator.
-            </p>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Shipping rate matrix"} /></h1>
+            <p className="font-body text-sm text-muted-foreground mt-1"> <FrenchText text={"Manage carrier lanes and per-cbm/per-kg rate brackets that power the shipping estimator."} /> </p>
           </div>
           <div className="flex gap-2">
             <input ref={fileRef} type="file" accept=".csv" hidden
               onChange={e => e.target.files?.[0] && handleCsvImport(e.target.files[0])} />
             <Button variant="outline" onClick={() => fileRef.current?.click()}>
-              <Upload className="h-4 w-4" /> CSV import
-            </Button>
+              <Upload className="h-4 w-4" /> <FrenchText text={"CSV import"} /> </Button>
             <Button onClick={() => setShowNew(true)}>
-              <Plus className="h-4 w-4" /> New lane
-            </Button>
+              <Plus className="h-4 w-4" /> <FrenchText text={"New lane"} /> </Button>
           </div>
         </div>
 
@@ -117,25 +117,25 @@ export default function TradeAdminShippingRates() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Origin</TableHead>
-                <TableHead>Destination</TableHead>
-                <TableHead>Carrier · mode</TableHead>
-                <TableHead>Transit</TableHead>
-                <TableHead className="text-right">Brackets</TableHead>
+                <TableHead><FrenchText text={"Origin"} /></TableHead>
+                <TableHead><FrenchText text={"Destination"} /></TableHead>
+                <TableHead><FrenchText text={"Carrier · mode"} /></TableHead>
+                <TableHead><FrenchText text={"Transit"} /></TableHead>
+                <TableHead className="text-right"><FrenchText text={"Brackets"} /></TableHead>
                 <TableHead className="w-12"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground"><FrenchText text={"Loading…"} /></TableCell></TableRow>
               ) : lanes.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No lanes yet</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground"><FrenchText text={"No lanes yet"} /></TableCell></TableRow>
               ) : lanes.map((l: any) => (
                 <TableRow key={l.id}>
                   <TableCell className="font-body text-sm">{l.origin_country} {l.origin_city && <span className="text-muted-foreground">· {l.origin_city}</span>}</TableCell>
                   <TableCell className="font-body text-sm">{l.dest_country} {l.dest_zone && <span className="text-muted-foreground">· {l.dest_zone}</span>}</TableCell>
                   <TableCell className="font-body text-sm">{l.carrier_name} <span className="text-muted-foreground">· {labelForMode(l.mode)}</span></TableCell>
-                  <TableCell className="font-body text-xs text-muted-foreground">{l.transit_days_min}–{l.transit_days_max} d</TableCell>
+                  <TableCell className="font-body text-xs text-muted-foreground">{l.transit_days_min}–{l.transit_days_max} <FrenchText text={"d"} /></TableCell>
                   <TableCell className="text-right font-body text-sm">{l.shipping_rate_brackets?.length || 0}</TableCell>
                   <TableCell>
                     <Button size="icon" variant="ghost" onClick={() => deleteLane.mutate(l.id)}>
@@ -149,7 +149,7 @@ export default function TradeAdminShippingRates() {
         </div>
 
         <div className="rounded-md bg-muted/40 p-4 font-body text-xs text-muted-foreground">
-          <strong className="text-foreground">CSV format:</strong> <code>origin_country,origin_city,dest_country,dest_zone,carrier,mode,transit_min,transit_max,min_cbm,max_cbm,base_rate,rate_per_cbm,currency,valid_from,valid_to</code>
+          <strong className="text-foreground"><FrenchText text={"CSV format:"} /></strong> <code><FrenchText text={"origin_country,origin_city,dest_country,dest_zone,carrier,mode,transit_min,transit_max,min_cbm,max_cbm,base_rate,rate_per_cbm,currency,valid_from,valid_to"} /></code>
           <br />Mode: sea_lcl | sea_fcl | air | road | courier. Rates in major currency unit (e.g. EUR, not cents).
         </div>
       </div>
@@ -158,6 +158,8 @@ export default function TradeAdminShippingRates() {
 }
 
 function NewLaneForm({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [form, setForm] = useState({
     origin_country: "IT", origin_city: "", dest_country: "SG", dest_zone: "",
     carrier_name: "", mode: "sea_lcl", transit_days_min: 30, transit_days_max: 40,
@@ -183,7 +185,7 @@ function NewLaneForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
         currency: form.currency,
       });
 
-      toast.success("Lane created");
+      toast.success(frenchCopy("Lane created"));
       onCreated();
     } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
   };
@@ -191,27 +193,27 @@ function NewLaneForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
   return (
     <div className="rounded-lg border border-border bg-card p-5 space-y-3">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div><Label className="text-xs">Origin country</Label><Input value={form.origin_country} onChange={e => setForm({...form, origin_country: e.target.value.toUpperCase()})} /></div>
-        <div><Label className="text-xs">Origin city</Label><Input value={form.origin_city} onChange={e => setForm({...form, origin_city: e.target.value})} /></div>
-        <div><Label className="text-xs">Dest country</Label><Input value={form.dest_country} onChange={e => setForm({...form, dest_country: e.target.value.toUpperCase()})} /></div>
-        <div><Label className="text-xs">Dest zone</Label><Input value={form.dest_zone} onChange={e => setForm({...form, dest_zone: e.target.value})} /></div>
-        <div><Label className="text-xs">Carrier</Label><Input value={form.carrier_name} onChange={e => setForm({...form, carrier_name: e.target.value})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Origin country"} /></Label><Input value={form.origin_country} onChange={e => setForm({...form, origin_country: e.target.value.toUpperCase()})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Origin city"} /></Label><Input value={form.origin_city} onChange={e => setForm({...form, origin_city: e.target.value})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Dest country"} /></Label><Input value={form.dest_country} onChange={e => setForm({...form, dest_country: e.target.value.toUpperCase()})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Dest zone"} /></Label><Input value={form.dest_zone} onChange={e => setForm({...form, dest_zone: e.target.value})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Carrier"} /></Label><Input value={form.carrier_name} onChange={e => setForm({...form, carrier_name: e.target.value})} /></div>
         <div>
-          <Label className="text-xs">Mode</Label>
+          <Label className="text-xs"><FrenchText text={"Mode"} /></Label>
           <select value={form.mode} onChange={e => setForm({...form, mode: e.target.value})} className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
-            <option value="sea_lcl">Sea LCL</option><option value="sea_fcl">Sea FCL</option>
-            <option value="air">Air</option><option value="road">Road</option><option value="courier">Courier</option>
+            <option value="sea_lcl"><FrenchText text={"Sea LCL"} /></option><option value="sea_fcl"><FrenchText text={"Sea FCL"} /></option>
+            <option value="air"><FrenchText text={"Air"} /></option><option value="road"><FrenchText text={"Road"} /></option><option value="courier"><FrenchText text={"Courier"} /></option>
           </select>
         </div>
-        <div><Label className="text-xs">Transit min (d)</Label><Input type="number" value={form.transit_days_min} onChange={e => setForm({...form, transit_days_min: parseInt(e.target.value)})} /></div>
-        <div><Label className="text-xs">Transit max (d)</Label><Input type="number" value={form.transit_days_max} onChange={e => setForm({...form, transit_days_max: parseInt(e.target.value)})} /></div>
-        <div><Label className="text-xs">Base rate ({form.currency})</Label><Input type="number" value={form.base_rate} onChange={e => setForm({...form, base_rate: parseFloat(e.target.value)})} /></div>
-        <div><Label className="text-xs">Per cbm ({form.currency})</Label><Input type="number" value={form.rate_per_cbm} onChange={e => setForm({...form, rate_per_cbm: parseFloat(e.target.value)})} /></div>
-        <div><Label className="text-xs">Currency</Label><Input value={form.currency} onChange={e => setForm({...form, currency: e.target.value.toUpperCase()})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Transit min (d)"} /></Label><Input type="number" value={form.transit_days_min} onChange={e => setForm({...form, transit_days_min: parseInt(e.target.value)})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Transit max (d)"} /></Label><Input type="number" value={form.transit_days_max} onChange={e => setForm({...form, transit_days_max: parseInt(e.target.value)})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Base rate ("} />{form.currency})</Label><Input type="number" value={form.base_rate} onChange={e => setForm({...form, base_rate: parseFloat(e.target.value)})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Per cbm ("} />{form.currency})</Label><Input type="number" value={form.rate_per_cbm} onChange={e => setForm({...form, rate_per_cbm: parseFloat(e.target.value)})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Currency"} /></Label><Input value={form.currency} onChange={e => setForm({...form, currency: e.target.value.toUpperCase()})} /></div>
       </div>
       <div className="flex gap-2 justify-end">
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button onClick={submit} disabled={saving}>{saving ? "Saving…" : "Create lane"}</Button>
+        <Button variant="ghost" onClick={onClose}><FrenchText text={"Cancel"} /></Button>
+        <Button onClick={submit} disabled={saving}>{saving ? frenchCopy("Saving…") : frenchCopy("Create lane")}</Button>
       </div>
     </div>
   );

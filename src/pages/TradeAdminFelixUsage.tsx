@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ const RANGES = [7, 30, 90] as const;
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
 export default function TradeAdminFelixUsage() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
 
@@ -66,15 +68,14 @@ export default function TradeAdminFelixUsage() {
     <div className="max-w-6xl mx-auto px-6 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl uppercase tracking-[0.04em] text-foreground">Felix Moodboard Usage</h1>
-          <p className="mt-2 font-body text-sm text-muted-foreground">Generate Edit submissions by day (UTC) · keyword vs image/Pinterest link</p>
+          <h1 className="font-display text-3xl uppercase tracking-[0.04em] text-foreground"><FrenchText text={"Felix Moodboard Usage"} /></h1>
+          <p className="mt-2 font-body text-sm text-muted-foreground"><FrenchText text={"Generate Edit submissions by day (UTC) · keyword vs image/Pinterest link"} /></p>
         </div>
         <div className="flex border border-border">
           {RANGES.map((r) => (
             <button key={r} onClick={() => setDays(r)}
               className={`px-3 py-1.5 font-body text-xs uppercase tracking-wider ${days === r ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
-              {r} days
-            </button>
+              {r} <FrenchText text={"days"} /> </button>
           ))}
         </div>
       </div>
@@ -88,8 +89,8 @@ export default function TradeAdminFelixUsage() {
       </div>
 
       <div className="mt-8 h-80 border border-border p-4">
-        {isLoading ? <p className="font-body text-sm text-muted-foreground">Loading…</p>
-          : isError ? <p className="font-body text-sm text-destructive">Couldn't load usage.</p>
+        {isLoading ? <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
+          : isError ? <p className="font-body text-sm text-destructive"><FrenchText text={"Couldn't load usage."} /></p>
           : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={series}>
@@ -105,9 +106,9 @@ export default function TradeAdminFelixUsage() {
           )}
       </div>
 
-      <h2 className="mt-10 font-display text-xl uppercase tracking-[0.04em] text-foreground">Top searches</h2>
+      <h2 className="mt-10 font-display text-xl uppercase tracking-[0.04em] text-foreground"><FrenchText text={"Top searches"} /></h2>
       <div className="mt-4 border border-border">
-        {topQueries.length === 0 && <p className="px-4 py-6 font-body text-sm text-muted-foreground">No submissions in this period.</p>}
+        {topQueries.length === 0 && <p className="px-4 py-6 font-body text-sm text-muted-foreground"><FrenchText text={"No submissions in this period."} /></p>}
         {topQueries.map(([q, n]) => (
           <div key={q} className="flex justify-between gap-4 border-t border-border px-4 py-3 font-body text-sm first:border-t-0">
             <span className="truncate text-foreground">{q}</span><span className="text-muted-foreground">{n}</span>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "@/lib/router-compat";
@@ -53,6 +54,7 @@ const GroupBlock = ({
   onAdvance: (g: PayableGroup, from: InvoiceStatus[], to: InvoiceStatus) => void;
   busy: boolean;
 }) => {
+  const frenchCopy = useFrenchCopy();
   const count = (s: InvoiceStatus) => group.rows.filter((r) => r.invoiceStatus === s).length;
   return (
     <section
@@ -67,15 +69,14 @@ const GroupBlock = ({
         <div>
           <h2 className="font-display text-lg text-foreground">{group.designerName}</h2>
           <p className="font-body text-xs text-muted-foreground">
-            {group.rows.length} purchase order line{group.rows.length === 1 ? "" : "s"} ·{" "}
+            {group.rows.length} <FrenchText text={"purchase order line"} />{group.rows.length === 1 ? "" : frenchCopy("s")} ·{" "}
             {group.currency}
             {group.pendingCount > 0 && (
-              <span className="ml-2 text-accent">{group.pendingCount} awaiting invoice</span>
+              <span className="ml-2 text-accent">{group.pendingCount} <FrenchText text={"awaiting invoice"} /></span>
             )}
             {group.followupCount > 0 && (
               <span className="ml-2 inline-flex animate-pulse items-center gap-1 bg-orange-500/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-orange-600 dark:text-orange-400">
-                ⚠ {group.followupCount} overdue acknowledgement
-              </span>
+                ⚠ {group.followupCount} <FrenchText text={"overdue acknowledgement"} /> </span>
             )}
           </p>
         </div>
@@ -88,8 +89,7 @@ const GroupBlock = ({
               onClick={() => onAdvance(group, ["pending", "pending_invoice_match"], "invoice_received")}
               className="font-body"
             >
-              <FileText className="mr-1.5 h-4 w-4" /> Mark invoice received
-            </Button>
+              <FileText className="mr-1.5 h-4 w-4" /> <FrenchText text={"Mark invoice received"} /> </Button>
           )}
           {count("invoice_received") > 0 && (
             <Button
@@ -98,8 +98,7 @@ const GroupBlock = ({
               onClick={() => onAdvance(group, ["invoice_received"], "approved")}
               className="font-body"
             >
-              <BadgeCheck className="mr-1.5 h-4 w-4" /> Approve invoice
-            </Button>
+              <BadgeCheck className="mr-1.5 h-4 w-4" /> <FrenchText text={"Approve invoice"} /> </Button>
           )}
           {count("approved") > 0 && (
             <Button
@@ -109,8 +108,7 @@ const GroupBlock = ({
               onClick={() => onAdvance(group, ["approved"], "paid")}
               className="font-body"
             >
-              <Check className="mr-1.5 h-4 w-4" /> Mark settled
-            </Button>
+              <Check className="mr-1.5 h-4 w-4" /> <FrenchText text={"Mark settled"} /> </Button>
           )}
         </div>
       </header>
@@ -135,13 +133,13 @@ const GroupBlock = ({
         <table className="w-full min-w-[900px] border-t border-border font-body text-sm">
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              <th className="px-4 py-2 font-normal">Item</th>
-              <th className="px-4 py-2 text-right font-normal">Retail RRP</th>
-              <th className="px-4 py-2 text-right font-normal">Wholesale cost</th>
-              <th className="px-4 py-2 text-right font-normal">Sold gross</th>
-              <th className="px-4 py-2 text-right font-normal">Processing fees</th>
-              <th className="px-4 py-2 text-right font-normal">Maison margin</th>
-              <th className="px-4 py-2 font-normal">Invoice</th>
+              <th className="px-4 py-2 font-normal"><FrenchText text={"Item"} /></th>
+              <th className="px-4 py-2 text-right font-normal"><FrenchText text={"Retail RRP"} /></th>
+              <th className="px-4 py-2 text-right font-normal"><FrenchText text={"Wholesale cost"} /></th>
+              <th className="px-4 py-2 text-right font-normal"><FrenchText text={"Sold gross"} /></th>
+              <th className="px-4 py-2 text-right font-normal"><FrenchText text={"Processing fees"} /></th>
+              <th className="px-4 py-2 text-right font-normal"><FrenchText text={"Maison margin"} /></th>
+              <th className="px-4 py-2 font-normal"><FrenchText text={"Invoice"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -150,12 +148,10 @@ const GroupBlock = ({
                 <td className="px-4 py-2.5">
                   <span className="text-foreground">{row.productTitle ?? "Line item"}</span>
                   {row.requiresFollowup && (
-                    <span className="ml-2 inline-flex animate-pulse items-center bg-orange-500/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-orange-600 dark:text-orange-400">
-                      Follow up
-                    </span>
+                    <span className="ml-2 inline-flex animate-pulse items-center bg-orange-500/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-orange-600 dark:text-orange-400"> <FrenchText text={"Follow up"} /> </span>
                   )}
                   <span className="ml-2 font-mono text-[10px] text-muted-foreground">
-                    {row.orderRef ?? ""} · wholesale −{row.wholesaleDiscountPct}%
+                    {row.orderRef ?? ""} <FrenchText text={"· wholesale −"} />{row.wholesaleDiscountPct}%
                     {row.invoiceReference ? ` · ${row.invoiceReference}` : ""}
                   </span>
                 </td>
@@ -187,6 +183,7 @@ const GroupBlock = ({
 };
 
 export default function TradeAdminProcurementLedger() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const [filter, setFilter] = useState<"all" | InvoiceStatus>("all");
@@ -213,7 +210,7 @@ export default function TradeAdminProcurementLedger() {
       });
     } catch (e: any) {
       toast({
-        title: "Update failed",
+        title: frenchCopy("Update failed"),
         description: e?.message ?? "Please try again.",
         variant: "destructive",
       });
@@ -225,7 +222,7 @@ export default function TradeAdminProcurementLedger() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <Helmet>
-        <title>Wholesale Procurement Ledger | Maison Affluency</title>
+        <title>{frenchCopy("Wholesale Procurement Ledger | Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -233,18 +230,13 @@ export default function TradeAdminProcurementLedger() {
         to="/trade"
         className="inline-flex items-center gap-2 font-body text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to trade portal
-      </Link>
+        <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={"Back to trade portal"} /> </Link>
 
       <header className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="flex items-center gap-2 font-display text-3xl text-foreground">
-            <Receipt className="h-6 w-6 text-accent" /> Wholesale Procurement Ledger
-          </h1>
-          <p className="mt-1 font-body text-sm text-muted-foreground">
-            Purchase orders Maison Affluency owes its designers. Wholesale cost is locked at
-            settlement and never moves with buyer-side discounts.
-          </p>
+            <Receipt className="h-6 w-6 text-accent" /> <FrenchText text={"Wholesale Procurement Ledger"} /> </h1>
+          <p className="mt-1 font-body text-sm text-muted-foreground"> <FrenchText text={"Purchase orders Maison Affluency owes its designers. Wholesale cost is locked at settlement and never moves with buyer-side discounts."} /> </p>
         </div>
         <div className="flex flex-wrap gap-1">
           {FILTERS.map((f) => (
@@ -269,13 +261,11 @@ export default function TradeAdminProcurementLedger() {
           <DotCircleLoader />
         </div>
       ) : !groups || groups.length === 0 ? (
-        <p className="mt-10 font-body text-sm text-muted-foreground">
-          No purchase orders yet. Payable lines are generated automatically when an order settles.
-        </p>
+        <p className="mt-10 font-body text-sm text-muted-foreground"> <FrenchText text={"No purchase orders yet. Payable lines are generated automatically when an order settles."} /> </p>
       ) : (
         <>
           <p className="mt-5 font-body text-xs text-muted-foreground">
-            {groups.length} designer{groups.length === 1 ? "" : "s"} · outstanding wholesale{" "}
+            {groups.length} <FrenchText text={"designer"} />{groups.length === 1 ? "" : frenchCopy("s")} <FrenchText text={"· outstanding wholesale"} />{" "}
             <span className="text-foreground">
               {money(outstanding, groups[0]?.currency ?? "USD")}
             </span>

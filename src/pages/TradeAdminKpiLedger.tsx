@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Acquisition KPI Ledger — admin analytics across Instagram, LinkedIn and Email outreach.
  * Source of truth: acquisition_outreach_events (one row per send, hook + agent attributed).
@@ -62,6 +63,7 @@ const Row = ({ k, v, muted }: { k: string; v: string | number; muted?: boolean }
 );
 
 export default function TradeAdminKpiLedger() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const [range, setRange] = useState<Range>("30");
   const { data, isLoading, error } = useLedger(range, !!user && isAdmin);
@@ -122,18 +124,18 @@ export default function TradeAdminKpiLedger() {
     <div className="w-full px-4 py-6 lg:px-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Admin · Growth</p>
-          <h1 className="font-display text-2xl text-foreground">Acquisition KPI Ledger</h1>
+          <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Admin · Growth"} /></p>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Acquisition KPI Ledger"} /></h1>
         </div>
         <Select value={range} onValueChange={(v) => setRange(v as Range)}>
-          <SelectTrigger className="h-9 w-[210px] rounded-none text-xs" aria-label="Timeframe"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-9 w-[210px] rounded-none text-xs" aria-label={frenchCopy("Timeframe")}><SelectValue /></SelectTrigger>
           <SelectContent>{(Object.keys(RANGES) as Range[]).map((r) => <SelectItem key={r} value={r} className="text-xs">{RANGES[r]}</SelectItem>)}</SelectContent>
         </Select>
       </header>
 
-      {error && <p className="mb-4 font-body text-sm text-destructive">Could not load the ledger.</p>}
+      {error && <p className="mb-4 font-body text-sm text-destructive"><FrenchText text={"Could not load the ledger."} /></p>}
       {isLoading || !k ? (
-        <p className="font-body text-sm text-muted-foreground">Loading…</p>
+        <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
       ) : (
         <div className="space-y-4">
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -157,12 +159,12 @@ export default function TradeAdminKpiLedger() {
           </section>
 
           <section className="border border-border bg-card px-4 py-3">
-            <h2 className="mb-3 font-body text-[11px] uppercase tracking-[0.16em] text-foreground">Hook Angle Effectiveness</h2>
+            <h2 className="mb-3 font-body text-[11px] uppercase tracking-[0.16em] text-foreground"><FrenchText text={"Hook Angle Effectiveness"} /></h2>
             {([["A", "Tab A · AI Sourcing Hook", k.A], ["B", "Tab B · White-Label Collaboration Hook", k.B]] as const).map(([key, label, h]) => (
               <div key={key} className="mb-3 last:mb-0">
                 <div className="mb-1 flex items-baseline justify-between font-body text-xs">
-                  <span className="text-foreground">{label}{h.sent > 0 && h.rate === maxRate && (k.A.sent + k.B.sent) > 0 && <span className="ml-2 text-[10px] uppercase tracking-wider text-primary">Leading</span>}</span>
-                  <span className="tabular-nums text-muted-foreground">{h.conv}/{h.sent} studios · {pct(h.conv, h.sent)}</span>
+                  <span className="text-foreground">{label}{h.sent > 0 && h.rate === maxRate && (k.A.sent + k.B.sent) > 0 && <span className="ml-2 text-[10px] uppercase tracking-wider text-primary"><FrenchText text={"Leading"} /></span>}</span>
+                  <span className="tabular-nums text-muted-foreground">{h.conv}/{h.sent} <FrenchText text={"studios ·"} /> {pct(h.conv, h.sent)}</span>
                 </div>
                 <div className="h-1.5 w-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: `${(h.rate / maxRate) * 100}%` }} /></div>
               </div>
@@ -170,14 +172,14 @@ export default function TradeAdminKpiLedger() {
           </section>
 
           <section className="border border-border bg-card">
-            <h2 className="px-4 pt-3 font-body text-[11px] uppercase tracking-[0.16em] text-foreground">Account Executive Leaderboard</h2>
+            <h2 className="px-4 pt-3 font-body text-[11px] uppercase tracking-[0.16em] text-foreground"><FrenchText text={"Account Executive Leaderboard"} /></h2>
             <div className="overflow-x-auto">
               <table className="mt-2 w-full font-body text-xs">
                 <thead><tr className="border-y border-border text-left text-[10px] uppercase tracking-wider text-muted-foreground">
                   {["Sales Agent", "Instagram", "LinkedIn", "Email", "Demo Bookings", "Verified Trade IDs"].map((h, i) => <th key={h} className={`px-4 py-1.5 font-normal ${i ? "text-right" : ""}`}>{h}</th>)}
                 </tr></thead>
                 <tbody>
-                  {k.agents.length === 0 && <tr><td colSpan={6} className="px-4 py-3 text-muted-foreground">No activity in this timeframe.</td></tr>}
+                  {k.agents.length === 0 && <tr><td colSpan={6} className="px-4 py-3 text-muted-foreground"><FrenchText text={"No activity in this timeframe."} /></td></tr>}
                   {k.agents.map((a) => (
                     <tr key={a.name} className="border-b border-border last:border-0">
                       <td className="px-4 py-1.5 text-foreground">{a.name}</td>

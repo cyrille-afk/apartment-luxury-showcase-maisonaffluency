@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -49,6 +50,7 @@ function suggestPickId(hotspot: Hotspot, picks: (Pick & { _normTitle: string; _n
 }
 
 export default function TradeAdminHotspotMapping() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading, rolesLoaded, user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -137,7 +139,7 @@ export default function TradeAdminHotspotMapping() {
   const applySuggestionToRow = (h: Hotspot) => {
     const suggested = suggestPickId(h, indexedPicks);
     if (!suggested) {
-      toast({ title: "No confident match", variant: "destructive" });
+      toast({ title: frenchCopy("No confident match"), variant: "destructive" });
       return;
     }
     setDraft((d) => ({ ...d, [h.id]: suggested }));
@@ -180,7 +182,7 @@ export default function TradeAdminHotspotMapping() {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Hotspot → Catalog Mapping | Maison Affluency</title>
+        <title>{frenchCopy("Hotspot → Catalog Mapping | Maison Affluency")}</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <div className="max-w-7xl mx-auto px-6 py-8">
@@ -188,15 +190,11 @@ export default function TradeAdminHotspotMapping() {
           to="/trade/admin"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to admin
-        </Link>
+          <ArrowLeft className="h-4 w-4" /> <FrenchText text={"Back to admin"} /> </Link>
         <header className="mb-6 flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="font-serif text-3xl mb-2">Hotspot → Catalog Mapping</h1>
-            <p className="text-sm text-muted-foreground">
-              Bulk-assign exact catalog picks to gallery hotspots. Overrides the fuzzy matcher
-              used by the public "View Product" button.
-            </p>
+            <h1 className="font-serif text-3xl mb-2"><FrenchText text={"Hotspot → Catalog Mapping"} /></h1>
+            <p className="text-sm text-muted-foreground"> <FrenchText text={"Bulk-assign exact catalog picks to gallery hotspots. Overrides the fuzzy matcher used by the public \"View Product\" button."} /> </p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -204,8 +202,7 @@ export default function TradeAdminHotspotMapping() {
               onClick={applySuggestionsAll}
               className="inline-flex items-center gap-2 text-sm border border-border rounded px-3 py-2 hover:bg-muted transition-colors"
             >
-              <Wand2 className="h-4 w-4" /> Auto-suggest all unmapped
-            </button>
+              <Wand2 className="h-4 w-4" /> <FrenchText text={"Auto-suggest all unmapped"} /> </button>
             <button
               type="button"
               onClick={saveAll}
@@ -213,7 +210,7 @@ export default function TradeAdminHotspotMapping() {
               className="inline-flex items-center gap-2 text-sm bg-primary text-primary-foreground rounded px-4 py-2 hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
               <Save className="h-4 w-4" />
-              {saving ? "Saving…" : `Save All${dirtyCount ? ` (${dirtyCount})` : ""}`}
+              {saving ? frenchCopy("Saving…") : `Save All${dirtyCount ? ` (${dirtyCount})` : ""}`}
             </button>
           </div>
         </header>
@@ -221,7 +218,7 @@ export default function TradeAdminHotspotMapping() {
         <div className="flex items-center gap-4 mb-4">
           <input
             type="search"
-            placeholder="Search product or designer…"
+            placeholder={frenchCopy("Search product or designer…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="flex-1 max-w-md text-sm border border-border rounded px-3 py-2 bg-background focus:outline-hidden focus:ring-1 focus:ring-primary/30"
@@ -231,11 +228,9 @@ export default function TradeAdminHotspotMapping() {
               type="checkbox"
               checked={unmappedOnly}
               onChange={(e) => setUnmappedOnly(e.target.checked)}
-            />
-            Unmapped only
-          </label>
+            /> <FrenchText text={"Unmapped only"} /> </label>
           <span className="text-xs text-muted-foreground ml-auto">
-            {hsLoading || pkLoading ? "Loading…" : `${filtered.length} hotspot${filtered.length === 1 ? "" : "s"} shown · ${hotspots.length} total · ${picks.length} catalog picks`}
+            {hsLoading || pkLoading ? frenchCopy("Loading…") : `${filtered.length} hotspot${filtered.length === 1 ? "" : frenchCopy("s")} shown · ${hotspots.length} total · ${picks.length} catalog picks`}
           </span>
         </div>
 
@@ -244,10 +239,10 @@ export default function TradeAdminHotspotMapping() {
             <thead className="bg-muted/50">
               <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="px-3 py-2 w-12"></th>
-                <th className="px-3 py-2">Hotspot product</th>
-                <th className="px-3 py-2">Designer</th>
-                <th className="px-3 py-2">Current mapping</th>
-                <th className="px-3 py-2 w-[34%]">Assign catalog pick</th>
+                <th className="px-3 py-2"><FrenchText text={"Hotspot product"} /></th>
+                <th className="px-3 py-2"><FrenchText text={"Designer"} /></th>
+                <th className="px-3 py-2"><FrenchText text={"Current mapping"} /></th>
+                <th className="px-3 py-2 w-[34%]"><FrenchText text={"Assign catalog pick"} /></th>
                 <th className="px-3 py-2 w-24"></th>
               </tr>
             </thead>
@@ -282,8 +277,7 @@ export default function TradeAdminHotspotMapping() {
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-amber-700">
-                          <AlertCircle className="h-3.5 w-3.5" /> Fuzzy match
-                        </span>
+                          <AlertCircle className="h-3.5 w-3.5" /> <FrenchText text={"Fuzzy match"} /> </span>
                       )}
                     </td>
                     <td className="px-3 py-2">
@@ -294,7 +288,7 @@ export default function TradeAdminHotspotMapping() {
                         }
                         className="w-full text-xs border border-border rounded px-2 py-1.5 bg-background focus:outline-hidden focus:ring-1 focus:ring-primary/30"
                       >
-                        <option value="">— Auto-match by name —</option>
+                        <option value=""><FrenchText text={"— Auto-match by name —"} /></option>
                         {picks.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.designer} — {p.title}
@@ -306,29 +300,24 @@ export default function TradeAdminHotspotMapping() {
                           type="button"
                           onClick={() => clearDraft(h.id)}
                           className="text-[11px] text-muted-foreground hover:text-foreground mt-1"
-                        >
-                          Revert
-                        </button>
+                        > <FrenchText text={"Revert"} /> </button>
                       )}
                     </td>
                     <td className="px-3 py-2">
                       <button
                         type="button"
                         onClick={() => applySuggestionToRow(h)}
-                        title="Auto-suggest best match"
+                        title={frenchCopy("Auto-suggest best match")}
                         className="inline-flex items-center gap-1 text-xs border border-border rounded px-2 py-1 hover:bg-muted transition-colors"
                       >
-                        <Wand2 className="h-3 w-3" /> Suggest
-                      </button>
+                        <Wand2 className="h-3 w-3" /> <FrenchText text={"Suggest"} /> </button>
                     </td>
                   </tr>
                 );
               })}
               {!hsLoading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-10 text-center text-muted-foreground">
-                    No hotspots match the current filter.
-                  </td>
+                  <td colSpan={6} className="px-3 py-10 text-center text-muted-foreground"> <FrenchText text={"No hotspots match the current filter."} /> </td>
                 </tr>
               )}
             </tbody>

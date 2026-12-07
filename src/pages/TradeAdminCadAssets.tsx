@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Helmet } from "react-helmet-async";
@@ -35,6 +36,7 @@ interface CadAssetWithProduct extends CadAsset {
 }
 
 const TradeAdminCadAssets = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const [search, setSearch] = useState("");
@@ -141,10 +143,10 @@ const TradeAdminCadAssets = () => {
     });
     setSaving(false);
     if (error) {
-      toast({ title: "Failed to add asset", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to add asset"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "CAD asset added" });
+    toast({ title: frenchCopy("CAD asset added") });
     setVariantLabel("");
     setVersion("");
     setPendingUrl(null);
@@ -159,7 +161,7 @@ const TradeAdminCadAssets = () => {
       .update({ is_active: !asset.is_active })
       .eq("id", asset.id);
     if (error) {
-      toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Update failed"), description: error.message, variant: "destructive" });
       return;
     }
     if (productId) loadAssets(productId);
@@ -174,10 +176,10 @@ const TradeAdminCadAssets = () => {
       .update({ file_url: next.trim() })
       .eq("id", asset.id);
     if (error) {
-      toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Update failed"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "File URL updated" });
+    toast({ title: frenchCopy("File URL updated") });
     if (productId) loadAssets(productId);
     loadAllAssets();
   };
@@ -189,10 +191,10 @@ const TradeAdminCadAssets = () => {
       .delete()
       .eq("id", asset.id);
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Asset deleted" });
+    toast({ title: frenchCopy("Asset deleted") });
     if (productId) loadAssets(productId);
     loadAllAssets();
   };
@@ -210,26 +212,23 @@ const TradeAdminCadAssets = () => {
 
   return (
     <>
-      <Helmet><title>CAD &amp; 3D Assets — Admin — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("CAD & 3D Assets — Admin — Maison Affluency")}</title></Helmet>
       <div className="max-w-5xl space-y-6">
         <Link to="/trade/admin" className="inline-flex items-center gap-1 font-body text-xs text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="h-3.5 w-3.5" /> Back to Admin
-        </Link>
+          <ChevronLeft className="h-3.5 w-3.5" /> <FrenchText text={"Back to Admin"} /> </Link>
 
         <header>
           <div className="flex items-center gap-2 mb-1">
             <FileBox className="h-5 w-5 text-primary" />
-            <h1 className="font-display text-2xl text-foreground">CAD &amp; 3D Assets</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"CAD & 3D Assets"} /></h1>
           </div>
-          <p className="font-body text-xs text-muted-foreground">
-            Upload .dwg, .rfa, .skp, .obj and other CAD/3D files per product, optionally per variant (size, finish, configuration). Trade users see active assets on the product spec sheet.
-          </p>
+          <p className="font-body text-xs text-muted-foreground"> <FrenchText text={"Upload .dwg, .rfa, .skp, .obj and other CAD/3D files per product, optionally per variant (size, finish, configuration). Trade users see active assets on the product spec sheet."} /> </p>
         </header>
 
         {/* All assets table */}
         <section className="border border-border rounded-md p-4 bg-card/40 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h2 className="font-display text-sm text-foreground">All uploaded assets ({allAssets.length})</h2>
+            <h2 className="font-display text-sm text-foreground"><FrenchText text={"All uploaded assets ("} />{allAssets.length})</h2>
             <div className="flex items-center gap-2 flex-wrap">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -237,7 +236,7 @@ const TradeAdminCadAssets = () => {
                   type="text"
                   value={globalFilter}
                   onChange={(e) => setGlobalFilter(e.target.value)}
-                  placeholder="Filter by product, brand, variant, format…"
+                  placeholder={frenchCopy("Filter by product, brand, variant, format…")}
                   className="w-72 max-w-full pl-8 pr-3 py-1.5 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden focus:border-foreground/30"
                 />
               </div>
@@ -245,9 +244,9 @@ const TradeAdminCadAssets = () => {
                 value={variantFilter}
                 onChange={(e) => setVariantFilter(e.target.value)}
                 className="px-2 py-1.5 rounded-md border border-border bg-background font-body text-xs text-foreground focus:outline-hidden focus:border-foreground/30"
-                aria-label="Filter by variant"
+                aria-label={frenchCopy("Filter by variant")}
               >
-                <option value="">All variants</option>
+                <option value=""><FrenchText text={"All variants"} /></option>
                 {Array.from(new Set(allAssets.map((a) => a.variant_label || "")))
                   .sort()
                   .map((v) => (
@@ -260,9 +259,9 @@ const TradeAdminCadAssets = () => {
                 value={versionFilter}
                 onChange={(e) => setVersionFilter(e.target.value)}
                 className="px-2 py-1.5 rounded-md border border-border bg-background font-body text-xs text-foreground focus:outline-hidden focus:border-foreground/30"
-                aria-label="Filter by version"
+                aria-label={frenchCopy("Filter by version")}
               >
-                <option value="">All versions</option>
+                <option value=""><FrenchText text={"All versions"} /></option>
                 {Array.from(new Set(allAssets.map((a) => a.version || "")))
                   .sort()
                   .map((v) => (
@@ -274,21 +273,21 @@ const TradeAdminCadAssets = () => {
             </div>
           </div>
           {loadingAll ? (
-            <p className="font-body text-xs text-muted-foreground">Loading…</p>
+            <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></p>
           ) : allAssets.length === 0 ? (
-            <p className="font-body text-xs text-muted-foreground">No CAD/3D files have been uploaded yet.</p>
+            <p className="font-body text-xs text-muted-foreground"><FrenchText text={"No CAD/3D files have been uploaded yet."} /></p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-border/60">
               <table className="w-full text-left">
                 <thead className="bg-muted/40">
                   <tr className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    <th className="px-3 py-2 font-medium">Product</th>
-                    <th className="px-3 py-2 font-medium">Variant</th>
-                    <th className="px-3 py-2 font-medium">Format</th>
-                    <th className="px-3 py-2 font-medium">Version</th>
-                    <th className="px-3 py-2 font-medium">File</th>
-                    <th className="px-3 py-2 font-medium text-center">Active</th>
-                    <th className="px-3 py-2 font-medium text-right">Actions</th>
+                    <th className="px-3 py-2 font-medium"><FrenchText text={"Product"} /></th>
+                    <th className="px-3 py-2 font-medium"><FrenchText text={"Variant"} /></th>
+                    <th className="px-3 py-2 font-medium"><FrenchText text={"Format"} /></th>
+                    <th className="px-3 py-2 font-medium"><FrenchText text={"Version"} /></th>
+                    <th className="px-3 py-2 font-medium"><FrenchText text={"File"} /></th>
+                    <th className="px-3 py-2 font-medium text-center"><FrenchText text={"Active"} /></th>
+                    <th className="px-3 py-2 font-medium text-right"><FrenchText text={"Actions"} /></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -319,16 +318,16 @@ const TradeAdminCadAssets = () => {
                             type="button"
                             onClick={() => setProductId(a.product_id)}
                             className="text-left hover:underline"
-                            title="Select this product"
+                            title={frenchCopy("Select this product")}
                           >
-                            <div className="truncate max-w-[240px]">{a.product?.product_name || <span className="text-muted-foreground italic">Unknown product</span>}</div>
+                            <div className="truncate max-w-[240px]">{a.product?.product_name || <span className="text-muted-foreground italic"><FrenchText text={"Unknown product"} /></span>}</div>
                             {a.product?.brand_name && (
                               <div className="text-[10px] text-muted-foreground truncate max-w-[240px]">{a.product.brand_name}</div>
                             )}
                           </button>
                         </td>
                         <td className="px-3 py-2 text-muted-foreground">
-                          {a.variant_label || <span className="italic">Default</span>}
+                          {a.variant_label || <span className="italic"><FrenchText text={"Default"} /></span>}
                         </td>
                         <td className="px-3 py-2 uppercase tracking-wider">.{a.file_format}</td>
                         <td className="px-3 py-2 text-muted-foreground">{a.version || "—"}</td>
@@ -358,7 +357,7 @@ const TradeAdminCadAssets = () => {
                             onClick={() => a.is_active && setPreviewAsset(a)}
                             disabled={!a.is_active}
                             className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                            title={a.is_active ? "Preview" : "Preview unavailable — asset is inactive"}
+                            title={a.is_active ? frenchCopy("Preview") : frenchCopy("Preview unavailable — asset is inactive")}
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -366,7 +365,7 @@ const TradeAdminCadAssets = () => {
                             type="button"
                             onClick={() => handleDelete(a)}
                             className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                            title="Delete"
+                            title={frenchCopy("Delete")}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -397,11 +396,11 @@ const TradeAdminCadAssets = () => {
 
                 <dl className="grid grid-cols-2 gap-3 mt-2">
                   <div>
-                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Format</dt>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Format"} /></dt>
                     <dd className="font-body text-xs text-foreground uppercase tracking-wider">.{previewAsset.file_format}</dd>
                   </div>
                   <div>
-                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Size</dt>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Size"} /></dt>
                     <dd className="font-body text-xs text-foreground">
                       {previewAsset.file_size_bytes
                         ? previewAsset.file_size_bytes < 1024 * 1024
@@ -411,11 +410,11 @@ const TradeAdminCadAssets = () => {
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Version</dt>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Version"} /></dt>
                     <dd className="font-body text-xs text-foreground">{previewAsset.version || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Uploaded</dt>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Uploaded"} /></dt>
                     <dd className="font-body text-xs text-foreground">
                       {new Date(previewAsset.created_at).toLocaleDateString(undefined, {
                         year: "numeric", month: "short", day: "numeric",
@@ -423,17 +422,17 @@ const TradeAdminCadAssets = () => {
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Status</dt>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Status"} /></dt>
                     <dd className="font-body text-xs text-foreground">
                       {previewAsset.is_active ? (
-                        <span className="text-primary">● Active</span>
+                        <span className="text-primary"><FrenchText text={"● Active"} /></span>
                       ) : (
-                        <span className="text-muted-foreground">○ Inactive</span>
+                        <span className="text-muted-foreground"><FrenchText text={"○ Inactive"} /></span>
                       )}
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">File link</dt>
+                    <dt className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"File link"} /></dt>
                     <dd className="font-body text-[11px] text-muted-foreground break-all flex items-start gap-2">
                       <span className="flex-1">{previewAsset.file_url}</span>
                       <button
@@ -443,7 +442,7 @@ const TradeAdminCadAssets = () => {
                           toast({ title: "Link copied" });
                         }}
                         className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0"
-                        title="Copy link"
+                        title={frenchCopy("Copy link")}
                       >
                         <Copy className="h-3 w-3" />
                       </button>
@@ -458,15 +457,13 @@ const TradeAdminCadAssets = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground font-body text-xs hover:bg-primary/90 transition-colors"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" /> Open
-                  </a>
+                    <ExternalLink className="h-3.5 w-3.5" /> <FrenchText text={"Open"} /> </a>
                   <a
                     href={previewAsset.file_url}
                     download
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-background text-foreground font-body text-xs hover:border-foreground/30 transition-colors"
                   >
-                    <Download className="h-3.5 w-3.5" /> Download
-                  </a>
+                    <Download className="h-3.5 w-3.5" /> <FrenchText text={"Download"} /> </a>
                 </div>
               </>
             )}
@@ -475,14 +472,14 @@ const TradeAdminCadAssets = () => {
 
         {/* Product picker */}
         <section className="border border-border rounded-md p-4 bg-card/40 space-y-3">
-          <label className="block font-body text-xs uppercase tracking-[0.18em] text-muted-foreground">Product</label>
+          <label className="block font-body text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Product"} /></label>
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product or brand…"
+              placeholder={frenchCopy("Search by product or brand…")}
               className="w-full pl-8 pr-3 py-2 rounded-md border border-border bg-background font-body text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden focus:border-foreground/30"
             />
           </div>
@@ -512,9 +509,7 @@ const TradeAdminCadAssets = () => {
                 type="button"
                 onClick={() => setProductId(null)}
                 className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
-              >
-                Change
-              </button>
+              > <FrenchText text={"Change"} /> </button>
             </div>
           )}
         </section>
@@ -524,21 +519,20 @@ const TradeAdminCadAssets = () => {
             {/* Add new asset */}
             <section className="border border-border rounded-md p-4 bg-card/40 space-y-3">
               <h2 className="font-display text-sm text-foreground flex items-center gap-2">
-                <Plus className="h-3.5 w-3.5 text-primary" /> Add CAD / 3D File
-              </h2>
+                <Plus className="h-3.5 w-3.5 text-primary" /> <FrenchText text={"Add CAD / 3D File"} /> </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Variant label (optional)</label>
+                  <label className="block font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1"><FrenchText text={"Variant label (optional)"} /></label>
                   <input
                     type="text"
                     value={variantLabel}
                     onChange={(e) => setVariantLabel(e.target.value)}
-                    placeholder="e.g. 200 cm — Walnut"
+                    placeholder={frenchCopy("e.g. 200 cm — Walnut")}
                     className="w-full px-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="block font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Format</label>
+                  <label className="block font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1"><FrenchText text={"Format"} /></label>
                   <select
                     value={format}
                     onChange={(e) => setFormat(e.target.value as Format)}
@@ -550,12 +544,12 @@ const TradeAdminCadAssets = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Version (optional)</label>
+                  <label className="block font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1"><FrenchText text={"Version (optional)"} /></label>
                   <input
                     type="text"
                     value={version}
                     onChange={(e) => setVersion(e.target.value)}
-                    placeholder="e.g. v2024.1"
+                    placeholder={frenchCopy("e.g. v2024.1")}
                     className="w-full px-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground"
                   />
                 </div>
@@ -569,8 +563,7 @@ const TradeAdminCadAssets = () => {
                   onUpload={handleUploaded}
                 />
                 {pendingUrl && (
-                  <span className="font-body text-[10px] text-muted-foreground truncate max-w-[280px]">
-                    Ready: {pendingUrl.split("/").pop()}
+                  <span className="font-body text-[10px] text-muted-foreground truncate max-w-[280px]"> <FrenchText text={"Ready:"} /> {pendingUrl.split("/").pop()}
                   </span>
                 )}
                 <button
@@ -579,25 +572,23 @@ const TradeAdminCadAssets = () => {
                   onClick={handleAdd}
                   className="ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground font-body text-xs disabled:opacity-50 disabled:pointer-events-none hover:bg-primary/90 transition-colors"
                 >
-                  {saving ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
-                  Save asset
-                </button>
+                  {saving ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />} <FrenchText text={"Save asset"} /> </button>
               </div>
             </section>
 
             {/* Existing assets */}
             <section className="border border-border rounded-md p-4 bg-card/40">
-              <h2 className="font-display text-sm text-foreground mb-3">Existing assets ({assets.length})</h2>
+              <h2 className="font-display text-sm text-foreground mb-3"><FrenchText text={"Existing assets ("} />{assets.length})</h2>
               {loadingAssets ? (
-                <p className="font-body text-xs text-muted-foreground">Loading…</p>
+                <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></p>
               ) : assets.length === 0 ? (
-                <p className="font-body text-xs text-muted-foreground">No CAD/3D files yet.</p>
+                <p className="font-body text-xs text-muted-foreground"><FrenchText text={"No CAD/3D files yet."} /></p>
               ) : (
                 <div className="space-y-4">
                   {Array.from(groups.entries()).map(([variant, list]) => (
                     <div key={variant}>
                       <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
-                        {variant === "__default__" ? "Default (all variants)" : variant}
+                        {variant === "__default__" ? frenchCopy("Default (all variants)") : variant}
                       </p>
                       <ul className="divide-y divide-border/60 rounded-md border border-border/60 overflow-hidden">
                         {list.map((a) => (
@@ -623,14 +614,14 @@ const TradeAdminCadAssets = () => {
                                 data-testid={`active-toggle-${a.id}`}
                                 className="h-3 w-3 accent-primary"
                               />
-                              <span className="font-body text-[10px] text-muted-foreground">Active</span>
+                              <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Active"} /></span>
                             </label>
                             <button
                               type="button"
                               onClick={() => handleEditUrl(a)}
                               data-testid={`edit-url-${a.id}`}
                               className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors shrink-0"
-                              title="Edit file URL"
+                              title={frenchCopy("Edit file URL")}
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -638,7 +629,7 @@ const TradeAdminCadAssets = () => {
                               type="button"
                               onClick={() => handleDelete(a)}
                               className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-                              title="Delete"
+                              title={frenchCopy("Delete")}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

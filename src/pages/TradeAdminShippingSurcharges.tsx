@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,6 +16,7 @@ const TYPES = ["fuel","insurance","customs","handling","last_mile","security","d
 const METHODS = ["percent","flat","per_cbm","per_kg"];
 
 export default function TradeAdminShippingSurcharges() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"surcharges" | "duties">("surcharges");
@@ -24,14 +26,12 @@ export default function TradeAdminShippingSurcharges() {
 
   return (
     <>
-      <Helmet><title>Shipping Surcharges & Duties — Trade Portal</title></Helmet>
+      <Helmet><title>{frenchCopy("Shipping Surcharges & Duties — Trade Portal")}</title></Helmet>
 
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Surcharges & duties</h1>
-          <p className="font-body text-sm text-muted-foreground mt-1">
-            Configure fuel, insurance, customs, last-mile and import-duty rules applied to every shipping estimate.
-          </p>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Surcharges & duties"} /></h1>
+          <p className="font-body text-sm text-muted-foreground mt-1"> <FrenchText text={"Configure fuel, insurance, customs, last-mile and import-duty rules applied to every shipping estimate."} /> </p>
         </div>
 
         <div className="flex gap-1 border-b border-border">
@@ -51,6 +51,7 @@ export default function TradeAdminShippingSurcharges() {
 }
 
 function SurchargesTab() {
+  const frenchCopy = useFrenchCopy();
   const qc = useQueryClient();
   const [showNew, setShowNew] = useState(false);
 
@@ -65,21 +66,21 @@ function SurchargesTab() {
 
   const del = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("shipping_surcharges").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["shipping-surcharges"] }); toast.success("Deleted"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["shipping-surcharges"] }); toast.success(frenchCopy("Deleted")); },
   });
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" /> New surcharge</Button>
+        <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" /> <FrenchText text={"New surcharge"} /></Button>
       </div>
       {showNew && <NewSurcharge onClose={() => setShowNew(false)} onCreated={() => { setShowNew(false); qc.invalidateQueries({ queryKey: ["shipping-surcharges"] }); }} />}
 
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader><TableRow>
-            <TableHead>Type</TableHead><TableHead>Scope</TableHead><TableHead>Method</TableHead>
-            <TableHead className="text-right">Value</TableHead><TableHead>Currency</TableHead><TableHead>Active</TableHead><TableHead className="w-12"></TableHead>
+            <TableHead><FrenchText text={"Type"} /></TableHead><TableHead><FrenchText text={"Scope"} /></TableHead><TableHead><FrenchText text={"Method"} /></TableHead>
+            <TableHead className="text-right"><FrenchText text={"Value"} /></TableHead><TableHead><FrenchText text={"Currency"} /></TableHead><TableHead><FrenchText text={"Active"} /></TableHead><TableHead className="w-12"></TableHead>
           </TableRow></TableHeader>
           <TableBody>
             {rows.map(r => (
@@ -91,7 +92,7 @@ function SurchargesTab() {
                   {r.calc_method === "percent" ? `${r.value_numeric}%` : `${r.value_numeric / (r.calc_method === "flat" ? 100 : 100)} ${r.currency}`}
                 </TableCell>
                 <TableCell className="font-body text-xs">{r.currency}</TableCell>
-                <TableCell><span className={`text-[10px] px-2 py-0.5 rounded ${r.active ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{r.active ? "active" : "off"}</span></TableCell>
+                <TableCell><span className={`text-[10px] px-2 py-0.5 rounded ${r.active ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{r.active ? frenchCopy("active") : frenchCopy("off")}</span></TableCell>
                 <TableCell><Button size="icon" variant="ghost" onClick={() => del.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
               </TableRow>
             ))}
@@ -103,6 +104,7 @@ function SurchargesTab() {
 }
 
 function NewSurcharge({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const frenchCopy = useFrenchCopy();
   const [f, setF] = useState({ surcharge_type: "fuel", scope: "global", calc_method: "percent", value_numeric: 18, currency: "EUR", carrier_name: "", dest_country: "" });
   const [saving, setSaving] = useState(false);
 
@@ -118,7 +120,7 @@ function NewSurcharge({ onClose, onCreated }: { onClose: () => void; onCreated: 
       if (f.scope === "dest_zone") payload.dest_country = f.dest_country;
       const { error } = await supabase.from("shipping_surcharges").insert(payload);
       if (error) throw error;
-      toast.success("Created");
+      toast.success(frenchCopy("Created"));
       onCreated();
     } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
   };
@@ -126,33 +128,34 @@ function NewSurcharge({ onClose, onCreated }: { onClose: () => void; onCreated: 
   return (
     <div className="rounded-lg border border-border bg-card p-5 space-y-3">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div><Label className="text-xs">Type</Label>
+        <div><Label className="text-xs"><FrenchText text={"Type"} /></Label>
           <select value={f.surcharge_type} onChange={e => setF({...f, surcharge_type: e.target.value})} className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
           </select></div>
-        <div><Label className="text-xs">Scope</Label>
+        <div><Label className="text-xs"><FrenchText text={"Scope"} /></Label>
           <select value={f.scope} onChange={e => setF({...f, scope: e.target.value})} className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
-            <option value="global">global</option><option value="carrier">carrier</option><option value="dest_zone">dest country</option>
+            <option value="global"><FrenchText text={"global"} /></option><option value="carrier"><FrenchText text={"carrier"} /></option><option value="dest_zone"><FrenchText text={"dest country"} /></option>
           </select></div>
-        <div><Label className="text-xs">Method</Label>
+        <div><Label className="text-xs"><FrenchText text={"Method"} /></Label>
           <select value={f.calc_method} onChange={e => setF({...f, calc_method: e.target.value})} className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {METHODS.map(m => <option key={m} value={m}>{m}</option>)}
           </select></div>
-        <div><Label className="text-xs">Value {f.calc_method === "percent" ? "(%)" : `(${f.currency})`}</Label>
+        <div><Label className="text-xs"><FrenchText text={"Value"} /> {f.calc_method === "percent" ? "(%)" : `(${f.currency})`}</Label>
           <Input type="number" step="0.01" value={f.value_numeric} onChange={e => setF({...f, value_numeric: parseFloat(e.target.value)})} /></div>
-        {f.scope === "carrier" && <div><Label className="text-xs">Carrier</Label><Input value={f.carrier_name} onChange={e => setF({...f, carrier_name: e.target.value})} /></div>}
-        {f.scope === "dest_zone" && <div><Label className="text-xs">Dest country code</Label><Input value={f.dest_country} onChange={e => setF({...f, dest_country: e.target.value.toUpperCase()})} /></div>}
-        <div><Label className="text-xs">Currency</Label><Input value={f.currency} onChange={e => setF({...f, currency: e.target.value.toUpperCase()})} /></div>
+        {f.scope === "carrier" && <div><Label className="text-xs"><FrenchText text={"Carrier"} /></Label><Input value={f.carrier_name} onChange={e => setF({...f, carrier_name: e.target.value})} /></div>}
+        {f.scope === "dest_zone" && <div><Label className="text-xs"><FrenchText text={"Dest country code"} /></Label><Input value={f.dest_country} onChange={e => setF({...f, dest_country: e.target.value.toUpperCase()})} /></div>}
+        <div><Label className="text-xs"><FrenchText text={"Currency"} /></Label><Input value={f.currency} onChange={e => setF({...f, currency: e.target.value.toUpperCase()})} /></div>
       </div>
       <div className="flex gap-2 justify-end">
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Create"}</Button>
+        <Button variant="ghost" onClick={onClose}><FrenchText text={"Cancel"} /></Button>
+        <Button onClick={save} disabled={saving}>{saving ? frenchCopy("Saving…") : frenchCopy("Create")}</Button>
       </div>
     </div>
   );
 }
 
 function DutiesTab() {
+  const frenchCopy = useFrenchCopy();
   const qc = useQueryClient();
   const [showNew, setShowNew] = useState(false);
 
@@ -167,22 +170,22 @@ function DutiesTab() {
 
   const del = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("shipping_duty_rates").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["shipping-duties"] }); toast.success("Deleted"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["shipping-duties"] }); toast.success(frenchCopy("Deleted")); },
   });
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" /> New duty rate</Button>
+        <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" /> <FrenchText text={"New duty rate"} /></Button>
       </div>
       {showNew && <NewDuty onClose={() => setShowNew(false)} onCreated={() => { setShowNew(false); qc.invalidateQueries({ queryKey: ["shipping-duties"] }); }} />}
 
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader><TableRow>
-            <TableHead>Country</TableHead><TableHead>HS chapter</TableHead><TableHead>Category</TableHead>
-            <TableHead className="text-right">Duty %</TableHead><TableHead className="text-right">VAT %</TableHead>
-            <TableHead>Notes</TableHead><TableHead className="w-12"></TableHead>
+            <TableHead><FrenchText text={"Country"} /></TableHead><TableHead><FrenchText text={"HS chapter"} /></TableHead><TableHead><FrenchText text={"Category"} /></TableHead>
+            <TableHead className="text-right"><FrenchText text={"Duty %"} /></TableHead><TableHead className="text-right"><FrenchText text={"VAT %"} /></TableHead>
+            <TableHead><FrenchText text={"Notes"} /></TableHead><TableHead className="w-12"></TableHead>
           </TableRow></TableHeader>
           <TableBody>
             {rows.map(r => (
@@ -204,6 +207,7 @@ function DutiesTab() {
 }
 
 function NewDuty({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const frenchCopy = useFrenchCopy();
   const [f, setF] = useState({ dest_country: "SG", hs_chapter: "94", category: "furniture", duty_percent: 0, vat_percent: 9, notes: "" });
   const [saving, setSaving] = useState(false);
 
@@ -212,26 +216,26 @@ function NewDuty({ onClose, onCreated }: { onClose: () => void; onCreated: () =>
     try {
       const { error } = await supabase.from("shipping_duty_rates").insert(f);
       if (error) throw error;
-      toast.success("Created"); onCreated();
+      toast.success(frenchCopy("Created")); onCreated();
     } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
   };
 
   return (
     <div className="rounded-lg border border-border bg-card p-5 space-y-3">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        <div><Label className="text-xs">Dest country</Label><Input value={f.dest_country} onChange={e => setF({...f, dest_country: e.target.value.toUpperCase()})} /></div>
-        <div><Label className="text-xs">HS chapter</Label><Input value={f.hs_chapter} onChange={e => setF({...f, hs_chapter: e.target.value})} /></div>
-        <div><Label className="text-xs">Category</Label>
+        <div><Label className="text-xs"><FrenchText text={"Dest country"} /></Label><Input value={f.dest_country} onChange={e => setF({...f, dest_country: e.target.value.toUpperCase()})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"HS chapter"} /></Label><Input value={f.hs_chapter} onChange={e => setF({...f, hs_chapter: e.target.value})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Category"} /></Label>
           <select value={f.category} onChange={e => setF({...f, category: e.target.value})} className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {["furniture","lighting","art","textile","accessory","other"].map(c => <option key={c} value={c}>{c}</option>)}
           </select></div>
-        <div><Label className="text-xs">Duty %</Label><Input type="number" step="0.1" value={f.duty_percent} onChange={e => setF({...f, duty_percent: parseFloat(e.target.value)})} /></div>
-        <div><Label className="text-xs">VAT %</Label><Input type="number" step="0.1" value={f.vat_percent} onChange={e => setF({...f, vat_percent: parseFloat(e.target.value)})} /></div>
-        <div className="col-span-2 md:col-span-3"><Label className="text-xs">Notes</Label><Input value={f.notes} onChange={e => setF({...f, notes: e.target.value})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"Duty %"} /></Label><Input type="number" step="0.1" value={f.duty_percent} onChange={e => setF({...f, duty_percent: parseFloat(e.target.value)})} /></div>
+        <div><Label className="text-xs"><FrenchText text={"VAT %"} /></Label><Input type="number" step="0.1" value={f.vat_percent} onChange={e => setF({...f, vat_percent: parseFloat(e.target.value)})} /></div>
+        <div className="col-span-2 md:col-span-3"><Label className="text-xs"><FrenchText text={"Notes"} /></Label><Input value={f.notes} onChange={e => setF({...f, notes: e.target.value})} /></div>
       </div>
       <div className="flex gap-2 justify-end">
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Create"}</Button>
+        <Button variant="ghost" onClick={onClose}><FrenchText text={"Cancel"} /></Button>
+        <Button onClick={save} disabled={saving}>{saving ? frenchCopy("Saving…") : frenchCopy("Create")}</Button>
       </div>
     </div>
   );

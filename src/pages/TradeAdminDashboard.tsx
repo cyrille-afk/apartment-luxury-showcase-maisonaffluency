@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, useNavigate } from "@/lib/router-compat";
@@ -107,6 +108,7 @@ const groups = [
 ];
 
 export default function TradeAdminDashboard() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, isSuperAdmin, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -181,16 +183,14 @@ export default function TradeAdminDashboard() {
 
   return (
     <>
-      <Helmet><title>Admin Dashboard — Trade Portal — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Admin Dashboard — Trade Portal — Maison Affluency")}</title></Helmet>
 
       <div className="max-w-6xl space-y-10">
         <NewInquiriesAlert />
         <SalesFunnelCard />
         <div>
-          <h1 className="font-display text-2xl text-foreground">Admin Dashboard</h1>
-          <p className="font-body text-sm text-muted-foreground mt-1">
-            Manage content, operations, and system tools from a single hub.
-          </p>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Admin Dashboard"} /></h1>
+          <p className="font-body text-sm text-muted-foreground mt-1"> <FrenchText text={"Manage content, operations, and system tools from a single hub."} /> </p>
         </div>
 
         <AdminPriceHistory />
@@ -241,9 +241,7 @@ export default function TradeAdminDashboard() {
         })}
         {isSuperAdmin && (
           <section>
-            <h2 className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">
-              Developer Tools
-            </h2>
+            <h2 className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3"> <FrenchText text={"Developer Tools"} /> </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <E2ETokenCopier />
             </div>

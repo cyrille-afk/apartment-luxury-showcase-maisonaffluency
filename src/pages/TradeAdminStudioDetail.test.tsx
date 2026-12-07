@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { render, waitFor, cleanup, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from '@/lib/router-compat';
@@ -10,7 +11,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: state.rpc, f
 vi.mock('react-helmet-async', () => ({ Helmet: () => null }));
 vi.mock('@/components/trade/admin/StudioInviteHistory', () => ({ StudioInviteHistory: () => null }));
 vi.mock('@/components/ui/select', () => ({
-  Select: ({ value, onValueChange, children }: { value: string; onValueChange: (value: string) => void; children: React.ReactNode }) => <div><select aria-label="Member role" value={value} onChange={event => onValueChange(event.target.value)}><option value="admin">admin</option><option value="editor">editor</option><option value="viewer">viewer</option></select>{children}</div>,
+  Select: ({ value, onValueChange, children }: { value: string; onValueChange: (value: string) => void; children: React.ReactNode }) => <div><select aria-label="Member role" value={value} onChange={event => onValueChange(event.target.value)}><option value="admin"><FrenchText text={"admin"} /></option><option value="editor"><FrenchText text={"editor"} /></option><option value="viewer"><FrenchText text={"viewer"} /></option></select>{children}</div>,
   SelectTrigger: () => null, SelectValue: () => null, SelectContent: () => null, SelectItem: () => null,
 }));
 function mount() {

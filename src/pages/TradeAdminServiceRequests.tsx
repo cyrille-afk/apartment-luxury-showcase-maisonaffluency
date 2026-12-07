@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
@@ -30,8 +31,8 @@ export default function TradeAdminServiceRequests() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10">
-      <h1 className="font-display text-3xl uppercase tracking-[0.04em] text-foreground">Trade Services Requests</h1>
-      <p className="mt-2 font-body text-sm text-muted-foreground">Newest first · {data.length} total</p>
+      <h1 className="font-display text-3xl uppercase tracking-[0.04em] text-foreground"><FrenchText text={"Trade Services Requests"} /></h1>
+      <p className="mt-2 font-body text-sm text-muted-foreground"><FrenchText text={"Newest first ·"} /> {data.length} <FrenchText text={"total"} /></p>
       <div className="mt-8 overflow-x-auto border border-border">
         <table className="w-full font-body text-sm">
           <thead className="bg-muted/40 text-left text-xs uppercase tracking-[0.15em] text-muted-foreground">
@@ -42,8 +43,8 @@ export default function TradeAdminServiceRequests() {
             </tr>
           </thead>
           <tbody>
-            {isLoading && <tr><td colSpan={7} className="px-4 py-6 text-muted-foreground">Loading…</td></tr>}
-            {!isLoading && data.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-muted-foreground">No requests yet.</td></tr>}
+            {isLoading && <tr><td colSpan={7} className="px-4 py-6 text-muted-foreground"><FrenchText text={"Loading…"} /></td></tr>}
+            {!isLoading && data.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-muted-foreground"><FrenchText text={"No requests yet."} /></td></tr>}
             {data.map((r) => (
               <tr key={r.id} className="border-t border-border align-top">
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{new Date(r.created_at).toLocaleString()}</td>
@@ -52,7 +53,7 @@ export default function TradeAdminServiceRequests() {
                 <td className="px-4 py-3">{r.service_type}</td>
                 <td className="px-4 py-3">{r.country}</td>
                 <td className="px-4 py-3">
-                  <div className="text-xs text-muted-foreground">Prefers {r.preferred_contact}</div>
+                  <div className="text-xs text-muted-foreground"><FrenchText text={"Prefers"} /> {r.preferred_contact}</div>
                   <a href={`mailto:${r.email}`} className="underline underline-offset-2">{r.email}</a>
                   <div>{r.phone}</div>
                 </td>

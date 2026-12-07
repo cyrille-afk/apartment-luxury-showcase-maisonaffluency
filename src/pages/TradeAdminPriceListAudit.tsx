@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ function buildIssues(a: Audit, reach: Record<string, Reach>): Issue[] {
 }
 
 export default function TradeAdminPriceListAudit() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading, rolesLoaded } = useAuth();
   const stop = useRef(false);
   const [scanning, setScanning] = useState(false);
@@ -107,7 +109,7 @@ export default function TradeAdminPriceListAudit() {
     },
   });
 
-  if (loading || (user && !rolesLoaded && !isAdmin)) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (loading || (user && !rolesLoaded && !isAdmin)) return <div className="p-8 text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
   if (!user || !isAdmin) return <Navigate to="/" replace />;
 
   const issues = q.data ? buildIssues(q.data.audit, q.data.reach) : [];
@@ -135,37 +137,37 @@ export default function TradeAdminPriceListAudit() {
     <div className="mx-auto max-w-5xl space-y-6 p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Price List Security Audit</h1>
-          <p className="font-body text-sm text-muted-foreground">Checks every price list record, private storage, public storage and old outside links.</p>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Price List Security Audit"} /></h1>
+          <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Checks every price list record, private storage, public storage and old outside links."} /></p>
         </div>
         <Button variant="outline" onClick={() => { void q.refetch(); void content.refetch(); }} disabled={q.isFetching || scanning}>
-          {q.isFetching ? "Checking…" : "Run audit again"}
+          {q.isFetching ? frenchCopy("Checking…") : frenchCopy("Run audit again")}
         </Button>
       </div>
 
       <section className="space-y-3 border-y border-border py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-lg">Content inspection</h2>
-          <span className="font-body text-sm text-muted-foreground">{reviewed} / {targets.length} assets inspected</span>
+          <h2 className="font-display text-lg"><FrenchText text={"Content inspection"} /></h2>
+          <span className="font-body text-sm text-muted-foreground">{reviewed} / {targets.length} <FrenchText text={"assets inspected"} /></span>
         </div>
-        <p className="font-body text-sm text-muted-foreground">{targets.filter((target) => target.kind === "public_file").length} public files · {targets.filter((target) => target.kind === "cover").length} price-list covers · {targets.length - reviewed} not cleared</p>
+        <p className="font-body text-sm text-muted-foreground">{targets.filter((target) => target.kind === "public_file").length} <FrenchText text={"public files ·"} /> {targets.filter((target) => target.kind === "cover").length} <FrenchText text={"price-list covers ·"} /> {targets.length - reviewed} <FrenchText text={"not cleared"} /></p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={scanning || !content.data} onClick={() => void runContentScan(true)}>Inspect covers</Button>
-          <Button variant="outline" disabled={scanning || !content.data} onClick={() => void runContentScan(false)}>Inspect unchecked public files</Button>
-          {scanning && <Button variant="outline" onClick={() => { stop.current = true; }}>Stop after current file</Button>}
+          <Button variant="outline" disabled={scanning || !content.data} onClick={() => void runContentScan(true)}><FrenchText text={"Inspect covers"} /></Button>
+          <Button variant="outline" disabled={scanning || !content.data} onClick={() => void runContentScan(false)}><FrenchText text={"Inspect unchecked public files"} /></Button>
+          {scanning && <Button variant="outline" onClick={() => { stop.current = true; }}><FrenchText text={"Stop after current file"} /></Button>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <select aria-label="Public asset to inspect" value={selectedAsset} onChange={(event) => setSelectedAsset(event.target.value)} disabled={scanning} className="min-w-0 max-w-full flex-1 rounded-md border border-border bg-background p-2 text-sm text-foreground">
-            <option value="">Select a public asset</option>
+          <select aria-label={frenchCopy("Public asset to inspect")} value={selectedAsset} onChange={(event) => setSelectedAsset(event.target.value)} disabled={scanning} className="min-w-0 max-w-full flex-1 rounded-md border border-border bg-background p-2 text-sm text-foreground">
+            <option value=""><FrenchText text={"Select a public asset"} /></option>
             {targets.map((target) => <option key={target.key} value={target.key}>{target.label}</option>)}
           </select>
-          <Button variant="outline" disabled={scanning || !selectedAsset} onClick={() => void runContentScan(false, selectedAsset)}>Inspect selected asset</Button>
+          <Button variant="outline" disabled={scanning || !selectedAsset} onClick={() => void runContentScan(false, selectedAsset)}><FrenchText text={"Inspect selected asset"} /></Button>
         </div>
-        {scanning && <p role="status" className="break-all font-body text-sm text-muted-foreground">Inspecting {scanLabel}</p>}
+        {scanning && <p role="status" className="break-all font-body text-sm text-muted-foreground"><FrenchText text={"Inspecting"} /> {scanLabel}</p>}
         {(scanError || content.error) && <p role="alert" className="font-body text-sm text-destructive">{scanError || "Public content inventory could not be loaded."}</p>}
-        {targets.length > reviewed && <p className="font-body text-xs text-muted-foreground">Content coverage is incomplete. Unchecked, unsupported and failed assets are not considered safe. Image and document inspections use AI credits.</p>}
+        {targets.length > reviewed && <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Content coverage is incomplete. Unchecked, unsupported and failed assets are not considered safe. Image and document inspections use AI credits."} /></p>}
         {checks.length > 0 && <details className="font-body text-sm">
-          <summary className="cursor-pointer text-foreground">Completed content checks</summary>
+          <summary className="cursor-pointer text-foreground"><FrenchText text={"Completed content checks"} /></summary>
           <ul className="mt-3 divide-y divide-border">
             {targets.map((target) => {
               const check = currentContentCheck(target, checks);
@@ -178,7 +180,7 @@ export default function TradeAdminPriceListAudit() {
       {q.isLoading ? (
         <div className="h-32 animate-pulse rounded-lg bg-muted/40" />
       ) : q.error ? (
-        <p className="font-body text-sm text-destructive">The audit could not run. Try again.</p>
+        <p className="font-body text-sm text-destructive"><FrenchText text={"The audit could not run. Try again."} /></p>
       ) : q.data && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -187,7 +189,7 @@ export default function TradeAdminPriceListAudit() {
             <Stat label="Last checked" value={new Date(q.data.audit.checked_at).toLocaleString()} />
           </div>
           {issues.length === 0 ? (
-            <p className="rounded-lg border border-border p-6 font-body text-sm text-foreground">No findings in completed checks.{reviewed < targets.length ? " Content inspection is incomplete." : " Automated checks still require human review."}</p>
+            <p className="rounded-lg border border-border p-6 font-body text-sm text-foreground"><FrenchText text={"No findings in completed checks."} />{reviewed < targets.length ? frenchCopy(" Content inspection is incomplete.") : frenchCopy(" Automated checks still require human review.")}</p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border">
               {issues.map((i, idx) => (
@@ -195,7 +197,7 @@ export default function TradeAdminPriceListAudit() {
                   <div className="flex items-center gap-2">
                     <span className={cn("rounded-full px-2 py-0.5 font-body text-[9px] uppercase tracking-wider",
                       i.severity === "high" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground")}>
-                      {i.severity === "high" ? "Needs securing" : "Review"}
+                      {i.severity === "high" ? frenchCopy("Needs securing") : frenchCopy("Review")}
                     </span>
                     <span className="font-body text-sm text-foreground">{i.label}</span>
                   </div>
@@ -213,6 +215,7 @@ export default function TradeAdminPriceListAudit() {
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "good" | "bad" }) {
+  const frenchCopy = useFrenchCopy();
   return (
     <div className="rounded-lg border border-border p-4">
       <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</p>

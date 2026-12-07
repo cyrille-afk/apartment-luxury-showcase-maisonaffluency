@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "@/lib/router-compat";
@@ -77,9 +78,7 @@ const EntryCard = ({ entry, urgent = false, quoteCard = false }: { entry: Funnel
           </p>
         )}
         {suggestEmailName(entry.email) && entry.sublabel === entry.email?.split("@")[0] && (
-          <p className="mt-0.5 font-body text-[10px] text-muted-foreground" title="Suggested from the email address; identity has not been verified.">
-            Suggested name: {suggestEmailName(entry.email)} (unverified)
-          </p>
+          <p className="mt-0.5 font-body text-[10px] text-muted-foreground" title="Suggested from the email address; identity has not been verified."> <FrenchText text={"Suggested name:"} /> {suggestEmailName(entry.email)} <FrenchText text={"(unverified)"} /> </p>
         )}
       </div>
     </div>
@@ -93,8 +92,7 @@ const EntryCard = ({ entry, urgent = false, quoteCard = false }: { entry: Funnel
       )}
       {entry.paidViaStripe ? (
         <span className="inline-flex items-center gap-1.5 bg-[hsl(155_45%_16%)] px-2.5 py-1 font-body text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(150_35%_88%)]">
-          <Check className="h-3 w-3" /> Paid via Stripe
-        </span>
+          <Check className="h-3 w-3" /> <FrenchText text={"Paid via Stripe"} /> </span>
       ) : entry.href ? (
         <Button asChild variant={urgent ? "default" : "ghost"} size="sm" className="h-7 px-2 text-[10px] uppercase tracking-[0.12em]">
           <Link to={entry.href}>
@@ -103,7 +101,7 @@ const EntryCard = ({ entry, urgent = false, quoteCard = false }: { entry: Funnel
         </Button>
       ) : entry.email ? (
         <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-[10px] uppercase tracking-[0.12em]">
-          <a href={`mailto:${entry.email}`}><Mail className="h-3 w-3" /> Email</a>
+          <a href={`mailto:${entry.email}`}><Mail className="h-3 w-3" /> <FrenchText text={"Email"} /></a>
         </Button>
       ) : null}
     </div>
@@ -205,15 +203,16 @@ const AcquisitionEntryCard = ({ entry }: { entry: FunnelEntry }) => (
       </div>
     </div>
     <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-2.5">
-      <span className="font-body text-[10px] uppercase tracking-[0.14em] text-emerald-600">Portal activated</span>
+      <span className="font-body text-[10px] uppercase tracking-[0.14em] text-emerald-600"><FrenchText text={"Portal activated"} /></span>
       <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-[10px] uppercase tracking-[0.12em]">
-        <Link to={entry.href || "/trade/admin/acquisitions"}>Open <ArrowRight className="h-3 w-3" /></Link>
+        <Link to={entry.href || "/trade/admin/acquisitions"}><FrenchText text={"Open"} /> <ArrowRight className="h-3 w-3" /></Link>
       </Button>
     </div>
   </article>
 );
 
 const TradeAdminSalesFunnel = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, rolesLoaded } = useAuth();
   const [days, setDays] = useState(90);
   const { data, isLoading } = useSalesFunnel(days);
@@ -248,7 +247,7 @@ const TradeAdminSalesFunnel = () => {
   return (
     <div className="mx-auto w-full max-w-[1600px] px-5 py-10 md:px-8">
       <Helmet>
-        <title>Sales Funnel — Unfinished Quotes & Bags</title>
+        <title>{frenchCopy("Sales Funnel — Unfinished Quotes & Bags")}</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
@@ -256,16 +255,12 @@ const TradeAdminSalesFunnel = () => {
         to="/trade/admin-dashboard"
         className="mb-8 inline-flex items-center gap-2 font-body text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Dashboard
-      </Link>
+        <ArrowLeft className="h-4 w-4" /> <FrenchText text={"Dashboard"} /> </Link>
 
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-3xl text-foreground md:text-4xl">Sales funnel</h1>
-          <p className="mt-2 font-body text-sm text-muted-foreground">
-            Everything that started but never completed — with automatic reminders sent on a spaced
-            schedule or paused manually.
-          </p>
+          <h1 className="font-display text-3xl text-foreground md:text-4xl"><FrenchText text={"Sales funnel"} /></h1>
+          <p className="mt-2 font-body text-sm text-muted-foreground"> <FrenchText text={"Everything that started but never completed — with automatic reminders sent on a spaced schedule or paused manually."} /> </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {RANGES.map((r) => (
@@ -296,7 +291,7 @@ const TradeAdminSalesFunnel = () => {
           <div className="mb-10 overflow-x-auto pb-3">
             <div className="grid min-w-[960px] grid-cols-[0.88fr_1.45fr_1fr_0.8fr] gap-3 xl:gap-5">
               <PipelineColumn
-                title="Leads Captured"
+                title={frenchCopy("Leads Captured")}
                 count={leadCount}
               >
                 <OutboundMetricsCard
@@ -305,49 +300,49 @@ const TradeAdminSalesFunnel = () => {
                   emailResponseRate={`${acquisitionMetrics.emailReplyRate}%`}
                   dmResponseRate={`${acquisitionMetrics.dmHookRate}%`}
                 />
-                <GroupLabel count={bags.length}>Shopping bags abandoned</GroupLabel>
+                <GroupLabel count={bags.length}><FrenchText text={"Shopping bags abandoned"} /></GroupLabel>
                 {bags.length ? bags.map((entry) => <EntryCard key={entry.id} entry={entry} />) : <EmptyState label="No abandoned bags" />}
-                <GroupLabel count={requests.length}>Requests without a quote</GroupLabel>
+                <GroupLabel count={requests.length}><FrenchText text={"Requests without a quote"} /></GroupLabel>
                 {requests.length ? requests.map((entry) => <EntryCard key={entry.id} entry={entry} />) : <EmptyState label="All requests are quoted" />}
-                <GroupLabel count={activatedAcquisitions.length}>Portal-activated studios</GroupLabel>
+                <GroupLabel count={activatedAcquisitions.length}><FrenchText text={"Portal-activated studios"} /></GroupLabel>
                 {activatedAcquisitions.length ? activatedAcquisitions.map((entry) => <AcquisitionEntryCard key={entry.id} entry={entry} />) : <EmptyState label="No activated studios yet" />}
               </PipelineColumn>
 
-              <PipelineColumn title="Action Required" count={drafts.length} urgent>
+              <PipelineColumn title={frenchCopy("Action Required")} count={drafts.length} urgent>
                 <div className="mb-3 flex items-center gap-2 border-b border-accent/40 px-1 pb-3">
                   <TrendingDown className="h-3.5 w-3.5 text-accent-foreground" />
-                  <p className="font-body text-[10px] uppercase tracking-[0.16em] text-foreground">Quotes never sent</p>
+                  <p className="font-body text-[10px] uppercase tracking-[0.16em] text-foreground"><FrenchText text={"Quotes never sent"} /></p>
                 </div>
                 {drafts.length ? drafts.map((entry) => <EntryCard key={entry.id} entry={entry} urgent />) : <EmptyState label="No drafts waiting" />}
               </PipelineColumn>
 
-              <PipelineColumn title="Awaiting Settlement" count={settlementCount}>
+              <PipelineColumn title={frenchCopy("Awaiting Settlement")} count={settlementCount}>
                 {stripePaid.length > 0 && (
                   <>
-                    <GroupLabel count={stripePaid.length}>Paid via Stripe</GroupLabel>
+                    <GroupLabel count={stripePaid.length}><FrenchText text={"Paid via Stripe"} /></GroupLabel>
                     {stripePaid.map((entry) => (
                       <EntryCard key={entry.id} entry={entry} />
                     ))}
                   </>
                 )}
-                <GroupLabel count={sent.length}>Quotes sent, not paid</GroupLabel>
+                <GroupLabel count={sent.length}><FrenchText text={"Quotes sent, not paid"} /></GroupLabel>
                 {sent.length ? sent.map((entry) => <EntryCard key={entry.id} entry={entry} quoteCard />) : <EmptyState label="No unpaid quotations" />}
-                <GroupLabel count={orders.length}>Orders awaiting payment</GroupLabel>
+                <GroupLabel count={orders.length}><FrenchText text={"Orders awaiting payment"} /></GroupLabel>
                 {orders.length ? orders.map((entry) => <EntryCard key={entry.id} entry={entry} />) : <EmptyState label="No orders awaiting payment" />}
               </PipelineColumn>
 
-              <PipelineColumn title="Conversions" count={data?.converted ?? 0}>
+              <PipelineColumn title={frenchCopy("Conversions")} count={data?.converted ?? 0}>
                 <div className="flex min-h-[190px] flex-col items-center justify-center border border-primary/20 bg-primary/5 px-5 text-center">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Check className="h-4 w-4" />
                   </span>
                   <p className="mt-4 font-display text-5xl text-foreground">{data?.converted ?? 0}</p>
-                  <p className="mt-2 font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Completed in this period</p>
-                  <p className="mt-2 font-body text-xs leading-relaxed text-muted-foreground">Paid orders and settled quotations.</p>
+                  <p className="mt-2 font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Completed in this period"} /></p>
+                  <p className="mt-2 font-body text-xs leading-relaxed text-muted-foreground"><FrenchText text={"Paid orders and settled quotations."} /></p>
                 </div>
                 <div className="flex items-center gap-2 border border-border bg-card p-3">
                   <ShoppingBag className="h-4 w-4 text-primary" />
-                  <p className="font-body text-xs text-muted-foreground">Closed revenue, ready for fulfilment.</p>
+                  <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Closed revenue, ready for fulfilment."} /></p>
                 </div>
               </PipelineColumn>
             </div>
@@ -356,18 +351,14 @@ const TradeAdminSalesFunnel = () => {
            <div className="border-t border-border pt-6">
              <div className="bg-card px-1 py-2">
               <p className="flex items-center gap-2 font-body text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                <TrendingDown className="h-3.5 w-3.5" /> Recent automatic reminders
-              </p>
+                <TrendingDown className="h-3.5 w-3.5" /> <FrenchText text={"Recent automatic reminders"} /> </p>
               {(data?.reminders.length ?? 0) === 0 ? (
-                <p className="mt-3 font-body text-sm text-muted-foreground">
-                  No reminders sent yet. The sweep runs once a day.
-                </p>
+                <p className="mt-3 font-body text-sm text-muted-foreground"> <FrenchText text={"No reminders sent yet. The sweep runs once a day."} /> </p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {data?.reminders.slice(0, 8).map((r) => (
                     <li key={r.id} className="font-body text-xs text-muted-foreground">
-                      <span className="text-foreground">{r.stage}</span> · {r.recipient_email} ·
-                      reminder {r.reminder_number} · {relative(r.sent_at)}
+                      <span className="text-foreground">{r.stage}</span> · {r.recipient_email} <FrenchText text={"· reminder"} /> {r.reminder_number} · {relative(r.sent_at)}
                     </li>
                   ))}
                 </ul>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -46,6 +47,7 @@ type Drill =
 interface ProfileLite { id: string; email: string | null; first_name: string | null; last_name: string | null; company: string | null; }
 
 const TradeAdminOnboardingFunnel = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading: authLoading } = useAuth();
   const [events, setEvents] = useState<TourEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -219,18 +221,15 @@ const TradeAdminOnboardingFunnel = () => {
 
   return (
     <>
-      <Helmet><title>Onboarding funnel — Trade Admin — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Onboarding funnel — Trade Admin — Maison Affluency")}</title></Helmet>
       <div className="max-w-6xl">
         <Link to="/trade/admin" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-3">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Trade Admin
-        </Link>
+          <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={"Back to Trade Admin"} /> </Link>
         <h1 className="font-display text-2xl text-foreground flex items-center gap-2 mb-1">
-          <BarChart3 className="h-5 w-5 text-accent" /> Onboarding funnel
-        </h1>
-        <p className="font-body text-sm text-muted-foreground mb-6">
-          First-login Quick Tour engagement across <code className="px-1 bg-muted rounded">tour_step_view</code>,{" "}
-          <code className="px-1 bg-muted rounded">tour_substep_click</code>, <code className="px-1 bg-muted rounded">tour_complete</code> and{" "}
-          <code className="px-1 bg-muted rounded">tour_skip</code>.
+          <BarChart3 className="h-5 w-5 text-accent" /> <FrenchText text={"Onboarding funnel"} /> </h1>
+        <p className="font-body text-sm text-muted-foreground mb-6"> <FrenchText text={"First-login Quick Tour engagement across"} /> <code className="px-1 bg-muted rounded"><FrenchText text={"tour_step_view"} /></code>,{" "}
+          <code className="px-1 bg-muted rounded"><FrenchText text={"tour_substep_click"} /></code>, <code className="px-1 bg-muted rounded"><FrenchText text={"tour_complete"} /></code> <FrenchText text={"and"} />{" "}
+          <code className="px-1 bg-muted rounded"><FrenchText text={"tour_skip"} /></code>.
         </p>
 
         {/* Filters */}
@@ -283,7 +282,7 @@ const TradeAdminOnboardingFunnel = () => {
 
             {/* Time-window quick drills */}
             <div className="flex flex-wrap items-center gap-2 mb-6">
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Drill window:</span>
+              <span className="text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Drill window:"} /></span>
               {[
                 ["Last hour", 3600_000],
                 ["Last 24 h", 86400_000],
@@ -298,14 +297,13 @@ const TradeAdminOnboardingFunnel = () => {
                 </button>
               ))}
               {completionRate !== null && (
-                <span className="ml-auto font-body text-xs text-muted-foreground">
-                  Completion rate: <span className="text-foreground font-medium">{completionRate}%</span>
+                <span className="ml-auto font-body text-xs text-muted-foreground"> <FrenchText text={"Completion rate:"} /> <span className="text-foreground font-medium">{completionRate}%</span>
                 </span>
               )}
             </div>
 
             {/* Step funnel */}
-            <Section title="Step funnel — unique users reaching each step (click a row to drill)">
+            <Section title={frenchCopy("Step funnel — unique users reaching each step (click a row to drill)")}>
               {stepFunnel.length === 0 ? (
                 <Empty />
               ) : (
@@ -333,7 +331,7 @@ const TradeAdminOnboardingFunnel = () => {
             </Section>
 
             {/* Sub-step pill clicks */}
-            <Section title="Sub-step clicks (click a row to drill)">
+            <Section title={frenchCopy("Sub-step clicks (click a row to drill)")}>
               {subStepBreakdown.length === 0 ? (
                 <Empty />
               ) : (
@@ -341,9 +339,9 @@ const TradeAdminOnboardingFunnel = () => {
                   <table className="w-full text-sm font-body">
                     <thead>
                       <tr className="text-[10px] uppercase tracking-widest text-muted-foreground border-b border-border">
-                        <th className="text-left py-2">Step → sub-step</th>
-                        <th className="text-right py-2 w-24">Clicks</th>
-                        <th className="text-right py-2 w-32">Unique users</th>
+                        <th className="text-left py-2"><FrenchText text={"Step → sub-step"} /></th>
+                        <th className="text-right py-2 w-24"><FrenchText text={"Clicks"} /></th>
+                        <th className="text-right py-2 w-32"><FrenchText text={"Unique users"} /></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -372,8 +370,7 @@ const TradeAdminOnboardingFunnel = () => {
                     onClick={() => setDrill(null)}
                     className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
                   >
-                    <X className="h-3 w-3" /> Clear
-                  </button>
+                    <X className="h-3 w-3" /> <FrenchText text={"Clear"} /> </button>
                 </div>
 
                 {drillEvents.length === 0 ? (
@@ -385,11 +382,11 @@ const TradeAdminOnboardingFunnel = () => {
                       <table className="w-full text-sm font-body">
                         <thead className="bg-muted/40">
                           <tr className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                            <th className="text-left px-3 py-2">User</th>
-                            <th className="text-left px-3 py-2">Company</th>
-                            <th className="text-left px-3 py-2">Event types</th>
-                            <th className="text-right px-3 py-2 w-20">Events</th>
-                            <th className="text-left px-3 py-2 w-44">First → last</th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"User"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"Company"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"Event types"} /></th>
+                            <th className="text-right px-3 py-2 w-20"><FrenchText text={"Events"} /></th>
+                            <th className="text-left px-3 py-2 w-44"><FrenchText text={"First → last"} /></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -419,12 +416,12 @@ const TradeAdminOnboardingFunnel = () => {
                       <table className="w-full text-sm font-body">
                         <thead className="bg-muted/40">
                           <tr className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                            <th className="text-left px-3 py-2 w-44">When</th>
-                            <th className="text-left px-3 py-2">Event</th>
-                            <th className="text-left px-3 py-2">Step / sub-step</th>
-                            <th className="text-left px-3 py-2">User</th>
-                            <th className="text-left px-3 py-2">Device</th>
-                            <th className="text-left px-3 py-2">Page</th>
+                            <th className="text-left px-3 py-2 w-44"><FrenchText text={"When"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"Event"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"Step / sub-step"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"User"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"Device"} /></th>
+                            <th className="text-left px-3 py-2"><FrenchText text={"Page"} /></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -453,7 +450,7 @@ const TradeAdminOnboardingFunnel = () => {
                         </tbody>
                       </table>
                       {drillEvents.length > 500 && (
-                        <p className="px-3 py-2 text-[11px] text-muted-foreground italic">Showing first 500 of {drillEvents.length} events.</p>
+                        <p className="px-3 py-2 text-[11px] text-muted-foreground italic"><FrenchText text={"Showing first 500 of"} /> {drillEvents.length} <FrenchText text={"events."} /></p>
                       )}
                     </div>
                   </>
@@ -462,7 +459,7 @@ const TradeAdminOnboardingFunnel = () => {
             )}
 
             {/* Device mix (always all-events, regardless of filter) */}
-            <Section title="Device mix (all events in range)">
+            <Section title={frenchCopy("Device mix (all events in range)")}>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {Object.entries(deviceMix).map(([k, v]) => (
                   <div key={k} className="rounded-md border border-border p-3 bg-card">
@@ -512,7 +509,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const Empty = () => (
-  <p className="font-body text-xs text-muted-foreground italic py-4">No events for this filter yet.</p>
+  <p className="font-body text-xs text-muted-foreground italic py-4"><FrenchText text={"No events for this filter yet."} /></p>
 );
 
 const EVENT_COLOR: Record<EventType, string> = {
@@ -558,7 +555,7 @@ const JourneyTimeline = ({
   return (
     <div className="mt-6 mb-6">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="font-display text-sm text-foreground">Per-user journey timeline</h3>
+        <h3 className="font-display text-sm text-foreground"><FrenchText text={"Per-user journey timeline"} /></h3>
         <div className="flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
           {(["tour_step_view", "tour_substep_click", "tour_complete", "tour_skip"] as EventType[]).map((t) => (
             <span key={t} className="inline-flex items-center gap-1">
@@ -630,7 +627,7 @@ const JourneyTimeline = ({
         )}
 
         {events.length > 0 && byUser.length === 30 && (
-          <p className="text-[10px] text-muted-foreground italic mt-3">Showing top 30 users by event count.</p>
+          <p className="text-[10px] text-muted-foreground italic mt-3"><FrenchText text={"Showing top 30 users by event count."} /></p>
         )}
       </div>
     </div>

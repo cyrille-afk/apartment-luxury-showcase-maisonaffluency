@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
@@ -53,6 +54,7 @@ function classForScore(score: number): string {
 }
 
 export default function TradeAdminConciergeLeads() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
 
   const [surfaceFilter, setSurfaceFilter] = useState("all");
@@ -152,11 +154,11 @@ export default function TradeAdminConciergeLeads() {
 
   return (
     <>
-      <Helmet><title>Concierge Leads · Admin · Trade</title></Helmet>
+      <Helmet><title>{frenchCopy("Concierge Leads · Admin · Trade")}</title></Helmet>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex items-center gap-2 mb-6">
           <Inbox className="h-5 w-5 text-foreground/70" />
-          <h1 className="font-display text-2xl">Concierge Leads</h1>
+          <h1 className="font-display text-2xl"><FrenchText text={"Concierge Leads"} /></h1>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -176,7 +178,7 @@ export default function TradeAdminConciergeLeads() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search name, city, message…"
+              placeholder={frenchCopy("Search name, city, message…")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-10 pl-9 pr-3 rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -207,21 +209,21 @@ export default function TradeAdminConciergeLeads() {
             <thead className="bg-muted/40 text-foreground/60 uppercase tracking-wider text-xs">
               <tr>
                 <th className="text-left px-4 py-3 w-8"></th>
-                <th className="text-left px-4 py-3">When</th>
-                <th className="text-left px-4 py-3">Surface</th>
-                <th className="text-left px-4 py-3">Name</th>
-                <th className="text-left px-4 py-3">Location</th>
-                <th className="text-left px-4 py-3">Intent</th>
-                <th className="text-right px-4 py-3">Score</th>
-                <th className="text-left px-4 py-3">Signals</th>
+                <th className="text-left px-4 py-3"><FrenchText text={"When"} /></th>
+                <th className="text-left px-4 py-3"><FrenchText text={"Surface"} /></th>
+                <th className="text-left px-4 py-3"><FrenchText text={"Name"} /></th>
+                <th className="text-left px-4 py-3"><FrenchText text={"Location"} /></th>
+                <th className="text-left px-4 py-3"><FrenchText text={"Intent"} /></th>
+                <th className="text-right px-4 py-3"><FrenchText text={"Score"} /></th>
+                <th className="text-left px-4 py-3"><FrenchText text={"Signals"} /></th>
               </tr>
             </thead>
             <tbody>
               {isLoading && (
-                <tr><td colSpan={8} className="px-4 py-6 text-center text-foreground/50">Loading…</td></tr>
+                <tr><td colSpan={8} className="px-4 py-6 text-center text-foreground/50"><FrenchText text={"Loading…"} /></td></tr>
               )}
               {!isLoading && filtered.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-6 text-center text-foreground/50">No leads match.</td></tr>
+                <tr><td colSpan={8} className="px-4 py-6 text-center text-foreground/50"><FrenchText text={"No leads match."} /></td></tr>
               )}
               {filtered.map((row) => {
                 const isOpen = expanded.has(row.id);
@@ -275,27 +277,27 @@ export default function TradeAdminConciergeLeads() {
                         <td colSpan={7} className="px-4 py-4">
                           <div className="space-y-3 text-sm">
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-foreground/50">First message</span>
+                              <span className="text-xs uppercase tracking-wider text-foreground/50"><FrenchText text={"First message"} /></span>
                               <p className="mt-1 text-foreground/80 whitespace-pre-wrap">{row.first_message || "—"}</p>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-foreground/60">
                               <div>
-                                <span className="text-foreground/40">Session:</span> {row.session_id}
+                                <span className="text-foreground/40"><FrenchText text={"Session:"} /></span> {row.session_id}
                               </div>
                               <div>
-                                <span className="text-foreground/40">Path:</span> {row.path || "—"}
+                                <span className="text-foreground/40"><FrenchText text={"Path:"} /></span> {row.path || "—"}
                               </div>
                               <div>
-                                <span className="text-foreground/40">Referrer:</span> {row.referrer || "—"}
+                                <span className="text-foreground/40"><FrenchText text={"Referrer:"} /></span> {row.referrer || "—"}
                               </div>
                               {row.user_id && (
                                 <div>
-                                  <span className="text-foreground/40">User:</span> {row.user_id}
+                                  <span className="text-foreground/40"><FrenchText text={"User:"} /></span> {row.user_id}
                                 </div>
                               )}
                               {row.notified_at && (
                                 <div>
-                                  <span className="text-foreground/40">Notified:</span> {new Date(row.notified_at).toLocaleString()}
+                                  <span className="text-foreground/40"><FrenchText text={"Notified:"} /></span> {new Date(row.notified_at).toLocaleString()}
                                 </div>
                               )}
                             </div>
@@ -334,6 +336,7 @@ function FilterSelect({
   onChange: (v: string) => void;
   options: { label: string; value: string }[];
 }) {
+  const frenchCopy = useFrenchCopy();
   return (
     <div className="relative">
       {icon && <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">{icon}</span>}

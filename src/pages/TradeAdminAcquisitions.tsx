@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Acquisitions control screen.
  *
@@ -217,6 +219,8 @@ const outreachVector = (lead: Lead): "instagram" | "resend" => {
 };
 
 const TradeAdminAcquisitions = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const queryClient = useQueryClient();
   const enabled = !!user && isAdmin;
@@ -244,7 +248,7 @@ const TradeAdminAcquisitions = () => {
   const [emLeadId, setEmLeadId] = useState<string | null>(null);
   const logEmailSent = (id: string) => {
     void supabase.from("acquisition_outreach_events").insert({ lead_id: id, channel: "email", hook: "A", agent_id: user?.id })
-      .then(({ error }) => { if (error) toast.error("Email send could not be logged."); });
+      .then(({ error }) => { if (error) toast.error(frenchCopy("Email send could not be logged.")); });
   };
   const markDmSent = async (id: string, status = "dm_sent", channel: "instagram" | "linkedin" = "instagram", hook: "A" | "B" | "C" | null = null) => {
     void supabase.from("acquisition_outreach_events").insert({ lead_id: id, channel, hook, agent_id: user?.id }).then(({ error }) => { if (error) console.warn("outreach log failed", error.message); });
@@ -262,7 +266,7 @@ const TradeAdminAcquisitions = () => {
       .eq("id", id);
     if (error) {
       await queryClient.invalidateQueries({ queryKey: ["acquisition-leads", "enriched"] });
-      toast.error("Outreach status could not be saved.");
+      toast.error(frenchCopy("Outreach status could not be saved."));
     }
   };
   // Rows whose automated portal key just landed — briefly pulsed in the grid.
@@ -319,10 +323,10 @@ const TradeAdminAcquisitions = () => {
       statusRef.current.set(row.id, row.campaign_status);
       if (previous && previous !== row.campaign_status) {
         if (row.campaign_status === "replied_interested") {
-          toast.success(`${row.studio_name} replied — interested.`);
+          toast.success(frenchTemplate("__MA_VALUE_0__ replied — interested.", [row.studio_name]));
         }
         if (row.campaign_status === "portal_activated") {
-          toast.success(`${row.studio_name} activated — portal key delivered.`);
+          toast.success(frenchTemplate("__MA_VALUE_0__ activated — portal key delivered.", [row.studio_name]));
           setJustActivated((prev) => new Set(prev).add(row.id));
           setTimeout(
             () =>
@@ -522,7 +526,7 @@ const TradeAdminAcquisitions = () => {
   // emails on leads that were ingested before those fields existed.
   const repairContacts = async () => {
     setRepairing(true);
-    const pending = toast.loading("Repairing Instagram & executive contact data…");
+    const pending = toast.loading(frenchCopy("Repairing Instagram & executive contact data…"));
     try {
       const { data, error } = await supabase.functions.invoke("repair-acquisition-contacts", {
         body: {},
@@ -553,7 +557,7 @@ const TradeAdminAcquisitions = () => {
   // to any enriched lead whose handle is currently empty.
   const calibrateHandles = async () => {
     setCalibrating(true);
-    const pending = toast.loading("Calibrating live Instagram handles…");
+    const pending = toast.loading(frenchCopy("Calibrating live Instagram handles…"));
     try {
       let updated = 0;
       for (const lead of rows) {
@@ -566,7 +570,7 @@ const TradeAdminAcquisitions = () => {
         if (error) throw error;
         updated++;
       }
-      toast.success(`${updated} Instagram handles calibrated.`, { id: pending });
+      toast.success(frenchTemplate("__MA_VALUE_0__ Instagram handles calibrated.", [updated]), { id: pending });
       await queryClient.invalidateQueries({ queryKey: ["acquisition-leads", "enriched"] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Calibration failed.", { id: pending });
@@ -575,19 +579,15 @@ const TradeAdminAcquisitions = () => {
     }
   };
 
-  if (loading) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="p-10 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
 
   if (!enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-10 text-center">
         <ShieldAlert className="h-8 w-8 text-destructive" />
-        <h1 className="font-serif text-2xl">403 — Forbidden</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          Acquisitions is restricted to internal administrators.
-        </p>
-        <Link to="/trade" className="text-sm underline underline-offset-4">
-          Return to the Trade Portal
-        </Link>
+        <h1 className="font-serif text-2xl"><FrenchText text={"403 — Forbidden"} /></h1>
+        <p className="max-w-md text-sm text-muted-foreground"> <FrenchText text={"Acquisitions is restricted to internal administrators."} /> </p>
+        <Link to="/trade" className="text-sm underline underline-offset-4"> <FrenchText text={"Return to the Trade Portal"} /> </Link>
       </div>
     );
   }
@@ -595,23 +595,16 @@ const TradeAdminAcquisitions = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Acquisitions | Maison Affluency</title>
+        <title>{frenchCopy("Acquisitions | Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
       <div className="w-full px-8 py-12 md:px-10 md:py-16">
         <header className="flex flex-col gap-6 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
           <div className="space-y-3">
-            <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
-              Outbound Intelligence
-            </p>
-            <h1 className="font-serif text-3xl tracking-tight text-foreground md:text-4xl">
-              Acquisitions
-            </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Enriched studio leads with an AI reading of their aesthetic and the Maison Affluency
-              designers they would naturally specify.
-            </p>
+            <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground"> <FrenchText text={"Outbound Intelligence"} /> </p>
+            <h1 className="font-serif text-3xl tracking-tight text-foreground md:text-4xl"> <FrenchText text={"Acquisitions"} /> </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground"> <FrenchText text={"Enriched studio leads with an AI reading of their aesthetic and the Maison Affluency designers they would naturally specify."} /> </p>
           </div>
 
           <div className="flex flex-col items-stretch gap-2 md:items-end">
@@ -625,15 +618,15 @@ const TradeAdminAcquisitions = () => {
               }`}
             >
               <Instagram className="mr-2 h-4 w-4" />
-              {igFirstOnly ? "Showing Instagram-First Targets" : "Show Instagram-First Targets Only"}
+              {igFirstOnly ? frenchCopy("Showing Instagram-First Targets") : frenchCopy("Show Instagram-First Targets Only")}
             </Button>
             <label className="flex items-center justify-end gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              <span>Test Mode (Route to Admin Email)</span>
+              <span><FrenchText text={"Test Mode (Route to Admin Email)"} /></span>
               <button
                 type="button"
                 role="switch"
                 aria-checked={testMode}
-                aria-label="Test Mode (Route to Admin Email)"
+                aria-label={frenchCopy("Test Mode (Route to Admin Email)")}
                 onClick={() => setTestMode((v) => !v)}
                 className={`relative h-5 w-10 rounded-full border transition-colors ${
                   testMode ? "border-foreground bg-foreground" : "border-border bg-transparent"
@@ -655,9 +648,7 @@ const TradeAdminAcquisitions = () => {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <Send className="mr-2 h-4 w-4" />
-              )}
-              Deploy Tailored Outbound Sequences via Resend
-              {selected.size > 0 ? ` (${selected.size})` : ""}
+              )} <FrenchText text={"Deploy Tailored Outbound Sequences via Resend"} /> {selected.size > 0 ? ` (${selected.size})` : ""}
             </Button>
 
             <button
@@ -670,9 +661,7 @@ const TradeAdminAcquisitions = () => {
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
                 <Sparkles className="h-3 w-3" />
-              )}
-              Execute IG &amp; Executive Data Repair
-            </button>
+              )} <FrenchText text={"Execute IG & Executive Data Repair"} /> </button>
 
             <button
               type="button"
@@ -684,9 +673,7 @@ const TradeAdminAcquisitions = () => {
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
                 <Instagram className="h-3 w-3" />
-              )}
-              Execute Live Handle Calibration Loop
-            </button>
+              )} <FrenchText text={"Execute Live Handle Calibration Loop"} /> </button>
           </div>
         </header>
 
@@ -694,7 +681,7 @@ const TradeAdminAcquisitions = () => {
         <InboundLeadTemplates leads={rows} openSignal={checklistSignal} />
 
         {/* Country tabs */}
-        <nav className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border pt-8" aria-label="Filter by country">
+        <nav className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border pt-8" aria-label={frenchCopy("Filter by country")}>
           {geo.countries.map((country) => {
             const isActive = country === activeCountry;
             return (
@@ -715,7 +702,7 @@ const TradeAdminAcquisitions = () => {
         </nav>
 
         {/* City pills */}
-        <div className="flex flex-wrap gap-2 pt-5" aria-label="Filter by city">
+        <div className="flex flex-wrap gap-2 pt-5" aria-label={frenchCopy("Filter by city")}>
           {cities.map((city) => {
             const isActive = city === activeCity;
             return (
@@ -739,11 +726,10 @@ const TradeAdminAcquisitions = () => {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search studio, founder, email or aesthetic…"
+            placeholder={frenchCopy("Search studio, founder, email or aesthetic…")}
             className="h-11 max-w-md rounded-none border-border"
           />
-          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            Pending enriched leads in {activeCity}: {filtered.length}
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground"> <FrenchText text={"Pending enriched leads in"} /> {activeCity}: {filtered.length}
           </p>
         </div>
 
@@ -758,7 +744,7 @@ const TradeAdminAcquisitions = () => {
                   <Checkbox
                     checked={allVisibleSelected}
                     onCheckedChange={toggleAll}
-                    aria-label="Select all leads"
+                    aria-label={frenchCopy("Select all leads")}
                   />
                 </th>
                 {[
@@ -782,9 +768,7 @@ const TradeAdminAcquisitions = () => {
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={8} className="px-5 py-16 text-center text-sm text-muted-foreground">
-                    Loading leads…
-                  </td>
+                  <td colSpan={8} className="px-5 py-16 text-center text-sm text-muted-foreground"> <FrenchText text={"Loading leads…"} /> </td>
                 </tr>
               )}
               {!isLoading && filtered.length === 0 && (
@@ -822,8 +806,7 @@ const TradeAdminAcquisitions = () => {
                         target="_blank"
                         rel="noreferrer noopener"
                         className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-4 hover:underline"
-                      >
-                        Website <ExternalLink className="h-3 w-3" />
+                      > <FrenchText text={"Website"} /> <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                   </td>
@@ -837,8 +820,8 @@ const TradeAdminAcquisitions = () => {
                     />
                     <div className="mt-1 text-[11px] text-muted-foreground">
                       {(lead.executive_emails ?? []).length > 0
-                        ? "Studio line: "
-                        : "Sends to: "}
+                        ? frenchCopy("Studio line: ")
+                        : frenchCopy("Sends to: ")}
                       {lead.business_email}
                       {(lead.executive_emails ?? []).length > 0 &&
                         " (used only when no recipients above)"}
@@ -856,13 +839,11 @@ const TradeAdminAcquisitions = () => {
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
                           <Send className="h-3.5 w-3.5" />
-                        )}
-                        Deploy via Resend Email
-                      </button>
+                        )} <FrenchText text={"Deploy via Resend Email"} /> </button>
                       <button
                         type="button"
                         onClick={() => setB2bLeadId(lead.id)}
-                        title="B2B acquisition workspace"
+                        title={frenchCopy("B2B acquisition workspace")}
                         aria-label={`Open B2B acquisition workspace for ${lead.studio_name}`}
                         className="inline-flex h-9 w-9 items-center justify-center border border-border text-foreground transition-colors hover:bg-foreground hover:text-background"
                       >
@@ -871,7 +852,7 @@ const TradeAdminAcquisitions = () => {
                       <button
                         type="button"
                         onClick={() => setLiLeadId(lead.id)}
-                        title="LinkedIn premium outreach workspace"
+                        title={frenchCopy("LinkedIn premium outreach workspace")}
                         aria-label={`Open LinkedIn outreach workspace for ${lead.studio_name}`}
                         className="inline-flex h-9 w-9 items-center justify-center border border-border text-foreground transition-colors hover:bg-foreground hover:text-background"
                       >
@@ -880,7 +861,7 @@ const TradeAdminAcquisitions = () => {
                       <button
                         type="button"
                         onClick={() => setEmLeadId(lead.id)}
-                        title="Private briefing email workspace"
+                        title={frenchCopy("Private briefing email workspace")}
                         aria-label={`Open private briefing email for ${lead.studio_name}`}
                         className="inline-flex h-9 w-9 items-center justify-center border border-border text-foreground transition-colors hover:bg-foreground hover:text-background"
                       >
@@ -899,9 +880,7 @@ const TradeAdminAcquisitions = () => {
                       )}
                     </div>
                     {vector === "instagram" && (
-                      <div className="mt-2 text-[10px] uppercase tracking-[0.18em] text-destructive">
-                        Instagram-first target
-                      </div>
+                      <div className="mt-2 text-[10px] uppercase tracking-[0.18em] text-destructive"> <FrenchText text={"Instagram-first target"} /> </div>
                     )}
                   </td>
                   <td className="px-5 py-6">
@@ -928,8 +907,8 @@ const TradeAdminAcquisitions = () => {
                             }`}
                           >
                             {lead.instagram_outreach_status === "dm_sent" || /^dm sent/i.test(lead.instagram_outreach_status ?? "")
-                              ? "DM_Sent"
-                              : "Untouched"}
+                              ? frenchCopy("DM_Sent")
+                              : frenchCopy("Untouched")}
                           </Badge>
                         </div>
                       </>
@@ -978,19 +957,18 @@ const TradeAdminAcquisitions = () => {
                     })()}
                     <div className="mt-2 space-y-0.5 text-[11px] text-muted-foreground">
                       <div>{lead.source_index ?? "—"}</div>
-                      <div>Added {fmtDate(lead.created_at)}</div>
-                      {lead.verified_at && <div>Verified {fmtDate(lead.verified_at)}</div>}
-                      {lead.email_sent_at && <div>Sent {fmtDate(lead.email_sent_at)}</div>}
+                      <div><FrenchText text={"Added"} /> {fmtDate(lead.created_at)}</div>
+                      {lead.verified_at && <div><FrenchText text={"Verified"} /> {fmtDate(lead.verified_at)}</div>}
+                      {lead.email_sent_at && <div><FrenchText text={"Sent"} /> {fmtDate(lead.email_sent_at)}</div>}
                       {lead.reply_received_at && (
-                        <div className="text-sky-600">Replied {fmtDate(lead.reply_received_at)}</div>
+                        <div className="text-sky-600"><FrenchText text={"Replied"} /> {fmtDate(lead.reply_received_at)}</div>
                       )}
                       {lead.portal_key_sent_at && (
-                        <div className="text-emerald-600">
-                          Portal key sent {fmtDate(lead.portal_key_sent_at)}
+                        <div className="text-emerald-600"> <FrenchText text={"Portal key sent"} /> {fmtDate(lead.portal_key_sent_at)}
                         </div>
                       )}
                       {lead.email_error && (
-                        <div className="text-destructive">Last error: {lead.email_error}</div>
+                        <div className="text-destructive"><FrenchText text={"Last error:"} /> {lead.email_error}</div>
                       )}
                     </div>
                   </td>

@@ -254,3 +254,14 @@ describe("quotePdf row layout — regression guards", () => {
     expect(shipping!.str).toMatch(/SEA LCL/);
   });
 });
+
+// Language selection must not alter catalogue identity, quantity or prices.
+it("preserves the same quote values when French is selected", async () => {
+  const english = await renderAndParse(BASE_ARGS);
+  const french = await renderAndParse({ ...BASE_ARGS, language: "fr" });
+  for (const text of ["Frenchmen Street Lounge Chair", "SEBASTIAN HERKNER", "Mist Oak", "Aries Pietra"]) {
+    expect(french.map(item => item.str).join(" ")).toContain(text);
+  }
+  const priceValues = (items: TextItem[]) => items.filter(item => /S\$.*\d/.test(item.str)).map(item => item.str.replace(/[^0-9]/g, ""));
+  expect(priceValues(french)).toEqual(priceValues(english));
+});

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -36,6 +38,8 @@ const STATUS_COLORS: Record<Status, string> = {
 };
 
 export default function TradeAdminCnBriefs() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [briefs, setBriefs] = useState<Brief[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -51,7 +55,7 @@ export default function TradeAdminCnBriefs() {
       .order("updated_at", { ascending: false })
       .limit(200);
     if (error) {
-      toast.error(`Load failed: ${error.message}`);
+      toast.error(frenchTemplate("Load failed: __MA_VALUE_0__", [error.message]));
       setLoading(false);
       return;
     }
@@ -72,8 +76,8 @@ export default function TradeAdminCnBriefs() {
     setBridging(true);
     const { data, error } = await supabase.functions.invoke("bridge-guest-inquiries", { body: {} });
     setBridging(false);
-    if (error) { toast.error("Could not import guest chats"); return; }
-    toast.success(`Guest chats: ${data?.bridged ?? 0} new brief(s), ${data?.low_intent ?? 0} low intent`);
+    if (error) { toast.error(frenchCopy("Could not import guest chats")); return; }
+    toast.success(frenchTemplate("Guest chats: __MA_VALUE_0__ new brief(s), __MA_VALUE_1__ low intent", [data?.bridged ?? 0, data?.low_intent ?? 0]));
     await Promise.all([load(), loadGuestCount()]);
   };
 
@@ -97,7 +101,7 @@ export default function TradeAdminCnBriefs() {
       .eq("id", id);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(`Status → ${status}`);
+    toast.success(frenchTemplate("Status → __MA_VALUE_0__", [status]));
     await load();
   };
 
@@ -110,7 +114,7 @@ export default function TradeAdminCnBriefs() {
       .eq("id", active.id);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Notes saved");
+    toast.success(frenchCopy("Notes saved"));
     await load();
   };
 
@@ -119,10 +123,8 @@ export default function TradeAdminCnBriefs() {
       <div className="max-w-7xl mx-auto p-6">
         <header className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="font-heading text-3xl">CN Director Briefs</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Mandarin concierge hand-offs — high-intent Greater China conversations & viewing requests.
-            </p>
+            <h1 className="font-heading text-3xl"><FrenchText text={"CN Director Briefs"} /></h1>
+            <p className="text-sm text-muted-foreground mt-1"> <FrenchText text={"Mandarin concierge hand-offs — high-intent Greater China conversations & viewing requests."} /> </p>
           </div>
           <div className="flex gap-2 items-center">
             {(["all", "new", "contacted", "booked", "closed"] as const).map((s) => (
@@ -142,7 +144,7 @@ export default function TradeAdminCnBriefs() {
               {bridging ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : `Import guest chats${guestPending ? ` (${guestPending})` : ""}`}
             </Button>
             <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Refresh"}
+              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : frenchCopy("Refresh")}
             </Button>
           </div>
         </header>
@@ -151,7 +153,7 @@ export default function TradeAdminCnBriefs() {
           {/* List */}
           <div className="space-y-2 max-h-[80vh] overflow-y-auto pr-1">
             {filtered.length === 0 && !loading ? (
-              <p className="text-sm text-muted-foreground p-4">No briefs.</p>
+              <p className="text-sm text-muted-foreground p-4"><FrenchText text={"No briefs."} /></p>
             ) : null}
             {filtered.map((b) => (
               <button
@@ -176,7 +178,7 @@ export default function TradeAdminCnBriefs() {
                 </div>
                 <div className="flex items-center gap-2 mt-2 text-[11px] text-muted-foreground">
                   {b.viewing_requested_at ? (
-                    <span className="text-accent font-medium">📍 Viewing</span>
+                    <span className="text-accent font-medium"><FrenchText text={"📍 Viewing"} /></span>
                   ) : null}
                   <span>{new Date(b.updated_at).toLocaleString()}</span>
                 </div>
@@ -187,16 +189,16 @@ export default function TradeAdminCnBriefs() {
           {/* Detail */}
           <Card className="p-6">
             {!active ? (
-              <p className="text-muted-foreground text-sm">Select a brief.</p>
+              <p className="text-muted-foreground text-sm"><FrenchText text={"Select a brief."} /></p>
             ) : (
               <>
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div>
                     <h2 className="font-heading text-2xl">{active.invited_name || "Anonymous VIP"}</h2>
                     <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                      <span>Created {new Date(active.created_at).toLocaleString()}</span>
+                      <span><FrenchText text={"Created"} /> {new Date(active.created_at).toLocaleString()}</span>
                       {active.viewing_requested_at ? (
-                        <span className="text-accent">· Viewing requested {new Date(active.viewing_requested_at).toLocaleDateString()}</span>
+                        <span className="text-accent"><FrenchText text={"· Viewing requested"} /> {new Date(active.viewing_requested_at).toLocaleDateString()}</span>
                       ) : null}
                     </div>
                   </div>
@@ -217,40 +219,40 @@ export default function TradeAdminCnBriefs() {
 
                 <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Email</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Email"} /></div>
                     <div>{active.contact_email || "—"}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Phone / WeChat</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Phone / WeChat"} /></div>
                     <div>{active.contact_phone || "—"}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Budget</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Budget"} /></div>
                     <div>{active.budget_band || "—"}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Sentiment</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Sentiment"} /></div>
                     <div>{active.sentiment || "—"}</div>
                   </div>
                 </div>
 
                 {active.project_summary ? (
                   <div className="mb-4">
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Project</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Project"} /></div>
                     <p className="text-sm">{active.project_summary}</p>
                   </div>
                 ) : null}
 
                 {active.aesthetic ? (
                   <div className="mb-4">
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Aesthetic</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Aesthetic"} /></div>
                     <p className="text-sm">{active.aesthetic}</p>
                   </div>
                 ) : null}
 
                 {active.pieces_of_interest?.length ? (
                   <div className="mb-4">
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">Pieces of interest</div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><FrenchText text={"Pieces of interest"} /></div>
                     <ul className="text-sm space-y-1">
                       {active.pieces_of_interest.map((p, i) => (
                         <li key={i}>· <strong>{p.name}</strong>{p.reason ? ` — ${p.reason}` : ""}</li>
@@ -260,18 +262,16 @@ export default function TradeAdminCnBriefs() {
                 ) : null}
 
                 <div className="mt-6">
-                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Internal notes</div>
+                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2"><FrenchText text={"Internal notes"} /></div>
                   <Textarea
                     value={notesDraft}
                     onChange={(e) => setNotesDraft(e.target.value)}
                     rows={4}
-                    placeholder="Follow-up notes, next step, assigned director…"
+                    placeholder={frenchCopy("Follow-up notes, next step, assigned director…")}
                   />
                   <div className="flex justify-end mt-2">
                     <Button size="sm" onClick={saveNotes} disabled={saving}>
-                      {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-                      Save notes
-                    </Button>
+                      {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null} <FrenchText text={"Save notes"} /> </Button>
                   </div>
                 </div>
               </>

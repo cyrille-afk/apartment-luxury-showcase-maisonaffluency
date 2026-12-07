@@ -1,3 +1,4 @@
+import { buildPricedQuoteEmail } from "../_shared/pricedQuoteEmail.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
@@ -38,7 +39,12 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const { quoteId } = await req.json();
+    const { quoteId, language } = await req.json();
+    if (language !== undefined && language !== "en" && language !== "fr") {
+      return new Response(JSON.stringify({ error: "Unsupported language" }), {
+        status: 400, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
     if (!quoteId) {
       return new Response(JSON.stringify({ error: "Missing quoteId" }), {
         status: 400,
@@ -85,14 +91,14 @@ const handler = async (req: Request): Promise<Response> => {
     const quoteNumber = `QU-${quoteId.slice(0, 6).toUpperCase()}`;
     const userName = requesterProfile
       ? `${requesterProfile.first_name || ""} ${requesterProfile.last_name || ""}`.trim() || requesterProfile.email
-      : "there";
+      : (language === "fr" ? "" : "there");
     const currency = quote.currency || "SGD";
     const adminNotes = quote.admin_notes || "";
 
     let subtotalCents = 0;
     const itemRows = (items || []).map((item: any) => {
       const product = Array.isArray(item.trade_products) ? item.trade_products[0] : item.trade_products;
-      const name = product?.product_name || "Unknown";
+      const name = product?.product_name || (language === "fr" ? "Non renseigné" : "Unknown");
       const brand = product?.brand_name || "";
       const unitPrice = item.unit_price_cents || 0;
       const lineTotal = unitPrice * item.quantity;
@@ -109,50 +115,10 @@ const handler = async (req: Request): Promise<Response> => {
     }).join("");
 
     const subtotalStr = `${currency} ${(subtotalCents / 100).toFixed(2)}`;
-    const subject = `💰 Quote ${quoteNumber} priced — ready for your review`;
-
-    const html = `
-    <div style="font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:0 auto;color:#333;">
-      <div style="border-bottom:1px solid #e0dcd5;padding-bottom:20px;margin-bottom:24px;">
-        <h1 style="font-size:22px;font-weight:normal;color:#1a1a1a;margin:0 0 4px;">Your quote has been priced</h1>
-        <p style="font-size:13px;color:#888;margin:0;">${escapeHtml(quoteNumber)} · ${escapeHtml(currency)}</p>
-      </div>
-
-      <p style="font-size:14px;color:#333;margin:0 0 18px;">Hello ${escapeHtml(userName)},</p>
-      <p style="font-size:14px;color:#333;margin:0 0 18px;">
-        Our team has finished pricing your quote. Please log in to the trade portal to review the line items, request changes if needed, or accept and confirm to start the order.
-      </p>
-
-      ${adminNotes ? `<div style="background:#fafaf7;border-left:3px solid #c9a84c;padding:12px 16px;margin:0 0 20px;">
-        <p style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;">Notes from Maison Affluency</p>
-        <p style="font-size:13px;color:#333;margin:0;font-style:italic;">"${escapeHtml(adminNotes)}"</p>
-      </div>` : ""}
-
-      <table style="width:100%;border-collapse:collapse;margin-bottom:24px;border:1px solid #eee;">
-        <thead>
-          <tr style="background:#fafaf7;">
-            <th style="padding:8px 12px;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.05em;text-align:left;">Product</th>
-            <th style="padding:8px 12px;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.05em;text-align:left;">Brand</th>
-            <th style="padding:8px 12px;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.05em;text-align:center;">Qty</th>
-            <th style="padding:8px 12px;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.05em;text-align:right;">Unit</th>
-            <th style="padding:8px 12px;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.05em;text-align:right;">Total</th>
-          </tr>
-        </thead>
-        <tbody>${itemRows}</tbody>
-        <tfoot>
-          <tr><td colspan="4" style="padding:10px 12px;font-size:13px;color:#333;text-align:right;font-weight:600;">Subtotal</td>
-              <td style="padding:10px 12px;font-size:13px;color:#333;text-align:right;font-weight:600;">${escapeHtml(subtotalStr)}</td></tr>
-        </tfoot>
-      </table>
-
-      <p style="font-size:12px;color:#666;background:#fafaf7;border-left:3px solid #c9a84c;padding:10px 14px;margin:24px 0 0;font-style:italic;">
-        Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.
-      </p>
-
-      <p style="font-size:11px;color:#aaa;text-align:center;margin-top:24px;border-top:1px solid #e0dcd5;padding-top:16px;">
-        Maison Affluency · Trade Portal
-      </p>
-    </div>`;
+    const { subject, html } = buildPricedQuoteEmail({
+      language: language === "fr" ? "fr" : "en", quoteNumber, userName, currency,
+      adminNotes, itemRows, subtotalStr,
+    });
 
     // Recipients: requesting user + studio admins (super_admin role)
     const recipients = new Set<string>();

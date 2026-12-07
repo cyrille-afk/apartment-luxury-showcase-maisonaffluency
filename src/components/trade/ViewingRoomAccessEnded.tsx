@@ -23,8 +23,8 @@ export function ViewingRoomAccessEnded({ status, onNewCode }: { status: "expired
   const frenchCopy = useFrenchCopy();
   const [copied, setCopied] = useState(false);
   const text = copy[status];
-  const subject = encodeURIComponent("Renewed access to my private viewing room");
-  const body = encodeURIComponent("Hello Maison Affluency team,\n\nMy private viewing room access has ended and I would like it renewed.\n\nThank you.");
+  const subject = encodeURIComponent(frenchCopy("Renewed access to my private viewing room"));
+  const body = encodeURIComponent(frenchCopy("Hello Maison Affluency team,\n\nMy private viewing room access has ended and I would like it renewed.\n\nThank you."));
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(VIEWING_ROOM_CONTACT_EMAIL);
@@ -42,8 +42,8 @@ export function ViewingRoomAccessEnded({ status, onNewCode }: { status: "expired
       <div className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-xl text-center">
           <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Private Viewing Room"} /></p>
-          <h1 className="mt-6 font-display text-4xl leading-tight md:text-5xl">{text.title}</h1>
-          <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">{text.body}</p>
+          <h1 className="mt-6 font-display text-4xl leading-tight md:text-5xl">{frenchCopy(text.title)}</h1>
+          <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">{frenchCopy(text.body)}</p>
           <div className="mx-auto mt-10 flex max-w-md flex-col gap-3">
             <Button asChild className="h-12 w-full rounded-none text-sm">
               <a href={`mailto:${VIEWING_ROOM_CONTACT_EMAIL}?subject=${subject}&body=${body}`}>

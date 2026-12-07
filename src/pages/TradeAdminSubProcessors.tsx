@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Article 28 sub-processor register.
  *
@@ -116,6 +118,8 @@ const isStale = (iso: string | null) =>
   !iso || Date.now() - new Date(iso).getTime() > 365 * 86_400_000;
 
 const TradeAdminSubProcessors = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const queryClient = useQueryClient();
   const enabled = !!user && isAdmin;
@@ -179,11 +183,11 @@ const TradeAdminSubProcessors = () => {
   const uploadAgreement = async (file: File) => {
     if (!active) return;
     if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-      toast.error("Only PDF agreements are accepted.");
+      toast.error(frenchCopy("Only PDF agreements are accepted."));
       return;
     }
     if (file.size > MAX_DPA_BYTES) {
-      toast.error("The agreement exceeds the 10 MB limit.");
+      toast.error(frenchCopy("The agreement exceeds the 10 MB limit."));
       return;
     }
     setUploading(true);
@@ -213,7 +217,7 @@ const TradeAdminSubProcessors = () => {
           : prev,
       );
       queryClient.invalidateQueries({ queryKey: ["sub-processor-registry"] });
-      toast.success("Counter-signed agreement stored securely.");
+      toast.success(frenchCopy("Counter-signed agreement stored securely."));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The agreement could not be stored.");
     } finally {
@@ -275,7 +279,7 @@ const TradeAdminSubProcessors = () => {
         : prev,
     );
     queryClient.invalidateQueries({ queryKey: ["sub-processor-registry"] });
-    toast.success("Agreement removed.");
+    toast.success(frenchCopy("Agreement removed."));
   };
 
   const save = async () => {
@@ -283,7 +287,7 @@ const TradeAdminSubProcessors = () => {
     // An executed agreement is meaningless without the counter-signature date
     // and the reference the legal desk can retrieve it by.
     if (form.dpa_status === "executed" && (!form.dpa_countersigned_at || !form.dpa_reference.trim())) {
-      toast.error("An executed DPA needs both a counter-signature date and a confirmation reference.");
+      toast.error(frenchCopy("An executed DPA needs both a counter-signature date and a confirmation reference."));
       return;
     }
     setSaving(true);
@@ -307,24 +311,20 @@ const TradeAdminSubProcessors = () => {
       toast.error(error.message);
       return;
     }
-    toast.success(`${active.vendor_name} compliance record updated.`);
+    toast.success(frenchTemplate("__MA_VALUE_0__ compliance record updated.", [active.vendor_name]));
     setActive(null);
     queryClient.invalidateQueries({ queryKey: ["sub-processor-registry"] });
   };
 
-  if (loading) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="p-10 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
 
   if (!enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-10 text-center">
         <ShieldAlert className="h-8 w-8 text-destructive" />
-        <h1 className="font-serif text-2xl">403 — Forbidden</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          The sub-processor register is restricted to internal administrators.
-        </p>
-        <Link to="/trade" className="text-sm underline underline-offset-4">
-          Return to the Trade Portal
-        </Link>
+        <h1 className="font-serif text-2xl"><FrenchText text={"403 — Forbidden"} /></h1>
+        <p className="max-w-md text-sm text-muted-foreground"> <FrenchText text={"The sub-processor register is restricted to internal administrators."} /> </p>
+        <Link to="/trade" className="text-sm underline underline-offset-4"> <FrenchText text={"Return to the Trade Portal"} /> </Link>
       </div>
     );
   }
@@ -332,7 +332,7 @@ const TradeAdminSubProcessors = () => {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       <Helmet>
-        <title>Sub-processor Register — Maison Affluency</title>
+        <title>{frenchCopy("Sub-processor Register — Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -340,24 +340,17 @@ const TradeAdminSubProcessors = () => {
         to="/trade"
         className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Trade Portal
-      </Link>
+        <ArrowLeft className="h-4 w-4" /> <FrenchText text={"Trade Portal"} /> </Link>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[0.65rem] uppercase tracking-[0.35em] text-muted-foreground">
-            Article 28 compliance
-          </p>
-          <h1 className="mt-2 font-serif text-3xl">Sub-processor register</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Every external vendor processing personal data on our behalf, the state of its data
-            processing agreement, and the mechanism under which data may leave the EEA.
-          </p>
+          <p className="text-[0.65rem] uppercase tracking-[0.35em] text-muted-foreground"> <FrenchText text={"Article 28 compliance"} /> </p>
+          <h1 className="mt-2 font-serif text-3xl"><FrenchText text={"Sub-processor register"} /></h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground"> <FrenchText text={"Every external vendor processing personal data on our behalf, the state of its data processing agreement, and the mechanism under which data may leave the EEA."} /> </p>
         </div>
         <Button asChild variant="outline" size="sm">
           <Link to="/compliance/dpa-template">
-            <FileText className="mr-2 h-4 w-4" /> Baseline DPA template
-          </Link>
+            <FileText className="mr-2 h-4 w-4" /> <FrenchText text={"Baseline DPA template"} /> </Link>
         </Button>
       </div>
 
@@ -381,27 +374,23 @@ const TradeAdminSubProcessors = () => {
         <table className="w-full min-w-[960px] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
-              <th className="px-5 py-4 font-normal">Vendor</th>
-              <th className="px-5 py-4 font-normal">Purpose</th>
-              <th className="px-5 py-4 font-normal">Location</th>
-              <th className="px-5 py-4 font-normal">Transfer mechanism</th>
-              <th className="px-5 py-4 font-normal">DPA</th>
-              <th className="px-5 py-4 font-normal">Last reviewed</th>
+              <th className="px-5 py-4 font-normal"><FrenchText text={"Vendor"} /></th>
+              <th className="px-5 py-4 font-normal"><FrenchText text={"Purpose"} /></th>
+              <th className="px-5 py-4 font-normal"><FrenchText text={"Location"} /></th>
+              <th className="px-5 py-4 font-normal"><FrenchText text={"Transfer mechanism"} /></th>
+              <th className="px-5 py-4 font-normal"><FrenchText text={"DPA"} /></th>
+              <th className="px-5 py-4 font-normal"><FrenchText text={"Last reviewed"} /></th>
             </tr>
           </thead>
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
-                  Loading register…
-                </td>
+                <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground"> <FrenchText text={"Loading register…"} /> </td>
               </tr>
             )}
             {!isLoading && rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
-                  No sub-processors recorded.
-                </td>
+                <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground"> <FrenchText text={"No sub-processors recorded."} /> </td>
               </tr>
             )}
             {rows.map((row) => (
@@ -414,9 +403,7 @@ const TradeAdminSubProcessors = () => {
                   <p className="font-serif text-base">{row.vendor_name}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{row.service}</p>
                   {!row.is_active && (
-                    <Badge variant="outline" className="mt-2 text-[0.6rem]">
-                      Retired
-                    </Badge>
+                    <Badge variant="outline" className="mt-2 text-[0.6rem]"> <FrenchText text={"Retired"} /> </Badge>
                   )}
                 </td>
                 <td className="max-w-sm px-5 py-4 align-top text-xs text-muted-foreground">
@@ -451,9 +438,7 @@ const TradeAdminSubProcessors = () => {
                         <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
                       ) : (
                         <Download className="mr-1.5 h-3 w-3" />
-                      )}
-                      Signed PDF
-                    </Button>
+                      )} <FrenchText text={"Signed PDF"} /> </Button>
                   )}
                 </td>
                 <td className="px-5 py-4 align-top text-xs">
@@ -467,9 +452,7 @@ const TradeAdminSubProcessors = () => {
         </table>
       </div>
 
-      <p className="mt-4 text-xs text-muted-foreground">
-        Records are reviewed annually. Selecting a vendor stamps the review date on save.
-      </p>
+      <p className="mt-4 text-xs text-muted-foreground"> <FrenchText text={"Records are reviewed annually. Selecting a vendor stamps the review date on save."} /> </p>
 
       <Dialog open={!!active} onOpenChange={(open) => !open && setActive(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
@@ -482,7 +465,7 @@ const TradeAdminSubProcessors = () => {
             <div className="space-y-5">
               <div className="rounded-sm border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
                 <p>
-                  <span className="text-foreground">Data processed: </span>
+                  <span className="text-foreground"><FrenchText text={"Data processed:"} /> </span>
                   {active.data_categories}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-4">
@@ -492,8 +475,7 @@ const TradeAdminSubProcessors = () => {
                       href={active.website}
                       target="_blank"
                       rel="noreferrer noopener"
-                    >
-                      Vendor <ExternalLink className="h-3 w-3" />
+                    > <FrenchText text={"Vendor"} /> <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                   {active.privacy_url && (
@@ -502,15 +484,14 @@ const TradeAdminSubProcessors = () => {
                       href={active.privacy_url}
                       target="_blank"
                       rel="noreferrer noopener"
-                    >
-                      Privacy notice <ExternalLink className="h-3 w-3" />
+                    > <FrenchText text={"Privacy notice"} /> <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Agreement status</Label>
+                <Label><FrenchText text={"Agreement status"} /></Label>
                 <Select
                   value={form.dpa_status}
                   onValueChange={(v) => setForm((f) => ({ ...f, dpa_status: v as DpaStatus }))}
@@ -519,16 +500,16 @@ const TradeAdminSubProcessors = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="signed">Signed</SelectItem>
-                    <SelectItem value="executed">Executed (counter-signed)</SelectItem>
+                    <SelectItem value="pending"><FrenchText text={"Pending"} /></SelectItem>
+                    <SelectItem value="signed"><FrenchText text={"Signed"} /></SelectItem>
+                    <SelectItem value="executed"><FrenchText text={"Executed (counter-signed)"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="countersigned">Counter-signed on</Label>
+                  <Label htmlFor="countersigned"><FrenchText text={"Counter-signed on"} /></Label>
                   <Input
                     id="countersigned"
                     type="date"
@@ -539,10 +520,10 @@ const TradeAdminSubProcessors = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reference">Confirmation reference</Label>
+                  <Label htmlFor="reference"><FrenchText text={"Confirmation reference"} /></Label>
                   <Input
                     id="reference"
-                    placeholder="e.g. DPA-STRIPE-2026-04"
+                    placeholder={frenchCopy("e.g. DPA-STRIPE-2026-04")}
                     value={form.dpa_reference}
                     onChange={(e) => setForm((f) => ({ ...f, dpa_reference: e.target.value }))}
                   />
@@ -550,13 +531,13 @@ const TradeAdminSubProcessors = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Transfer mechanism</Label>
+                <Label><FrenchText text={"Transfer mechanism"} /></Label>
                 <Select
                   value={form.transfer_mechanism || undefined}
                   onValueChange={(v) => setForm((f) => ({ ...f, transfer_mechanism: v }))}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select the lawful transfer basis" />
+                    <SelectValue placeholder={frenchCopy("Select the lawful transfer basis")} />
                   </SelectTrigger>
                   <SelectContent>
                     {TRANSFER_MECHANISMS.map((m) => (
@@ -569,7 +550,7 @@ const TradeAdminSubProcessors = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Counter-signed agreement (PDF)</Label>
+                <Label><FrenchText text={"Counter-signed agreement (PDF)"} /></Label>
                 {active.signed_dpa_path ? (
                   <div className="rounded-sm border border-border bg-muted/30 p-4">
                     <div className="flex items-start justify-between gap-3">
@@ -577,15 +558,13 @@ const TradeAdminSubProcessors = () => {
                         <p className="truncate text-sm">
                           {active.signed_dpa_filename ?? "Signed agreement.pdf"}
                         </p>
-                        <p className="mt-1 text-[0.65rem] text-muted-foreground">
-                          Stored {fmtDate(active.signed_dpa_uploaded_at)}
+                        <p className="mt-1 text-[0.65rem] text-muted-foreground"> <FrenchText text={"Stored"} /> {fmtDate(active.signed_dpa_uploaded_at)}
                           {active.signed_dpa_size_bytes
                             ? ` · ${(active.signed_dpa_size_bytes / 1_048_576).toFixed(2)} MB`
                             : ""}
                         </p>
                         {active.signed_dpa_sha256 && (
-                          <p className="mt-1 break-all font-mono text-[0.6rem] text-muted-foreground">
-                            SHA-256 {active.signed_dpa_sha256}
+                          <p className="mt-1 break-all font-mono text-[0.6rem] text-muted-foreground"> <FrenchText text={"SHA-256"} /> {active.signed_dpa_sha256}
                           </p>
                         )}
                       </div>
@@ -600,9 +579,7 @@ const TradeAdminSubProcessors = () => {
                             <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                           ) : (
                             <Download className="mr-2 h-3.5 w-3.5" />
-                          )}
-                          Open
-                        </Button>
+                          )} <FrenchText text={"Open"} /> </Button>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -613,9 +590,7 @@ const TradeAdminSubProcessors = () => {
                         </Button>
                       </div>
                     </div>
-                    <p className="mt-3 text-[0.65rem] text-muted-foreground">
-                      Links expire after 15 minutes. The file is never publicly addressable.
-                    </p>
+                    <p className="mt-3 text-[0.65rem] text-muted-foreground"> <FrenchText text={"Links expire after 15 minutes. The file is never publicly addressable."} /> </p>
                   </div>
                 ) : (
                   <div
@@ -646,11 +621,9 @@ const TradeAdminSubProcessors = () => {
                       <UploadCloud className="h-5 w-5 text-muted-foreground" />
                     )}
                     <p className="text-sm">
-                      {uploading ? "Verifying and storing…" : "Drop the counter-signed PDF here"}
+                      {uploading ? frenchCopy("Verifying and storing…") : frenchCopy("Drop the counter-signed PDF here")}
                     </p>
-                    <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
-                      PDF only · up to 10 MB
-                    </p>
+                    <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground"> <FrenchText text={"PDF only · up to 10 MB"} /> </p>
                   </div>
                 )}
                 <input
@@ -666,17 +639,17 @@ const TradeAdminSubProcessors = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="dpa-url">Executed agreement link (external)</Label>
+                <Label htmlFor="dpa-url"><FrenchText text={"Executed agreement link (external)"} /></Label>
                 <Input
                   id="dpa-url"
-                  placeholder="https://…"
+                  placeholder={frenchCopy("https://…")}
                   value={form.dpa_url}
                   onChange={(e) => setForm((f) => ({ ...f, dpa_url: e.target.value }))}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="notes">Compliance notes</Label>
+                <Label htmlFor="notes"><FrenchText text={"Compliance notes"} /></Label>
                 <Textarea
                   id="notes"
                   rows={3}
@@ -686,21 +659,15 @@ const TradeAdminSubProcessors = () => {
               </div>
 
               <div className="flex items-center justify-between gap-3 pt-1">
-                <p className="text-xs text-muted-foreground">
-                  Saving stamps today as the review date.
-                </p>
+                <p className="text-xs text-muted-foreground"> <FrenchText text={"Saving stamps today as the review date."} /> </p>
                 <div className="flex gap-2">
-                  <Button variant="ghost" onClick={() => setActive(null)}>
-                    Cancel
-                  </Button>
+                  <Button variant="ghost" onClick={() => setActive(null)}> <FrenchText text={"Cancel"} /> </Button>
                   <Button onClick={save} disabled={saving}>
                     {saving ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
                       <CheckCircle2 className="mr-2 h-4 w-4" />
-                    )}
-                    Save record
-                  </Button>
+                    )} <FrenchText text={"Save record"} /> </Button>
                 </div>
               </div>
             </div>

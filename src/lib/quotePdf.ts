@@ -1,3 +1,4 @@
+import { pdfCopy, pdfTemplate, setPdfLanguage } from "./frenchDocumentCopy";
 /**
  * Quote PDF Generator
  * -------------------
@@ -73,6 +74,8 @@ export interface QuotePdfLine {
 }
 
 export interface QuotePdfArgs {
+  /** Display language only; does not change values or money/date presets. */
+  language?: "en" | "fr";
   quoteNumber: string;
   status: string;                    // raw status, e.g. "priced"
   statusLabel: string;               // human label, e.g. "Priced"
@@ -261,6 +264,8 @@ async function fetchImageDataUrl(url: string): Promise<{ data: string; w: number
 
 export async function buildQuotePdf(args: QuotePdfArgs): Promise<jsPDF> {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
+  if (args.language === "fr") args = { ...args, formatting: { locale: "fr-FR" } };
+  setPdfLanguage(doc, args.language);
   // Compute all monetary state once. Page 1 and every appended annex receive
   // this exact immutable snapshot rather than reconstructing quote maths.
   const quoteTotals = computeQuoteTotals(args);
@@ -310,13 +315,13 @@ export async function buildQuotePdf(args: QuotePdfArgs): Promise<jsPDF> {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.5);
     doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-    doc.text("FOR RESALE — NOT FOR RESALE TO END CONSUMERS", M + 12, y + 9);
+    doc.text(pdfCopy(doc, "FOR RESALE — NOT FOR RESALE TO END CONSUMERS"), M + 12, y + 9);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
     const certLine = args.resaleCertNumber
-      ? `Sold to designer firm for resale. Resale certificate on file: ${args.resaleCertNumber}.`
-      : "Sold to designer firm for resale under verified resale certificate on file.";
+      ? pdfTemplate(doc, "Sold to designer firm for resale. Resale certificate on file: __MA_VALUE_0__.", [args.resaleCertNumber])
+      : pdfCopy(doc, "Sold to designer firm for resale under verified resale certificate on file.");
     doc.text(certLine, M + 12, y + 21);
     y += 40;
   }
@@ -341,13 +346,13 @@ export async function buildQuotePdf(args: QuotePdfArgs): Promise<jsPDF> {
   if (args.freightAudit) {
     const audit = args.freightAudit;
     const auditLines = [
-      "Freight breakdown",
-      `Destination used: ${audit.destination}`,
-      `Destination source: ${audit.addressSource}`,
+      pdfCopy(doc, "Freight breakdown"),
+      pdfTemplate(doc, "Destination used: __MA_VALUE_0__", [audit.destination]),
+      pdfTemplate(doc, "Destination source: __MA_VALUE_0__", [audit.addressSource]),
       ...audit.shipments.flatMap((shipment) => [shipment.route, ...shipment.lines]),
-      `Total shipping estimate (before import tax): ${audit.total}`,
+      pdfTemplate(doc, "Total shipping estimate (before import tax): __MA_VALUE_0__", [audit.total]),
     ];
-    const firstShipmentLines = ["Freight breakdown", `Destination used: ${audit.destination}`, `Destination source: ${audit.addressSource}`, ...(audit.shipments[0] ? [audit.shipments[0].route, ...audit.shipments[0].lines] : [])];
+    const firstShipmentLines = [pdfCopy(doc, "Freight breakdown"), pdfTemplate(doc, "Destination used: __MA_VALUE_0__", [audit.destination]), pdfTemplate(doc, "Destination source: __MA_VALUE_0__", [audit.addressSource]), ...(audit.shipments[0] ? [audit.shipments[0].route, ...audit.shipments[0].lines] : [])];
     const firstBlockHeight = firstShipmentLines.reduce((height, line) => height + doc.splitTextToSize(line, contentW).length * 11 + 4, 12);
     y = ensureSpace(doc, y, firstBlockHeight, pageH);
     y += 12;
@@ -417,7 +422,7 @@ export async function buildQuotePdf(args: QuotePdfArgs): Promise<jsPDF> {
     const notesBlockH = 18 /* title */ + 18 /* gap */ + wrapped.length * 12 + 8 /* trailing pad */;
     y = ensureSpace(doc, y, notesBlockH + 18, pageH);
     y += 18;
-    sectionTitle(doc, "Project notes", M, y);
+    sectionTitle(doc, pdfCopy(doc, "Project notes"), M, y);
     y += 18;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
@@ -486,12 +491,12 @@ function drawSignatureSeal(
   // Map status → seal copy + accent
   const seal: { label: string; sub: string; accent: readonly [number, number, number] } = (() => {
     if (status === "confirmed" || status === "paid" || status === "deposit_paid")
-      return { label: "CONFIRMED", sub: "Order accepted - production scheduled", accent: [12, 49, 47] as const };
+      return { label: pdfCopy(doc, "CONFIRMED"), sub: pdfCopy(doc, "Order accepted - production scheduled"), accent: [12, 49, 47] as const };
     if (status === "priced")
-      return { label: "PRICED", sub: "Issued for client review & acceptance", accent: [12, 49, 47] as const };
+      return { label: pdfCopy(doc, "PRICED"), sub: pdfCopy(doc, "Issued for client review & acceptance"), accent: [12, 49, 47] as const };
     if (status === "submitted" || status === "sent")
-      return { label: "SUBMITTED", sub: "Awaiting client confirmation", accent: [120, 92, 36] as const };
-    return { label: "DRAFT", sub: "Working draft - not for circulation", accent: [115, 115, 115] as const };
+      return { label: pdfCopy(doc, "SUBMITTED"), sub: pdfCopy(doc, "Awaiting client confirmation"), accent: [120, 92, 36] as const };
+    return { label: pdfCopy(doc, "DRAFT"), sub: pdfCopy(doc, "Working draft - not for circulation"), accent: [115, 115, 115] as const };
   })();
 
   const blockH = 130;
@@ -550,7 +555,7 @@ function drawSignatureSeal(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(seal.accent[0], seal.accent[1], seal.accent[2]);
-  doc.text("AUTHORISED BY", rx, y + 6);
+  doc.text(pdfCopy(doc, "AUTHORISED BY"), rx, y + 6);
   doc.setDrawColor(seal.accent[0], seal.accent[1], seal.accent[2]);
   doc.setLineWidth(0.5);
   doc.line(rx, y + 9, rx + 28, y + 9);
@@ -562,7 +567,7 @@ function drawSignatureSeal(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("Trade desk - hello@maisonaffluency.com", rx, y + 38);
+  doc.text(pdfCopy(doc, "Trade desk - hello@maisonaffluency.com"), rx, y + 38);
   // signature line
   doc.setDrawColor(RULE[0], RULE[1], RULE[2]);
   doc.setLineWidth(0.4);
@@ -570,14 +575,14 @@ function drawSignatureSeal(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text(`Signed ${fmtDate(args.createdAt, args.formatting?.locale)}`, rx, y + 66);
+  doc.text(pdfTemplate(doc, "Signed __MA_VALUE_0__", [fmtDate(args.createdAt, args.formatting?.locale)]), rx, y + 66);
 
   // Client acceptance (only for priced / submitted / confirmed; skip draft)
   if (status !== "draft") {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.setTextColor(seal.accent[0], seal.accent[1], seal.accent[2]);
-    doc.text("CLIENT ACCEPTANCE", rx, y + 86);
+    doc.text(pdfCopy(doc, "CLIENT ACCEPTANCE"), rx, y + 86);
     doc.setDrawColor(seal.accent[0], seal.accent[1], seal.accent[2]);
     doc.setLineWidth(0.5);
     doc.line(rx, y + 89, rx + 36, y + 89);
@@ -591,8 +596,8 @@ function drawSignatureSeal(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-    doc.text("Signature & name", rx, y + 126);
-    doc.text("Date", rx + sigW + 20, y + 126);
+    doc.text(pdfCopy(doc, "Signature & name"), rx, y + 126);
+    doc.text(pdfCopy(doc, "Date"), rx + sigW + 20, y + 126);
   }
 }
 
@@ -628,14 +633,14 @@ function drawHeader(
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.text("Curated furniture, lighting and objects for trade", textX, 72);
+  doc.text(pdfCopy(doc, "Curated furniture, lighting and objects for trade"), textX, 72);
   doc.text("Affluency Etc Pte. Ltd. - Singapore", textX, 86);
 
   // Right side: doc title + ref
   const title =
-    args.documentKind === "tax_invoice" ? "TAX INVOICE"
-    : args.documentKind === "proforma_net_buy" ? "PROFORMA INVOICE"
-    : "QUOTE";
+    args.documentKind === "tax_invoice" ? pdfCopy(doc, "TAX INVOICE")
+    : args.documentKind === "proforma_net_buy" ? pdfCopy(doc, "PROFORMA INVOICE")
+    : pdfCopy(doc, "QUOTE");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(title.length > 6 ? 16 : 20);
   doc.text(title, pageW - M, 50, { align: "right" });
@@ -711,8 +716,8 @@ function drawCompanyAndMeta(
     clientLines = splitClient(args.clientName);
   }
   const metaRows = [
-    [["DATE", fmtDate(args.createdAt, args.formatting?.locale)], ["EXPIRY", fmtDate(args.expiryAt, args.formatting?.locale)]],
-    [["CLIENT", clientLines], ["PROJECT", [args.projectName || "—"]]],
+    [[pdfCopy(doc, "DATE"), fmtDate(args.createdAt, args.formatting?.locale)], [pdfCopy(doc, "EXPIRY"), fmtDate(args.expiryAt, args.formatting?.locale)]],
+    [[pdfCopy(doc, "CLIENT"), clientLines], [pdfCopy(doc, "PROJECT"), [args.projectName || "—"]]],
   ] as Array<Array<[string, string[] | string]>>;
   metaRows.forEach((row, rIdx) => {
     row.forEach(([label, value], cIdx) => {
@@ -772,7 +777,7 @@ function drawCompanyAndMeta(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-    doc.text("BILL TO", M, pyt);
+    doc.text(pdfCopy(doc, "BILL TO"), M, pyt);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(FG[0], FG[1], FG[2]);
@@ -794,7 +799,7 @@ function drawCompanyAndMeta(
       doc.setFont("helvetica", "bold");
       doc.setFontSize(7.5);
       doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-      doc.text("CONTACT", metaX, pyt);
+      doc.text(pdfCopy(doc, "CONTACT"), metaX, pyt);
       let lyR = pyt + 12;
       const colWR = colW - 8;
       if (cName) {
@@ -855,9 +860,9 @@ function drawCompanyAndMeta(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-    doc.text("SHIP TO", M, pyt);
+    doc.text(pdfCopy(doc, "SHIP TO"), M, pyt);
     if (args.incoterm) {
-      const label = `INCOTERM · ${args.incoterm}`;
+      const label = pdfTemplate(doc, "INCOTERM · __MA_VALUE_0__", [args.incoterm]);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8);
       const pillW = doc.getTextWidth(label) + 14;
@@ -895,7 +900,7 @@ function drawCompanyAndMeta(
       doc.setFont("helvetica", "bold");
       doc.setFontSize(7.5);
       doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-      doc.text("ATTENTION", metaX2, lyR2);
+      doc.text(pdfCopy(doc, "ATTENTION"), metaX2, lyR2);
       lyR2 += 10;
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
@@ -961,10 +966,10 @@ function drawTable(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-    doc.text("DESCRIPTION", xDesc + 6, yy + 14);
-    doc.text("QTY", xQty + colQty / 2, yy + 14, { align: "center" });
-    doc.text("UNIT PRICE", xUnit + colUnit - 4, yy + 14, { align: "right" });
-    doc.text(`AMOUNT (${args.currency})`, rowRight - 4, yy + 14, { align: "right" });
+    doc.text(pdfCopy(doc, "DESCRIPTION"), xDesc + 6, yy + 14);
+    doc.text(pdfCopy(doc, "QTY"), xQty + colQty / 2, yy + 14, { align: "center" });
+    doc.text(pdfCopy(doc, "UNIT PRICE"), xUnit + colUnit - 4, yy + 14, { align: "right" });
+    doc.text(pdfTemplate(doc, "AMOUNT (__MA_VALUE_0__)", [args.currency]), rowRight - 4, yy + 14, { align: "right" });
   };
 
   drawHeaderRow(y);
@@ -980,8 +985,8 @@ function drawTable(
     // legend is not a run-on. Dimensions are then always rendered on their own
     // line with both metric and imperial units.
     const { finish: finishOnly, dims: dimsFromVariant } = splitFinishAndDimensions(line.variantLabel);
-    const variantLabel = finishOnly ? `Finish: ${finishOnly}` : null;
-    const finishSwatchLabel = line.finishSwatchLabel ? `Selected finishes: ${line.finishSwatchLabel}` : null;
+    const variantLabel = finishOnly ? pdfTemplate(doc, "Finish: __MA_VALUE_0__", [finishOnly]) : null;
+    const finishSwatchLabel = line.finishSwatchLabel ? pdfTemplate(doc, "Selected finishes: __MA_VALUE_0__", [line.finishSwatchLabel]) : null;
 
     // Prefer dimensions carried inside the variant label (customer-picked size)
     // over the catalogue's generic multi-size string. Fall back to the
@@ -997,7 +1002,7 @@ function drawTable(
       const metric = glueUnits(formatDimensionsMultiline(dimsSource));
       const impRaw = formatImperialDimensions(dimsSource);
       const imp = impRaw ? glueUnits(impRaw) : null;
-      dimensionsLabel = imp ? `Dimensions: ${metric}\n${imp}` : `Dimensions: ${metric}`;
+      dimensionsLabel = imp ? pdfTemplate(doc, "Dimensions: __MA_VALUE_0__\n__MA_VALUE_1__", [metric, imp]) : pdfTemplate(doc, "Dimensions: __MA_VALUE_0__", [metric]);
     }
 
     const showMaterials = !line.variantLabel;
@@ -1016,7 +1021,7 @@ function drawTable(
       line.leadTime,
       // Shipping meta only when the user has explicitly picked a mode.
       line.shipMode
-        ? `Shipping: ${line.shipOriginCountry || "origin TBC"} · ${line.shipMode.replace("_", " ").toUpperCase()}${line.shipCbm ? ` · ${line.shipCbm} CBM/unit` : ""}${line.shipWeightKg ? ` · ${line.shipWeightKg} kg/unit` : ""}`
+        ? pdfTemplate(doc, "Shipping: __MA_VALUE_0__ · __MA_VALUE_1____MA_VALUE_2____MA_VALUE_3__", [line.shipOriginCountry || "origin TBC", line.shipMode.replace("_", " ").toUpperCase(), line.shipCbm ? ` · ${line.shipCbm} CBM/unit` : "", line.shipWeightKg ? ` · ${line.shipWeightKg} kg/unit` : ""])
         : null,
       line.notes,
     ].filter(Boolean) as string[];
@@ -1080,7 +1085,7 @@ function drawTable(
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8);
       doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-      doc.text("Finishes:", xImg + 2, y + 62);
+      doc.text(pdfCopy(doc, "Finishes:"), xImg + 2, y + 62);
     }
     swatches.slice(0, 5).forEach((swatch, swatchIdx) => {
       try {
@@ -1247,18 +1252,18 @@ function drawCeilingBudgetSummary(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("TARGET CEILING BUDGET SUMMARY", M + 16, y + 22, { charSpace: 1.1 });
+  doc.text(pdfCopy(doc, "TARGET CEILING BUDGET SUMMARY"), M + 16, y + 22, { charSpace: 1.1 });
   doc.setDrawColor(RULE[0], RULE[1], RULE[2]);
   doc.setLineWidth(0.35);
   doc.line(M + 16, y + 32, right - 16, y + 32);
 
   const tier = budget.tierLabel ? `${budget.tierLabel} ` : "";
   const rows = [
-    { label: "Target Client Ceiling Budget", value: budget.targetCeilingCents, primary: true },
-    { label: `Designer Net Profit Margin (${budget.clientMarkupPct.toFixed(2)}%)`, value: budget.designerNetProfitCents },
-    { label: "Max Allowed Designer Cost", value: budget.maxDesignerCostCents },
-    { label: `Trade Sourcing Markdown (${tier}${budget.tradeDiscountPct.toFixed(2)}%)`, value: -budget.tradeSourcingMarkdownCents },
-    { label: "Net Purchasing Sourcing Budget", value: budget.netPurchasingBudgetCents, final: true },
+    { label: pdfCopy(doc, "Target Client Ceiling Budget"), value: budget.targetCeilingCents, primary: true },
+    { label: pdfTemplate(doc, "Designer Net Profit Margin (__MA_VALUE_0__%)", [budget.clientMarkupPct.toFixed(2)]), value: budget.designerNetProfitCents },
+    { label: pdfCopy(doc, "Max Allowed Designer Cost"), value: budget.maxDesignerCostCents },
+    { label: pdfTemplate(doc, "Trade Sourcing Markdown (__MA_VALUE_0____MA_VALUE_1__%)", [tier, budget.tradeDiscountPct.toFixed(2)]), value: -budget.tradeSourcingMarkdownCents },
+    { label: pdfCopy(doc, "Net Purchasing Sourcing Budget"), value: budget.netPurchasingBudgetCents, final: true },
   ];
 
   let cy = y + 54;
@@ -1271,7 +1276,8 @@ function drawCeilingBudgetSummary(
     doc.setFont("helvetica", row.primary || row.final ? "bold" : "normal");
     doc.setFontSize(row.primary || row.final ? 10.5 : 9.5);
     doc.setTextColor(row.primary || row.final ? FG[0] : MUTED[0], row.primary || row.final ? FG[1] : MUTED[1], row.primary || row.final ? FG[2] : MUTED[2]);
-    doc.text(row.label, M + 16, cy);
+    const labelLines = doc.splitTextToSize(row.label, contentW - 190) as string[];
+    doc.text(labelLines, M + 16, cy - (labelLines.length > 1 ? 5 : 0));
     doc.setTextColor(row.final ? JADE[0] : FG[0], row.final ? JADE[1] : FG[1], row.final ? JADE[2] : FG[2]);
     const amount = row.value < 0
       ? `- ${fmtMoney(Math.abs(row.value), args.currency, args.formatting?.locale)}`
@@ -1288,12 +1294,12 @@ function drawCeilingBudgetSummary(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("60% deposit due on confirmation", M + 16, cy + 6);
+  doc.text(pdfCopy(doc, "60% deposit due on confirmation"), M + 16, cy + 6);
   doc.setTextColor(FG[0], FG[1], FG[2]);
   doc.text(fmtMoney(depositCents, args.currency, args.formatting?.locale), right - 16, cy + 6, { align: "right" });
   cy += paymentRowH;
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("40% balance before shipment", M + 16, cy + 6);
+  doc.text(pdfCopy(doc, "40% balance before shipment"), M + 16, cy + 6);
   doc.setTextColor(FG[0], FG[1], FG[2]);
   doc.text(fmtMoney(balanceCents, args.currency, args.formatting?.locale), right - 16, cy + 6, { align: "right" });
 
@@ -1312,21 +1318,21 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   // Additional charges (crating, hand-loading, surcharges) are NOT discountable.
   // They render as full lines after the Net subtotal / before shipping.
   const extrasList = totals.extrasList;
-  rows.push({ label: "Subtotal", value: fmtMoney(args.subtotalCents, args.currency, args.formatting?.locale) });
+  rows.push({ label: pdfCopy(doc, "Subtotal"), value: fmtMoney(args.subtotalCents, args.currency, args.formatting?.locale) });
   const discountCents = totals.discountCents;
   if (discountCents > 0) {
     const pctTxt = `${(args.tradeDiscountPct * 100).toFixed(args.tradeDiscountPct * 100 % 1 === 0 ? 0 : 1)}%`;
     rows.push({
       label: args.tierLabel
-        ? `Trade discount — ${args.tierLabel} (${pctTxt})`
-        : `Trade discount (${pctTxt})`,
+        ? pdfTemplate(doc, "Trade discount — __MA_VALUE_0__ (__MA_VALUE_1__)", [args.tierLabel, pctTxt])
+        : pdfTemplate(doc, "Trade discount (__MA_VALUE_0__)", [pctTxt]),
       value: `- ${fmtMoney(discountCents, args.currency, args.formatting?.locale)}`,
       muted: true,
     });
   }
   const afterDiscount = totals.afterDiscount;
   if (discountCents > 0) {
-    rows.push({ label: "Net subtotal", value: fmtMoney(afterDiscount, args.currency, args.formatting?.locale) });
+    rows.push({ label: pdfCopy(doc, "Net subtotal"), value: fmtMoney(afterDiscount, args.currency, args.formatting?.locale) });
   }
   // Additional charges (non-discountable) — rendered after Net subtotal as full lines.
   extrasList.forEach((e) => {
@@ -1338,8 +1344,8 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   if ((args.insurancePremiumCents || 0) > 0) {
     rows.push({
       label: args.insuranceLabel
-        ? `Insurance — ${args.insuranceLabel}${args.insuranceRateBps ? ` (${(args.insuranceRateBps / 100).toFixed(2)}%)` : ""}`
-        : "Insurance",
+        ? pdfTemplate(doc, "Insurance — __MA_VALUE_0____MA_VALUE_1__", [args.insuranceLabel, args.insuranceRateBps ? ` (${(args.insuranceRateBps / 100).toFixed(2)}%)` : ""])
+        : pdfCopy(doc, "Insurance"),
       value: `+ ${fmtMoney(args.insurancePremiumCents!, args.currency, args.formatting?.locale)}`,
       muted: true,
     });
@@ -1347,7 +1353,7 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   const gstCents = totals.gstCents;
   if (args.gstEnabled) {
     rows.push({
-      label: `GST (${args.gstRate}%)`,
+      label: pdfTemplate(doc, "GST (__MA_VALUE_0__%)", [args.gstRate]),
       value: `+ ${fmtMoney(gstCents, args.currency, args.formatting?.locale)}`,
       muted: true,
     });
@@ -1355,10 +1361,10 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   const shippingEstimateCents = totals.shippingEstimateCents;
   if (shippingEstimateCents > 0) {
     const baseLabel = args.shippingModeLabel
-      ? `${args.shippingModeLabel} estimate`
-      : "Shipping estimate";
+      ? pdfTemplate(doc, "__MA_VALUE_0__ estimate", [args.shippingModeLabel])
+      : pdfCopy(doc, "Shipping estimate");
     rows.push({
-      label: `${baseLabel}${args.shippingShipmentCount && args.shippingShipmentCount > 1 ? ` (${args.shippingShipmentCount} shipments)` : ""}`,
+      label: `${baseLabel}${args.shippingShipmentCount && args.shippingShipmentCount > 1 ? pdfTemplate(doc, " (__MA_VALUE_0__ shipments)", [args.shippingShipmentCount]) : ""}`,
       value: `+ ${fmtMoney(shippingEstimateCents, args.currency, args.formatting?.locale)}`,
       muted: true,
     });
@@ -1370,7 +1376,7 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
     ) {
       args.shippingModeBreakdown.forEach((m) => {
         rows.push({
-          label: `   · ${m.modeLabel}${m.shipmentCount > 1 ? ` (${m.shipmentCount} shipments)` : ""}`,
+          label: `   · ${m.modeLabel}${m.shipmentCount > 1 ? pdfTemplate(doc, " (__MA_VALUE_0__ shipments)", [m.shipmentCount]) : ""}`,
           value: fmtMoney(m.cents, args.currency, args.formatting?.locale),
           muted: true,
         });
@@ -1400,7 +1406,7 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   });
   const rowsTotalH = wrappedRows.reduce((s, r) => s + r.height, 0);
   const disclaimer = shippingEstimateCents > 0 && showBalanceRow
-    ? "Shipping & FX are estimates. Freight is re-quoted around 2 weeks before delivery using live carrier rates and FX; any variance is settled with the balance invoice."
+    ? pdfCopy(doc, "Shipping & FX are estimates. Freight is re-quoted around 2 weeks before delivery using live carrier rates and FX; any variance is settled with the balance invoice.")
     : "";
   const disclaimerLines = disclaimer ? doc.splitTextToSize(disclaimer, blockW - 28) : [];
   const totalH = rowsTotalH + 80 + disclaimerLines.length * 9 + (disclaimerLines.length ? 10 : 0) - (showBalanceRow ? 0 : 14);
@@ -1425,7 +1431,7 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("Order total", x + 14, cy);
+  doc.text(pdfCopy(doc, "Order total"), x + 14, cy);
   doc.text(fmtMoney(grand, args.currency, args.formatting?.locale), x + blockW - 14, cy, { align: "right" });
   cy += 18;
 
@@ -1433,11 +1439,11 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(FG[0], FG[1], FG[2]);
-  doc.text(`${depositPctLabel} deposit due now`, x + 14, cy);
+  doc.text(pdfTemplate(doc, "__MA_VALUE_0__ deposit due now", [depositPctLabel]), x + 14, cy);
   doc.text(fmtMoney(deposit, args.currency, args.formatting?.locale), x + blockW - 14, cy, { align: "right" });
   cy += 14;
   if (showBalanceRow) {
-    doc.text(`${balancePctLabel} balance before shipment`, x + 14, cy);
+    doc.text(pdfTemplate(doc, "__MA_VALUE_0__ balance before shipment", [balancePctLabel]), x + 14, cy);
     doc.text(fmtMoney(balance, args.currency, args.formatting?.locale), x + blockW - 14, cy, { align: "right" });
     cy += 16;
   } else {
@@ -1473,7 +1479,7 @@ function drawTierBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, con
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("TRADE TIERS", x + 14, cy);
+  doc.text(pdfCopy(doc, "TRADE TIERS"), x + 14, cy);
   cy += 6;
 
   doc.setDrawColor(220, 218, 210);
@@ -1485,9 +1491,9 @@ function drawTierBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, con
   args.tierBreakdown.forEach((t) => {
     const pctTxt = `${(t.pct * 100).toFixed(t.pct * 100 % 1 === 0 ? 0 : 1)}%`;
     const minTxt = t.minSpendCents > 0
-      ? `from ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(t.minSpendCents / 100)} ${args.currency}`
+      ? pdfTemplate(doc, "from __MA_VALUE_0__ __MA_VALUE_1__", [new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(t.minSpendCents / 100), args.currency])
       : "entry";
-    const left = `${t.label}${t.active ? "  • current" : ""}`;
+    const left = `${t.label}${t.active ? pdfCopy(doc, "  • current") : ""}`;
     const right = `${pctTxt} · ${minTxt}`;
     if (t.active) {
       doc.setFont("helvetica", "bold");
@@ -1515,25 +1521,25 @@ function drawGbpLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   let cy = y;
 
   const rows: { label: string; value: string }[] = [];
-  rows.push({ label: "Goods (after discount)", value: fmtG(g.goodsGbpCents) });
+  rows.push({ label: pdfCopy(doc, "Goods (after discount)"), value: fmtG(g.goodsGbpCents) });
   if (g.origins && g.origins.length) {
     g.origins.forEach((o) => {
       rows.push({
-        label: `Shipping ${o.country || "?"} \u2192 GB \u00B7 ${o.modeLabel}`,
+        label: pdfTemplate(doc, "Shipping __MA_VALUE_0__ → GB · __MA_VALUE_1__", [o.country || "?", o.modeLabel]),
         value: fmtG(o.gbpCents),
       });
     });
   } else {
-    rows.push({ label: "Shipping to GB", value: fmtG(g.shippingGbpCents) });
+    rows.push({ label: pdfCopy(doc, "Shipping to GB"), value: fmtG(g.shippingGbpCents) });
   }
-  if (g.dutyGbpCents > 0) rows.push({ label: "Import duty", value: fmtG(g.dutyGbpCents) });
-  if (g.vatGbpCents > 0) rows.push({ label: "UK VAT", value: fmtG(g.vatGbpCents) });
+  if (g.dutyGbpCents > 0) rows.push({ label: pdfCopy(doc, "Import duty"), value: fmtG(g.dutyGbpCents) });
+  if (g.vatGbpCents > 0) rows.push({ label: pdfCopy(doc, "UK VAT"), value: fmtG(g.vatGbpCents) });
 
   const rowH = 16;
-  const fxNote = `Indicative. EUR-GBP @ ${g.fxEurGbp?.toFixed(4) ?? "-"} (+2% FX buffer). DDP - UK customs, duty & VAT included. Payments & deposits remain in ${args.currency}.`;
+  const fxNote = pdfTemplate(doc, "Indicative. EUR-GBP @ __MA_VALUE_0__ (+2% FX buffer). DDP - UK customs, duty & VAT included. Payments & deposits remain in __MA_VALUE_1__.", [g.fxEurGbp?.toFixed(4) ?? "-", args.currency]);
   const fxLines = doc.splitTextToSize(fxNote, blockW - 28);
   const fallbackLines = g.fxIsFallback
-    ? doc.splitTextToSize("Live FX unavailable - figures use a fallback indicative rate. Treat the GBP total as approximate.", blockW - 28)
+    ? doc.splitTextToSize(pdfCopy(doc, "Live FX unavailable - figures use a fallback indicative rate. Treat the GBP total as approximate."), blockW - 28)
     : [];
   const totalH = 28 + rows.length * rowH + 28 + fxLines.length * 10 + fallbackLines.length * 10 + 14;
 
@@ -1543,7 +1549,7 @@ function drawGbpLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("UK LANDED COST \u00B7 GBP DDP LONDON", x + 14, cy + 14);
+  doc.text(pdfCopy(doc, "UK LANDED COST · GBP DDP LONDON"), x + 14, cy + 14);
   cy += 28;
 
   rows.forEach((r) => {
@@ -1564,7 +1570,7 @@ function drawGbpLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("Total GBP · DDP London", x + 14, cy);
+  doc.text(pdfCopy(doc, "Total GBP · DDP London"), x + 14, cy);
   doc.text(fmtG(g.totalGbpCents), x + blockW - 14, cy, { align: "right" });
   cy += 14;
 
@@ -1597,28 +1603,28 @@ function drawHkdLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   // helvetica encoding mangles it into garbage like `"H`. Use a plain ASCII `~` instead.
   type Row = { label: string; value: string; eur?: string };
   const rows: Row[] = [];
-  rows.push({ label: "Goods (after discount)", value: fmtH(h.goodsHkdCents), eur: `~ ${fmtE(h.goodsEurCents)}` });
+  rows.push({ label: pdfCopy(doc, "Goods (after discount)"), value: fmtH(h.goodsHkdCents), eur: `~ ${fmtE(h.goodsEurCents)}` });
   if (h.origins && h.origins.length) {
     h.origins.forEach((o) => {
       rows.push({
-        label: `Shipping ${o.country || "?"} \u2192 HK \u00B7 ${o.modeLabel}`,
+        label: pdfTemplate(doc, "Shipping __MA_VALUE_0__ → HK · __MA_VALUE_1__", [o.country || "?", o.modeLabel]),
         value: fmtH(o.hkdCents),
         eur: `~ ${fmtE(o.eurCents)}`,
       });
     });
   } else {
-    rows.push({ label: "Shipping to HK", value: fmtH(h.shippingHkdCents), eur: `~ ${fmtE(h.shippingEurCents)}` });
+    rows.push({ label: pdfCopy(doc, "Shipping to HK"), value: fmtH(h.shippingHkdCents), eur: `~ ${fmtE(h.shippingEurCents)}` });
   }
-  if (h.dutyHkdCents > 0) rows.push({ label: "Import duty", value: fmtH(h.dutyHkdCents) });
-  if (h.vatHkdCents > 0) rows.push({ label: "Sales tax / VAT", value: fmtH(h.vatHkdCents) });
+  if (h.dutyHkdCents > 0) rows.push({ label: pdfCopy(doc, "Import duty"), value: fmtH(h.dutyHkdCents) });
+  if (h.vatHkdCents > 0) rows.push({ label: pdfCopy(doc, "Sales tax / VAT"), value: fmtH(h.vatHkdCents) });
 
   const rowH = 16;
   const eurSubH = 10; // extra vertical space for the EUR sub-line beneath HKD value
   const rowsH = rows.reduce((s, r) => s + rowH + (r.eur ? eurSubH : 0), 0);
-  const fxNote = `Indicative. EUR-HKD @ ${h.fxEurHkd?.toFixed(4) ?? "-"} (+2% FX buffer). DAP - Hong Kong is a free port: 0% duty & 0% VAT. Payments & deposits remain in ${args.currency}.`;
+  const fxNote = pdfTemplate(doc, "Indicative. EUR-HKD @ __MA_VALUE_0__ (+2% FX buffer). DAP - Hong Kong is a free port: 0% duty & 0% VAT. Payments & deposits remain in __MA_VALUE_1__.", [h.fxEurHkd?.toFixed(4) ?? "-", args.currency]);
   const fxLines = doc.splitTextToSize(fxNote, blockW - 28);
   const fallbackLines = h.fxIsFallback
-    ? doc.splitTextToSize("Live FX unavailable - figures use a fallback indicative rate. Treat the HKD total as approximate.", blockW - 28)
+    ? doc.splitTextToSize(pdfCopy(doc, "Live FX unavailable - figures use a fallback indicative rate. Treat the HKD total as approximate."), blockW - 28)
     : [];
   const totalH = 28 + rowsH + 28 + fxLines.length * 10 + fallbackLines.length * 10 + 14;
 
@@ -1628,7 +1634,7 @@ function drawHkdLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("HK LANDED COST \u00B7 HKD DAP HONG KONG", x + 14, cy + 14);
+  doc.text(pdfCopy(doc, "HK LANDED COST · HKD DAP HONG KONG"), x + 14, cy + 14);
   cy += 28;
 
   rows.forEach((r) => {
@@ -1655,7 +1661,7 @@ function drawHkdLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("Total HKD \u00B7 DAP Hong Kong", x + 14, cy);
+  doc.text(pdfCopy(doc, "Total HKD · DAP Hong Kong"), x + 14, cy);
   doc.text(fmtH(h.totalHkdCents), x + blockW - 14, cy, { align: "right" });
   cy += 11;
   doc.setFont("helvetica", "italic");
@@ -1680,21 +1686,21 @@ function drawHkdLandedBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
 
 // -------- Insurance block -----------------------------------------------
 function drawInsuranceBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, contentW: number): number {
-  sectionTitle(doc, "Coverage & insurance", M, y);
+  sectionTitle(doc, pdfCopy(doc, "Coverage & insurance"), M, y);
   y += 16;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(FG[0], FG[1], FG[2]);
-  const intro = "Bundled transit & all-risk coverage with this quote. Premium is calculated on net value after trade discount.";
+  const intro = pdfCopy(doc, "Bundled transit & all-risk coverage with this quote. Premium is calculated on net value after trade discount.");
   const introWrap = doc.splitTextToSize(intro, contentW);
   doc.text(introWrap, M, y);
   y += introWrap.length * 11 + 6;
 
   // Tier descriptions table
   const tiers = [
-    { label: "Standard transit", rate: "0.50%", desc: "Loss & damage in transit. Door-to-door coverage." },
-    { label: "Premium transit", rate: "1.00%", desc: "Adds handling, storage in-transit, partial loss." },
-    { label: "All-risk fine art", rate: "1.80%", desc: "Comprehensive incl. installation, storage 30 days, named perils." },
+    { label: pdfCopy(doc, "Standard transit"), rate: "0.50%", desc: pdfCopy(doc, "Loss & damage in transit. Door-to-door coverage.") },
+    { label: pdfCopy(doc, "Premium transit"), rate: "1.00%", desc: pdfCopy(doc, "Adds handling, storage in-transit, partial loss.") },
+    { label: pdfCopy(doc, "All-risk fine art"), rate: "1.80%", desc: pdfCopy(doc, "Comprehensive incl. installation, storage 30 days, named perils.") },
   ];
   const colW = contentW / 3;
   tiers.forEach((t, i) => {
@@ -1723,7 +1729,7 @@ function drawInsuranceBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
   doc.setFont("helvetica", "italic");
   doc.setFontSize(7.5);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  const note = "Indicative premiums underwritten by Maison Affluency partner brokers. Final certificate issued upon order confirmation.";
+  const note = pdfCopy(doc, "Indicative premiums underwritten by Maison Affluency partner brokers. Final certificate issued upon order confirmation.");
   const w = doc.splitTextToSize(note, contentW);
   doc.text(w, M, y);
   y += w.length * 10;
@@ -1732,7 +1738,7 @@ function drawInsuranceBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number
 
 // -------- Payment terms + bank ------------------------------------------
 function drawPaymentTerms(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, contentW: number): number {
-  sectionTitle(doc, "Payment terms", M, y);
+  sectionTitle(doc, pdfCopy(doc, "Payment terms"), M, y);
   y += 16;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -1743,15 +1749,15 @@ function drawPaymentTerms(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, 
   const isFullUpfront = depositPct >= 0.999;
   const terms = [
     isFullUpfront
-      ? "100% payment is due on order confirmation (applies to in-stock items, or when the admin overrides the schedule). The order total includes the current shipping estimate."
-      : `${depositLabel} deposit due on order confirmation; ${balanceLabel} balance due before shipment. Both instalments are calculated on the order total including the current shipping estimate.`,
+      ? pdfCopy(doc, "100% payment is due on order confirmation (applies to in-stock items, or when the admin overrides the schedule). The order total includes the current shipping estimate.")
+      : pdfTemplate(doc, "__MA_VALUE_0__ deposit due on order confirmation; __MA_VALUE_1__ balance due before shipment. Both instalments are calculated on the order total including the current shipping estimate.", [depositLabel, balanceLabel]),
     isFullUpfront
-      ? "Shipping and FX shown are estimates at quote date and are locked in if payment is received within 7 days of issue. After that, freight is re-quoted at live carrier rates and FX before dispatch, and any variance is settled via a separate adjustment invoice."
-      : "Shipping and FX are estimates at quote date and are locked in if the deposit is received within 7 days of issue. Otherwise, around 2 weeks before the end of the lead time, Maison Affluency re-quotes freight at live carrier rates and FX, then emails the balance invoice unless the admin overrides the schedule.",
-    "Payment by bank transfer (no fee) or by card via Stripe (processing fee applies).",
-    "Lead times start from receipt of cleared deposit and finalised specifications.",
-    `Quote valid until ${fmtDate(args.expiryAt, args.formatting?.locale)}. Pricing in ${args.currency} unless otherwise stated.`,
-    "Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.",
+      ? pdfCopy(doc, "Shipping and FX shown are estimates at quote date and are locked in if payment is received within 7 days of issue. After that, freight is re-quoted at live carrier rates and FX before dispatch, and any variance is settled via a separate adjustment invoice.")
+      : pdfCopy(doc, "Shipping and FX are estimates at quote date and are locked in if the deposit is received within 7 days of issue. Otherwise, around 2 weeks before the end of the lead time, Maison Affluency re-quotes freight at live carrier rates and FX, then emails the balance invoice unless the admin overrides the schedule."),
+    pdfCopy(doc, "Payment by bank transfer (no fee) or by card via Stripe (processing fee applies)."),
+    pdfCopy(doc, "Lead times start from receipt of cleared deposit and finalised specifications."),
+    pdfTemplate(doc, "Quote valid until __MA_VALUE_0__. Pricing in __MA_VALUE_1__ unless otherwise stated.", [fmtDate(args.expiryAt, args.formatting?.locale), args.currency]),
+    pdfCopy(doc, "Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase."),
   ];
   terms.forEach((t) => {
     const wrapped = doc.splitTextToSize(`• ${t}`, contentW);
@@ -1776,7 +1782,7 @@ function drawPaymentTerms(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(JADE[0], JADE[1], JADE[2]);
-  doc.text("PAYMENT BY BANK TRANSFER TO", M + 12, y + 14);
+  doc.text(pdfCopy(doc, "PAYMENT BY BANK TRANSFER TO"), M + 12, y + 14);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
@@ -1796,7 +1802,7 @@ function drawPaymentTerms(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7);
     doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-    doc.text(label.toUpperCase(), rowX, rowY);
+    doc.text(pdfCopy(doc, label).toUpperCase(), rowX, rowY);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(isGbp ? 8.5 : 7);
     doc.setTextColor(...(muted ? MUTED : FG) as [number, number, number]);
@@ -1813,14 +1819,14 @@ function drawPaymentTerms(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, 
   bankTransfer.blocks.forEach((block, index) => {
     const rowX = index === 0 ? leftX : rightX;
     if (index > 0) doc.line(rightX - gutter / 2, ry - 10, rightX - gutter / 2, y + boxH - 12);
-    blockHeader(rowX, ry, block.title);
+    blockHeader(rowX, ry, pdfCopy(doc, block.title));
     block.rows.forEach((row, rowIndex) => drawRow(rowX, ry + rowH * (rowIndex + 1), row.label, row.value, row.label === "Address"));
   });
   if (isGbp) {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8);
     doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-    doc.text(doc.splitTextToSize(bankTransfer.note, contentW - 24), leftX, ry + rowH * 6 + 8);
+    doc.text(doc.splitTextToSize(pdfCopy(doc, bankTransfer.note), contentW - 24), leftX, ry + rowH * 6 + 8);
   }
 
   return y + boxH;
@@ -1834,15 +1840,15 @@ function drawTermsAndConditions(doc: jsPDF, M: number, y: number, contentW: numb
   doc.line(M, y, M + contentW, y);
   y += 12;
 
-  sectionTitle(doc, "Terms & conditions", M, y);
+  sectionTitle(doc, pdfCopy(doc, "Terms & conditions"), M, y);
   y += 20;
 
   const segments: { text: string; url?: string }[] = [
-    { text: "By confirming this quotation, executing a bank transfer, or completing a digital payment via Stripe, the client explicitly agrees to the " },
-    { text: "Maison Affluency Trade Terms of Sale.", url: "https://www.maisonaffluency.com" },
-    { text: " For any questions, please contact " },
+    { text: pdfCopy(doc, "By confirming this quotation, executing a bank transfer, or completing a digital payment via Stripe, the client explicitly agrees to the ") },
+    { text: pdfCopy(doc, "Maison Affluency Trade Terms of Sale."), url: "https://www.maisonaffluency.com" },
+    { text: pdfCopy(doc, " For any questions, please contact ") },
     { text: "hello@maisonaffluency.com", url: "mailto:hello@maisonaffluency.com" },
-    { text: " or visit " },
+    { text: pdfCopy(doc, " or visit ") },
     { text: "maisonaffluency.com.", url: "https://www.maisonaffluency.com" },
   ];
 
@@ -1974,7 +1980,7 @@ function drawFooterPages(
     doc.setFontSize(8);
     doc.text("Maison Affluency - hello@maisonaffluency.com - maisonaffluency.com", M, pageH - 38);
     doc.text(
-      `${args.quoteNumber} - ${args.statusLabel} - Page ${idx} of ${total}`,
+      pdfTemplate(doc, "__MA_VALUE_0__ - __MA_VALUE_1__ - Page __MA_VALUE_2__ of __MA_VALUE_3__", [args.quoteNumber, args.statusLabel, idx, total]),
       pageW - M,
       pageH - 38,
       { align: "right" },

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Outbound acquisition dashboard.
  *
@@ -72,6 +74,8 @@ const fmtDate = (iso: string | null) =>
     : "—";
 
 const TradeAdminOutbound = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const queryClient = useQueryClient();
   const enabled = !!user && isAdmin;
@@ -145,10 +149,10 @@ const TradeAdminOutbound = () => {
       if (error || failure) throw new Error(failure || error?.message || "Analysis failed.");
       const result = data as { processed: number; failed: number; remaining: number; halted?: string | null };
       if (result.halted) {
-        toast.error("AI analysis paused — the AI service refused further requests. Try again later.");
+        toast.error(frenchCopy("AI analysis paused — the AI service refused further requests. Try again later."));
       } else {
         toast.success(
-          `Analysed ${result.processed} studio${result.processed === 1 ? "" : "s"}. ${result.remaining} still queued.`,
+          frenchTemplate("Analysed __MA_VALUE_0__ studio__MA_VALUE_1__. __MA_VALUE_2__ still queued.", [result.processed, result.processed === 1 ? "" : "s", result.remaining]),
         );
       }
       queryClient.invalidateQueries({ queryKey: ["prospect-studios"] });
@@ -184,19 +188,15 @@ const TradeAdminOutbound = () => {
     }
   };
 
-  if (loading) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="p-10 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
 
   if (!enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-10 text-center">
         <ShieldAlert className="h-8 w-8 text-destructive" />
-        <h1 className="font-serif text-2xl">403 — Forbidden</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          Outbound acquisition is restricted to internal administrators.
-        </p>
-        <Link to="/trade" className="text-sm underline underline-offset-4">
-          Return to the Trade Portal
-        </Link>
+        <h1 className="font-serif text-2xl"><FrenchText text={"403 — Forbidden"} /></h1>
+        <p className="max-w-md text-sm text-muted-foreground"> <FrenchText text={"Outbound acquisition is restricted to internal administrators."} /> </p>
+        <Link to="/trade" className="text-sm underline underline-offset-4"> <FrenchText text={"Return to the Trade Portal"} /> </Link>
       </div>
     );
   }
@@ -204,7 +204,7 @@ const TradeAdminOutbound = () => {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       <Helmet>
-        <title>Outbound Acquisition — Maison Affluency</title>
+        <title>{frenchCopy("Outbound Acquisition — Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -212,19 +212,13 @@ const TradeAdminOutbound = () => {
         to="/trade"
         className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Trade Portal
-      </Link>
+        <ArrowLeft className="h-4 w-4" /> <FrenchText text={"Trade Portal"} /> </Link>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[0.65rem] uppercase tracking-[0.35em] text-muted-foreground">
-            Acquisition
-          </p>
-          <h1 className="mt-2 font-serif text-3xl">Outbound studios</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Ingested studio leads, read for aesthetic and matched to the two designers they would
-            naturally specify, ready for a personalised trade invitation.
-          </p>
+          <p className="text-[0.65rem] uppercase tracking-[0.35em] text-muted-foreground"> <FrenchText text={"Acquisition"} /> </p>
+          <h1 className="mt-2 font-serif text-3xl"><FrenchText text={"Outbound studios"} /></h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground"> <FrenchText text={"Ingested studio leads, read for aesthetic and matched to the two designers they would naturally specify, ready for a personalised trade invitation."} /> </p>
         </div>
         <div className="grid grid-cols-4 gap-4 text-right">
           {[
@@ -248,16 +242,15 @@ const TradeAdminOutbound = () => {
         <Checkbox
           checked={allVisibleSelected}
           onCheckedChange={toggleAll}
-          aria-label="Select all visible prospects"
+          aria-label={frenchCopy("Select all visible prospects")}
         />
         <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          {selected.size} selected
-        </span>
+          {selected.size} <FrenchText text={"selected"} /> </span>
         <div className="mx-2 h-6 w-px bg-border" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search studio, founder, email…"
+          placeholder={frenchCopy("Search studio, founder, email…")}
           className="h-9 w-56"
         />
         <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
@@ -265,11 +258,11 @@ const TradeAdminOutbound = () => {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All leads</SelectItem>
-            <SelectItem value="ready">Ready to invite</SelectItem>
-            <SelectItem value="pending">Awaiting analysis</SelectItem>
-            <SelectItem value="unsent">Not yet invited</SelectItem>
-            <SelectItem value="sent">Already invited</SelectItem>
+            <SelectItem value="all"><FrenchText text={"All leads"} /></SelectItem>
+            <SelectItem value="ready"><FrenchText text={"Ready to invite"} /></SelectItem>
+            <SelectItem value="pending"><FrenchText text={"Awaiting analysis"} /></SelectItem>
+            <SelectItem value="unsent"><FrenchText text={"Not yet invited"} /></SelectItem>
+            <SelectItem value="sent"><FrenchText text={"Already invited"} /></SelectItem>
           </SelectContent>
         </Select>
 
@@ -280,7 +273,7 @@ const TradeAdminOutbound = () => {
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            {selected.size ? "Re-analyse selected" : "Analyse queue"}
+            {selected.size ? frenchCopy("Re-analyse selected") : frenchCopy("Analyse queue")}
           </Button>
           <Button
             size="sm"
@@ -292,9 +285,7 @@ const TradeAdminOutbound = () => {
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <Send className="mr-2 h-4 w-4" />
-            )}
-            Launch Personalized Resend Campaigns
-          </Button>
+            )} <FrenchText text={"Launch Personalized Resend Campaigns"} /> </Button>
         </div>
       </div>
 
@@ -303,26 +294,22 @@ const TradeAdminOutbound = () => {
           <thead>
             <tr className="border-b border-border bg-muted/40 text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">
               <th className="w-10 px-4 py-3"></th>
-              <th className="px-5 py-3">Studio</th>
-              <th className="px-5 py-3">Aesthetic</th>
-              <th className="px-5 py-3">Designer matches</th>
-              <th className="px-5 py-3">Analysis</th>
-              <th className="px-5 py-3">Invitation</th>
+              <th className="px-5 py-3"><FrenchText text={"Studio"} /></th>
+              <th className="px-5 py-3"><FrenchText text={"Aesthetic"} /></th>
+              <th className="px-5 py-3"><FrenchText text={"Designer matches"} /></th>
+              <th className="px-5 py-3"><FrenchText text={"Analysis"} /></th>
+              <th className="px-5 py-3"><FrenchText text={"Invitation"} /></th>
             </tr>
           </thead>
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-sm text-muted-foreground">
-                  Loading leads…
-                </td>
+                <td colSpan={6} className="px-5 py-10 text-center text-sm text-muted-foreground"> <FrenchText text={"Loading leads…"} /> </td>
               </tr>
             )}
             {!isLoading && filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-sm text-muted-foreground">
-                  No leads match this view. Ingested leads appear here automatically.
-                </td>
+                <td colSpan={6} className="px-5 py-10 text-center text-sm text-muted-foreground"> <FrenchText text={"No leads match this view. Ingested leads appear here automatically."} /> </td>
               </tr>
             )}
             {filtered.map((row) => (
@@ -346,8 +333,7 @@ const TradeAdminOutbound = () => {
                       target="_blank"
                       rel="noreferrer"
                       className="mt-1 inline-flex items-center gap-1 text-xs underline underline-offset-4"
-                    >
-                      Website <ExternalLink className="h-3 w-3" />
+                    > <FrenchText text={"Website"} /> <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </td>
@@ -416,7 +402,7 @@ const TradeAdminOutbound = () => {
                       <MailCheck className="h-4 w-4" /> {fmtDate(row.email_sent_at)}
                     </span>
                   ) : (
-                    <span className="text-xs text-muted-foreground">Not sent</span>
+                    <span className="text-xs text-muted-foreground"><FrenchText text={"Not sent"} /></span>
                   )}
                   {row.email_error && (
                     <p className="mt-1 max-w-[12rem] text-[0.65rem] text-destructive">
@@ -431,8 +417,7 @@ const TradeAdminOutbound = () => {
       </div>
 
       <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-        <RefreshCw className="h-3 w-3" /> Leads refresh automatically every 30 seconds.
-      </div>
+        <RefreshCw className="h-3 w-3" /> <FrenchText text={"Leads refresh automatically every 30 seconds."} /> </div>
     </div>
   );
 };

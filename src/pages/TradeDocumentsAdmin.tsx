@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Helmet } from "react-helmet-async";
@@ -69,6 +70,7 @@ async function extractPdfCover(pdfUrl: string): Promise<Blob> {
 }
 
 const TradeDocumentsAdmin = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const [documents, setDocuments] = useState<TradeDocument[]>([]);
@@ -129,7 +131,7 @@ const TradeDocumentsAdmin = () => {
   const handleSave = async () => {
     if (!editing) return;
     if (!editing.title.trim() || !editing.brand_name.trim() || !editing.file_url.trim()) {
-      toast({ title: "Title, brand, and file URL are required", variant: "destructive" });
+      toast({ title: frenchCopy("Title, brand, and file URL are required"), variant: "destructive" });
       return;
     }
 
@@ -161,7 +163,7 @@ const TradeDocumentsAdmin = () => {
 
     setSaving(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
       return;
     }
 
@@ -173,7 +175,7 @@ const TradeDocumentsAdmin = () => {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     await supabase.from("trade_documents").delete().eq("id", deleteTarget.id);
-    toast({ title: "Document deleted" });
+    toast({ title: frenchCopy("Document deleted") });
     setDeleteTarget(null);
     fetchDocs();
   };
@@ -192,11 +194,11 @@ const TradeDocumentsAdmin = () => {
         .update({ is_featured_public: false })
         .eq("id", doc.id);
       if (error) {
-        toast({ title: "Could not un-feature", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Could not un-feature"), description: error.message, variant: "destructive" });
         fetchDocs();
         return;
       }
-      toast({ title: "Featured Read cleared", description: `"${doc.title}" is no longer the public featured catalogue.` });
+      toast({ title: frenchCopy("Featured Read cleared"), description: `"${doc.title}" is no longer the public featured catalogue.` });
       return;
     }
 
@@ -207,7 +209,7 @@ const TradeDocumentsAdmin = () => {
       .update({ is_featured_public: false })
       .eq("is_featured_public", true);
     if (clearErr) {
-      toast({ title: "Could not update Featured Read", description: clearErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not update Featured Read"), description: clearErr.message, variant: "destructive" });
       fetchDocs();
       return;
     }
@@ -216,11 +218,11 @@ const TradeDocumentsAdmin = () => {
       .update({ is_featured_public: true })
       .eq("id", doc.id);
     if (setErr) {
-      toast({ title: "Could not set Featured Read", description: setErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not set Featured Read"), description: setErr.message, variant: "destructive" });
       fetchDocs();
       return;
     }
-    toast({ title: "Featured Read updated", description: `"${doc.title}" is now the public featured catalogue.` });
+    toast({ title: frenchCopy("Featured Read updated"), description: `"${doc.title}" is now the public featured catalogue.` });
 
     // Notify all trade members in-app + via email (fire-and-forget)
     supabase.functions
@@ -228,7 +230,7 @@ const TradeDocumentsAdmin = () => {
       .then(({ data, error }) => {
         if (error) {
           toast({
-            title: "Notifications could not be sent",
+            title: frenchCopy("Notifications could not be sent"),
             description: error.message,
             variant: "destructive",
           });
@@ -237,7 +239,7 @@ const TradeDocumentsAdmin = () => {
         const sent = (data as any)?.emails_sent ?? 0;
         const recipients = (data as any)?.recipients ?? 0;
         toast({
-          title: "Trade members notified",
+          title: frenchCopy("Trade members notified"),
           description: `${recipients} member${recipients === 1 ? "" : "s"} alerted (${sent} email${sent === 1 ? "" : "s"} queued).`,
         });
       });
@@ -246,7 +248,7 @@ const TradeDocumentsAdmin = () => {
   const handleSetAsBrandThumbnail = useCallback(async (doc: TradeDocument) => {
     const isPdf = !isPrivateFileUrl(doc.file_url) && doc.file_url?.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
-      toast({ title: "Only PDF documents can be extracted", variant: "destructive" });
+      toast({ title: frenchCopy("Only PDF documents can be extracted"), variant: "destructive" });
       return;
     }
     setExtractingThumbnailId(doc.id);
@@ -264,7 +266,7 @@ const TradeDocumentsAdmin = () => {
 
       toast({ title: `Brand thumbnail set`, description: `"${doc.title}" cover → ${doc.brand_name} carousel` });
     } catch (err: any) {
-      toast({ title: "Extraction failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Extraction failed"), description: err.message, variant: "destructive" });
     } finally {
       setExtractingThumbnailId(null);
     }
@@ -276,40 +278,38 @@ const TradeDocumentsAdmin = () => {
   if (editing) {
     return (
       <>
-        <Helmet><title>{editing.id ? "Edit" : "New"} Document — Admin — Maison Affluency</title></Helmet>
+        <Helmet><title>{editing.id ? frenchCopy("Edit") : frenchCopy("New")} <FrenchText text={"Document — Admin — Maison Affluency"} /></title></Helmet>
         <div className="max-w-3xl">
           <div className="flex items-center justify-between mb-6">
             <h1 className="font-display text-2xl text-foreground">
-              {editing.id ? "Edit Document" : "New Document"}
+              {editing.id ? frenchCopy("Edit Document") : frenchCopy("New Document")}
             </h1>
-            <button onClick={() => setEditing(null)} className="font-body text-xs text-muted-foreground hover:text-foreground transition-colors">
-              Cancel
-            </button>
+            <button onClick={() => setEditing(null)} className="font-body text-xs text-muted-foreground hover:text-foreground transition-colors"> <FrenchText text={"Cancel"} /> </button>
           </div>
 
           <div className="space-y-5">
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Title</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Title"} /></label>
               <input
                 value={editing.title}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, title: e.target.value } : null)}
                 className={inputClass}
-                placeholder="e.g. Maison Pouenat 2025 Catalogue"
+                placeholder={frenchCopy("e.g. Maison Pouenat 2025 Catalogue")}
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Brand</label>
+                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Brand"} /></label>
                 <input
                   value={editing.brand_name}
                   onChange={(e) => setEditing(prev => prev ? { ...prev, brand_name: e.target.value } : null)}
                   className={inputClass}
-                  placeholder="e.g. Maison Pouenat"
+                  placeholder={frenchCopy("e.g. Maison Pouenat")}
                 />
               </div>
               <div>
-                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Type</label>
+                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Type"} /></label>
                 <select
                   value={editing.document_type}
                   onChange={(e) => setEditing(prev => prev ? { ...prev, document_type: e.target.value } : null)}
@@ -324,18 +324,18 @@ const TradeDocumentsAdmin = () => {
 
             {/* Cover image URL */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Cover Image URL <span className="normal-case tracking-normal text-muted-foreground/50">(optional — for non-PDF links)</span></label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Cover Image URL"} /> <span className="normal-case tracking-normal text-muted-foreground/50"><FrenchText text={"(optional — for non-PDF links)"} /></span></label>
               <input
                 value={editing.cover_image_url || ""}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, cover_image_url: e.target.value || null } : null)}
                 className={inputClass}
-                placeholder="https://… paste a cover image URL"
+                placeholder={frenchCopy("https://… paste a cover image URL")}
               />
             </div>
 
             {/* File upload */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Document File</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Document File"} /></label>
               <div className="flex items-center gap-3">
                 <CloudUpload
                   folder="documents"
@@ -353,15 +353,14 @@ const TradeDocumentsAdmin = () => {
                 )}
               </div>
               {editing.file_url && (
-                <p className="mt-2 font-body text-[10px] text-primary truncate">
-                  ✓ File attached — <a href={editing.file_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{editing.file_url.split("/").pop()}</a>
+                <p className="mt-2 font-body text-[10px] text-primary truncate"> <FrenchText text={"✓ File attached —"} /> <a href={editing.file_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{editing.file_url.split("/").pop()}</a>
                 </p>
               )}
               <input
                 value={editing.file_url}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, file_url: e.target.value } : null)}
                 className="w-full mt-2 pb-2 border-b border-border bg-transparent font-body text-[10px] text-muted-foreground/60 outline-hidden focus:border-foreground transition-colors font-mono"
-                placeholder="Or paste URL manually…"
+                placeholder={frenchCopy("Or paste URL manually…")}
               />
             </div>
 
@@ -372,7 +371,7 @@ const TradeDocumentsAdmin = () => {
                 disabled={saving}
                 className="px-8 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {saving ? "Saving…" : editing.id ? "Update Document" : "Add Document"}
+                {saving ? frenchCopy("Saving…") : editing.id ? frenchCopy("Update Document") : frenchCopy("Add Document")}
               </button>
             </div>
           </div>
@@ -383,17 +382,15 @@ const TradeDocumentsAdmin = () => {
 
   return (
     <>
-      <Helmet><title>Documents — Admin — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Documents — Admin — Maison Affluency")}</title></Helmet>
       <div className="max-w-5xl">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="font-display text-2xl text-foreground">Manage Documents</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Manage Documents"} /></h1>
           <button
             onClick={() => setEditing(emptyDoc())}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
           >
-            <Plus className="w-3.5 h-3.5" />
-            Add Document
-          </button>
+            <Plus className="w-3.5 h-3.5" /> <FrenchText text={"Add Document"} /> </button>
         </div>
 
         {/* Brand carousel */}
@@ -436,15 +433,13 @@ const TradeDocumentsAdmin = () => {
         ) : documents.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-lg">
             <FileText className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="font-display text-lg text-foreground mb-2">No documents yet</p>
-            <p className="font-body text-sm text-muted-foreground mb-6">Upload catalogues, tearsheets, and price lists.</p>
+            <p className="font-display text-lg text-foreground mb-2"><FrenchText text={"No documents yet"} /></p>
+            <p className="font-body text-sm text-muted-foreground mb-6"><FrenchText text={"Upload catalogues, tearsheets, and price lists."} /></p>
             <button
               onClick={() => setEditing(emptyDoc())}
               className="inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
             >
-              <Plus className="w-3.5 h-3.5" />
-              Add Document
-            </button>
+              <Plus className="w-3.5 h-3.5" /> <FrenchText text={"Add Document"} /> </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -458,8 +453,7 @@ const TradeDocumentsAdmin = () => {
                     {doc.title}
                     {doc.is_featured_public && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] font-body">
-                        <Star className="w-2.5 h-2.5 fill-current" /> Featured Read
-                      </span>
+                        <Star className="w-2.5 h-2.5 fill-current" /> <FrenchText text={"Featured Read"} /> </span>
                     )}
                   </h3>
                   <p className="font-body text-[10px] text-muted-foreground">
@@ -477,7 +471,7 @@ const TradeDocumentsAdmin = () => {
                           onClick={() => handleReorder(doc, "up")}
                           disabled={idx <= 0}
                           className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
-                          title="Move up"
+                          title={frenchCopy("Move up")}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -485,7 +479,7 @@ const TradeDocumentsAdmin = () => {
                           onClick={() => handleReorder(doc, "down")}
                           disabled={idx >= brandDocs.length - 1}
                           className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
-                          title="Move down"
+                          title={frenchCopy("Move down")}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -498,7 +492,7 @@ const TradeDocumentsAdmin = () => {
                       onClick={() => handleSetAsBrandThumbnail(doc)}
                       disabled={extractingThumbnailId === doc.id}
                       className="p-2 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50"
-                      title="Use cover as brand thumbnail"
+                      title={frenchCopy("Use cover as brand thumbnail")}
                     >
                       {extractingThumbnailId === doc.id ? (
                         <DotCircleLoader size="sm" className="w-3.5 h-3.5" />
@@ -516,8 +510,8 @@ const TradeDocumentsAdmin = () => {
                         : "text-muted-foreground hover:text-primary hover:bg-primary/10")
                     }
                     title={doc.is_featured_public
-                      ? "Remove from public Featured Read"
-                      : "Set as public Featured Read (replaces current)"}
+                      ? frenchCopy("Remove from public Featured Read")
+                      : frenchCopy("Set as public Featured Read (replaces current)")}
                     aria-pressed={doc.is_featured_public}
                   >
                     <Star className={"w-3.5 h-3.5 " + (doc.is_featured_public ? "fill-current" : "")} />
@@ -525,14 +519,14 @@ const TradeDocumentsAdmin = () => {
                   <button
                     onClick={() => setEditing({ ...doc })}
                     className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title="Edit"
+                    title={frenchCopy("Edit")}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(doc)}
                     className="p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    title="Delete"
+                    title={frenchCopy("Delete")}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -546,19 +540,15 @@ const TradeDocumentsAdmin = () => {
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Delete Document</AlertDialogTitle>
-            <AlertDialogDescription className="font-body">
-              Are you sure you want to delete "<span className="font-medium text-foreground">{deleteTarget?.title}</span>"? This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Delete Document"} /></AlertDialogTitle>
+            <AlertDialogDescription className="font-body"> <FrenchText text={"Are you sure you want to delete \""} /><span className="font-medium text-foreground">{deleteTarget?.title}</span><FrenchText text={"\"? This cannot be undone."} /> </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="font-body text-xs">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="font-body text-xs"><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction
               className="font-body text-xs bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={handleDelete}
-            >
-              Delete
-            </AlertDialogAction>
+            > <FrenchText text={"Delete"} /> </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

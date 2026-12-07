@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useMemo } from "react";
@@ -54,6 +55,7 @@ function lastNDays(n: number): string[] {
 }
 
 export default function TradeAdminMcpUsage() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
 
   const since = useMemo(
@@ -195,14 +197,12 @@ export default function TradeAdminMcpUsage() {
   return (
     <>
       <Helmet>
-        <title>MCP Usage — Admin — Maison Affluency</title>
+        <title>{frenchCopy("MCP Usage — Admin — Maison Affluency")}</title>
       </Helmet>
       <div className="max-w-6xl space-y-8">
         <div>
-          <h1 className="font-display text-2xl text-foreground">MCP Usage</h1>
-          <p className="font-body text-sm text-muted-foreground mt-1">
-            Public catalog MCP server — queries, clicks, and conversion over the last {DAYS} days.
-          </p>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"MCP Usage"} /></h1>
+          <p className="font-body text-sm text-muted-foreground mt-1"> <FrenchText text={"Public catalog MCP server — queries, clicks, and conversion over the last"} /> {DAYS} <FrenchText text={"days."} /> </p>
         </div>
 
         {/* KPI cards */}
@@ -222,11 +222,11 @@ export default function TradeAdminMcpUsage() {
         </div>
 
         {isLoading && (
-          <p className="font-body text-sm text-muted-foreground">Loading…</p>
+          <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
         )}
 
         {/* Daily traffic */}
-        <Section title="Daily traffic">
+        <Section title={frenchCopy("Daily traffic")}>
           <div className="h-64 w-full">
             <ResponsiveContainer>
               <LineChart data={dayRows}>
@@ -250,7 +250,7 @@ export default function TradeAdminMcpUsage() {
         </Section>
 
         {/* By tool */}
-        <Section title="By tool">
+        <Section title={frenchCopy("By tool")}>
           <div className="h-64 w-full">
             <ResponsiveContainer>
               <BarChart data={toolRows}>
@@ -274,11 +274,11 @@ export default function TradeAdminMcpUsage() {
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wider text-muted-foreground">
                 <tr className="border-b border-border">
-                  <th className="text-left py-2 pr-4">Tool</th>
-                  <th className="text-right py-2 pr-4">Calls</th>
-                  <th className="text-right py-2 pr-4">Errors</th>
-                  <th className="text-right py-2 pr-4">Avg ms</th>
-                  <th className="text-right py-2">Total results</th>
+                  <th className="text-left py-2 pr-4"><FrenchText text={"Tool"} /></th>
+                  <th className="text-right py-2 pr-4"><FrenchText text={"Calls"} /></th>
+                  <th className="text-right py-2 pr-4"><FrenchText text={"Errors"} /></th>
+                  <th className="text-right py-2 pr-4"><FrenchText text={"Avg ms"} /></th>
+                  <th className="text-right py-2"><FrenchText text={"Total results"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -293,9 +293,7 @@ export default function TradeAdminMcpUsage() {
                 ))}
                 {toolRows.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-3 text-center text-muted-foreground text-xs">
-                      No queries yet.
-                    </td>
+                    <td colSpan={5} className="py-3 text-center text-muted-foreground text-xs"> <FrenchText text={"No queries yet."} /> </td>
                   </tr>
                 )}
               </tbody>
@@ -304,7 +302,7 @@ export default function TradeAdminMcpUsage() {
         </Section>
 
         {/* Click breakdown */}
-        <Section title="Click breakdown">
+        <Section title={frenchCopy("Click breakdown")}>
           <div className="grid grid-cols-3 gap-3">
             <Kpi label="Product clicks" value={productClicks.toLocaleString()} />
             <Kpi label="Designer clicks" value={designerClicks.toLocaleString()} />
@@ -313,15 +311,15 @@ export default function TradeAdminMcpUsage() {
         </Section>
 
         {/* Top designers */}
-        <Section title="Top designers (queries + clicks)">
+        <Section title={frenchCopy("Top designers (queries + clicks)")}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wider text-muted-foreground">
                 <tr className="border-b border-border">
-                  <th className="text-left py-2 pr-4">Designer</th>
-                  <th className="text-right py-2 pr-4">Queries</th>
-                  <th className="text-right py-2 pr-4">Clicks</th>
-                  <th className="text-right py-2">Product clicks</th>
+                  <th className="text-left py-2 pr-4"><FrenchText text={"Designer"} /></th>
+                  <th className="text-right py-2 pr-4"><FrenchText text={"Queries"} /></th>
+                  <th className="text-right py-2 pr-4"><FrenchText text={"Clicks"} /></th>
+                  <th className="text-right py-2"><FrenchText text={"Product clicks"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -335,9 +333,7 @@ export default function TradeAdminMcpUsage() {
                 ))}
                 {designerRows.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="py-3 text-center text-muted-foreground text-xs">
-                      No designer activity yet.
-                    </td>
+                    <td colSpan={4} className="py-3 text-center text-muted-foreground text-xs"> <FrenchText text={"No designer activity yet."} /> </td>
                   </tr>
                 )}
               </tbody>

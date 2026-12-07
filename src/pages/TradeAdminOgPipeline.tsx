@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -45,6 +46,7 @@ const formatRelative = (iso: string) => {
 };
 
 export default function TradeAdminOgPipeline() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -87,7 +89,7 @@ export default function TradeAdminOgPipeline() {
     enabled: isAdmin,
   });
 
-  if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="p-8 text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
   if (!isAdmin) return <Navigate to="/trade" replace />;
 
   const lastRun = runs[0];
@@ -115,7 +117,7 @@ export default function TradeAdminOgPipeline() {
       qc.invalidateQueries({ queryKey: ["admin-og-rescrape-runs"] });
     } catch (e: any) {
       toast({
-        title: "Rescrape failed",
+        title: frenchCopy("Rescrape failed"),
         description: e?.message ?? String(e),
         variant: "destructive",
       });
@@ -127,18 +129,15 @@ export default function TradeAdminOgPipeline() {
   return (
     <div className="container max-w-6xl py-8">
       <Helmet>
-        <title>OG Pipeline · Admin</title>
+        <title>{frenchCopy("OG Pipeline · Admin")}</title>
       </Helmet>
 
       <Link to="/trade" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-        <ArrowLeft className="h-4 w-4" /> Back to Trade
-      </Link>
+        <ArrowLeft className="h-4 w-4" /> <FrenchText text={"Back to Trade"} /> </Link>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-light tracking-tight">OG Image Pipeline</h1>
-        <p className="text-muted-foreground mt-2">
-          Monitors and refreshes Meta / WhatsApp Open Graph cards for designer bridge pages.
-        </p>
+        <h1 className="text-3xl font-light tracking-tight"><FrenchText text={"OG Image Pipeline"} /></h1>
+        <p className="text-muted-foreground mt-2"> <FrenchText text={"Monitors and refreshes Meta / WhatsApp Open Graph cards for designer bridge pages."} /> </p>
       </div>
 
       {/* Stats */}
@@ -167,16 +166,14 @@ export default function TradeAdminOgPipeline() {
 
       {/* Manual controls */}
       <div className="border border-border rounded-lg p-6 mb-8 bg-card">
-        <h2 className="text-lg font-medium mb-4">Manual controls</h2>
+        <h2 className="text-lg font-medium mb-4"><FrenchText text={"Manual controls"} /></h2>
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => triggerRescrape(false)}
             disabled={running !== "none"}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50"
           >
-            <RefreshCw className={`h-4 w-4 ${running === "diff" ? "animate-spin" : ""}`} />
-            Rescrape changed only
-          </button>
+            <RefreshCw className={`h-4 w-4 ${running === "diff" ? "animate-spin" : ""}`} /> <FrenchText text={"Rescrape changed only"} /> </button>
           <button
             onClick={() => {
               if (confirm("Force-rescrape ALL bridges (up to 1000)? This counts against Meta's API rate limit.")) {
@@ -186,21 +183,15 @@ export default function TradeAdminOgPipeline() {
             disabled={running !== "none"}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border text-sm font-medium hover:bg-muted disabled:opacity-50"
           >
-            <Zap className={`h-4 w-4 ${running === "force" ? "animate-pulse" : ""}`} />
-            Force full rescrape
-          </button>
+            <Zap className={`h-4 w-4 ${running === "force" ? "animate-pulse" : ""}`} /> <FrenchText text={"Force full rescrape"} /> </button>
         </div>
-        <p className="text-xs text-muted-foreground mt-3">
-          The pipeline also runs automatically on every deploy and nightly at 02:45 UTC.
-        </p>
+        <p className="text-xs text-muted-foreground mt-3"> <FrenchText text={"The pipeline also runs automatically on every deploy and nightly at 02:45 UTC."} /> </p>
       </div>
 
       {/* Last run details */}
       {lastRun && (
         <div className="border border-border rounded-lg p-6 mb-8 bg-card">
-          <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
-            Last run
-            <RunStatusBadge run={lastRun} />
+          <h2 className="text-lg font-medium mb-4 flex items-center gap-2"> <FrenchText text={"Last run"} /> <RunStatusBadge run={lastRun} />
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <DetailField label="When" value={formatDate(lastRun.created_at)} />
@@ -218,15 +209,12 @@ export default function TradeAdminOgPipeline() {
             </div>
           )}
           {lastRun.skipped_reason && (
-            <div className="mt-4 p-3 rounded-md bg-muted text-sm text-muted-foreground">
-              Skipped: {lastRun.skipped_reason}
+            <div className="mt-4 p-3 rounded-md bg-muted text-sm text-muted-foreground"> <FrenchText text={"Skipped:"} /> {lastRun.skipped_reason}
             </div>
           )}
           {lastRun.rescrape_result && (
             <details className="mt-4">
-              <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
-                View rescrape API response
-              </summary>
+              <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground"> <FrenchText text={"View rescrape API response"} /> </summary>
               <pre className="mt-2 p-3 rounded-md bg-muted text-xs overflow-auto max-h-64">
                 {JSON.stringify(lastRun.rescrape_result, null, 2)}
               </pre>
@@ -241,32 +229,31 @@ export default function TradeAdminOgPipeline() {
       {/* History */}
       <div className="border border-border rounded-lg bg-card overflow-hidden">
         <div className="p-6 border-b border-border flex items-center justify-between">
-          <h2 className="text-lg font-medium">Recent runs</h2>
+          <h2 className="text-lg font-medium"><FrenchText text={"Recent runs"} /></h2>
           <a
             href="/og-manifest.json"
             target="_blank"
             rel="noreferrer"
             className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-          >
-            View manifest <ExternalLink className="h-3 w-3" />
+          > <FrenchText text={"View manifest"} /> <ExternalLink className="h-3 w-3" />
           </a>
         </div>
         {isLoading ? (
-          <div className="p-8 text-center text-muted-foreground">Loading…</div>
+          <div className="p-8 text-center text-muted-foreground"><FrenchText text={"Loading…"} /></div>
         ) : runs.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground">No runs yet.</div>
+          <div className="p-8 text-center text-muted-foreground"><FrenchText text={"No runs yet."} /></div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium">When</th>
-                  <th className="text-left px-4 py-3 font-medium">Status</th>
-                  <th className="text-left px-4 py-3 font-medium">Trigger</th>
-                  <th className="text-right px-4 py-3 font-medium">Rescraped</th>
-                  <th className="text-right px-4 py-3 font-medium">Manifest</th>
-                  <th className="text-left px-4 py-3 font-medium">Build</th>
-                  <th className="text-left px-4 py-3 font-medium">Notes</th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"When"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Status"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Trigger"} /></th>
+                  <th className="text-right px-4 py-3 font-medium"><FrenchText text={"Rescraped"} /></th>
+                  <th className="text-right px-4 py-3 font-medium"><FrenchText text={"Manifest"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Build"} /></th>
+                  <th className="text-left px-4 py-3 font-medium"><FrenchText text={"Notes"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -283,7 +270,7 @@ export default function TradeAdminOgPipeline() {
                       {r.build_id?.slice(0, 8) ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground text-xs max-w-xs truncate">
-                      {r.error || r.skipped_reason || (r.forced ? "forced" : r.truncated ? "truncated" : "")}
+                      {r.error || r.skipped_reason || (r.forced ? frenchCopy("forced") : r.truncated ? frenchCopy("truncated") : "")}
                     </td>
                   </tr>
                 ))}
@@ -319,21 +306,18 @@ function RunStatusBadge({ run }: { run: RescrapeRun }) {
   if (run.error) {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-destructive/10 text-destructive">
-        <AlertCircle className="h-3 w-3" /> error
-      </span>
+        <AlertCircle className="h-3 w-3" /> <FrenchText text={"error"} /> </span>
     );
   }
   if (run.skipped) {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-muted text-muted-foreground">
-        <Clock className="h-3 w-3" /> skipped
-      </span>
+        <Clock className="h-3 w-3" /> <FrenchText text={"skipped"} /> </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
-      <CheckCircle2 className="h-3 w-3" /> ok
-    </span>
+      <CheckCircle2 className="h-3 w-3" /> <FrenchText text={"ok"} /> </span>
   );
 }
 
@@ -358,6 +342,7 @@ function formatBytes(b: number | null) {
 }
 
 function UrlInspector() {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -388,7 +373,7 @@ function UrlInspector() {
   const inspect = async () => {
     const err = validate(url);
     if (err) {
-      toast({ title: "Invalid input", description: err, variant: "destructive" });
+      toast({ title: frenchCopy("Invalid input"), description: err, variant: "destructive" });
       return;
     }
     setLoading(true);
@@ -413,7 +398,7 @@ function UrlInspector() {
       );
       setLastRunForPath(match ?? null);
     } catch (e: any) {
-      toast({ title: "Inspect failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: frenchCopy("Inspect failed"), description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -429,13 +414,13 @@ function UrlInspector() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       toast({
-        title: "Rescrape sent to Meta",
-        description: "Allow ~30s for the cache to refresh.",
+        title: frenchCopy("Rescrape sent to Meta"),
+        description: frenchCopy("Allow ~30s for the cache to refresh."),
       });
       // Re-inspect to pick up any change
       setTimeout(() => inspect(), 1500);
     } catch (e: any) {
-      toast({ title: "Rescrape failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: frenchCopy("Rescrape failed"), description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setRescraping(false);
     }
@@ -444,15 +429,14 @@ function UrlInspector() {
   return (
     <div className="border border-border rounded-lg p-6 mb-8 bg-card">
       <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
-        <Search className="h-5 w-5" /> Per-URL inspector
-      </h2>
+        <Search className="h-5 w-5" /> <FrenchText text={"Per-URL inspector"} /> </h2>
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <input
           type="text"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !loading && inspect()}
-          placeholder="https://www.maisonaffluency.com/designers/apparatus-studio-og-v2.html"
+          placeholder={frenchCopy("https://www.maisonaffluency.com/designers/apparatus-studio-og-v2.html")}
           maxLength={500}
           className="flex-1 px-3 py-2 rounded-md border border-border bg-background text-sm font-mono"
         />
@@ -461,9 +445,7 @@ function UrlInspector() {
           disabled={loading}
           className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50"
         >
-          <Search className={`h-4 w-4 ${loading ? "animate-pulse" : ""}`} />
-          Inspect
-        </button>
+          <Search className={`h-4 w-4 ${loading ? "animate-pulse" : ""}`} /> <FrenchText text={"Inspect"} /> </button>
       </div>
 
       {result && (
@@ -474,14 +456,12 @@ function UrlInspector() {
               <a href={result.ogImage} target="_blank" rel="noreferrer" className="block">
                 <img
                   src={result.ogImage}
-                  alt="og:image preview"
+                  alt={frenchCopy("og:image preview")}
                   className="w-full aspect-[1200/630] object-cover rounded-md border border-border bg-muted"
                 />
               </a>
             ) : (
-              <div className="w-full aspect-[1200/630] rounded-md border border-border bg-muted flex items-center justify-center text-xs text-muted-foreground">
-                no og:image
-              </div>
+              <div className="w-full aspect-[1200/630] rounded-md border border-border bg-muted flex items-center justify-center text-xs text-muted-foreground"> <FrenchText text={"no og:image"} /> </div>
             )}
           </div>
 
@@ -490,17 +470,13 @@ function UrlInspector() {
             <div className="flex items-center gap-2">
               {result.compliant ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
-                  <CheckCircle2 className="h-3 w-3" /> compliant
-                </span>
+                  <CheckCircle2 className="h-3 w-3" /> <FrenchText text={"compliant"} /> </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-destructive/10 text-destructive">
-                  <AlertCircle className="h-3 w-3" /> not compliant
-                </span>
+                  <AlertCircle className="h-3 w-3" /> <FrenchText text={"not compliant"} /> </span>
               )}
               {result.changedSinceSnapshot && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                  changed since last snapshot
-                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400"> <FrenchText text={"changed since last snapshot"} /> </span>
               )}
             </div>
 
@@ -532,7 +508,7 @@ function UrlInspector() {
             <DetailRow label="Last rescrape (this URL)">
               {lastRunForPath
                 ? `${formatRelative(lastRunForPath.created_at)} · ${lastRunForPath.trigger_source}`
-                : "no individual rescrape recorded"}
+                : frenchCopy("no individual rescrape recorded")}
             </DetailRow>
 
             <div className="pt-2">
@@ -541,9 +517,7 @@ function UrlInspector() {
                 disabled={rescraping}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${rescraping ? "animate-spin" : ""}`} />
-                Rescrape now
-              </button>
+                <RefreshCw className={`h-4 w-4 ${rescraping ? "animate-spin" : ""}`} /> <FrenchText text={"Rescrape now"} /> </button>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
@@ -53,25 +54,23 @@ function ProductCard({ p, other }: { p: ScanProduct; other: ScanProduct }) {
       <div className="flex items-start justify-between gap-2">
         <p className="font-body text-sm font-medium text-foreground leading-snug">{p.name}</p>
         {older && (
-          <span className="shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground border border-border rounded px-1.5 py-0.5">
-            oldest
-          </span>
+          <span className="shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground border border-border rounded px-1.5 py-0.5"> <FrenchText text={"oldest"} /> </span>
         )}
       </div>
       <p className="font-body text-xs text-muted-foreground">{p.brand}</p>
-      <p className="font-body text-xs text-muted-foreground">Created {fmtDate(p.created)}</p>
+      <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Created"} /> {fmtDate(p.created)}</p>
       <p className="font-mono text-[10px] text-muted-foreground break-all">{p.id}</p>
       <a
         href={`/trade/admin/glb-models?q=${encodeURIComponent(p.name)}`}
         className="inline-flex items-center gap-1 font-body text-xs text-foreground underline underline-offset-2"
-      >
-        Open in catalogue <ExternalLink className="h-3 w-3" />
+      > <FrenchText text={"Open in catalogue"} /> <ExternalLink className="h-3 w-3" />
       </a>
     </div>
   );
 }
 
 export default function TradeAdminDuplicateScan() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const [filter, setFilter] = useState<ScanPair["confidence"] | "all" | "marked">("all");
   const [marks, setMarks] = useState(loadMarks);
@@ -108,16 +107,14 @@ export default function TradeAdminDuplicateScan() {
   return (
     <>
       <Helmet>
-        <title>Duplicate Scan Review — Admin — Maison Affluency</title>
+        <title>{frenchCopy("Duplicate Scan Review — Admin — Maison Affluency")}</title>
         <meta name="robots" content="noindex" />
       </Helmet>
       <div className="max-w-6xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Duplicate Scan Review</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Duplicate Scan Review"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            {PAIRS.length} candidate pairs from the catalogue scan. Marking a pair stores the decision in this
-            browser only — no catalogue records are changed.
-          </p>
+            {PAIRS.length} <FrenchText text={"candidate pairs from the catalogue scan. Marking a pair stores the decision in this browser only — no catalogue records are changed."} /> </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -131,7 +128,7 @@ export default function TradeAdminDuplicateScan() {
                   : "border-border bg-background text-foreground hover:bg-muted"
               }`}
             >
-              {f === "all" ? "All" : f === "marked" ? "Marked" : CONF_LABEL[f]} ({counts[f] ?? 0})
+              {f === "all" ? frenchCopy("All") : f === "marked" ? frenchCopy("Marked") : CONF_LABEL[f]} ({counts[f] ?? 0})
             </button>
           ))}
         </div>
@@ -154,12 +151,11 @@ export default function TradeAdminDuplicateScan() {
                   <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${CONF_BADGE[pair.confidence]}`}>
                     {CONF_LABEL[pair.confidence]}
                   </span>
-                  <span className="font-body text-xs text-muted-foreground">
-                    similarity {(pair.similarity * 100).toFixed(0)}%
+                  <span className="font-body text-xs text-muted-foreground"> <FrenchText text={"similarity"} /> {(pair.similarity * 100).toFixed(0)}%
                   </span>
                   {mark && (
                     <Badge variant="outline" className="text-[11px]">
-                      {mark === "duplicate" ? "Marked duplicate" : "Marked not a duplicate"}
+                      {mark === "duplicate" ? frenchCopy("Marked duplicate") : frenchCopy("Marked not a duplicate")}
                     </Badge>
                   )}
                   <div className="ml-auto flex gap-2">
@@ -168,15 +164,12 @@ export default function TradeAdminDuplicateScan() {
                       variant={mark === "duplicate" ? "default" : "outline"}
                       onClick={() => setMark(pair.key, mark === "duplicate" ? null : "duplicate")}
                     >
-                      <Check className="h-3.5 w-3.5 mr-1" /> Duplicate
-                    </Button>
+                      <Check className="h-3.5 w-3.5 mr-1" /> <FrenchText text={"Duplicate"} /> </Button>
                     <Button
                       size="sm"
                       variant={mark === "not-duplicate" ? "default" : "outline"}
                       onClick={() => setMark(pair.key, mark === "not-duplicate" ? null : "not-duplicate")}
-                    >
-                      Not a duplicate
-                    </Button>
+                    > <FrenchText text={"Not a duplicate"} /> </Button>
                     {mark && (
                       <Button size="sm" variant="ghost" onClick={() => setMark(pair.key, null)}>
                         <RotateCcw className="h-3.5 w-3.5" />
@@ -192,7 +185,7 @@ export default function TradeAdminDuplicateScan() {
             );
           })}
           {visible.length === 0 && (
-            <p className="font-body text-sm text-muted-foreground py-8 text-center">No pairs in this filter.</p>
+            <p className="font-body text-sm text-muted-foreground py-8 text-center"><FrenchText text={"No pairs in this filter."} /></p>
           )}
         </div>
       </div>

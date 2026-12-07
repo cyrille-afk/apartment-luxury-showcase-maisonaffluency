@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Product Sheet Audit — no iframes/popups.
  * Renders Public vs Trade product-sheet previews directly from data so the
@@ -84,6 +85,7 @@ function AuditPane({
   tradeProduct?: any;
   url: string | null;
 }) {
+  const frenchCopy = useFrenchCopy();
   const isTrade = side === "Trade";
   const currency = tradeProduct?.currency || product?.currency || "EUR";
   const rrp = tradeProduct?.rrp_price_cents || tradeProduct?.trade_price_cents || product?.trade_price_cents || null;
@@ -98,13 +100,12 @@ function AuditPane({
     <Card className="overflow-hidden bg-card">
       <div className="flex items-start justify-between gap-3 border-b border-border p-4">
         <div className="min-w-0">
-          <div className="text-sm font-medium">{side} view</div>
+          <div className="text-sm font-medium">{side} <FrenchText text={"view"} /></div>
           <div className="text-xs text-muted-foreground">{tone}</div>
           {url && <div className="mt-2 break-all text-[11px] text-muted-foreground/80">{url}</div>}
         </div>
         {url && (
-          <a href={url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-xs text-primary hover:underline">
-            Open tab <ExternalLink className="h-3 w-3" />
+          <a href={url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-xs text-primary hover:underline"> <FrenchText text={"Open tab"} /> <ExternalLink className="h-3 w-3" />
           </a>
         )}
       </div>
@@ -116,7 +117,7 @@ function AuditPane({
               {hero ? (
                 <img src={hero} alt={`${product.title} preview`} className="h-full w-full object-cover" loading="lazy" />
               ) : (
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">No image</div>
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground"><FrenchText text={"No image"} /></div>
               )}
             </div>
             {images.length > 1 && (
@@ -138,35 +139,35 @@ function AuditPane({
             </div>
 
             <div className="border-y border-border py-4">
-              <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Price</div>
+              <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Price"} /></div>
               {isTrade ? (
                 <div className="mt-2 space-y-1">
                   <div className="text-2xl font-light">{money(tradePrice, currency)}</div>
-                  {rrp ? <div className="text-sm text-muted-foreground line-through">RRP {money(rrp, currency)}</div> : null}
-                  {rrp ? <div className="text-xs text-muted-foreground">8% trade discount applied</div> : null}
+                  {rrp ? <div className="text-sm text-muted-foreground line-through"><FrenchText text={"RRP"} /> {money(rrp, currency)}</div> : null}
+                  {rrp ? <div className="text-xs text-muted-foreground"><FrenchText text={"8% trade discount applied"} /></div> : null}
                 </div>
               ) : (
-                <div className="mt-2 text-2xl font-light">Price Upon Request</div>
+                <div className="mt-2 text-2xl font-light"><FrenchText text={"Price Upon Request"} /></div>
               )}
             </div>
 
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Materials</dt><dd className="mt-1">{product.materials || tradeProduct?.materials || "—"}</dd></div>
-              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Dimensions</dt><dd className="mt-1 whitespace-pre-line">{withImperialPerLine(product.dimensions || tradeProduct?.dimensions || variants.find((v: any) => v?.label)?.label) || "—"}</dd></div>
-              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Lead time</dt><dd className="mt-1">{product.lead_time || tradeProduct?.lead_time || "—"}</dd></div>
-              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Origin</dt><dd className="mt-1">{product.origin || tradeProduct?.origin || "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Materials"} /></dt><dd className="mt-1">{product.materials || tradeProduct?.materials || "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Dimensions"} /></dt><dd className="mt-1 whitespace-pre-line">{withImperialPerLine(product.dimensions || tradeProduct?.dimensions || variants.find((v: any) => v?.label)?.label) || "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Lead time"} /></dt><dd className="mt-1">{product.lead_time || tradeProduct?.lead_time || "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Origin"} /></dt><dd className="mt-1">{product.origin || tradeProduct?.origin || "—"}</dd></div>
             </dl>
 
             {variants.length > 0 && (
               <div>
-                <div className="mb-2 text-xs uppercase tracking-[0.14em] text-muted-foreground">Variants</div>
+                <div className="mb-2 text-xs uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Variants"} /></div>
                 <div className="max-h-52 overflow-auto rounded-md border border-border">
                   {variants.slice(0, 30).map((v: any, idx: number) => {
                     const cents = isTrade && v?.price_cents ? Math.round(v.price_cents * (1 - TRADE_DISCOUNT)) : null;
                     return (
                       <div key={`${variantLabel(v)}-${idx}`} className="flex items-start justify-between gap-3 border-b border-border px-3 py-2 last:border-0">
                         <span className="text-sm">{variantLabelWithImperial(v)}</span>
-                        <span className="shrink-0 text-sm text-muted-foreground">{isTrade ? money(cents, currency) : "Price Upon Request"}</span>
+                        <span className="shrink-0 text-sm text-muted-foreground">{isTrade ? money(cents, currency) : frenchCopy("Price Upon Request")}</span>
                       </div>
                     );
                   })}
@@ -175,16 +176,16 @@ function AuditPane({
             )}
 
             <div>
-              <div className="mb-2 text-xs uppercase tracking-[0.14em] text-muted-foreground">Description</div>
+              <div className="mb-2 text-xs uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Description"} /></div>
               <p className="text-sm leading-6 text-muted-foreground">{product.description || tradeProduct?.description || "No description."}</p>
             </div>
 
             <div className="rounded-md border border-border p-3 text-sm">
-              <div className="font-medium">Documentation</div>
+              <div className="font-medium"><FrenchText text={"Documentation"} /></div>
               <div className="mt-1 text-muted-foreground">
                 {isTrade
-                  ? specSheet ? "Spec sheet available to trade users." : "No trade spec sheet linked."
-                  : specSheet ? "Documentation gated behind registration." : "No public documentation linked."}
+                  ? specSheet ? frenchCopy("Spec sheet available to trade users.") : frenchCopy("No trade spec sheet linked.")
+                  : specSheet ? frenchCopy("Documentation gated behind registration.") : frenchCopy("No public documentation linked.")}
               </div>
             </div>
           </div>
@@ -195,6 +196,7 @@ function AuditPane({
 }
 
 export default function TradeAdminProductAudit() {
+  const frenchCopy = useFrenchCopy();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(params.get("id"));
@@ -285,19 +287,18 @@ export default function TradeAdminProductAudit() {
     <div className="min-h-screen bg-background p-4 md:p-6">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-light tracking-tight">Product Sheet Audit</h1>
-          <p className="text-sm text-muted-foreground">Real in-page Public vs Trade previews. No iframes, popups, or empty preview shells.</p>
+          <h1 className="text-2xl font-light tracking-tight"><FrenchText text={"Product Sheet Audit"} /></h1>
+          <p className="text-sm text-muted-foreground"><FrenchText text={"Real in-page Public vs Trade previews. No iframes, popups, or empty preview shells."} /></p>
         </div>
         <Button variant="outline" size="sm" onClick={reload} disabled={!selected}>
-          <RefreshCw className="mr-2 h-4 w-4" /> Refresh data
-        </Button>
+          <RefreshCw className="mr-2 h-4 w-4" /> <FrenchText text={"Refresh data"} /> </Button>
       </div>
 
       <Card className="mb-4 p-3">
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
-          <Input placeholder="Search product or designer…" value={query} onChange={(e) => setQuery(e.target.value)} className="md:max-w-sm" />
+          <Input placeholder={frenchCopy("Search product or designer…")} value={query} onChange={(e) => setQuery(e.target.value)} className="md:max-w-sm" />
           <select className="h-10 rounded-md border border-input bg-background px-3 text-sm md:flex-1" value={selectedId || ""} onChange={(e) => setSelectedId(e.target.value || null)}>
-            <option value="">{rowsQuery.isLoading ? "Loading…" : `Select product (${filtered.length} shown)`}</option>
+            <option value="">{rowsQuery.isLoading ? frenchCopy("Loading…") : `Select product (${filtered.length} shown)`}</option>
             {filtered.map((r) => (
               <option key={r.id} value={r.id}>{r.designerName} — {r.title}{r.subtitle ? ` (${r.subtitle})` : ""}</option>
             ))}
@@ -306,11 +307,11 @@ export default function TradeAdminProductAudit() {
       </Card>
 
       {!selected ? (
-        <Card className="p-12 text-center text-muted-foreground">Pick a product above to load both rendered previews side by side.</Card>
+        <Card className="p-12 text-center text-muted-foreground"><FrenchText text={"Pick a product above to load both rendered previews side by side."} /></Card>
       ) : detailQuery.isLoading ? (
-        <Card className="p-12 text-center text-muted-foreground">Loading product data…</Card>
+        <Card className="p-12 text-center text-muted-foreground"><FrenchText text={"Loading product data…"} /></Card>
       ) : !detailQuery.data ? (
-        <Card className="p-12 text-center text-muted-foreground">Product data not found.</Card>
+        <Card className="p-12 text-center text-muted-foreground"><FrenchText text={"Product data not found."} /></Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <AuditPane side="Public" tone="Public sees Price Upon Request + gated documents" product={detailQuery.data.pick} designer={detailQuery.data.designer} tradeProduct={detailQuery.data.tradeProduct} url={publicUrl} />

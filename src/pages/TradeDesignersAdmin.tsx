@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useMemo, useCallback, Fragment, useEffect, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { cn } from "@/lib/utils";
@@ -65,6 +66,7 @@ const INITIAL_DESIGNER_ROWS = 60;
 
 /** Small helper: type L × W × H in cm, auto-compute CBM (m³). */
 function DimsToCbm({ onCompute }: { onCompute: (cbm: number) => void }) {
+  const frenchCopy = useFrenchCopy();
   const [l, setL] = useState("");
   const [w, setW] = useState("");
   const [h, setH] = useState("");
@@ -84,19 +86,18 @@ function DimsToCbm({ onCompute }: { onCompute: (cbm: number) => void }) {
   })();
   return (
     <div className="flex items-center gap-1.5 mt-1">
-      <Input type="number" step="0.1" value={l} placeholder="L"
+      <Input type="number" step="0.1" value={l} placeholder={frenchCopy("L")}
         onChange={(e) => { setL(e.target.value); compute(e.target.value, w, h); }}
         className="text-xs h-9" />
       <span className="text-xs text-muted-foreground">×</span>
-      <Input type="number" step="0.1" value={w} placeholder="W"
+      <Input type="number" step="0.1" value={w} placeholder={frenchCopy("W")}
         onChange={(e) => { setW(e.target.value); compute(l, e.target.value, h); }}
         className="text-xs h-9" />
       <span className="text-xs text-muted-foreground">×</span>
-      <Input type="number" step="0.1" value={h} placeholder="H"
+      <Input type="number" step="0.1" value={h} placeholder={frenchCopy("H")}
         onChange={(e) => { setH(e.target.value); compute(l, w, e.target.value); }}
         className="text-xs h-9" />
-      <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-        cm {cbmPreview ? `→ ${cbmPreview} m³` : ""}
+      <span className="text-[10px] text-muted-foreground whitespace-nowrap"> <FrenchText text={"cm"} /> {cbmPreview ? `→ ${cbmPreview} m³` : ""}
       </span>
     </div>
   );
@@ -136,6 +137,7 @@ const serializeBiographyMediaEntry = (url: string, caption: string, metadata: st
 
 /** Inline heritage slide manager for each designer */
 function HeritageSlideManager({ designerId }: { designerId: string }) {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [slides, setSlides] = useState<{ id: string; image_url: string; caption: string | null; sort_order: number }[]>([]);
@@ -161,7 +163,7 @@ function HeritageSlideManager({ designerId }: { designerId: string }) {
       .select()
       .single();
     if (error) {
-      toast({ title: "Could not add slide", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not add slide"), description: error.message, variant: "destructive" });
     } else if (data) {
       setSlides((prev) => [...prev, data as any]);
     }
@@ -178,7 +180,7 @@ function HeritageSlideManager({ designerId }: { designerId: string }) {
     const url = urlInput.trim();
     if (!url) return;
     if (!/^https:\/\//i.test(url)) {
-      toast({ title: "Invalid URL", description: "Paste a full https:// image URL (e.g. a Cloudinary link).", variant: "destructive" });
+      toast({ title: frenchCopy("Invalid URL"), description: frenchCopy("Paste a full https:// image URL (e.g. a Cloudinary link)."), variant: "destructive" });
       return;
     }
     await addSlide(url);
@@ -202,8 +204,7 @@ function HeritageSlideManager({ designerId }: { designerId: string }) {
 
   return (
     <div>
-      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-        Heritage Slides <span className="normal-case font-normal">(5–7 historical photos shown as a slider between paragraphs)</span>
+      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"> <FrenchText text={"Heritage Slides"} /> <span className="normal-case font-normal"><FrenchText text={"(5–7 historical photos shown as a slider between paragraphs)"} /></span>
       </label>
       <div className="mt-2 space-y-2">
         {slides.map((slide) => (
@@ -212,7 +213,7 @@ function HeritageSlideManager({ designerId }: { designerId: string }) {
             <Input
               value={slide.caption || ""}
               onChange={(e) => handleCaptionChange(slide.id, e.target.value)}
-              placeholder="Caption (optional)"
+              placeholder={frenchCopy("Caption (optional)")}
               className="text-xs flex-1"
             />
             <button
@@ -228,16 +229,14 @@ function HeritageSlideManager({ designerId }: { designerId: string }) {
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddUrl(); } }}
-            placeholder="Paste image URL (Cloudinary, …)"
+            placeholder={frenchCopy("Paste image URL (Cloudinary, …)")}
             className="text-xs flex-1"
           />
           <button
             type="button"
             onClick={handleAddUrl}
             className="px-3 py-2 border border-border rounded-md text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors shrink-0"
-          >
-            Add URL
-          </button>
+          > <FrenchText text={"Add URL"} /> </button>
         </div>
         <CloudUpload
           folder="heritage-slides"
@@ -260,6 +259,7 @@ const IMMEDIATE_PICK_AUTOSAVE_FIELDS = new Set<string>(["title", "trade_only"]);
 const PICKUP_SHARED_FIELDS = new Set(["pickup_address", "pickup_country", "pickup_postcode"]);
 
 function CuratorPicksManager({ designerId, designerName, designerSlug }: { designerId: string; designerName?: string; designerSlug?: string }) {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -334,7 +334,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
     );
 
     if (error) {
-      toast({ title: "Failed to load picks", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to load picks"), description: error.message, variant: "destructive" });
       setLoaded(true);
       return;
     }
@@ -448,7 +448,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
       .select()
       .single();
     if (error) {
-      toast({ title: "Failed to add pick", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to add pick"), description: error.message, variant: "destructive" });
     } else if (data) {
       setPicks((prev) => [...prev, data as any]);
       setExpandedPickId((data as any).id);
@@ -466,14 +466,14 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
       .maybeSingle();
 
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
       return;
     }
 
     if (!data) {
       toast({
-        title: "Delete did not persist",
-        description: "This pick was removed from the editor view, but not from the backend. The list has been refreshed.",
+        title: frenchCopy("Delete did not persist"),
+        description: frenchCopy("This pick was removed from the editor view, but not from the backend. The list has been refreshed."),
         variant: "destructive",
       });
       await loadPicks();
@@ -483,7 +483,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
     setPicks((prev) => prev.filter((p) => p.id !== id));
     setExpandedPickId((prev) => (prev === id ? null : prev));
     queryClient.invalidateQueries({ queryKey: ["admin-public-picks-counts"] });
-    toast({ title: "Pick deleted" });
+    toast({ title: frenchCopy("Pick deleted") });
   };
 
   // Debounced autosave: coalesce rapid keystrokes per (pick, field) into a
@@ -560,7 +560,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
       }
 
       if (error) {
-        toast({ title: "Save failed", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
         if (!isPrice) await loadPicks();
       } else if (["sort_order", "image_url", "hover_image_url", "is_hidden", "hidden_in_studio", "trade_only"].includes(field)) {
         queryClient.invalidateQueries({ queryKey: ["designer-picks"] });
@@ -571,7 +571,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
       } catch {
         if (priceAttemptId) finishPriceAttempt(priceAttemptId, "Unconfirmed");
         queryClient.invalidateQueries({ queryKey: ["admin-price-history"] });
-        if (isPrice) toast({ title: "Price not confirmed saved", description: "Your edit is retained. Check Price history and retry.", variant: "destructive" });
+        if (isPrice) toast({ title: frenchCopy("Price not confirmed saved"), description: frenchCopy("Your edit is retained. Check Price history and retry."), variant: "destructive" });
         if (isPrice) setPriceSaveStates((states) => {
           const current = states[feedbackKey];
           return current ? { ...states, [feedbackKey]: completePriceSave(current, revision, false, new Date().toISOString()) } : states;
@@ -651,7 +651,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
       .update({ [field]: value } as any)
       .eq("designer_id", designerId);
     if (error) {
-      toast({ title: "Apply to all failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Apply to all failed"), description: error.message, variant: "destructive" });
       await loadPicks();
       return;
     }
@@ -668,7 +668,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
       .in("id", ids);
     setBulkStudioBusy(false);
     if (error) {
-      toast({ title: "Bulk update failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Bulk update failed"), description: error.message, variant: "destructive" });
       return;
     }
     setPicks((prev) => prev.map((p) => (selectedPickIds.has(p.id) ? { ...p, hidden_in_studio: hidden } : p)));
@@ -747,11 +747,9 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
 
   return (
     <div>
-      <label className="block text-xs font-medium uppercase tracking-widest text-muted-foreground mb-1">
-        Curators&apos; Picks ({picks.length})
+      <label className="block text-xs font-medium uppercase tracking-widest text-muted-foreground mb-1"> <FrenchText text={"Curators&apos; Picks ("} />{picks.length})
         {remainingPicks > 0 && (
-          <span className="ml-2 normal-case tracking-normal text-muted-foreground/70">
-            — showing {visiblePicks.length}
+          <span className="ml-2 normal-case tracking-normal text-muted-foreground/70"> <FrenchText text={"— showing"} /> {visiblePicks.length}
           </span>
         )}
       </label>
@@ -769,39 +767,30 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
               onCheckedChange={(c) =>
                 setSelectedPickIds(c === true ? new Set(picks.map((p) => p.id)) : new Set())
               }
-            />
-            Select all
-          </label>
+            /> <FrenchText text={"Select all"} /> </label>
           {selectedPickIds.size > 0 && (
             <>
               <span className="text-[10px] text-muted-foreground">
-                {selectedPickIds.size} selected
-              </span>
+                {selectedPickIds.size} <FrenchText text={"selected"} /> </span>
               <Button
                 size="sm"
                 variant="outline"
                 className="h-6 px-2 text-[10px]"
                 disabled={bulkStudioBusy}
                 onClick={() => bulkSetStudioHidden(false)}
-              >
-                Show in Studio Mode
-              </Button>
+              > <FrenchText text={"Show in Studio Mode"} /> </Button>
               <Button
                 size="sm"
                 variant="outline"
                 className="h-6 px-2 text-[10px]"
                 disabled={bulkStudioBusy}
                 onClick={() => bulkSetStudioHidden(true)}
-              >
-                Hide from Studio Mode
-              </Button>
+              > <FrenchText text={"Hide from Studio Mode"} /> </Button>
               <button
                 type="button"
                 className="text-[10px] text-muted-foreground transition-colors hover:text-foreground"
                 onClick={() => setSelectedPickIds(new Set())}
-              >
-                Clear
-              </button>
+              > <FrenchText text={"Clear"} /> </button>
             </>
           )}
         </div>
@@ -821,18 +810,17 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
               )}
               <span className="text-xs font-medium flex-1 truncate">
                 {pick.title || "Untitled"}
-                {(pick as any).is_hidden && <span className="ml-2 text-[10px] uppercase tracking-wider text-muted-foreground">(hidden)</span>}
-                {(pick as any).hidden_in_studio && !(pick as any).is_hidden && <span className="ml-2 text-[10px] uppercase tracking-wider text-muted-foreground">(studio off)</span>}
+                {(pick as any).is_hidden && <span className="ml-2 text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"(hidden)"} /></span>}
+                {(pick as any).hidden_in_studio && !(pick as any).is_hidden && <span className="ml-2 text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"(studio off)"} /></span>}
               </span>
               {(pick.pdf_url || (pick.pdf_urls && pick.pdf_urls.length > 0)) && (
                 <Badge variant="outline" className="text-[10px] border-[hsl(var(--pdf-red))]/40 text-[hsl(var(--pdf-red))]">
-                  <FileDown className="w-2.5 h-2.5 mr-0.5" />
-                  PDF{pick.pdf_urls && pick.pdf_urls.length > 1 ? ` ×${pick.pdf_urls.length}` : ''}
+                  <FileDown className="w-2.5 h-2.5 mr-0.5" /> <FrenchText text={"PDF"} />{pick.pdf_urls && pick.pdf_urls.length > 1 ? ` ×${pick.pdf_urls.length}` : ''}
                 </Badge>
               )}
               {pick.category && <Badge variant="outline" className="text-[10px]">{pick.category}</Badge>}
               {(pick as any)._via && (
-                <Badge variant="outline" className="text-[10px]">via {(pick as any)._via}</Badge>
+                <Badge variant="outline" className="text-[10px]"><FrenchText text={"via"} /> {(pick as any)._via}</Badge>
               )}
               {(() => {
                 const idx = picks.findIndex((p) => p.id === pick.id);
@@ -841,7 +829,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                     <button
                       onClick={() => movePick(pick.id, -1)}
                       disabled={idx <= 0}
-                      title="Move up"
+                      title={frenchCopy("Move up")}
                       className="text-muted-foreground hover:text-foreground transition-colors p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -849,7 +837,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                     <button
                       onClick={() => movePick(pick.id, 1)}
                       disabled={idx >= picks.length - 1}
-                      title="Move down"
+                      title={frenchCopy("Move down")}
                       className="text-muted-foreground hover:text-foreground transition-colors p-1 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
@@ -859,7 +847,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
               })()}
               <button
                 onClick={() => updateField(pick.id, "is_hidden", !(pick as any).is_hidden)}
-                title={(pick as any).is_hidden ? "Show on galleries" : "Hide from galleries"}
+                title={(pick as any).is_hidden ? frenchCopy("Show on galleries") : frenchCopy("Hide from galleries")}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1"
               >
                 {(pick as any).is_hidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -870,16 +858,16 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                   updateField(pick.id, "trade_only", !pick.trade_only);
                   queryClient.invalidateQueries({ queryKey: ["admin-public-picks-counts"] });
                 }}
-                aria-label={`${pick.title || "Piece"}: ${pick.trade_only ? "Trade Only; publish publicly" : "Public; make Trade Only"}`}
-                title={pick.trade_only ? "Trade Only — hidden from visitors. Click to publish this product only." : "Public — visible to visitors and Trade. Click to make this product Trade Only."}
+                aria-label={`${pick.title || "Piece"}: ${pick.trade_only ? frenchCopy("Trade Only; publish publicly") : frenchCopy("Public; make Trade Only")}`}
+                title={pick.trade_only ? frenchCopy("Trade Only — hidden from visitors. Click to publish this product only.") : frenchCopy("Public — visible to visitors and Trade. Click to make this product Trade Only.")}
                 className={`inline-flex h-7 shrink-0 items-center gap-1 rounded border border-border/60 px-2 text-[9px] uppercase tracking-wider transition-colors ${pick.trade_only ? "text-primary hover:text-foreground" : "text-foreground hover:text-primary"}`}
               >
                 {pick.trade_only ? <Lock className="w-3.5 h-3.5" /> : <LockOpen className="w-3 h-3" />}
-                <span>{pick.trade_only ? "Trade Only" : "Public"}</span>
+                <span>{pick.trade_only ? frenchCopy("Trade Only") : frenchCopy("Public")}</span>
               </button>
               <button
                 onClick={() => updateField(pick.id, "hidden_in_studio", !(pick as any).hidden_in_studio)}
-                title={(pick as any).hidden_in_studio ? "Hidden from Studio Mode (click to show)" : "Visible in Studio Mode (click to hide)"}
+                title={(pick as any).hidden_in_studio ? frenchCopy("Hidden from Studio Mode (click to show)") : frenchCopy("Visible in Studio Mode (click to hide)")}
                 className={`transition-colors p-1 ${(pick as any).hidden_in_studio ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
               >
                 <PanelsTopLeft className="w-3.5 h-3.5" />
@@ -892,7 +880,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
               </button>
               <button
                 onClick={() => setHistoryPickId(pick.id)}
-                title="Version history"
+                title={frenchCopy("Version history")}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1"
               >
                 <History className="w-3.5 h-3.5" />
@@ -907,7 +895,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
             {expandedPickId === pick.id && (
               <div className="mt-3 space-y-2">
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Maker (published profile)</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Maker (published profile)"} /></label>
                   <MakerSelect
                     value={designerId}
                     onChange={async (newId, name) => {
@@ -923,34 +911,34 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Title</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Title"} /></label>
                     <Input value={pick.title} onChange={(e) => updateField(pick.id, "title", e.target.value)} className="text-xs" />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Subtitle</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Subtitle"} /></label>
                     <Input value={pick.subtitle || ""} onChange={(e) => updateField(pick.id, "subtitle", e.target.value || null)} className="text-xs" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Category</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Category"} /></label>
                     <Input value={pick.category || ""} onChange={(e) => updateField(pick.id, "category", e.target.value || null)} className="text-xs" />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Subcategory</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Subcategory"} /></label>
                     <Input value={pick.subcategory || ""} onChange={(e) => updateField(pick.id, "subcategory", e.target.value || null)} className="text-xs" />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Image URL</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Image URL"} /></label>
                   <Input value={pick.image_url} onChange={(e) => updateField(pick.id, "image_url", e.target.value)} className="text-xs" />
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Hover Image URL</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Hover Image URL"} /></label>
                   <Input value={pick.hover_image_url || ""} onChange={(e) => updateField(pick.id, "hover_image_url", e.target.value || null)} className="text-xs" />
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Gallery Thumbnails (shown on the public product page — reorder with ↑/↓, insert between rows with +). Unlimited — add as many as you need.</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Gallery Thumbnails (shown on the public product page — reorder with ↑/↓, insert between rows with +). Unlimited — add as many as you need."} /></label>
                   <GalleryThumbnailsEditor
                     value={pick.gallery_images || []}
                     storageKey={pick.id}
@@ -960,40 +948,40 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Materials (each option becomes a dropdown choice — leave empty when using the legend below)</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Materials (each option becomes a dropdown choice — leave empty when using the legend below)"} /></label>
                     <Input value={pick.materials || ""} onChange={(e) => updateField(pick.id, "materials", e.target.value || null)} className="text-xs" />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Dimensions</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Dimensions"} /></label>
                     <Input value={pick.dimensions || ""} onChange={(e) => updateField(pick.id, "dimensions", e.target.value || null)} className="text-xs" />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Product Legend (start with “Description:” for always-visible text, or “Technical Specs:” for specifications)</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Product Legend (start with “Description:” for always-visible text, or “Technical Specs:” for specifications)"} /></label>
                   <Textarea
                     value={(pick as any).materials_description || ""}
                     onChange={(e) => updateField(pick.id, "materials_description" as any, e.target.value || null)}
                     className="text-xs min-h-[60px]"
-                    placeholder={"Description:\nProduct description"}
+                    placeholder={frenchCopy("Description:\nProduct description")}
                   />
                   <LegendPreview text={(pick as any).materials_description || ""} />
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Edition (manual override)</label>
-                    <Input value={pick.edition || ""} onChange={(e) => updateField(pick.id, "edition", e.target.value || null)} className="text-xs" placeholder="leave empty to auto-compose" />
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Edition (manual override)"} /></label>
+                    <Input value={pick.edition || ""} onChange={(e) => updateField(pick.id, "edition", e.target.value || null)} className="text-xs" placeholder={frenchCopy("leave empty to auto-compose")} />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Edition Number</label>
-                    <Input value={(pick as any).edition_number || ""} onChange={(e) => updateField(pick.id, "edition_number" as any, e.target.value || null)} className="text-xs" placeholder="e.g. 1/8" />
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Edition Number"} /></label>
+                    <Input value={(pick as any).edition_number || ""} onChange={(e) => updateField(pick.id, "edition_number" as any, e.target.value || null)} className="text-xs" placeholder={frenchCopy("e.g. 1/8")} />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Signing Details</label>
-                    <Input value={(pick as any).edition_signing || ""} onChange={(e) => updateField(pick.id, "edition_signing" as any, e.target.value || null)} className="text-xs" placeholder="e.g. Signed and dated by the artist" />
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Signing Details"} /></label>
+                    <Input value={(pick as any).edition_signing || ""} onChange={(e) => updateField(pick.id, "edition_signing" as any, e.target.value || null)} className="text-xs" placeholder={frenchCopy("e.g. Signed and dated by the artist")} />
                   </div>
                  </div>
                  <div>
-                   <label className="text-[10px] text-muted-foreground">Upholstered (finish selector)</label>
+                   <label className="text-[10px] text-muted-foreground"><FrenchText text={"Upholstered (finish selector)"} /></label>
                    <select
                      value={
                        (pick as any).is_upholstered === true
@@ -1012,51 +1000,48 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                      }}
                      className="w-full text-xs h-8 rounded-md border border-input bg-background px-2"
                    >
-                     <option value="auto">Auto-detect by category</option>
-                    <option value="yes">Yes — show finish selector</option>
-                    <option value="no">No — hide finish selector</option>
+                     <option value="auto"><FrenchText text={"Auto-detect by category"} /></option>
+                    <option value="yes"><FrenchText text={"Yes — show finish selector"} /></option>
+                    <option value="no"><FrenchText text={"No — hide finish selector"} /></option>
                    </select>
                  </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Lead Time</label>
-                    <Input value={(pick as any).lead_time || ""} onChange={(e) => updateField(pick.id, "lead_time", e.target.value || null)} className="text-xs" placeholder="e.g. 8–10 weeks" />
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Lead Time"} /></label>
+                    <Input value={(pick as any).lead_time || ""} onChange={(e) => updateField(pick.id, "lead_time", e.target.value || null)} className="text-xs" placeholder={frenchCopy("e.g. 8–10 weeks")} />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Photo Credit</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Photo Credit"} /></label>
                     <Input value={pick.photo_credit || ""} onChange={(e) => updateField(pick.id, "photo_credit", e.target.value || null)} className="text-xs" />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Origin</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Origin"} /></label>
                   <div className="flex gap-2">
-                    <Input value={(pick as any).origin || ""} onChange={(e) => updateField(pick.id, "origin", e.target.value || null)} className="text-xs" placeholder="e.g. Handmade in Europe" />
+                    <Input value={(pick as any).origin || ""} onChange={(e) => updateField(pick.id, "origin", e.target.value || null)} className="text-xs" placeholder={frenchCopy("e.g. Handmade in Europe")} />
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       className="text-[10px] h-8 whitespace-nowrap"
                       onClick={() => applyFieldToAll("origin", (pick as any).origin || null)}
-                      title="Copy this origin to all picks for this designer"
-                    >
-                      Apply to all
-                    </Button>
+                      title={frenchCopy("Copy this origin to all picks for this designer")}
+                    > <FrenchText text={"Apply to all"} /> </Button>
                   </div>
                 </div>
 
 
                 {/* Logistics & packing — feeds the shipping estimator on quotes */}
                 <div className="space-y-2 border border-dashed border-border rounded-md p-2.5 bg-muted/20">
-                  <label className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                    Logistics & packing <span className="italic normal-case font-normal">— used to pre-fill shipping on quotes</span>
+                  <label className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider"> <FrenchText text={"Logistics & packing"} /> <span className="italic normal-case font-normal"><FrenchText text={"— used to pre-fill shipping on quotes"} /></span>
                   </label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <div className="col-span-2 md:col-span-4">
-                      <label className="text-[10px] text-muted-foreground">Packed dimensions (cm) — auto-fills CBM below</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Packed dimensions (cm) — auto-fills CBM below"} /></label>
                       <DimsToCbm onCompute={(cbm) => updateField(pick.id, "pack_cbm", cbm)} />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground">Packing CBM (m³)</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Packing CBM (m³)"} /></label>
                       <Input
                         type="number"
                         step="0.001"
@@ -1067,13 +1052,13 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           const n = parseFloat(v);
                           updateField(pick.id, "pack_cbm", Number.isFinite(n) ? n : null);
                         }}
-                        placeholder="e.g. 0.50"
+                        placeholder={frenchCopy("e.g. 0.50")}
                         className="text-xs"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[10px] text-muted-foreground">Weight (kg, gross)</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Weight (kg, gross)"} /></label>
                       <Input
                         type="number"
                         step="0.01"
@@ -1084,12 +1069,12 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           const n = parseFloat(v);
                           updateField(pick.id, "pack_weight_kg", Number.isFinite(n) ? n : null);
                         }}
-                        placeholder="e.g. 84"
+                        placeholder={frenchCopy("e.g. 84")}
                         className="text-xs"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground">Cartons / crates</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Cartons / crates"} /></label>
                       <Input
                         type="number"
                         step="1"
@@ -1100,42 +1085,42 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           const n = parseInt(v, 10);
                           updateField(pick.id, "pack_carton_count", Number.isFinite(n) ? n : null);
                         }}
-                        placeholder="e.g. 1"
+                        placeholder={frenchCopy("e.g. 1")}
                         className="text-xs"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground">Default ship mode</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Default ship mode"} /></label>
                       <select
                         value={pick.default_ship_mode || ""}
                         onChange={(e) => updateField(pick.id, "default_ship_mode", e.target.value || null)}
                         className="w-full h-9 px-2 text-xs border border-input bg-background rounded-md"
                       >
-                        <option value="">Auto (by destination)</option>
-                        <option value="sea_lcl">Sea LCL</option>
-                        <option value="sea_fcl">Sea FCL</option>
-                        <option value="air">Air freight</option>
-                        <option value="road">Road</option>
-                        <option value="courier">Courier</option>
+                        <option value=""><FrenchText text={"Auto (by destination)"} /></option>
+                        <option value="sea_lcl"><FrenchText text={"Sea LCL"} /></option>
+                        <option value="sea_fcl"><FrenchText text={"Sea FCL"} /></option>
+                        <option value="air"><FrenchText text={"Air freight"} /></option>
+                        <option value="road"><FrenchText text={"Road"} /></option>
+                        <option value="courier"><FrenchText text={"Courier"} /></option>
                       </select>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <div>
-                      <label className="text-[10px] text-muted-foreground">Pickup country (ISO-2)</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Pickup country (ISO-2)"} /></label>
                       <Input
                         value={pick.pickup_country || ""}
                         onChange={(e) => {
                           const v = e.target.value.toUpperCase().slice(0, 2).replace(/[^A-Z]/g, "");
                           updateField(pick.id, "pickup_country", v || null);
                         }}
-                        placeholder="FR"
+                        placeholder={frenchCopy("FR")}
                         className="text-xs uppercase"
                         maxLength={2}
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground">Pickup postcode</label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Pickup postcode"} /></label>
                       <Input
                         value={pick.pickup_postcode || ""}
                         onChange={(e) => updateField(pick.id, "pickup_postcode", e.target.value || null)}
@@ -1144,16 +1129,16 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                       />
                     </div>
                     <div className="col-span-2">
-                      <label className="text-[10px] text-muted-foreground">Pickup address <span className="italic">(internal, for carriers — shared by all of this designer's items)</span></label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"Pickup address"} /> <span className="italic"><FrenchText text={"(internal, for carriers — shared by all of this designer's items)"} /></span></label>
                       <Input
                         value={pick.pickup_address || ""}
                         onChange={(e) => updateField(pick.id, "pickup_address", e.target.value || null)}
-                        placeholder="Atelier, 12 rue de Charonne, Paris"
+                        placeholder={frenchCopy("Atelier, 12 rue de Charonne, Paris")}
                         className="text-xs"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground">HS code <span className="italic">(customs)</span></label>
+                      <label className="text-[10px] text-muted-foreground"><FrenchText text={"HS code"} /> <span className="italic"><FrenchText text={"(customs)"} /></span></label>
                       <div className="flex gap-2">
                         <Input
                           value={(pick as any).hs_code || ""}
@@ -1171,10 +1156,8 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           size="sm"
                           className="text-[10px] h-8 whitespace-nowrap"
                           onClick={() => applyFieldToAll("hs_code" as any, (pick as any).hs_code || null)}
-                          title="Copy this HS code to all picks for this designer"
-                        >
-                          Apply to all
-                        </Button>
+                          title={frenchCopy("Copy this HS code to all picks for this designer")}
+                        > <FrenchText text={"Apply to all"} /> </Button>
                       </div>
                     </div>
                   </div>
@@ -1199,7 +1182,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                     const latest = states.map((state) => state.confirmedAt).filter((time): time is string => Boolean(time)).sort().at(-1);
                     return <>
                       <span className={cn("text-xs", failed ? "text-destructive" : "text-muted-foreground")}>
-                        {failed ? "Price changes not saved. Your edits are still here—retry before leaving." : pending ? "Unsaved price changes—wait for confirmation before leaving." : latest ? `Prices saved · ${new Date(latest).toLocaleTimeString("en-GB")}` : "No unsaved price changes"}
+                        {failed ? frenchCopy("Price changes not saved. Your edits are still here—retry before leaving.") : pending ? frenchCopy("Unsaved price changes—wait for confirmation before leaving.") : latest ? `Prices saved · ${new Date(latest).toLocaleTimeString("en-GB")}` : frenchCopy("No unsaved price changes")}
                       </span>
                       {(failed || pending) && <Button variant="outline" size="sm" disabled={states.some((state) => state.status === "saving")} onClick={() => {
                         const entries = Array.from(unsavedPriceValues.current.values()).filter((entry) => entry.id === pick.id);
@@ -1209,28 +1192,28 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           if (queued) { window.clearTimeout(queued.timer); pendingWritesRef.current.delete(key); }
                           void persistPickField(entry.id, entry.field, entry.value);
                         });
-                      }}><Save className="h-3.5 w-3.5" />{failed ? "Retry save" : "Save now"}</Button>}
+                      }}><Save className="h-3.5 w-3.5" />{failed ? frenchCopy("Retry save") : frenchCopy("Save now")}</Button>}
                     </>;
                   })()}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Currency</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Currency"} /></label>
                     <Input value={pick.currency} onChange={(e) => updateField(pick.id, "currency", e.target.value)} className="text-xs" />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Price Type</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Price Type"} /></label>
                     <select
                       value={pick.price_prefix === "From" ? "from" : "fixed"}
                       onChange={(e) => updateField(pick.id, "price_prefix", e.target.value === "from" ? "From" : null)}
                       className="w-full h-9 px-2 text-xs border border-input bg-background rounded-md"
                     >
-                      <option value="fixed">Fixed</option>
-                      <option value="from">From</option>
+                      <option value="fixed"><FrenchText text={"Fixed"} /></option>
+                      <option value="from"><FrenchText text={"From"} /></option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Default RRP ({pick.currency || "EUR"})</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Default RRP ("} />{pick.currency || "EUR"})</label>
                     <Input
                       type="number"
                       step="0.01"
@@ -1242,13 +1225,12 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                         const num = parseFloat(v);
                         updateField(pick.id, "trade_price_cents", Number.isFinite(num) ? Math.round(num * 100) : null);
                       }}
-                      placeholder="Used when no size variants"
+                      placeholder={frenchCopy("Used when no size variants")}
                       className="text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">
-                      Price / m² ({pick.currency || "EUR"}) <span className="italic">— rugs</span>
+                    <label className="text-[10px] text-muted-foreground"> <FrenchText text={"Price / m² ("} />{pick.currency || "EUR"}) <span className="italic"><FrenchText text={"— rugs"} /></span>
                     </label>
                     <Input
                       type="number"
@@ -1260,57 +1242,53 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                         const num = parseFloat(v);
                         updateField(pick.id, "price_per_sqm_cents" as any, Number.isFinite(num) ? Math.round(num * 100) : null);
                       }}
-                      placeholder="e.g. 600 → auto-prices variants by W×L"
+                      placeholder={frenchCopy("e.g. 600 → auto-prices variants by W×L")}
                       className="text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Sort Order</label>
+                    <label className="text-[10px] text-muted-foreground"><FrenchText text={"Sort Order"} /></label>
                     <Input type="number" value={pick.sort_order} onChange={(e) => updateField(pick.id, "sort_order", parseInt(e.target.value) || 0)} className="text-xs" />
                   </div>
                   <div className="col-span-2 md:col-span-3">
-                    <label className="text-[10px] text-muted-foreground">
-                      Variant Dropdown Label <span className="italic">(optional — overrides default "Select your finish…")</span>
+                    <label className="text-[10px] text-muted-foreground"> <FrenchText text={"Variant Dropdown Label"} /> <span className="italic"><FrenchText text={"(optional — overrides default \"Select your finish…\")"} /></span>
                     </label>
                     <Input
                       value={pick.variant_placeholder || ""}
                       onChange={(e) => updateField(pick.id, "variant_placeholder", e.target.value || null)}
-                      placeholder='e.g. "Select your fabric", "Select your finish"'
+                      placeholder={frenchCopy("e.g. \"Select your fabric\", \"Select your finish\"")}
                       className="text-xs"
                     />
                   </div>
                   <div className="col-span-2 md:col-span-3 grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-muted-foreground">
-                        Base axis label <span className="italic">(e.g. "Plinth", "Frame", "Base")</span>
+                      <label className="text-[10px] text-muted-foreground"> <FrenchText text={"Base axis label"} /> <span className="italic"><FrenchText text={"(e.g. \"Plinth\", \"Frame\", \"Base\")"} /></span>
                       </label>
                       <Input
                         value={pick.base_axis_label || ""}
                         onChange={(e) => updateField(pick.id, "base_axis_label", e.target.value || null)}
-                        placeholder="Base"
+                        placeholder={frenchCopy("Base")}
                         className="text-xs"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground">
-                        Top axis label <span className="italic">(e.g. "Fabric", "Upholstery", "Top")</span>
+                      <label className="text-[10px] text-muted-foreground"> <FrenchText text={"Top axis label"} /> <span className="italic"><FrenchText text={"(e.g. \"Fabric\", \"Upholstery\", \"Top\")"} /></span>
                       </label>
                       <Input
                         value={pick.top_axis_label || ""}
                         onChange={(e) => updateField(pick.id, "top_axis_label", e.target.value || null)}
-                        placeholder="Top"
+                        placeholder={frenchCopy("Top")}
                         className="text-xs"
                       />
                     </div>
                   </div>
                   <div className="col-span-2 md:col-span-3">
-                    <label className="text-[10px] text-muted-foreground">
-                      Wood swatch picker label <span className="italic">(optional — overrides default "Select the Wood Finish of the Frame")</span>
+                    <label className="text-[10px] text-muted-foreground"> <FrenchText text={"Wood swatch picker label"} /> <span className="italic"><FrenchText text={"(optional — overrides default \"Select the Wood Finish of the Frame\")"} /></span>
                     </label>
                     <Input
                       value={pick.wood_label_override || ""}
                       onChange={(e) => updateField(pick.id, "wood_label_override", e.target.value || null)}
-                      placeholder='e.g. "Select the Wood Finish of the Base"'
+                      placeholder={frenchCopy("e.g. \"Select the Wood Finish of the Base\"")}
                       className="text-xs"
                     />
                   </div>
@@ -1320,8 +1298,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                 {/* Variant pricing — supports single-axis (Size) and dual-axis (Base × Top) */}
                 <div className="space-y-2 border border-dashed border-border rounded-md p-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                      Variant Pricing (per Size, or {pick.base_axis_label || "Base"} × {pick.top_axis_label || "Top"})
+                    <label className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider"> <FrenchText text={"Variant Pricing (per Size, or"} /> {pick.base_axis_label || "Base"} × {pick.top_axis_label || "Top"})
                     </label>
                     <div className="flex items-center gap-1">
                       <Button
@@ -1332,14 +1309,12 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           const current = pick.size_variants || [];
                           updateField(pick.id, "size_variants", [...current, { label: "", base: "", top: "", price_cents: 0 }] as any);
                         }}
-                      >
-                        + Add row
-                      </Button>
+                      > <FrenchText text={"+ Add row"} /> </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-6 text-[10px]"
-                        title="Copy one price to every variant row (use when finishes share the same price)"
+                        title={frenchCopy("Copy one price to every variant row (use when finishes share the same price)")}
                         onClick={() => {
                           const current = pick.size_variants || [];
                           if (current.length === 0) {
@@ -1360,14 +1335,12 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           updateField(pick.id, "size_variants", next as any);
                           toast({ title: "Price applied", description: `${current.length} rows set to ${num.toLocaleString()}` });
                         }}
-                      >
-                        Apply price to all
-                      </Button>
+                      > <FrenchText text={"Apply price to all"} /> </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-6 text-[10px]"
-                        title="Auto-fill all Base × Top combinations from rows that have only Base or only Top set"
+                        title={frenchCopy("Auto-fill all Base × Top combinations from rows that have only Base or only Top set")}
                         onClick={() => {
                           const current = pick.size_variants || [];
                           const bases = Array.from(new Set(current.map((v) => (v.base || "").trim()).filter(Boolean)));
@@ -1399,14 +1372,12 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                            updateField(pick.id, "size_variants", matrix as any);
                            toast({ title: "Matrix built", description: `${labelAxis.length} × ${bases.length} × ${tops.length} = ${matrix.length} rows — fill in prices for the new combinations` });
                         }}
-                      >
-                        Build matrix
-                      </Button>
+                      > <FrenchText text={"Build matrix"} /> </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-6 text-[10px]"
-                        title="Match each variant against gallery image filenames and auto-assign Image #"
+                        title={frenchCopy("Match each variant against gallery image filenames and auto-assign Image #")}
                         onClick={() => {
                           const variants = pick.size_variants || [];
                           const gallery = pick.gallery_images || [];
@@ -1458,18 +1429,14 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                             variant: assigned > 0 ? "default" : "destructive",
                           });
                         }}
-                      >
-                        Auto-fill Image #
-                      </Button>
+                      > <FrenchText text={"Auto-fill Image #"} /> </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="h-6 text-[10px]"
-                        title="Pull Base axis options from Fabrics & Finishes library (matched by designer/brand name)"
+                        title={frenchCopy("Pull Base axis options from Fabrics & Finishes library (matched by designer/brand name)")}
                         onClick={() => setSyncPickId(pick.id)}
-                      >
-                        Sync Base from Library
-                      </Button>
+                      > <FrenchText text={"Sync Base from Library"} /> </Button>
                     </div>
                   </div>
                   <SwatchSyncDialog
@@ -1486,26 +1453,21 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                       toast({ title: "Base axis synced", description: `${merged.length} variant row(s) generated.` });
                     }}
                   />
-                  <p className="text-[10px] text-muted-foreground italic leading-snug">
-                    For a single dropdown (size only), fill <em>Label</em> + <em>Price</em>. For two dropdowns (e.g. Base × Top finish), fill <em>Base</em> and <em>Top</em>; the product sheet will render two selectors and price by combination.
-                  </p>
+                  <p className="text-[10px] text-muted-foreground italic leading-snug"> <FrenchText text={"For a single dropdown (size only), fill"} /> <em><FrenchText text={"Label"} /></em> + <em><FrenchText text={"Price"} /></em><FrenchText text={". For two dropdowns (e.g. Base × Top finish), fill"} /> <em><FrenchText text={"Base"} /></em> <FrenchText text={"and"} /> <em><FrenchText text={"Top"} /></em><FrenchText text={"; the product sheet will render two selectors and price by combination."} /> </p>
                   <p className="text-[10px] text-muted-foreground italic">
-                    <strong>Image #</strong>: optional. Enter the gallery image number (1, 2, 3…) that should appear when this finish/size is selected. Leave blank to keep the current image.
-                  </p>
+                    <strong><FrenchText text={"Image #"} /></strong><FrenchText text={": optional. Enter the gallery image number (1, 2, 3…) that should appear when this finish/size is selected. Leave blank to keep the current image."} /> </p>
                   {(pick.size_variants || []).length === 0 && (
-                    <p className="text-[10px] text-muted-foreground italic">
-                      No variants. The Default RRP above will be used.
-                    </p>
+                    <p className="text-[10px] text-muted-foreground italic"> <FrenchText text={"No variants. The Default RRP above will be used."} /> </p>
                   )}
                   {(pick.size_variants || []).length > 0 && (
                     <div className="grid grid-cols-[2.25rem_1fr_1fr_1fr_1fr_7rem_4rem_1.75rem] gap-1.5 items-center text-[9px] uppercase tracking-wider text-muted-foreground/70">
-                      <span className="text-center">Order</span>
-                      <span>Label / Size / Wood</span>
+                      <span className="text-center"><FrenchText text={"Order"} /></span>
+                      <span><FrenchText text={"Label / Size / Wood"} /></span>
                       <span>{pick.base_axis_label || "Base"}</span>
                       <span>{pick.top_axis_label || "Top"}</span>
-                      <span>Dimensions</span>
-                      <span>Price ({pick.currency || "EUR"})</span>
-                      <span>Image #</span>
+                      <span><FrenchText text={"Dimensions"} /></span>
+                      <span><FrenchText text={"Price ("} />{pick.currency || "EUR"})</span>
+                      <span><FrenchText text={"Image #"} /></span>
                       <span></span>
                     </div>
                   )}
@@ -1543,7 +1505,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           size="icon"
                           className="h-3.5 w-5 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30"
                           disabled={idx === 0}
-                          title="Move up"
+                          title={frenchCopy("Move up")}
                           onClick={() => {
                             const updated = [...(pick.size_variants || [])];
                             if (idx <= 0 || idx >= updated.length) return;
@@ -1559,7 +1521,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           size="icon"
                           className="h-3.5 w-5 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30"
                           disabled={idx === (pick.size_variants || []).length - 1}
-                          title="Move down"
+                          title={frenchCopy("Move down")}
                           onClick={() => {
                             const updated = [...(pick.size_variants || [])];
                             if (idx < 0 || idx >= updated.length - 1) return;
@@ -1577,7 +1539,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           updated[idx] = { ...variant, label: e.target.value };
                           updateField(pick.id, "size_variants", updated as any);
                         }}
-                        placeholder="e.g. M 130"
+                        placeholder={frenchCopy("e.g. M 130")}
                         className="text-xs h-8"
                       />
                       <Input
@@ -1587,7 +1549,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           updated[idx] = { ...variant, base: e.target.value };
                           updateField(pick.id, "size_variants", updated as any);
                         }}
-                        placeholder="e.g. Brass"
+                        placeholder={frenchCopy("e.g. Brass")}
                         className="text-xs h-8"
                       />
                       <Input
@@ -1597,7 +1559,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           updated[idx] = { ...variant, top: e.target.value };
                           updateField(pick.id, "size_variants", updated as any);
                         }}
-                        placeholder="e.g. Carrara"
+                        placeholder={frenchCopy("e.g. Carrara")}
                         className="text-xs h-8"
                       />
                       <Input
@@ -1607,7 +1569,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           updated[idx] = { ...variant, dimensions: e.target.value } as any;
                           updateField(pick.id, "size_variants", updated as any);
                         }}
-                        placeholder="W 90 x D 77 x H 75 cm"
+                        placeholder={frenchCopy("W 90 x D 77 x H 75 cm")}
                         className="text-xs h-8"
                       />
                       {(() => {
@@ -1629,7 +1591,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                               updateField(pick.id, "size_variants", updated as any);
                             }}
                             placeholder={placeholderText}
-                            title={computedCents ? "Auto-computed from Price / m² × size. Leave blank to use this value, or type to override." : undefined}
+                            title={computedCents ? frenchCopy("Auto-computed from Price / m² × size. Leave blank to use this value, or type to override.") : undefined}
                             className={cn("text-xs h-8", computedCents && !variant.price_cents && "text-muted-foreground italic")}
                           />
                         );
@@ -1653,7 +1615,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                           updateField(pick.id, "variant_image_map", Object.keys(next).length ? next : null);
                         }}
                         placeholder="—"
-                        title={mapKey ? `Mapped key: ${mapKey}` : "Fill Base or Label first"}
+                        title={mapKey ? `Mapped key: ${mapKey}` : frenchCopy("Fill Base or Label first")}
                         disabled={!mapKey}
                         className="text-xs h-8"
                       />
@@ -1661,7 +1623,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                        title="Duplicate this row (then edit frame and/or size)"
+                        title={frenchCopy("Duplicate this row (then edit frame and/or size)")}
                         onClick={() => {
                           const updated = [...(pick.size_variants || [])];
                           updated.splice(idx + 1, 0, { ...variant });
@@ -1684,7 +1646,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                     </div>
                     {/* Image key preview — shows which field drives the variant_image_map lookup */}
                     <div className="pl-1 text-[10px] flex flex-wrap items-center gap-1.5 text-muted-foreground/80">
-                      <span className="uppercase tracking-wider">Image key:</span>
+                      <span className="uppercase tracking-wider"><FrenchText text={"Image key:"} /></span>
                       {keySource ? (
                         <>
                           <span className="rounded bg-muted px-1.5 py-0.5 font-medium text-foreground/80">
@@ -1695,17 +1657,14 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                             {keyDisplay || "(empty)"}
                           </code>
                           {typeof currentImageIdx === "number" ? (
-                            <span className="text-muted-foreground">
-                              (image #{currentImageIdx + 1})
+                            <span className="text-muted-foreground"> <FrenchText text={"(image #"} />{currentImageIdx + 1})
                             </span>
                           ) : (
-                            <span className="italic text-muted-foreground/60">unmapped</span>
+                            <span className="italic text-muted-foreground/60"><FrenchText text={"unmapped"} /></span>
                           )}
                         </>
                       ) : (
-                        <span className="italic text-muted-foreground/60">
-                          Fill Top, Base, or Label to enable mapping
-                        </span>
+                        <span className="italic text-muted-foreground/60"> <FrenchText text={"Fill Top, Base, or Label to enable mapping"} /> </span>
                       )}
                     </div>
                     </div>
@@ -1715,23 +1674,23 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                 <ProductFabricsPanel pickId={pick.id} currency={pick.currency} />
 
                 <div>
-                  <label className="text-[10px] text-muted-foreground">Description</label>
+                  <label className="text-[10px] text-muted-foreground"><FrenchText text={"Description"} /></label>
                   <Textarea value={pick.description || ""} onChange={(e) => updateField(pick.id, "description", e.target.value || null)} className="text-xs min-h-[60px]" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] text-muted-foreground font-medium">Spec Sheets / PDFs</label>
+                  <label className="text-[10px] text-muted-foreground font-medium"><FrenchText text={"Spec Sheets / PDFs"} /></label>
                   {/* Legacy single PDF */}
                   {pick.pdf_url && !(pick.pdf_urls && pick.pdf_urls.length > 0) && (
                     <div className="flex items-center gap-2">
-                      <Input value={pick.pdf_url} onChange={(e) => updateField(pick.id, "pdf_url", e.target.value || null)} placeholder="PDF URL" className="text-xs flex-1" />
-                      <Input value={pick.pdf_filename || ""} onChange={(e) => updateField(pick.id, "pdf_filename", e.target.value || null)} placeholder="Filename" className="text-xs w-36" />
+                      <Input value={pick.pdf_url} onChange={(e) => updateField(pick.id, "pdf_url", e.target.value || null)} placeholder={frenchCopy("PDF URL")} className="text-xs flex-1" />
+                      <Input value={pick.pdf_filename || ""} onChange={(e) => updateField(pick.id, "pdf_filename", e.target.value || null)} placeholder={frenchCopy("Filename")} className="text-xs w-36" />
                       <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => {
                         // Migrate to pdf_urls
                         const entries: PdfEntry[] = [{ label: pick.pdf_filename || "Spec Sheet", url: pick.pdf_url! }];
                         updateField(pick.id, "pdf_urls", entries);
                         updateField(pick.id, "pdf_url", null);
                         updateField(pick.id, "pdf_filename", null);
-                      }}><span className="text-[9px]">→ multi</span></Button>
+                      }}><span className="text-[9px]"><FrenchText text={"→ multi"} /></span></Button>
                     </div>
                   )}
                   {/* Multi-PDF list */}
@@ -1741,12 +1700,12 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                         const updated = [...(pick.pdf_urls || [])];
                         updated[idx] = { ...entry, label: e.target.value };
                         updateField(pick.id, "pdf_urls", updated);
-                      }} placeholder="Label (e.g. Small Lamp)" className="text-xs w-32" />
+                      }} placeholder={frenchCopy("Label (e.g. Small Lamp)")} className="text-xs w-32" />
                       <Input value={entry.url} onChange={(e) => {
                         const updated = [...(pick.pdf_urls || [])];
                         updated[idx] = { ...entry, url: e.target.value };
                         updateField(pick.id, "pdf_urls", updated);
-                      }} placeholder="PDF URL" className="text-xs flex-1" />
+                      }} placeholder={frenchCopy("PDF URL")} className="text-xs flex-1" />
                       <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-destructive" onClick={() => {
                         const updated = (pick.pdf_urls || []).filter((_: PdfEntry, i: number) => i !== idx);
                         updateField(pick.id, "pdf_urls", updated.length ? updated : null);
@@ -1757,8 +1716,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
                     const current = pick.pdf_urls || [];
                     updateField(pick.id, "pdf_urls", [...current, { label: "", url: "" }]);
                   }}>
-                    <Plus className="w-3 h-3 mr-1" /> Add PDF
-                  </Button>
+                    <Plus className="w-3 h-3 mr-1" /> <FrenchText text={"Add PDF"} /> </Button>
                 </div>
               </div>
             )}
@@ -1771,19 +1729,15 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
               size="sm"
               className="text-[11px] text-muted-foreground"
               onClick={() => setVisiblePicksCount((n) => Math.min(n + PICKS_PAGE_SIZE, picks.length))}
-            >
-              Show {Math.min(PICKS_PAGE_SIZE, remainingPicks)} more ({remainingPicks} remaining)
-            </Button>
+            > <FrenchText text={"Show"} /> {Math.min(PICKS_PAGE_SIZE, remainingPicks)} <FrenchText text={"more ("} />{remainingPicks} <FrenchText text={"remaining)"} /> </Button>
           </div>
         )}
       </div>
       <div className="mt-2 flex items-center gap-2 flex-wrap">
         <Button variant="outline" size="sm" onClick={handleAdd}>
-          <Plus className="w-3.5 h-3.5 mr-1" /> Add Pick
-        </Button>
+          <Plus className="w-3.5 h-3.5 mr-1" /> <FrenchText text={"Add Pick"} /> </Button>
         <Button variant="ghost" size="sm" onClick={() => setDeletedOpen(true)}>
-          <History className="w-3.5 h-3.5 mr-1" /> Deleted products
-        </Button>
+          <History className="w-3.5 h-3.5 mr-1" /> <FrenchText text={"Deleted products"} /> </Button>
         <CuratorPickHistoryDialog
           pickId={historyPickId}
           open={!!historyPickId}
@@ -1811,6 +1765,7 @@ function CuratorPicksManager({ designerId, designerName, designerSlug }: { desig
 
 /** Inline Instagram post manager for each designer */
 function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: string; instagramUrls?: string[] }) {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [posts, setPosts] = useState<{ id: string; post_url: string; caption: string | null; sort_order: number; image_url: string | null }[]>([]);
@@ -1875,7 +1830,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
       });
       if (error || !data?.success) {
         toast({
-          title: "Could not extract image",
+          title: frenchCopy("Could not extract image"),
           description: data?.error || error?.message || "Try pasting the URL manually",
           variant: "destructive",
         });
@@ -1897,7 +1852,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
   const handleFetchAll = async () => {
     const targets = posts.filter((p) => needsHostedImage(p.image_url));
     if (!targets.length) {
-      toast({ title: "All posts already use hosted images" });
+      toast({ title: frenchCopy("All posts already use hosted images") });
       return;
     }
     setFetchingAll(true);
@@ -1938,7 +1893,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
       .select()
       .single();
     if (error) {
-      toast({ title: "Failed to add", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to add"), description: error.message, variant: "destructive" });
     } else if (data) {
       setPosts((prev) => [...prev, data as any]);
       setNewUrl("");
@@ -1954,7 +1909,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
       .map((l) => l.trim())
       .filter((l) => l.length > 0 && l.includes("instagram.com"));
     if (!urls.length) {
-      toast({ title: "No valid URLs found", description: "Paste Instagram post URLs, one per line.", variant: "destructive" });
+      toast({ title: frenchCopy("No valid URLs found"), description: frenchCopy("Paste Instagram post URLs, one per line."), variant: "destructive" });
       return;
     }
     setBulkImporting(true);
@@ -1968,7 +1923,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
       .insert(rows)
       .select();
     if (error) {
-      toast({ title: "Bulk import failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Bulk import failed"), description: error.message, variant: "destructive" });
       setBulkImporting(false);
       return;
     }
@@ -2035,9 +1990,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
   return (
     <div>
       <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-        <Instagram className="w-3.5 h-3.5" />
-        Instagram Posts
-        {handles.length > 0 && (
+        <Instagram className="w-3.5 h-3.5" /> <FrenchText text={"Instagram Posts"} /> {handles.length > 0 && (
           <span className="normal-case font-normal flex items-center gap-1.5 ml-1">
             —
             {handles.map((handle) => (
@@ -2054,7 +2007,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
           </span>
         )}
         {handles.length === 0 && (
-          <span className="normal-case font-normal">(curated posts displayed on the designer profile)</span>
+          <span className="normal-case font-normal"><FrenchText text={"(curated posts displayed on the designer profile)"} /></span>
         )}
       </label>
       <div className="mt-2 mb-1 flex items-center gap-3">
@@ -2067,15 +2020,15 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
         >
           {fetchingAll ? <DotCircleLoader size="sm" /> : <Wand2 className="w-3 h-3" />}
           {fetchingAll
-            ? "Refreshing\u2026"
+            ? frenchCopy("Refreshing…")
             : posts.length === 0
-              ? "Auto-fetch images"
+              ? frenchCopy("Auto-fetch images")
               : hostedImageTargets.length > 0
-                ? `Auto-fetch ${hostedImageTargets.length} image${hostedImageTargets.length > 1 ? "s" : ""}`
-                : `Refresh all ${posts.length} image${posts.length > 1 ? "s" : ""}`}
+                ? `Auto-fetch ${hostedImageTargets.length} image${hostedImageTargets.length > 1 ? frenchCopy("s") : ""}`
+                : `Refresh all ${posts.length} image${posts.length > 1 ? frenchCopy("s") : ""}`}
         </Button>
         {posts.length === 0 && (
-          <span className="text-xs text-muted-foreground">Add post URLs below (single or bulk), then click Auto-fetch to pull thumbnails automatically.</span>
+          <span className="text-xs text-muted-foreground"><FrenchText text={"Add post URLs below (single or bulk), then click Auto-fetch to pull thumbnails automatically."} /></span>
         )}
       </div>
       <div className="mt-2 space-y-2">
@@ -2086,7 +2039,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
                 onClick={() => handleMovePost(posts.indexOf(post), "up")}
                 disabled={posts.indexOf(post) === 0}
                 className="text-muted-foreground hover:text-foreground disabled:opacity-20 transition-colors p-0.5"
-                title="Move up"
+                title={frenchCopy("Move up")}
               >
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
@@ -2094,7 +2047,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
                 onClick={() => handleMovePost(posts.indexOf(post), "down")}
                 disabled={posts.indexOf(post) === posts.length - 1}
                 className="text-muted-foreground hover:text-foreground disabled:opacity-20 transition-colors p-0.5"
-                title="Move down"
+                title={frenchCopy("Move down")}
               >
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
@@ -2106,7 +2059,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
               <Input
                 value={post.post_url}
                 onChange={(e) => handlePostUrlChange(post.id, e.target.value)}
-                placeholder="https://www.instagram.com/p/..."
+                placeholder={frenchCopy("https://www.instagram.com/p/...")}
                 className="text-[10px] flex-1"
               />
               <a href={post.post_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary shrink-0">
@@ -2116,7 +2069,7 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
             <Input
               value={post.image_url || ""}
               onChange={(e) => handleImageUrlChange(post.id, e.target.value)}
-              placeholder="Image URL"
+              placeholder={frenchCopy("Image URL")}
               className="text-xs min-w-[220px] flex-1"
             />
             <Button
@@ -2126,15 +2079,15 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
               onClick={() => extractImageForPost(post.id, post.post_url)}
               disabled={fetchingIds.has(post.id)}
               className="h-9 shrink-0 gap-1.5 text-xs"
-              title={needsHostedImage(post.image_url) ? "Fetch hosted image" : "Refresh hosted image"}
+              title={needsHostedImage(post.image_url) ? frenchCopy("Fetch hosted image") : frenchCopy("Refresh hosted image")}
             >
               {fetchingIds.has(post.id) ? <DotCircleLoader size="sm" className="w-3.5 h-3.5" /> : <Wand2 className="w-3.5 h-3.5" />}
-              {needsHostedImage(post.image_url) ? "Auto-fetch" : "Refresh"}
+              {needsHostedImage(post.image_url) ? frenchCopy("Auto-fetch") : frenchCopy("Refresh")}
             </Button>
             <Input
               value={post.caption || ""}
               onChange={(e) => handleCaptionChange(post.id, e.target.value)}
-              placeholder="Caption"
+              placeholder={frenchCopy("Caption")}
               className="text-xs w-32 min-w-[140px]"
             />
             <button
@@ -2152,17 +2105,15 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
               value={bulkText}
               onChange={(e) => updateBulkText(e.target.value)}
               onInput={(e) => writeBulkDraft(e.currentTarget.value)}
-              placeholder={"Paste Instagram post URLs, one per line:\nhttps://www.instagram.com/p/ABC123/\nhttps://www.instagram.com/p/DEF456/"}
+              placeholder={frenchCopy("Paste Instagram post URLs, one per line:\nhttps://www.instagram.com/p/ABC123/\nhttps://www.instagram.com/p/DEF456/")}
               className="w-full text-xs border rounded-md p-2 h-24 resize-y bg-background text-foreground"
             />
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" onClick={handleBulkAdd} disabled={!bulkText.trim() || bulkImporting} className="text-xs h-8 gap-1.5">
                 {bulkImporting ? <DotCircleLoader size="sm" /> : <Plus className="w-3 h-3" />}
-                {bulkImporting ? "Importing & fetching images…" : "Import & Auto-fetch"}
+                {bulkImporting ? frenchCopy("Importing & fetching images…") : frenchCopy("Import & Auto-fetch")}
               </Button>
-              <button onClick={() => { setBulkMode(false); updateBulkText(""); }} className="text-xs text-muted-foreground hover:text-foreground" disabled={bulkImporting}>
-                Cancel
-              </button>
+              <button onClick={() => { setBulkMode(false); updateBulkText(""); }} className="text-xs text-muted-foreground hover:text-foreground" disabled={bulkImporting}> <FrenchText text={"Cancel"} /> </button>
             </div>
           </div>
         ) : (
@@ -2170,16 +2121,13 @@ function InstagramPostManager({ designerId, instagramUrls = [] }: { designerId: 
             <Input
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
-              placeholder="https://www.instagram.com/p/..."
+              placeholder={frenchCopy("https://www.instagram.com/p/...")}
               className="text-xs flex-1"
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
             />
             <Button size="sm" variant="outline" onClick={handleAdd} disabled={!newUrl.trim()} className="text-xs h-8">
-              <Plus className="w-3 h-3 mr-1" /> Add
-            </Button>
-            <button onClick={() => setBulkMode(true)} className="text-xs text-muted-foreground hover:text-primary whitespace-nowrap">
-              Bulk import
-            </button>
+              <Plus className="w-3 h-3 mr-1" /> <FrenchText text={"Add"} /> </Button>
+            <button onClick={() => setBulkMode(true)} className="text-xs text-muted-foreground hover:text-primary whitespace-nowrap"> <FrenchText text={"Bulk import"} /> </button>
           </div>
         )}
       </div>
@@ -2310,6 +2258,7 @@ const readDesignerEditorDraft = (): Partial<DesignerEditorDraft> => {
 
 
 const TradeDesignersAdmin = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, isSuperAdmin, loading, rolesLoaded, user } = useAuth();
   // Tab focus re-fires auth events and flips `loading` briefly; never tear
   // down the editor (and all its pick state) once it has rendered.
@@ -2476,7 +2425,7 @@ const TradeDesignersAdmin = () => {
       });
       await queryClient.invalidateQueries({ queryKey: ["designer-content-translation"] });
     } catch (error) {
-      toast({ title: "Chinese translation could not start", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Chinese translation could not start"), description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
       setChineseProgress((current) => ({ ...current, running: false }));
     }
   };
@@ -2574,7 +2523,7 @@ const TradeDesignersAdmin = () => {
       queryClient.setQueryData<DesignerRow[]>(["admin-designers"], (old) =>
         old?.map((d) => (d.id === id ? { ...d, ...payload } : d))
       );
-      toast({ title: "Saved", description: "Designer updated successfully." });
+      toast({ title: frenchCopy("Saved"), description: frenchCopy("Designer updated successfully.") });
       // Wait for refetch to complete before clearing buffer, so fresh server
       // data is available and the UI never falls back to stale cached values
       await queryClient.invalidateQueries({ queryKey: ["admin-designers"] });
@@ -2587,7 +2536,7 @@ const TradeDesignersAdmin = () => {
       });
     },
     onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: err.message, variant: "destructive" });
     },
   });
 
@@ -2696,9 +2645,7 @@ const TradeDesignersAdmin = () => {
       return (
         <div className="mt-4 rounded-lg border border-dashed border-border bg-background overflow-hidden">
           <div className="flex items-center justify-between px-4 pt-3 pb-2">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
-              Editorial render preview
-            </p>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium"> <FrenchText text={"Editorial render preview"} /> </p>
             <div className="flex flex-col items-end gap-2">
               <div className="flex items-center gap-1 bg-muted rounded-md p-0.5">
                 <button
@@ -2708,8 +2655,7 @@ const TradeDesignersAdmin = () => {
                     !pm ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Monitor className="w-3 h-3" /> Desktop
-                </button>
+                  <Monitor className="w-3 h-3" /> <FrenchText text={"Desktop"} /> </button>
                 <button
                   onClick={() => setPreviewMobile(true)}
                   className={cn(
@@ -2717,12 +2663,9 @@ const TradeDesignersAdmin = () => {
                     pm ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Smartphone className="w-3 h-3" /> Mobile
-                </button>
+                  <Smartphone className="w-3 h-3" /> <FrenchText text={"Mobile"} /> </button>
               </div>
-              <label className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
-                Debug media order
-                <Switch checked={pd} onCheckedChange={setPreviewDebug} />
+              <label className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground"> <FrenchText text={"Debug media order"} /> <Switch checked={pd} onCheckedChange={setPreviewDebug} />
               </label>
             </div>
           </div>
@@ -2731,9 +2674,8 @@ const TradeDesignersAdmin = () => {
             <div className="mx-4 mb-2 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 px-3 py-2 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
               <div className="text-xs text-amber-800 dark:text-amber-300">
-                <span className="font-semibold">{duplicates.length} image{duplicates.length > 1 ? "s" : ""} also used in Curators&apos; Picks</span>
-                {" — "}these will be deprioritised in the grid.
-                <ul className="mt-1 list-disc pl-4 text-[11px] opacity-80">
+                <span className="font-semibold">{duplicates.length} <FrenchText text={"image"} />{duplicates.length > 1 ? frenchCopy("s") : ""} <FrenchText text={"also used in Curators&apos; Picks"} /></span>
+                {" — "}<FrenchText text={"these will be deprioritised in the grid."} /> <ul className="mt-1 list-disc pl-4 text-[11px] opacity-80">
                   {duplicates.map((p) => (
                     <li key={p.id} className="truncate max-w-sm">
                       <a
@@ -2755,7 +2697,7 @@ const TradeDesignersAdmin = () => {
             "mx-auto p-4 transition-all duration-300",
             pm ? "max-w-[375px] border-x border-border" : "max-w-none"
           )}>
-            <Suspense fallback={<div className="h-20 flex items-center justify-center text-xs text-muted-foreground">Loading…</div>}>
+            <Suspense fallback={<div className="h-20 flex items-center justify-center text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></div>}>
               <EditorialBiography
                 biography={bioText}
                 biographyImages={bioImages}
@@ -2773,22 +2715,16 @@ const TradeDesignersAdmin = () => {
 
   if (showAuthCheck) {
     return (
-      <div className="p-8 text-sm text-muted-foreground font-body">
-        Checking admin access…
-      </div>
+      <div className="p-8 text-sm text-muted-foreground font-body"> <FrenchText text={"Checking admin access…"} /> </div>
     );
   }
   if (!isAdmin) {
     if (import.meta.env.DEV) {
       return (
         <div className="p-8 max-w-xl space-y-3">
-          <h1 className="font-display text-xl">Admin access required</h1>
-          <p className="text-sm text-muted-foreground font-body">
-            You're signed in but your account doesn't have the <code>admin</code> role,
-            so the Designer Editor can't load. In production you'd be redirected to{" "}
-            <code>/trade</code>; in the preview we show this message instead so the page
-            isn't silently blank.
-          </p>
+          <h1 className="font-display text-xl"><FrenchText text={"Admin access required"} /></h1>
+          <p className="text-sm text-muted-foreground font-body"> <FrenchText text={"You're signed in but your account doesn't have the"} /> <code><FrenchText text={"admin"} /></code> <FrenchText text={"role, so the Designer Editor can't load. In production you'd be redirected to"} />{" "}
+            <code><FrenchText text={"/trade"} /></code><FrenchText text={"; in the preview we show this message instead so the page isn't silently blank."} /> </p>
         </div>
       );
     }
@@ -2798,16 +2734,15 @@ const TradeDesignersAdmin = () => {
   return (
     <>
       <Helmet>
-        <title>Designer Editor — Trade Admin</title>
+        <title>{frenchCopy("Designer Editor — Trade Admin")}</title>
       </Helmet>
 
       <div className="space-y-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h1 className="font-display text-2xl tracking-wide">Designer Editor</h1>
+            <h1 className="font-display text-2xl tracking-wide"><FrenchText text={"Designer Editor"} /></h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {designers.length} designers · Search, filter, and edit biographies inline.
-            </p>
+              {designers.length} <FrenchText text={"designers · Search, filter, and edit biographies inline."} /> </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -2817,10 +2752,10 @@ const TradeDesignersAdmin = () => {
               onClick={() => void handleChineseTranslation()}
               disabled={chineseProgress.running || designers.length === 0}
               className="h-auto gap-1.5 px-3 py-1.5 text-xs font-body"
-              title="Translate changed designer biographies into Simplified Chinese; designer and product names stay unchanged"
+              title={frenchCopy("Translate changed designer biographies into Simplified Chinese; designer and product names stay unchanged")}
             >
               {chineseProgress.running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
-              {chineseProgress.running ? `中文 ${chineseProgress.completed}/${chineseProgress.total}` : "Translate Chinese"}
+              {chineseProgress.running ? `中文 ${chineseProgress.completed}/${chineseProgress.total}` : frenchCopy("Translate Chinese")}
             </Button>
             <AdminPriceHistory />
             {(() => {
@@ -2829,11 +2764,9 @@ const TradeDesignersAdmin = () => {
                 return (
                   <span
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-dashed border-border text-xs font-body text-muted-foreground/70"
-                    title="Expand a designer accordion below to enable the biography PDF download"
+                    title={frenchCopy("Expand a designer accordion below to enable the biography PDF download")}
                   >
-                    <FileDown className="h-3.5 w-3.5" />
-                    Biography PDF
-                  </span>
+                    <FileDown className="h-3.5 w-3.5" /> <FrenchText text={"Biography PDF"} /> </span>
                 );
               }
               const merged = { ...expanded, ...(editBuffer[expanded.id] ?? {}) } as DesignerRow;
@@ -2857,18 +2790,14 @@ const TradeDesignersAdmin = () => {
             <Link
               to="/trade/collectibles/admin"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-xs font-body text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all"
-              title="Toggle Collectibles ateliers between Public and Trade Only"
+              title={frenchCopy("Toggle Collectibles ateliers between Public and Trade Only")}
             >
-              <Gem className="h-3.5 w-3.5" />
-              Collectibles
-            </Link>
+              <Gem className="h-3.5 w-3.5" /> <FrenchText text={"Collectibles"} /> </Link>
             <Link
               to="/trade/designers/instagram"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-xs font-body text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all"
             >
-              <Instagram className="h-3.5 w-3.5" />
-              IG Audit
-            </Link>
+              <Instagram className="h-3.5 w-3.5" /> <FrenchText text={"IG Audit"} /> </Link>
           </div>
         </div>
 
@@ -2881,7 +2810,7 @@ const TradeDesignersAdmin = () => {
           <div className="relative max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name or specialty…"
+              placeholder={frenchCopy("Search by name or specialty…")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -2899,9 +2828,7 @@ const TradeDesignersAdmin = () => {
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:text-foreground"
               }`}
-            >
-              All
-            </button>
+            > <FrenchText text={"All"} /> </button>
             {ALPHABET.map((letter) => {
               const count = letterCounts[letter] || 0;
               return (
@@ -2935,7 +2862,7 @@ const TradeDesignersAdmin = () => {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-8 text-center">No designers match your search.</p>
+          <p className="text-sm text-muted-foreground py-8 text-center"><FrenchText text={"No designers match your search."} /></p>
         ) : (
           <div className="space-y-1">
             {visibleDesigners.map((d) => {
@@ -2975,19 +2902,16 @@ const TradeDesignersAdmin = () => {
                       <div className="flex items-center gap-2">
                         <span className="font-display text-sm truncate">{d.display_name || d.name}</span>
                         <Badge variant={d.is_published ? "default" : "secondary"} className="text-[10px] px-1.5 py-0">
-                          {d.is_published ? "Published" : "Draft"}
+                          {d.is_published ? frenchCopy("Published") : frenchCopy("Draft")}
                         </Badge>
                         {(picksCountMap[d.id]?.total ?? 0) > 0 && (
                           <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-mono">
-                            {picksCountMap[d.id].public} public
-                            {(picksCountMap[d.id].tradeOnly ?? 0) > 0 &&
+                            {picksCountMap[d.id].public} <FrenchText text={"public"} /> {(picksCountMap[d.id].tradeOnly ?? 0) > 0 &&
                               ` · ${picksCountMap[d.id].tradeOnly} trade-only`}
                           </Badge>
                         )}
                         {dirty && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-secondary text-secondary">
-                            Unsaved
-                          </Badge>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-secondary text-secondary"> <FrenchText text={"Unsaved"} /> </Badge>
                         )}
                         {slugHealthMap.get(d.id) && (
                           <SlugHealthBadge
@@ -3006,7 +2930,7 @@ const TradeDesignersAdmin = () => {
                   {isOpen && (
                     <div className="border-t border-border px-4 py-4 space-y-4 bg-muted/10">
                       <div>
-                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Biography</label>
+                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"><FrenchText text={"Biography"} /></label>
                         <BiographyToolbar
                           textareaId={`bio-editor-${d.id}`}
                           value={getField(d.id, "biography")}
@@ -3022,7 +2946,7 @@ const TradeDesignersAdmin = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Philosophy / Pull-quote</label>
+                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"><FrenchText text={"Philosophy / Pull-quote"} /></label>
                         <Textarea
                           value={getField(d.id, "philosophy")}
                           onChange={(e) => setField(d.id, "philosophy", e.target.value)}
@@ -3032,7 +2956,7 @@ const TradeDesignersAdmin = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Specialty</label>
+                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"><FrenchText text={"Specialty"} /></label>
                         <Input
                           value={getField(d.id, "specialty")}
                           onChange={(e) => setField(d.id, "specialty", e.target.value)}
@@ -3046,9 +2970,8 @@ const TradeDesignersAdmin = () => {
                         const raw = edited ? editBuffer[d.id]!.max_trade_discount : d.max_trade_discount;
                         return (
                           <div>
-                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                              Maximum Eligible Trade Discount (%){" "}
-                              <span className="normal-case font-normal">(optional — caps the tier discount for this supplier)</span>
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"> <FrenchText text={"Maximum Eligible Trade Discount (%)"} />{" "}
+                              <span className="normal-case font-normal"><FrenchText text={"(optional — caps the tier discount for this supplier)"} /></span>
                             </label>
                             <Input
                               type="number"
@@ -3056,7 +2979,7 @@ const TradeDesignersAdmin = () => {
                               max={100}
                               step={0.5}
                               inputMode="decimal"
-                              placeholder="No cap"
+                              placeholder={frenchCopy("No cap")}
                               value={raw === null || raw === undefined ? "" : String(raw)}
                               onChange={(e) => {
                                 const v = e.target.value.trim();
@@ -3079,15 +3002,14 @@ const TradeDesignersAdmin = () => {
                         const currentHero = (heroEdited ? editBuffer[d.id]!.hero_image_url : d.hero_image_url) || "";
                         return (
                           <div>
-                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                              Hero Image <span className="normal-case font-normal">(optional — overrides card image for the profile hero)</span>
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"> <FrenchText text={"Hero Image"} /> <span className="normal-case font-normal"><FrenchText text={"(optional — overrides card image for the profile hero)"} /></span>
                             </label>
                             <div className="mt-2 flex items-start gap-3">
                               <div className="w-32 h-20 rounded border border-border bg-muted overflow-hidden shrink-0 flex items-center justify-center">
                                 {currentHero ? (
-                                  <img src={currentHero} alt="Hero preview" className="w-full h-full object-cover" />
+                                  <img src={currentHero} alt={frenchCopy("Hero preview")} className="w-full h-full object-cover" />
                                 ) : (
-                                  <span className="text-[10px] text-muted-foreground text-center px-2">No hero set — card image will be used</span>
+                                  <span className="text-[10px] text-muted-foreground text-center px-2"><FrenchText text={"No hero set — card image will be used"} /></span>
                                 )}
                               </div>
                               <div className="flex-1 space-y-2">
@@ -3105,20 +3027,16 @@ const TradeDesignersAdmin = () => {
                                       type="button"
                                       onClick={() => setField(d.id, "hero_image_url", null)}
                                       className="text-xs font-body text-destructive hover:text-destructive/80 transition-colors px-2 py-1"
-                                    >
-                                      Clear hero
-                                    </button>
+                                    > <FrenchText text={"Clear hero"} /> </button>
                                   )}
                                 </div>
                                 <Input
                                   value={currentHero}
                                   onChange={(e) => setField(d.id, "hero_image_url", e.target.value || null)}
-                                  placeholder="Or paste an absolute Cloudinary/Supabase URL…"
+                                  placeholder={frenchCopy("Or paste an absolute Cloudinary/Supabase URL…")}
                                   className="font-mono text-xs"
                                 />
-                                <p className="text-[10px] text-muted-foreground">
-                                  Remember to click <span className="font-medium">Save</span> at the top of the row to persist changes.
-                                </p>
+                                <p className="text-[10px] text-muted-foreground"> <FrenchText text={"Remember to click"} /> <span className="font-medium"><FrenchText text={"Save"} /></span> <FrenchText text={"at the top of the row to persist changes."} /> </p>
                               </div>
                             </div>
                           </div>
@@ -3127,8 +3045,7 @@ const TradeDesignersAdmin = () => {
 
                       {/* Editorial Media */}
                       <div>
-                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                          Editorial Media <span className="normal-case font-normal">(images, YouTube/Vimeo links, or MP4 URLs — shown between biography paragraphs)</span>
+                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"> <FrenchText text={"Editorial Media"} /> <span className="normal-case font-normal"><FrenchText text={"(images, YouTube/Vimeo links, or MP4 URLs — shown between biography paragraphs)"} /></span>
                         </label>
                         <div className="mt-2 space-y-3">
                           {((editBuffer[d.id]?.biography_images ?? d.biography_images) || []).map((entry: string, idx: number) => {
@@ -3175,7 +3092,7 @@ const TradeDesignersAdmin = () => {
                                 {posterUrl ? (
                                   <img src={posterUrl} alt="" className="w-16 h-16 object-cover rounded shrink-0 bg-muted" />
                                 ) : isVideo ? (
-                                  <div className="w-16 h-16 rounded shrink-0 bg-muted flex items-center justify-center text-muted-foreground text-[9px] font-medium">▶ Video</div>
+                                  <div className="w-16 h-16 rounded shrink-0 bg-muted flex items-center justify-center text-muted-foreground text-[9px] font-medium"><FrenchText text={"▶ Video"} /></div>
                                 ) : rawUrl.startsWith("http") ? (
                                   <img src={rawUrl} alt="" className="w-16 h-16 object-cover rounded shrink-0 bg-muted" />
                                 ) : (
@@ -3185,7 +3102,7 @@ const TradeDesignersAdmin = () => {
                                   <Input
                                     value={rawUrl}
                                     onChange={(e) => updateEntry(e.target.value, caption)}
-                                    placeholder="Media URL (https://...jpg or video link)"
+                                    placeholder={frenchCopy("Media URL (https://...jpg or video link)")}
                                     className="text-xs font-mono"
                                   />
                                   <input
@@ -3195,14 +3112,14 @@ const TradeDesignersAdmin = () => {
                                     autoCorrect="off"
                                     autoCapitalize="words"
                                     className="w-full pb-1 border-b border-border bg-transparent font-body text-xs text-foreground outline-hidden focus:border-foreground transition-colors"
-                                    placeholder="Caption (e.g. Designer Name, 'Title', 2025)"
+                                    placeholder={frenchCopy("Caption (e.g. Designer Name, 'Title', 2025)")}
                                   />
                                   {isVideo && (
                                     <div className="flex items-center gap-2">
                                       <Input
                                         value={posterUrl}
                                         onChange={(e) => updatePoster(e.target.value)}
-                                        placeholder="Cover image URL (Instagram/Vimeo/MP4 — shown before play)"
+                                        placeholder={frenchCopy("Cover image URL (Instagram/Vimeo/MP4 — shown before play)")}
                                         className="text-[11px] font-mono flex-1"
                                       />
                                       <CloudUpload
@@ -3215,7 +3132,7 @@ const TradeDesignersAdmin = () => {
                                   )}
                                   <button
                                     type="button"
-                                    title="Insert this media into biography text at cursor position"
+                                    title={frenchCopy("Insert this media into biography text at cursor position")}
                                     className="font-body text-[10px] text-primary/70 hover:text-primary transition-colors"
                                     onClick={() => {
                                       const ta = document.getElementById(`bio-editor-${d.id}`) as HTMLTextAreaElement | null;
@@ -3227,24 +3144,22 @@ const TradeDesignersAdmin = () => {
                                       setField(d.id, "biography", newBio);
                                       requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(pos + insertion.length, pos + insertion.length); });
                                     }}
-                                  >
-                                    ↳ Insert in biography
-                                  </button>
+                                  > <FrenchText text={"↳ Insert in biography"} /> </button>
                                 </div>
                                 <div className="flex shrink-0 flex-col gap-1">
                                   <Button type="button" variant="ghost" size="icon" className="h-8 w-8"
-                                    title="Move media up" aria-label={`Move editorial media ${idx + 1} up`}
+                                    title={frenchCopy("Move media up")} aria-label={`Move editorial media ${idx + 1} up`}
                                     disabled={idx === 0} onClick={() => moveMedia(-1)}>
                                     <ArrowUp className="h-4 w-4" />
                                   </Button>
                                   <Button type="button" variant="ghost" size="icon" className="h-8 w-8"
-                                    title="Move media down" aria-label={`Move editorial media ${idx + 1} down`}
+                                    title={frenchCopy("Move media down")} aria-label={`Move editorial media ${idx + 1} down`}
                                     disabled={idx === ((editBuffer[d.id]?.biography_images ?? d.biography_images) || []).length - 1}
                                     onClick={() => moveMedia(1)}>
                                     <ArrowDown className="h-4 w-4" />
                                   </Button>
                                   <Button type="button" variant="ghost" size="icon"
-                                    title="Remove media" aria-label={`Remove editorial media ${idx + 1}`}
+                                    title={frenchCopy("Remove media")} aria-label={`Remove editorial media ${idx + 1}`}
                                     className="h-8 w-8 text-muted-foreground hover:text-destructive"
                                     onClick={() => {
                                       const imgs = [...((editBuffer[d.id]?.biography_images ?? d.biography_images) || [])];
@@ -3265,9 +3180,7 @@ const TradeDesignersAdmin = () => {
                               setField(d.id, "biography_images", imgs);
                             }}
                           >
-                            <Plus className="w-3.5 h-3.5 mr-1" />
-                            Add Media
-                          </Button>
+                            <Plus className="w-3.5 h-3.5 mr-1" /> <FrenchText text={"Add Media"} /> </Button>
                           <BulkUrlPaste
                             label="Bulk paste media URLs"
                             storageKey={`designer-media:${d.id}`}
@@ -3292,36 +3205,30 @@ const TradeDesignersAdmin = () => {
                       {/* Instagram Handle */}
                       <div>
                         <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                          <Instagram className="w-3.5 h-3.5" />
-                          Instagram Handle
-                        </label>
+                          <Instagram className="w-3.5 h-3.5" /> <FrenchText text={"Instagram Handle"} /> </label>
                         <Input
                           value={(editBuffer[d.id]?.instagram_handle ?? d.instagram_handle) || ""}
                           onChange={(e) => setField(d.id, "instagram_handle", e.target.value || null)}
-                          placeholder="@handle (e.g. @achille_salvagni)"
+                          placeholder={frenchCopy("@handle (e.g. @achille_salvagni)")}
                           className="mt-1 text-sm font-mono"
                         />
                         <Input
                           value={(editBuffer[d.id]?.instagram_handle_2 ?? d.instagram_handle_2) || ""}
                           onChange={(e) => setField(d.id, "instagram_handle_2", e.target.value || null)}
-                          placeholder="Second handle (optional)"
+                          placeholder={frenchCopy("Second handle (optional)")}
                           className="mt-1 text-sm font-mono"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                          Parent Badge Override
-                        </label>
+                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider"> <FrenchText text={"Parent Badge Override"} /> </label>
                         <Input
                           value={(editBuffer[d.id]?.parent_badge_label ?? d.parent_badge_label) || ""}
                           onChange={(e) => setField(d.id, "parent_badge_label", e.target.value || null)}
-                          placeholder='e.g. "Edition by MSE" or "REEDITION by Ecart" (leave blank for default)'
+                          placeholder={frenchCopy("e.g. \"Edition by MSE\" or \"REEDITION by Ecart\" (leave blank for default)")}
                           className="mt-1 text-sm"
                         />
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          Overrides the auto-generated parent-brand badge shown on the public profile.
-                        </p>
+                        <p className="text-[10px] text-muted-foreground mt-1"> <FrenchText text={"Overrides the auto-generated parent-brand badge shown on the public profile."} /> </p>
                       </div>
 
 
@@ -3362,16 +3269,16 @@ const TradeDesignersAdmin = () => {
                           />
                           <span className="text-xs text-muted-foreground">
                             {getField(d.id, "is_published") ? (
-                              <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> Published</span>
+                              <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> <FrenchText text={"Published"} /></span>
                             ) : (
-                              <span className="flex items-center gap-1"><EyeOff className="w-3 h-3" /> Draft</span>
+                              <span className="flex items-center gap-1"><EyeOff className="w-3 h-3" /> <FrenchText text={"Draft"} /></span>
                             )}
                           </span>
                         </div>
 
                         <div
                           className="flex items-center gap-2 pl-3 border-l border-border/60"
-                          title="When ON, this maker's profile and directory entry stay inside the Trade Program. Each product's own PUBLIC / TRADE ONLY control decides its public visibility independently."
+                          title={frenchCopy("When ON, this maker's profile and directory entry stay inside the Trade Program. Each product's own PUBLIC / TRADE ONLY control decides its public visibility independently.")}
                         >
                           <Switch
                             checked={getField(d.id, "trade_only") as unknown as boolean}
@@ -3379,9 +3286,9 @@ const TradeDesignersAdmin = () => {
                           />
                           <span className="text-xs text-muted-foreground">
                             {getField(d.id, "trade_only") ? (
-                              <span className="flex items-center gap-1 text-primary">🔒 Trade-only</span>
+                              <span className="flex items-center gap-1 text-primary"><FrenchText text={"🔒 Trade-only"} /></span>
                             ) : (
-                              <span className="flex items-center gap-1">Public + Trade</span>
+                              <span className="flex items-center gap-1"><FrenchText text={"Public + Trade"} /></span>
                             )}
                           </span>
                         </div>
@@ -3399,25 +3306,20 @@ const TradeDesignersAdmin = () => {
                                   return next;
                                 })
                               }
-                            >
-                              Discard
-                            </Button>
+                            > <FrenchText text={"Discard"} /> </Button>
                           )}
                           <Button
                             size="sm"
                             disabled={!dirty || saveMutation.isPending}
                             onClick={() => saveMutation.mutate({ id: d.id, updates: editBuffer[d.id] })}
                           >
-                            <Save className="w-3.5 h-3.5 mr-1.5" />
-                            Save
-                          </Button>
+                            <Save className="w-3.5 h-3.5 mr-1.5" /> <FrenchText text={"Save"} /> </Button>
                           <a
                             href={`/designers/${d.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
-                          >
-                            Preview <ExternalLink className="w-3 h-3" />
+                          > <FrenchText text={"Preview"} /> <ExternalLink className="w-3 h-3" />
                           </a>
                         </div>
                       </div>
@@ -3429,8 +3331,7 @@ const TradeDesignersAdmin = () => {
                           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                         >
                           <BookOpen className="w-3.5 h-3.5" />
-                          {previewId === d.id ? "Hide" : "Show"} Biography Preview
-                        </button>
+                          {previewId === d.id ? frenchCopy("Hide") : frenchCopy("Show")} <FrenchText text={"Biography Preview"} /> </button>
 
                         {previewId === d.id && (
                           <PreviewWithDuplicateCheck designer={d} editBuffer={editBuffer} previewMobile={previewMobile} previewDebug={previewDebug} getField={getField} />
@@ -3447,9 +3348,7 @@ const TradeDesignersAdmin = () => {
                   type="button"
                   variant="outline"
                   onClick={() => setVisibleRowCount((count) => count + INITIAL_DESIGNER_ROWS)}
-                >
-                  Load more designers ({filtered.length - visibleDesigners.length} remaining)
-                </Button>
+                > <FrenchText text={"Load more designers ("} />{filtered.length - visibleDesigners.length} <FrenchText text={"remaining)"} /> </Button>
               </div>
             )}
           </div>

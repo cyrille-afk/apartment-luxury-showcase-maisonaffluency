@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,26 +53,18 @@ export default function TradeAdminPartnershipInquiries() {
     <div className="max-w-4xl space-y-4">
       <div className="flex items-center gap-2">
         <Inbox className="h-4 w-4 text-muted-foreground" />
-        <h1 className="font-display text-base text-foreground">
-          Partnership Inquiries
-        </h1>
-        <span className="font-body text-[10px] text-muted-foreground">
-          Developer-partnership messages from the pitch page
-        </span>
+        <h1 className="font-display text-base text-foreground"> <FrenchText text={"Partnership Inquiries"} /> </h1>
+        <span className="font-body text-[10px] text-muted-foreground"> <FrenchText text={"Developer-partnership messages from the pitch page"} /> </span>
       </div>
 
       {isLoading && (
-        <p className="font-body text-[11px] text-muted-foreground">Loading…</p>
+        <p className="font-body text-[11px] text-muted-foreground"><FrenchText text={"Loading…"} /></p>
       )}
       {error && (
-        <p className="font-body text-[11px] text-destructive">
-          Partnership inquiries could not be loaded. Please reload the page.
-        </p>
+        <p className="font-body text-[11px] text-destructive"> <FrenchText text={"Partnership inquiries could not be loaded. Please reload the page."} /> </p>
       )}
       {!isLoading && !error && (data?.length ?? 0) === 0 && (
-        <p className="font-body text-[11px] text-muted-foreground">
-          No partnership inquiries yet.
-        </p>
+        <p className="font-body text-[11px] text-muted-foreground"> <FrenchText text={"No partnership inquiries yet."} /> </p>
       )}
 
       {(data ?? []).map((row) => (

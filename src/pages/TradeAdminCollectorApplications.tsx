@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -38,6 +39,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default function TradeAdminCollectorApplications() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -123,7 +125,7 @@ export default function TradeAdminCollectorApplications() {
       queryClient.invalidateQueries({ queryKey: ["admin-collector-apps"] });
     },
     onError: (e: any) => {
-      toast({ title: "Update failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Update failed"), description: e.message, variant: "destructive" });
     },
   });
 
@@ -140,7 +142,7 @@ export default function TradeAdminCollectorApplications() {
   return (
     <>
       <Helmet>
-        <title>Collector Applications — Admin — Maison Affluency</title>
+        <title>{frenchCopy("Collector Applications — Admin — Maison Affluency")}</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
@@ -148,11 +150,9 @@ export default function TradeAdminCollectorApplications() {
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2">
             <UserCheck className="h-5 w-5 text-primary" />
-            <h1 className="font-display text-2xl text-foreground">Private Collector Applications</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Private Collector Applications"} /></h1>
           </div>
-          <p className="font-body text-sm text-muted-foreground">
-            Review and approve or reject collector applications. Approving grants the collector role automatically.
-          </p>
+          <p className="font-body text-sm text-muted-foreground"> <FrenchText text={"Review and approve or reject collector applications. Approving grants the collector role automatically."} /> </p>
         </div>
 
         {/* Filters */}
@@ -183,7 +183,7 @@ export default function TradeAdminCollectorApplications() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, email, occupation…"
+            placeholder={frenchCopy("Search name, email, occupation…")}
             className="ml-auto min-w-[240px] px-3 py-1.5 rounded-md border border-border bg-background text-sm font-body focus:outline-hidden focus:border-foreground/40"
           />
         </div>
@@ -192,11 +192,9 @@ export default function TradeAdminCollectorApplications() {
           {/* List */}
           <div className="border border-border rounded-md overflow-hidden">
             {isLoading ? (
-              <div className="p-8 text-center font-body text-sm text-muted-foreground">Loading…</div>
+              <div className="p-8 text-center font-body text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>
             ) : filtered.length === 0 ? (
-              <div className="p-8 text-center font-body text-sm text-muted-foreground">
-                No applications match this filter.
-              </div>
+              <div className="p-8 text-center font-body text-sm text-muted-foreground"> <FrenchText text={"No applications match this filter."} /> </div>
             ) : (
               <ul className="divide-y divide-border max-h-[70vh] overflow-y-auto">
                 {filtered.map((r) => (
@@ -243,9 +241,7 @@ export default function TradeAdminCollectorApplications() {
           {/* Detail */}
           <div className="border border-border rounded-md p-5">
             {!selected ? (
-              <div className="h-full flex items-center justify-center text-center font-body text-sm text-muted-foreground min-h-[300px]">
-                Select an application to review
-              </div>
+              <div className="h-full flex items-center justify-center text-center font-body text-sm text-muted-foreground min-h-[300px]"> <FrenchText text={"Select an application to review"} /> </div>
             ) : (
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3">
@@ -296,8 +292,7 @@ export default function TradeAdminCollectorApplications() {
                 />
 
                 {selected.reviewed_at && (
-                  <p className="font-body text-[11px] text-muted-foreground">
-                    Last reviewed {formatDistanceToNow(new Date(selected.reviewed_at), { addSuffix: true })}
+                  <p className="font-body text-[11px] text-muted-foreground"> <FrenchText text={"Last reviewed"} /> {formatDistanceToNow(new Date(selected.reviewed_at), { addSuffix: true })}
                   </p>
                 )}
 
@@ -308,25 +303,19 @@ export default function TradeAdminCollectorApplications() {
                     onClick={() => updateStatus.mutate({ id: selected.id, status: "approved", row: selected })}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 text-white font-body text-xs uppercase tracking-[0.1em] hover:bg-emerald-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Approve
-                  </button>
+                    <CheckCircle2 className="h-3.5 w-3.5" /> <FrenchText text={"Approve"} /> </button>
                   <button
                     disabled={updateStatus.isPending || selected.status === "rejected"}
                     onClick={() => updateStatus.mutate({ id: selected.id, status: "rejected", row: selected })}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-destructive/40 text-destructive font-body text-xs uppercase tracking-[0.1em] hover:bg-destructive/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <XCircle className="h-3.5 w-3.5" />
-                    Reject
-                  </button>
+                    <XCircle className="h-3.5 w-3.5" /> <FrenchText text={"Reject"} /> </button>
                   {selected.status !== "pending" && (
                     <button
                       disabled={updateStatus.isPending}
                       onClick={() => updateStatus.mutate({ id: selected.id, status: "pending", row: selected })}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border text-muted-foreground font-body text-xs uppercase tracking-[0.1em] hover:text-foreground transition-colors disabled:opacity-40"
-                    >
-                      Reset to pending
-                    </button>
+                    > <FrenchText text={"Reset to pending"} /> </button>
                   )}
                 </div>
               </div>

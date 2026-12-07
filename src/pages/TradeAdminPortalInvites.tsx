@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ function randomCode(): string {
 }
 
 export default function TradeAdminPortalInvites() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -77,11 +79,11 @@ export default function TradeAdminPortalInvites() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast({ title: "Invite created" });
+      toast({ title: frenchCopy("Invite created") });
       setForm((f) => ({ ...f, code: randomCode(), invited_name: "", invited_company: "", notes: "" }));
       qc.invalidateQueries({ queryKey: ["portal-invites"] });
     },
-    onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: frenchCopy("Failed"), description: e.message, variant: "destructive" }),
   });
 
   const toggleMut = useMutation({
@@ -100,29 +102,25 @@ export default function TradeAdminPortalInvites() {
 
   return (
     <div className="p-6 md:p-8 space-y-8">
-      <Helmet><title>Portal Invites · Admin</title></Helmet>
+      <Helmet><title>{frenchCopy("Portal Invites · Admin")}</title></Helmet>
 
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-serif text-2xl text-foreground">China Portal · Invitation Codes</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Issue single-use codes for individual recipients or campaign codes with a redemption cap.
-          </p>
+          <h1 className="font-serif text-2xl text-foreground"><FrenchText text={"China Portal · Invitation Codes"} /></h1>
+          <p className="text-sm text-muted-foreground mt-1"> <FrenchText text={"Issue single-use codes for individual recipients or campaign codes with a redemption cap."} /> </p>
         </div>
         <a
           href="/trade/admin/cn-briefs"
           className="text-xs px-3 py-1.5 rounded-md border border-accent/60 text-accent bg-accent/5 hover:bg-accent/10 transition-colors font-body whitespace-nowrap"
-        >
-          → Director Briefs
-        </a>
+        > <FrenchText text={"→ Director Briefs"} /> </a>
       </div>
 
       {/* Create form */}
       <div className="rounded-lg border border-border bg-card p-6 space-y-4">
-        <h2 className="text-sm uppercase tracking-widest text-muted-foreground">New invitation</h2>
+        <h2 className="text-sm uppercase tracking-widest text-muted-foreground"><FrenchText text={"New invitation"} /></h2>
         <div className="grid md:grid-cols-3 gap-4">
           <div>
-            <label className="text-xs text-muted-foreground">Code</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Code"} /></label>
             <div className="flex gap-2">
               <input
                 value={form.code}
@@ -139,18 +137,18 @@ export default function TradeAdminPortalInvites() {
             </div>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Type</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Type"} /></label>
             <select
               value={form.code_type}
               onChange={(e) => setForm({ ...form, code_type: e.target.value as any })}
               className="w-full bg-background border border-border rounded px-3 py-2 text-sm"
             >
-              <option value="single_use">Single-use</option>
-              <option value="campaign">Campaign (multi-use)</option>
+              <option value="single_use"><FrenchText text={"Single-use"} /></option>
+              <option value="campaign"><FrenchText text={"Campaign (multi-use)"} /></option>
             </select>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Max uses</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Max uses"} /></label>
             <input
               type="number"
               min={1}
@@ -161,7 +159,7 @@ export default function TradeAdminPortalInvites() {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Invited name</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Invited name"} /></label>
             <input
               value={form.invited_name}
               onChange={(e) => setForm({ ...form, invited_name: e.target.value })}
@@ -169,7 +167,7 @@ export default function TradeAdminPortalInvites() {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Company / Studio</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Company / Studio"} /></label>
             <input
               value={form.invited_company}
               onChange={(e) => setForm({ ...form, invited_company: e.target.value })}
@@ -177,16 +175,16 @@ export default function TradeAdminPortalInvites() {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Campaign name</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Campaign name"} /></label>
             <input
               value={form.campaign_name}
               onChange={(e) => setForm({ ...form, campaign_name: e.target.value })}
               className="w-full bg-background border border-border rounded px-3 py-2 text-sm"
-              placeholder="e.g. Design Shanghai 2026"
+              placeholder={frenchCopy("e.g. Design Shanghai 2026")}
             />
           </div>
           <div className="md:col-span-2">
-            <label className="text-xs text-muted-foreground">Notes (internal)</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Notes (internal)"} /></label>
             <input
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -194,7 +192,7 @@ export default function TradeAdminPortalInvites() {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Expires at</label>
+            <label className="text-xs text-muted-foreground"><FrenchText text={"Expires at"} /></label>
             <input
               type="date"
               value={form.expires_at}
@@ -208,8 +206,7 @@ export default function TradeAdminPortalInvites() {
           disabled={createMut.isPending}
           className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded text-sm hover:opacity-90 disabled:opacity-50"
         >
-          <Plus className="h-4 w-4" /> Create invite
-        </button>
+          <Plus className="h-4 w-4" /> <FrenchText text={"Create invite"} /> </button>
       </div>
 
       {/* List */}
@@ -217,19 +214,19 @@ export default function TradeAdminPortalInvites() {
         <table className="w-full text-sm">
           <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
-              <th className="text-left px-4 py-3">Code</th>
-              <th className="text-left px-4 py-3">Type</th>
-              <th className="text-left px-4 py-3">Uses</th>
-              <th className="text-left px-4 py-3">Invitee</th>
-              <th className="text-left px-4 py-3">Expires</th>
-              <th className="text-left px-4 py-3">Created</th>
-              <th className="text-left px-4 py-3">Status</th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Code"} /></th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Type"} /></th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Uses"} /></th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Invitee"} /></th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Expires"} /></th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Created"} /></th>
+              <th className="text-left px-4 py-3"><FrenchText text={"Status"} /></th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
             {isLoading && (
-              <tr><td className="p-6 text-muted-foreground" colSpan={8}>Loading…</td></tr>
+              <tr><td className="p-6 text-muted-foreground" colSpan={8}><FrenchText text={"Loading…"} /></td></tr>
             )}
             {rows?.map((r) => {
               const exhausted = r.uses_count >= r.max_uses;
@@ -263,12 +260,11 @@ export default function TradeAdminPortalInvites() {
                     {!r.is_active || exhausted || expired ? (
                       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                         <Ban className="h-3 w-3" />
-                        {expired ? "Expired" : exhausted ? "Used up" : "Disabled"}
+                        {expired ? frenchCopy("Expired") : exhausted ? frenchCopy("Used up") : frenchCopy("Disabled")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-xs text-emerald-500">
-                        <CheckCircle2 className="h-3 w-3" /> Active
-                      </span>
+                        <CheckCircle2 className="h-3 w-3" /> <FrenchText text={"Active"} /> </span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -278,15 +274,13 @@ export default function TradeAdminPortalInvites() {
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs px-2 py-1 border border-border rounded hover:bg-muted"
-                        title="Open the Mandarin concierge with this invite's name (does not consume the code)"
-                      >
-                        Preview CN
-                      </a>
+                        title={frenchCopy("Open the Mandarin concierge with this invite's name (does not consume the code)")}
+                      > <FrenchText text={"Preview CN"} /> </a>
                       <button
                         onClick={() => toggleMut.mutate(r)}
                         className="text-xs px-2 py-1 border border-border rounded hover:bg-muted"
                       >
-                        {r.is_active ? "Disable" : "Enable"}
+                        {r.is_active ? frenchCopy("Disable") : frenchCopy("Enable")}
                       </button>
                     </div>
                   </td>
@@ -294,7 +288,7 @@ export default function TradeAdminPortalInvites() {
               );
             })}
             {!isLoading && rows?.length === 0 && (
-              <tr><td className="p-6 text-muted-foreground" colSpan={8}>No invitations yet.</td></tr>
+              <tr><td className="p-6 text-muted-foreground" colSpan={8}><FrenchText text={"No invitations yet."} /></td></tr>
             )}
           </tbody>
         </table>

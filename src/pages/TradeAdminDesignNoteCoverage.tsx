@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { Link, Navigate } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ export const isHomePageUrl = (u?: string) => {
 };
 
 function SourceCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
+  const frenchCopy = useFrenchCopy();
   const [editing, setEditing] = useState<number | null>(null);
   const [val, setVal] = useState("");
   const [err, setErr] = useState("");
@@ -44,8 +46,8 @@ function SourceCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
       {row.sources.filter((s) => s.url).map((s, i) => editing === i ? (
         <div key={i} className="flex gap-1">
           <Input autoFocus className="h-7 text-xs min-w-[260px]" value={val} onChange={(e) => setVal(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && save(i)} placeholder="https://maker.com/product/…" />
-          <Button size="sm" className="h-7" onClick={() => save(i)}>Save</Button>
+            onKeyDown={(e) => e.key === "Enter" && save(i)} placeholder={frenchCopy("https://maker.com/product/…")} />
+          <Button size="sm" className="h-7" onClick={() => save(i)}><FrenchText text={"Save"} /></Button>
           <Button size="sm" variant="ghost" className="h-7" onClick={() => { setEditing(null); setErr(""); }}>✕</Button>
         </div>
       ) : (
@@ -54,8 +56,8 @@ function SourceCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
             className="underline truncate max-w-[220px]">{s.url!.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>
           {isHomePageUrl(s.url) && (
             <>
-              <span className="text-[10px] uppercase tracking-wide border border-destructive text-destructive px-1">Home page</span>
-              <button className="text-xs underline text-muted-foreground" onClick={() => { setEditing(i); setVal(s.url!); }}>Replace</button>
+              <span className="text-[10px] uppercase tracking-wide border border-destructive text-destructive px-1"><FrenchText text={"Home page"} /></span>
+              <button className="text-xs underline text-muted-foreground" onClick={() => { setEditing(i); setVal(s.url!); }}><FrenchText text={"Replace"} /></button>
             </>
           )}
         </div>
@@ -66,6 +68,7 @@ function SourceCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
 }
 
 export default function TradeAdminDesignNoteCoverage() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, rolesLoaded } = useAuth();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
@@ -153,10 +156,10 @@ export default function TradeAdminDesignNoteCoverage() {
     <div className="max-w-[1500px] mx-auto px-6 py-8 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl">Design Note Coverage</h1>
-          <p className="text-sm text-muted-foreground">Visible products with verified Form, Function, Texture and Colour notes.</p>
+          <h1 className="font-display text-2xl"><FrenchText text={"Design Note Coverage"} /></h1>
+          <p className="text-sm text-muted-foreground"><FrenchText text={"Visible products with verified Form, Function, Texture and Colour notes."} /></p>
         </div>
-        <Link to="/trade/admin/design-note-research" className="text-sm underline">Open research workspace</Link>
+        <Link to="/trade/admin/design-note-research" className="text-sm underline"><FrenchText text={"Open research workspace"} /></Link>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[["Products", all.length], ["All four notes", complete], ["Partial", all.length - complete - none], ["No notes", none]].map(([l, v]) => (
@@ -167,13 +170,13 @@ export default function TradeAdminDesignNoteCoverage() {
         ))}
       </div>
       <div className="flex flex-wrap gap-2 items-center">
-        <Input className="max-w-xs" placeholder="Search product or designer" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input className="max-w-xs" placeholder={frenchCopy("Search product or designer")} value={q} onChange={(e) => setQ(e.target.value)} />
         {(["all", "complete", "partial", "none", "home"] as const).map((f) => (
           <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
             {f === "home" ? `home-page citations (${all.filter((r) => r.sources.some((x) => isHomePageUrl(x.url))).length})` : f}
           </Button>
         ))}
-        <span className="text-xs text-muted-foreground px-1">missing:</span>
+        <span className="text-xs text-muted-foreground px-1"><FrenchText text={"missing:"} /></span>
         {FIELDS.map((f) => {
           const n = all.filter((r) => !r.fields[f]).length;
           return (
@@ -182,17 +185,17 @@ export default function TradeAdminDesignNoteCoverage() {
             </Button>
           );
         })}
-        <span className="text-xs text-muted-foreground ml-auto">{rows.length} shown</span>
+        <span className="text-xs text-muted-foreground ml-auto">{rows.length} <FrenchText text={"shown"} /></span>
       </div>
       <div className="flex flex-wrap gap-2 items-center">
-        <span className="text-xs text-muted-foreground">sort:</span>
+        <span className="text-xs text-muted-foreground"><FrenchText text={"sort:"} /></span>
         {([["most-missing", "most missing first"], ["least-missing", "least missing first"], ["title", "A–Z"]] as const).map(([k, l]) => (
           <Button key={k} size="sm" variant={sort === k ? "default" : "outline"} onClick={() => setSort(k)}>{l}</Button>
         ))}
-        <span className="text-xs text-muted-foreground ml-4">{sel.size} selected</span>
-        <Button size="sm" variant="outline" disabled={!sel.size || busy} onClick={() => setPending("draft")}>Assign for research</Button>
-        <Button size="sm" variant="outline" disabled={!sel.size || busy} onClick={() => setPending("needs_review")}>Mark needs review</Button>
-        {sel.size > 0 && <Button size="sm" variant="ghost" onClick={() => setSel(new Set())}>Clear</Button>}
+        <span className="text-xs text-muted-foreground ml-4">{sel.size} <FrenchText text={"selected"} /></span>
+        <Button size="sm" variant="outline" disabled={!sel.size || busy} onClick={() => setPending("draft")}><FrenchText text={"Assign for research"} /></Button>
+        <Button size="sm" variant="outline" disabled={!sel.size || busy} onClick={() => setPending("needs_review")}><FrenchText text={"Mark needs review"} /></Button>
+        {sel.size > 0 && <Button size="sm" variant="ghost" onClick={() => setSel(new Set())}><FrenchText text={"Clear"} /></Button>}
         {msg && <span className="text-xs text-muted-foreground">{msg}</span>}
       </div>
       {pending && (() => {
@@ -200,11 +203,11 @@ export default function TradeAdminDesignNoteCoverage() {
         const skipped = list.filter((r) => r.status === "published").length;
         const changed = list.filter((r) => !changeFor(r, pending).startsWith("skipped") && !changeFor(r, pending).startsWith("no change")).length;
         return (
-          <div className="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-4" role="dialog" aria-label="Confirm bulk action">
+          <div className="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-4" role="dialog" aria-label={frenchCopy("Confirm bulk action")}>
             <div className="bg-card border border-border max-w-2xl w-full max-h-[80vh] flex flex-col">
               <div className="p-4 border-b border-border">
-                <h2 className="font-display text-lg">{pending === "draft" ? "Assign for research" : "Mark needs review"}</h2>
-                <p className="text-sm text-muted-foreground">{list.length} selected · {changed} will change · {list.length - changed - skipped} unchanged · {skipped} published skipped</p>
+                <h2 className="font-display text-lg">{pending === "draft" ? frenchCopy("Assign for research") : frenchCopy("Mark needs review")}</h2>
+                <p className="text-sm text-muted-foreground">{list.length} <FrenchText text={"selected ·"} /> {changed} <FrenchText text={"will change ·"} /> {list.length - changed - skipped} <FrenchText text={"unchanged ·"} /> {skipped} <FrenchText text={"published skipped"} /></p>
               </div>
               <ul className="overflow-y-auto p-4 space-y-1 text-sm">
                 {list.map((r) => (
@@ -215,22 +218,22 @@ export default function TradeAdminDesignNoteCoverage() {
                 ))}
               </ul>
               <div className="p-4 border-t border-border flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setPending(null)}>Cancel</Button>
-                <Button disabled={busy || !changed} onClick={() => bulk(pending)}>Confirm ({changed})</Button>
+                <Button variant="outline" onClick={() => setPending(null)}><FrenchText text={"Cancel"} /></Button>
+                <Button disabled={busy || !changed} onClick={() => bulk(pending)}><FrenchText text={"Confirm ("} />{changed})</Button>
               </div>
             </div>
           </div>
         );
       })()}
-      {isLoading ? <p className="text-sm">Loading…</p> : (
+      {isLoading ? <p className="text-sm"><FrenchText text={"Loading…"} /></p> : (
         <div className="overflow-x-auto border border-border">
           <table className="w-full text-sm">
             <thead className="bg-muted text-left">
               <tr>
-                <th className="p-2 w-8"><input type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && rows.every((r) => sel.has(r.pick_id))} onChange={(e) => setSel(e.target.checked ? new Set(rows.map((r) => r.pick_id)) : new Set())} /></th>
-                <th className="p-2">Product</th><th className="p-2">Designer</th>
+                <th className="p-2 w-8"><input type="checkbox" aria-label={frenchCopy("Select all shown")} checked={rows.length > 0 && rows.every((r) => sel.has(r.pick_id))} onChange={(e) => setSel(e.target.checked ? new Set(rows.map((r) => r.pick_id)) : new Set())} /></th>
+                <th className="p-2"><FrenchText text={"Product"} /></th><th className="p-2"><FrenchText text={"Designer"} /></th>
                 {FIELDS.map((f) => <th key={f} className="p-2 capitalize text-center">{f}</th>)}
-                <th className="p-2">Sources</th><th className="p-2">Status</th>
+                <th className="p-2"><FrenchText text={"Sources"} /></th><th className="p-2"><FrenchText text={"Status"} /></th>
               </tr>
             </thead>
             <tbody>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -88,6 +89,7 @@ function TagEditor({
 }
 
 export default function TradeAdminBulkFinishes() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -173,7 +175,7 @@ export default function TradeAdminBulkFinishes() {
       qc.invalidateQueries({ queryKey: ["admin-bulk-finishes"] });
     } catch (e: any) {
       toast({
-        title: "Save failed",
+        title: frenchCopy("Save failed"),
         description: e?.message ?? String(e),
         variant: "destructive",
       });
@@ -184,11 +186,11 @@ export default function TradeAdminBulkFinishes() {
 
   const applyBulk = () => {
     if (selected.size === 0) {
-      toast({ title: "Select at least one product", variant: "destructive" });
+      toast({ title: frenchCopy("Select at least one product"), variant: "destructive" });
       return;
     }
     if (bulkMode !== "replace" && bulkTags.length === 0) {
-      toast({ title: "Add at least one tag to apply", variant: "destructive" });
+      toast({ title: frenchCopy("Add at least one tag to apply"), variant: "destructive" });
       return;
     }
     setDrafts((prev) => {
@@ -212,7 +214,7 @@ export default function TradeAdminBulkFinishes() {
     });
     toast({
       title: `Queued ${bulkMode} on ${selected.size} product${selected.size > 1 ? "s" : ""}`,
-      description: "Review and click Save to persist.",
+      description: frenchCopy("Review and click Save to persist."),
     });
   };
 
@@ -233,7 +235,7 @@ export default function TradeAdminBulkFinishes() {
   return (
     <>
       <Helmet>
-        <title>Bulk Finishes & Fabrics — Trade Admin — Maison Affluency</title>
+        <title>{frenchCopy("Bulk Finishes & Fabrics — Trade Admin — Maison Affluency")}</title>
       </Helmet>
 
       <div className="max-w-7xl space-y-6">
@@ -242,31 +244,25 @@ export default function TradeAdminBulkFinishes() {
             to="/trade/admin/dashboard"
             className="inline-flex items-center gap-1 text-[11px] font-body uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-3 w-3" /> Admin Dashboard
-          </Link>
-          <h1 className="font-display text-2xl text-foreground mt-2">
-            Bulk Finishes & Fabrics
-          </h1>
-          <p className="font-body text-sm text-muted-foreground mt-1">
-            Edit <code>available_finishes</code> and <code>fabric_options</code>{" "}
-            across many trade products. Changes are staged locally — click{" "}
-            <strong>Save</strong> to persist.
-          </p>
+            <ArrowLeft className="h-3 w-3" /> <FrenchText text={"Admin Dashboard"} /> </Link>
+          <h1 className="font-display text-2xl text-foreground mt-2"> <FrenchText text={"Bulk Finishes & Fabrics"} /> </h1>
+          <p className="font-body text-sm text-muted-foreground mt-1"> <FrenchText text={"Edit"} /> <code><FrenchText text={"available_finishes"} /></code> <FrenchText text={"and"} /> <code><FrenchText text={"fabric_options"} /></code>{" "} <FrenchText text={"across many trade products. Changes are staged locally — click"} />{" "}
+            <strong><FrenchText text={"Save"} /></strong> <FrenchText text={"to persist."} /> </p>
         </div>
 
         {/* Filters */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 rounded-lg border border-border bg-card">
           <Input
-            placeholder="Search name, brand, subcategory…"
+            placeholder={frenchCopy("Search name, brand, subcategory…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <Select value={brandFilter} onValueChange={setBrandFilter}>
             <SelectTrigger>
-              <SelectValue placeholder="Brand" />
+              <SelectValue placeholder={frenchCopy("Brand")} />
             </SelectTrigger>
             <SelectContent className="max-h-72">
-              <SelectItem value="all">All brands</SelectItem>
+              <SelectItem value="all"><FrenchText text={"All brands"} /></SelectItem>
               {brands.map((b) => (
                 <SelectItem key={b} value={b}>
                   {b}
@@ -276,10 +272,10 @@ export default function TradeAdminBulkFinishes() {
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger>
-              <SelectValue placeholder="Category" />
+              <SelectValue placeholder={frenchCopy("Category")} />
             </SelectTrigger>
             <SelectContent className="max-h-72">
-              <SelectItem value="all">All categories</SelectItem>
+              <SelectItem value="all"><FrenchText text={"All categories"} /></SelectItem>
               {categories.map((c) => (
                 <SelectItem key={c} value={c}>
                   {c}
@@ -289,24 +285,21 @@ export default function TradeAdminBulkFinishes() {
           </Select>
           <div className="flex items-center justify-end gap-3 text-[11px] font-body text-muted-foreground">
             <span>
-              {filtered.length} product{filtered.length === 1 ? "" : "s"} · {selected.size} selected
-            </span>
+              {filtered.length} <FrenchText text={"product"} />{filtered.length === 1 ? "" : frenchCopy("s")} · {selected.size} <FrenchText text={"selected"} /> </span>
           </div>
         </div>
 
         {/* Bulk apply bar */}
         <div className="p-4 rounded-lg border border-border bg-card space-y-3">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-body">
-            Bulk apply to selected
-          </div>
+          <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-body"> <FrenchText text={"Bulk apply to selected"} /> </div>
           <div className="grid grid-cols-1 md:grid-cols-[160px_140px_1fr_auto] gap-3 items-start">
             <Select value={bulkField} onValueChange={(v) => setBulkField(v as Field)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="available_finishes">Finishes</SelectItem>
-                <SelectItem value="fabric_options">Fabrics</SelectItem>
+                <SelectItem value="available_finishes"><FrenchText text={"Finishes"} /></SelectItem>
+                <SelectItem value="fabric_options"><FrenchText text={"Fabrics"} /></SelectItem>
               </SelectContent>
             </Select>
             <Select value={bulkMode} onValueChange={(v) => setBulkMode(v as BulkMode)}>
@@ -314,47 +307,41 @@ export default function TradeAdminBulkFinishes() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="add">Add</SelectItem>
-                <SelectItem value="remove">Remove</SelectItem>
-                <SelectItem value="replace">Replace</SelectItem>
+                <SelectItem value="add"><FrenchText text={"Add"} /></SelectItem>
+                <SelectItem value="remove"><FrenchText text={"Remove"} /></SelectItem>
+                <SelectItem value="replace"><FrenchText text={"Replace"} /></SelectItem>
               </SelectContent>
             </Select>
             <div className="border border-input rounded-md px-2 py-1.5 min-h-9 bg-background">
               <TagEditor
                 values={bulkTags}
                 onChange={setBulkTags}
-                placeholder="type value, Enter or comma…"
+                placeholder={frenchCopy("type value, Enter or comma…")}
               />
             </div>
             <Button onClick={applyBulk} variant="secondary">
-              <Plus className="h-4 w-4 mr-1" /> Apply
-            </Button>
+              <Plus className="h-4 w-4 mr-1" /> <FrenchText text={"Apply"} /> </Button>
           </div>
           <p className="text-[11px] font-body text-muted-foreground">
-            <strong>Add</strong> merges tags into each selected row's existing list.{" "}
-            <strong>Remove</strong> deletes matching tags.{" "}
-            <strong>Replace</strong> overwrites the field entirely (can be empty).
-          </p>
+            <strong><FrenchText text={"Add"} /></strong> <FrenchText text={"merges tags into each selected row's existing list."} />{" "}
+            <strong><FrenchText text={"Remove"} /></strong> <FrenchText text={"deletes matching tags."} />{" "}
+            <strong><FrenchText text={"Replace"} /></strong> <FrenchText text={"overwrites the field entirely (can be empty)."} /> </p>
         </div>
 
         {/* Save bar */}
         {dirtyIds.length > 0 && (
           <div className="sticky top-0 z-20 flex items-center justify-between gap-3 p-3 rounded-lg border border-foreground/30 bg-background/95 backdrop-blur">
             <span className="font-body text-sm">
-              {dirtyIds.length} unsaved change{dirtyIds.length > 1 ? "s" : ""}
+              {dirtyIds.length} <FrenchText text={"unsaved change"} />{dirtyIds.length > 1 ? frenchCopy("s") : ""}
             </span>
             <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setDrafts({})} disabled={saving}>
-                Discard
-              </Button>
+              <Button variant="ghost" onClick={() => setDrafts({})} disabled={saving}> <FrenchText text={"Discard"} /> </Button>
               <Button onClick={saveAll} disabled={saving}>
                 {saving ? (
                   <Loader2 className="h-4 w-4 mr-1 animate-spin" />
                 ) : (
                   <Save className="h-4 w-4 mr-1" />
-                )}
-                Save
-              </Button>
+                )} <FrenchText text={"Save"} /> </Button>
             </div>
           </div>
         )}
@@ -366,26 +353,22 @@ export default function TradeAdminBulkFinishes() {
               <Checkbox
                 checked={allFilteredSelected}
                 onCheckedChange={(c) => toggleAllFiltered(!!c)}
-                aria-label="Select all filtered"
+                aria-label={frenchCopy("Select all filtered")}
               />
             </div>
-            <div>Product</div>
-            <div>Brand</div>
-            <div>Category</div>
-            <div>Finishes</div>
-            <div>Fabrics</div>
+            <div><FrenchText text={"Product"} /></div>
+            <div><FrenchText text={"Brand"} /></div>
+            <div><FrenchText text={"Category"} /></div>
+            <div><FrenchText text={"Finishes"} /></div>
+            <div><FrenchText text={"Fabrics"} /></div>
           </div>
 
           {isLoading && (
-            <div className="p-8 text-center text-sm text-muted-foreground">
-              Loading products…
-            </div>
+            <div className="p-8 text-center text-sm text-muted-foreground"> <FrenchText text={"Loading products…"} /> </div>
           )}
 
           {!isLoading && filtered.length === 0 && (
-            <div className="p-8 text-center text-sm text-muted-foreground">
-              No products match your filters.
-            </div>
+            <div className="p-8 text-center text-sm text-muted-foreground"> <FrenchText text={"No products match your filters."} /> </div>
           )}
 
           <div className="divide-y divide-border">
@@ -414,9 +397,7 @@ export default function TradeAdminBulkFinishes() {
                   <div className="font-body text-[13px] text-foreground min-w-0">
                     <div className="truncate">{r.product_name || "—"}</div>
                     {isDirty && (
-                      <div className="text-[10px] uppercase tracking-[0.16em] text-foreground/60 mt-0.5">
-                        Unsaved
-                      </div>
+                      <div className="text-[10px] uppercase tracking-[0.16em] text-foreground/60 mt-0.5"> <FrenchText text={"Unsaved"} /> </div>
                     )}
                   </div>
                   <div className="font-body text-[12px] text-muted-foreground truncate">
@@ -434,14 +415,14 @@ export default function TradeAdminBulkFinishes() {
                     <TagEditor
                       values={effective(r, "available_finishes")}
                       onChange={(next) => setRow(r.id, "available_finishes", next)}
-                      placeholder="add finish…"
+                      placeholder={frenchCopy("add finish…")}
                     />
                   </div>
                   <div className="border border-input rounded-md px-2 py-1 bg-background min-h-9">
                     <TagEditor
                       values={effective(r, "fabric_options")}
                       onChange={(next) => setRow(r.id, "fabric_options", next)}
-                      placeholder="add fabric…"
+                      placeholder={frenchCopy("add fabric…")}
                     />
                   </div>
                 </div>

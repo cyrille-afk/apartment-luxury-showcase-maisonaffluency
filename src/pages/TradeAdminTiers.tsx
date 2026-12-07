@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -23,6 +24,7 @@ const formatCurrency = (cents: number) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
 
 export default function TradeAdminTiers() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -118,7 +120,7 @@ export default function TradeAdminTiers() {
 
   const saveAll = async () => {
     if (orderingError) {
-      toast({ title: "Cannot save", description: orderingError, variant: "destructive" });
+      toast({ title: frenchCopy("Cannot save"), description: orderingError, variant: "destructive" });
       return;
     }
     for (const tier of TIER_ORDER) {
@@ -138,7 +140,7 @@ export default function TradeAdminTiers() {
         return;
       }
     }
-    toast({ title: "Tier configuration saved" });
+    toast({ title: frenchCopy("Tier configuration saved") });
     setDraft({} as any);
     qc.invalidateQueries({ queryKey: ["admin-trade-tier-config"] });
     qc.invalidateQueries({ queryKey: ["trade-tier-config"] });
@@ -149,7 +151,7 @@ export default function TradeAdminTiers() {
     const { data, error } = await (supabase as any).rpc("recompute_trade_tier_suggestions");
     setRecomputing(false);
     if (error) {
-      toast({ title: "Recompute failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Recompute failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Recomputed ${data ?? 0} profile suggestions` });
@@ -157,7 +159,7 @@ export default function TradeAdminTiers() {
 
   return (
     <>
-      <Helmet><title>Trade Tiers — Admin — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Trade Tiers — Admin — Maison Affluency")}</title></Helmet>
       <div className="mx-auto w-full max-w-4xl space-y-6 [@media(min-width:1440px)]:max-w-[min(90vw,1800px)]">
         <Breadcrumbs
           variant="compact"
@@ -173,10 +175,8 @@ export default function TradeAdminTiers() {
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </Link>
             <div>
-              <h1 className="font-display text-2xl text-foreground">Trade Tiers</h1>
-              <p className="font-body text-sm text-muted-foreground mt-0.5">
-                Edit the Silver / Gold / Platinum discount % and the rolling 12-month spend thresholds used to suggest tier upgrades.
-              </p>
+              <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Trade Tiers"} /></h1>
+              <p className="font-body text-sm text-muted-foreground mt-0.5"> <FrenchText text={"Edit the Silver / Gold / Platinum discount % and the rolling 12-month spend thresholds used to suggest tier upgrades."} /> </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -184,25 +184,24 @@ export default function TradeAdminTiers() {
               onClick={recomputeSuggestions}
               disabled={recomputing}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-wider font-body rounded-md border border-border bg-background text-foreground hover:bg-muted disabled:opacity-50"
-              title="Recalculate every trade user's 12-month spend and suggested tier."
+              title={frenchCopy("Recalculate every trade user's 12-month spend and suggested tier.")}
             >
-              <Sparkles className="h-3 w-3" /> {recomputing ? "Recomputing…" : "Recompute suggestions"}
+              <Sparkles className="h-3 w-3" /> {recomputing ? frenchCopy("Recomputing…") : frenchCopy("Recompute suggestions")}
             </button>
             <button
               onClick={() => setShowPreview((v) => !v)}
               disabled={!anyDirty || profilesLoading}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-wider font-body rounded-md border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
-              title="Estimate how many users would move tiers with the drafted thresholds."
+              title={frenchCopy("Estimate how many users would move tiers with the drafted thresholds.")}
             >
-              <Eye className="h-3 w-3" /> {showPreview ? "Hide preview" : "Preview impact"}
+              <Eye className="h-3 w-3" /> {showPreview ? frenchCopy("Hide preview") : frenchCopy("Preview impact")}
             </button>
             <button
               onClick={saveAll}
               disabled={!anyDirty || !!orderingError}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-wider font-body rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
             >
-              <Save className="h-3 w-3" /> Save changes
-            </button>
+              <Save className="h-3 w-3" /> <FrenchText text={"Save changes"} /> </button>
           </div>
         </div>
 
@@ -217,23 +216,17 @@ export default function TradeAdminTiers() {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h2 className="font-display text-base text-foreground flex items-center gap-2">
-                  <Eye className="h-4 w-4" /> Preview impact
-                </h2>
-                <p className="font-body text-[11px] text-muted-foreground mt-0.5">
-                  Based on each user's current 12-month spend on confirmed quotes. Saving updates the thresholds; tier assignments still need to be confirmed per-user.
-                </p>
+                  <Eye className="h-4 w-4" /> <FrenchText text={"Preview impact"} /> </h2>
+                <p className="font-body text-[11px] text-muted-foreground mt-0.5"> <FrenchText text={"Based on each user's current 12-month spend on confirmed quotes. Saving updates the thresholds; tier assignments still need to be confirmed per-user."} /> </p>
               </div>
               <div className="flex items-center gap-3 text-xs font-body">
                 <span className="inline-flex items-center gap-1 text-emerald-700">
-                  <TrendingUp className="h-3.5 w-3.5" /> {impact.counts.up} promoted
-                </span>
+                  <TrendingUp className="h-3.5 w-3.5" /> {impact.counts.up} <FrenchText text={"promoted"} /> </span>
                 <span className="inline-flex items-center gap-1 text-amber-700">
-                  <TrendingDown className="h-3.5 w-3.5" /> {impact.counts.down} demoted
-                </span>
+                  <TrendingDown className="h-3.5 w-3.5" /> {impact.counts.down} <FrenchText text={"demoted"} /> </span>
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <Minus className="h-3.5 w-3.5" /> {impact.counts.same} unchanged
-                </span>
-                <span className="text-muted-foreground">/ {impact.total} users</span>
+                  <Minus className="h-3.5 w-3.5" /> {impact.counts.same} <FrenchText text={"unchanged"} /> </span>
+                <span className="text-muted-foreground">/ {impact.total} <FrenchText text={"users"} /></span>
               </div>
             </div>
 
@@ -244,25 +237,23 @@ export default function TradeAdminTiers() {
                   <div key={t} className="rounded-md border border-border bg-background px-3 py-2">
                     <div className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">{row?.label || t}</div>
                     <div className="font-display text-lg text-foreground tabular-nums">{impact.toTotals[t]}</div>
-                    <div className="font-body text-[10px] text-muted-foreground">would land here</div>
+                    <div className="font-body text-[10px] text-muted-foreground"><FrenchText text={"would land here"} /></div>
                   </div>
                 );
               })}
             </div>
 
             {impact.moves.length === 0 ? (
-              <div className="text-xs font-body text-muted-foreground py-2">
-                No users would change tier with these thresholds.
-              </div>
+              <div className="text-xs font-body text-muted-foreground py-2"> <FrenchText text={"No users would change tier with these thresholds."} /> </div>
             ) : (
               <div className="max-h-72 overflow-auto rounded-md border border-border bg-background">
                 <table className="w-full text-xs font-body">
                   <thead className="bg-muted/50 text-muted-foreground">
                     <tr className="text-left">
-                      <th className="px-3 py-2 font-medium">User</th>
-                      <th className="px-3 py-2 font-medium tabular-nums">12-mo spend</th>
-                      <th className="px-3 py-2 font-medium">From</th>
-                      <th className="px-3 py-2 font-medium">To</th>
+                      <th className="px-3 py-2 font-medium"><FrenchText text={"User"} /></th>
+                      <th className="px-3 py-2 font-medium tabular-nums"><FrenchText text={"12-mo spend"} /></th>
+                      <th className="px-3 py-2 font-medium"><FrenchText text={"From"} /></th>
+                      <th className="px-3 py-2 font-medium"><FrenchText text={"To"} /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -282,9 +273,7 @@ export default function TradeAdminTiers() {
                   </tbody>
                 </table>
                 {impact.moves.length > 100 && (
-                  <div className="px-3 py-2 text-[11px] text-muted-foreground border-t border-border">
-                    Showing top 100 of {impact.moves.length} affected users (sorted by spend).
-                  </div>
+                  <div className="px-3 py-2 text-[11px] text-muted-foreground border-t border-border"> <FrenchText text={"Showing top 100 of"} /> {impact.moves.length} <FrenchText text={"affected users (sorted by spend)."} /> </div>
                 )}
               </div>
             )}
@@ -292,7 +281,7 @@ export default function TradeAdminTiers() {
         )}
 
         {isLoading ? (
-          <div className="text-sm text-muted-foreground py-8 text-center">Loading…</div>
+          <div className="text-sm text-muted-foreground py-8 text-center"><FrenchText text={"Loading…"} /></div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 [@media(min-width:1440px)]:gap-8">
             {merged.map((row, idx) => {
@@ -318,9 +307,7 @@ export default function TradeAdminTiers() {
                   </div>
 
                   <div>
-                    <label className="block font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-                      Discount %
-                    </label>
+                    <label className="block font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1"> <FrenchText text={"Discount %"} /> </label>
                     <div className="flex items-center gap-1">
                       <input
                         type="number"
@@ -339,9 +326,7 @@ export default function TradeAdminTiers() {
                   </div>
 
                   <div>
-                    <label className="block font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-                      Minimum 12-month spend (€)
-                    </label>
+                    <label className="block font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1"> <FrenchText text={"Minimum 12-month spend (€)"} /> </label>
                     <div className="flex items-center gap-1">
                       <span className="font-body text-xs text-muted-foreground">€</span>
                       <input
@@ -358,16 +343,13 @@ export default function TradeAdminTiers() {
                       />
                     </div>
                     {row.tier === "silver" && (
-                      <p className="mt-1 font-body text-[10px] text-muted-foreground">
-                        Silver is the entry tier — threshold is fixed at €0.
-                      </p>
+                      <p className="mt-1 font-body text-[10px] text-muted-foreground"> <FrenchText text={"Silver is the entry tier — threshold is fixed at €0."} /> </p>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-border/60 font-body text-[11px] text-muted-foreground leading-relaxed">
-                    Trade users with confirmed spend from{" "}
+                  <div className="pt-2 border-t border-border/60 font-body text-[11px] text-muted-foreground leading-relaxed"> <FrenchText text={"Trade users with confirmed spend from"} />{" "}
                     <span className="text-foreground font-medium">{formatCurrency(row.min_spend_cents)}</span>{" "}
-                    {upperLabel} are auto-suggested for{" "}
+                    {upperLabel} <FrenchText text={"are auto-suggested for"} />{" "}
                     <span className="text-foreground font-medium">{row.label}</span>.
                   </div>
                 </div>
@@ -376,11 +358,7 @@ export default function TradeAdminTiers() {
           </div>
         )}
 
-        <div className="text-[11px] font-body text-muted-foreground leading-relaxed border-t border-border pt-4">
-          Tier assignments aren't applied automatically — they show as <em>suggestions</em> next to each user
-          on the Registered Users page so the team can review and confirm. Saving changes here also updates
-          the discount applied to all quotes for users in that tier.
-        </div>
+        <div className="text-[11px] font-body text-muted-foreground leading-relaxed border-t border-border pt-4"> <FrenchText text={"Tier assignments aren't applied automatically — they show as"} /> <em><FrenchText text={"suggestions"} /></em> <FrenchText text={"next to each user on the Registered Users page so the team can review and confirm. Saving changes here also updates the discount applied to all quotes for users in that tier."} /> </div>
       </div>
     </>
   );

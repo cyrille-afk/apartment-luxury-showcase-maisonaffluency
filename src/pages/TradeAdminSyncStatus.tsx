@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useMemo, useState } from "react";
 import { Link, Navigate } from "@/lib/router-compat";
@@ -163,6 +164,7 @@ const STATUS_BADGE: Record<Row["status"], { label: string; tone: string; Icon: R
 };
 
 export default function TradeAdminSyncStatus() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | Row["status"]>("all");
@@ -229,7 +231,7 @@ export default function TradeAdminSyncStatus() {
   return (
     <>
       <Helmet>
-        <title>Sync Status — Trade Admin — Maison Affluency</title>
+        <title>{frenchCopy("Sync Status — Trade Admin — Maison Affluency")}</title>
       </Helmet>
 
       <div className="max-w-7xl space-y-6">
@@ -239,18 +241,12 @@ export default function TradeAdminSyncStatus() {
               to="/trade/admin-dashboard"
               className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Admin Dashboard
-            </Link>
-            <h1 className="font-display text-3xl mt-2">Curator Picks ↔ Trade Products Sync</h1>
-            <p className="font-body text-sm text-muted-foreground mt-1 max-w-2xl">
-              Compares each curator pick (Designer Editor) with its matching <code>trade_products</code> row
-              (used by quotes & Gallery). Matched by designer name + product title.
-            </p>
+              <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={"Admin Dashboard"} /> </Link>
+            <h1 className="font-display text-3xl mt-2"><FrenchText text={"Curator Picks ↔ Trade Products Sync"} /></h1>
+            <p className="font-body text-sm text-muted-foreground mt-1 max-w-2xl"> <FrenchText text={"Compares each curator pick (Designer Editor) with its matching"} /> <code><FrenchText text={"trade_products"} /></code> <FrenchText text={"row (used by quotes & Gallery). Matched by designer name + product title."} /> </p>
           </div>
           <Button variant="outline" size="sm" onClick={refetch} disabled={isLoading}>
-            <RefreshCcw className={`h-4 w-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+            <RefreshCcw className={`h-4 w-4 mr-2 ${isLoading ? "animate-spin" : ""}`} /> <FrenchText text={"Refresh"} /> </Button>
         </div>
 
         {/* Counts */}
@@ -265,21 +261,21 @@ export default function TradeAdminSyncStatus() {
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-3">
           <Input
-            placeholder="Search by brand or product…"
+            placeholder={frenchCopy("Search by brand or product…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="md:max-w-sm"
           />
           <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
             <SelectTrigger className="md:w-56">
-              <SelectValue placeholder="Filter by status" />
+              <SelectValue placeholder={frenchCopy("Filter by status")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="mismatch">Mismatch</SelectItem>
-              <SelectItem value="missing_trade">Missing trade row</SelectItem>
-              <SelectItem value="orphan_trade">Orphan trade row</SelectItem>
-              <SelectItem value="in_sync">In sync</SelectItem>
+              <SelectItem value="all"><FrenchText text={"All statuses"} /></SelectItem>
+              <SelectItem value="mismatch"><FrenchText text={"Mismatch"} /></SelectItem>
+              <SelectItem value="missing_trade"><FrenchText text={"Missing trade row"} /></SelectItem>
+              <SelectItem value="orphan_trade"><FrenchText text={"Orphan trade row"} /></SelectItem>
+              <SelectItem value="in_sync"><FrenchText text={"In sync"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -287,16 +283,16 @@ export default function TradeAdminSyncStatus() {
         {/* Table */}
         <div className="border border-border rounded-md overflow-hidden">
           <div className="grid grid-cols-[1.4fr_1.6fr_1fr_2fr] gap-3 px-4 py-3 bg-muted/40 font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-            <div>Brand</div>
-            <div>Product</div>
-            <div>Status</div>
-            <div>Differences</div>
+            <div><FrenchText text={"Brand"} /></div>
+            <div><FrenchText text={"Product"} /></div>
+            <div><FrenchText text={"Status"} /></div>
+            <div><FrenchText text={"Differences"} /></div>
           </div>
 
           {isLoading ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">Loading…</div>
+            <div className="p-8 text-center text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>
           ) : filtered.length === 0 ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">No rows match the current filter.</div>
+            <div className="p-8 text-center text-sm text-muted-foreground"><FrenchText text={"No rows match the current filter."} /></div>
           ) : (
             filtered.map((row) => {
               const meta = STATUS_BADGE[row.status];
@@ -318,24 +314,20 @@ export default function TradeAdminSyncStatus() {
                   </div>
                   <div className="space-y-1">
                     {row.status === "missing_trade" && (
-                      <p className="text-xs text-muted-foreground italic">
-                        No <code>trade_products</code> row. Editing the pick will create one via the sync trigger.
-                      </p>
+                      <p className="text-xs text-muted-foreground italic"> <FrenchText text={"No"} /> <code><FrenchText text={"trade_products"} /></code> <FrenchText text={"row. Editing the pick will create one via the sync trigger."} /> </p>
                     )}
                     {row.status === "orphan_trade" && (
-                      <p className="text-xs text-muted-foreground italic">
-                        Standalone <code>trade_products</code> row (e.g. ad-hoc quote line). No curator pick to mirror.
-                      </p>
+                      <p className="text-xs text-muted-foreground italic"> <FrenchText text={"Standalone"} /> <code><FrenchText text={"trade_products"} /></code> <FrenchText text={"row (e.g. ad-hoc quote line). No curator pick to mirror."} /> </p>
                     )}
                     {row.status === "in_sync" && (
-                      <p className="text-xs text-muted-foreground italic">All tracked fields match.</p>
+                      <p className="text-xs text-muted-foreground italic"><FrenchText text={"All tracked fields match."} /></p>
                     )}
                     {row.diffs.map((d) => (
                       <div key={d.field} className="text-xs">
                         <span className="font-medium text-foreground">{d.field}:</span>{" "}
-                        <span className="text-amber-700">pick</span> <code className="text-foreground">{d.pick}</code>{" "}
-                        <span className="text-muted-foreground">vs</span>{" "}
-                        <span className="text-amber-700">trade</span> <code className="text-foreground">{d.trade}</code>
+                        <span className="text-amber-700"><FrenchText text={"pick"} /></span> <code className="text-foreground">{d.pick}</code>{" "}
+                        <span className="text-muted-foreground"><FrenchText text={"vs"} /></span>{" "}
+                        <span className="text-amber-700"><FrenchText text={"trade"} /></span> <code className="text-foreground">{d.trade}</code>
                       </div>
                     ))}
                   </div>
@@ -345,10 +337,7 @@ export default function TradeAdminSyncStatus() {
           )}
         </div>
 
-        <p className="font-body text-xs text-muted-foreground">
-          Tip: To force a re-sync of a row, open it in the Designer Editor and save (a no-op edit re-fires the trigger).
-          Orphan trade rows are normal for ad-hoc quote items added directly from the Gallery.
-        </p>
+        <p className="font-body text-xs text-muted-foreground"> <FrenchText text={"Tip: To force a re-sync of a row, open it in the Designer Editor and save (a no-op edit re-fires the trigger). Orphan trade rows are normal for ad-hoc quote items added directly from the Gallery."} /> </p>
       </div>
     </>
   );

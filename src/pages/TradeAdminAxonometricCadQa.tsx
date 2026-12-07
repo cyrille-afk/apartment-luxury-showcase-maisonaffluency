@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +52,7 @@ const STATUS_VARIANT: Record<QaStatus, "default" | "destructive" | "secondary" |
 };
 
 export default function TradeAdminAxonometricCadQa() {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [rows, setRows] = useState<QaRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -284,7 +286,7 @@ export default function TradeAdminAxonometricCadQa() {
     const { data: sessionData } = await supabase.auth.getSession();
     const accessToken = sessionData.session?.access_token;
     if (!accessToken) {
-      toast({ title: "Session expired", variant: "destructive" });
+      toast({ title: frenchCopy("Session expired"), variant: "destructive" });
       setBulkRunning(false);
       return;
     }
@@ -345,7 +347,7 @@ export default function TradeAdminAxonometricCadQa() {
     setBulkRunning(false);
     // Refresh the QA rows so the other tabs reflect newly logged data
     load();
-    toast({ title: "Bulk audit complete", description: `${queue.length} render(s) processed.` });
+    toast({ title: frenchCopy("Bulk audit complete"), description: `${queue.length} render(s) processed.` });
   };
 
   const bulkSummary = useMemo(() => {
@@ -364,38 +366,35 @@ export default function TradeAdminAxonometricCadQa() {
   return (
     <div className="container mx-auto py-8 px-4 max-w-6xl">
       <Helmet>
-        <title>Axonometric CAD QA — Admin</title>
+        <title>{frenchCopy("Axonometric CAD QA — Admin")}</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-light">Axonometric CAD QA</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Each row records whether the dimensions injected into the AI prompt matched the
-            parsed CAD bounding box. Tolerance: ±1 cm per axis.
-          </p>
+          <h1 className="text-2xl font-light"><FrenchText text={"Axonometric CAD QA"} /></h1>
+          <p className="text-sm text-muted-foreground mt-1"> <FrenchText text={"Each row records whether the dimensions injected into the AI prompt matched the parsed CAD bounding box. Tolerance: ±1 cm per axis."} /> </p>
         </div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-          {loading ? "Refreshing…" : "Refresh"}
+          {loading ? frenchCopy("Refreshing…") : frenchCopy("Refresh")}
         </Button>
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as QaStatus | "all" | "bulk")}>
         <TabsList>
-          <TabsTrigger value="mismatch">Mismatch ({counts.mismatch})</TabsTrigger>
-          <TabsTrigger value="cad_unparsed">CAD unparsed ({counts.cad_unparsed})</TabsTrigger>
-          <TabsTrigger value="no_cad">No CAD ({counts.no_cad})</TabsTrigger>
-          <TabsTrigger value="match">Match ({counts.match})</TabsTrigger>
-          <TabsTrigger value="all">All ({rows.length})</TabsTrigger>
-          <TabsTrigger value="bulk" className="gap-1.5"><Ruler className="w-3 h-3" /> Bulk Run</TabsTrigger>
+          <TabsTrigger value="mismatch"><FrenchText text={"Mismatch ("} />{counts.mismatch})</TabsTrigger>
+          <TabsTrigger value="cad_unparsed"><FrenchText text={"CAD unparsed ("} />{counts.cad_unparsed})</TabsTrigger>
+          <TabsTrigger value="no_cad"><FrenchText text={"No CAD ("} />{counts.no_cad})</TabsTrigger>
+          <TabsTrigger value="match"><FrenchText text={"Match ("} />{counts.match})</TabsTrigger>
+          <TabsTrigger value="all"><FrenchText text={"All ("} />{rows.length})</TabsTrigger>
+          <TabsTrigger value="bulk" className="gap-1.5"><Ruler className="w-3 h-3" /> <FrenchText text={"Bulk Run"} /></TabsTrigger>
         </TabsList>
 
         {tab !== "bulk" && (
           <TabsContent value={tab} className="mt-4 space-y-3">
             {filtered.length === 0 ? (
               <Card><CardContent className="py-8 text-center text-muted-foreground text-sm">
-                {loading ? "Loading…" : "No rows."}
+                {loading ? frenchCopy("Loading…") : frenchCopy("No rows.")}
               </CardContent></Card>
             ) : filtered.map((r) => (
               <Card key={r.id}>
@@ -411,30 +410,28 @@ export default function TradeAdminAxonometricCadQa() {
                 </CardHeader>
                 <CardContent className="pt-0 text-xs grid sm:grid-cols-2 gap-2">
                   <div>
-                    <div className="text-muted-foreground">Expected (CAD)</div>
+                    <div className="text-muted-foreground"><FrenchText text={"Expected (CAD)"} /></div>
                     <div className="font-mono">{r.expected_dim_text || "—"}</div>
                   </div>
                   <div>
-                    <div className="text-muted-foreground">Applied in prompt</div>
+                    <div className="text-muted-foreground"><FrenchText text={"Applied in prompt"} /></div>
                     <div className="font-mono">{r.applied_dim_text || "—"}</div>
                   </div>
                   {r.original_dim_text && r.original_dim_text !== r.applied_dim_text && (
                     <div className="sm:col-span-2">
-                      <div className="text-muted-foreground">Originally supplied</div>
+                      <div className="text-muted-foreground"><FrenchText text={"Originally supplied"} /></div>
                       <div className="font-mono">{r.original_dim_text}</div>
                     </div>
                   )}
                   {r.delta_cm && (
                     <div className="sm:col-span-2">
-                      <div className="text-muted-foreground">Δ cm (applied − CAD)</div>
-                      <div className="font-mono">
-                        W:{r.delta_cm.w ?? "—"}  D:{r.delta_cm.d ?? "—"}  H:{r.delta_cm.h ?? "—"}
-                        <span className="text-muted-foreground"> (tol ±{r.tolerance_cm})</span>
+                      <div className="text-muted-foreground"><FrenchText text={"Δ cm (applied − CAD)"} /></div>
+                      <div className="font-mono"> <FrenchText text={"W:"} />{r.delta_cm.w ?? "—"} <FrenchText text={"D:"} />{r.delta_cm.d ?? "—"} <FrenchText text={"H:"} />{r.delta_cm.h ?? "—"}
+                        <span className="text-muted-foreground"> <FrenchText text={"(tol ±"} />{r.tolerance_cm})</span>
                       </div>
                     </div>
                   )}
-                  <div className="sm:col-span-2 text-muted-foreground">
-                    product_id: <span className="font-mono">{r.product_id}</span>
+                  <div className="sm:col-span-2 text-muted-foreground"> <FrenchText text={"product_id:"} /> <span className="font-mono">{r.product_id}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -446,17 +443,13 @@ export default function TradeAdminAxonometricCadQa() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Ruler className="w-4 h-4" /> Bulk CAD Scale Audit
-              </CardTitle>
+                <Ruler className="w-4 h-4" /> <FrenchText text={"Bulk CAD Scale Audit"} /> </CardTitle>
             </CardHeader>
             <CardContent className="text-xs space-y-3">
-              <p className="text-muted-foreground">
-                Pick saved proposal renders with pinned products. For each, the system regenerates a
-                transparent CAD-dimension overlay and records per-product QA rows.
-              </p>
+              <p className="text-muted-foreground"> <FrenchText text={"Pick saved proposal renders with pinned products. For each, the system regenerates a transparent CAD-dimension overlay and records per-product QA rows."} /> </p>
               <div className="grid sm:grid-cols-2 gap-3 p-3 rounded border border-border bg-muted/20">
                 <div className="space-y-1">
-                  <label className="text-[11px] uppercase tracking-wide text-muted-foreground">Date range</label>
+                  <label className="text-[11px] uppercase tracking-wide text-muted-foreground"><FrenchText text={"Date range"} /></label>
                   <div className="flex items-center gap-2">
                     <input
                       type="date"
@@ -474,22 +467,21 @@ export default function TradeAdminAxonometricCadQa() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] uppercase tracking-wide text-muted-foreground">Product / brand search</label>
+                  <label className="text-[11px] uppercase tracking-wide text-muted-foreground"><FrenchText text={"Product / brand search"} /></label>
                   <input
                     type="text"
                     value={productQuery}
                     onChange={(e) => setProductQuery(e.target.value)}
-                    placeholder="Filter renders by product or brand name"
+                    placeholder={frenchCopy("Filter renders by product or brand name")}
                     className="text-xs border border-input rounded px-2 py-1 bg-background w-full"
                   />
                 </div>
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    Category {categoryFilter.size > 0 && <span className="normal-case text-foreground">({categoryFilter.size} selected)</span>}
+                  <label className="text-[11px] uppercase tracking-wide text-muted-foreground"> <FrenchText text={"Category"} /> {categoryFilter.size > 0 && <span className="normal-case text-foreground">({categoryFilter.size} <FrenchText text={"selected)"} /></span>}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {categoryOptions.length === 0 ? (
-                      <span className="text-muted-foreground">No categories — load renders first.</span>
+                      <span className="text-muted-foreground"><FrenchText text={"No categories — load renders first."} /></span>
                     ) : categoryOptions.map((cat) => {
                       const active = categoryFilter.has(cat);
                       return (
@@ -507,22 +499,21 @@ export default function TradeAdminAxonometricCadQa() {
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Pinned products {pinnedProductIds.size > 0 && <span className="normal-case text-foreground">({pinnedProductIds.size} selected)</span>}
+                    <label className="text-[11px] uppercase tracking-wide text-muted-foreground"> <FrenchText text={"Pinned products"} /> {pinnedProductIds.size > 0 && <span className="normal-case text-foreground">({pinnedProductIds.size} <FrenchText text={"selected)"} /></span>}
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowOnlySelectedPinned((v) => !v)}
                       className={`text-[11px] px-2 py-0.5 rounded border ${showOnlySelectedPinned ? "bg-primary text-primary-foreground border-primary" : "bg-background border-input text-muted-foreground hover:text-foreground"}`}
                     >
-                      {showOnlySelectedPinned ? "Showing selected only" : "Show all products"}
+                      {showOnlySelectedPinned ? frenchCopy("Showing selected only") : frenchCopy("Show all products")}
                     </button>
                   </div>
                   <input
                     type="search"
                     value={pinnedQuery}
                     onChange={(e) => setPinnedQuery(e.target.value)}
-                    placeholder="Search products, brands, categories…"
+                    placeholder={frenchCopy("Search products, brands, categories…")}
                     className="w-full h-7 px-2 text-xs border border-input rounded bg-background"
                   />
                   <div
@@ -531,9 +522,9 @@ export default function TradeAdminAxonometricCadQa() {
                     className="max-h-40 overflow-y-auto border border-input rounded p-2 bg-background"
                   >
                     {allPinnedProductOptions.length === 0 ? (
-                      <span className="text-muted-foreground">No pinned products — load renders first.</span>
+                      <span className="text-muted-foreground"><FrenchText text={"No pinned products — load renders first."} /></span>
                     ) : filteredPinnedOptions.combined.length === 0 ? (
-                      <span className="text-muted-foreground">No products match “{pinnedQuery}”.</span>
+                      <span className="text-muted-foreground"><FrenchText text={"No products match “"} />{pinnedQuery}”.</span>
                     ) : (
                       <>
                         {visiblePinnedOptions.map((p) => {
@@ -563,19 +554,16 @@ export default function TradeAdminAxonometricCadQa() {
                             type="button"
                             onClick={() => setPinnedVisibleCount((c) => c + PINNED_PAGE_SIZE)}
                             className="mt-1 w-full text-[11px] text-muted-foreground hover:text-foreground py-1 border-t border-dashed"
-                          >
-                            Load more ({filteredPinnedOptions.combined.length - visiblePinnedOptions.length} remaining)
-                          </button>
+                          > <FrenchText text={"Load more ("} />{filteredPinnedOptions.combined.length - visiblePinnedOptions.length} <FrenchText text={"remaining)"} /> </button>
                         )}
                       </>
                     )}
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>
-                      Showing <span className="font-mono text-foreground">{visiblePinnedOptions.length}</span> of{" "}
+                    <span> <FrenchText text={"Showing"} /> <span className="font-mono text-foreground">{visiblePinnedOptions.length}</span> <FrenchText text={"of"} />{" "}
                       <span className="font-mono">{filteredPinnedOptions.combined.length}</span>
                       {pinnedQuery
-                        ? ` (${filteredPinnedOptions.matchCount} match${filteredPinnedOptions.matchCount === 1 ? "" : "es"}${filteredPinnedOptions.selectedCount > 0 ? ` + ${filteredPinnedOptions.selectedCount} selected` : ""})`
+                        ? ` (${filteredPinnedOptions.matchCount} match${filteredPinnedOptions.matchCount === 1 ? "" : frenchCopy("es")}${filteredPinnedOptions.selectedCount > 0 ? ` + ${filteredPinnedOptions.selectedCount} selected` : ""})`
                         : ` of ${filteredPinnedOptions.total} total`}
                     </span>
                     {pinnedProductIds.size > 0 && (
@@ -583,9 +571,7 @@ export default function TradeAdminAxonometricCadQa() {
                         type="button"
                         onClick={() => setPinnedProductIds(new Set())}
                         className="hover:text-foreground"
-                      >
-                        Clear selection
-                      </button>
+                      > <FrenchText text={"Clear selection"} /> </button>
                     )}
                   </div>
                 </div>
@@ -593,14 +579,10 @@ export default function TradeAdminAxonometricCadQa() {
 
 
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-muted-foreground">
-                  Showing <span className="font-mono text-foreground">{filteredRenders.length}</span> of <span className="font-mono">{renders.length}</span> renders.
-                </span>
-                <Button variant="ghost" size="sm" onClick={clearFilters} disabled={bulkRunning}>
-                  Clear filters
-                </Button>
+                <span className="text-muted-foreground"> <FrenchText text={"Showing"} /> <span className="font-mono text-foreground">{filteredRenders.length}</span> <FrenchText text={"of"} /> <span className="font-mono">{renders.length}</span> <FrenchText text={"renders."} /> </span>
+                <Button variant="ghost" size="sm" onClick={clearFilters} disabled={bulkRunning}> <FrenchText text={"Clear filters"} /> </Button>
                 <Button variant="outline" size="sm" onClick={loadRenders} disabled={rendersLoading || bulkRunning}>
-                  {rendersLoading ? "Loading…" : "Reload renders"}
+                  {rendersLoading ? frenchCopy("Loading…") : frenchCopy("Reload renders")}
                 </Button>
                 <Button
                   variant="outline"
@@ -608,7 +590,7 @@ export default function TradeAdminAxonometricCadQa() {
                   onClick={() => toggleAll(selectedIds.size !== filteredRenders.length)}
                   disabled={filteredRenders.length === 0 || bulkRunning}
                 >
-                  {selectedIds.size === filteredRenders.length && filteredRenders.length > 0 ? "Clear selection" : "Select all filtered"}
+                  {selectedIds.size === filteredRenders.length && filteredRenders.length > 0 ? frenchCopy("Clear selection") : frenchCopy("Select all filtered")}
                 </Button>
                 <Button
                   size="sm"
@@ -616,21 +598,19 @@ export default function TradeAdminAxonometricCadQa() {
                   disabled={selectedIds.size === 0 || bulkRunning}
                   className="gap-1.5"
                 >
-                  {bulkRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Ruler className="w-3.5 h-3.5" />}
-                  Run audit on {selectedIds.size} render(s)
-                </Button>
+                  {bulkRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Ruler className="w-3.5 h-3.5" />} <FrenchText text={"Run audit on"} /> {selectedIds.size} <FrenchText text={"render(s)"} /> </Button>
               </div>
 
               {bulkSummary.renders > 0 && (
                 <div className="rounded border border-border p-3 bg-muted/30 text-xs">
-                  <div className="font-medium mb-1">Run summary</div>
+                  <div className="font-medium mb-1"><FrenchText text={"Run summary"} /></div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div>Renders processed: <span className="font-mono">{bulkSummary.renders}</span></div>
-                    <div>With mismatches: <span className="font-mono text-red-600">{bulkSummary.mismatchRenders}</span></div>
-                    <div>Total mismatches: <span className="font-mono text-red-600">{bulkSummary.total.mismatch}</span></div>
-                    <div>Matches: <span className="font-mono text-emerald-600">{bulkSummary.total.match}</span></div>
-                    <div>No CAD: <span className="font-mono text-amber-600">{bulkSummary.total.no_cad}</span></div>
-                    <div>CAD unparsed: <span className="font-mono text-amber-600">{bulkSummary.total.cad_unparsed}</span></div>
+                    <div><FrenchText text={"Renders processed:"} /> <span className="font-mono">{bulkSummary.renders}</span></div>
+                    <div><FrenchText text={"With mismatches:"} /> <span className="font-mono text-red-600">{bulkSummary.mismatchRenders}</span></div>
+                    <div><FrenchText text={"Total mismatches:"} /> <span className="font-mono text-red-600">{bulkSummary.total.mismatch}</span></div>
+                    <div><FrenchText text={"Matches:"} /> <span className="font-mono text-emerald-600">{bulkSummary.total.match}</span></div>
+                    <div><FrenchText text={"No CAD:"} /> <span className="font-mono text-amber-600">{bulkSummary.total.no_cad}</span></div>
+                    <div><FrenchText text={"CAD unparsed:"} /> <span className="font-mono text-amber-600">{bulkSummary.total.cad_unparsed}</span></div>
                   </div>
                 </div>
               )}
@@ -640,7 +620,7 @@ export default function TradeAdminAxonometricCadQa() {
           <div className="space-y-2">
             {filteredRenders.length === 0 ? (
               <Card><CardContent className="py-8 text-center text-muted-foreground text-sm">
-                {rendersLoading ? "Loading renders…" : renders.length === 0 ? "No saved renders with pinned products were found." : "No renders match the current filters."}
+                {rendersLoading ? frenchCopy("Loading renders…") : renders.length === 0 ? frenchCopy("No saved renders with pinned products were found.") : frenchCopy("No renders match the current filters.")}
               </CardContent></Card>
             ) : filteredRenders.map((r) => {
               const result = results[r.id];
@@ -663,27 +643,25 @@ export default function TradeAdminAxonometricCadQa() {
                     <div className="flex-1 min-w-0 text-xs space-y-1">
                       <div className="font-medium truncate">{r.project_name || "(untitled project)"}</div>
                       <div className="text-muted-foreground">
-                        {new Date(r.created_at).toLocaleString()} · {r.linked_favorite_product_ids.length} product(s)
-                      </div>
+                        {new Date(r.created_at).toLocaleString()} · {r.linked_favorite_product_ids.length} <FrenchText text={"product(s)"} /> </div>
                       {result && (
                         <div className="flex items-center gap-2 flex-wrap pt-1">
-                          {result.status === "pending" && <Badge variant="outline">Queued</Badge>}
-                          {result.status === "running" && <Badge variant="secondary" className="gap-1"><Loader2 className="w-3 h-3 animate-spin" />Running</Badge>}
-                          {result.status === "error" && <Badge variant="destructive">Error: {result.error}</Badge>}
+                          {result.status === "pending" && <Badge variant="outline"><FrenchText text={"Queued"} /></Badge>}
+                          {result.status === "running" && <Badge variant="secondary" className="gap-1"><Loader2 className="w-3 h-3 animate-spin" /><FrenchText text={"Running"} /></Badge>}
+                          {result.status === "error" && <Badge variant="destructive"><FrenchText text={"Error:"} /> {result.error}</Badge>}
                           {result.status === "done" && result.counts && (
                             <>
-                              {result.counts.mismatch > 0 && <Badge variant="destructive">{result.counts.mismatch} mismatch</Badge>}
-                              {result.counts.match > 0 && <Badge variant="secondary">{result.counts.match} match</Badge>}
-                              {result.counts.no_cad > 0 && <Badge variant="outline">{result.counts.no_cad} no CAD</Badge>}
-                              {result.counts.cad_unparsed > 0 && <Badge variant="outline">{result.counts.cad_unparsed} unparsed</Badge>}
+                              {result.counts.mismatch > 0 && <Badge variant="destructive">{result.counts.mismatch} <FrenchText text={"mismatch"} /></Badge>}
+                              {result.counts.match > 0 && <Badge variant="secondary">{result.counts.match} <FrenchText text={"match"} /></Badge>}
+                              {result.counts.no_cad > 0 && <Badge variant="outline">{result.counts.no_cad} <FrenchText text={"no CAD"} /></Badge>}
+                              {result.counts.cad_unparsed > 0 && <Badge variant="outline">{result.counts.cad_unparsed} <FrenchText text={"unparsed"} /></Badge>}
                               {result.overlayUrl && (
                                 <a
                                   href={result.overlayUrl}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="text-xs underline inline-flex items-center gap-1"
-                                >
-                                  Overlay <ExternalLink className="w-3 h-3" />
+                                > <FrenchText text={"Overlay"} /> <ExternalLink className="w-3 h-3" />
                                 </a>
                               )}
                             </>

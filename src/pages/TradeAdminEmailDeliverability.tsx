@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /** Admin-only deliverability check for admin alerts and internal copies. RLS is the control. */
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
@@ -23,6 +24,7 @@ const VERDICT: Record<Verdict, { label: string; hint: string; variant: "destruct
 const DAYS = [7, 30, 90];
 
 export default function TradeAdminEmailDeliverability() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, rolesLoaded } = useAuth();
   const [days, setDays] = useState(30);
   const enabled = !!user && isAdmin;
@@ -51,39 +53,36 @@ export default function TradeAdminEmailDeliverability() {
   const issues = reports.filter((r) => r.verdict !== "healthy").length;
 
   if (!rolesLoaded) return <div className="p-10"><Loader2 className="h-5 w-5 animate-spin" /></div>;
-  if (!enabled) return <div className="p-10 text-muted-foreground">Admins only.</div>;
+  if (!enabled) return <div className="p-10 text-muted-foreground"><FrenchText text={"Admins only."} /></div>;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
-      <Helmet><title>Alert Email Deliverability · Admin</title><meta name="robots" content="noindex" /></Helmet>
+      <Helmet><title>{frenchCopy("Alert Email Deliverability · Admin")}</title><meta name="robots" content="noindex" /></Helmet>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-display text-2xl">Alert email deliverability</h1>
-          <p className="text-sm text-muted-foreground max-w-2xl mt-1">
-            Every recipient of admin alerts and internal copies, with bounces, spam complaints, blocks, failures and stuck sends.
-            "Delivered" means the receiving server accepted it — inbox vs spam folder placement can't be seen from here.
-          </p>
+          <h1 className="font-display text-2xl"><FrenchText text={"Alert email deliverability"} /></h1>
+          <p className="text-sm text-muted-foreground max-w-2xl mt-1"> <FrenchText text={"Every recipient of admin alerts and internal copies, with bounces, spam complaints, blocks, failures and stuck sends. \"Delivered\" means the receiving server accepted it — inbox vs spam folder placement can't be seen from here."} /> </p>
         </div>
         <div className="flex gap-2">
           {DAYS.map((d) => (
-            <Button key={d} size="sm" variant={d === days ? "default" : "outline"} onClick={() => setDays(d)}>{d} days</Button>
+            <Button key={d} size="sm" variant={d === days ? "default" : "outline"} onClick={() => setDays(d)}>{d} <FrenchText text={"days"} /></Button>
           ))}
-          <Button size="sm" variant="ghost" onClick={() => q.refetch()} aria-label="Refresh"><RefreshCw className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" onClick={() => q.refetch()} aria-label={frenchCopy("Refresh")}><RefreshCw className="h-4 w-4" /></Button>
         </div>
       </div>
 
       {q.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : q.error ? (
-        <p className="text-destructive">Could not load: {(q.error as Error).message}</p>
+        <p className="text-destructive"><FrenchText text={"Could not load:"} /> {(q.error as Error).message}</p>
       ) : (
         <>
-          <p className="text-sm mb-4">{reports.length} recipients · <strong>{issues}</strong> with issues</p>
+          <p className="text-sm mb-4">{reports.length} <FrenchText text={"recipients ·"} /> <strong>{issues}</strong> <FrenchText text={"with issues"} /></p>
           <div className="overflow-x-auto border border-border rounded-md">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left">
                 <tr>
-                  <th className="p-3">Recipient</th><th className="p-3">Status</th>
-                  <th className="p-3 text-right">Sent</th><th className="p-3 text-right">Failed</th>
-                  <th className="p-3 text-right">Blocked</th><th className="p-3">Last delivered</th><th className="p-3">Detail</th>
+                  <th className="p-3"><FrenchText text={"Recipient"} /></th><th className="p-3"><FrenchText text={"Status"} /></th>
+                  <th className="p-3 text-right"><FrenchText text={"Sent"} /></th><th className="p-3 text-right"><FrenchText text={"Failed"} /></th>
+                  <th className="p-3 text-right"><FrenchText text={"Blocked"} /></th><th className="p-3"><FrenchText text={"Last delivered"} /></th><th className="p-3"><FrenchText text={"Detail"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -97,8 +96,8 @@ export default function TradeAdminEmailDeliverability() {
                     <td className="p-3 whitespace-nowrap">{r.lastSentAt ? new Date(r.lastSentAt).toLocaleString() : "—"}</td>
                     <td className="p-3 text-xs text-muted-foreground max-w-xs">
                       {VERDICT[r.verdict].hint}
-                      {r.suppressionReason && <div>Block reason: {r.suppressionReason}</div>}
-                      {r.lastError && <div className="text-destructive break-words">Error: {r.lastError}</div>}
+                      {r.suppressionReason && <div><FrenchText text={"Block reason:"} /> {r.suppressionReason}</div>}
+                      {r.lastError && <div className="text-destructive break-words"><FrenchText text={"Error:"} /> {r.lastError}</div>}
                     </td>
                   </tr>
                 ))}

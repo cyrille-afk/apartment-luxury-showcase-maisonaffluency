@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ const FIELDS = ["form", "function", "texture", "colour"] as const;
 const db = supabase as any;
 
 function DraftEditor({ draft, onSaved }: { draft: Draft; onSaved: () => void }) {
+  const frenchCopy = useFrenchCopy();
   const [d, setD] = useState<Draft>(draft);
   const [state, setState] = useState<"saved" | "saving" | "error">("saved");
   const dirty = useRef(false);
@@ -54,13 +56,13 @@ function DraftEditor({ draft, onSaved }: { draft: Draft; onSaved: () => void }) 
         <div><p className="font-medium">{d.product_title}</p><p className="text-xs text-muted-foreground">{d.designer_name}</p></div>
         <div className="flex items-center gap-2 text-xs">
           <span className={state === "error" ? "text-destructive" : "text-muted-foreground"}>
-            {state === "saving" ? "Saving…" : state === "error" ? "Save failed — retrying on next edit" : "Saved"}
+            {state === "saving" ? frenchCopy("Saving…") : state === "error" ? frenchCopy("Save failed — retrying on next edit") : frenchCopy("Saved")}
           </span>
           <select className="border border-input bg-background px-2 py-1" value={d.review_status}
             onChange={(e) => set({ review_status: e.target.value })}>
             {STATUSES.map((s) => <option key={s}>{s}</option>)}
           </select>
-          <Button size="sm" disabled={d.review_status !== "approved"} onClick={publish}>Publish</Button>
+          <Button size="sm" disabled={d.review_status !== "approved"} onClick={publish}><FrenchText text={"Publish"} /></Button>
         </div>
       </div>
       <div className="grid md:grid-cols-2 gap-2">
@@ -72,22 +74,23 @@ function DraftEditor({ draft, onSaved }: { draft: Draft; onSaved: () => void }) 
       <div className="space-y-2">
         {d.sources.map((s, i) => (
           <div key={i} className="flex gap-2">
-            <Input placeholder="https://maker source" value={s.url}
+            <Input placeholder={frenchCopy("https://maker source")} value={s.url}
               onChange={(e) => set({ sources: d.sources.map((x, j) => j === i ? { ...x, url: e.target.value } : x) })} />
-            <Input placeholder="Quoted evidence" value={s.evidence}
+            <Input placeholder={frenchCopy("Quoted evidence")} value={s.evidence}
               onChange={(e) => set({ sources: d.sources.map((x, j) => j === i ? { ...x, evidence: e.target.value } : x) })} />
             <Button variant="ghost" size="sm" onClick={() => set({ sources: d.sources.filter((_, j) => j !== i) })}>✕</Button>
           </div>
         ))}
-        <Button variant="outline" size="sm" onClick={() => set({ sources: [...d.sources, { url: "", evidence: "" }] })}>Add source</Button>
+        <Button variant="outline" size="sm" onClick={() => set({ sources: [...d.sources, { url: "", evidence: "" }] })}><FrenchText text={"Add source"} /></Button>
       </div>
-      <Textarea placeholder="Reviewer notes / blockers" value={d.reviewer_notes ?? ""}
+      <Textarea placeholder={frenchCopy("Reviewer notes / blockers")} value={d.reviewer_notes ?? ""}
         onChange={(e) => set({ reviewer_notes: e.target.value })} />
     </div>
   );
 }
 
 export default function TradeAdminDesignNoteResearch() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, rolesLoaded } = useAuth();
   const qc = useQueryClient();
   const [status, setStatus] = useState("all");
@@ -124,11 +127,11 @@ export default function TradeAdminDesignNoteResearch() {
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
       <div>
-        <h1 className="font-display text-2xl">Design Note Research</h1>
-        <p className="text-sm text-muted-foreground"><a href="/trade/admin/design-note-coverage" className="underline">Coverage dashboard</a> · Drafts autosave. Publishing never overwrites existing product notes.</p>
+        <h1 className="font-display text-2xl"><FrenchText text={"Design Note Research"} /></h1>
+        <p className="text-sm text-muted-foreground"><a href="/trade/admin/design-note-coverage" className="underline"><FrenchText text={"Coverage dashboard"} /></a> <FrenchText text={"· Drafts autosave. Publishing never overwrites existing product notes."} /></p>
       </div>
       <div className="relative">
-        <Input placeholder="Add product to research (search title)…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Input placeholder={frenchCopy("Add product to research (search title)…")} value={search} onChange={(e) => setSearch(e.target.value)} />
         {!!picks.data?.length && (
           <div className="absolute z-10 w-full bg-popover border border-border">
             {picks.data.map((p) => (
@@ -146,7 +149,7 @@ export default function TradeAdminDesignNoteResearch() {
           </Button>
         ))}
       </div>
-      {drafts.isLoading ? <p className="text-sm">Loading…</p> : list.map((d) => (
+      {drafts.isLoading ? <p className="text-sm"><FrenchText text={"Loading…"} /></p> : list.map((d) => (
         <DraftEditor key={d.id} draft={{ ...d, sources: Array.isArray(d.sources) ? d.sources : [] }}
           onSaved={() => qc.invalidateQueries({ queryKey: ["research-drafts"] })} />
       ))}

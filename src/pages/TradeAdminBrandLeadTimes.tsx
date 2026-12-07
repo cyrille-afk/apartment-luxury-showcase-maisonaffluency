@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -26,6 +27,7 @@ const STATUS_OPTIONS: { value: StockStatus; label: string }[] = [
 ];
 
 export default function TradeAdminBrandLeadTimes() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -87,7 +89,7 @@ export default function TradeAdminBrandLeadTimes() {
     if (!patch) return;
     const { error } = await supabase.from("brand_lead_times").update(patch).eq("id", row.id);
     if (error) {
-      toast({ title: "Save failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Updated ${row.brand_name}` });
@@ -102,7 +104,7 @@ export default function TradeAdminBrandLeadTimes() {
     if (!confirm(`Remove lead-time defaults for ${row.brand_name}?`)) return;
     const { error } = await supabase.from("brand_lead_times").delete().eq("id", row.id);
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Removed ${row.brand_name}` });
@@ -111,7 +113,7 @@ export default function TradeAdminBrandLeadTimes() {
 
   const addNew = async () => {
     if (!newRow.brand_name) {
-      toast({ title: "Brand name required", variant: "destructive" });
+      toast({ title: frenchCopy("Brand name required"), variant: "destructive" });
       return;
     }
     const { error } = await supabase.from("brand_lead_times").insert({
@@ -122,7 +124,7 @@ export default function TradeAdminBrandLeadTimes() {
       notes: newRow.notes ?? null,
     });
     if (error) {
-      toast({ title: "Add failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Add failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Added ${newRow.brand_name}` });
@@ -133,7 +135,7 @@ export default function TradeAdminBrandLeadTimes() {
 
   return (
     <>
-      <Helmet><title>Brand Lead Times — Admin — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Brand Lead Times — Admin — Maison Affluency")}</title></Helmet>
       <div className="max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -141,10 +143,8 @@ export default function TradeAdminBrandLeadTimes() {
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </Link>
             <div>
-              <h1 className="font-display text-2xl text-foreground">Brand Lead Times</h1>
-              <p className="font-body text-sm text-muted-foreground mt-0.5">
-                Default availability + lead time per brand. Used for stock badges across the trade portal.
-              </p>
+              <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Brand Lead Times"} /></h1>
+              <p className="font-body text-sm text-muted-foreground mt-0.5"> <FrenchText text={"Default availability + lead time per brand. Used for stock badges across the trade portal."} /> </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -152,23 +152,21 @@ export default function TradeAdminBrandLeadTimes() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search brand…"
+              placeholder={frenchCopy("Search brand…")}
               className="px-3 py-1.5 text-sm font-body rounded-md border border-border bg-background w-56"
             />
             <button
               onClick={() => setAdding(true)}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] uppercase tracking-wider font-body rounded-md border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
             >
-              <Plus className="h-3 w-3" /> Add brand
-            </button>
+              <Plus className="h-3 w-3" /> <FrenchText text={"Add brand"} /> </button>
           </div>
         </div>
 
         {unsetBrands.length > 0 && (
           <div className="border border-amber-200 bg-amber-50 rounded-lg p-3">
             <div className="font-body text-[11px] uppercase tracking-wider text-amber-900 mb-1">
-              {unsetBrands.length} brand{unsetBrands.length === 1 ? "" : "s"} have no lead-time defaults
-            </div>
+              {unsetBrands.length} <FrenchText text={"brand"} />{unsetBrands.length === 1 ? "" : frenchCopy("s")} <FrenchText text={"have no lead-time defaults"} /> </div>
             <div className="flex flex-wrap gap-1">
               {unsetBrands.slice(0, 20).map((b) => (
                 <button
@@ -183,7 +181,7 @@ export default function TradeAdminBrandLeadTimes() {
                 </button>
               ))}
               {unsetBrands.length > 20 && (
-                <span className="text-[10px] text-amber-800 px-2 py-0.5">+{unsetBrands.length - 20} more</span>
+                <span className="text-[10px] text-amber-800 px-2 py-0.5">+{unsetBrands.length - 20} <FrenchText text={"more"} /></span>
               )}
             </div>
           </div>
@@ -194,21 +192,21 @@ export default function TradeAdminBrandLeadTimes() {
             <div className="grid grid-cols-12 gap-2 items-center">
               <input
                 className="col-span-4 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Brand name"
+                placeholder={frenchCopy("Brand name")}
                 value={newRow.brand_name || ""}
                 onChange={(e) => setNewRow((n) => ({ ...n, brand_name: e.target.value }))}
               />
               <input
                 type="number" min={0}
                 className="col-span-2 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Min wks"
+                placeholder={frenchCopy("Min wks")}
                 value={newRow.default_lead_weeks_min ?? ""}
                 onChange={(e) => setNewRow((n) => ({ ...n, default_lead_weeks_min: e.target.value ? Number(e.target.value) : null }))}
               />
               <input
                 type="number" min={0}
                 className="col-span-2 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Max wks"
+                placeholder={frenchCopy("Max wks")}
                 value={newRow.default_lead_weeks_max ?? ""}
                 onChange={(e) => setNewRow((n) => ({ ...n, default_lead_weeks_max: e.target.value ? Number(e.target.value) : null }))}
               />
@@ -222,28 +220,24 @@ export default function TradeAdminBrandLeadTimes() {
               <button
                 onClick={addNew}
                 className="col-span-1 px-2 py-1.5 text-xs rounded bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                Save
-              </button>
+              > <FrenchText text={"Save"} /> </button>
             </div>
-            <button onClick={() => setAdding(false)} className="text-[10px] uppercase tracking-wider text-muted-foreground hover:underline">
-              Cancel
-            </button>
+            <button onClick={() => setAdding(false)} className="text-[10px] uppercase tracking-wider text-muted-foreground hover:underline"> <FrenchText text={"Cancel"} /> </button>
           </div>
         )}
 
         {isLoading ? (
-          <div className="text-sm text-muted-foreground py-8 text-center">Loading…</div>
+          <div className="text-sm text-muted-foreground py-8 text-center"><FrenchText text={"Loading…"} /></div>
         ) : (
           <div className="border border-border rounded-lg overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-muted/50 border-b border-border">
-                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5">Brand</th>
-                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20">Min wks</th>
-                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20">Max wks</th>
-                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-40">Stock status</th>
-                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5">Notes</th>
+                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5"><FrenchText text={"Brand"} /></th>
+                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20"><FrenchText text={"Min wks"} /></th>
+                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20"><FrenchText text={"Max wks"} /></th>
+                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-40"><FrenchText text={"Stock status"} /></th>
+                  <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5"><FrenchText text={"Notes"} /></th>
                   <th className="px-3 py-2.5 w-24" />
                 </tr>
               </thead>
@@ -290,11 +284,11 @@ export default function TradeAdminBrandLeadTimes() {
                       <td className="px-3 py-2 text-right">
                         <div className="flex items-center justify-end gap-1">
                           {dirty && (
-                            <button onClick={() => save(row)} className="p-1 rounded text-primary hover:bg-primary/10" title="Save">
+                            <button onClick={() => save(row)} className="p-1 rounded text-primary hover:bg-primary/10" title={frenchCopy("Save")}>
                               <Save className="h-3.5 w-3.5" />
                             </button>
                           )}
-                          <button onClick={() => remove(row)} className="p-1 rounded text-destructive hover:bg-destructive/10" title="Delete">
+                          <button onClick={() => remove(row)} className="p-1 rounded text-destructive hover:bg-destructive/10" title={frenchCopy("Delete")}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -305,7 +299,7 @@ export default function TradeAdminBrandLeadTimes() {
                 {filtered.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
-                      {rows.length === 0 ? "No brand lead times configured yet." : `No brands match "${search}"`}
+                      {rows.length === 0 ? frenchCopy("No brand lead times configured yet.") : `No brands match "${search}"`}
                     </td>
                   </tr>
                 )}

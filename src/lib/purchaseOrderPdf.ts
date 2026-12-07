@@ -1,3 +1,4 @@
+import { pdfCopy, pdfTemplate, setPdfLanguage } from "./frenchDocumentCopy";
 /**
  * Purchase Order PDF
  * ------------------
@@ -14,6 +15,8 @@ const MUTED = [110, 110, 110] as const;
 const RULE = [214, 212, 206] as const;
 
 export interface PurchaseOrderPdfArgs {
+  /** Display language only; does not change values or money/date presets. */
+  language?: "en" | "fr";
   poNumber: string;
   quoteRef: string;
   issuedAt?: Date;
@@ -44,11 +47,12 @@ const money = (cents: number | null | undefined, currency: string) =>
         maximumFractionDigits: 2,
       }).format(cents / 100);
 
-const longDate = (value?: string | null) =>
-  value ? new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const longDate = (value?: string | null, language?: string) =>
+  value ? new Date(value).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
 export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+  setPdfLanguage(doc, args.language);
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const M = 54;
@@ -72,9 +76,9 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("TRADE PROCUREMENT", M, y + 24, { charSpace: 1.6 });
+  doc.text(pdfCopy(doc, "TRADE PROCUREMENT"), M, y + 24, { charSpace: 1.6 });
 
-  doc.text("PURCHASE ORDER", right, y - 2, { align: "right", charSpace: 1.6 });
+  doc.text(pdfCopy(doc, "PURCHASE ORDER"), right, y - 2, { align: "right", charSpace: 1.6 });
   doc.setFont("times", "normal");
   doc.setFontSize(14);
   doc.setTextColor(FG[0], FG[1], FG[2]);
@@ -83,7 +87,7 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   doc.setFontSize(8);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
   doc.text(
-    `Issued ${issued.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`,
+    pdfTemplate(doc, "Issued __MA_VALUE_0__", [issued.toLocaleDateString(args.language === "fr" ? "fr-FR" : "en-GB", { day: "2-digit", month: "short", year: "numeric" })]),
     right,
     y + 30,
     { align: "right" },
@@ -95,13 +99,13 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
 
   /* Meta grid ------------------------------------------------------- */
   const meta: [string, string][] = [
-    ["Supplier", args.supplierName || args.brandName || "—"],
-    ["Client", args.clientName || "—"],
-    ["Project", args.projectName || "—"],
-    ["Quote reference", args.quoteRef || "—"],
-    ["Cost code", args.costCode || "—"],
-    ["Required by", longDate(args.requiredBy)],
-    ["Lead time", args.leadTime || "—"],
+    [pdfCopy(doc, "Supplier"), args.supplierName || args.brandName || "—"],
+    [pdfCopy(doc, "Client"), args.clientName || "—"],
+    [pdfCopy(doc, "Project"), args.projectName || "—"],
+    [pdfCopy(doc, "Quote reference"), args.quoteRef || "—"],
+    [pdfCopy(doc, "Cost code"), args.costCode || "—"],
+    [pdfCopy(doc, "Required by"), longDate(args.requiredBy, args.language)],
+    [pdfCopy(doc, "Lead time"), args.leadTime || "—"],
   ];
   const perRow = 3;
   meta.forEach(([label, value], i) => {
@@ -127,10 +131,10 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   const colUnit = right - 120;
   doc.setFontSize(7.5);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("DESCRIPTION", M, y, { charSpace: 1.2 });
-  doc.text("QTY", colQty, y, { align: "right", charSpace: 1.2 });
-  doc.text("UNIT", colUnit, y, { align: "right", charSpace: 1.2 });
-  doc.text("TOTAL", right, y, { align: "right", charSpace: 1.2 });
+  doc.text(pdfCopy(doc, "DESCRIPTION"), M, y, { charSpace: 1.2 });
+  doc.text(pdfCopy(doc, "QTY"), colQty, y, { align: "right", charSpace: 1.2 });
+  doc.text(pdfCopy(doc, "UNIT"), colUnit, y, { align: "right", charSpace: 1.2 });
+  doc.text(pdfCopy(doc, "TOTAL"), right, y, { align: "right", charSpace: 1.2 });
   y += 8;
   rule(y);
   y += 18;
@@ -140,7 +144,7 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   const credits = productAttribution({ title: args.productName, brandName: args.brandName });
   const titleLines = doc.splitTextToSize(credits.title, colQty - M - 20) as string[];
   titleLines.forEach((t, i) => doc.text(t, M, y + i * 13));
-  const detail = [credits.designer, credits.edition, args.sku ? `SKU ${args.sku}` : "", args.dimensions, args.materials]
+  const detail = [credits.designer, credits.edition, args.sku ? pdfTemplate(doc, "SKU __MA_VALUE_0__", [args.sku]) : "", args.dimensions, args.materials]
     .filter(Boolean)
     .join(" · ");
   let blockH = titleLines.length * 13;
@@ -155,9 +159,9 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   doc.setFontSize(10.5);
   doc.setTextColor(FG[0], FG[1], FG[2]);
   doc.text(String(args.quantity), colQty, y, { align: "right" });
-  doc.text(money(args.unitCents, args.currency), colUnit, y, { align: "right" });
+  doc.text(args.unitCents == null ? pdfCopy(doc, "Price upon Request") : money(args.unitCents, args.currency), colUnit, y, { align: "right" });
   doc.text(
-    args.unitCents == null ? "Price upon Request" : money(args.unitCents * args.quantity, args.currency),
+    args.unitCents == null ? pdfCopy(doc, "Price upon Request") : money(args.unitCents * args.quantity, args.currency),
     right,
     y,
     { align: "right" },
@@ -169,11 +173,11 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
 
   doc.setFontSize(8);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("ORDER TOTAL", colUnit, y, { align: "right", charSpace: 1.2 });
+  doc.text(pdfCopy(doc, "ORDER TOTAL"), colUnit, y, { align: "right", charSpace: 1.2 });
   doc.setFontSize(12);
   doc.setTextColor(FG[0], FG[1], FG[2]);
   doc.text(
-    args.unitCents == null ? "Price upon Request" : money(args.unitCents * args.quantity, args.currency),
+    args.unitCents == null ? pdfCopy(doc, "Price upon Request") : money(args.unitCents * args.quantity, args.currency),
     right,
     y,
     { align: "right" },
@@ -184,13 +188,9 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   /* Terms ----------------------------------------------------------- */
   doc.setFontSize(7.5);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  doc.text("TERMS", M, y, { charSpace: 1.2 });
+  doc.text(pdfCopy(doc, "TERMS"), M, y, { charSpace: 1.2 });
   doc.setFontSize(9);
-  const terms =
-    "This purchase order is issued against the referenced trade quote. Supplier confirmation of lead time and " +
-    "ex-works readiness is required within five business days. Goods must be inspected, protected and labelled " +
-    "with the purchase order reference prior to collection. Invoices quoting this reference are settled per the " +
-    "agreed trade payment schedule.";
+  const terms = pdfCopy(doc, "This purchase order is issued against the referenced trade quote. Supplier confirmation of lead time and ex-works readiness is required within five business days. Goods must be inspected, protected and labelled with the purchase order reference prior to collection. Invoices quoting this reference are settled per the agreed trade payment schedule.");
   const termLines = doc.splitTextToSize(terms, contentW) as string[];
   termLines.forEach((t, i) => doc.text(t, M, y + 14 + i * 12));
   y += 20 + termLines.length * 12;
@@ -204,13 +204,13 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
     doc.setTextColor(16, 122, 87);
     doc.setFont("times", "normal");
     doc.setFontSize(13);
-    doc.text("Approved", M + 14, y + 20);
+    doc.text(pdfCopy(doc, "Approved"), M + 14, y + 20);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.text(args.approvedByName.toUpperCase(), M + 14, y + 32, { charSpace: 1.1 });
     doc.text(
       args.approvedAt
-        ? new Date(args.approvedAt).toLocaleString("en-GB", {
+        ? new Date(args.approvedAt).toLocaleString(args.language === "fr" ? "fr-FR" : "en-GB", {
             day: "2-digit",
             month: "short",
             year: "numeric",

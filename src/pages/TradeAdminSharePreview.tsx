@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useState } from "react";
 import { Link } from "@/lib/router-compat";
@@ -131,6 +132,7 @@ function buildFixes(r: Result): Fix[] {
 }
 
 const TradeAdminSharePreview = () => {
+  const frenchCopy = useFrenchCopy();
   const [url, setUrl] = useState("");
 
   const run = useMutation({
@@ -149,7 +151,7 @@ const TradeAdminSharePreview = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Share Preview Tester — Trade Admin</title>
+        <title>{frenchCopy("Share Preview Tester — Trade Admin")}</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
@@ -157,14 +159,10 @@ const TradeAdminSharePreview = () => {
         <div className="mb-6">
           <Link to="/trade/admin-dashboard">
             <Button variant="ghost" size="sm" className="mb-4">
-              <ArrowLeft className="h-4 w-4 mr-2" /> Back to Admin
-            </Button>
+              <ArrowLeft className="h-4 w-4 mr-2" /> <FrenchText text={"Back to Admin"} /> </Button>
           </Link>
-          <h1 className="text-3xl font-serif mb-2">Share Preview Tester</h1>
-          <p className="text-muted-foreground text-sm">
-            Paste any URL. We fetch it as Facebook's and WhatsApp's crawler, parse the
-            Open Graph tags, and HEAD-check the og:image to confirm a preview will render.
-          </p>
+          <h1 className="text-3xl font-serif mb-2"><FrenchText text={"Share Preview Tester"} /></h1>
+          <p className="text-muted-foreground text-sm"> <FrenchText text={"Paste any URL. We fetch it as Facebook's and WhatsApp's crawler, parse the Open Graph tags, and HEAD-check the og:image to confirm a preview will render."} /> </p>
         </div>
 
         <Card className="p-6 mb-6">
@@ -173,17 +171,17 @@ const TradeAdminSharePreview = () => {
             onSubmit={(e) => { e.preventDefault(); if (url.trim()) run.mutate(url.trim()); }}
           >
             <div>
-              <Label htmlFor="url">URL to test</Label>
+              <Label htmlFor="url"><FrenchText text={"URL to test"} /></Label>
               <Input
                 id="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://www.maisonaffluency.com/designers/..."
+                placeholder={frenchCopy("https://www.maisonaffluency.com/designers/...")}
                 autoFocus
               />
             </div>
             <Button type="submit" disabled={run.isPending || !url.trim()}>
-              {run.isPending ? "Checking…" : "Check preview"}
+              {run.isPending ? frenchCopy("Checking…") : frenchCopy("Check preview")}
             </Button>
           </form>
           {run.isError && (
@@ -205,12 +203,10 @@ const TradeAdminSharePreview = () => {
                 <div className="flex-1">
                   <p className="font-medium">
                     {r.wouldRender
-                      ? "Preview should render on Facebook and WhatsApp."
-                      : "Preview will NOT render reliably."}
+                      ? frenchCopy("Preview should render on Facebook and WhatsApp.")
+                      : frenchCopy("Preview will NOT render reliably.")}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Checked in {(r.elapsedMs / 1000).toFixed(1)}s · note: Meta/WhatsApp cache by URL for ~7 days.
-                  </p>
+                  <p className="text-xs text-muted-foreground mt-1"> <FrenchText text={"Checked in"} /> {(r.elapsedMs / 1000).toFixed(1)}<FrenchText text={"s · note: Meta/WhatsApp cache by URL for ~7 days."} /> </p>
                   {r.issues.length > 0 && (
                     <ul className="mt-3 space-y-1">
                       {r.issues.map((i) => (
@@ -242,28 +238,27 @@ const TradeAdminSharePreview = () => {
               <Card className="p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <ImageIcon className="h-4 w-4" />
-                  <h2 className="font-medium">Preview card (what crawlers see)</h2>
+                  <h2 className="font-medium"><FrenchText text={"Preview card (what crawlers see)"} /></h2>
                 </div>
                 <div className="grid gap-4 md:grid-cols-[300px_1fr]">
                   <div className="aspect-[1.91/1] bg-muted overflow-hidden rounded border">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={r.parsed.og["og:image"]}
-                      alt="og:image"
+                      alt={frenchCopy("og:image")}
                       className="w-full h-full object-cover"
                       onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }}
                     />
                   </div>
                   <div className="text-sm space-y-1">
-                    <p className="font-medium">{r.parsed.og["og:title"] || r.parsed.title || <em className="text-muted-foreground">— no title —</em>}</p>
+                    <p className="font-medium">{r.parsed.og["og:title"] || r.parsed.title || <em className="text-muted-foreground"><FrenchText text={"— no title —"} /></em>}</p>
                     <p className="text-muted-foreground">{r.parsed.og["og:description"] || r.parsed.description || ""}</p>
                     <p className="text-xs uppercase tracking-wide text-muted-foreground mt-2">
                       {(() => { try { return new URL(r.parsed.og["og:url"] || r.requestedUrl).hostname; } catch { return ""; } })()}
                     </p>
                     {r.imageCheck && (
                       <div className="mt-3 text-xs">
-                        <Badge variant={r.imageCheck.ok ? "secondary" : "destructive"}>
-                          image: HTTP {r.imageCheck.status} · {r.imageCheck.contentType || "?"}{r.imageCheck.sizeKb ? ` · ${r.imageCheck.sizeKb} KB` : ""}
+                        <Badge variant={r.imageCheck.ok ? "secondary" : "destructive"}> <FrenchText text={"image: HTTP"} /> {r.imageCheck.status} · {r.imageCheck.contentType || "?"}{r.imageCheck.sizeKb ? ` · ${r.imageCheck.sizeKb} KB` : ""}
                         </Badge>
                       </div>
                     )}
@@ -273,7 +268,7 @@ const TradeAdminSharePreview = () => {
             )}
 
             <Card className="p-5">
-              <h2 className="font-medium mb-3">Crawler responses</h2>
+              <h2 className="font-medium mb-3"><FrenchText text={"Crawler responses"} /></h2>
               <div className="grid gap-3 md:grid-cols-2">
                 <CrawlerBlock label="facebookexternalhit" info={r.facebook} />
                 <CrawlerBlock label="WhatsApp" info={r.whatsapp} />
@@ -281,7 +276,7 @@ const TradeAdminSharePreview = () => {
             </Card>
 
             <Card className="p-5">
-              <h2 className="font-medium mb-3">Parsed tags</h2>
+              <h2 className="font-medium mb-3"><FrenchText text={"Parsed tags"} /></h2>
               <dl className="text-xs grid gap-1">
                 {Object.entries(r.parsed.og).map(([k, v]) => (
                   <Field key={k} label={k} value={v} mono={k.includes("image") || k === "og:url"} />
@@ -294,26 +289,22 @@ const TradeAdminSharePreview = () => {
             </Card>
 
             <Card className="p-5">
-              <h2 className="font-medium mb-3">Force-rescrape elsewhere</h2>
+              <h2 className="font-medium mb-3"><FrenchText text={"Force-rescrape elsewhere"} /></h2>
               <div className="flex flex-wrap gap-2">
                 <a
                   href={`https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(r.requestedUrl)}`}
                   target="_blank" rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm underline"
-                >
-                  Facebook Sharing Debugger <ExternalLink className="h-3 w-3" />
+                > <FrenchText text={"Facebook Sharing Debugger"} /> <ExternalLink className="h-3 w-3" />
                 </a>
                 <a
                   href={`https://www.linkedin.com/post-inspector/inspect/${encodeURIComponent(r.requestedUrl)}`}
                   target="_blank" rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm underline"
-                >
-                  LinkedIn Post Inspector <ExternalLink className="h-3 w-3" />
+                > <FrenchText text={"LinkedIn Post Inspector"} /> <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                WhatsApp/iMessage have no public debugger — they refresh their cache on their own (~7 days).
-              </p>
+              <p className="text-xs text-muted-foreground mt-2"> <FrenchText text={"WhatsApp/iMessage have no public debugger — they refresh their cache on their own (~7 days)."} /> </p>
             </Card>
           </div>
         )}
@@ -323,6 +314,7 @@ const TradeAdminSharePreview = () => {
 };
 
 const FixesEditor = ({ result: r }: { result: Result }) => {
+  const frenchCopy = useFrenchCopy();
   const baseFixes = buildFixes(r);
   const [edits, setEdits] = useState<Record<number, string>>({});
 
@@ -362,7 +354,7 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="flex items-center gap-2">
           <Wrench className="h-4 w-4" />
-          <h2 className="font-medium">What to change ({fixes.length})</h2>
+          <h2 className="font-medium"><FrenchText text={"What to change ("} />{fixes.length})</h2>
         </div>
         {fullSnippet && (
           <Button
@@ -370,16 +362,13 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
             variant="outline"
             onClick={() => {
               navigator.clipboard.writeText(fullSnippet);
-              toast.success("All fixes copied");
+              toast.success(frenchCopy("All fixes copied"));
             }}
           >
-            <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy all
-          </Button>
+            <Copy className="h-3.5 w-3.5 mr-1.5" /> <FrenchText text={"Copy all"} /> </Button>
         )}
       </div>
-      <p className="text-xs text-muted-foreground mb-4">
-        Edit any value inline — the snippet and merged-head preview below update live before you copy.
-      </p>
+      <p className="text-xs text-muted-foreground mb-4"> <FrenchText text={"Edit any value inline — the snippet and merged-head preview below update live before you copy."} /> </p>
 
       <div className="space-y-3 mb-5">
         {fixes.map((f, idx) => (
@@ -399,19 +388,19 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
               </div>
             </div>
             <dl className="text-xs grid grid-cols-[80px_1fr] gap-x-3 gap-y-1 mb-2">
-              <dt className="text-muted-foreground">tag</dt>
+              <dt className="text-muted-foreground"><FrenchText text={"tag"} /></dt>
               <dd className="font-mono">{f.tag}</dd>
               {f.current !== undefined && (
                 <>
-                  <dt className="text-muted-foreground">current</dt>
+                  <dt className="text-muted-foreground"><FrenchText text={"current"} /></dt>
                   <dd className="font-mono break-all">
                     {f.current
                       ? truncate(f.current, 120)
-                      : <span className="italic text-muted-foreground">— empty / missing —</span>}
+                      : <span className="italic text-muted-foreground"><FrenchText text={"— empty / missing —"} /></span>}
                   </dd>
                 </>
               )}
-              <dt className="text-muted-foreground pt-1">expected</dt>
+              <dt className="text-muted-foreground pt-1"><FrenchText text={"expected"} /></dt>
               <dd>
                 {f.snippet ? (
                   <Input
@@ -420,7 +409,7 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
                     className="h-7 text-xs font-mono"
                   />
                 ) : (
-                  <span className="italic text-muted-foreground">manual</span>
+                  <span className="italic text-muted-foreground"><FrenchText text={"manual"} /></span>
                 )}
               </dd>
             </dl>
@@ -430,10 +419,10 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(f.snippet);
-                    toast.success("Snippet copied");
+                    toast.success(frenchCopy("Snippet copied"));
                   }}
                   className="absolute top-1.5 right-1.5 p-1.5 rounded hover:bg-background/80 text-muted-foreground hover:text-foreground"
-                  aria-label="Copy snippet"
+                  aria-label={frenchCopy("Copy snippet")}
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
@@ -445,25 +434,25 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
 
       {/* Live merged-head preview */}
       <div className="border-t pt-4">
-        <h3 className="text-sm font-medium mb-2">Live preview after applying edits</h3>
+        <h3 className="text-sm font-medium mb-2"><FrenchText text={"Live preview after applying edits"} /></h3>
         <div className="grid gap-4 md:grid-cols-[260px_1fr] mb-3">
           <div className="aspect-[1.91/1] bg-muted overflow-hidden rounded border">
             {merged["og:image"] ? (
               <img
                 src={merged["og:image"]}
-                alt="merged og:image"
+                alt={frenchCopy("merged og:image")}
                 className="w-full h-full object-cover"
                 onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }}
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">no og:image</div>
+              <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground"><FrenchText text={"no og:image"} /></div>
             )}
           </div>
           <div className="text-sm space-y-1">
             <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
               {merged["og:site_name"] || (() => { try { return new URL(merged["og:url"] || r.requestedUrl).hostname; } catch { return ""; } })()}
             </p>
-            <p className="font-medium">{merged["og:title"] || <em className="text-muted-foreground">— no title —</em>}</p>
+            <p className="font-medium">{merged["og:title"] || <em className="text-muted-foreground"><FrenchText text={"— no title —"} /></em>}</p>
             <p className="text-muted-foreground text-xs">{merged["og:description"] || ""}</p>
             <p className="text-[10px] font-mono text-muted-foreground break-all mt-1">{merged["og:url"] || r.requestedUrl}</p>
           </div>
@@ -472,9 +461,9 @@ const FixesEditor = ({ result: r }: { result: Result }) => {
           <div className="relative">
             <pre className="bg-muted/60 rounded p-2 pr-9 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap break-all">{fullSnippet}</pre>
             <button
-              onClick={() => { navigator.clipboard.writeText(fullSnippet); toast.success("Merged head copied"); }}
+              onClick={() => { navigator.clipboard.writeText(fullSnippet); toast.success(frenchCopy("Merged head copied")); }}
               className="absolute top-1.5 right-1.5 p-1.5 rounded hover:bg-background/80 text-muted-foreground hover:text-foreground"
-              aria-label="Copy merged head"
+              aria-label={frenchCopy("Copy merged head")}
             >
               <Copy className="h-3.5 w-3.5" />
             </button>
@@ -505,7 +494,7 @@ const Field = ({ label, value, mono }: { label: string; value: string; mono?: bo
   <div className="grid grid-cols-[110px_1fr] gap-2">
     <dt className="text-muted-foreground">{label}</dt>
     <dd className={mono ? "font-mono break-all" : "break-words"}>
-      {value || <span className="italic text-muted-foreground">— empty —</span>}
+      {value || <span className="italic text-muted-foreground"><FrenchText text={"— empty —"} /></span>}
     </dd>
   </div>
 );

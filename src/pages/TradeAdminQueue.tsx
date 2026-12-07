@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Operations control centre for the asynchronous event queue
  * (`public.webhook_events`). Admin-only: every read and the force-retry action
@@ -133,6 +134,7 @@ function MetricCard({
   critical?: boolean;
   loading: boolean;
 }) {
+  const frenchCopy = useFrenchCopy();
   return (
     <Card
       className={`p-5 ${
@@ -159,6 +161,7 @@ function MetricCard({
 }
 
 export default function TradeAdminQueue() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const queryClient = useQueryClient();
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -209,7 +212,7 @@ export default function TradeAdminQueue() {
     try {
       const { error } = await supabase.rpc("admin_requeue_webhook_event", { p_id: row.id });
       if (error) throw error;
-      toast.success("Job re-entered the active queue", {
+      toast.success(frenchCopy("Job re-entered the active queue"), {
         description: `${row.event_type} — retry counter reset, worker woken.`,
       });
       await Promise.all([
@@ -217,7 +220,7 @@ export default function TradeAdminQueue() {
         queryClient.invalidateQueries({ queryKey: ["admin-queue-overview"] }),
       ]);
     } catch (e) {
-      toast.error("Force retry failed", {
+      toast.error(frenchCopy("Force retry failed"), {
         description: e instanceof Error ? e.message : "Unknown error",
       });
     } finally {
@@ -226,21 +229,16 @@ export default function TradeAdminQueue() {
   };
 
   if (loading) {
-    return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
+    return <div className="p-10 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
   }
 
   if (!enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-10 text-center">
         <ShieldAlert className="h-8 w-8 text-destructive" />
-        <h1 className="font-serif text-2xl">403 — Forbidden</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          The event queue control centre is restricted to internal administrators and operations
-          staff.
-        </p>
-        <Link to="/trade" className="text-sm underline underline-offset-4">
-          Return to the Trade Portal
-        </Link>
+        <h1 className="font-serif text-2xl"><FrenchText text={"403 — Forbidden"} /></h1>
+        <p className="max-w-md text-sm text-muted-foreground"> <FrenchText text={"The event queue control centre is restricted to internal administrators and operations staff."} /> </p>
+        <Link to="/trade" className="text-sm underline underline-offset-4"> <FrenchText text={"Return to the Trade Portal"} /> </Link>
       </div>
     );
   }
@@ -248,7 +246,7 @@ export default function TradeAdminQueue() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       <Helmet>
-        <title>Event Queue Control — Maison Affluency</title>
+        <title>{frenchCopy("Event Queue Control — Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -256,15 +254,11 @@ export default function TradeAdminQueue() {
         to="/trade/admin-dashboard"
         className="mb-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Admin dashboard
-      </Link>
+        <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={"Admin dashboard"} /> </Link>
 
       <div className="mb-8">
-        <h1 className="font-serif text-3xl">Event Queue Control</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Asynchronous payment and fulfilment jobs. Parked jobs have exhausted their automatic
-          retry pool and require manual review.
-          {overview?.cron_armed ? " Safety timer armed." : " Safety timer idle."}
+        <h1 className="font-serif text-3xl"><FrenchText text={"Event Queue Control"} /></h1>
+        <p className="mt-2 text-sm text-muted-foreground"> <FrenchText text={"Asynchronous payment and fulfilment jobs. Parked jobs have exhausted their automatic retry pool and require manual review."} /> {overview?.cron_armed ? frenchCopy(" Safety timer armed.") : frenchCopy(" Safety timer idle.")}
         </p>
       </div>
 
@@ -291,37 +285,37 @@ export default function TradeAdminQueue() {
           <>
             <div className="mb-4 flex items-center gap-2">
               <HeartPulse className={`h-4 w-4 ${unhealthy ? "text-destructive" : "text-emerald-600"}`} />
-              <h2 className="font-serif text-xl">Worker health</h2>
+              <h2 className="font-serif text-xl"><FrenchText text={"Worker health"} /></h2>
               <Badge
                 variant="outline"
                 className={unhealthy ? "border-destructive/40 text-destructive animate-pulse" : "border-emerald-500/40 text-emerald-600"}
               >
-                {unhealthy ? "Attention required" : "Healthy"}
+                {unhealthy ? frenchCopy("Attention required") : frenchCopy("Healthy")}
               </Badge>
             </div>
 
             <Card className={`mb-10 p-5 ${unhealthy ? "border-destructive/40" : ""}`}>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Startup check</div>
+                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Startup check"} /></div>
                   <div className={`mt-2 font-serif text-2xl ${bootFailed ? "text-destructive" : "text-emerald-600"}`}>
-                    {h == null ? "—" : bootFailed ? "Failed" : "OK"}
+                    {h == null ? "—" : bootFailed ? frenchCopy("Failed") : frenchCopy("OK")}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Last successful run</div>
+                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Last successful run"} /></div>
                   <div className="mt-2 font-serif text-2xl">
                     {lastSuccessMinutes == null ? "—" : `${lastSuccessMinutes} min ago`}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Oldest pending</div>
+                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Oldest pending"} /></div>
                   <div className={`mt-2 font-serif text-2xl ${stalled ? "text-destructive" : ""}`}>
                     {age?.oldest_pending_age_seconds ? `${oldestMinutes} min` : "—"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Consecutive failures</div>
+                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Consecutive failures"} /></div>
                   <div className={`mt-2 font-serif text-2xl ${failing ? "text-destructive" : ""}`}>
                     {h?.consecutive_failures ?? 0}
                   </div>
@@ -330,7 +324,7 @@ export default function TradeAdminQueue() {
               <p className="mt-4 text-xs text-muted-foreground">
                 {h?.last_error
                   ? `Last error: ${h.last_error.slice(0, 220)}`
-                  : "The watchdog probes the worker every 10 minutes and alerts operations if the startup check fails or an event waits longer than 15 minutes."}
+                  : frenchCopy("The watchdog probes the worker every 10 minutes and alerts operations if the startup check fails or an event waits longer than 15 minutes.")}
                 {(age?.stalled_over_10m ?? 0) > 0
                   ? ` ${age?.stalled_over_10m} event(s) queued for over 10 minutes.`
                   : ""}
@@ -342,12 +336,12 @@ export default function TradeAdminQueue() {
 
       <div className="mb-4 flex items-center gap-2">
         <Activity className="h-4 w-4 text-muted-foreground" />
-        <h2 className="font-serif text-xl">Stripe acknowledgement speed (24h)</h2>
+        <h2 className="font-serif text-xl"><FrenchText text={"Stripe acknowledgement speed (24h)"} /></h2>
         <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           {realtimeConnected ? (
-            <><Wifi className="h-3.5 w-3.5 text-emerald-600" /> Live</>
+            <><Wifi className="h-3.5 w-3.5 text-emerald-600" /> <FrenchText text={"Live"} /></>
           ) : (
-            <><WifiOff className="h-3.5 w-3.5" /> Reconnecting</>
+            <><WifiOff className="h-3.5 w-3.5" /> <FrenchText text={"Reconnecting"} /></>
           )}
         </span>
       </div>
@@ -372,7 +366,7 @@ export default function TradeAdminQueue() {
                   </div>
                 ))}
                 <div>
-                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Over 2s</div>
+                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Over 2s"} /></div>
                   <div className={`mt-2 font-serif text-2xl ${breach ? "text-destructive" : "text-emerald-600"}`}>
                     {l?.over_2s ?? 0}
                   </div>
@@ -380,12 +374,12 @@ export default function TradeAdminQueue() {
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
                 {l?.samples
-                  ? `${l.samples} live webhook${l.samples === 1 ? "" : "s"} measured. ${
+                  ? `${l.samples} live webhook${l.samples === 1 ? "" : frenchCopy("s")} measured. ${
                       breach
-                        ? "One or more acknowledgements exceeded the 2 second Stripe SLA."
-                        : "Every acknowledgement returned HTTP 200 within the 2 second Stripe SLA."
+                        ? frenchCopy("One or more acknowledgements exceeded the 2 second Stripe SLA.")
+                        : frenchCopy("Every acknowledgement returned HTTP 200 within the 2 second Stripe SLA.")
                     }`
-                  : "No webhooks received in the last 24 hours."}
+                  : frenchCopy("No webhooks received in the last 24 hours.")}
               </p>
             </>
           );
@@ -394,22 +388,22 @@ export default function TradeAdminQueue() {
 
       <div className="mb-4 flex items-center gap-2">
         <Activity className="h-4 w-4 text-muted-foreground" />
-        <h2 className="font-serif text-xl">Live event stream</h2>
+        <h2 className="font-serif text-xl"><FrenchText text={"Live event stream"} /></h2>
       </div>
 
       <Card className="mb-10 overflow-hidden">
         {!overview?.recent?.length ? (
-          <div className="p-8 text-sm text-muted-foreground">No events recorded yet.</div>
+          <div className="p-8 text-sm text-muted-foreground"><FrenchText text={"No events recorded yet."} /></div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                  <th className="px-4 py-3 font-normal">Received</th>
-                  <th className="px-4 py-3 font-normal">Event</th>
-                  <th className="px-4 py-3 font-normal">Status</th>
-                  <th className="px-4 py-3 font-normal">Ack speed</th>
-                  <th className="px-4 py-3 font-normal">Attempts</th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Received"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Event"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Status"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Ack speed"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Attempts"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -441,27 +435,25 @@ export default function TradeAdminQueue() {
 
       <div className="mb-4 flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 text-destructive" />
-        <h2 className="font-serif text-xl">Parked jobs</h2>
+        <h2 className="font-serif text-xl"><FrenchText text={"Parked jobs"} /></h2>
       </div>
 
       <Card className="overflow-hidden">
         {parkedLoading ? (
-          <div className="p-8 text-sm text-muted-foreground">Loading parked jobs…</div>
+          <div className="p-8 text-sm text-muted-foreground"><FrenchText text={"Loading parked jobs…"} /></div>
         ) : !parked?.length ? (
-          <div className="p-8 text-sm text-muted-foreground">
-            No parked jobs. Every queued event has been processed.
-          </div>
+          <div className="p-8 text-sm text-muted-foreground"> <FrenchText text={"No parked jobs. Every queued event has been processed."} /> </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                  <th className="px-4 py-3 font-normal">Timestamp</th>
-                  <th className="px-4 py-3 font-normal">Reference</th>
-                  <th className="px-4 py-3 font-normal">Client</th>
-                  <th className="px-4 py-3 font-normal">Failing service</th>
-                  <th className="px-4 py-3 font-normal">Error</th>
-                  <th className="px-4 py-3 font-normal text-right">Action</th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Timestamp"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Reference"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Client"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Failing service"} /></th>
+                  <th className="px-4 py-3 font-normal"><FrenchText text={"Error"} /></th>
+                  <th className="px-4 py-3 font-normal text-right"><FrenchText text={"Action"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -483,8 +475,7 @@ export default function TradeAdminQueue() {
                           {service}
                         </Badge>
                         <div className="mt-1 text-xs text-muted-foreground">
-                          {row.attempts}/{row.max_attempts} attempts
-                        </div>
+                          {row.attempts}/{row.max_attempts} <FrenchText text={"attempts"} /> </div>
                       </td>
                       <td className="max-w-[360px] px-4 py-4 text-xs text-muted-foreground">
                         {row.last_error ?? "No error message recorded"}
@@ -499,9 +490,7 @@ export default function TradeAdminQueue() {
                             <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                           ) : (
                             <RefreshCw className="mr-2 h-3.5 w-3.5" />
-                          )}
-                          Force Retry
-                        </Button>
+                          )} <FrenchText text={"Force Retry"} /> </Button>
                       </td>
                     </tr>
                   );

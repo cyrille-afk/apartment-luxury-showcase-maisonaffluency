@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -254,6 +255,7 @@ interface Application {
 }
 
 const TradeAdmin = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, isSuperAdmin, loading, user, rolesLoaded } = useAuth();
   const { toast } = useToast();
   const [applications, setApplications] = useState<Application[]>([]);
@@ -286,7 +288,7 @@ const TradeAdmin = () => {
     setApplicationEmailPreviewLoading(false);
     if (error || !(data as { html?: string })?.html) {
       toast({
-        title: "Preview unavailable",
+        title: frenchCopy("Preview unavailable"),
         description: error?.message || "The application email could not be rendered.",
         variant: "destructive",
       });
@@ -358,18 +360,18 @@ const TradeAdmin = () => {
 
   return (
     <>
-      <Helmet><title>Admin — Trade Portal — Maison Affluency</title></Helmet>
+      <Helmet><title>{frenchCopy("Admin — Trade Portal — Maison Affluency")}</title></Helmet>
     <div className="max-w-5xl space-y-6">
       <AdminPaidOrders />
       <AdminPriceHistory />
       <Link to="/trade/admin/stage-3-analytics" className="flex items-center gap-3 px-4 py-3 rounded-md border border-border group">
         <MousePointerClick className="h-4 w-4 text-muted-foreground" />
-        <span className="font-display text-sm flex-1">Stage 3 Engagement</span>
+        <span className="font-display text-sm flex-1"><FrenchText text={"Stage 3 Engagement"} /></span>
         <ChevronRight className="h-4 w-4 text-muted-foreground" />
       </Link>
       <Link to="/trade/admin/ar-analytics" className="flex items-center gap-3 px-4 py-3 rounded-md border border-border group">
         <Presentation className="h-4 w-4 text-muted-foreground" />
-        <span className="font-display text-sm flex-1">AR Experience</span>
+        <span className="font-display text-sm flex-1"><FrenchText text={"AR Experience"} /></span>
         <ChevronRight className="h-4 w-4 text-muted-foreground" />
       </Link>
       {/* Inquiries Inbox — Price upon Request + concierge + contact form */}
@@ -379,8 +381,8 @@ const TradeAdmin = () => {
       >
         <Inbox className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         <div className="flex-1">
-          <span className="font-display text-sm text-foreground">Inquiries Inbox</span>
-          <p className="font-body text-[10px] text-muted-foreground">Review Price-upon-Request submissions, concierge chat leads, and contact-form messages. Draft a quote from each and mark it ready to send.</p>
+          <span className="font-display text-sm text-foreground"><FrenchText text={"Inquiries Inbox"} /></span>
+          <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Review Price-upon-Request submissions, concierge chat leads, and contact-form messages. Draft a quote from each and mark it ready to send."} /></p>
         </div>
         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
       </Link>
@@ -391,8 +393,8 @@ const TradeAdmin = () => {
       >
         <Inbox className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         <div className="flex-1">
-          <span className="font-display text-sm text-foreground">Partnership Inquiries</span>
-          <p className="font-body text-[10px] text-muted-foreground">Developer-partnership messages sent from the pitch page, newest first.</p>
+          <span className="font-display text-sm text-foreground"><FrenchText text={"Partnership Inquiries"} /></span>
+          <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Developer-partnership messages sent from the pitch page, newest first."} /></p>
         </div>
         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
       </Link>
@@ -403,8 +405,8 @@ const TradeAdmin = () => {
       >
         <Presentation className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         <div className="flex-1">
-          <span className="font-display text-sm text-foreground">Developer Pitch</span>
-          <p className="font-body text-[10px] text-muted-foreground">Open the eight-slide partnership presentation and download the PDF to share with prospective developers.</p>
+          <span className="font-display text-sm text-foreground"><FrenchText text={"Developer Pitch"} /></span>
+          <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Open the eight-slide partnership presentation and download the PDF to share with prospective developers."} /></p>
         </div>
         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
       </Link>
@@ -415,8 +417,8 @@ const TradeAdmin = () => {
       >
         <Inbox className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         <div className="flex-1">
-          <span className="font-display text-sm text-foreground">Collector Applications</span>
-          <p className="font-body text-[10px] text-muted-foreground">Review, approve, or reject private collector applications. Approval grants access to gated pricing and full provenance.</p>
+          <span className="font-display text-sm text-foreground"><FrenchText text={"Collector Applications"} /></span>
+          <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Review, approve, or reject private collector applications. Approval grants access to gated pricing and full provenance."} /></p>
         </div>
         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
       </Link>
@@ -427,8 +429,8 @@ const TradeAdmin = () => {
       >
         <Inbox className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         <div className="flex-1">
-          <span className="font-display text-sm text-foreground">China Portal Invites</span>
-          <p className="font-body text-[10px] text-muted-foreground">Issue single-use or campaign invitation codes for the /cn invite-only portal. Track usage and revoke access.</p>
+          <span className="font-display text-sm text-foreground"><FrenchText text={"China Portal Invites"} /></span>
+          <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Issue single-use or campaign invitation codes for the /cn invite-only portal. Track usage and revoke access."} /></p>
         </div>
         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
       </Link>
@@ -437,11 +439,9 @@ const TradeAdmin = () => {
 
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl text-foreground">Trade Applications</h1>
+        <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Trade Applications"} /></h1>
         <Button variant="outline" size="sm" className="gap-2" onClick={openApplicationEmailPreview}>
-          <Mail className="h-4 w-4" />
-          Preview application email
-        </Button>
+          <Mail className="h-4 w-4" /> <FrenchText text={"Preview application email"} /> </Button>
       </div>
 
       <Link
@@ -450,8 +450,8 @@ const TradeAdmin = () => {
       >
         <Inbox className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         <div className="flex-1">
-          <span className="font-display text-sm text-foreground">Inbound Applications</span>
-          <p className="font-body text-[10px] text-muted-foreground">All trade applications from every entry point now arrive in one queue, with Turnstile check, AI radar and visual analysis.</p>
+          <span className="font-display text-sm text-foreground"><FrenchText text={"Inbound Applications"} /></span>
+          <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"All trade applications from every entry point now arrive in one queue, with Turnstile check, AI radar and visual analysis."} /></p>
         </div>
         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
       </Link>
@@ -460,23 +460,21 @@ const TradeAdmin = () => {
       <AlertDialog open={applicationEmailPreviewOpen} onOpenChange={setApplicationEmailPreviewOpen}>
         <AlertDialogContent className="max-w-3xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Trade Program application email</AlertDialogTitle>
-            <AlertDialogDescription className="font-body text-xs">
-              This is the registered production email with safe sample details. Previewing does not send it.
-            </AlertDialogDescription>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Trade Program application email"} /></AlertDialogTitle>
+            <AlertDialogDescription className="font-body text-xs"> <FrenchText text={"This is the registered production email with safe sample details. Previewing does not send it."} /> </AlertDialogDescription>
           </AlertDialogHeader>
           {applicationEmailPreviewLoading && (
-            <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">Rendering email…</div>
+            <div className="flex h-48 items-center justify-center text-xs text-muted-foreground"><FrenchText text={"Rendering email…"} /></div>
           )}
           {!applicationEmailPreviewLoading && applicationEmailPreview && (
             <div className="space-y-3">
               <div className="grid grid-cols-[64px_1fr] gap-3 font-body text-xs">
-                <span className="text-[10px] uppercase text-muted-foreground">Subject</span>
+                <span className="text-[10px] uppercase text-muted-foreground"><FrenchText text={"Subject"} /></span>
                 <span className="text-foreground">{applicationEmailPreview.subject}</span>
               </div>
               <div className="overflow-hidden rounded border border-border bg-background">
                 <iframe
-                  title="Trade Program application email preview"
+                  title={frenchCopy("Trade Program application email preview")}
                   srcDoc={applicationEmailPreview.html}
                   className="h-[62vh] w-full border-0 bg-background"
                   sandbox=""
@@ -485,7 +483,7 @@ const TradeAdmin = () => {
             </div>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Close</AlertDialogCancel>
+            <AlertDialogCancel><FrenchText text={"Close"} /></AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

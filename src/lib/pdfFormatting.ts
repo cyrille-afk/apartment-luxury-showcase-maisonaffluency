@@ -1,4 +1,4 @@
-export const PDF_LOCALE_PRESETS = ["en-GB", "en-US", "en-SG", "iso"] as const;
+export const PDF_LOCALE_PRESETS = ["en-GB", "en-US", "en-SG", "fr-FR", "iso"] as const;
 
 export type PdfLocalePreset = (typeof PDF_LOCALE_PRESETS)[number];
 
@@ -8,6 +8,7 @@ export const PDF_LOCALE_LABELS: Record<PdfLocalePreset, string> = {
   "en-GB": "United Kingdom — 5 October 2026",
   "en-US": "United States — October 5, 2026",
   "en-SG": "Singapore — 5 October 2026",
+  "fr-FR": "Français — 5 octobre 2026",
   iso: "ISO — 2026-10-05",
 };
 
@@ -49,7 +50,7 @@ export function formatPdfMoney(
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     useGrouping: true,
-  }).format(Math.abs(cents) / 100);
+  }).format(Math.abs(cents) / 100).replace(/[\u00a0\u202f]/g, " ");
   const sign = cents < 0 ? "-" : "";
   return `${sign}${currencySymbol(currency)} ${amount}`;
 }

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
@@ -73,6 +74,7 @@ const slugify = (s: string) =>
     .replace(/(^-|-$)/g, "");
 
 export default function TradeAdminDescriptorTaxonomy() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading: authLoading } = useAuth();
   const [rows, setRows] = useState<Descriptor[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -93,7 +95,7 @@ export default function TradeAdminDescriptorTaxonomy() {
       supabase.from("product_descriptor_links").select("descriptor_id"),
     ]);
     if (e1 || e2) {
-      toast({ title: "Failed to load", description: (e1 || e2)?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to load"), description: (e1 || e2)?.message, variant: "destructive" });
       setLoading(false);
       return;
     }
@@ -134,7 +136,7 @@ export default function TradeAdminDescriptorTaxonomy() {
       supabase.from("descriptor_taxonomy").update({ sort_order: a }).eq("id", swap.id),
     ]);
     if (e1 || e2) {
-      toast({ title: "Reorder failed", description: (e1 || e2)?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Reorder failed"), description: (e1 || e2)?.message, variant: "destructive" });
       load();
     }
   };
@@ -145,10 +147,10 @@ export default function TradeAdminDescriptorTaxonomy() {
     const { data, error } = await supabase.rpc("remap_product_descriptors");
     setRemapBusy(false);
     if (error) {
-      toast({ title: "Remap failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Remap failed"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Remap complete", description: `${data} product ↔ descriptor links` });
+    toast({ title: frenchCopy("Remap complete"), description: `${data} product ↔ descriptor links` });
     load();
   };
 
@@ -156,7 +158,7 @@ export default function TradeAdminDescriptorTaxonomy() {
     const { error } = await supabase.from("descriptor_taxonomy").delete().eq("id", row.id);
     if (error) {
       toast({
-        title: "Delete failed",
+        title: frenchCopy("Delete failed"),
         description:
           error.message.includes("foreign key") || error.message.includes("violates")
             ? "This descriptor still has product links. Re-map first or clear its links."
@@ -166,7 +168,7 @@ export default function TradeAdminDescriptorTaxonomy() {
       return;
     }
     setDeleting(null);
-    toast({ title: "Deleted" });
+    toast({ title: frenchCopy("Deleted") });
     load();
   };
 
@@ -176,17 +178,13 @@ export default function TradeAdminDescriptorTaxonomy() {
   return (
     <>
       <Helmet>
-        <title>Descriptor Taxonomy — Admin — Maison Affluency</title>
+        <title>{frenchCopy("Descriptor Taxonomy — Admin — Maison Affluency")}</title>
       </Helmet>
       <div className="max-w-5xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Descriptor Taxonomy</h1>
-            <p className="font-body text-sm text-muted-foreground mt-1">
-              Non-material product descriptors (construction, treatment, finish, feature, hardware,
-              attribute). Edit synonyms — the remap rules — then re-run the mapping to rebuild
-              product links.
-            </p>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Descriptor Taxonomy"} /></h1>
+            <p className="font-body text-sm text-muted-foreground mt-1"> <FrenchText text={"Non-material product descriptors (construction, treatment, finish, feature, hardware, attribute). Edit synonyms — the remap rules — then re-run the mapping to rebuild product links."} /> </p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={remap} disabled={remapBusy}>
@@ -194,9 +192,7 @@ export default function TradeAdminDescriptorTaxonomy() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <RefreshCw className="mr-2 h-4 w-4" />
-              )}
-              Re-map products
-            </Button>
+              )} <FrenchText text={"Re-map products"} /> </Button>
             <Button
               size="sm"
               onClick={() =>
@@ -212,8 +208,7 @@ export default function TradeAdminDescriptorTaxonomy() {
                 })
               }
             >
-              <Plus className="mr-2 h-4 w-4" /> Add descriptor
-            </Button>
+              <Plus className="mr-2 h-4 w-4" /> <FrenchText text={"Add descriptor"} /> </Button>
           </div>
         </div>
 
@@ -232,7 +227,7 @@ export default function TradeAdminDescriptorTaxonomy() {
                     {cat}
                   </h2>
                   <span className="font-body text-xs text-muted-foreground">
-                    {list.length} tag{list.length === 1 ? "" : "s"}
+                    {list.length} <FrenchText text={"tag"} />{list.length === 1 ? "" : frenchCopy("s")}
                   </span>
                 </div>
                 <div className="divide-y divide-border">
@@ -247,7 +242,7 @@ export default function TradeAdminDescriptorTaxonomy() {
                           onClick={() => move(row, -1)}
                           disabled={i === 0}
                           className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
-                          aria-label="Move up"
+                          aria-label={frenchCopy("Move up")}
                         >
                           <ArrowUp className="h-3.5 w-3.5" />
                         </button>
@@ -256,7 +251,7 @@ export default function TradeAdminDescriptorTaxonomy() {
                           onClick={() => move(row, 1)}
                           disabled={i === list.length - 1}
                           className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
-                          aria-label="Move down"
+                          aria-label={frenchCopy("Move down")}
                         >
                           <ArrowDown className="h-3.5 w-3.5" />
                         </button>
@@ -268,13 +263,10 @@ export default function TradeAdminDescriptorTaxonomy() {
                             {row.slug}
                           </span>
                           {!row.is_active && (
-                            <Badge variant="outline" className="text-[10px]">
-                              inactive
-                            </Badge>
+                            <Badge variant="outline" className="text-[10px]"> <FrenchText text={"inactive"} /> </Badge>
                           )}
                           <Badge variant="secondary" className="text-[10px]">
-                            {counts[row.id] || 0} links
-                          </Badge>
+                            {counts[row.id] || 0} <FrenchText text={"links"} /> </Badge>
                         </div>
                         {row.synonyms.length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1">
@@ -326,18 +318,12 @@ export default function TradeAdminDescriptorTaxonomy() {
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{deleting?.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This descriptor has {counts[deleting?.id || ""] || 0} product link
-              {(counts[deleting?.id || ""] || 0) === 1 ? "" : "s"}. Deletion is blocked while links
-              exist — clear or re-map them first.
-            </AlertDialogDescription>
+            <AlertDialogTitle><FrenchText text={"Delete “"} />{deleting?.name}”?</AlertDialogTitle>
+            <AlertDialogDescription> <FrenchText text={"This descriptor has"} /> {counts[deleting?.id || ""] || 0} <FrenchText text={"product link"} /> {(counts[deleting?.id || ""] || 0) === 1 ? "" : frenchCopy("s")}<FrenchText text={". Deletion is blocked while links exist — clear or re-map them first."} /> </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleting && doDelete(deleting)}>
-              Delete
-            </AlertDialogAction>
+            <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleting && doDelete(deleting)}> <FrenchText text={"Delete"} /> </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -358,6 +344,7 @@ function EditDialog({
   onSaved: () => void;
   maxSort: (cat: Category) => number;
 }) {
+  const frenchCopy = useFrenchCopy();
   const [form, setForm] = useState<Descriptor | null>(row);
   const [synonymsText, setSynonymsText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -372,7 +359,7 @@ function EditDialog({
 
   const save = async () => {
     if (!form.name.trim()) {
-      toast({ title: "Name required", variant: "destructive" });
+      toast({ title: frenchCopy("Name required"), variant: "destructive" });
       return;
     }
     const synonyms = synonymsText
@@ -394,7 +381,7 @@ function EditDialog({
       : await supabase.from("descriptor_taxonomy").update(payload).eq("id", form.id);
     setSaving(false);
     if (error) {
-      toast({ title: "Save failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: isNew ? "Descriptor added" : "Saved" });
@@ -405,19 +392,19 @@ function EditDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isNew ? "Add descriptor" : `Edit ${form.name}`}</DialogTitle>
+          <DialogTitle>{isNew ? frenchCopy("Add descriptor") : `Edit ${form.name}`}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Name</Label>
+              <Label><FrenchText text={"Name"} /></Label>
               <Input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
             <div>
-              <Label>Slug</Label>
+              <Label><FrenchText text={"Slug"} /></Label>
               <Input
                 value={form.slug}
                 placeholder={slugify(form.name) || "auto"}
@@ -427,7 +414,7 @@ function EditDialog({
           </div>
 
           <div>
-            <Label>Category</Label>
+            <Label><FrenchText text={"Category"} /></Label>
             <Select
               value={form.category}
               onValueChange={(v) => setForm({ ...form, category: v as Category })}
@@ -446,21 +433,18 @@ function EditDialog({
           </div>
 
           <div>
-            <Label>Synonyms / remap rules (one per line, case-insensitive)</Label>
+            <Label><FrenchText text={"Synonyms / remap rules (one per line, case-insensitive)"} /></Label>
             <Textarea
               rows={6}
               value={synonymsText}
               onChange={(e) => setSynonymsText(e.target.value)}
-              placeholder={"gold leaf\n24k gold\ngold-leaf"}
+              placeholder={frenchCopy("gold leaf\n24k gold\ngold-leaf")}
             />
-            <p className="mt-1 text-[10px] font-body text-muted-foreground">
-              Each line is matched as a whole word/phrase against product materials text. Re-run
-              “Re-map products” after saving to apply changes.
-            </p>
+            <p className="mt-1 text-[10px] font-body text-muted-foreground"> <FrenchText text={"Each line is matched as a whole word/phrase against product materials text. Re-run “Re-map products” after saving to apply changes."} /> </p>
           </div>
 
           <div>
-            <Label>Description</Label>
+            <Label><FrenchText text={"Description"} /></Label>
             <Textarea
               rows={2}
               value={form.description ?? ""}
@@ -473,16 +457,14 @@ function EditDialog({
               checked={form.is_active}
               onCheckedChange={(v) => setForm({ ...form, is_active: v })}
             />
-            <Label className="text-sm">Active (matched during remap)</Label>
+            <Label className="text-sm"><FrenchText text={"Active (matched during remap)"} /></Label>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={onClose} disabled={saving}> <FrenchText text={"Cancel"} /> </Button>
           <Button onClick={save} disabled={saving}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isNew ? "Add" : "Save"}
+            {isNew ? frenchCopy("Add") : frenchCopy("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>

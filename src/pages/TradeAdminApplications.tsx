@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Inbound Trade Applications review queue.
  *
@@ -14,22 +15,19 @@ import { TimeToApprovalKpi } from "@/components/trade/TimeToApproval";
 import EvidenceHealthPanel from "@/components/trade/EvidenceHealthPanel";
 
 const TradeAdminApplications = () => {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const enabled = !!user && isAdmin;
 
-  if (loading) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="p-10 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
 
   if (!enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-10 text-center">
         <ShieldAlert className="h-8 w-8 text-destructive" />
-        <h1 className="font-serif text-2xl">403 — Forbidden</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          Inbound Applications is restricted to internal administrators.
-        </p>
-        <Link to="/trade" className="text-sm underline underline-offset-4">
-          Return to the Trade Portal
-        </Link>
+        <h1 className="font-serif text-2xl"><FrenchText text={"403 — Forbidden"} /></h1>
+        <p className="max-w-md text-sm text-muted-foreground"> <FrenchText text={"Inbound Applications is restricted to internal administrators."} /> </p>
+        <Link to="/trade" className="text-sm underline underline-offset-4"> <FrenchText text={"Return to the Trade Portal"} /> </Link>
       </div>
     );
   }
@@ -37,7 +35,7 @@ const TradeAdminApplications = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Inbound Applications | Maison Affluency</title>
+        <title>{frenchCopy("Inbound Applications | Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 

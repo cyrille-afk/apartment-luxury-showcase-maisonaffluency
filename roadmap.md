@@ -1195,3 +1195,9 @@
 - [x] Save French designer biographies and published articles with protected names and source revision checks (286 published profiles, five articles).
 - [x] Translate Trade workspace controls, Felix language settings and editorial labels without changing saved data, pricing or permissions.
 - [x] Verify French/English content, desktop/mobile layouts and 92 translation/pricing/privacy regressions. Signed-in shell checked; account without a studio prevented checking every populated private screen.
+
+## Remaining French content
+- [x] Translate password reset, remaining admin controls and viewing-room messages, preserving names and saved values.
+- [x] Translate quote and purchase-order PDF copy and priced-quote email; propagate explicit French selection. Automatic supplier dispatch retains English unless explicitly supplied French.
+- [x] Inspect all 1,878 non-hidden product source rows individually; all 1,189 populated description rows remain English (duplicates across sources), with 124 material-description rows separately inspected. Original product records unchanged; audit saved under audits/french-product-records-2026-12-07.*.
+- [x] Verify French/English reset screens and form validation in desktop/mobile browsers, real quote/PO/supplier PDFs visually, pure email output and pricing/privacy tests. French dictionary rendered in shipping/payment and expired/revoked viewing-room tests; live admin and real private invitation interaction remain unverified because the available account has no studio/appropriate invitation. No real emails, orders or password changes made.

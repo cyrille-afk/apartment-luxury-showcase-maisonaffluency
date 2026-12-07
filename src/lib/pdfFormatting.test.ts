@@ -8,6 +8,7 @@ describe("PDF formatting", () => {
     ["en-GB", "5 October 2026"],
     ["en-US", "October 5, 2026"],
     ["en-SG", "5 October 2026"],
+    ["fr-FR", "5 octobre 2026"],
     ["iso", "2026-10-05"],
   ])("formats the %s date preset", (locale, expected) => {
     expect(formatPdfDate(date, locale)).toBe(expected);

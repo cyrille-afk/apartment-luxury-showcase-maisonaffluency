@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -158,6 +159,7 @@ const writePersistedFabricAdminState = (state: PersistedFabricAdminState) => {
 };
 
 export default function TradeAdminFabrics() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -432,12 +434,12 @@ export default function TradeAdminFabrics() {
       currency: editDraft.currency || "EUR",
     };
     if (!patch.name) {
-      toast({ title: "Name required", variant: "destructive" });
+      toast({ title: frenchCopy("Name required"), variant: "destructive" });
       return;
     }
     const { error } = await supabase.from("fabrics").update(patch).eq("id", editingId);
     if (error) {
-      toast({ title: "Save failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Updated ${patch.name}` });
@@ -450,7 +452,7 @@ export default function TradeAdminFabrics() {
     if (!confirm(`Delete ${f.name}? This also removes all product links.`)) return;
     const { error } = await supabase.from("fabrics").delete().eq("id", f.id);
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Removed ${f.name}` });
@@ -462,7 +464,7 @@ export default function TradeAdminFabrics() {
   const addNew = async () => {
     const name = newRow.name?.trim();
     if (!name) {
-      toast({ title: "Name required", variant: "destructive" });
+      toast({ title: frenchCopy("Name required"), variant: "destructive" });
       return;
     }
     const { error } = await supabase.from("fabrics").insert({
@@ -478,7 +480,7 @@ export default function TradeAdminFabrics() {
       currency: newRow.currency || "EUR",
     });
     if (error) {
-      toast({ title: "Add failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Add failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Added ${name}` });
@@ -496,7 +498,7 @@ export default function TradeAdminFabrics() {
         .eq("fabric_id", fabricId)
         .eq("pick_id", pickId);
       if (error) {
-        toast({ title: "Unlink failed", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Unlink failed"), description: error.message, variant: "destructive" });
         return;
       }
     } else {
@@ -504,7 +506,7 @@ export default function TradeAdminFabrics() {
         .from("product_fabrics")
         .insert({ fabric_id: fabricId, pick_id: pickId, sort_order: 0 });
       if (error) {
-        toast({ title: "Link failed", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Link failed"), description: error.message, variant: "destructive" });
         return;
       }
     }
@@ -517,7 +519,7 @@ export default function TradeAdminFabrics() {
       .update({ price_tier_label: label.trim() || null })
       .eq("id", linkId);
     if (error) {
-      toast({ title: "Save failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
       return;
     }
     qc.invalidateQueries({ queryKey: ["admin-fabrics-links"] });
@@ -530,7 +532,7 @@ export default function TradeAdminFabrics() {
       .update({ image_indices: indices })
       .eq("id", linkId);
     if (error) {
-      toast({ title: "Save failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
       return;
     }
     qc.invalidateQueries({ queryKey: ["admin-fabrics-links"] });
@@ -539,7 +541,7 @@ export default function TradeAdminFabrics() {
   return (
     <>
       <Helmet>
-        <title>Fabrics & Finishes — Admin — Maison Affluency</title>
+        <title>{frenchCopy("Fabrics & Finishes — Admin — Maison Affluency")}</title>
       </Helmet>
       <div className="w-full max-w-none space-y-6">
         <div className="flex items-start justify-between gap-4">
@@ -548,10 +550,8 @@ export default function TradeAdminFabrics() {
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </Link>
             <div>
-              <h1 className="font-display text-2xl text-foreground">Fabrics & Finishes</h1>
-              <p className="font-body text-sm text-muted-foreground mt-0.5">
-                Manage upholstery fabrics, wood finishes, leather, stone and metal swatches. Link each swatch to the products that offer it.
-              </p>
+              <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Fabrics & Finishes"} /></h1>
+              <p className="font-body text-sm text-muted-foreground mt-0.5"> <FrenchText text={"Manage upholstery fabrics, wood finishes, leather, stone and metal swatches. Link each swatch to the products that offer it."} /> </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -559,7 +559,7 @@ export default function TradeAdminFabrics() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, supplier, product, designer…"
+              placeholder={frenchCopy("Search name, supplier, product, designer…")}
               className="px-3 py-1.5 text-sm font-body rounded-md border border-border bg-background w-56"
             />
 
@@ -568,7 +568,7 @@ export default function TradeAdminFabrics() {
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="px-3 py-1.5 text-sm font-body rounded-md border border-border bg-background"
             >
-              <option value="">All categories</option>
+              <option value=""><FrenchText text={"All categories"} /></option>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -578,7 +578,7 @@ export default function TradeAdminFabrics() {
               onChange={(e) => setSupplierFilter(e.target.value)}
               className="px-3 py-1.5 text-sm font-body rounded-md border border-border bg-background"
             >
-              <option value="">All suppliers</option>
+              <option value=""><FrenchText text={"All suppliers"} /></option>
               {supplierOptions.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -588,7 +588,7 @@ export default function TradeAdminFabrics() {
               onChange={(e) => setDesignerFilter(e.target.value)}
               className="px-3 py-1.5 text-sm font-body rounded-md border border-border bg-background"
             >
-              <option value="">All designers</option>
+              <option value=""><FrenchText text={"All designers"} /></option>
               {designersList
                 .filter((d) => d.name || d.display_name)
                 .sort((a, b) => ((a.display_name || a.name || "").localeCompare(b.display_name || b.name || "", "en", { sensitivity: "base" })))
@@ -607,9 +607,9 @@ export default function TradeAdminFabrics() {
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                  title={key === "all" ? "Show all linked products" : key === "picks" ? "Only catalog picks" : "Only free-text labels"}
+                  title={key === "all" ? frenchCopy("Show all linked products") : key === "picks" ? frenchCopy("Only catalog picks") : frenchCopy("Only free-text labels")}
                 >
-                  {key === "all" ? "All" : key === "picks" ? "Picks" : "Labels"}
+                  {key === "all" ? frenchCopy("All") : key === "picks" ? frenchCopy("Picks") : frenchCopy("Labels")}
                 </button>
               ))}
             </div>
@@ -617,8 +617,7 @@ export default function TradeAdminFabrics() {
               onClick={() => setAdding(true)}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] uppercase tracking-wider font-body rounded-md border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
             >
-              <Plus className="h-3 w-3" /> Add fabric
-            </button>
+              <Plus className="h-3 w-3" /> <FrenchText text={"Add fabric"} /> </button>
           </div>
         </div>
 
@@ -627,7 +626,7 @@ export default function TradeAdminFabrics() {
             <div className="grid grid-cols-12 gap-2">
               <input
                 className="col-span-4 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Name (e.g. Cole Cinnamon)"
+                placeholder={frenchCopy("Name (e.g. Cole Cinnamon)")}
                 value={newRow.name || ""}
                 onChange={(e) => setNewRow((n) => ({ ...n, name: e.target.value }))}
               />
@@ -640,14 +639,14 @@ export default function TradeAdminFabrics() {
               </select>
               <input
                 className="col-span-3 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Supplier (e.g. Pierre Frey)"
+                placeholder={frenchCopy("Supplier (e.g. Pierre Frey)")}
                 value={newRow.supplier || ""}
                 onChange={(e) => setNewRow((n) => ({ ...n, supplier: e.target.value }))}
               />
               <input
                 type="number"
                 className="col-span-1 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Sort"
+                placeholder={frenchCopy("Sort")}
                 value={newRow.sort_order ?? 0}
                 onChange={(e) => setNewRow((n) => ({ ...n, sort_order: Number(e.target.value) }))}
               />
@@ -656,12 +655,10 @@ export default function TradeAdminFabrics() {
                   type="checkbox"
                   checked={newRow.is_active ?? true}
                   onChange={(e) => setNewRow((n) => ({ ...n, is_active: e.target.checked }))}
-                />
-                Active
-              </label>
+                /> <FrenchText text={"Active"} /> </label>
               <textarea
                 className="col-span-12 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                placeholder="Description (optional)"
+                placeholder={frenchCopy("Description (optional)")}
                 rows={2}
                 value={newRow.description || ""}
                 onChange={(e) => setNewRow((n) => ({ ...n, description: e.target.value }))}
@@ -669,7 +666,7 @@ export default function TradeAdminFabrics() {
               <div className="col-span-8 flex items-center gap-3">
                 <input
                   className="flex-1 px-2 py-1.5 text-sm rounded border border-border bg-background"
-                  placeholder="Image URL (or upload →)"
+                  placeholder={frenchCopy("Image URL (or upload →)")}
                   value={newRow.image_url || ""}
                   onChange={(e) => setNewRow((n) => ({ ...n, image_url: e.target.value }))}
                 />
@@ -684,29 +681,23 @@ export default function TradeAdminFabrics() {
                 )}
               </div>
               <div className="col-span-4 flex items-center justify-end gap-2">
-                <button onClick={() => { setAdding(false); setNewRow(blankDraft()); }} className="px-3 py-1.5 text-xs rounded border border-border hover:bg-muted">
-                  Cancel
-                </button>
-                <button onClick={addNew} className="px-3 py-1.5 text-xs rounded bg-primary text-primary-foreground hover:bg-primary/90">
-                  Save fabric
-                </button>
+                <button onClick={() => { setAdding(false); setNewRow(blankDraft()); }} className="px-3 py-1.5 text-xs rounded border border-border hover:bg-muted"> <FrenchText text={"Cancel"} /> </button>
+                <button onClick={addNew} className="px-3 py-1.5 text-xs rounded bg-primary text-primary-foreground hover:bg-primary/90"> <FrenchText text={"Save fabric"} /> </button>
               </div>
             </div>
           </div>
         )}
 
         {isLoading ? (
-          <div className="text-sm text-muted-foreground py-8 text-center">Loading…</div>
+          <div className="text-sm text-muted-foreground py-8 text-center"><FrenchText text={"Loading…"} /></div>
         ) : Object.keys(grouped).length === 0 ? (
           <div className="text-sm text-muted-foreground py-12 text-center border border-dashed border-border rounded-lg space-y-3">
-            <p>{fabrics.length === 0 ? "No fabrics yet. Add your first swatch above." : "No fabrics match your filters."}</p>
+            <p>{fabrics.length === 0 ? frenchCopy("No fabrics yet. Add your first swatch above.") : frenchCopy("No fabrics match your filters.")}</p>
             {(search || categoryFilter || supplierFilter || designerFilter || productFilter !== "all") && (
               <button
                 onClick={() => { setSearch(""); setCategoryFilter(""); setSupplierFilter(""); setDesignerFilter(""); setProductFilter("all"); }}
                 className="px-3 py-1.5 text-xs rounded border border-border hover:bg-muted"
-              >
-                Clear filters
-              </button>
+              > <FrenchText text={"Clear filters"} /> </button>
             )}
           </div>
         ) : (
@@ -720,12 +711,12 @@ export default function TradeAdminFabrics() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50 border-b border-border">
-                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-14">Swatch</th>
-                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5">Name</th>
-                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-40">Supplier</th>
-                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20">Sort</th>
-                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20">Active</th>
-                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-24">Products</th>
+                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-14"><FrenchText text={"Swatch"} /></th>
+                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5"><FrenchText text={"Name"} /></th>
+                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-40"><FrenchText text={"Supplier"} /></th>
+                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20"><FrenchText text={"Sort"} /></th>
+                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-20"><FrenchText text={"Active"} /></th>
+                      <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-3 py-2.5 w-24"><FrenchText text={"Products"} /></th>
                       <th className="px-3 py-2.5 w-32" />
                     </tr>
                   </thead>
@@ -753,14 +744,14 @@ export default function TradeAdminFabrics() {
                                 <textarea
                                   className="w-full px-1.5 py-1 text-xs rounded border border-border bg-background"
                                   rows={2}
-                                  placeholder="Description"
+                                  placeholder={frenchCopy("Description")}
                                   value={editDraft.description || ""}
                                   onChange={(e) => setEditDraft((d) => ({ ...d, description: e.target.value }))}
                                 />
                                 <div className="flex items-center gap-2">
                                   <input
                                     className="flex-1 px-1.5 py-1 text-xs rounded border border-border bg-background"
-                                    placeholder="Image URL"
+                                    placeholder={frenchCopy("Image URL")}
                                     value={editDraft.image_url || ""}
                                     onChange={(e) => setEditDraft((d) => ({ ...d, image_url: e.target.value }))}
                                   />
@@ -779,14 +770,14 @@ export default function TradeAdminFabrics() {
                                   {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                                 </select>
                                 <div className="flex items-center gap-1.5 pt-1">
-                                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">Tier</label>
+                                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Tier"} /></label>
                                   <select
                                     className="px-1.5 py-1 text-xs rounded border border-border bg-background"
                                     value={editDraft.tier || ""}
                                     onChange={(e) => setEditDraft((d) => ({ ...d, tier: (e.target.value || null) as Fabric["tier"] }))}
                                   >
                                     <option value="">—</option>
-                                    {TIERS.map((t) => <option key={t} value={t}>CAT {t}</option>)}
+                                    {TIERS.map((t) => <option key={t} value={t}><FrenchText text={"CAT"} /> {t}</option>)}
                                   </select>
                                   <select
                                     className="px-1.5 py-1 text-xs rounded border border-border bg-background"
@@ -799,7 +790,7 @@ export default function TradeAdminFabrics() {
                                   </select>
                                   <input
                                     type="number"
-                                    placeholder="/lm"
+                                    placeholder={frenchCopy("/lm")}
                                     className="w-20 px-1.5 py-1 text-xs rounded border border-border bg-background"
                                     value={editDraft.price_per_lm_cents != null ? editDraft.price_per_lm_cents / 100 : ""}
                                     onChange={(e) => setEditDraft((d) => ({
@@ -853,7 +844,7 @@ export default function TradeAdminFabrics() {
                               />
                             ) : (
                               <span className={`text-[10px] uppercase tracking-wider ${f.is_active ? "text-emerald-700" : "text-muted-foreground"}`}>
-                                {f.is_active ? "Yes" : "No"}
+                                {f.is_active ? frenchCopy("Yes") : frenchCopy("No")}
                               </span>
                             )}
                           </td>
@@ -885,12 +876,12 @@ export default function TradeAdminFabrics() {
                                             type="button"
                                             onClick={() => { setLinkingId(f.id); setPickSearch(""); }}
                                             className="inline-flex items-center gap-1 hover:underline"
-                                            title="Edit price tier & image range"
+                                            title={frenchCopy("Edit price tier & image range")}
                                           >
                                             <Settings2 className="h-2.5 w-2.5 text-primary" />
                                             <span className="truncate max-w-[120px]">{p.title || "(untitled)"}</span>
                                           </button>
-                                          <Link to={to} className="ml-1 opacity-60 hover:opacity-100" title="Open product page" target="_blank" rel="noreferrer">
+                                          <Link to={to} className="ml-1 opacity-60 hover:opacity-100" title={frenchCopy("Open product page")} target="_blank" rel="noreferrer">
                                             <ExternalLink className="h-2.5 w-2.5" />
                                           </Link>
                                         </span>
@@ -902,8 +893,7 @@ export default function TradeAdminFabrics() {
                                         onClick={() => { setLinkingId(f.id); setPickSearch(""); }}
                                         className="text-[10px] px-1.5 py-0.5 rounded bg-muted/40 text-muted-foreground hover:bg-muted"
                                       >
-                                        +{visiblePicks.length - 2} more
-                                      </button>
+                                        +{visiblePicks.length - 2} <FrenchText text={"more"} /> </button>
                                     )}
 
                                     {visibleLabels.slice(0, 3).map((l) => (
@@ -920,8 +910,7 @@ export default function TradeAdminFabrics() {
                                         className="text-[10px] px-1.5 py-0.5 rounded border border-dashed border-amber-500/40 text-amber-700 dark:text-amber-300 italic"
                                         title={visibleLabels.slice(3).map((l) => l.product_label).join("\n")}
                                       >
-                                        +{visibleLabels.length - 3} more
-                                      </span>
+                                        +{visibleLabels.length - 3} <FrenchText text={"more"} /> </span>
                                     )}
                                   </div>
                                   {!hasAny ? (
@@ -929,16 +918,14 @@ export default function TradeAdminFabrics() {
                                       onClick={() => { setLinkingId(f.id); setPickSearch(""); }}
                                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline self-start"
                                     >
-                                      <Link2 className="h-3 w-3" /> Link
-                                    </button>
+                                      <Link2 className="h-3 w-3" /> <FrenchText text={"Link"} /> </button>
                                   ) : (
                                     <button
                                       onClick={() => { setLinkingId(f.id); setPickSearch(""); }}
                                       className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline self-start mt-0.5"
-                                      title="Manage linked products, price tier, and image range"
+                                      title={frenchCopy("Manage linked products, price tier, and image range")}
                                     >
-                                      <Settings2 className="h-2.5 w-2.5" /> Manage links & image ranges
-                                    </button>
+                                      <Settings2 className="h-2.5 w-2.5" /> <FrenchText text={"Manage links & image ranges"} /> </button>
                                   )}
                                 </div>
                               );
@@ -948,19 +935,17 @@ export default function TradeAdminFabrics() {
                             <div className="flex items-center justify-end gap-1">
                               {isEditing ? (
                                 <>
-                                  <button onClick={saveEdit} className="p-1 rounded text-primary hover:bg-primary/10" title="Save">
+                                  <button onClick={saveEdit} className="p-1 rounded text-primary hover:bg-primary/10" title={frenchCopy("Save")}>
                                     <Save className="h-3.5 w-3.5" />
                                   </button>
-                                  <button onClick={cancelEdit} className="p-1 rounded text-muted-foreground hover:bg-muted" title="Cancel">
+                                  <button onClick={cancelEdit} className="p-1 rounded text-muted-foreground hover:bg-muted" title={frenchCopy("Cancel")}>
                                     <X className="h-3.5 w-3.5" />
                                   </button>
                                 </>
                               ) : (
-                                <button onClick={() => startEdit(f)} className="text-[10px] uppercase tracking-wider px-2 py-1 rounded border border-border hover:bg-muted">
-                                  Edit
-                                </button>
+                                <button onClick={() => startEdit(f)} className="text-[10px] uppercase tracking-wider px-2 py-1 rounded border border-border hover:bg-muted"> <FrenchText text={"Edit"} /> </button>
                               )}
-                              <button onClick={() => remove(f)} className="p-1 rounded text-destructive hover:bg-destructive/10" title="Delete">
+                              <button onClick={() => remove(f)} className="p-1 rounded text-destructive hover:bg-destructive/10" title={frenchCopy("Delete")}>
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
@@ -981,10 +966,9 @@ export default function TradeAdminFabrics() {
           <div className="bg-background border border-border rounded-lg w-full max-w-2xl max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="font-display text-lg">Link products</h3>
+                <h3 className="font-display text-lg"><FrenchText text={"Link products"} /></h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {fabrics.find((f) => f.id === linkingId)?.name} — {linkedPickIds.size} linked
-                </p>
+                  {fabrics.find((f) => f.id === linkingId)?.name} — {linkedPickIds.size} <FrenchText text={"linked"} /> </p>
               </div>
               <button onClick={() => setLinkingId(null)} className="p-1.5 rounded hover:bg-muted">
                 <X className="h-4 w-4" />
@@ -995,14 +979,14 @@ export default function TradeAdminFabrics() {
                 type="text"
                 value={pickSearch}
                 onChange={(e) => setPickSearch(e.target.value)}
-                placeholder="Search product title or brand…"
+                placeholder={frenchCopy("Search product title or brand…")}
                 className="w-full px-3 py-2 text-sm rounded-md border border-border bg-background"
                 autoFocus
               />
             </div>
             <div className="flex-1 overflow-auto">
               {filteredPicks.length === 0 ? (
-                <div className="text-sm text-muted-foreground py-8 text-center">No products match.</div>
+                <div className="text-sm text-muted-foreground py-8 text-center"><FrenchText text={"No products match."} /></div>
               ) : (
                 <ul className="divide-y divide-border">
                   {filteredPicks.map((p) => {
@@ -1025,14 +1009,12 @@ export default function TradeAdminFabrics() {
                                 : "border-border text-muted-foreground hover:bg-muted"
                             }`}
                           >
-                            {linked ? "Linked" : "Link"}
+                            {linked ? frenchCopy("Linked") : frenchCopy("Link")}
                           </button>
                         </div>
                         {linked && link && (
                           <div className="mt-2 flex items-center gap-2">
-                            <label className="text-[10px] uppercase tracking-wider text-muted-foreground shrink-0">
-                              Price tier
-                            </label>
+                            <label className="text-[10px] uppercase tracking-wider text-muted-foreground shrink-0"> <FrenchText text={"Price tier"} /> </label>
                             <input
                               type="text"
                               list={tops.length ? datalistId : undefined}
@@ -1055,20 +1037,18 @@ export default function TradeAdminFabrics() {
                         )}
                         {linked && link && (
                           <div className="mt-2 flex items-center gap-2">
-                            <label className="text-[10px] uppercase tracking-wider text-muted-foreground shrink-0">
-                              Image range
-                            </label>
+                            <label className="text-[10px] uppercase tracking-wider text-muted-foreground shrink-0"> <FrenchText text={"Image range"} /> </label>
                             <input
                               type="text"
                               defaultValue={formatImageRange(link.image_indices)}
-                              placeholder="e.g. 1-4 or 1,2,5"
+                              placeholder={frenchCopy("e.g. 1-4 or 1,2,5")}
                               onBlur={(e) => {
                                 const next = e.target.value.trim();
                                 const prev = formatImageRange(link.image_indices);
                                 if (next !== prev) setPickLinkImageRange(link.id, next);
                               }}
                               className="flex-1 px-2 py-1 text-xs rounded border border-border bg-background"
-                              title="1-based gallery image indices that depict this swatch on the product. Leave empty to skip."
+                              title={frenchCopy("1-based gallery image indices that depict this swatch on the product. Leave empty to skip.")}
                             />
                           </div>
                         )}

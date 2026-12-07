@@ -1,3 +1,4 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -444,6 +445,7 @@ const QuotePdfPreviewPages = ({ blobUrl }: { blobUrl: string | null }) => {
 
 const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt, quoteNotes, onBack, onStatusChange }: QuoteDetailProps) => {
   const frenchTemplate = useFrenchTemplate();
+  const { language } = usePublicLanguage();
   const frenchCopy = useFrenchCopy();
   const procurement = useProcurementStatus(quoteId);
   const quoteStatus = procurement.data?.status ?? initialQuoteStatus;
@@ -1842,7 +1844,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     return sum + converted * Math.max(1, item.quantity);
   }, 0);
 
-  const buildPdfArgs = async () => {
+  const buildPdfArgs = async (): Promise<QuotePdfArgs> => {
     const lines: QuotePdfLine[] = items.map((item) => {
       const product = item.trade_products;
       const rawUnit = item.unit_price_cents ?? catalogSourcePriceCents(item) ?? null;
@@ -2013,7 +2015,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     return {
       quoteNumber,
       status: quoteStatus,
-      statusLabel: statusEntry.label,
+      statusLabel: frenchCopy(statusEntry.label),
       createdAt: createdDate,
       expiryAt: expiryDate,
       clientName: clientName || null,
@@ -2022,6 +2024,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       clientContact,
       projectName: projectName || null,
       currency,
+      language: language === "fr" ? "fr" : "en",
       formatting: { locale: effectivePdfLocale },
       lines,
       ceilingBudget: ceilingBudgetActive && effectiveCeilingCents > 0

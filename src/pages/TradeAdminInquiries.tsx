@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useNavigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -87,6 +88,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default function TradeAdminInquiries() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading, rolesLoaded } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -183,7 +185,7 @@ export default function TradeAdminInquiries() {
       queryClient.invalidateQueries({ queryKey: ["admin-inquiries"] });
       queryClient.invalidateQueries({ queryKey: ["admin-inquiry-stage-counts"] });
     },
-    onError: (err: any) => toast({ title: "Update failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: frenchCopy("Update failed"), description: err.message, variant: "destructive" }),
   });
 
   const deleteInquiry = useMutation({
@@ -197,7 +199,7 @@ export default function TradeAdminInquiries() {
       queryClient.invalidateQueries({ queryKey: ["admin-inquiry-stage-counts"] });
       toast({ title: ids.length > 1 ? `${ids.length} inquiries deleted` : "Inquiry deleted" });
     },
-    onError: (err: any) => toast({ title: "Delete failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: frenchCopy("Delete failed"), description: err.message, variant: "destructive" }),
   });
 
 
@@ -212,13 +214,13 @@ export default function TradeAdminInquiries() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["admin-inquiries"] });
       queryClient.invalidateQueries({ queryKey: ["admin-inquiry-stage-counts"] });
-      toast({ title: "Draft quote created", description: "Opening quote for review…" });
+      toast({ title: frenchCopy("Draft quote created"), description: frenchCopy("Opening quote for review…") });
       navigate(`/trade/quotes/${data.quoteId}`);
     },
-    onError: (err: any) => toast({ title: "Draft failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => toast({ title: frenchCopy("Draft failed"), description: err.message, variant: "destructive" }),
   });
 
-  if (loading || (user && !rolesLoaded && !isAdmin)) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (loading || (user && !rolesLoaded && !isAdmin)) return <div className="p-8 text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
   if (!user || !isAdmin) return <Navigate to="/" replace />;
 
   const unread = rows?.filter((r) => r.status === "new").length || 0;
@@ -226,7 +228,7 @@ export default function TradeAdminInquiries() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>Inquiries Inbox — Maison Affluency Admin</title>
+        <title>{frenchCopy("Inquiries Inbox — Maison Affluency Admin")}</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
@@ -234,15 +236,11 @@ export default function TradeAdminInquiries() {
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="flex items-center gap-2 font-heading text-2xl">
-              <Inbox className="h-5 w-5 text-accent" />
-              Inquiries
-              {unread > 0 && (
+              <Inbox className="h-5 w-5 text-accent" /> <FrenchText text={"Inquiries"} /> {unread > 0 && (
                 <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">{unread}</span>
               )}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Price-upon-Request submissions, concierge leads, and contact-form messages. Draft a quote and mark it ready when reviewed.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground"> <FrenchText text={"Price-upon-Request submissions, concierge leads, and contact-form messages. Draft a quote and mark it ready when reviewed."} /> </p>
           </div>
         </div>
 
@@ -285,14 +283,14 @@ export default function TradeAdminInquiries() {
             <input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search name, email, or message…"
-              aria-label="Search inquiries"
+              placeholder={frenchCopy("Search name, email, or message…")}
+              aria-label={frenchCopy("Search inquiries")}
               className="w-full rounded-md border border-border bg-background py-1.5 pl-9 pr-8 text-sm focus:outline-hidden focus:ring-1 focus:ring-accent"
             />
             {searchInput && (
               <button
                 onClick={() => setSearchInput("")}
-                aria-label="Clear search"
+                aria-label={frenchCopy("Clear search")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
@@ -304,8 +302,8 @@ export default function TradeAdminInquiries() {
         {!isLoading && (
           <p className="-mt-2 mb-3 text-[11px] text-muted-foreground">
             {search
-              ? `${filtered.length} ${filtered.length === 1 ? "inquiry matches" : "inquiries match"} “${search}”`
-              : `${filtered.length} ${filtered.length === 1 ? "inquiry" : "inquiries"}`}
+              ? `${filtered.length} ${filtered.length === 1 ? frenchCopy("inquiry matches") : frenchCopy("inquiries match")} “${search}”`
+              : `${filtered.length} ${filtered.length === 1 ? frenchCopy("inquiry") : frenchCopy("inquiries")}`}
           </p>
         )}
 
@@ -313,9 +311,9 @@ export default function TradeAdminInquiries() {
           {/* List */}
           <div className="rounded-xl border border-border bg-card/40">
             <div className="max-h-[70vh] overflow-y-auto">
-              {isLoading && <div className="p-6 text-sm text-muted-foreground">Loading…</div>}
+              {isLoading && <div className="p-6 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>}
               {!isLoading && filtered.length === 0 && (
-                <div className="p-6 text-sm text-muted-foreground">No inquiries match.</div>
+                <div className="p-6 text-sm text-muted-foreground"><FrenchText text={"No inquiries match."} /></div>
               )}
               {filtered.map((r) => {
                 const isSel = selected?.id === r.id;
@@ -342,12 +340,11 @@ export default function TradeAdminInquiries() {
                     </div>
                     <div className="mt-1 text-[11px]">
                       {r.assigned_admin_id ? (
-                        <span className="text-emerald-500">
-                          Handled by {handlerName(r.assigned_admin_id)}
+                        <span className="text-emerald-500"> <FrenchText text={"Handled by"} /> {handlerName(r.assigned_admin_id)}
                           {r.assigned_at ? ` · picked up ${timeAgo(r.assigned_at)}` : ""}
                         </span>
                       ) : (
-                        <span className="text-amber-500">Unassigned — nobody has picked this up</span>
+                        <span className="text-amber-500"><FrenchText text={"Unassigned — nobody has picked this up"} /></span>
                       )}
                     </div>
                     <div className="mt-2 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -355,24 +352,21 @@ export default function TradeAdminInquiries() {
                         onClick={() => setReplyInquiry(r)}
                         className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-muted-foreground hover:border-accent/50 hover:text-accent"
                       >
-                        <Mail className="h-3 w-3" /> Reply
-                      </Button>
+                        <Mail className="h-3 w-3" /> <FrenchText text={"Reply"} /> </Button>
                       {whatsappHref(r.phone) && (
                         <a
                           href={whatsappHref(r.phone)!}
                           target="_blank" rel="noreferrer"
                           className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-muted-foreground hover:border-accent/50 hover:text-accent"
                         >
-                          <MessageCircle className="h-3 w-3" /> WhatsApp
-                        </a>
+                          <MessageCircle className="h-3 w-3" /> <FrenchText text={"WhatsApp"} /> </a>
                       )}
                       {r.linked_quote_id ? (
                         <button
                           onClick={() => navigate(`/trade/quotes/${r.linked_quote_id}`)}
                           className="flex items-center gap-1 rounded-md bg-accent/15 px-2 py-1 text-[11px] text-accent hover:bg-accent/25"
                         >
-                          <FileText className="h-3 w-3" /> Open quote
-                        </button>
+                          <FileText className="h-3 w-3" /> <FrenchText text={"Open quote"} /> </button>
                       ) : (
                         <button
                           disabled={draftQuote.isPending}
@@ -385,11 +379,10 @@ export default function TradeAdminInquiries() {
                           }}
                           className="flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-[11px] text-accent-foreground hover:opacity-90 disabled:opacity-50"
                         >
-                          <Send className="h-3 w-3" /> Send Quote
-                        </button>
+                          <Send className="h-3 w-3" /> <FrenchText text={"Send Quote"} /> </button>
                       )}
                       <button
-                        title="Delete inquiry"
+                        title={frenchCopy("Delete inquiry")}
                         disabled={deleteInquiry.isPending}
                         onClick={() => {
                           if (window.confirm(`Delete this inquiry from ${r.name}? This cannot be undone.`)) {
@@ -409,7 +402,7 @@ export default function TradeAdminInquiries() {
 
           {/* Detail */}
           <div className="rounded-xl border border-border bg-card/40 p-5">
-            {!selected && <div className="text-sm text-muted-foreground">Select an inquiry.</div>}
+            {!selected && <div className="text-sm text-muted-foreground"><FrenchText text={"Select an inquiry."} /></div>}
             {selected && (
               <>
                 <div className="flex items-start justify-between gap-4">
@@ -447,32 +440,28 @@ export default function TradeAdminInquiries() {
                     onClick={() => setReplyInquiry(selected)}
                     className="flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-heading text-accent-foreground hover:opacity-90"
                   >
-                    <Mail className="h-3.5 w-3.5" /> Reply by email
-                  </Button>
+                    <Mail className="h-3.5 w-3.5" /> <FrenchText text={"Reply by email"} /> </Button>
                   {whatsappHref(selected.phone) && (
                     <a
                       href={whatsappHref(selected.phone)!}
                       target="_blank" rel="noreferrer"
                       className="flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-xs hover:border-accent/50 hover:text-accent"
                     >
-                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                    </a>
+                      <MessageCircle className="h-3.5 w-3.5" /> <FrenchText text={"WhatsApp"} /> </a>
                   )}
                   {selected.linked_quote_id ? (
                     <button
                       onClick={() => navigate(`/trade/quotes/${selected.linked_quote_id}`)}
                       className="flex items-center gap-1.5 rounded-md border border-accent/40 px-3.5 py-2 text-xs text-accent hover:bg-accent/10"
                     >
-                      <FileText className="h-3.5 w-3.5" /> Open quote
-                    </button>
+                      <FileText className="h-3.5 w-3.5" /> <FrenchText text={"Open quote"} /> </button>
                   ) : (
                     <button
                       disabled={draftQuote.isPending}
                       onClick={() => draftQuote.mutate({ inquiryId: selected.id, kind: quoteKind })}
                       className="flex items-center gap-1.5 rounded-md border border-accent/40 px-3.5 py-2 text-xs text-accent hover:bg-accent/10 disabled:opacity-50"
                     >
-                      <Send className="h-3.5 w-3.5" /> Send Quote
-                    </button>
+                      <Send className="h-3.5 w-3.5" /> <FrenchText text={"Send Quote"} /> </button>
                   )}
                 </div>
 
@@ -489,8 +478,7 @@ export default function TradeAdminInquiries() {
                         href={`/designers/${(selected.designer_name || "").toLowerCase().replace(/\s+/g, "-")}/${selected.product_slug}`}
                         target="_blank" rel="noreferrer"
                         className="flex items-center gap-1 text-xs text-accent hover:underline"
-                      >
-                        View <ExternalLink className="h-3 w-3" />
+                      > <FrenchText text={"View"} /> <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                   </div>
@@ -498,7 +486,7 @@ export default function TradeAdminInquiries() {
 
                 {/* Message */}
                 <div className="mt-4">
-                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Message</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Message"} /></div>
                   <div className="mt-1 whitespace-pre-wrap rounded-lg border border-border bg-background/50 p-3 text-sm">
                     {deduplicateInquiryFinish(selected.message)}
                   </div>
@@ -507,41 +495,33 @@ export default function TradeAdminInquiries() {
                 {/* Draft quote panel */}
                 <div className="mt-5 rounded-xl border border-accent/40 bg-accent/5 p-4">
                   <div className="mb-2 flex items-center gap-2 text-sm font-heading">
-                    <FileText className="h-4 w-4 text-accent" /> Draft quote
-                  </div>
+                    <FileText className="h-4 w-4 text-accent" /> <FrenchText text={"Draft quote"} /> </div>
                   {selected.linked_quote_id ? (
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm text-muted-foreground">A draft quote already exists.</span>
+                      <span className="text-sm text-muted-foreground"><FrenchText text={"A draft quote already exists."} /></span>
                       <button
                         onClick={() => navigate(`/trade/quotes/${selected.linked_quote_id}`)}
                         className="flex items-center gap-1 rounded-md border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent/10"
-                      >
-                        Open quote <ExternalLink className="h-3 w-3" />
+                      > <FrenchText text={"Open quote"} /> <ExternalLink className="h-3 w-3" />
                       </button>
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex items-center gap-2 text-sm">
                         <label className="flex items-center gap-1.5">
-                          <input type="radio" name="qk" checked={quoteKind === "public"} onChange={() => setQuoteKind("public")} />
-                          Public (MSRP)
-                        </label>
+                          <input type="radio" name="qk" checked={quoteKind === "public"} onChange={() => setQuoteKind("public")} /> <FrenchText text={"Public (MSRP)"} /> </label>
                         <label className="flex items-center gap-1.5">
-                          <input type="radio" name="qk" checked={quoteKind === "trade"} onChange={() => setQuoteKind("trade")} />
-                          Trade
-                        </label>
+                          <input type="radio" name="qk" checked={quoteKind === "trade"} onChange={() => setQuoteKind("trade")} /> <FrenchText text={"Trade"} /> </label>
                       </div>
                       <button
                         disabled={draftQuote.isPending}
                         onClick={() => draftQuote.mutate({ inquiryId: selected.id, kind: quoteKind })}
                         className="rounded-md bg-accent px-3 py-1.5 text-xs font-heading text-accent-foreground hover:opacity-90 disabled:opacity-50"
                       >
-                        {draftQuote.isPending ? "Creating…" : "Generate draft quote"}
+                        {draftQuote.isPending ? frenchCopy("Creating…") : frenchCopy("Generate draft quote")}
                       </button>
                       {!selected.product_id && (
-                        <span className="text-xs text-muted-foreground">
-                          No product linked — line items will be empty; add them in the quote page.
-                        </span>
+                        <span className="text-xs text-muted-foreground"> <FrenchText text={"No product linked — line items will be empty; add them in the quote page."} /> </span>
                       )}
                     </div>
                   )}
@@ -549,7 +529,7 @@ export default function TradeAdminInquiries() {
 
                 {/* Notes */}
                 <div className="mt-5">
-                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Admin notes</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Admin notes"} /></div>
                   <textarea
                     value={notesDraft}
                     onChange={(e) => setNotesDraft(e.target.value)}
@@ -560,7 +540,7 @@ export default function TradeAdminInquiries() {
                     }}
                     rows={3}
                     className="mt-1 w-full rounded-lg border border-border bg-background/50 px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-accent"
-                    placeholder="Internal notes about this inquiry…"
+                    placeholder={frenchCopy("Internal notes about this inquiry…")}
                   />
                 </div>
 
@@ -568,16 +548,14 @@ export default function TradeAdminInquiries() {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-xs">
                   <div>
                     {selected.assigned_admin_id ? (
-                      <span className="text-foreground">
-                        Handled by <span className="font-medium">{handlerName(selected.assigned_admin_id)}</span>
+                      <span className="text-foreground"> <FrenchText text={"Handled by"} /> <span className="font-medium">{handlerName(selected.assigned_admin_id)}</span>
                         {selected.assigned_at ? ` · picked up ${timeAgo(selected.assigned_at)}` : ""}
                       </span>
                     ) : (
-                      <span className="text-amber-500">Unassigned — nobody has picked this up yet</span>
+                      <span className="text-amber-500"><FrenchText text={"Unassigned — nobody has picked this up yet"} /></span>
                     )}
                     {selected.status_changed_at && (
-                      <span className="ml-2 text-muted-foreground">
-                        · stage &ldquo;{stageLabel(selected.status)}&rdquo; set {timeAgo(selected.status_changed_at)}
+                      <span className="ml-2 text-muted-foreground"> <FrenchText text={"· stage &ldquo;"} />{stageLabel(selected.status)}<FrenchText text={"&rdquo; set"} /> {timeAgo(selected.status_changed_at)}
                       </span>
                     )}
                   </div>
@@ -591,26 +569,22 @@ export default function TradeAdminInquiries() {
                         } })}
                         className="rounded-md bg-accent px-3 py-1.5 text-xs text-accent-foreground hover:opacity-90"
                       >
-                        {selected.assigned_admin_id ? "Take over" : "I'll handle this"}
+                        {selected.assigned_admin_id ? frenchCopy("Take over") : frenchCopy("I'll handle this")}
                       </button>
                     )}
                     {selected.assigned_admin_id && (
                       <button
                         onClick={() => updateInquiry.mutate({ id: selected.id, patch: { assigned_admin_id: null, assigned_at: null } })}
                         className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted/40"
-                      >
-                        Release
-                      </button>
+                      > <FrenchText text={"Release"} /> </button>
                     )}
                   </div>
                 </div>
 
                 {/* Status actions */}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                    Status
-                    <select
-                      aria-label="Inquiry status"
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground"> <FrenchText text={"Status"} /> <select
+                      aria-label={frenchCopy("Inquiry status")}
                       value={selected.status}
                       onChange={(e) => updateInquiry.mutate({ id: selected.id, patch: { status: e.target.value } })}
                       className="rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
@@ -627,33 +601,27 @@ export default function TradeAdminInquiries() {
                     <button
                       onClick={() => updateInquiry.mutate({ id: selected.id, patch: { status: "in_review" } })}
                       className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted/40"
-                    >
-                      Mark in review
-                    </button>
+                    > <FrenchText text={"Mark in review"} /> </button>
                   )}
                   {selected.linked_quote_id && selected.status !== "ready_to_send" && selected.status !== "sent" && (
                     <button
                       onClick={() => updateInquiry.mutate({ id: selected.id, patch: { status: "ready_to_send" } })}
                       className="flex items-center gap-1 rounded-md bg-emerald-600/90 px-3 py-1.5 text-xs text-white hover:bg-emerald-600"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Mark ready to send
-                    </button>
+                      <CheckCircle2 className="h-3.5 w-3.5" /> <FrenchText text={"Mark ready to send"} /> </button>
                   )}
                   {selected.status !== "rejected" && (
                     <button
                       onClick={() => updateInquiry.mutate({ id: selected.id, patch: { status: "rejected" } })}
                       className="flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive hover:bg-destructive/10"
                     >
-                      <X className="h-3.5 w-3.5" /> Reject
-                    </button>
+                      <X className="h-3.5 w-3.5" /> <FrenchText text={"Reject"} /> </button>
                   )}
                   {selected.status === "ready_to_send" && (
                     <button
                       onClick={() => updateInquiry.mutate({ id: selected.id, patch: { status: "sent" } })}
                       className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted/40"
-                    >
-                      Mark sent
-                    </button>
+                    > <FrenchText text={"Mark sent"} /> </button>
                   )}
                   <button
                     disabled={deleteInquiry.isPending}
@@ -664,8 +632,7 @@ export default function TradeAdminInquiries() {
                     }}
                     className="ml-auto flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-50"
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> Delete
-                  </button>
+                    <Trash2 className="h-3.5 w-3.5" /> <FrenchText text={"Delete"} /> </button>
                 </div>
               </>
             )}

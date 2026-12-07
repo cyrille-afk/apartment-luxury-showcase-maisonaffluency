@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Compliance desk for GDPR / PDPA data-subject requests.
  *
@@ -43,6 +44,7 @@ const daysLeft = (due: string) =>
   Math.ceil((new Date(due).getTime() - Date.now()) / 86_400_000);
 
 const TradeAdminPrivacyRequests = () => {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
@@ -90,19 +92,15 @@ const TradeAdminPrivacyRequests = () => {
     queryClient.invalidateQueries({ queryKey: ["dsar-requests"] });
   };
 
-  if (loading) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="p-10 text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>;
 
   if (!enabled) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-10 text-center">
         <ShieldAlert className="h-8 w-8 text-destructive" />
-        <h1 className="font-serif text-2xl">403 — Forbidden</h1>
-        <p className="max-w-md text-sm text-muted-foreground">
-          The privacy request desk is restricted to internal administrators.
-        </p>
-        <Link to="/trade" className="text-sm underline underline-offset-4">
-          Return to the Trade Portal
-        </Link>
+        <h1 className="font-serif text-2xl"><FrenchText text={"403 — Forbidden"} /></h1>
+        <p className="max-w-md text-sm text-muted-foreground"> <FrenchText text={"The privacy request desk is restricted to internal administrators."} /> </p>
+        <Link to="/trade" className="text-sm underline underline-offset-4"> <FrenchText text={"Return to the Trade Portal"} /> </Link>
       </div>
     );
   }
@@ -110,7 +108,7 @@ const TradeAdminPrivacyRequests = () => {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <Helmet>
-        <title>Privacy Requests — Maison Affluency</title>
+        <title>{frenchCopy("Privacy Requests — Maison Affluency")}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -118,19 +116,15 @@ const TradeAdminPrivacyRequests = () => {
         to="/trade"
         className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Trade Portal
-      </Link>
+        <ArrowLeft className="h-4 w-4" /> <FrenchText text={"Trade Portal"} /> </Link>
 
-      <h1 className="font-serif text-2xl">Data-subject requests</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Access, portability and erasure requests. Each must be answered within 30 days of
-        verification.
-      </p>
+      <h1 className="font-serif text-2xl"><FrenchText text={"Data-subject requests"} /></h1>
+      <p className="mt-1 text-sm text-muted-foreground"> <FrenchText text={"Access, portability and erasure requests. Each must be answered within 30 days of verification."} /> </p>
 
       <div className="mt-8 space-y-3">
-        {isLoading && <p className="text-sm text-muted-foreground">Loading requests…</p>}
+        {isLoading && <p className="text-sm text-muted-foreground"><FrenchText text={"Loading requests…"} /></p>}
         {!isLoading && rows.length === 0 && (
-          <p className="text-sm text-muted-foreground">No requests have been submitted.</p>
+          <p className="text-sm text-muted-foreground"><FrenchText text={"No requests have been submitted."} /></p>
         )}
         {rows.map((row) => {
           const remaining = daysLeft(row.due_at);
@@ -154,18 +148,16 @@ const TradeAdminPrivacyRequests = () => {
                       <span
                         className={`text-xs ${remaining <= 5 ? "text-destructive" : "text-muted-foreground"}`}
                       >
-                        {remaining} day{remaining === 1 ? "" : "s"} to respond
-                      </span>
+                        {remaining} <FrenchText text={"day"} />{remaining === 1 ? "" : frenchCopy("s")} <FrenchText text={"to respond"} /> </span>
                     )}
                   </div>
                   {row.details && (
                     <p className="mt-2 text-sm text-muted-foreground">{row.details}</p>
                   )}
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Requested {new Date(row.requested_at).toLocaleString()}
+                  <p className="mt-2 text-xs text-muted-foreground"> <FrenchText text={"Requested"} /> {new Date(row.requested_at).toLocaleString()}
                     {row.verified_at
                       ? ` · verified ${new Date(row.verified_at).toLocaleDateString()}`
-                      : " · awaiting email confirmation"}
+                      : frenchCopy(" · awaiting email confirmation")}
                   </p>
                 </div>
 
@@ -181,9 +173,7 @@ const TradeAdminPrivacyRequests = () => {
                         <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <Download className="mr-2 h-3.5 w-3.5" />
-                      )}
-                      Export data
-                    </Button>
+                      )} <FrenchText text={"Export data"} /> </Button>
                     {row.request_type === "erasure" && (
                       <Button
                         size="sm"
@@ -191,9 +181,7 @@ const TradeAdminPrivacyRequests = () => {
                         disabled={busy === row.id}
                         onClick={() => run("erase", row)}
                       >
-                        <Trash2 className="mr-2 h-3.5 w-3.5" />
-                        Erase
-                      </Button>
+                        <Trash2 className="mr-2 h-3.5 w-3.5" /> <FrenchText text={"Erase"} /> </Button>
                     )}
                   </div>
                 )}

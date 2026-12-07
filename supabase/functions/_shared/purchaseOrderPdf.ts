@@ -1,3 +1,4 @@
+import { purchaseOrderCopy } from "./purchaseOrderFrench.ts";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
 // Prefer the library's own StandardFonts enum; fall back to the literal PDF
@@ -19,6 +20,7 @@ export interface PoPdfLine {
 }
 
 export interface PoPdfInput {
+  language?: "en" | "fr";
   poNumber: string;
   issuedAt: Date;
   currency: string;
@@ -46,6 +48,7 @@ const money = (cents: number, currency: string) =>
  * the same structural rhythm as the studio PDF templates.
  */
 export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Array> {
+  const copy = (text: string) => purchaseOrderCopy(text, input.language);
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Purchase Order ${input.poNumber}`);
   pdf.setAuthor("Maison Affluency");
@@ -76,15 +79,15 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   // Masthead
   page.drawRectangle({ x: 0, y: H - 8, width: W, height: 8, color: JADE });
   page.drawText("MAISON AFFLUENCY", { x: M, y: y - 6, size: 16, font: serif, color: JADE });
-  page.drawText("Affluency Etc Pte Ltd · Trade Procurement", {
+  page.drawText(copy("Affluency Etc Pte Ltd · Trade Procurement"), {
     x: M,
     y: y - 22,
     size: 8.5,
     font: sans,
     color: MUTED,
   });
-  page.drawText("PURCHASE ORDER", {
-    x: W - M - sansBold.widthOfTextAtSize("PURCHASE ORDER", 10),
+  page.drawText(copy("PURCHASE ORDER"), {
+    x: W - M - sansBold.widthOfTextAtSize(copy("PURCHASE ORDER"), 10),
     y: y - 6,
     size: 10,
     font: sansBold,
@@ -102,14 +105,14 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   y -= 26;
 
   // Parties
-  const issued = input.issuedAt.toLocaleDateString("en-GB", {
+  const issued = input.issuedAt.toLocaleDateString(input.language === "fr" ? "fr-FR" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
   const colR = W / 2 + 10;
-  label("Supplier", M, y);
-  label("Issued", colR, y);
+  label(copy("Supplier"), M, y);
+  label(copy("Issued"), colR, y);
   y -= 14;
   page.drawText(input.designerName, { x: M, y, size: 12, font: serif, color: INK });
   page.drawText(issued, { x: colR, y, size: 11, font: serif, color: INK });
@@ -118,13 +121,13 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
     page.drawText(input.designerEmail, { x: M, y, size: 9, font: sans, color: MUTED });
   }
   if (input.orderRef) {
-    page.drawText(`Order ${input.orderRef}`, { x: colR, y, size: 9, font: sans, color: MUTED });
+    page.drawText(`${input.language === "fr" ? "Commande" : "Order"} ${input.orderRef}`, { x: colR, y, size: 9, font: sans, color: MUTED });
   }
   y -= 13;
   if (input.contractTier) {
-    page.drawText(`Contract tier: ${input.contractTier}`, { x: M, y, size: 9, font: sans, color: MUTED });
+    page.drawText(`${input.language === "fr" ? "Niveau contractuel" : "Contract tier"}: ${input.contractTier}`, { x: M, y, size: 9, font: sans, color: MUTED });
   }
-  page.drawText("Billed to: Maison Affluency (merchant of record)", {
+  page.drawText(copy("Billed to: Maison Affluency (merchant of record)"), {
     x: colR,
     y,
     size: 9,
@@ -137,8 +140,8 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
 
   // Table header
   const cols = { item: M, qty: 300, rrp: 340, disc: 420, cogs: W - M };
-  label("Item", cols.item, y);
-  label("Qty", cols.qty, y);
+  label(copy("Item"), cols.item, y);
+  label(copy("Qty"), cols.qty, y);
   page.drawText("RRP", {
     x: cols.disc - 12 - sansBold.widthOfTextAtSize("RRP", 7.5),
     y,
@@ -146,15 +149,15 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
     font: sansBold,
     color: MUTED,
   });
-  page.drawText("DISC.", {
+  page.drawText(copy("DISC."), {
     x: cols.disc + 18,
     y,
     size: 7.5,
     font: sansBold,
     color: MUTED,
   });
-  page.drawText("WHOLESALE COST", {
-    x: cols.cogs - sansBold.widthOfTextAtSize("WHOLESALE COST", 7.5),
+  page.drawText(copy("WHOLESALE COST"), {
+    x: cols.cogs - sansBold.widthOfTextAtSize(copy("WHOLESALE COST"), 7.5),
     y,
     size: 7.5,
     font: sansBold,
@@ -211,7 +214,7 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   rule(y + 4);
   y -= 18;
 
-  const totalLabel = "Total payable by Maison Affluency";
+  const totalLabel = copy("Total payable by Maison Affluency");
   page.drawText(totalLabel, { x: cols.item, y, size: 10.5, font: serif, color: INK });
   const totalText = money(totalCogs, input.currency);
   page.drawText(totalText, {
@@ -222,7 +225,7 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
     color: JADE,
   });
   y -= 18;
-  const rrpTotalText = `Retail reference ${money(totalRrp, input.currency)}`;
+  const rrpTotalText = `${input.language === "fr" ? "Référence au prix public" : "Retail reference"} ${money(totalRrp, input.currency)}`;
   page.drawText(rrpTotalText, {
     x: cols.cogs - sans.widthOfTextAtSize(rrpTotalText, 8.5),
     y,
@@ -232,9 +235,9 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   });
 
   y -= 40;
-  ensure(90);
-  page.drawRectangle({ x: M, y: y - 62, width: W - M * 2, height: 66, color: rgb(0.97, 0.965, 0.95) });
-  page.drawText("Terms", { x: M + 16, y: y - 12, size: 9, font: sansBold, color: JADE });
+  ensure(input.language === "fr" ? 125 : 90);
+  page.drawRectangle({ x: M, y: y - (input.language === "fr" ? 100 : 62), width: W - M * 2, height: input.language === "fr" ? 104 : 66, color: rgb(0.97, 0.965, 0.95) });
+  page.drawText(copy("Terms"), { x: M + 16, y: y - 12, size: 9, font: sansBold, color: JADE });
   const terms = [
     "Maison Affluency is the direct billing client for this transaction; the end buyer is not a party to it.",
     "Wholesale cost is fixed at confirmation and is not affected by retail markdowns or trade discounts.",
@@ -242,14 +245,23 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   ];
   let ty = y - 26;
   for (const t of terms) {
-    page.drawText(`· ${t}`, { x: M + 16, y: ty, size: 8.5, font: sans, color: INK });
+    const words = copy(t).split(" ");
+    let line = "·";
+    for (const word of words) {
+      const next = `${line} ${word}`;
+      if (sans.widthOfTextAtSize(next, 8.5) > W - M * 2 - 32) {
+        page.drawText(line, { x: M + 16, y: ty, size: 8.5, font: sans, color: INK });
+        ty -= 13; line = word;
+      } else line = next;
+    }
+    page.drawText(line, { x: M + 16, y: ty, size: 8.5, font: sans, color: INK });
     ty -= 13;
   }
 
   // Footer on every page
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
-    p.drawText(`${input.poNumber} · Maison Affluency · Page ${i + 1} of ${pages.length}`, {
+    p.drawText(`${input.poNumber} · Maison Affluency · Page ${i + 1} ${input.language === "fr" ? "sur" : "of"} ${pages.length}`, {
       x: M,
       y: 34,
       size: 7.5,
