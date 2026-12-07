@@ -1,4 +1,5 @@
 import { pdfCopy, pdfTemplate, setPdfLanguage } from "./frenchDocumentCopy";
+import { documentDateLocale, registerChinesePdfFont } from "./chinesePdfFont";
 /**
  * Purchase Order PDF
  * ------------------
@@ -16,7 +17,7 @@ const RULE = [214, 212, 206] as const;
 
 export interface PurchaseOrderPdfArgs {
   /** Display language only; does not change values or money/date presets. */
-  language?: "en" | "fr";
+  language?: "en" | "fr" | "zh-CN";
   poNumber: string;
   quoteRef: string;
   issuedAt?: Date;
@@ -48,10 +49,11 @@ const money = (cents: number | null | undefined, currency: string) =>
       }).format(cents / 100);
 
 const longDate = (value?: string | null, language?: string) =>
-  value ? new Date(value).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+  value ? new Date(value).toLocaleDateString(documentDateLocale(language), { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
 export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+  if (args.language === "zh-CN") registerChinesePdfFont(doc);
   setPdfLanguage(doc, args.language);
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -87,7 +89,7 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
   doc.setFontSize(8);
   doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
   doc.text(
-    pdfTemplate(doc, "Issued __MA_VALUE_0__", [issued.toLocaleDateString(args.language === "fr" ? "fr-FR" : "en-GB", { day: "2-digit", month: "short", year: "numeric" })]),
+    pdfTemplate(doc, "Issued __MA_VALUE_0__", [issued.toLocaleDateString(documentDateLocale(args.language), { day: "2-digit", month: "short", year: "numeric" })]),
     right,
     y + 30,
     { align: "right" },
@@ -210,7 +212,7 @@ export function buildPurchaseOrderPdf(args: PurchaseOrderPdfArgs): jsPDF {
     doc.text(args.approvedByName.toUpperCase(), M + 14, y + 32, { charSpace: 1.1 });
     doc.text(
       args.approvedAt
-        ? new Date(args.approvedAt).toLocaleString(args.language === "fr" ? "fr-FR" : "en-GB", {
+        ? new Date(args.approvedAt).toLocaleString(documentDateLocale(args.language), {
             day: "2-digit",
             month: "short",
             year: "numeric",

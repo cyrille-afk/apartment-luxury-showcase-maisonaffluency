@@ -1,4 +1,5 @@
 import { pdfCopy, pdfTemplate, setPdfLanguage } from "./frenchDocumentCopy";
+import { registerChinesePdfFont } from "./chinesePdfFont";
 /**
  * Quote PDF Generator
  * -------------------
@@ -75,7 +76,7 @@ export interface QuotePdfLine {
 
 export interface QuotePdfArgs {
   /** Display language only; does not change values or money/date presets. */
-  language?: "en" | "fr";
+  language?: "en" | "fr" | "zh-CN";
   quoteNumber: string;
   status: string;                    // raw status, e.g. "priced"
   statusLabel: string;               // human label, e.g. "Priced"
@@ -265,6 +266,10 @@ async function fetchImageDataUrl(url: string): Promise<{ data: string; w: number
 export async function buildQuotePdf(args: QuotePdfArgs): Promise<jsPDF> {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   if (args.language === "fr") args = { ...args, formatting: { locale: "fr-FR" } };
+  if (args.language === "zh-CN") {
+    args = { ...args, formatting: { locale: "zh-CN" } };
+    registerChinesePdfFont(doc);
+  }
   setPdfLanguage(doc, args.language);
   // Compute all monetary state once. Page 1 and every appended annex receive
   // this exact immutable snapshot rather than reconstructing quote maths.

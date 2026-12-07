@@ -2591,6 +2591,13 @@
       "when": 1796616893640,
       "tag": "0369_restrict_french_description_column_access",
       "breakpoints": true
+    },
+    {
+      "idx": 370,
+      "version": "7",
+      "when": 1796638852366,
+      "tag": "0370_chinese_product_description_projections",
+      "breakpoints": true
     }
   ]
 }

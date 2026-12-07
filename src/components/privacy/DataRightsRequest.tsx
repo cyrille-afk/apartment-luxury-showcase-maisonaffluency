@@ -16,12 +16,12 @@ import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 type RequestType = "access" | "portability" | "erasure" | "rectification" | "restriction";
 
-const OPTIONS: { value: RequestType; label: string; labelFr: string }[] = [
-  { value: "access", label: "A copy of my data (access)", labelFr: "Une copie de mes données (accès)" },
-  { value: "portability", label: "My data in a portable file", labelFr: "Mes données dans un fichier portable" },
-  { value: "rectification", label: "Correct my data", labelFr: "Corriger mes données" },
-  { value: "restriction", label: "Restrict processing of my data", labelFr: "Limiter le traitement de mes données" },
-  { value: "erasure", label: "Erase my data", labelFr: "Effacer mes données" },
+const OPTIONS: { value: RequestType; label: string; labelFr: string; labelZh: string }[] = [
+  { value: "access", label: "A copy of my data (access)", labelFr: "Une copie de mes données (accès)", labelZh: "获取我的数据副本（访问）" },
+  { value: "portability", label: "My data in a portable file", labelFr: "Mes données dans un fichier portable", labelZh: "以便携文件格式获取我的数据" },
+  { value: "rectification", label: "Correct my data", labelFr: "Corriger mes données", labelZh: "更正我的数据" },
+  { value: "restriction", label: "Restrict processing of my data", labelFr: "Limiter le traitement de mes données", labelZh: "限制对我的数据进行处理" },
+  { value: "erasure", label: "Erase my data", labelFr: "Effacer mes données", labelZh: "删除我的数据" },
 ];
 
 /**
@@ -33,6 +33,8 @@ const DataRightsRequest = () => {
   const [params, setParams] = useSearchParams();
   const { language } = usePublicLanguage();
   const isFrench = language === "fr";
+  const isChinese = language === "zh-CN";
+  const copy = (english: string, french: string, chinese: string) => isFrench ? french : isChinese ? chinese : english;
   const [email, setEmail] = useState("");
   const [requestType, setRequestType] = useState<RequestType>("access");
   const [details, setDetails] = useState("");
@@ -50,10 +52,10 @@ const DataRightsRequest = () => {
         body: { action: "verify", id, token },
       });
       if (error || (data as { error?: string })?.error) {
-        toast.error(isFrench ? "Ce lien de confirmation n’est plus valide." : "That confirmation link is no longer valid.");
+        toast.error(copy("That confirmation link is no longer valid.", "Ce lien de confirmation n’est plus valide.", "该确认链接已失效。"));
       } else {
         setConfirmed(true);
-        toast.success(isFrench ? "Demande confirmée. Nous vous répondrons dans un délai de 30 jours." : "Request confirmed. We will respond within 30 days.");
+        toast.success(copy("Request confirmed. We will respond within 30 days.", "Demande confirmée. Nous vous répondrons dans un délai de 30 jours.", "请求已确认。我们将在 30 天内回复。"));
       }
       params.delete("dsar");
       params.delete("token");
@@ -61,7 +63,7 @@ const DataRightsRequest = () => {
     })();
     // The confirmation token is consumed once; only the display language may change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFrench]);
+  }, [language]);
 
   const submit = async () => {
     if (!email.trim()) return;
@@ -72,7 +74,7 @@ const DataRightsRequest = () => {
     setSubmitting(false);
     const failure = error?.message || (data as { error?: string })?.error;
     if (failure) {
-      toast.error(isFrench ? "La demande n’a pas pu être envoyée. Veuillez réessayer." : failure);
+      toast.error(copy(failure, "La demande n’a pas pu être envoyée. Veuillez réessayer.", "请求无法发送。请重试。"));
       return;
     }
     setSubmitted(true);
@@ -83,12 +85,16 @@ const DataRightsRequest = () => {
       <div className="mt-6 rounded-lg border border-border p-6">
         <p className="text-sm text-foreground">
           {confirmed
-            ? isFrench
-              ? "Votre demande est confirmée et enregistrée. Notre service de conformité vous répondra dans un délai de 30 jours."
-              : "Your request is confirmed and recorded. Our compliance desk will respond within 30 days."
-            : isFrench
-              ? "Consultez votre messagerie : nous vous avons envoyé un lien de confirmation. Votre demande commence dès que vous l’avez confirmée."
-              : "Check your inbox — we have sent a confirmation link. Your request starts once you confirm it."}
+            ? copy(
+                "Your request is confirmed and recorded. Our compliance desk will respond within 30 days.",
+                "Votre demande est confirmée et enregistrée. Notre service de conformité vous répondra dans un délai de 30 jours.",
+                "您的请求已确认并记录。我们的合规团队将在 30 天内回复。",
+              )
+            : copy(
+                "Check your inbox — we have sent a confirmation link. Your request starts once you confirm it.",
+                "Consultez votre messagerie : nous vous avons envoyé un lien de confirmation. Votre demande commence dès que vous l’avez confirmée.",
+                "请查收收件箱——我们已向您发送确认链接。确认后，您的请求即开始处理。",
+              )}
         </p>
       </div>
     );
@@ -97,24 +103,24 @@ const DataRightsRequest = () => {
   return (
     <div className="mt-6 rounded-lg border border-border p-6 space-y-4">
       <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-        {isFrench ? "Exercer vos droits relatifs aux données" : "Exercise your data rights"}
+        {copy("Exercise your data rights", "Exercer vos droits relatifs aux données", "行使您的数据权利")}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder={isFrench ? "Votre adresse e-mail" : "Your email address"}
-          aria-label={isFrench ? "Votre adresse e-mail" : "Your email address"}
+          placeholder={copy("Your email address", "Votre adresse e-mail", "您的电子邮箱地址")}
+          aria-label={copy("Your email address", "Votre adresse e-mail", "您的电子邮箱地址")}
         />
         <Select value={requestType} onValueChange={(v) => setRequestType(v as RequestType)}>
-          <SelectTrigger aria-label={isFrench ? "Type de demande" : "Request type"}>
+          <SelectTrigger aria-label={copy("Request type", "Type de demande", "请求类型")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {OPTIONS.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {isFrench ? o.labelFr : o.label}
+                {isFrench ? o.labelFr : isChinese ? o.labelZh : o.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -123,16 +129,18 @@ const DataRightsRequest = () => {
       <Textarea
         value={details}
         onChange={(e) => setDetails(e.target.value)}
-        placeholder={isFrench ? "Tout élément pouvant nous aider à retrouver vos données (facultatif)" : "Anything that helps us find your records (optional)"}
+        placeholder={copy("Anything that helps us find your records (optional)", "Tout élément pouvant nous aider à retrouver vos données (facultatif)", "任何有助于我们查找您记录的信息（可选）")}
         rows={3}
       />
       <Button onClick={submit} disabled={submitting || !email.trim()} className="tracking-wider">
-        {submitting ? (isFrench ? "Envoi…" : "Sending…") : (isFrench ? "Envoyer la demande" : "Submit request")}
+        {submitting ? copy("Sending…", "Envoi…", "正在发送…") : copy("Submit request", "Envoyer la demande", "提交请求")}
       </Button>
       <p className="text-xs text-muted-foreground">
-        {isFrench
-          ? "Nous vous envoyons d’abord un lien de confirmation par e-mail. Aucune donnée n’est communiquée ni effacée avant que vous n’ayez confirmé l’adresse et qu’un membre de notre service de conformité n’ait vérifié votre identité."
-          : "We email a confirmation link first. No data is released or erased until you confirm the address and a member of our compliance desk verifies your identity."}
+        {copy(
+          "We email a confirmation link first. No data is released or erased until you confirm the address and a member of our compliance desk verifies your identity.",
+          "Nous vous envoyons d’abord un lien de confirmation par e-mail. Aucune donnée n’est communiquée ni effacée avant que vous n’ayez confirmé l’adresse et qu’un membre de notre service de conformité n’ait vérifié votre identité.",
+          "我们会先通过电子邮件发送确认链接。在您确认邮箱地址且我们的合规团队成员验证您的身份之前，不会披露或删除任何数据。",
+        )}
       </p>
     </div>
   );

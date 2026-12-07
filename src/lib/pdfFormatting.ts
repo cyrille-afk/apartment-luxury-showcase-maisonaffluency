@@ -1,4 +1,4 @@
-export const PDF_LOCALE_PRESETS = ["en-GB", "en-US", "en-SG", "fr-FR", "iso"] as const;
+export const PDF_LOCALE_PRESETS = ["en-GB", "en-US", "en-SG", "fr-FR", "zh-CN", "iso"] as const;
 
 export type PdfLocalePreset = (typeof PDF_LOCALE_PRESETS)[number];
 
@@ -9,6 +9,7 @@ export const PDF_LOCALE_LABELS: Record<PdfLocalePreset, string> = {
   "en-US": "United States — October 5, 2026",
   "en-SG": "Singapore — 5 October 2026",
   "fr-FR": "Français — 5 octobre 2026",
+  "zh-CN": "简体中文 — 2026 年 10 月 5 日",
   iso: "ISO — 2026-10-05",
 };
 

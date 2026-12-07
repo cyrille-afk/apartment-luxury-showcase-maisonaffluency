@@ -1,5 +1,6 @@
 import { PUBLIC_TRADE_ZH } from "./publicTradeTranslations";
 import { PUBLIC_TEXT_FR } from "./publicFrenchTranslations";
+import { CHINESE_REMAINING_TEXT } from "./chineseRemainingTranslations";
 import { hasChineseRoute } from "./publicLocalizedRoutes";
 
 export type PublicLanguage = "en" | "zh-CN" | "fr";
@@ -28,6 +29,7 @@ export function publicLanguageFromPath(pathname: string): PublicLanguage | null 
 
 const ZH_TEXT: Record<string, string> = {
   ...PUBLIC_TRADE_ZH,
+  ...CHINESE_REMAINING_TEXT,
   // Primary navigation and account controls.
   "Designers": "设计师",
   "Designers & Makers": "设计师与工匠",
@@ -659,7 +661,12 @@ export function translatePublicText(language: PublicLanguage, text: string): str
     if (search?.[1]) return `Rechercher parmi ${search[1]} designers${search[2] ?? ""}`;
     return text;
   }
-  return language === "zh-CN" ? (ZH_TEXT[text] ?? text) : text;
+  if (language === "zh-CN") {
+    if (ZH_TEXT[text]) return ZH_TEXT[text];
+    const trimmed = text.trim();
+    return ZH_TEXT[trimmed] ? text.replace(trimmed, ZH_TEXT[trimmed]) : text;
+  }
+  return text;
 }
 
 /** Translate only the public price prefix/unit, never its amount or currency. */

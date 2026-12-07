@@ -1394,7 +1394,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
     navigate,
   ]);
   const { data: visiblePublicRrp } = usePublicRrp(data?.product?.id);
-  const frenchDescription = useFrenchProductDescription(data?.product?.description);
+  const localizedDescription = useFrenchProductDescription(data?.product?.description);
   const designNotes = useProductDesignNotes(data?.product?.id);
   const presentationPricing = tradeResult.data?.pricing;
   const publicRrpRow = presentation ? {
@@ -2407,7 +2407,13 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
         });
         const chineseSeo = productChineseSeo(product.title, designerDisplay);
         const metaTitle = language === "zh-CN" ? chineseSeo.title : englishMetaTitle;
-        const desc = language === "zh-CN" ? chineseSeo.description : language === "fr" && frenchDescription !== product.description && frenchDescription ? productSeoText({ name: product.title, maker: designerDisplay, description: frenchDescription }).description : englishDescription;
+        const desc = language === "zh-CN"
+          ? localizedDescription !== product.description && localizedDescription
+            ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
+            : chineseSeo.description
+          : language === "fr" && localizedDescription !== product.description && localizedDescription
+            ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
+            : englishDescription;
         const ldDims = parseDimensions(product.dimensions);
 
         // ---- Offer ---------------------------------------------------------

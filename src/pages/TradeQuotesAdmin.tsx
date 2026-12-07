@@ -546,7 +546,7 @@ const AdminQuoteDetail = ({ quoteId, onBack, onRevision }: { quoteId: string; on
       window.__lovableEvents?.track?.("project.quote_pricing_saved", { source: "admin_quotes", line_count: items.length, pricing_update: quote?.status === "priced" });
       let notificationFailed = false;
       try {
-        const { data, error } = await supabase.functions.invoke("send-quote-priced", { body: { quoteId, language: language === "fr" ? "fr" : "en" } });
+        const { data, error } = await supabase.functions.invoke("send-quote-priced", { body: { quoteId, language: language === "fr" ? "fr" : language === "zh-CN" ? "zh-CN" : "en" } });
         notificationFailed = Boolean(error || data?.error);
       } catch { notificationFailed = true; }
       toast(notificationFailed

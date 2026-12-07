@@ -3,27 +3,33 @@ import { Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import DataRightsRequest from "@/components/privacy/DataRightsRequest";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import ChinesePrivacyContent from "@/components/legal/ChinesePrivacyContent";
 
 const PrivacyPolicy = () => {
   const { language } = usePublicLanguage();
   const isFrench = language === "fr";
+  const isChinese = language === "zh-CN";
 
   return (
     <>
       <Helmet>
-        <title>{isFrench ? "Politique de confidentialité et de cookies | Maison Affluency" : "Privacy & Cookie Policy | Maison Affluency"}</title>
+        <title>{isFrench ? "Politique de confidentialité et de cookies | Maison Affluency" : isChinese ? "隐私与 Cookie 政策 | Maison Affluency" : "Privacy & Cookie Policy | Maison Affluency"}</title>
         <meta
           name="description"
           content={isFrench
             ? "Politique de confidentialité et de cookies de Maison Affluency — comment nous collectons, utilisons et protégeons vos données personnelles et d’entreprise."
-            : "Privacy and Cookie Policy for Maison Affluency — how we collect, use, and protect your personal and corporate data."}
+            : isChinese
+              ? "Maison Affluency 隐私与 Cookie 政策——说明我们如何收集、使用和保护您的个人及企业数据。"
+              : "Privacy and Cookie Policy for Maison Affluency — how we collect, use, and protect your personal and corporate data."}
         />
-        <meta property="og:title" content={isFrench ? "Politique de confidentialité et de cookies — Maison Affluency" : "Privacy & Cookie Policy — Maison Affluency"} />
+        <meta property="og:title" content={isFrench ? "Politique de confidentialité et de cookies — Maison Affluency" : isChinese ? "隐私与 Cookie 政策 — Maison Affluency" : "Privacy & Cookie Policy — Maison Affluency"} />
         <meta
           property="og:description"
           content={isFrench
             ? "Comment Maison Affluency collecte, utilise et protège vos données personnelles et d’entreprise."
-            : "How Maison Affluency collects, uses and protects your personal and corporate data."}
+            : isChinese
+              ? "Maison Affluency 如何收集、使用和保护您的个人及企业数据。"
+              : "How Maison Affluency collects, uses and protects your personal and corporate data."}
         />
         <meta property="og:url" content="https://www.maisonaffluency.com/privacy" />
         <meta property="og:type" content="website" />
@@ -34,15 +40,15 @@ const PrivacyPolicy = () => {
         <div className="max-w-3xl mx-auto px-6 py-16 md:py-24">
           <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-12">
             <ArrowLeft className="w-4 h-4" />
-            {isFrench ? "Retour à l’accueil" : "Back to Home"}
+            {isFrench ? "Retour à l’accueil" : isChinese ? "返回首页" : "Back to Home"}
           </Link>
 
-          <h1 className="font-display text-3xl md:text-4xl mb-2">{isFrench ? "Maison Affluency — Politique de confidentialité et de cookies" : "Maison Affluency — Privacy & Cookie Policy"}</h1>
+          <h1 className="font-display text-3xl md:text-4xl mb-2">{isFrench ? "Maison Affluency — Politique de confidentialité et de cookies" : isChinese ? "Maison Affluency — 隐私与 Cookie 政策" : "Maison Affluency — Privacy & Cookie Policy"}</h1>
           <div className="text-muted-foreground text-sm mb-12 space-y-1">
-            <p><span className="font-medium text-foreground">{isFrench ? "Dernière mise à jour :" : "Last Updated:"}</span> {isFrench ? "20 septembre 2026" : "20 September 2026"}</p>
-            <p><span className="font-medium text-foreground">{isFrench ? "Date d’entrée en vigueur :" : "Effective Date:"}</span> {isFrench ? "20 septembre 2026" : "20 September 2026"}</p>
-            <p><span className="font-medium text-foreground">{isFrench ? "Responsable du traitement des données :" : "Data Controller:"}</span> Maison Affluency Private Limited ({isFrench ? "UEN de Singapour" : "Singapore UEN"}: 201717288Z)</p>
-            <p><span className="font-medium text-foreground">{isFrench ? "Contact :" : "Contact:"}</span>{" "}
+            <p><span className="font-medium text-foreground">{isFrench ? "Dernière mise à jour :" : isChinese ? "最后更新：" : "Last Updated:"}</span> {isFrench ? "20 septembre 2026" : isChinese ? "2026 年 9 月 20 日" : "20 September 2026"}</p>
+            <p><span className="font-medium text-foreground">{isFrench ? "Date d’entrée en vigueur :" : isChinese ? "生效日期：" : "Effective Date:"}</span> {isFrench ? "20 septembre 2026" : isChinese ? "2026 年 9 月 20 日" : "20 September 2026"}</p>
+            <p><span className="font-medium text-foreground">{isFrench ? "Responsable du traitement des données :" : isChinese ? "数据控制方：" : "Data Controller:"}</span> Maison Affluency Private Limited ({isFrench ? "UEN de Singapour" : isChinese ? "新加坡 UEN" : "Singapore UEN"}: 201717288Z)</p>
+            <p><span className="font-medium text-foreground">{isFrench ? "Contact :" : isChinese ? "联系方式：" : "Contact:"}</span>{" "}
               <a href="mailto:privacy@maisonaffluency.com" className="text-primary hover:underline">privacy@maisonaffluency.com</a>
             </p>
           </div>
@@ -192,6 +198,8 @@ const PrivacyPolicy = () => {
                 <DataRightsRequest />
               </section>
             </div>
+          ) : isChinese ? (
+            <ChinesePrivacyContent />
           ) : (
             <div className="space-y-10 font-body text-sm leading-relaxed text-muted-foreground">
               <section>
@@ -339,18 +347,18 @@ const PrivacyPolicy = () => {
             </div>
           )}
 
-          <nav aria-label={isFrench ? "Liens du site" : "Site links"} className="mt-16 pt-10 border-t border-border">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">{isFrench ? "Découvrir Maison Affluency" : "Explore Maison Affluency"}</p>
+          <nav aria-label={isFrench ? "Liens du site" : isChinese ? "网站链接" : "Site links"} className="mt-16 pt-10 border-t border-border">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">{isFrench ? "Découvrir Maison Affluency" : isChinese ? "探索 Maison Affluency" : "Explore Maison Affluency"}</p>
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 text-sm">
-              <li><Link to="/" className="text-foreground hover:underline">{isFrench ? "Accueil" : "Home"}</Link></li>
-              <li><Link to="/designers" className="text-foreground hover:underline">Designers</Link></li>
-              <li><Link to="/new-in" className="text-foreground hover:underline">{isFrench ? "Nouveautés" : "New arrivals"}</Link></li>
-              <li><Link to="/gallery" className="text-foreground hover:underline">{isFrench ? "Galerie" : "Gallery"}</Link></li>
-              <li><Link to="/journal" className="text-foreground hover:underline">Journal</Link></li>
-              <li><Link to="/studios" className="text-foreground hover:underline">{isFrench ? "Annuaire des studios" : "Studios directory"}</Link></li>
-              <li><Link to="/trade-program" className="text-foreground hover:underline">{isFrench ? "Programme professionnel" : "Trade programme"}</Link></li>
-              <li><Link to="/contact" className="text-foreground hover:underline">Contact</Link></li>
-              <li><Link to="/terms" className="text-foreground hover:underline">{isFrench ? "Conditions d’utilisation" : "Terms of service"}</Link></li>
+              <li><Link to="/" className="text-foreground hover:underline">{isFrench ? "Accueil" : isChinese ? "首页" : "Home"}</Link></li>
+              <li><Link to="/designers" className="text-foreground hover:underline">{isChinese ? "设计师" : "Designers"}</Link></li>
+              <li><Link to="/new-in" className="text-foreground hover:underline">{isFrench ? "Nouveautés" : isChinese ? "新品" : "New arrivals"}</Link></li>
+              <li><Link to="/gallery" className="text-foreground hover:underline">{isFrench ? "Galerie" : isChinese ? "画廊" : "Gallery"}</Link></li>
+              <li><Link to="/journal" className="text-foreground hover:underline">{isChinese ? "期刊" : "Journal"}</Link></li>
+              <li><Link to="/studios" className="text-foreground hover:underline">{isFrench ? "Annuaire des studios" : isChinese ? "工作室名录" : "Studios directory"}</Link></li>
+              <li><Link to="/trade-program" className="text-foreground hover:underline">{isFrench ? "Programme professionnel" : isChinese ? "贸易计划" : "Trade programme"}</Link></li>
+              <li><Link to="/contact" className="text-foreground hover:underline">{isChinese ? "联系我们" : "Contact"}</Link></li>
+              <li><Link to="/terms" className="text-foreground hover:underline">{isFrench ? "Conditions d’utilisation" : isChinese ? "服务条款" : "Terms of service"}</Link></li>
             </ul>
           </nav>
         </div>

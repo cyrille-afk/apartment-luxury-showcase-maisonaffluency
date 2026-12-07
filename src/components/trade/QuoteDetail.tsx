@@ -2024,7 +2024,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       clientContact,
       projectName: projectName || null,
       currency,
-      language: language === "fr" ? "fr" : "en",
+      language: language === "fr" ? "fr" : language === "zh-CN" ? "zh-CN" : "en",
       formatting: { locale: effectivePdfLocale },
       lines,
       ceilingBudget: ceilingBudgetActive && effectiveCeilingCents > 0

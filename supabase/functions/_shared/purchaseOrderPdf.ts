@@ -1,5 +1,7 @@
 import { purchaseOrderCopy } from "./purchaseOrderFrench.ts";
+import { CHINESE_PDF_FONT_BASE64 } from "./chinesePdfFontData.ts";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
+import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 
 // Prefer the library's own StandardFonts enum; fall back to the literal PDF
 // base-14 names if the CJS interop does not surface it.
@@ -20,7 +22,7 @@ export interface PoPdfLine {
 }
 
 export interface PoPdfInput {
-  language?: "en" | "fr";
+  language?: "en" | "fr" | "zh-CN";
   poNumber: string;
   issuedAt: Date;
   currency: string;
@@ -53,10 +55,16 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   pdf.setTitle(`Purchase Order ${input.poNumber}`);
   pdf.setAuthor("Maison Affluency");
 
-  const serif = await pdf.embedFont(FONT.serif);
-  const serifBold = await pdf.embedFont(FONT.serifBold);
-  const sans = await pdf.embedFont(FONT.sans);
-  const sansBold = await pdf.embedFont(FONT.sansBold);
+  let chineseFont = null;
+  if (input.language === "zh-CN") {
+    pdf.registerFontkit(fontkit);
+    const bytes = Uint8Array.from(atob(CHINESE_PDF_FONT_BASE64), (character) => character.charCodeAt(0));
+    chineseFont = await pdf.embedFont(bytes, { subset: true });
+  }
+  const serif = chineseFont ?? await pdf.embedFont(FONT.serif);
+  const serifBold = chineseFont ?? await pdf.embedFont(FONT.serifBold);
+  const sans = chineseFont ?? await pdf.embedFont(FONT.sans);
+  const sansBold = chineseFont ?? await pdf.embedFont(FONT.sansBold);
 
   const W = 595.28;
   const H = 841.89;
@@ -105,7 +113,7 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   y -= 26;
 
   // Parties
-  const issued = input.issuedAt.toLocaleDateString(input.language === "fr" ? "fr-FR" : "en-GB", {
+  const issued = input.issuedAt.toLocaleDateString(input.language === "fr" ? "fr-FR" : input.language === "zh-CN" ? "zh-CN" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -121,11 +129,11 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
     page.drawText(input.designerEmail, { x: M, y, size: 9, font: sans, color: MUTED });
   }
   if (input.orderRef) {
-    page.drawText(`${input.language === "fr" ? "Commande" : "Order"} ${input.orderRef}`, { x: colR, y, size: 9, font: sans, color: MUTED });
+    page.drawText(`${input.language === "fr" ? "Commande" : input.language === "zh-CN" ? "订单" : "Order"} ${input.orderRef}`, { x: colR, y, size: 9, font: sans, color: MUTED });
   }
   y -= 13;
   if (input.contractTier) {
-    page.drawText(`${input.language === "fr" ? "Niveau contractuel" : "Contract tier"}: ${input.contractTier}`, { x: M, y, size: 9, font: sans, color: MUTED });
+    page.drawText(`${input.language === "fr" ? "Niveau contractuel" : input.language === "zh-CN" ? "合同等级" : "Contract tier"}: ${input.contractTier}`, { x: M, y, size: 9, font: sans, color: MUTED });
   }
   page.drawText(copy("Billed to: Maison Affluency (merchant of record)"), {
     x: colR,
@@ -225,7 +233,7 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
     color: JADE,
   });
   y -= 18;
-  const rrpTotalText = `${input.language === "fr" ? "Référence au prix public" : "Retail reference"} ${money(totalRrp, input.currency)}`;
+  const rrpTotalText = `${input.language === "fr" ? "Référence au prix public" : input.language === "zh-CN" ? "零售参考价" : "Retail reference"} ${money(totalRrp, input.currency)}`;
   page.drawText(rrpTotalText, {
     x: cols.cogs - sans.widthOfTextAtSize(rrpTotalText, 8.5),
     y,
@@ -235,8 +243,9 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   });
 
   y -= 40;
-  ensure(input.language === "fr" ? 125 : 90);
-  page.drawRectangle({ x: M, y: y - (input.language === "fr" ? 100 : 62), width: W - M * 2, height: input.language === "fr" ? 104 : 66, color: rgb(0.97, 0.965, 0.95) });
+  const termsHeight = input.language === "fr" ? 104 : input.language === "zh-CN" ? 110 : 66;
+  ensure(termsHeight + 21);
+  page.drawRectangle({ x: M, y: y - termsHeight + 4, width: W - M * 2, height: termsHeight, color: rgb(0.97, 0.965, 0.95) });
   page.drawText(copy("Terms"), { x: M + 16, y: y - 12, size: 9, font: sansBold, color: JADE });
   const terms = [
     "Maison Affluency is the direct billing client for this transaction; the end buyer is not a party to it.",
@@ -245,10 +254,10 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   ];
   let ty = y - 26;
   for (const t of terms) {
-    const words = copy(t).split(" ");
+    const words = input.language === "zh-CN" ? [...copy(t)] : copy(t).split(" ");
     let line = "·";
     for (const word of words) {
-      const next = `${line} ${word}`;
+      const next = input.language === "zh-CN" ? `${line}${word}` : `${line} ${word}`;
       if (sans.widthOfTextAtSize(next, 8.5) > W - M * 2 - 32) {
         page.drawText(line, { x: M + 16, y: ty, size: 8.5, font: sans, color: INK });
         ty -= 13; line = word;
@@ -261,7 +270,7 @@ export async function buildPurchaseOrderPdf(input: PoPdfInput): Promise<Uint8Arr
   // Footer on every page
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
-    p.drawText(`${input.poNumber} · Maison Affluency · Page ${i + 1} ${input.language === "fr" ? "sur" : "of"} ${pages.length}`, {
+    p.drawText(`${input.poNumber} · Maison Affluency · ${input.language === "zh-CN" ? `第 ${i + 1} 页，共 ${pages.length} 页` : `Page ${i + 1} ${input.language === "fr" ? "sur" : "of"} ${pages.length}`}`, {
       x: M,
       y: 34,
       size: 7.5,

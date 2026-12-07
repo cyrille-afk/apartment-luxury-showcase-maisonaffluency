@@ -40,7 +40,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const { quoteId, language } = await req.json();
-    if (language !== undefined && language !== "en" && language !== "fr") {
+    if (language !== undefined && language !== "en" && language !== "fr" && language !== "zh-CN") {
       return new Response(JSON.stringify({ error: "Unsupported language" }), {
         status: 400, headers: { "Content-Type": "application/json", ...corsHeaders },
       });
@@ -91,14 +91,14 @@ const handler = async (req: Request): Promise<Response> => {
     const quoteNumber = `QU-${quoteId.slice(0, 6).toUpperCase()}`;
     const userName = requesterProfile
       ? `${requesterProfile.first_name || ""} ${requesterProfile.last_name || ""}`.trim() || requesterProfile.email
-      : (language === "fr" ? "" : "there");
+      : (language === "fr" || language === "zh-CN" ? "" : "there");
     const currency = quote.currency || "SGD";
     const adminNotes = quote.admin_notes || "";
 
     let subtotalCents = 0;
     const itemRows = (items || []).map((item: any) => {
       const product = Array.isArray(item.trade_products) ? item.trade_products[0] : item.trade_products;
-      const name = product?.product_name || (language === "fr" ? "Non renseigné" : "Unknown");
+      const name = product?.product_name || (language === "fr" ? "Non renseigné" : language === "zh-CN" ? "未填写" : "Unknown");
       const brand = product?.brand_name || "";
       const unitPrice = item.unit_price_cents || 0;
       const lineTotal = unitPrice * item.quantity;
@@ -116,7 +116,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const subtotalStr = `${currency} ${(subtotalCents / 100).toFixed(2)}`;
     const { subject, html } = buildPricedQuoteEmail({
-      language: language === "fr" ? "fr" : "en", quoteNumber, userName, currency,
+      language: language === "fr" ? "fr" : language === "zh-CN" ? "zh-CN" : "en", quoteNumber, userName, currency,
       adminNotes, itemRows, subtotalStr,
     });
 

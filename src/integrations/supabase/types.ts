@@ -7574,6 +7574,43 @@ export type Database = {
         }
         Relationships: []
       }
+      product_description_content_zh: {
+        Row: {
+          approved: boolean
+          created_at: string
+          description_zh: string
+          id: string
+          product_id: string
+          source_description: string
+          source_hash: string
+          source_table: string
+          submitted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          created_at?: string
+          description_zh: string
+          id?: string
+          product_id: string
+          source_description: string
+          source_hash: string
+          source_table: string
+          submitted_by?: string
+        }
+        Update: {
+          approved?: boolean
+          created_at?: string
+          description_zh?: string
+          id?: string
+          product_id?: string
+          source_description?: string
+          source_hash?: string
+          source_table?: string
+          submitted_by?: string
+        }
+        Relationships: []
+      }
       product_descriptor_links: {
         Row: {
           created_at: string
@@ -15383,6 +15420,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      chinese_product_description_is_public: {
+        Args: { p_id: string }
+        Returns: boolean
       }
       claim_acquisition_reply: {
         Args: { _lead_id: string; _sender: string; _thread_message_id: string }

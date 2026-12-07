@@ -1,6 +1,6 @@
 /** Template-owned copy only; names, notes, currencies and priced rows remain untouched. */
 export interface PricedQuoteEmailArgs {
-  language?: "en" | "fr";
+  language?: "en" | "fr" | "zh-CN";
   quoteNumber: string;
   userName: string;
   currency: string;
@@ -22,20 +22,43 @@ const FRENCH: Record<string, string> = {
   "Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.": "Les devis sont valables 30 jours et reposent sur les données actuelles des fabricants. Une vérification finale est nécessaire avant tout achat.",
   "Maison Affluency · Trade Portal": "Maison Affluency · Portail professionnel"
 };
+const CHINESE: Record<string, string> = {
+  "Your quote has been priced": "您的报价已核定",
+  "Our team has finished pricing your quote. Please log in to the trade portal to review the line items, request changes if needed, or accept and confirm to start the order.": "我们的团队已完成您的报价核价。请登录贸易平台查看各项明细，如有需要可申请修改，或接受报价并确认以启动订单。",
+  "Notes from Maison Affluency": "Maison Affluency 备注",
+  "Product": "产品",
+  "Brand": "品牌",
+  "Qty": "数量",
+  "Unit": "单价",
+  "Total": "总计",
+  "Subtotal": "小计",
+  "Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.": "报价基于制造商实时数据，有效期为 30 天。购买前须进行最终核实。",
+  "Maison Affluency · Trade Portal": "Maison Affluency · 贸易平台"
+};
 export function buildPricedQuoteEmail(args: PricedQuoteEmailArgs): { subject: string; html: string } {
   const { quoteNumber, userName, currency, adminNotes, itemRows, subtotalStr } = args;
   const french = args.language === "fr";
-  const copy = (source: string) => french ? FRENCH[source] ?? source : source;
-    const subject = french ? `💰 Devis ${quoteNumber} chiffré — prêt à être examiné` : `💰 Quote ${quoteNumber} priced — ready for your review`;
+  const chinese = args.language === "zh-CN";
+  const copy = (source: string) => french ? FRENCH[source] ?? source : chinese ? CHINESE[source] ?? source : source;
+  const subject = french
+    ? `💰 Devis ${quoteNumber} chiffré — prêt à être examiné`
+    : chinese
+      ? `💰 报价 ${quoteNumber} 已核定 — 请查收`
+      : `💰 Quote ${quoteNumber} priced — ready for your review`;
+  const greeting = french
+    ? `Bonjour ${escapeHtml(userName)},`
+    : chinese
+      ? userName ? `${escapeHtml(userName)}，您好` : "您好"
+      : `Hello ${escapeHtml(userName)},`;
 
-    const html = `
-    <div style="font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:0 auto;color:#333;">
+  const html = `
+    <div lang="${chinese ? "zh-CN" : french ? "fr" : "en"}" style="font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:0 auto;color:#333;">
       <div style="border-bottom:1px solid #e0dcd5;padding-bottom:20px;margin-bottom:24px;">
         <h1 style="font-size:22px;font-weight:normal;color:#1a1a1a;margin:0 0 4px;">${copy("Your quote has been priced")}</h1>
         <p style="font-size:13px;color:#888;margin:0;">${escapeHtml(quoteNumber)} · ${escapeHtml(currency)}</p>
       </div>
 
-      <p style="font-size:14px;color:#333;margin:0 0 18px;">${french ? "Bonjour" : "Hello"} ${escapeHtml(userName)},</p>
+      <p style="font-size:14px;color:#333;margin:0 0 18px;">${greeting}</p>
       <p style="font-size:14px;color:#333;margin:0 0 18px;">
         ${copy("Our team has finished pricing your quote. Please log in to the trade portal to review the line items, request changes if needed, or accept and confirm to start the order.")}
       </p>
@@ -67,7 +90,7 @@ export function buildPricedQuoteEmail(args: PricedQuoteEmailArgs): { subject: st
       </p>
 
       <p style="font-size:11px;color:#aaa;text-align:center;margin-top:24px;border-top:1px solid #e0dcd5;padding-top:16px;">
-        ${copy("Maison Affluency \u00b7 Trade Portal")}
+        ${copy("Maison Affluency · Trade Portal")}
       </p>
     </div>`;
 

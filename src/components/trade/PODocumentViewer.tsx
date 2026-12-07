@@ -168,7 +168,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
     });
     try {
       const pdfBase64 = purchaseOrderPdfBase64({
-        language: language === "fr" ? "fr" : "en",
+        language: language === "fr" ? "fr" : language === "zh-CN" ? "zh-CN" : "en",
         poNumber: po.po_number,
         quoteRef: po.quote_ref,
         currency: po.currency || "EUR",

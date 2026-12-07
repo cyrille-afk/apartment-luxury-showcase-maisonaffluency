@@ -41,7 +41,7 @@ serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    if (body.language !== undefined && body.language !== "en" && body.language !== "fr") return json({ error: "Unsupported language" }, 400);
+    if (body.language !== undefined && body.language !== "en" && body.language !== "fr" && body.language !== "zh-CN") return json({ error: "Unsupported language" }, 400);
     const orderId = typeof body?.orderId === "string" ? body.orderId.trim() : "";
     const stripeSessionId =
       typeof body?.stripeSessionId === "string" ? body.stripeSessionId.trim() : null;
@@ -154,7 +154,7 @@ serve(async (req) => {
       const issuedAt = new Date();
 
       const pdfBytes = await buildPurchaseOrderPdf({
-        language: body.language === "fr" ? "fr" : "en",
+        language: body.language === "fr" ? "fr" : body.language === "zh-CN" ? "zh-CN" : "en",
         poNumber,
         issuedAt,
         currency,
