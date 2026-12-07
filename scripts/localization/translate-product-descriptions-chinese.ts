@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { streamResponse } from "@lovable.dev/ai-gateway";
 import { protectDesignerContent, restoreDesignerContent } from "../../src/lib/designerContentTranslation";
 interface SourceRow { source: string; id: string; name: string; description: string }
-const source: { rows: SourceRow[]; names: string[] } = JSON.parse(readFileSync("/tmp/chinese-products-source.json", "utf8"));
-const checkpoint = "/tmp/chinese-products-translated.json";
+const source: { rows: SourceRow[]; names: string[] } = JSON.parse(readFileSync(".localization-cache/chinese-products-source.json", "utf8"));
+const checkpoint = ".localization-cache/chinese-products-translated.json";
 const saved: Record<string, string> = existsSync(checkpoint) ? JSON.parse(readFileSync(checkpoint, "utf8")) : {};
 const names = [...source.names, "Maison Affluency", "Felix"];
 const pending = [...new Set(source.rows.map((row) => row.description))].filter((text) => !saved[text]);

@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { productDescriptionSourceHash } from "../../src/lib/productDescriptionTranslation";
 interface SourceRow { source: string; id: string; name: string; description: string }
-const source: { rows: SourceRow[]; names: string[] } = JSON.parse(readFileSync("/tmp/chinese-products-source.json", "utf8"));
-const translated: Record<string, string> = JSON.parse(readFileSync("/tmp/chinese-products-translated.json", "utf8"));
+const source: { rows: SourceRow[]; names: string[] } = JSON.parse(readFileSync(".localization-cache/chinese-products-source.json", "utf8"));
+const translated: Record<string, string> = JSON.parse(readFileSync(".localization-cache/chinese-products-translated.json", "utf8"));
 const session = JSON.parse(readFileSync("/root/.cache/lovable-auth/session.json", "utf8"));
 const env = readFileSync(".env", "utf8");
 const value = (key: string) => env.match(new RegExp("^" + key + "=[\"']?([^\"'\\n]+)", "m"))?.[1];

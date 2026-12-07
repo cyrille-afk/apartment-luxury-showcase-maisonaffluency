@@ -25,3 +25,4 @@ dist-ssr
 
 # Visual regression run artifacts
 tests/visual/output/
+.localization-cache/

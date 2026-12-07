@@ -7,7 +7,7 @@ import { FRENCH_VIEWING_ROOM_TEXT } from "../../src/lib/frenchViewingRoomTransla
 
 type Group = "trade" | "admin" | "viewing";
 const dictionaries = { trade: FRENCH_TRADE_TEXT, admin: FRENCH_REMAINING_TEXT, viewing: FRENCH_VIEWING_ROOM_TEXT } as const;
-const checkpoint = "/tmp/chinese-interface-copy.json";
+const checkpoint = ".localization-cache/chinese-interface-copy.json";
 const empty: Record<Group, Record<string, string>> = { trade: {}, admin: {}, viewing: {} };
 const saved: Record<Group, Record<string, string>> = existsSync(checkpoint) ? JSON.parse(readFileSync(checkpoint, "utf8")) : empty;
 const jobs = (Object.keys(dictionaries) as Group[]).flatMap((group) => Object.keys(dictionaries[group]).filter((key) => dictionaries[group][key] !== key).map((key) => ({ group, key }))).filter(({ group, key }) => !saved[group][key]);

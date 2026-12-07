@@ -36,7 +36,7 @@ for (const file of files) {
 }
 
 const sourceKeys = [...keys].sort();
-const checkpoint = "/tmp/chinese-document-copy.json";
+const checkpoint = ".localization-cache/chinese-document-copy.json";
 const saved: Record<string, string> = existsSync(checkpoint) ? JSON.parse(readFileSync(checkpoint, "utf8")) : {};
 const pending = sourceKeys.filter((key) => !saved[key]);
 const batches: string[][] = [];

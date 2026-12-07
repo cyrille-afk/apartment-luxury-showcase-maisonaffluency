@@ -46,8 +46,8 @@ for (const designer of designers) {
   }
 }
 const manifest = { rows, names: [...names] };
-writeFileSync("/tmp/chinese-products-source.json", JSON.stringify(manifest));
-writeFileSync("/tmp/chinese-products-original-checksums.json", JSON.stringify({
+writeFileSync(".localization-cache/chinese-products-source.json", JSON.stringify(manifest));
+writeFileSync(".localization-cache/chinese-products-original-checksums.json", JSON.stringify({
   designer_curator_picks: checksum(picks), trade_products: checksum(trade),
   pickRows: picks.length, tradeRows: trade.length,
 }, null, 2));
