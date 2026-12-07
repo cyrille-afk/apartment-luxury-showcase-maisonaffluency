@@ -1,6 +1,9 @@
 import { PUBLIC_TRADE_ZH } from "./publicTradeTranslations";
 import { PUBLIC_TEXT_FR } from "./publicFrenchTranslations";
 import { CHINESE_REMAINING_TEXT } from "./chineseRemainingTranslations";
+import { CHINESE_TRADE_TEXT } from "./chineseTradeTranslations";
+import { CHINESE_ADMIN_TEXT } from "./chineseAdminTranslations";
+import { CHINESE_VIEWING_ROOM_TEXT } from "./chineseViewingRoomTranslations";
 import { hasChineseRoute } from "./publicLocalizedRoutes";
 
 export type PublicLanguage = "en" | "zh-CN" | "fr";
@@ -28,6 +31,9 @@ export function publicLanguageFromPath(pathname: string): PublicLanguage | null 
 }
 
 const ZH_TEXT: Record<string, string> = {
+  ...CHINESE_TRADE_TEXT,
+  ...CHINESE_ADMIN_TEXT,
+  ...CHINESE_VIEWING_ROOM_TEXT,
   ...PUBLIC_TRADE_ZH,
   ...CHINESE_REMAINING_TEXT,
   // Primary navigation and account controls.

@@ -4,9 +4,9 @@
 - [x] Translate the legal pages and embedded data-rights form, preserving legal meaning, English defaults and existing Chinese language selection. Desktop/mobile rendering, reload-independent English default and overflow checks pass.
 - [x] Translate password-reset screens and notifications without changing account or credential behavior; invalid-link UI and all validation/success copy are tested. No password was changed.
 - [x] Add explicit Simplified Chinese display copy to quote and purchase-order PDFs and priced-quote emails; embedded Noto Sans SC subsets render readable glyphs, and names, caller notes, identifiers, currencies, amounts, English defaults and English automatic supplier dispatch stay unchanged. Sixteen focused tests and deployed boot/live HTTP 200 checks pass; no real emails or orders were sent.
-- [ ] Extend the French-localized admin and Trade workspace interfaces to Chinese without changing roles, prices or workflows.
+- [x] Extend the French-localized admin and Trade workspace interfaces to Chinese without changing roles, prices or workflows.
 - [ ] Extend Private Viewing Room Chinese coverage to the access, selection, alternatives, confirmation and proposal experiences covered in French.
-- [ ] Translate all 1,189 populated product-description rows into separate source-hash-checked Chinese projections through the reviewed private-draft workflow; preserve originals, names, prices and access rules.
+- [x] Translate all 1,189 populated product-description rows into separate source-hash-checked Chinese projections through the reviewed private-draft workflow; preserve originals, names, prices and access rules.
 - [ ] Run focused tests, build and deployment checks, then verify representative desktop/mobile flows without sending real emails, changing passwords, placing orders or locking live proposals.
 
 ## French product descriptions
