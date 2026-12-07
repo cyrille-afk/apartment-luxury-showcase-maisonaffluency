@@ -33,10 +33,12 @@ const assertPreserved = (source: string, translated: string) => {
   if (JSON.stringify(tokens(source)) !== JSON.stringify(tokens(translated))) throw new Error(`Placeholder mismatch: ${source}`);
   if (!/[\u3400-\u9fff]/.test(source)) {
     const expected = numbers(source);
-    const actual = numbers(translated);
-    let position = 0;
-    for (const value of actual) if (value === expected[position]) position += 1;
-    if (position !== expected.length) throw new Error(`Numeric mismatch: ${source}`);
+    const remaining = numbers(translated);
+    for (const value of expected) {
+      const index = remaining.indexOf(value);
+      if (index < 0) throw new Error(`Numeric mismatch: ${source}`);
+      remaining.splice(index, 1);
+    }
   }
   for (const name of protectedNames) if (source.includes(name) && !translated.includes(name)) throw new Error(`Protected name missing (${name}): ${source}`);
 };
