@@ -1,3 +1,4 @@
+import { useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { ArrowLeftRight, Box, RefreshCw, X } from "lucide-react";
 import { rotateResidenceAlternatives } from "./residenceAlternativeRotation";
@@ -43,6 +44,8 @@ export default function ResidenceCuratedAlternativesDock({
   onClose,
   className = "",
 }: Props) {
+  const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
   const [rotationSeed] = useState(() => Math.random());
   const picks = useMemo(() => rotateResidenceAlternatives(alternatives, slot, activationRevision, rotationSeed), [alternatives, slot.id, slot.subcategory, activationRevision, rotationSeed]);
   const money = (value: number) => formatPdfMoney(Math.round(value * 100), currency);
@@ -52,18 +55,18 @@ export default function ResidenceCuratedAlternativesDock({
   ];
   return (
     <aside
-      aria-label={`Curated alternatives for ${selectedPiece.product_name}`}
+      aria-label={frenchTemplate("Curated alternatives for __MA_VALUE_0__", [selectedPiece.product_name])}
       className={`flex min-w-0 flex-col overflow-hidden rounded-sm border border-[var(--viewing-room-dock-border)] bg-[var(--viewing-room-dock-bg)] text-[var(--viewing-room-dock-card)] animate-fade-in ${className}`}
     >
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--viewing-room-dock-card-border)] bg-[var(--viewing-room-dock-card)] px-3.5 py-2.5 text-[var(--viewing-room-dock-ink)]">
         <h3 className="min-w-0 truncate font-body text-[10px] font-semibold uppercase tracking-[0.14em]">
-          CURATED ALTERNATIVES · {selectedPiece.product_name}
+          {frenchTemplate("CURATED ALTERNATIVES · __MA_VALUE_0__", [selectedPiece.product_name])}
         </h3>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Close curated alternatives"
+          aria-label={frenchCopy("Close curated alternatives")}
           onClick={onClose}
           className="size-7 shrink-0 rounded-none p-0 text-[var(--viewing-room-dock-ink)] hover:bg-muted/60 hover:text-[var(--viewing-room-dock-ink)]"
         >
@@ -73,18 +76,18 @@ export default function ResidenceCuratedAlternativesDock({
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3">
         {recommendationsUnavailable && (
           <p className="rounded-sm border border-[var(--viewing-room-dock-card-border)] bg-[var(--viewing-room-dock-card)] p-3 text-xs text-[var(--viewing-room-dock-muted)]">
-            Alternatives are temporarily unavailable. Your current selection is unchanged.
+            {frenchCopy("Alternatives are temporarily unavailable. Your current selection is unchanged.")}
           </p>
         )}
         {!recommendationsUnavailable && loading && (
           <p role="status" className="text-[11px] uppercase tracking-wider text-[var(--viewing-room-dock-card)]/75">
-            Loading {slot.subcategory ?? "compatible"} alternatives…
+            {frenchTemplate("Loading __MA_VALUE_0__ alternatives…", [slot.subcategory ? frenchCopy(slot.subcategory) : frenchCopy("compatible")])}
           </p>
         )}
         {!recommendationsUnavailable && items.map(({ piece: option, isOriginal }) => {
           const isSelected = selectedPiece.id === option.id;
           const delta = option.retail_price != null && selectedPiece.retail_price != null ? option.retail_price - selectedPiece.retail_price : null;
-          const deltaLabel = delta == null ? null : delta === 0 ? "Same price" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`;
+          const deltaLabel = delta == null ? null : delta === 0 ? frenchCopy("Same price") : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`;
           const canSwap = Boolean(onSwapPiece) && !disabled && slot.is_swappable && slot.retail_price != null && option.retail_price != null && !isSelected;
           return (
             <article
@@ -96,7 +99,7 @@ export default function ResidenceCuratedAlternativesDock({
                   {option.image_url ? (
                     <img src={option.image_url} alt={option.product_name} loading="lazy" className="max-h-full max-w-full object-contain" />
                   ) : (
-                    <span className="text-[10px] text-[var(--viewing-room-dock-muted)]">Image</span>
+                    <span className="text-[10px] text-[var(--viewing-room-dock-muted)]">{frenchCopy("Image")}</span>
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -105,19 +108,19 @@ export default function ResidenceCuratedAlternativesDock({
                       {option.brand_name || "Maison Affluency"}
                     </p>
                     {deltaLabel ? (
-                      <span aria-label="Price difference" className="shrink-0 font-body text-[10px] font-semibold text-[var(--viewing-room-dock-ink)]">
+                      <span aria-label={frenchCopy("Price difference")} className="shrink-0 font-body text-[10px] font-semibold text-[var(--viewing-room-dock-ink)]">
                         {deltaLabel}
                       </span>
                     ) : (
-                      <span className="shrink-0 font-body text-[9px] text-[var(--viewing-room-dock-muted)]">Price TBC</span>
+                      <span className="shrink-0 font-body text-[9px] text-[var(--viewing-room-dock-muted)]">{frenchCopy("Price TBC")}</span>
                     )}
                   </div>
                   <p className="mt-0.5 line-clamp-2 font-display text-sm italic leading-snug text-[var(--viewing-room-dock-muted)]">
                     {option.product_name}
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--viewing-room-dock-muted)]">
-                    <span>{option.retail_price == null ? "Price to be confirmed" : `${option.retail_price_from ? "From " : ""}${money(option.retail_price)}`}</span>
-                    {isOriginal && <span className="border border-border px-1 py-0.5 text-[9px] uppercase">Original</span>}
+                    <span>{option.retail_price == null ? frenchCopy("Price to be confirmed") : `${option.retail_price_from ? frenchCopy("From ") : ""}${money(option.retail_price)}`}</span>
+                    {isOriginal && <span className="border border-border px-1 py-0.5 text-[9px] uppercase">{frenchCopy("Original")}</span>}
                   </div>
                 </div>
               </div>
@@ -131,7 +134,7 @@ export default function ResidenceCuratedAlternativesDock({
                   className="h-7 rounded-none border-[var(--viewing-room-dock-card-border)] bg-transparent px-2 text-[10px] font-medium text-[var(--viewing-room-dock-ink)] hover:bg-muted/50"
                 >
                   <Box className="size-3 shrink-0" aria-hidden="true" />
-                  3D &amp; Finishes
+                  {frenchCopy("3D & Finishes")}
                 </Button>
                 <Button
                   type="button"
@@ -139,10 +142,10 @@ export default function ResidenceCuratedAlternativesDock({
                   size="sm"
                   disabled={!canSwap}
                   onClick={() => onSwapPiece?.(slot, option)}
-                  className="h-7 rounded-none px-2 text-[10px] font-medium"
+                  className="h-auto min-h-7 whitespace-normal rounded-none px-2 py-1 text-center text-[10px] font-medium"
                 >
                   <ArrowLeftRight className="size-3 shrink-0" aria-hidden="true" />
-                  {isSelected ? "Selected" : "Swap Piece"}
+                  {isSelected ? frenchCopy("Selected") : frenchCopy("Swap Piece")}
                 </Button>
               </div>
             </article>
@@ -160,7 +163,7 @@ export default function ResidenceCuratedAlternativesDock({
             className="h-7 w-full justify-center gap-1.5 rounded-none border-[var(--viewing-room-dock-card)]/30 bg-transparent text-[10px] text-[var(--viewing-room-dock-card)] hover:bg-[var(--viewing-room-dock-card)]/10 hover:text-[var(--viewing-room-dock-card)]"
           >
             <RefreshCw className={`size-3 shrink-0 ${rerendering ? "animate-spin" : ""}`} aria-hidden="true" />
-            {rerendering ? "Re-rendering…" : "Re-render Exact Piece"}
+            {rerendering ? frenchCopy("Re-rendering…") : frenchCopy("Re-render Exact Piece")}
           </Button>
         </div>
       )}

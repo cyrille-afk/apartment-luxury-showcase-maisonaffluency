@@ -1,4 +1,4 @@
-import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
 import { useState } from "react";
 import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ export function ViewingRoomAccessGate({
   onUnlocked: (enteredCode: string | null) => Promise<void>;
 }) {
   const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
   const [step, setStep] = useState<GateStep>("code");
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
@@ -46,14 +47,14 @@ export function ViewingRoomAccessGate({
     try {
       const access = await redeemViewingRoomAccess({ data: { token: cleaned, locator } });
       if (!access) {
-        setError("That access code is not valid for this viewing room. Check your invitation email or request a new code below.");
+        setError(frenchCopy("That access code is not valid for this viewing room. Check your invitation email or request a new code below."));
         return;
       }
       window.__lovableEvents?.track?.("project.viewing_room_unlocked", { method: "access_code" });
       setCode("");
       await onUnlocked(cleaned);
     } catch {
-      setError("We couldn’t verify your access code. Please try again or request a new code below.");
+      setError(frenchCopy("We couldn’t verify your access code. Please try again or request a new code below."));
     } finally {
       setBusy(false);
     }
@@ -62,7 +63,7 @@ export function ViewingRoomAccessGate({
   const sendEmailCode = async (targetEmail: string, isResend = false) => {
     const trimmed = targetEmail.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError("Enter a valid email address.");
+      setError(frenchCopy("Enter a valid email address."));
       return;
     }
     setBusy(true);
@@ -73,8 +74,8 @@ export function ViewingRoomAccessGate({
       if (!res.ok) {
         setError(
           res.reason === "cooldown"
-            ? "Please wait 45 seconds before requesting another access code."
-            : "Too many code requests. Please wait a few minutes and try again.",
+            ? frenchCopy("Please wait 45 seconds before requesting another access code.")
+            : frenchCopy("Too many code requests. Please wait a few minutes and try again."),
         );
         return;
       }
@@ -83,11 +84,11 @@ export function ViewingRoomAccessGate({
       setStep("verify");
       setNotice(
         isResend
-          ? `A fresh 6-digit access code has been generated and sent to ${trimmed} if this address is invited. Enter it below within 10 minutes.`
-          : `A 6-digit access code has been generated and sent to ${trimmed} if this address is invited. Enter it below within 10 minutes.`,
+          ? frenchTemplate("A fresh 6-digit access code has been generated and sent to __MA_VALUE_0__ if this address is invited. Enter it below within 10 minutes.", [trimmed])
+          : frenchTemplate("A 6-digit access code has been generated and sent to __MA_VALUE_0__ if this address is invited. Enter it below within 10 minutes.", [trimmed]),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "We couldn’t send your access code right now. Please try again.");
+      setError(err instanceof Error ? frenchCopy(err.message) : frenchCopy("We couldn’t send your access code right now. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -97,7 +98,7 @@ export function ViewingRoomAccessGate({
     event.preventDefault();
     const digits = otp.replace(/\D/g, "");
     if (digits.length !== 6) {
-      setError("Enter the 6-digit access code from your email.");
+      setError(frenchCopy("Enter the 6-digit access code from your email."));
       return;
     }
     setBusy(true);
@@ -105,14 +106,14 @@ export function ViewingRoomAccessGate({
     try {
       const access = await verifyViewingRoomEmailCode({ data: { locator, email: email.trim(), code: digits } });
       if (!access) {
-        setError("That 6-digit code is incorrect or has expired. Try again or request a fresh code.");
+        setError(frenchCopy("That 6-digit code is incorrect or has expired. Try again or request a fresh code."));
         return;
       }
       window.__lovableEvents?.track?.("project.viewing_room_unlocked", { method: "email_code" });
       setOtp("");
       await onUnlocked(null);
     } catch {
-      setError("We couldn’t verify that code. Please try again.");
+      setError(frenchCopy("We couldn’t verify that code. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -155,14 +156,14 @@ export function ViewingRoomAccessGate({
               />
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full cursor-pointer" disabled={busy || !code.trim()}>
+            <Button type="submit" className="h-auto min-h-10 w-full cursor-pointer whitespace-normal py-2 text-center" disabled={busy || !code.trim()}>
               {busy ? frenchCopy("Opening…") : frenchCopy("Enter viewing room")}
             </Button>
           </form>
           <div className="mt-6 border-t border-border pt-6">
             <p className="mb-3 text-xs text-muted-foreground"><FrenchText text={"Need a fresh code?"} /></p>
-            <Button type="button" variant="outline" className="w-full cursor-pointer" disabled={busy} onClick={() => switchStep("request")}>
-              <Mail className="size-4" />
+            <Button type="button" variant="outline" className="h-auto min-h-10 w-full cursor-pointer whitespace-normal py-2.5 text-center" disabled={busy} onClick={() => switchStep("request")}>
+              <Mail className="size-4 shrink-0" />
               <FrenchText text={"Generate & email me a new access code"} /></Button>
           </div>
         </div>
@@ -187,7 +188,7 @@ export function ViewingRoomAccessGate({
               />
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full cursor-pointer" disabled={busy || !email.trim()}>
+            <Button type="submit" className="h-auto min-h-10 w-full cursor-pointer whitespace-normal py-2 text-center" disabled={busy || !email.trim()}>
               {busy ? frenchCopy("Sending code…") : frenchCopy("Send access code")}
             </Button>
           </form>
@@ -221,7 +222,7 @@ export function ViewingRoomAccessGate({
               />
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full cursor-pointer" disabled={busy || otp.length !== 6}>
+            <Button type="submit" className="h-auto min-h-10 w-full cursor-pointer whitespace-normal py-2 text-center" disabled={busy || otp.length !== 6}>
               {busy ? frenchCopy("Opening…") : frenchCopy("Enter viewing room")}
             </Button>
           </form>

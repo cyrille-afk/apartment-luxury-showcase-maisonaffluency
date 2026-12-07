@@ -12,6 +12,7 @@ export type ViewingRoomProposalContext = {
   projectNotes?: string | null;
   axonometricRenderUrl?: string | null;
   walkthroughUrl?: string | null;
+  language?: "en" | "fr";
 };
 
 export function safeProposalUrl(url?: string | null): string | null {

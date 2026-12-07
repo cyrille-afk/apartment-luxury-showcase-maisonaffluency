@@ -1,4 +1,4 @@
-import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
 import { createFileRoute, ClientOnly, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
@@ -14,6 +14,8 @@ import affluencyLogoAsset from "@/assets/affluency-logo-full.jpeg.asset.json";
 import { readViewingRoomReturn } from "@/lib/viewingRoomLink";
 import { siteBuildLabel } from "@/lib/siteVersion";
 import { useAuth } from "@/hooks/useAuth";
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
+import { translateViewingRoomSpecs } from "@/lib/frenchViewingRoomTranslations";
 
 const affluencyLogo = affluencyLogoAsset.url;
 const Viewer = lazy(() => import("@/components/trade/visualiser/ViewingRoomExperience"));
@@ -56,7 +58,9 @@ export const Route = createFileRoute("/viewing-room/$token")({
   component: ViewingRoomPage,
 });
 function ViewingRoomPage() {
+  const { language } = usePublicLanguage();
   const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
   const { token: locator } = Route.useParams();
   const token = locator;
   const queryClient = useQueryClient();
@@ -133,19 +137,19 @@ function ViewingRoomPage() {
   return <main className="viewing-room min-h-[100dvh] bg-background text-foreground">
     <header className="grid grid-cols-1 items-center gap-2 border-b border-border px-4 py-2 sm:flex sm:justify-between md:px-12">
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">{room.logo ? <img src={room.logo} alt={room.name} className="max-h-7 w-auto min-w-0 max-w-[44%] object-contain sm:h-9 sm:max-h-9 sm:max-w-36" /> : <span className="max-w-60 font-display text-lg leading-snug">{room.name}</span>}<span aria-hidden="true" className="h-6 shrink-0 border-l border-border sm:h-8" /><img src={affluencyLogo} alt="Maison Affluency" className="max-h-7 w-auto min-w-0 max-w-[48%] object-contain mix-blend-multiply sm:h-5 sm:max-h-6 sm:max-w-36" /></div>
-      <div className="min-w-0 space-y-2 sm:text-right">{returnTo && <a href={returnTo} className="flex items-center gap-2 text-xs text-muted-foreground underline-offset-4 hover:underline"><ArrowLeft className="size-3" /><FrenchText text={"Back to admin"} /></a>}<p className="text-[10px] uppercase"><FrenchText text={"Private Viewing Room"} /></p><nav aria-label={frenchCopy("Viewing room stages")} className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground"><span className={!layout ? "text-foreground" : ""}><FrenchText text={"01 Residence"} /></span><ArrowRight className="size-3" /><span className={layout && !selected ? "text-foreground" : ""}><FrenchText text={"02 Collection"} /></span><ArrowRight className="size-3" /><span className={selected ? "text-foreground" : ""}><FrenchText text={"03 Personalize"} /></span></nav>{siteBuildLabel() && <p className="text-[10px] text-muted-foreground"><FrenchText text={"Site updated ·"} /> {siteBuildLabel()}</p>}</div>
+      <div className="min-w-0 space-y-2 sm:text-right">{returnTo && <a href={returnTo} className="flex items-center gap-2 text-xs text-muted-foreground underline-offset-4 hover:underline"><ArrowLeft className="size-3" /><FrenchText text={"Back to admin"} /></a>}<p className="text-[10px] uppercase"><FrenchText text={"Private Viewing Room"} /></p><nav aria-label={frenchCopy("Viewing room stages")} className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground"><span className={!layout ? "text-foreground" : ""}><FrenchText text={"01 Residence"} /></span><ArrowRight className="size-3" /><span className={layout && !selected ? "text-foreground" : ""}><FrenchText text={"02 Collection"} /></span><ArrowRight className="size-3" /><span className={selected ? "text-foreground" : ""}><FrenchText text={"03 Personalize"} /></span></nav>{siteBuildLabel(language === "fr" ? "fr-FR" : "en-GB") && <p className="text-[10px] text-muted-foreground"><FrenchText text={"Site updated ·"} /> {siteBuildLabel(language === "fr" ? "fr-FR" : "en-GB")}</p>}</div>
     </header>
     {room.hero && !layout && <div className="relative h-[34dvh] min-h-60 max-h-96"><img src={room.hero} alt={room.project_name} className="h-full w-full object-cover" /></div>}
     <div className={`mx-auto max-w-[1500px] px-6 md:px-12 ${selected ? "py-2" : "py-6"}`}>
       {!layout ? <><h1 className="font-display text-4xl md:text-5xl">{room.name}</h1><p className="mt-4 text-sm text-muted-foreground"><FrenchText text={"Select your residence"} /></p>
         {!room.layouts.length ? <p className="py-14 text-muted-foreground"><FrenchText text={"Residence layouts are being prepared."} /></p> : <div className="mt-8 grid gap-7 md:grid-cols-3">{room.layouts.map(row => <article key={row.id} className="min-w-0 border border-border">
-          <Button variant="ghost" className="h-auto w-full flex-col items-stretch whitespace-normal rounded-none p-0 text-left hover:bg-muted/40" onClick={() => void chooseLayout(row.id)} aria-label={`Select ${row.name}`}>
-            <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden border-b border-border p-5">{row.floorplan_url ? <img src={row.floorplan_url} alt={`${row.name} floor plan`} className="h-full w-full object-contain" /> : <span className="text-sm text-muted-foreground"><FrenchText text={"Floor plan pending"} /></span>}</div>
-            <div className="w-full p-5"><h2 className="font-display text-xl">{row.name}</h2><p className="mt-3 text-sm">{residenceDisplaySpecs(row.name, row.specs_label)}</p><span className="mt-6 flex items-center justify-between text-xs"><FrenchText text={"Explore residence"} /><ArrowRight className="size-4" /></span></div>
+          <Button variant="ghost" className="h-auto w-full flex-col items-stretch whitespace-normal rounded-none p-0 text-left hover:bg-muted/40" onClick={() => void chooseLayout(row.id)} aria-label={frenchTemplate("Select __MA_VALUE_0__", [row.name])}>
+            <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden border-b border-border p-5">{row.floorplan_url ? <img src={row.floorplan_url} alt={frenchTemplate("__MA_VALUE_0__ floor plan", [row.name])} className="h-full w-full object-contain" /> : <span className="text-sm text-muted-foreground"><FrenchText text={"Floor plan pending"} /></span>}</div>
+            <div className="w-full p-5"><h2 className="font-display text-xl">{row.name}</h2><p className="mt-3 text-sm">{translateViewingRoomSpecs(language, residenceDisplaySpecs(row.name, row.specs_label))}</p><span className="mt-6 flex items-center justify-between text-xs"><FrenchText text={"Explore residence"} /><ArrowRight className="size-4" /></span></div>
           </Button></article>)}</div>}</> : <>
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border pb-3">
-          {layout.floorplan_url && <img src={layout.floorplan_url} alt={`${layout.name} floor plan`} className={`${selected ? "h-12 w-16" : "h-16 w-20"} shrink-0 object-contain`} />}
-          <div className="min-w-0"><h1 className="font-display text-xl md:text-2xl">{layout.name}</h1><p className="mt-1 text-xs text-muted-foreground">{residenceArea(layout.specs_label) ?? layout.specs_label}</p></div>
+          {layout.floorplan_url && <img src={layout.floorplan_url} alt={frenchTemplate("__MA_VALUE_0__ floor plan", [layout.name])} className={`${selected ? "h-12 w-16" : "h-16 w-20"} shrink-0 object-contain`} />}
+          <div className="min-w-0"><h1 className="font-display text-xl md:text-2xl">{layout.name}</h1><p className="mt-1 text-xs text-muted-foreground">{translateViewingRoomSpecs(language, residenceArea(layout.specs_label) ?? layout.specs_label ?? "")}</p></div>
           <Button variant="ghost" className="shrink-0 px-2 text-xs" aria-label={frenchCopy("All residences")} onClick={() => void navigate({ search: {}, resetScroll: true })}><ArrowLeft className="size-4" /><span className="hidden sm:inline"><FrenchText text={"All residences"} /></span></Button>
         </div>
         {selected ? <div role="group" aria-label={frenchCopy("Furniture packages")} className="mt-3 grid grid-cols-3 gap-2">{layout.packages.map(row => <Button key={row.id} variant="outline" aria-pressed={selected.id === row.id} className={`h-auto min-w-0 flex-col gap-1 px-2 py-2 whitespace-normal ${selected.id === row.id ? "border-foreground bg-muted" : ""}`} onClick={() => void choosePackage(row.id)}><span className="font-display text-base">{row.tier_name}</span><span className="text-[10px] sm:text-xs">{new Intl.NumberFormat("en-GB", { style: "currency", currency: row.currency, maximumFractionDigits: 0 }).format(liveTotals[row.id] ?? row.package_price)}</span></Button>)}</div>
@@ -153,7 +157,7 @@ function ViewingRoomPage() {
         {!layout.packages.length && <p className="py-10 text-muted-foreground"><FrenchText text={"Furniture packages are being prepared."} /></p>}
       </>}
     </div>
-    {layout && selected && <section aria-label={`${selected.tier_name} editorial collection`} className="border-y border-border">
+    {layout && selected && <section aria-label={frenchTemplate("__MA_VALUE_0__ editorial collection", [selected.tier_name])} className="border-y border-border">
       {isLoading ? <div role="status" className="flex min-h-96 items-center justify-center text-muted-foreground"><FrenchText text={"Preparing your collection…"} /></div> : isError || !composition ? <div role="alert" className="flex min-h-80 flex-col items-center justify-center gap-5"><p><FrenchText text={"Your collection couldn’t load."} /></p><Button variant="outline" onClick={() => void refetch()}><RotateCw className="size-4" /><FrenchText text={"Retry collection"} /></Button></div> : !composition.items.length ? <p className="py-24 text-center text-muted-foreground"><FrenchText text={"This collection is being prepared."} /></p> : <ClientOnly fallback={<div className="min-h-96" />}><Suspense fallback={<div role="status" className="min-h-96 p-10"><FrenchText text={"Preparing your collection…"} /></div>}><Viewer key={selected.id} token={token} packageId={selected.id} tierName={selected.tier_name} baseTotal={selected.package_price} currency={selected.currency} residence={layout.name} developer={room.name} fallbackItems={composition.items} proposalContext={{ hero: room.hero, logo: room.logo, floorplan: layout.floorplan_url, specs: layout.specs_label, leadTimeWeeks: selected.lead_time_weeks }} canExportBlenderScene={canExportBlenderScene} onTotal={total => setLiveTotals(values => ({ ...values, [selected.id]: total }))} /></Suspense></ClientOnly>}
     </section>}
     <footer className={`${selected ? "hidden" : "flex"} flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-muted-foreground md:px-12`}><span>{room.name}</span><span><FrenchText text={"Curated by Maison Affluency"} /></span></footer>

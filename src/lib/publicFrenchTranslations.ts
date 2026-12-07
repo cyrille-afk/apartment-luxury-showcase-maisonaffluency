@@ -1,9 +1,11 @@
 import { FRENCH_REMAINING_TEXT } from "./frenchRemainingTranslations";
 import { FRENCH_TRADE_TEXT } from "./frenchTradeTranslations";
+import { FRENCH_VIEWING_ROOM_TEXT } from "./frenchViewingRoomTranslations";
 // Display-only translations: catalogue identities, names, amounts and finish values stay unchanged.
 export const PUBLIC_TEXT_FR: Record<string, string> = {
   ...FRENCH_TRADE_TEXT,
   ...FRENCH_REMAINING_TEXT,
+  ...FRENCH_VIEWING_ROOM_TEXT,
   "Designer Interview": "Entretien avec un designer",
   "Collection Story": "Histoire d’une collection",
   "Design Trends": "Tendances du design",

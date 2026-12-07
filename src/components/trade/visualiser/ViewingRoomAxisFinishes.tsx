@@ -1,7 +1,13 @@
+import { useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
+import { translateViewingRoomFinishLabel } from "@/lib/frenchViewingRoomTranslations";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AXIS_MATERIAL_KEY, keptAxisColours, viewingRoomSelection, viewingRoomViewerMaterials, type ViewingRoomAxisRole, type ViewingRoomChoice, type ViewingRoomSlot } from "@/lib/viewingRoom";
 
 export default function ViewingRoomAxisFinishes({ slot, draft, disabled, onChange }: { slot: ViewingRoomSlot; draft: ViewingRoomChoice; disabled: boolean; onChange: (choice: ViewingRoomChoice) => void }) {
+  const { language } = usePublicLanguage();
+  const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
   const activeSizeKey = draft.size_key ?? draft.size_options[0]?.key;
   const available = draft.finish_options.filter(finish => finish.size_key === activeSizeKey);
   const selected = available.find(finish => finish.key === draft.finish_key) ?? available.find(finish => finish.retail_price === draft.retail_price) ?? available[0];
@@ -29,10 +35,11 @@ export default function ViewingRoomAxisFinishes({ slot, draft, disabled, onChang
     const current = axis.colours.find(c => c.id === shown[AXIS_MATERIAL_KEY[role]]?.id) ?? axis.colours[0];
     const showRangeHeading = (value: string, range: typeof selected.axes[number]) =>
       ranges.size > 1 && (range.colours.length > 1 || (range.colours.length === 1 && range.colours[0]?.name.trim().toLowerCase() !== value.trim().toLowerCase()));
-    return <div key={role} className="space-y-2"><p className="text-xs text-muted-foreground">{axis.label}</p>
+    const axisLabel = translateViewingRoomFinishLabel(language, axis.label);
+    return <div key={role} className="space-y-2"><p className="text-xs text-muted-foreground">{axisLabel}</p>
       <Select value={JSON.stringify([axis.value, current?.id ?? ""])} disabled={disabled} onValueChange={key => pick(role, key)}>
-        <SelectTrigger aria-label={axis.label} className="h-auto min-h-10 whitespace-normal"><SelectValue /></SelectTrigger>
-        <SelectContent>{[...ranges].map(([value, range]) => <SelectGroup key={value}>{showRangeHeading(value, range) && <SelectLabel>{value}</SelectLabel>}{range.colours.length ? range.colours.map(colour => <SelectItem key={colour.id} value={JSON.stringify([value, colour.id])}><span className="flex min-w-0 items-center gap-2">{colour.image_url && <img src={colour.image_url} alt="" className="size-5 shrink-0 rounded-full object-cover" />}{colour.name}</span></SelectItem>) : <SelectItem value={JSON.stringify([value, ""])}>{/com|customer/i.test(value) ? "Customer’s own material" : role === "frame" ? value : `${value} (colour on request)`}</SelectItem>}</SelectGroup>)}</SelectContent>
+        <SelectTrigger aria-label={axisLabel} className="h-auto min-h-10 whitespace-normal"><SelectValue /></SelectTrigger>
+        <SelectContent>{[...ranges].map(([value, range]) => <SelectGroup key={value}>{showRangeHeading(value, range) && <SelectLabel>{value}</SelectLabel>}{range.colours.length ? range.colours.map(colour => <SelectItem key={colour.id} value={JSON.stringify([value, colour.id])}><span className="flex min-w-0 items-center gap-2">{colour.image_url && <img src={colour.image_url} alt="" className="size-5 shrink-0 rounded-full object-cover" />}{colour.name}</span></SelectItem>) : <SelectItem value={JSON.stringify([value, ""])}>{/com|customer/i.test(value) ? frenchCopy("Customer’s own material") : /^fixed$/i.test(value) ? frenchCopy("Fixed") : role === "frame" ? value : frenchTemplate("__MA_VALUE_0__ (colour on request)", [value])}</SelectItem>}</SelectGroup>)}</SelectContent>
       </Select>
     </div>;
   })}</div>;

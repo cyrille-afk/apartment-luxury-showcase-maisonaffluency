@@ -1,3 +1,4 @@
+import { useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
@@ -71,6 +72,8 @@ function Placeholder({ object, color }: { object: PlacedObject; color: string })
   return <group position={object.position} rotation={object.rotation}><mesh position={[0, height / 2, 0]}><boxGeometry args={[width, height, depth]} /><meshBasicMaterial wireframe color={color} transparent opacity={.18} /></mesh></group>;
 }
 export default function ViewingRoomCanvas({ items, environmentUrl, activeSlotIds = [], onPieceClick }: { items: ViewingRoomItem[]; environmentUrl: string | null; activeSlotIds?: string[]; onPieceClick?: (id: string) => void }) {
+  const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
   const initialRoom = useRef(viewingRoomComposition(items));
   const room = useMemo(() => {
     const latest = viewingRoomComposition(items);
@@ -100,7 +103,7 @@ export default function ViewingRoomCanvas({ items, environmentUrl, activeSlotIds
   const environmentLoaded = useCallback(() => setEnvironmentReady(true), []);
   const frameReady = useCallback(() => setReady(true), []);
   const fail = useCallback(() => setFailed(true), []);
-  return <div ref={root} className="viewing-room-canvas relative h-[75vh] min-h-[360px] w-full bg-background text-foreground" data-scene-ready={ready ? "true" : undefined} aria-label="Eye-level room viewer">
+  return <div ref={root} className="viewing-room-canvas relative h-[75vh] min-h-[360px] w-full bg-background text-foreground" data-scene-ready={ready ? "true" : undefined} aria-label={frenchCopy("Eye-level room viewer")}>
     {colors && <SceneErrorBoundary key={epoch} onError={fail}>
       <Canvas shadows frameloop="demand" dpr={[1, 2]} camera={{ position: viewingRoomCamera(view, room.width, room.depth).position, fov: 48, near: .05, far: 150 }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping }} onCreated={({ gl }) => { gl.setClearColor(colors.paper); }}>
         <ambientLight intensity={.4} /><directionalLight position={[3, 6, 4]} intensity={1.3} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-.0002} />
@@ -115,12 +118,12 @@ export default function ViewingRoomCanvas({ items, environmentUrl, activeSlotIds
         <ReadyFrame ready={furnitureReady && environmentReady} onReady={frameReady} />
       </Canvas>
     </SceneErrorBoundary>}
-    {!ready && !failed && <p role="status" className={`absolute left-4 bg-background/90 px-3 py-2 text-xs text-muted-foreground ${flagged.length ? "bottom-20" : "top-4"}`}>{progress ? `Loading group ${progress.group} of ${progress.groups} · ${progress.remaining} pieces remaining` : "Preparing room…"}</p>}
+    {!ready && !failed && <p role="status" className={`absolute left-4 bg-background/90 px-3 py-2 text-xs text-muted-foreground ${flagged.length ? "bottom-20" : "top-4"}`}>{progress ? frenchTemplate("Loading group __MA_VALUE_0__ of __MA_VALUE_1__ · __MA_VALUE_2__ pieces remaining", [progress.group, progress.groups, progress.remaining]) : frenchCopy("Preparing room…")}</p>}
     {flagged.length > 0 && <div role="alert" className="absolute right-4 top-4 z-20 max-h-48 w-72 max-w-[calc(100%-2rem)] overflow-y-auto border border-border bg-background/95 p-3 text-xs text-foreground" data-visualiser-hotspot-obstacle>
-      <p className="mb-2 font-medium">Furniture dimension checks</p>
-      {flagged.map(object => <p key={object.instanceId} className="mb-2 break-words">{object.product_name}: {dimensionChecks[object.instanceId]?.check.status === "unconfirmed" ? "dimensions not recorded; scale unconfirmed." : "unexpected model dimensions; model withheld."}</p>)}
+      <p className="mb-2 font-medium">{frenchCopy("Furniture dimension checks")}</p>
+      {flagged.map(object => <p key={object.instanceId} className="mb-2 break-words">{object.product_name}: {dimensionChecks[object.instanceId]?.check.status === "unconfirmed" ? frenchCopy("dimensions not recorded; scale unconfirmed.") : frenchCopy("unexpected model dimensions; model withheld.")}</p>)}
     </div>}
-    {failed && <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background"><p>The room couldn’t load. Your selection is unchanged.</p><Button variant="outline" onClick={() => { setFailed(false); setReady(false); setFurnitureReady(false); setEnvironmentReady(!environmentUrl); setEpoch(value => value + 1); }}>Retry room view</Button></div>}
-    <div className="absolute inset-x-2 bottom-4 z-[35] flex justify-center gap-1 sm:gap-2" data-visualiser-hotspot-obstacle>{([["living", "Living Room"], ["terrace", "Lounge Corner"], ["overview", "Overview"]] as const).map(([preset, label]) => <Button key={preset} variant="outline" className={`rounded-full bg-background px-3 text-xs text-foreground sm:text-sm ${view === preset ? "border-foreground" : ""}`} aria-pressed={view === preset} onClick={() => setView(preset)}>{label}</Button>)}</div>
+    {failed && <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background"><p>{frenchCopy("The room couldn’t load. Your selection is unchanged.")}</p><Button variant="outline" onClick={() => { setFailed(false); setReady(false); setFurnitureReady(false); setEnvironmentReady(!environmentUrl); setEpoch(value => value + 1); }}>{frenchCopy("Retry room view")}</Button></div>}
+    <div className="absolute inset-x-2 bottom-4 z-[35] flex justify-center gap-1 sm:gap-2" data-visualiser-hotspot-obstacle>{([["living", "Living Room"], ["terrace", "Lounge Corner"], ["overview", "Overview"]] as const).map(([preset, label]) => <Button key={preset} variant="outline" className={`rounded-full bg-background px-3 text-xs text-foreground sm:text-sm ${view === preset ? "border-foreground" : ""}`} aria-pressed={view === preset} onClick={() => setView(preset)}>{frenchCopy(label)}</Button>)}</div>
   </div>;
 }

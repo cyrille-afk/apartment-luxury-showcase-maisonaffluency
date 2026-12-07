@@ -300,7 +300,7 @@ const Product3DViewer: React.FC<Props> = ({
       }
       if (state === "failed") {
         arAttempt.current.pending = false;
-        setArError("AR couldn’t open in this browser. Your selected finishes are still visible in 3D. Try again, or open this page in Safari on a compatible iPhone.");
+        setArError(frenchCopy("AR couldn’t open in this browser. Your selected finishes are still visible in 3D. Try again, or open this page in Safari on a compatible iPhone."));
         if (arFallbackLogged.current !== "launch_failed") {
           arFallbackLogged.current = "launch_failed";
           window.__lovableEvents?.track?.("project.ar_fallback_displayed", { surface: arSurface.current, reason: "launch_failed" });
@@ -626,10 +626,10 @@ const Product3DViewer: React.FC<Props> = ({
         await mv.updateComplete;
         if (!cancelled && run === textureRun && mv.model === model) {
           setAppliedAppearance(textureFailed ? null : appearanceKey);
-          if (textureFailed) setArError("This finish couldn’t be prepared for AR. Please select it again.");
+          if (textureFailed) setArError(frenchCopy("This finish couldn’t be prepared for AR. Please select it again."));
         }
       } catch (err) {
-        if (!cancelled && run === textureRun) setArError("This finish couldn’t be prepared for AR. Please select it again.");
+        if (!cancelled && run === textureRun) setArError(frenchCopy("This finish couldn’t be prepared for AR. Please select it again."));
         // eslint-disable-next-line no-console
         console.warn("[Product3DViewer] Failed to apply texture", err);
       }
@@ -754,7 +754,7 @@ const Product3DViewer: React.FC<Props> = ({
                 try {
                   void mvRef.current.activateAR().catch(() => {
                     arAttempt.current.pending = false;
-                    setArError("AR couldn’t open in this browser. Your selected finishes are still visible in 3D. Try again, or open this page in Safari on a compatible iPhone.");
+                    setArError(frenchCopy("AR couldn’t open in this browser. Your selected finishes are still visible in 3D. Try again, or open this page in Safari on a compatible iPhone."));
                     if (arFallbackLogged.current !== "launch_failed") {
                       arFallbackLogged.current = "launch_failed";
                       window.__lovableEvents?.track?.("project.ar_fallback_displayed", { surface: arSurface.current, reason: "launch_failed" });
@@ -762,7 +762,7 @@ const Product3DViewer: React.FC<Props> = ({
                   });
                 } catch {
                   arAttempt.current.pending = false;
-                  setArError("AR couldn’t open in this browser. Your selected finishes are still visible in 3D. Try again, or open this page in Safari on a compatible iPhone.");
+                  setArError(frenchCopy("AR couldn’t open in this browser. Your selected finishes are still visible in 3D. Try again, or open this page in Safari on a compatible iPhone."));
                   if (arFallbackLogged.current !== "launch_failed") {
                     arFallbackLogged.current = "launch_failed";
                     window.__lovableEvents?.track?.("project.ar_fallback_displayed", { surface: arSurface.current, reason: "launch_failed" });

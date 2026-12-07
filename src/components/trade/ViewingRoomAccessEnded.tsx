@@ -45,9 +45,9 @@ export function ViewingRoomAccessEnded({ status, onNewCode }: { status: "expired
           <h1 className="mt-6 font-display text-4xl leading-tight md:text-5xl">{frenchCopy(text.title)}</h1>
           <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">{frenchCopy(text.body)}</p>
           <div className="mx-auto mt-10 flex max-w-md flex-col gap-3">
-            <Button asChild className="h-12 w-full rounded-none text-sm">
+            <Button asChild className="h-auto min-h-12 w-full whitespace-normal rounded-none py-3 text-center text-sm">
               <a href={`mailto:${VIEWING_ROOM_CONTACT_EMAIL}?subject=${subject}&body=${body}`}>
-                <Mail className="size-4" />
+                <Mail className="size-4 shrink-0" />
                 <FrenchText text={"Contact our team for renewed access"} /></a>
             </Button>
             <Button variant="outline" className="h-12 w-full rounded-none text-sm" onClick={() => void copyEmail()}>

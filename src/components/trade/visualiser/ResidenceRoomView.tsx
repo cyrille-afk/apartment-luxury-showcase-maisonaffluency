@@ -1,3 +1,4 @@
+import { useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, Image, Map as MapIcon, Wand2 } from "lucide-react";
@@ -55,6 +56,8 @@ export default function ResidenceRoomView({
   disabled: boolean;
   onCustomize?: () => void;
 }) {
+  const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
   const generate = useServerFn(generateResidenceVisualization);
   const rerenderPieceFn = useServerFn(rerenderResidencePiece);
   const surgicalDiffFn = useServerFn(updateResidenceRoomSurgicalDiff);
@@ -86,6 +89,7 @@ export default function ResidenceRoomView({
   }, [inlineActivePin]);
   const room = rooms.find(r => r.id === roomId) ?? rooms[0];
   if (!room) return null;
+  const displayRoomName = frenchCopy(room.room_name);
   const cardSlots = slots;
   const signature = roomSelectionKey(choices, cardSlots.map(slot => slot.id));
   const defaultSnapshot = snapshotRoomChoices(cardSlots, {});
@@ -108,7 +112,7 @@ export default function ResidenceRoomView({
     if (current) {
       if (!diff.changed.length) {
         setError("");
-        setNotice("Room view already matches your current selection. Swap a piece or change a finish to update.");
+        setNotice(frenchCopy("Room view already matches your current selection. Swap a piece or change a finish to update."));
         return;
       }
       const request = ++activeRequest.current;
@@ -120,13 +124,13 @@ export default function ResidenceRoomView({
           if (!slot) return [];
           return [{ item, slot, card: extractStageCardPiece(slot, selectedPieces[slot.id] ?? slot) }];
         });
-        if (!changedCards.length) throw new Error("The modified piece couldn’t be found in this collection.");
+        if (!changedCards.length) throw new Error(frenchCopy("The modified piece couldn’t be found in this collection."));
         const prepared = await prepareAvailableReferenceImages(changedCards.map(entry => entry.card));
         const readyBySlot = new Map(prepared.pieces.map(piece => [piece.slot_id, piece]));
         const changes = changedCards.map(({ item, slot, card }) => {
           const ready = readyBySlot.get(card.slot_id);
           if (!ready && !card.studio_image_url?.startsWith("https://")) {
-            throw new Error(`${card.product_name}: studio photo could not be prepared.`);
+            throw new Error(frenchTemplate("__MA_VALUE_0__: studio photo could not be prepared.", [card.product_name]));
           }
           const { image_url: _image, ...targetPiece } = ready ?? card;
           const pin = pins.find(p => p.id === slot.id);
@@ -155,12 +159,12 @@ export default function ResidenceRoomView({
         });
         if (activeRequest.current === request) {
           setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot, hotspots: updated.hotspots } }));
-          setNotice(`Updated only ${changes.map(c => c.targetPiece.product_name).join(", ")} while keeping the rest of the room untouched.`);
+          setNotice(frenchTemplate("Updated only __MA_VALUE_0__ while keeping the rest of the room untouched.", [changes.map(c => c.targetPiece.product_name).join(", ")]));
           revealRoom();
         }
       } catch (e) {
         if (activeRequest.current === request) {
-          setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry.");
+          setError(e instanceof Error ? frenchCopy(e.message) : frenchCopy("The room view couldn’t be updated. Please retry."));
         }
       } finally {
         if (activeRequest.current === request) setBusy(false);
@@ -170,7 +174,7 @@ export default function ResidenceRoomView({
     const request = ++activeRequest.current;
     setBusy(true); setError(""); setNotice(""); setRerenderError(""); selectInlinePin(null);
     try {
-      if (!cardSlots.length) throw new Error("This collection has no pieces to stage yet.");
+      if (!cardSlots.length) throw new Error(frenchCopy("This collection has no pieces to stage yet."));
       const cards = cardSlots.map(slot => extractStageCardPiece(slot, selectedPieces[slot.id] ?? slot));
       const prepared = await prepareAvailableReferenceImages(cards);
       const readyBySlot = new Map(prepared.pieces.map(piece => [piece.slot_id, piece]));
@@ -181,23 +185,23 @@ export default function ResidenceRoomView({
         if (card.studio_image_url?.startsWith("https://")) { const { image_url: _image, ...piece } = card; return [piece]; }
         return [];
       });
-      if (!prepared.pieces.length && !activePieces.length) throw new Error("None of the active room pieces have a loadable studio photo to visualize.");
+      if (!prepared.pieces.length && !activePieces.length) throw new Error(frenchCopy("None of the active room pieces have a loadable studio photo to visualize."));
       const dropped = cards.filter(card => !activePieces.some(piece => piece.slot_id === card.slot_id)).map(card => card.product_name);
       const generated = await generate({ data: { token, packageId, shellUrl: room.shell_url, roomRenderId: room.id, choices, activePieces } });
       if (activeRequest.current === request) {
         setResults(all => ({ ...all, [room.id]: { url: generated.url, signature, snapshot: currentSnapshot, hotspots: generated.hotspots } }));
         const skippedNames = dropped.length ? dropped : prepared.skipped.filter(name => !activePieces.some(piece => piece.product_name === name));
-        if (skippedNames.length) setNotice(`Staged without ${skippedNames.join(", ")} — photo could not be loaded.`);
+        if (skippedNames.length) setNotice(frenchTemplate("Staged without __MA_VALUE_0__ — photo could not be loaded.", [skippedNames.join(", ")]));
         revealRoom();
       }
     }
-    catch (e) { setError(e instanceof Error ? e.message : "The room view couldn’t be updated. Please retry."); }
+    catch (e) { setError(e instanceof Error ? frenchCopy(e.message) : frenchCopy("The room view couldn’t be updated. Please retry.")); }
     finally { if (activeRequest.current === request) setBusy(false); }
   }
   async function rerenderSinglePiece(pin: ResidenceRoomPin) {
     if (!room || !current || busy || rerenderingPinId) return;
     const slot = cardSlots.find(s => s.id === pin.id);
-    if (!slot) { setRerenderError("This piece is no longer in the active room."); return; }
+    if (!slot) { setRerenderError(frenchCopy("This piece is no longer in the active room.")); return; }
     const request = ++activeRequest.current;
     setRerenderingPinId(pin.id); setRerenderError(""); setNotice("");
     try {
@@ -205,7 +209,7 @@ export default function ResidenceRoomView({
       const card = extractStageCardPiece(slot, piece);
       const prepared = await prepareAvailableReferenceImages([card]);
       const ready = prepared.pieces[0];
-      if (!ready && !card.studio_image_url?.startsWith("https://")) throw new Error(`${card.product_name}: studio photo could not be prepared.`);
+      if (!ready && !card.studio_image_url?.startsWith("https://")) throw new Error(frenchTemplate("__MA_VALUE_0__: studio photo could not be prepared.", [card.product_name]));
       const { image_url: _image, ...targetPiece } = ready ?? card;
       const otherPieces = cardSlots
         .filter(other => other.id !== slot.id)
@@ -226,29 +230,29 @@ export default function ResidenceRoomView({
       });
       if (activeRequest.current === request) {
         setResults(all => ({ ...all, [room.id]: { url: updated.url, signature, snapshot: currentSnapshot, hotspots: updated.hotspots } }));
-        setNotice(`Re-rendered ${card.product_name} with its exact catalog reference.`);
+        setNotice(frenchTemplate("Re-rendered __MA_VALUE_0__ with its exact catalog reference.", [card.product_name]));
         selectInlinePin(null);
       }
     } catch (e) {
       if (activeRequest.current === request) {
-        setRerenderError(e instanceof Error ? e.message : `Couldn’t re-render ${pin.productName}. Please retry.`);
+        setRerenderError(e instanceof Error ? frenchCopy(e.message) : frenchTemplate("Couldn’t re-render __MA_VALUE_0__. Please retry.", [pin.productName]));
       }
     } finally {
       if (activeRequest.current === request) setRerenderingPinId(null);
     }
   }
-  return <section aria-label="Residence room view" className="space-y-3 border-b border-border pb-3 pt-2">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between"><div className="col-span-2 min-w-0 space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">Room</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError(""); onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 min-w-0 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{r.room_name}</SelectItem>)}<SelectItem value="all">Entire Collection</SelectItem></SelectContent></Select></div>
-      {!allRooms && <div role="group" aria-label="Residence view" className="col-span-2 order-2 grid grid-cols-2 gap-1 border border-border p-1 sm:order-3 sm:basis-full lg:hidden">
-        <Button variant={mobileView === "keyplan" ? "default" : "ghost"} aria-pressed={mobileView === "keyplan"} className="min-h-11 min-w-0" onClick={() => selectMobileView("keyplan")}><MapIcon className="size-4 shrink-0" />Keyplan</Button>
-        <Button variant={mobileView === "room" ? "default" : "ghost"} aria-pressed={mobileView === "room"} className="min-h-11 min-w-0" onClick={() => selectMobileView("room")}><Image className="size-4 shrink-0" />Room View</Button>
+  return <section aria-label={frenchCopy("Residence room view")} className="space-y-3 border-b border-border pb-3 pt-2">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between"><div className="col-span-2 min-w-0 space-y-2 sm:w-72"><label htmlFor="buyer-room" className="text-xs text-muted-foreground">{frenchCopy("Room")}</label><Select value={allRooms ? "all" : room.id} disabled={busy} onValueChange={id => { setError(""); onRoom(id); }}><SelectTrigger id="buyer-room" className="min-h-12 min-w-0 font-display text-lg"><SelectValue /></SelectTrigger><SelectContent>{rooms.map(r => <SelectItem key={r.id} value={r.id}>{frenchCopy(r.room_name)}</SelectItem>)}<SelectItem value="all">{frenchCopy("Entire Collection")}</SelectItem></SelectContent></Select></div>
+      {!allRooms && <div role="group" aria-label={frenchCopy("Residence view")} className="col-span-2 order-2 grid grid-cols-2 gap-1 border border-border p-1 sm:order-3 sm:basis-full lg:hidden">
+        <Button variant={mobileView === "keyplan" ? "default" : "ghost"} aria-pressed={mobileView === "keyplan"} className="min-h-11 min-w-0" onClick={() => selectMobileView("keyplan")}><MapIcon className="size-4 shrink-0" />{frenchCopy("Keyplan")}</Button>
+        <Button variant={mobileView === "room" ? "default" : "ghost"} aria-pressed={mobileView === "room"} className="min-h-11 min-w-0" onClick={() => selectMobileView("room")}><Image className="size-4 shrink-0" />{frenchCopy("Room View")}</Button>
       </div>}
     </div>
     {!allRooms && <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
       <figure className={`relative flex aspect-video max-h-[46vh] min-w-0 items-center justify-center bg-muted/20 lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] ${mobileView === "room" ? "flex" : "hidden lg:flex"}`}>
         <div className="relative aspect-video h-full max-w-full">
-          <Button variant="ghost" aria-label={`Tap to expand ${room.room_name}`} onClick={() => setExpanded(true)} className="h-full w-full cursor-zoom-in rounded-none p-0 hover:bg-transparent">
-            <img src={current ?? room.shell_url} alt={`${room.room_name}${current ? " — your selected furniture" : " — empty residence"}`} className="h-full w-full object-contain" />
+          <Button variant="ghost" aria-label={frenchTemplate("Tap to expand __MA_VALUE_0__", [displayRoomName])} onClick={() => setExpanded(true)} className="h-full w-full cursor-zoom-in rounded-none p-0 hover:bg-transparent">
+            <img src={current ?? room.shell_url} alt={frenchTemplate(current ? "__MA_VALUE_0__ — your selected furniture" : "__MA_VALUE_0__ — empty residence", [displayRoomName])} className="h-full w-full object-contain" />
           </Button>
           {current && <RoomPinOverlay pins={pins} activePin={inlineActivePin} onSelectPin={id => { if (id && id !== inlineActivePin) hoverInlinePin(id, "click"); else selectInlinePin(id); }} onHoverPin={hoverInlinePin} staged showPopover={false} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} disabled={busy || disabled} compact />}
         </div>
@@ -275,18 +279,18 @@ export default function ResidenceRoomView({
           className="max-h-[26rem] lg:h-full lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)]"
         />
       ) : (
-        <aside aria-label="Architectural Keyplan" className={`min-w-0 space-y-3 border border-border p-3 lg:grid lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] ${showSchematic ? "lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-rows-[auto_minmax(0,1fr)]"} lg:space-y-0 lg:gap-2 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
-          <h3 className="font-display text-xl">Architectural Keyplan</h3>
-          <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt="Residence 3D rendered floor plan" className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">3D floor plan pending</div>}<figcaption className="text-xs text-muted-foreground">Residence Floor Plan</figcaption></figure>
-          {showSchematic && <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1"><ResidenceCameraSchematic data={room.camera_schematic_data} schematicUrl={room.camera_schematic_url} floorplanUrl={room.floorplan_url || room.rendered_floorplan_url} roomName={room.room_name} /><figcaption className="text-xs text-muted-foreground">{room.room_name} · CAMERA → VIEW DIRECTION</figcaption></figure>}
+        <aside aria-label={frenchCopy("Architectural Keyplan")} className={`min-w-0 space-y-3 border border-border p-3 lg:grid lg:max-h-[clamp(10rem,calc(100vh-36rem),46vh)] ${showSchematic ? "lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-rows-[auto_minmax(0,1fr)]"} lg:space-y-0 lg:gap-2 ${mobileView === "keyplan" ? "block" : "hidden lg:block"}`}>
+          <h3 className="font-display text-xl">{frenchCopy("Architectural Keyplan")}</h3>
+          <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1">{room.rendered_floorplan_url ? <img src={room.rendered_floorplan_url} alt={frenchCopy("Residence 3D rendered floor plan")} className="aspect-[4/3] w-full object-contain lg:h-full lg:min-h-0" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted/20 text-sm text-muted-foreground lg:aspect-auto">{frenchCopy("3D floor plan pending")}</div>}<figcaption className="text-xs text-muted-foreground">{frenchCopy("Residence Floor Plan")}</figcaption></figure>
+          {showSchematic && <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1"><ResidenceCameraSchematic data={room.camera_schematic_data} schematicUrl={room.camera_schematic_url} floorplanUrl={room.floorplan_url || room.rendered_floorplan_url} roomName={displayRoomName} /><figcaption className="text-xs text-muted-foreground">{frenchTemplate("__MA_VALUE_0__ · CAMERA → VIEW DIRECTION", [displayRoomName])}</figcaption></figure>}
         </aside>
       )}
     </div>}
-    {!allRooms && <ResidenceRoomLightbox open={expanded} onOpenChange={setExpanded} imageUrl={current ?? room.shell_url} roomName={room.room_name} staged={Boolean(current)} pins={pins} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} rerenderError={rerenderError} disabled={busy || disabled} />}
+    {!allRooms && <ResidenceRoomLightbox open={expanded} onOpenChange={setExpanded} imageUrl={current ?? room.shell_url} roomName={displayRoomName} staged={Boolean(current)} pins={pins} onRerenderPiece={rerenderSinglePiece} rerenderingPinId={rerenderingPinId} rerenderError={rerenderError} disabled={busy || disabled} />}
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      {!allRooms && <p className="break-words text-sm text-muted-foreground">{hasPendingChanges ? `Updated ${diff.changed.map(c => c.currentProductName).join(", ")} — click Update Room View` : result ? "Your selected furniture" : publishedRenderUrl ? "Verified residence visualization" : `Empty ${room.room_name.toLowerCase()}`}</p>}
-      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>Customize Pieces<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 whitespace-normal" variant={hasPendingChanges ? "default" : "outline"} disabled={busy || disabled || !cardSlots.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? "Updating Room View…" : current ? "Update Room View" : "Visualize My Selection"}</Button>}</div>
+      {!allRooms && <p className="break-words text-sm text-muted-foreground">{hasPendingChanges ? frenchTemplate("Updated __MA_VALUE_0__ — click Update Room View", [diff.changed.map(c => c.currentProductName).join(", ")]) : result ? frenchCopy("Your selected furniture") : publishedRenderUrl ? frenchCopy("Verified residence visualization") : frenchTemplate("Empty __MA_VALUE_0__", [displayRoomName.toLowerCase()])}</p>}
+      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">{onCustomize && <Button variant="link" className="h-auto px-0 text-xs" onClick={onCustomize}>{frenchCopy("Customize Pieces")}<ArrowDown className="size-3.5" /></Button>}{!allRooms && <Button className="min-h-11 min-w-0 whitespace-normal" variant={hasPendingChanges ? "default" : "outline"} disabled={busy || disabled || !cardSlots.length} onClick={() => void update()}><Wand2 className="size-4 shrink-0" />{busy ? frenchCopy("Updating Room View…") : current ? frenchCopy("Update Room View") : frenchCopy("Visualize My Selection")}</Button>}</div>
     </div>
-    {(busy || Boolean(rerenderingPinId)) && <p role="status" className="text-sm text-muted-foreground">{rerenderingPinId ? "Re-rendering exact catalog piece while keeping the rest of the room untouched…" : current ? "Updating only the modified piece while keeping the rest of the room identical…" : "Staging your selected room pieces…"}</p>}{notice && !busy && !rerenderingPinId && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}{(error || rerenderError) && !busy && !rerenderingPinId && <p role="alert" className="text-sm text-destructive">{error || rerenderError}</p>}
+    {(busy || Boolean(rerenderingPinId)) && <p role="status" className="text-sm text-muted-foreground">{rerenderingPinId ? frenchCopy("Re-rendering exact catalog piece while keeping the rest of the room untouched…") : current ? frenchCopy("Updating only the modified piece while keeping the rest of the room identical…") : frenchCopy("Staging your selected room pieces…")}</p>}{notice && !busy && !rerenderingPinId && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}{(error || rerenderError) && !busy && !rerenderingPinId && <p role="alert" className="text-sm text-destructive">{error || rerenderError}</p>}
   </section>;
 }
