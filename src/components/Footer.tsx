@@ -14,7 +14,7 @@ const Footer = () => {
           <span className="font-body text-[9px] font-light uppercase tracking-[0.18em] text-muted-foreground">
             {t("By using this site you agree to our")}{" "}
             <a href="/privacy" className="underline decoration-border underline-offset-2 transition-colors hover:text-foreground">{t("Privacy Policy")}</a>
-            {" "}{language === "zh-CN" ? "与" : "&"}{" "}
+            {" "}{language === "zh-CN" ? "与" : language === "fr" ? "et nos" : "&"}{" "}
             <a href="/terms" className="underline decoration-border underline-offset-2 transition-colors hover:text-foreground">{t("Terms of Service")}</a>
             {" "}·{" "}
             <button

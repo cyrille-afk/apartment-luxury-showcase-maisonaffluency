@@ -885,7 +885,7 @@ function MobileLetterRow({
                     onClick={() => setShowAll(true)}
                     className="relative py-2 font-body text-[11px] uppercase tracking-[0.28em] text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-foreground"
                   >
-                    {language === "zh-CN" ? `查看全部 ${designers.length} 张卡片` : `View all ${designers.length} cards`}
+                    {language === "zh-CN" ? `查看全部 ${designers.length} 张卡片` : language === "fr" ? `Voir les ${designers.length} profils` : `View all ${designers.length} cards`}
                   </button>
                 </div>
               )}
@@ -1054,7 +1054,7 @@ function LetterGroupBody({
             onClick={() => setShowAll(true)}
             className="relative py-2 font-body text-[11px] uppercase tracking-[0.28em] text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100"
           >
-            {language === "zh-CN" ? `查看全部 ${totalDesignerCount} 位设计师` : `View all ${totalDesignerCount} designers`}
+            {language === "zh-CN" ? `查看全部 ${totalDesignerCount} 位设计师` : language === "fr" ? `Voir les ${totalDesignerCount} designers` : `View all ${totalDesignerCount} designers`}
           </button>
         </div>
       )}
@@ -2084,7 +2084,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                                   onClick={() => setSelectedSubcategory(null)}
                                   className={`block text-[11px] tracking-[0.15em] font-body transition-all duration-300 py-1.5 ${!selectedSubcategory ? 'text-primary' : 'text-foreground/60 hover:text-primary'}`}
                                 >
-                                  {language === "zh-CN" ? `全部${t(category)}` : `All ${category}`}
+                                  {language === "zh-CN" ? `全部${t(category)}` : language === "fr" ? `${t("All")} — ${t(category)}` : `All ${category}`}
                                 </button>
                                 {SUBCATEGORY_MAP[category].map(sub => (
                                   <button
@@ -2121,8 +2121,8 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
             ) : (
               <p className="text-left text-[10px] text-muted-foreground font-body tracking-wider">
                 {filteredPicks
-                  ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : `${filteredPicks.length} piece${filteredPicks.length !== 1 ? 's' : ''} found`
-                  : language === "zh-CN" ? `${totalCount} 位设计师` : `${totalCount} designer${totalCount !== 1 ? 's' : ''} found`}
+                  ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : language === "fr" ? `${filteredPicks.length} ${t("pieces found")}` : `${filteredPicks.length} piece${filteredPicks.length !== 1 ? 's' : ''} found`
+                  : language === "zh-CN" ? `${totalCount} 位设计师` : language === "fr" ? `${totalCount} ${t("designers found")}` : `${totalCount} designer${totalCount !== 1 ? 's' : ''} found`}
                 {selectedCategory && !selectedSubcategory && <span> · {t(selectedCategory)}</span>}
                 {selectedSubcategory && <span> · {t(selectedSubcategory)}</span>}
               </p>
@@ -2249,7 +2249,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
             </div>
             {(searchQuery || activeFilterCount > 0) && (
               <p className="ml-auto text-[10px] text-muted-foreground font-body whitespace-nowrap">
-                {filteredPicks ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : `${filteredPicks.length} pieces` : language === "zh-CN" ? `${totalCount} 位设计师` : `${totalCount} designers`}
+                {filteredPicks ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : `${filteredPicks.length} ${t("pieces")}` : language === "zh-CN" ? `${totalCount} 位设计师` : `${totalCount} ${t("designers")}`}
               </p>
             )}
           </div>

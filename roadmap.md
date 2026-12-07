@@ -1,5 +1,10 @@
 # Roadmap
 
+## French public language option
+- [x] Add FR alongside EN and CN with a persisted French selection, preserving English as default and existing public addresses.
+- [x] Translate shared navigation, homepage, catalogue and product controls, price and measurement labels into French without changing product/designer names or catalogue identities. Editorial biographies, articles and dedicated Trade workspace content are not a full French translation in this round.
+- [x] Verify switching and reloads at 1813px, 390px and 320px; 26 language regressions pass. French uses a hydrated display preference on English addresses; Chinese addresses remain authoritative.
+
 ## Chinese hotspot lightboxes
 - [x] Translate shared public lightbox dimension prose, measurement axes/units, count qualifiers, the reported material subtitle, trade-pricing notices and action/curator-note labels; preserve names, finish values and numeric measurements.
 - [x] Read all shared lightbox callers (desktop/mobile Gallery, designer profiles, Favorites, New In and room ProductGrid) and the shared finish/specification renderers. Verified real Orsay desktop/mobile Chinese and desktop English hotspots, plus the real desktop Sira gallery hotspot: Chinese size prose, 4/5/6-door counts, metric/imperial dimensions and notice; zero page overflow. A separate 320px Sira profile-card check could not locate that card and is not counted as verified.

@@ -1088,6 +1088,30 @@ All colors MUST be HSL.
     letter-spacing: 0.1em;
   }
 
+  html[data-public-language="fr"] [data-language-switcher],
+  html[data-public-language="fr"] .ma-home-hero-primary,
+  html[data-public-language="fr"] .ma-home-hero-secondary {
+    letter-spacing: 0 !important;
+  }
+
+  @media (max-width: 767px) {
+    html[data-public-language="fr"] .ma-home-hero-copy {
+      padding-top: calc(env(safe-area-inset-top) + 10rem) !important;
+    }
+    html[data-public-language="fr"] .ma-home-hero-primary {
+      margin-top: 2rem !important;
+      transform: none !important;
+      max-width: 100%;
+      gap: 1rem !important;
+    }
+    html[data-public-language="fr"] .ma-home-hero-secondary {
+      gap: 0.75rem !important;
+    }
+    html[data-public-language="fr"] .ma-home-hero-secondary button {
+      letter-spacing: 0 !important;
+    }
+  }
+
   .dark {
     --background: 168 15% 12%;
     --foreground: 32 20% 95%;

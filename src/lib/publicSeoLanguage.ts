@@ -1,7 +1,7 @@
 import type { PublicLanguage } from "./publicLanguage";
 
 export function publicLanguageMetadata(language: PublicLanguage) {
-  return { language, locale: language === "zh-CN" ? "zh_CN" : "en_SG" };
+  return { language, locale: language === "zh-CN" ? "zh_CN" : language === "fr" ? "fr_FR" : "en_SG" };
 }
 
 export function designerChineseSeo(name: string, founder?: string | null) {

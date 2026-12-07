@@ -1339,7 +1339,7 @@ const Navigation = (_props: NavigationProps) => {
                             }}
                             className="block w-full text-left text-[13px] tracking-[0.1em] font-body text-foreground hover:text-primary transition-colors py-2 pl-4 font-semibold"
                           >
-                            {language === "zh-CN" ? `全部${t(cat)}` : `All ${cat}`}
+                            {language === "zh-CN" ? `全部${t(cat)}` : language === "fr" ? `${t("All")} — ${t(cat)}` : `All ${cat}`}
                           </button>
                           {SUBCATEGORY_MAP[cat].map(sub => (
                             <button
@@ -1402,7 +1402,7 @@ const Navigation = (_props: NavigationProps) => {
           <div data-header-top-row className="relative flex min-h-16 items-center justify-between border-b border-border/30 py-3">
             <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-4 xl:gap-7">
                 <div className="flex shrink-0 items-center gap-2.5 xl:gap-4">
-                  {language !== "zh-CN" && (
+                  {language === "en" && (
                     <>
                       <ShippingDestinationSwitcher compact showIso hoverPreview flagClassName="text-base lg:text-lg" />
                       <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />

@@ -459,7 +459,7 @@ function singularizeSub(s: string): string {
     : 'all collections';
   const resultCountLabel = language === "zh-CN"
     ? `${filtered.length} 件单品，来自${t(resultScope)}`
-    : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"} across ${resultScope}`;
+    : `${filtered.length} ${t(filtered.length === 1 ? "piece" : "pieces")} ${t("across")} ${t(resultScope)}`;
 
   // Build breadcrumbs (Home → Category → Subcategory) when a category filter is active.
   const crumbs: Crumb[] = (() => {

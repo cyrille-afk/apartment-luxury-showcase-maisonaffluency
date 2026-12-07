@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PublicLanguageSwitcher from "./PublicLanguageSwitcher";
 
 const mocks = vi.hoisted(() => ({
-  language: "en" as "en" | "zh-CN",
+  language: "en" as "en" | "zh-CN" | "fr",
   setLanguage: vi.fn(),
   navigate: vi.fn(),
   pathname: "/",
@@ -61,5 +61,15 @@ describe("PublicLanguageSwitcher", () => {
     expect(trigger).toHaveTextContent("CN");
     expect(trigger).toHaveTextContent("简体中文");
     expect(trigger).not.toHaveTextContent("SG");
+  });
+
+  it("switches a Chinese catalogue URL to French without changing its slug or query", async () => {
+    mocks.language = "zh-CN";
+    mocks.pathname = "/zh/products-category/seating";
+    render(<PublicLanguageSwitcher />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Choose language. Current language Simplified Chinese" }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Passer en français" }));
+    expect(mocks.setLanguage).toHaveBeenCalledWith("fr");
+    expect(mocks.navigate).toHaveBeenCalledWith("/products-category/seating", { state: { preserveScroll: true }, publicLanguage: "fr" });
   });
 });

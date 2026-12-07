@@ -6,6 +6,7 @@ import { mirrorLocalizedHead } from "@/lib/localizedHeadMirror";
 import {
   PUBLIC_LANGUAGE_STORAGE_KEY,
   publicLanguageFromPath,
+  resolvePublicLanguage,
   translatePublicText,
   type PublicLanguage,
 } from "@/lib/publicLanguage";
@@ -29,7 +30,7 @@ const PublicLanguageContext = createContext<PublicLanguageContextValue>(defaultV
 function readStoredLanguage(): PublicLanguage | null {
   try {
     const stored = window.localStorage.getItem(PUBLIC_LANGUAGE_STORAGE_KEY);
-    return stored === "zh-CN" || stored === "en" ? stored : null;
+    return stored === "zh-CN" || stored === "en" || stored === "fr" ? stored : null;
   } catch {
     return null;
   }
@@ -41,10 +42,10 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<PublicLanguage>(routeLanguage ?? "en");
 
   useEffect(() => {
-    const next = routeLanguage ?? readStoredLanguage() ?? "en";
+    const next = resolvePublicLanguage(routeLanguage, readStoredLanguage());
     setLanguageState(next);
     if (routeLanguage) {
-      try { window.localStorage.setItem(PUBLIC_LANGUAGE_STORAGE_KEY, routeLanguage); } catch { /* Storage is optional. */ }
+      try { window.localStorage.setItem(PUBLIC_LANGUAGE_STORAGE_KEY, next); } catch { /* Storage is optional. */ }
     }
     document.documentElement.classList.toggle("zh-home", routeLanguage === "zh-CN");
     return () => {
@@ -54,7 +55,7 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.publicLanguage = language;
-    document.documentElement.lang = language === "zh-CN" ? "zh-CN" : "en";
+    document.documentElement.lang = language;
     return () => { delete document.documentElement.dataset.publicLanguage; };
   }, [language]);
 
@@ -71,7 +72,7 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, []);
 
-  const effectiveLanguage = routeLanguage ?? language;
+  const effectiveLanguage = routeLanguage === "zh-CN" ? "zh-CN" : language;
   const value = useMemo<PublicLanguageContextValue>(() => ({
     language: effectiveLanguage,
     homePath: effectiveLanguage === "zh-CN" ? "/zh" : "/",

@@ -1,9 +1,18 @@
 import { PUBLIC_TRADE_ZH } from "./publicTradeTranslations";
+import { PUBLIC_TEXT_FR } from "./publicFrenchTranslations";
 import { hasChineseRoute } from "./publicLocalizedRoutes";
 
-export type PublicLanguage = "en" | "zh-CN";
+export type PublicLanguage = "en" | "zh-CN" | "fr";
 
 export const PUBLIC_LANGUAGE_STORAGE_KEY = "ma-public-language-v1";
+
+/** Chinese URLs are explicit; French is a saved display preference on English URLs. */
+export function resolvePublicLanguage(route: PublicLanguage | null, stored: string | null): PublicLanguage {
+  if (route === "zh-CN") return "zh-CN";
+  if (stored === "fr") return "fr";
+  if (route === "en") return "en";
+  return stored === "zh-CN" ? "zh-CN" : "en";
+}
 
 export function isPublicHomePath(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -640,11 +649,22 @@ const ZH_TEXT: Record<string, string> = {
 };
 
 export function translatePublicText(language: PublicLanguage, text: string): string {
+  if (language === "fr") {
+    if (PUBLIC_TEXT_FR[text]) return PUBLIC_TEXT_FR[text];
+    const all = text.match(/^View all (\d+) designers$/i);
+    if (all?.[1]) return `Voir les ${all[1]} designers`;
+    const search = text.match(/^Search (\d+) designers(…)?$/i);
+    if (search?.[1]) return `Rechercher parmi ${search[1]} designers${search[2] ?? ""}`;
+    return text;
+  }
   return language === "zh-CN" ? (ZH_TEXT[text] ?? text) : text;
 }
 
 /** Translate only the public price prefix/unit, never its amount or currency. */
 export function translatePublicPrice(language: PublicLanguage, label: string | null): string | null {
+  if (language === "fr" && label) return translatePublicText(language, label)
+    .replace(/^From\s+/i, "À partir de ")
+    .replace(/ \/ (?:per piece|each)$/i, " / pièce");
   if (!label || language !== "zh-CN") return label;
   return label
     .replace(/^From\s+/i, "起 ")
@@ -658,14 +678,35 @@ const ZH_PRODUCT_DESCRIPTORS: Record<string, string> = {
 
 /** Translate an allowlisted specification subtitle without altering finish or product names. */
 export function translatePublicProductDescriptor(language: PublicLanguage, text: string): string {
+  if (language === "fr" && text === "Diasec on Aluminium") return "Diasec sur aluminium";
   return language === "zh-CN" ? (ZH_PRODUCT_DESCRIPTORS[text] ?? text) : text;
 }
 
 /** Localise dimension prose, axes, units and count qualifiers without changing measurements. */
 export function translatePublicDimensionText(language: PublicLanguage, text: string): string {
-  if (language !== "zh-CN") return text;
+  if (language === "en") return text;
   const exact = translatePublicText(language, text);
   if (exact !== text) return exact;
+  if (language === "fr") {
+    const count = text.trim().match(/^(\d+)\s+(doors?|drawers?|shelves|shelfs?|lights?|seats?|modules?)$/i);
+    if (count?.[1] && count[2]) {
+      const nouns: Record<string, string> = { door: "porte", drawer: "tiroir", shelf: "étagère", light: "lumière", seat: "place", module: "module" };
+      const key = count[2].toLowerCase().replace(/s$/, "").replace(/^shelve$/, "shelf");
+      return `${count[1]} ${nouns[key] ?? count[2]}${Number(count[1]) > 1 ? "s" : ""}`;
+    }
+    if (!/\d+(?:[.,]\d+)?\s*(?:[WDLH]\s*)?(?:cm|mm|m|in|inches)\b/i.test(text)) return text;
+    const axes: Record<string, string> = { w: "L", d: "P", h: "H", l: "L", sh: "H. d’assise", ah: "H. d’accoudoir", ar: "H. d’accoudoir", dia: "Diam.", diam: "Diam." };
+    return text
+      .replace(/\bSeat\s+Height\.?\s*(?=\d)/gi, "H. d’assise ")
+      .replace(/\bArm\s+Height\.?\s*(?=\d)/gi, "H. d’accoudoir ")
+      .replace(/\b(SH|AH|AR|W|D|H|L|Dia|Diam)\.?\s*(?=\d)/gi, (_match, axis: string) => `${axes[axis.toLowerCase()] ?? axis} `)
+      .replace(/(\d+(?:[.,]\d+)?)\s*(W|D|H|L)\b/gi, (_match, value: string, axis: string) => `${axes[axis.toLowerCase()] ?? axis} ${value}`)
+      .replace(/\s*[xX×]\s*/g, " × ")
+      .replace(/(\d+(?:[.,]\d+)?)\s*(in|inches)\b/gi, "$1 pouces")
+      .replace(/\bwide\b/gi, "de large").replace(/\bdeep\b/gi, "de profondeur")
+      .replace(/\bhigh\b/gi, "de haut").replace(/\blong\b/gi, "de long")
+      .replace(/\s+/g, " ").trim();
+  }
   const count = text.trim().match(/^(\d+)\s+(doors?|drawers?|shelves|shelfs?|lights?|seats?|modules?)$/i);
   if (count?.[1] && count[2]) {
     const nouns: Record<string, string> = { door: "扇门", drawer: "个抽屉", shelf: "层搁板", light: "盏灯", seat: "个座位", module: "个模块" };
@@ -697,7 +738,22 @@ export function translatePublicDimensionText(language: PublicLanguage, text: str
 /** Translate generated control labels while leaving their underlying values intact. */
 export function translatePublicControlText(language: PublicLanguage, text: string): string {
   const exact = translatePublicText(language, text);
-  if (exact !== text || language !== "zh-CN") return exact;
+  if (exact !== text || language === "en") return exact;
+  if (language === "fr") {
+    const finishName = text.match(/^(.+?) Finish$/i);
+    if (finishName?.[1] && !/^Select\s/i.test(text)) return `Finition : ${translatePublicText(language, finishName[1])}`;
+    const finish = text.match(/^Select (?:Your|The) (.+?) Finish$/i);
+    if (finish?.[1]) return `Choisir la finition : ${translatePublicText(language, finish[1])}`;
+    const other = text.match(/^Select (?:Your|The) (.+)$/i);
+    if (other?.[1]) return `Choisir : ${translatePublicText(language, other[1])}`;
+    const origin = text.match(/^Handcrafted in (?:the )?(.+)$/i);
+    if (origin?.[1]) return `Fabriqué à la main — ${translatePublicText(language, origin[1])}`;
+    const lead = text.match(/^Production lead time:\s*(.+)$/i);
+    if (lead?.[1]) return `Délai de fabrication : ${translatePublicControlText(language, lead[1])}`;
+    const weeks = text.match(/^(\d+(?:\s*[-–]\s*\d+)?)\s*weeks?$/i);
+    if (weeks?.[1]) return `${weeks[1]} semaine${weeks[1] === "1" ? "" : "s"}`;
+    return text;
+  }
   const finishName = text.match(/^(.+?) Finish$/i);
   if (finishName?.[1] && !/^Select\s/i.test(text)) return `${translatePublicText(language, finishName[1])}饰面`;
   const finish = text.match(/^Select (?:Your|The) (.+?) Finish$/i);
