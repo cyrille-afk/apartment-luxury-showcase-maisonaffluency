@@ -290,10 +290,25 @@ function GalleryTour() {
         </div>
       </div>
       <div
-        aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : "About the Maison Affluency residence"}
+        aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : language === "fr" ? "À propos de la résidence Maison Affluency" : "About the Maison Affluency residence"}
         className="box-content mx-auto mt-6 max-w-6xl space-y-6 px-3 font-body text-sm font-light leading-relaxed text-muted-foreground md:px-8"
       >
-        {language === "zh-CN" ? (
+        {language === "fr" ? (
+          <>
+            <p>
+              À Singapour, le District 10 incarne le summum du prestige : un quartier résidentiel privilégié où de nombreuses ambassades étrangères et des résidences de très grand luxe côtoient les vastes propriétés des Good Class Bungalows. C’est dans ce quartier, où le faste architectural rencontre la végétation luxuriante et historique des Jardins botaniques de Singapour, classés au patrimoine mondial de l’UNESCO, que Maison Affluency dévoile sa première résidence.
+            </p>
+            <p>
+              Située au 16e étage d’un immeuble résidentiel, cette vaste résidence privée, dominant la ville, propose sept pièces où le design de collection et le mobilier d’exception font partie du quotidien plutôt que d’être simplement exposés. Chaque pièce est composée comme un intérieur complet : assises sur mesure et tapis noués main, luminaires sculpturaux en albâtre et en verre soufflé à la bouche, bureaux en marqueterie, céramiques d’artistes et rééditions de chefs-d’œuvre du XXe siècle, tous réalisés par les ateliers que nous représentons.
+            </p>
+            <p>
+              Les pages qui suivent présentent la résidence pièce par pièce. Chaque création est accompagnée du nom de son créateur, de ses matériaux, de ses dimensions et de son prix public conseillé en dollars de Singapour. Les pièces indiquées « Prix sur demande » sont des œuvres uniques, des commandes spéciales ou des éditions sur mesure faisant l’objet d’un devis individuel.
+            </p>
+            <p>
+              Chaque pièce peut être commandée dans des dimensions, des finitions et des tissus sur mesure. Nos conseillers accompagnent les architectes, les architectes d’intérieur et les collectionneurs privés, de la sélection jusqu’à l’installation avec livraison haut de gamme, dans le monde entier.
+            </p>
+          </>
+        ) : language === "zh-CN" ? (
           <>
             <p>
               在新加坡，第 10 邮区向来是尊贵宅邸的典范——这一显赫的住宅区汇聚了众多外国使馆与超奢华高层住宅，并与绵延开阔的优质洋房（Good Class Bungalows）相映成趣。正是在这片将建筑气度与联合国教科文组织世界遗产——新加坡植物园的葱郁绿意融为一体的核心地段，Maison Affluency 揭幕了其首座私邸画廊。
@@ -342,8 +357,8 @@ function CuratorsCanvas() {
                 <h3 className="font-display text-2xl font-light leading-none text-foreground md:text-3xl">{member.name}</h3>
                 <span role="img" aria-label="French founder" className="text-base leading-none">🇫🇷</span>
               </div>
-              <p className="mt-3 font-body text-[10px] font-light uppercase tracking-[0.2em] text-muted-foreground">{language === "zh-CN" ? member.roleZh : member.role}</p>
-              <p className="mt-6 max-w-[46ch] font-body text-sm font-light leading-relaxed text-muted-foreground">{language === "zh-CN" ? member.bioZh : member.bio}</p>
+              <p className="mt-3 font-body text-[10px] font-light uppercase tracking-[0.2em] text-muted-foreground">{language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : member.role}</p>
+              <p className="mt-6 max-w-[46ch] font-body text-sm font-light leading-relaxed text-muted-foreground">{language === "zh-CN" ? member.bioZh : language === "fr" ? member.bioFr : member.bio}</p>
             </div>
           </motion.article>
         ))}
