@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, type FormEvent } from "react";
 import { BookmarkPlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,8 @@ export default function DeveloperRenderCropPresetsBar({
   onSave,
   onDelete,
 }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -77,7 +81,7 @@ export default function DeveloperRenderCropPresetsBar({
   return (
     <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
       <form onSubmit={event => void handleSubmit(event)} className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted-foreground">Presets</span>
+        <span className="text-xs text-muted-foreground"><FrenchText text={"Presets"} /></span>
         <Input
           type="text"
           value={name}
@@ -87,20 +91,20 @@ export default function DeveloperRenderCropPresetsBar({
           }}
           maxLength={MAX_CROP_PRESET_NAME_LENGTH}
           disabled={disabled || !ready}
-          placeholder="Name current framing (e.g. Living 16:9)"
-          aria-label="Crop preset name"
+          placeholder={frenchCopy("Name current framing (e.g. Living 16:9)")}
+          aria-label={frenchCopy("Crop preset name")}
           className="h-8 min-w-[11rem] flex-1 bg-background text-xs"
         />
         <Button type="submit" size="sm" variant="outline" disabled={disabled || !ready}>
           <BookmarkPlus />
-          {saving ? "Saving…" : matchingPreset ? "Update preset" : "Save preset"}
+          {saving ? frenchCopy("Saving…") : matchingPreset ? frenchCopy("Update preset") : frenchCopy("Save preset")}
         </Button>
       </form>
 
       {loading ? (
-        <p className="text-xs text-muted-foreground">Loading saved presets…</p>
+        <p className="text-xs text-muted-foreground"><FrenchText text={"Loading saved presets…"} /></p>
       ) : presets.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Saved crop presets">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={frenchCopy("Saved crop presets")}>
           {presets.map(preset => {
             const active = activePresetId === preset.id;
             const summary = formatCropPresetSummary(preset);
@@ -128,7 +132,7 @@ export default function DeveloperRenderCropPresetsBar({
                 <button
                   type="button"
                   disabled={disabled}
-                  aria-label={`Delete preset ${preset.name}`}
+                  aria-label={frenchTemplate("Delete preset __MA_VALUE_0__", [preset.name])}
                   onClick={() => void handleDelete(preset)}
                   className={`border-l px-1.5 py-1 transition-colors disabled:pointer-events-none disabled:opacity-50 ${
                     active
@@ -143,7 +147,7 @@ export default function DeveloperRenderCropPresetsBar({
           })}
         </div>
       ) : (
-        !loadError && <p className="text-xs text-muted-foreground">Save a named framing to reuse it on future developer renders.</p>
+        !loadError && <p className="text-xs text-muted-foreground"><FrenchText text={"Save a named framing to reuse it on future developer renders."} /></p>
       )}
 
       {(actionError || loadError) && <p role="alert" className="text-xs text-destructive">{actionError ?? loadError}</p>}

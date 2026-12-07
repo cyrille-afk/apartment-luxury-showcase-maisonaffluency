@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { consumeTourCompletion, tourCompletionWasClaimed } from "@/components/trade/felixTourUtils";
@@ -8,6 +9,7 @@ import { consumeTourCompletion, tourCompletionWasClaimed } from "@/components/tr
  * (a refresh does not repeat it) and the ✕ drops it for the rest of the visit.
  */
 export const TourCompletionNote = () => {
+  const frenchCopy = useFrenchCopy();
   const [shown, setShown] = useState(() => consumeTourCompletion() || tourCompletionWasClaimed());
   const [settled, setSettled] = useState(false);
 
@@ -43,12 +45,11 @@ export const TourCompletionNote = () => {
         <Check className="h-3 w-3 text-[hsl(var(--felix-bronze-ink))]" />
       </span>
       <p className="min-w-0 flex-1 font-display text-[15px] italic leading-snug text-foreground md:text-base">
-        You&rsquo;re all set — the walkthrough is complete and your dashboard is ready.
-      </p>
+        <FrenchText text={"You&rsquo;re all set — the walkthrough is complete and your dashboard is ready."} /></p>
       <button
         type="button"
         onClick={() => setShown(false)}
-        aria-label="Dismiss confirmation"
+        aria-label={frenchCopy("Dismiss confirmation")}
         className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
       >
         <X aria-hidden className="h-3.5 w-3.5" />

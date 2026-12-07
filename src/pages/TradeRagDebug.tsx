@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
@@ -69,27 +70,24 @@ export default function TradeRagDebug() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <Link to="/trade/admin-dashboard" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-2">
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back to admin
-          </Link>
-          <h1 className="text-2xl font-serif">RAG Debug</h1>
+            <ArrowLeft className="w-4 h-4 mr-1" /> <FrenchText text={" Back to admin"} /></Link>
+          <h1 className="text-2xl font-serif"><FrenchText text={"RAG Debug"} /></h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Last {limit} concierge turns that triggered semantic retrieval. Each trace shows the top matched catalog items, their cosine similarity, and the context block injected into the model.
-          </p>
+            <FrenchText text={"Last "} />{limit} <FrenchText text={" concierge turns that triggered semantic retrieval. Each trace shows the top matched catalog items, their cosine similarity, and the context block injected into the model."} /></p>
         </div>
         <Select value={String(limit)} onValueChange={(v) => setLimit(Number(v))}>
           <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {LIMITS.map((n) => <SelectItem key={n} value={String(n)}>{n} rows</SelectItem>)}
+            {LIMITS.map((n) => <SelectItem key={n} value={String(n)}>{n} <FrenchText text={" rows"} /></SelectItem>)}
           </SelectContent>
         </Select>
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Loading traces…</p>}
-      {error && <p className="text-sm text-destructive">Failed to load traces: {(error as Error).message}</p>}
+      {isLoading && <p className="text-sm text-muted-foreground"><FrenchText text={"Loading traces…"} /></p>}
+      {error && <p className="text-sm text-destructive"><FrenchText text={"Failed to load traces: "} />{(error as Error).message}</p>}
       {!isLoading && !error && (traces?.length ?? 0) === 0 && (
         <Card className="p-8 text-center text-sm text-muted-foreground">
-          No traces yet. Once a trade user asks the concierge a catalog-aware question, retrieval traces will appear here.
-        </Card>
+          <FrenchText text={"No traces yet. Once a trade user asks the concierge a catalog-aware question, retrieval traces will appear here."} /></Card>
       )}
 
       <div className="space-y-3">
@@ -105,15 +103,14 @@ export default function TradeRagDebug() {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <Badge variant="outline" className={simColor(t.top_similarity)}>
-                      top {fmtSim(t.top_similarity)}
+                      <FrenchText text={"top "} />{fmtSim(t.top_similarity)}
                     </Badge>
-                    <Badge variant="secondary">{t.match_count} matches</Badge>
+                    <Badge variant="secondary">{t.match_count} <FrenchText text={" matches"} /></Badge>
                     {t.used_in_answer ? (
                       <Badge className="bg-primary/10 text-primary hover:bg-primary/10">
-                        <Sparkles className="w-3 h-3 mr-1" /> used in answer
-                      </Badge>
+                        <Sparkles className="w-3 h-3 mr-1" /> <FrenchText text={" used in answer"} /></Badge>
                     ) : (
-                      <Badge variant="outline">retrieved, not injected</Badge>
+                      <Badge variant="outline"><FrenchText text={"retrieved, not injected"} /></Badge>
                     )}
                     <span className="text-xs text-muted-foreground ml-auto">
                       {format(new Date(t.created_at), "MMM d, HH:mm:ss")}
@@ -121,7 +118,7 @@ export default function TradeRagDebug() {
                   </div>
                   <p className="text-sm font-medium truncate">{t.query}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    user: {t.user_id ? `${t.user_id.slice(0, 8)}…` : "—"}
+                    <FrenchText text={"user: "} />{t.user_id ? `${t.user_id.slice(0, 8)}…` : "—"}
                   </p>
                 </div>
               </button>
@@ -130,8 +127,7 @@ export default function TradeRagDebug() {
                 <div className="mt-4 pl-7 space-y-4">
                   <div>
                     <h3 className="text-xs uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1">
-                      <Database className="w-3 h-3" /> Top matches
-                    </h3>
+                      <Database className="w-3 h-3" /> <FrenchText text={" Top matches"} /></h3>
                     <div className="space-y-1">
                       {t.matches.map((m, i) => (
                         <div key={`${m.id}-${i}`} className="flex items-start gap-3 text-sm py-1.5 border-b border-border/40 last:border-0">
@@ -155,8 +151,7 @@ export default function TradeRagDebug() {
                   {t.context_text && (
                     <div>
                       <h3 className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                        Injected context
-                      </h3>
+                        <FrenchText text={"Injected context"} /></h3>
                       <pre className="text-xs bg-muted/50 rounded p-3 whitespace-pre-wrap font-mono max-h-80 overflow-auto">
                         {t.context_text}
                       </pre>

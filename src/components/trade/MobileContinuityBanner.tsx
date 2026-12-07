@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Smartphone, X } from "lucide-react";
 import { MobileHandoffDialog } from "./MobileHandoffDialog";
@@ -14,6 +15,7 @@ const HITS_THRESHOLD = 3;
  * a mobile visit (which writes the "seen" flag).
  */
 export function MobileContinuityBanner() {
+  const frenchCopy = useFrenchCopy();
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -55,19 +57,16 @@ export function MobileContinuityBanner() {
         </span>
         <div className="flex-1 min-w-0">
           <p className="trade-micro-label font-body text-muted-foreground">
-            Desktop &rarr; Mobile
-          </p>
+            <FrenchText text={"Desktop &rarr; Mobile"} /></p>
           <p className="font-body text-sm text-foreground leading-snug mt-0.5">
-            Presenting to clients on-site?{" "}
+            <FrenchText text={"Presenting to clients on-site?"} />{" "}
             <button onClick={() => setOpen(true)} className="underline underline-offset-2 hover:opacity-80">
-              Scan this code with your mobile device
-            </button>{" "}
-            to install the Maison Affluency companion app for offline portfolio access.
-          </p>
+              <FrenchText text={"Scan this code with your mobile device"} /></button>{" "}
+            <FrenchText text={"to install the Maison Affluency companion app for offline portfolio access."} /></p>
         </div>
         <button
           onClick={dismiss}
-          aria-label="Dismiss"
+          aria-label={frenchCopy("Dismiss")}
           className="shrink-0 p-1 hover:opacity-60"
         >
           <X className="h-4 w-4 text-muted-foreground" />

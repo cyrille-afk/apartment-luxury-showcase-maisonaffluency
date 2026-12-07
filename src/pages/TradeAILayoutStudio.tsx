@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createPortal } from "react-dom";
@@ -76,7 +78,7 @@ const stockLabel = (s: string | null) => (s ? s.replace(/_/g, " ").replace(/^./,
 const eur = (n: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 const FurniturePlaceholders = ({ count }: { count: number }) => (
   <div role="status" aria-label="Loading furniture details" aria-live="polite" className="space-y-3 py-2">
-    <p className="text-xs text-muted-foreground">Loading furniture details…</p>
+    <p className="text-xs text-muted-foreground"><FrenchText text={"Loading furniture details…"} /></p>
     {Array.from({ length: count }, (_, i) => <div key={i} className="flex items-start justify-between gap-3 py-1">
       <div className="min-w-0 flex-1 space-y-2"><Skeleton className="h-3 w-4/5" /><Skeleton className="h-2 w-1/2" /></div>
       <Skeleton className="h-3 w-14 shrink-0" />
@@ -85,16 +87,18 @@ const FurniturePlaceholders = ({ count }: { count: number }) => (
 );
 const ClearanceWarning = ({ conflicts }: { conflicts: ClearanceConflict[] }) => (
   <div role="alert" className="border border-destructive/40 bg-destructive/5 p-2 text-xs text-destructive">
-    <p className="font-medium">May pass through {conflicts.length === 1 ? "1 object" : `${conflicts.length} objects`}:</p>
+    <p className="font-medium"><FrenchText text={"May pass through "} />{conflicts.length === 1 ? "1 object" : `${conflicts.length} objects`}:</p>
     <ul className="mt-1 space-y-0.5">
-      {conflicts.slice(0, 5).map((c, i) => <li key={i}>{c.label} · {c.fromPct === c.toPct ? `${c.fromPct}%` : `${c.fromPct}–${c.toPct}%`} along the path</li>)}
+      {conflicts.slice(0, 5).map((c, i) => <li key={i}>{c.label} · {c.fromPct === c.toPct ? `${c.fromPct}%` : `${c.fromPct}–${c.toPct}%`} <FrenchText text={" along the path"} /></li>)}
     </ul>
-    <p className="mt-1 text-muted-foreground">Raise or move nearby points to clear it.</p>
+    <p className="mt-1 text-muted-foreground"><FrenchText text={"Raise or move nearby points to clear it."} /></p>
   </div>
 );
 
 /** `embedded` = Walkthrough & Video tab inside the Visualiser Sandbox workspace: mirrors the live Sandbox room. */
 const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const activeProject = useActiveProject();
   const { isAdmin } = useAuth();
   const publishToProposal = useServerFn(publishVisualiserToProposal);
@@ -161,7 +165,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
     try {
       const row = await saveLayout({ id: asNew ? undefined : current?.id, title, brief, scene, products: snapshotProducts(scene, catalogue), projectId: sharedProjectId });
       setCurrent(row);
-      toast.success("Layout saved");
+      toast.success(frenchCopy("Layout saved"));
       void markLayoutStage();
       void refreshSaved();
     } catch (e) {
@@ -216,7 +220,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
       await setShared(current.id, on);
       setCurrent({ ...current, is_shared: on });
       void refreshSaved();
-      if (on) { await navigator.clipboard?.writeText(shareUrl(current.share_token)).catch(() => {}); toast.success("Share link copied"); }
+      if (on) { await navigator.clipboard?.writeText(shareUrl(current.share_token)).catch(() => {}); toast.success(frenchCopy("Share link copied")); }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not update sharing");
     }
@@ -305,8 +309,8 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
     openDone.current = true;
     void latestProjectLayout(sharedProjectId).then((l) => {
       if (l) { openSaved(l); toast.success(`Opened "${l.title}"`); }
-      else toast.message("No saved layout for this project yet — generate one and save it.");
-    }).catch(() => toast.error("Could not open the saved layout"));
+      else toast.message(frenchCopy("No saved layout for this project yet — generate one and save it."));
+    }).catch(() => toast.error(frenchCopy("Could not open the saved layout")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, sharedProjectId, catLoading]);
 
@@ -404,7 +408,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         setScene(result.scene);
         setSkipped([]);
         setCuration(null);
-        toast.success("AI layout placed and checked");
+        toast.success(frenchCopy("AI layout placed and checked"));
       } else {
         setScene(fallback.scene);
         setSkipped(fallback.skipped);
@@ -565,7 +569,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
     if (mode === "text" && scene) {
       const nodes = nodesFromDescription(scene, customText ?? "");
       setAuthorNodes(nodes);
-      if (nodes.length < 2) { toast.error("Couldn't build a safe path from that description"); return; }
+      if (nodes.length < 2) { toast.error(frenchCopy("Couldn't build a safe path from that description")); return; }
       setAuthorMode("capture"); // review/refine the generated nodes in the capture panel
       toast.success(`Built ${nodes.length} viewpoints from your description — adjust, then save`);
       return;
@@ -667,8 +671,8 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
       }
       if (cancelled) return;
       window.history.replaceState(null, "", window.location.pathname);
-      if (granted) toast.success("Video Pass added — 1 credit ready");
-      else toast.info("Video Pass confirmation is pending. Your credit will appear when payment confirmation completes.");
+      if (granted) toast.success(frenchCopy("Video Pass added — 1 credit ready"));
+      else toast.info(frenchCopy("Video Pass confirmation is pending. Your credit will appear when payment confirmation completes."));
       await refreshVideoStatus();
     })();
     return () => { cancelled = true; };
@@ -688,16 +692,16 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
       } else if (video?.webkitEnterFullscreen) {
         video.webkitEnterFullscreen();
       } else {
-        toast.error("Fullscreen is unavailable in this browser. Open the page in a separate tab to try again.");
+        toast.error(frenchCopy("Fullscreen is unavailable in this browser. Open the page in a separate tab to try again."));
       }
     } catch {
-      toast.error("Fullscreen was blocked. Open the page in a separate tab to try again.");
+      toast.error(frenchCopy("Fullscreen was blocked. Open the page in a separate tab to try again."));
     }
   };
   const exitVideoFullscreen = async () => {
     if (document.fullscreenElement !== videoContainerRef.current) return;
     try { await document.exitFullscreen(); }
-    catch { toast.error("Could not exit fullscreen. Press Escape to return to the page."); }
+    catch { toast.error(frenchCopy("Could not exit fullscreen. Press Escape to return to the page.")); }
   };
   useEffect(() => {
     const onFullscreenChange = () => setVideoFullscreen(!!document.fullscreenElement && document.fullscreenElement === videoContainerRef.current);
@@ -878,7 +882,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
       const url = (data.outputs as (string | null)[] | null)?.find(Boolean) ?? undefined;
       const failure = data.state === "failed" ? (data.failure || "Render failed") : data.error;
       setVideoJob((j) => j && j.id === videoJob.id ? { ...j, state: data.state ?? j.state, url, failure } : j);
-      if (data.refunded) toast.error("Luma could not finish this render — your video credit has been refunded.");
+      if (data.refunded) toast.error(frenchCopy("Luma could not finish this render — your video credit has been refunded."));
       if (url || failure) void refreshVideoHistory();
     };
     const t = setInterval(tick, 5000); void tick();
@@ -930,44 +934,43 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
 
       <aside className={cn("space-y-6 border border-border bg-card p-6", exploring && "hidden")}>
         <div>
-          <p className={micro}>AI Ingestion</p>
-          <h1 className="mt-1 font-serif text-2xl">{embedded ? "Walkthrough & Video" : "Curated Room Layout"}</h1>{embedded && <p className="mt-1 text-xs text-muted-foreground">Live Sandbox room — pieces, positions and finishes as arranged.</p>}
+          <p className={micro}><FrenchText text={"AI Ingestion"} /></p>
+          <h1 className="mt-1 font-serif text-2xl">{embedded ? frenchCopy("Walkthrough & Video") : frenchCopy("Curated Room Layout")}</h1>{embedded && <p className="mt-1 text-xs text-muted-foreground"><FrenchText text={"Live Sandbox room — pieces, positions and finishes as arranged."} /></p>}
           <p className="mt-1 text-xs text-muted-foreground">
-            {catLoading ? "Loading live catalogue prices…" : catError ? `Prices unavailable: ${catError}` : `Live RRPs · ${catalogue.filter((c) => c.glbUrl).length} 3D-ready pieces across all makers`}
+            {catLoading ? frenchCopy("Loading live catalogue prices…") : catError ? frenchTemplate("Prices unavailable: __MA_VALUE_0__", [catError]) : frenchTemplate("Live RRPs · __MA_VALUE_0__ 3D-ready pieces across all makers", [catalogue.filter((c) => c.glbUrl).length])}
           </p>
           <Button variant="ghost" size="sm" className="mt-1 h-7 px-2 text-xs" onClick={() => void loadCatalogue()} disabled={catLoading}>
-            <RefreshCw className={`mr-1 h-3 w-3 ${catLoading ? "animate-spin" : ""}`} /> Refresh prices
-          </Button>
+            <RefreshCw className={`mr-1 h-3 w-3 ${catLoading ? "animate-spin" : ""}`} /> <FrenchText text={" Refresh prices"} /></Button>
         </div>
 
         <section className="space-y-3">
-          <p className={micro}>Brief criteria</p>
+          <p className={micro}><FrenchText text={"Brief criteria"} /></p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-xs">Room</Label>
+              <Label className="text-xs"><FrenchText text={"Room"} /></Label>
               <Select value={brief.roomType} onValueChange={(v) => setBrief((b) => ({ ...b, roomType: v as LayoutBrief["roomType"] }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="living">Living</SelectItem>
-                  <SelectItem value="lounge">Lounge</SelectItem>
-                  <SelectItem value="salon">Salon</SelectItem>
+                  <SelectItem value="living"><FrenchText text={"Living"} /></SelectItem>
+                  <SelectItem value="lounge"><FrenchText text={"Lounge"} /></SelectItem>
+                  <SelectItem value="salon"><FrenchText text={"Salon"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Style</Label>
+              <Label className="text-xs"><FrenchText text={"Style"} /></Label>
               <Select value={brief.style} onValueChange={(v) => setBrief((b) => ({ ...b, style: v as LayoutBrief["style"] }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="quiet-luxury">Quiet luxury</SelectItem>
-                  <SelectItem value="sculptural">Sculptural</SelectItem>
-                  <SelectItem value="warm-minimal">Warm minimal</SelectItem>
+                  <SelectItem value="quiet-luxury"><FrenchText text={"Quiet luxury"} /></SelectItem>
+                  <SelectItem value="sculptural"><FrenchText text={"Sculptural"} /></SelectItem>
+                  <SelectItem value="warm-minimal"><FrenchText text={"Warm minimal"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
           <div>
-            <Label className="text-xs">Total budget (EUR)</Label>
+            <Label className="text-xs"><FrenchText text={"Total budget (EUR)"} /></Label>
             <Input type="number" min={5000} step={1000} value={brief.totalBudget}
               onChange={(e) => setBrief((b) => ({ ...b, totalBudget: Math.max(0, Number(e.target.value) || 0) }))} />
           </div>
@@ -981,55 +984,53 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
           <Button className="w-full" onClick={canUseAiLayout(videoStatus) ? generateWithAI : generate} disabled={loading || aiLoading || curating || catLoading || !!catError}>
             {loading || aiLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-            {loading || aiLoading ? "Generating layout..." : "Generate Room Layout with AI"}
+            {loading || aiLoading ? frenchCopy("Generating layout...") : frenchCopy("Generate Room Layout with AI")}
           </Button>
           {!embedded && <Button variant="outline" className="w-full" onClick={openInVisualiser} disabled={detailsPending || !scene?.curatedAssets.length}>
-            <BoxIcon className="mr-2 h-4 w-4" />Open in Visualiser Sandbox
-          </Button>}
+            <BoxIcon className="mr-2 h-4 w-4" /><FrenchText text={"Open in Visualiser Sandbox"} /></Button>}
         </section>
 
         <section className="space-y-2">
-          <p className={micro}>Budget status</p>
+          <p className={micro}><FrenchText text={"Budget status"} /></p>
           <Progress value={detailsPending ? 0 : pct} />
           <dl className="grid grid-cols-3 gap-2 text-xs">
-            <div><dt className="text-muted-foreground">Budget</dt><dd>{eur(fin?.totalBudget ?? brief.totalBudget)}</dd></div>
-            <div><dt className="text-muted-foreground">Allocated</dt><dd>{detailsPending ? <Skeleton aria-label="Allocation pending" className="mt-1 h-3 w-14" /> : eur(fin?.allocatedSpend ?? 0)}</dd></div>
-            <div><dt className="text-muted-foreground">Buffer</dt><dd className={fin && fin.remainingBuffer < 0 ? "text-destructive" : ""}>{detailsPending ? <Skeleton aria-label="Buffer pending" className="mt-1 h-3 w-14" /> : eur(fin?.remainingBuffer ?? brief.totalBudget)}</dd></div>
+            <div><dt className="text-muted-foreground"><FrenchText text={"Budget"} /></dt><dd>{eur(fin?.totalBudget ?? brief.totalBudget)}</dd></div>
+            <div><dt className="text-muted-foreground"><FrenchText text={"Allocated"} /></dt><dd>{detailsPending ? <Skeleton aria-label={frenchCopy("Allocation pending")} className="mt-1 h-3 w-14" /> : eur(fin?.allocatedSpend ?? 0)}</dd></div>
+            <div><dt className="text-muted-foreground"><FrenchText text={"Buffer"} /></dt><dd className={fin && fin.remainingBuffer < 0 ? "text-destructive" : ""}>{detailsPending ? <Skeleton aria-label={frenchCopy("Buffer pending")} className="mt-1 h-3 w-14" /> : eur(fin?.remainingBuffer ?? brief.totalBudget)}</dd></div>
           </dl>
         </section>
 
         {scene && (
           <section className="space-y-2">
-            <p className={micro}>Save &amp; share</p>
-            <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Layout title" />
+            <p className={micro}><FrenchText text={"Save & share"} /></p>
+            <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={frenchCopy("Layout title")} />
             <div className="flex gap-2">
               <Button size="sm" variant="outline" className="flex-1" onClick={() => save()} disabled={saving || publishingProposal}>
-                {saving ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1 h-3.5 w-3.5" />}{current ? "Save changes" : "Save layout"}
+                {saving ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1 h-3.5 w-3.5" />}{current ? frenchCopy("Save changes") : frenchCopy("Save layout")}
               </Button>
-              {current && <Button size="sm" variant="ghost" onClick={() => save(true)} disabled={saving || publishingProposal}>Save as new</Button>}
+              {current && <Button size="sm" variant="ghost" onClick={() => save(true)} disabled={saving || publishingProposal}><FrenchText text={"Save as new"} /></Button>}
             </div>
             {activeProject?.linkedProposal && isAdmin && (
               <div className="space-y-1.5 border border-border bg-muted/30 p-3">
                 <Button size="sm" className="w-full" onClick={() => void saveAndPublishToProposal()} disabled={saving || publishingProposal}>
                   {publishingProposal ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1.5 h-3.5 w-3.5" />}
-                  Save &amp; Publish
-                </Button>
+                  <FrenchText text={"Save & Publish"} /></Button>
                 <p className="text-[11px] text-muted-foreground">
-                  Attaches the interactive 3D walkthrough link to Page 2 (Spatial Context) of {activeProject.linkedProposal.residenceName} ({activeProject.linkedProposal.tierName}).
+                  <FrenchText text={"Attaches the interactive 3D walkthrough link to Page 2 (Spatial Context) of "} />{activeProject.linkedProposal.residenceName} ({activeProject.linkedProposal.tierName}).
                 </p>
               </div>
             )}
             {current && (
               <div className="space-y-2 border border-border p-3">
                 <label className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5"><Link2 className="h-3.5 w-3.5" /> Read-only client link</span>
-                  <Switch checked={current.is_shared} onCheckedChange={toggleShare} aria-label="Share with client" />
+                  <span className="flex items-center gap-1.5"><Link2 className="h-3.5 w-3.5" /> <FrenchText text={" Read-only client link"} /></span>
+                  <Switch checked={current.is_shared} onCheckedChange={toggleShare} aria-label={frenchCopy("Share with client")} />
                 </label>
                 {current.is_shared && (
                   <div className="flex items-center gap-2">
                     <Input readOnly value={shareUrl(current.share_token)} className="h-8 text-xs" />
-                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Copy link"
-                      onClick={() => navigator.clipboard?.writeText(shareUrl(current.share_token)).then(() => toast.success("Link copied"))}>
+                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={frenchCopy("Copy link")}
+                      onClick={() => navigator.clipboard?.writeText(shareUrl(current.share_token)).then(() => toast.success(frenchCopy("Link copied")))}>
                       <Copy className="h-3.5 w-3.5" />
                     </Button>
                   </div>
@@ -1041,15 +1042,15 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
 
         {saved.length > 0 && (
           <section className="space-y-1">
-            <p className={micro}>Saved layouts ({saved.length})</p>
+            <p className={micro}><FrenchText text={"Saved layouts ("} />{saved.length})</p>
             <ul className="divide-y divide-border text-xs">
               {saved.map((l) => (
                 <li key={l.id} className="flex items-center gap-2 py-1.5">
                   <button className="flex-1 truncate text-left hover:underline" onClick={() => openSaved(l)}>
                     {l.title}{current?.id === l.id ? " ·" : ""}
                   </button>
-                  {l.is_shared && <Link2 className="h-3 w-3 text-muted-foreground" aria-label="Shared" />}
-                  <button aria-label="Delete layout" onClick={() => removeSaved(l)} className="text-muted-foreground hover:text-foreground"><Trash2 className="h-3.5 w-3.5" /></button>
+                  {l.is_shared && <Link2 className="h-3 w-3 text-muted-foreground" aria-label={frenchCopy("Shared")} />}
+                  <button aria-label={frenchCopy("Delete layout")} onClick={() => removeSaved(l)} className="text-muted-foreground hover:text-foreground"><Trash2 className="h-3.5 w-3.5" /></button>
                 </li>
               ))}
             </ul>
@@ -1059,10 +1060,10 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         {scene && (
           <section className="space-y-1">
             <div className="flex items-center justify-between">
-              <p className={micro}>Curated pieces ({scene.curatedAssets.length})</p>
+              <p className={micro}><FrenchText text={"Curated pieces ("} />{scene.curatedAssets.length})</p>
               <div className="flex items-center gap-3">
                 <button type="button" disabled={detailsPending || compareIds.length < 2} className="text-xs underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50"
-                  onClick={() => setCompareOpen(true)}>Compare selected ({compareIds.length})</button>
+                  onClick={() => setCompareOpen(true)}><FrenchText text={"Compare selected ("} />{compareIds.length})</button>
                 <button type="button" disabled={detailsPending || !scene.curatedAssets.length} className="text-xs underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50"
                   onClick={() => {
                     const rows = scene.curatedAssets.map((a) => {
@@ -1070,7 +1071,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                       return { name: item?.name ?? a.sku, manufacturer: item?.manufacturer ?? null, dimensions: item?.dimensions ?? null, priceEur: item?.price != null ? a.priceAtCuration : null, productUrl: item?.productUrl ? `https://www.maisonaffluency.com${item.productUrl}` : null };
                     });
                     downloadBlob(buildFurnishingSchedulePdf(rows, "Curated Room Layout"), "furnishing-schedule.pdf");
-                  }}>Export schedule PDF</button>
+                  }}><FrenchText text={"Export schedule PDF"} /></button>
                 <button type="button" disabled={detailsPending || !scene.curatedAssets.length} className="text-xs underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50"
                   onClick={() => {
                     const rows = scene.curatedAssets.map((a) => {
@@ -1078,19 +1079,19 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                       return { name: item?.name ?? a.sku, manufacturer: item?.manufacturer ?? null, dimensions: item?.dimensions ?? null, priceEur: item?.price != null ? a.priceAtCuration : null, productUrl: item?.publicProductUrl ? `https://www.maisonaffluency.com${item.publicProductUrl}` : null };
                     });
                     setClientPreviewRows(rows);
-                  }}>Preview client PDF</button>
-                <ClientSchedulePreview rows={clientPreviewRows} title="Curated Room Layout" open={!!clientPreviewRows} onOpenChange={(v) => { if (!v) setClientPreviewRows(null); }} />
+                  }}><FrenchText text={"Preview client PDF"} /></button>
+                <ClientSchedulePreview rows={clientPreviewRows} title={frenchCopy("Curated Room Layout")} open={!!clientPreviewRows} onOpenChange={(v) => { if (!v) setClientPreviewRows(null); }} />
               </div>
             </div>
             {detailsPending ? <FurniturePlaceholders count={scene.curatedAssets.length} /> : <ul className="divide-y divide-border text-xs">
               {scene.curatedAssets.map((a, i) => {
                 const item = byId.get(a.componentId);
                 const options = catalogue.filter((c) => c.role === item?.role && c.available && c.price != null);
-                if (!item?.name) return <li key={`${a.componentId}-${i}`} className="py-2 text-muted-foreground">Furniture details unavailable</li>;
+                if (!item?.name) return <li key={`${a.componentId}-${i}`} className="py-2 text-muted-foreground"><FrenchText text={"Furniture details unavailable"} /></li>;
                 return (
                   <li key={`${a.componentId}-${i}`} className="py-2">
                     <div className="flex items-center gap-2">
-                      <input type="checkbox" aria-label={`Compare ${item?.name ?? a.sku}`} className="h-3.5 w-3.5 shrink-0 accent-primary"
+                      <input type="checkbox" aria-label={frenchTemplate("Compare __MA_VALUE_0__", [item?.name ?? a.sku])} className="h-3.5 w-3.5 shrink-0 accent-primary"
                         checked={compareIds.includes(`ai-${i}-${a.sku}`)}
                         onChange={(e) => setCompareIds((ids) => e.target.checked ? [...ids, `ai-${i}-${a.sku}`] : ids.filter((id) => id !== `ai-${i}-${a.sku}`))} />
                       <Select value={a.componentId} onValueChange={(v) => swapAsset(i, v)}>
@@ -1101,17 +1102,17 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                           ))}
                         </SelectContent>
                       </Select>
-                      <span className="w-20 text-right">{item?.price != null ? eur(a.priceAtCuration) : "Price upon Request"}</span>
-                      <button aria-label="Remove piece" onClick={() => removeAsset(i)} className="text-muted-foreground hover:text-foreground"><X className="h-3.5 w-3.5" /></button>
+                      <span className="w-20 text-right">{item?.price != null ? eur(a.priceAtCuration) : frenchCopy("Price upon Request")}</span>
+                      <button aria-label={frenchCopy("Remove piece")} onClick={() => removeAsset(i)} className="text-muted-foreground hover:text-foreground"><X className="h-3.5 w-3.5" /></button>
                     </div>
                     <p className={`mt-0.5 ${item && !item.available ? "text-destructive" : "text-muted-foreground"}`}>
-                      {!item ? "Not in live catalogue" : !item.available ? "No longer available" : item.leadWeeks ? `${stockLabel(item.stockStatus)} · ${item.leadWeeks[0]}–${item.leadWeeks[1]} weeks` : stockLabel(item.stockStatus)}
+                      {!item ? frenchCopy("Not in live catalogue") : !item.available ? frenchCopy("No longer available") : item.leadWeeks ? frenchTemplate("__MA_VALUE_0__ · __MA_VALUE_1__–__MA_VALUE_2__ weeks", [stockLabel(item.stockStatus), item.leadWeeks[0], item.leadWeeks[1]]) : stockLabel(item.stockStatus)}
                     </p>
                   </li>
                 );
               })}
             </ul>}
-            {skipped.length > 0 && <p className="pt-1 text-xs text-muted-foreground">Skipped: {skipped.join(", ")}</p>}
+            {skipped.length > 0 && <p className="pt-1 text-xs text-muted-foreground"><FrenchText text={"Skipped: "} />{skipped.join(", ")}</p>}
           </section>
         )}
       </aside>
@@ -1120,7 +1121,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         {roomPending && (
           <div role="status" aria-live="polite" className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-background text-foreground">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
-            <p className="font-display text-lg">{aiLoading ? "Arranging your room…" : curating ? "Curating your selection…" : loading ? "Preparing your room…" : "Loading your catalogue…"}</p>
+            <p className="font-display text-lg">{aiLoading ? frenchCopy("Arranging your room…") : curating ? frenchCopy("Curating your selection…") : loading ? frenchCopy("Preparing your room…") : frenchCopy("Loading your catalogue…")}</p>
           </div>
         )}
         {layoutError && <div role="alert" className="absolute left-4 right-4 top-4 z-30 border border-destructive/40 bg-background p-4 text-sm text-destructive">{layoutError}</div>}
@@ -1142,10 +1143,10 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
           <div className={cn("absolute inset-x-3 top-3 z-10 flex flex-wrap justify-end gap-2", (exploring || roomPending) && "hidden")}>
             <Button size="sm" variant="outline" disabled={!scene.curatedAssets.length || !!authorMode || dragging || loading || aiLoading || curating || catLoading}
               onClick={() => {
-                if (!walkViewpoint(scene, "entrance")) { toast.message("There is no clear standing space in this room."); return; }
+                if (!walkViewpoint(scene, "entrance")) { toast.message(frenchCopy("There is no clear standing space in this room.")); return; }
                 stopWalk(); setSelectedId(null); setCompareOpen(false);
                 setExploreView(v => ({ id: v.id + 1, view: "entrance" })); setExploring(true);
-              }}><Footprints className="mr-1.5 h-3.5 w-3.5" />Explore in 3D</Button>
+              }}><Footprints className="mr-1.5 h-3.5 w-3.5" /><FrenchText text={"Explore in 3D"} /></Button>
             <RoomCameraPresets value={cameraView} onChange={setCameraView} disabled={walkActive || !!authorMode || dragging}
               pieces={scene.curatedAssets.map((a, i) => ({ id: `ai-${i}-${a.sku}`, name: byId.get(a.componentId)?.name ?? "Furniture details unavailable" }))} />
             <Select value={activeCustomId ? `custom:${activeCustomId}` : walkPreset} onValueChange={(value) => {
@@ -1153,41 +1154,38 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
               const preset = CINEMATIC_PRESETS.find((p) => p.value === value);
               if (preset) { setActiveCustomId(null); setWalkPreset(preset.value); }
             }}>
-              <SelectTrigger aria-label="Camera path preset" className="h-9 w-[200px] bg-background text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={frenchCopy("Camera path preset")} className="h-9 w-[200px] bg-background text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {CINEMATIC_PRESETS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
-                {customPaths.map((p) => <SelectItem key={`${p.source}-${p.id}`} value={`custom:${p.id}`}>{p.name} · {p.source === "layout" ? "layout" : p.source === "account" ? "library" : "browser"}</SelectItem>)}
+                {customPaths.map((p) => <SelectItem key={`${p.source}-${p.id}`} value={`custom:${p.id}`}>{p.name} · {p.source === "layout" ? frenchCopy("layout") : p.source === "account" ? frenchCopy("library") : frenchCopy("browser")}</SelectItem>)}
               </SelectContent>
             </Select>
             <Button size="sm" variant="secondary" onClick={() => setBuilderOpen(true)} disabled={walkActive || !!authorMode}>
-              <Plus className="mr-1.5 h-3.5 w-3.5" />Custom path
-            </Button>
+              <Plus className="mr-1.5 h-3.5 w-3.5" /><FrenchText text={"Custom path"} /></Button>
             <Button size="sm" variant="secondary" onClick={walkActive ? stopWalk : startWalk} disabled={!cinematic || !!authorMode}>
-              <Film className="mr-1.5 h-3.5 w-3.5" />{walkActive ? "Stop walkthrough" : "Preview Walkthrough Animation"}
+              <Film className="mr-1.5 h-3.5 w-3.5" />{walkActive ? frenchCopy("Stop walkthrough") : frenchCopy("Preview Walkthrough Animation")}
             </Button>
             <Select value={videoQuality} onValueChange={(v) => { const q = v === "540p" || v === "1080p" ? v : "720p"; setVideoQuality(q); localStorage.setItem("ma_video_quality", q); }}>
-              <SelectTrigger aria-label="Video quality" className="h-9 w-[190px] bg-background text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={frenchCopy("Video quality")} className="h-9 w-[190px] bg-background text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {VIDEO_QUALITY_OPTIONS.map((q) => (
                   <SelectItem key={q.value} value={q.value}>
                     <span className="flex w-full items-center justify-between gap-3">
                       <span>{q.label}</span>
-                      <span className="text-[10px] text-muted-foreground">est. {q.eta} · {q.cost}</span>
+                      <span className="text-[10px] text-muted-foreground"><FrenchText text={"est. "} />{q.eta} · {q.cost}</span>
                     </span>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Button size="sm" variant="secondary" onClick={exportVideo} disabled={!cinematic || exporting}>
-              {exporting ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : videoLocked ? <Lock className="mr-1.5 h-3.5 w-3.5" /> : <Clapperboard className="mr-1.5 h-3.5 w-3.5" />}Generate Walkthrough Video
-              {videoStatus?.unlimited && <span className="ml-2 border border-border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.14em]">Cinematic HD Render</span>}
-              {videoStatus && !videoStatus.unlimited && videoStatus.allowed && <span className="ml-2 text-[10px] text-muted-foreground">{videoStatus.goldIncludedLeft > 0 ? "1 included this month" : `${videoStatus.balance} credit${videoStatus.balance === 1 ? "" : "s"}`}</span>}
+              {exporting ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : videoLocked ? <Lock className="mr-1.5 h-3.5 w-3.5" /> : <Clapperboard className="mr-1.5 h-3.5 w-3.5" />}<FrenchText text={"Generate Walkthrough Video"} />{videoStatus?.unlimited && <span className="ml-2 border border-border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.14em]"><FrenchText text={"Cinematic HD Render"} /></span>}
+              {videoStatus && !videoStatus.unlimited && videoStatus.allowed && <span className="ml-2 text-[10px] text-muted-foreground">{videoStatus.goldIncludedLeft > 0 ? frenchCopy("1 included this month") : frenchTemplate("__MA_VALUE_0__ credit__MA_VALUE_1__", [videoStatus.balance, videoStatus.balance === 1 ? "" : "s"])}</span>}
             </Button>
             {looksChanged && <div role="status" className="flex w-full flex-wrap items-center justify-between gap-2 border border-border bg-muted/40 px-3 py-2 text-xs">
-              <span className="text-muted-foreground">Fabrics or finishes have changed since your last video.</span>
+              <span className="text-muted-foreground"><FrenchText text={"Fabrics or finishes have changed since your last video."} /></span>
               <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={exportVideo} disabled={!cinematic || exporting}>
-                <RefreshCw className="mr-1.5 h-3 w-3" />Regenerate with latest finishes
-              </Button>
+                <RefreshCw className="mr-1.5 h-3 w-3" /><FrenchText text={"Regenerate with latest finishes"} /></Button>
             </div>}
             <VideoUnlockModal open={unlockOpen} onOpenChange={setUnlockOpen} balance={videoStatus?.balance ?? 0} onUseCredit={() => void runVideo()} />
             {videoJob && (() => {
@@ -1198,11 +1196,11 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                     <div className="flex w-full flex-wrap items-center justify-end gap-2">
                       {!videoFullscreen && <Button size="sm" variant="outline" aria-pressed={wide} onClick={swapVideoSize}>
                         {wide ? <Minimize2 className="mr-1.5 h-3.5 w-3.5" /> : <Maximize2 className="mr-1.5 h-3.5 w-3.5" />}
-                        {wide ? "Return to panel size" : "Expand to full width"}
+                        {wide ? frenchCopy("Return to panel size") : frenchCopy("Expand to full width")}
                       </Button>}
                       <Button size="sm" variant="outline" aria-pressed={videoFullscreen} onClick={() => void (videoFullscreen ? exitVideoFullscreen() : enterVideoFullscreen())}>
                         {videoFullscreen ? <X className="mr-1.5 h-3.5 w-3.5" /> : <Fullscreen className="mr-1.5 h-3.5 w-3.5" />}
-                        {videoFullscreen ? "Return to page" : "Enter fullscreen"}
+                        {videoFullscreen ? frenchCopy("Return to page") : frenchCopy("Enter fullscreen")}
                       </Button>
                     </div>
                   )}
@@ -1211,45 +1209,43 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                       <video ref={videoRef} src={videoJob.url} controls playsInline
                         onLoadedMetadata={(e) => restoreVideoPosition(e.currentTarget)}
                         className={videoFullscreen ? "min-h-0 w-full flex-1 object-contain" : wide ? "h-auto max-h-[80vh] w-full bg-background" : "h-auto w-full"} />
-                      <a href={videoJob.url} target="_blank" rel="noreferrer" className="mt-2 inline-block underline">Download video</a>
+                      <a href={videoJob.url} target="_blank" rel="noreferrer" className="mt-2 inline-block underline"><FrenchText text={"Download video"} /></a>
                     </>
                   ) : videoJob.failure ? (
-                    <p className="text-destructive">Render failed: {videoJob.failure}</p>
+                    <p className="text-destructive"><FrenchText text={"Render failed: "} />{videoJob.failure}</p>
                   ) : videoJob.state === "test" ? (
-                    <p className="text-muted-foreground">Test render queued — no real video is produced by the test service.</p>
+                    <p className="text-muted-foreground"><FrenchText text={"Test render queued — no real video is produced by the test service."} /></p>
                   ) : (
-                    <p className="flex items-center text-muted-foreground"><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />Rendering walkthrough ({videoJob.state})… usually under a minute.</p>
+                    <p className="flex items-center text-muted-foreground"><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /><FrenchText text={"Rendering walkthrough ("} />{videoJob.state}<FrenchText text={")… usually under a minute."} /></p>
                   )}
                 </>
               );
               return wide
                 ? createPortal(
-                  <div ref={videoContainerRef} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/95 p-4 [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:bg-background" aria-label="Walkthrough video">
+                  <div ref={videoContainerRef} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/95 p-4 [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:bg-background" aria-label={frenchCopy("Walkthrough video")}>
                     {inner}
                   </div>, document.body)
-                : <div ref={videoContainerRef} className="w-full basis-full border border-border p-3 text-xs [&:fullscreen]:flex [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:flex-col [&:fullscreen]:gap-3 [&:fullscreen]:border-0 [&:fullscreen]:bg-background" aria-label="Walkthrough video">{inner}</div>;
+                : <div ref={videoContainerRef} className="w-full basis-full border border-border p-3 text-xs [&:fullscreen]:flex [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:flex-col [&:fullscreen]:gap-3 [&:fullscreen]:border-0 [&:fullscreen]:bg-background" aria-label={frenchCopy("Walkthrough video")}>{inner}</div>;
             })()}
             {videoHistory.length > 0 && (
-              <div className="w-full basis-full border border-border p-3 text-xs" aria-label="Walkthrough video history">
+              <div className="w-full basis-full border border-border p-3 text-xs" aria-label={frenchCopy("Walkthrough video history")}>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">Previous walkthrough videos</p>
+                  <p className="font-medium"><FrenchText text={"Previous walkthrough videos"} /></p>
                   <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-1.5 text-muted-foreground" aria-label="Filter renders by month">
-                      Month
-                      <select
+                    <label className="flex items-center gap-1.5 text-muted-foreground" aria-label={frenchCopy("Filter renders by month")}>
+                      <FrenchText text={"Month"} /><select
                         className="border border-border bg-background px-1 py-0.5 text-foreground"
                         value={activeVideoHistoryMonth}
                         onChange={(e) => updateVideoHistoryMonth(e.target.value)}
                       >
-                        <option value={VIDEO_RENDER_MONTH_ALL}>All months</option>
+                        <option value={VIDEO_RENDER_MONTH_ALL}><FrenchText text={"All months"} /></option>
                         {videoHistoryMonthOptions.map((m) => (
                           <option key={m.monthKey} value={m.monthKey}>{m.label}</option>
                         ))}
                       </select>
                     </label>
-                    <label className="flex items-center gap-1.5 text-muted-foreground" aria-label="Overrun warning threshold">
-                      Warn when over estimate by
-                      <input
+                    <label className="flex items-center gap-1.5 text-muted-foreground" aria-label={frenchCopy("Overrun warning threshold")}>
+                      <FrenchText text={"Warn when over estimate by"} /><input
                         type="number"
                         min={0}
                         step={5}
@@ -1262,26 +1258,26 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                   </div>
                 </div>
                 {videoRenderSummary.billedCount > 0 && (
-                  <p className="mb-2 text-muted-foreground" aria-label="Walkthrough render cost summary">
+                  <p className="mb-2 text-muted-foreground" aria-label={frenchCopy("Walkthrough render cost summary")}>
                     {activeVideoHistoryLabel && (
                       <>
                         <span className="text-foreground">{activeVideoHistoryLabel}</span>
                         {" · "}
                       </>
                     )}
-                    {videoRenderSummary.billedCount} billed render{videoRenderSummary.billedCount === 1 ? "" : "s"}
-                    {" · total "}
+                    {videoRenderSummary.billedCount} <FrenchText text={" billed render"} />{videoRenderSummary.billedCount === 1 ? "" : "s"}
+                    {frenchCopy(" · total ")}
                     <span className="text-foreground">{formatUsdCents(videoRenderSummary.totalCostCents)}</span>
-                    {" · average "}
+                    {frenchCopy(" · average ")}
                     <span className="text-foreground">{formatUsdCents(videoRenderSummary.averageCostCents ?? 0)}</span>
-                    {" per render"}
+                    {frenchCopy(" per render")}
                     {videoRenderSummary.unbilledCount > 0
-                      ? ` · ${videoRenderSummary.unbilledCount} render${videoRenderSummary.unbilledCount === 1 ? "" : "s"} with no recorded cost`
+                      ? frenchTemplate(" · __MA_VALUE_0__ render__MA_VALUE_1__ with no recorded cost", [videoRenderSummary.unbilledCount, videoRenderSummary.unbilledCount === 1 ? "" : "s"])
                       : ""}
                   </p>
                 )}
                 {activeVideoHistoryMonth === VIDEO_RENDER_MONTH_ALL && videoChartSeries.length > 0 && (
-                  <div className="mb-2 h-44 w-full" aria-label="Monthly render counts and billed costs chart">
+                  <div className="mb-2 h-44 w-full" aria-label={frenchCopy("Monthly render counts and billed costs chart")}>
                     <ResponsiveContainer width="100%" height="100%">
                       <ComposedChart data={videoChartSeries} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
                         <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
@@ -1300,28 +1296,28 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                   </div>
                 )}
                 {activeVideoHistoryMonth === VIDEO_RENDER_MONTH_ALL && videoMonthlyBreakdown.length > 0 && (
-                  <ul className="mb-2 space-y-0.5 text-muted-foreground" aria-label="Monthly billed render costs">
+                  <ul className="mb-2 space-y-0.5 text-muted-foreground" aria-label={frenchCopy("Monthly billed render costs")}>
                     {videoMonthlyBreakdown.map((m) => (
                       <li key={m.monthKey}>
                         {m.label}
                         {" — "}
                         <span className="text-foreground">{formatUsdCents(m.totalCostCents)}</span>
-                        {` across ${m.billedCount} render${m.billedCount === 1 ? "" : "s"}`}
+                        {frenchTemplate(" across __MA_VALUE_0__ render__MA_VALUE_1__", [m.billedCount, m.billedCount === 1 ? "" : "s"])}
                       </li>
                     ))}
                   </ul>
                 )}
                 {videoMonthComparison && (
-                  <p className="mb-2 text-muted-foreground" aria-label="Month-over-month render comparison">
-                    vs {videoMonthComparison.previousLabel}
+                  <p className="mb-2 text-muted-foreground" aria-label={frenchCopy("Month-over-month render comparison")}>
+                    <FrenchText text={"vs "} />{videoMonthComparison.previousLabel}
                     {": "}
-                    {videoMonthComparison.renderCount} render{videoMonthComparison.renderCount === 1 ? "" : "s"}
+                    {videoMonthComparison.renderCount} <FrenchText text={" render"} />{videoMonthComparison.renderCount === 1 ? "" : "s"}
                     {" ("}
                     <span className={videoMonthComparison.renderCountDelta > 0 ? "text-emerald-400" : videoMonthComparison.renderCountDelta < 0 ? "text-amber-400" : "text-foreground"}>
                       {videoMonthComparison.renderCountDelta > 0 ? "+" : videoMonthComparison.renderCountDelta < 0 ? "−" : "±"}
                       {Math.abs(videoMonthComparison.renderCountDelta)}
                     </span>
-                    {") · billed "}
+                    {frenchCopy(") · billed ")}
                     <span className="text-foreground">{formatUsdCents(videoMonthComparison.totalCostCents)}</span>
                     {videoMonthComparison.costCentsDelta !== null ? (
                       <>
@@ -1329,17 +1325,17 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                         <span className={videoMonthComparison.costCentsDelta > 0 ? "text-amber-400" : videoMonthComparison.costCentsDelta < 0 ? "text-emerald-400" : "text-foreground"}>
                           {formatUsdCentsDelta(videoMonthComparison.costCentsDelta)}
                         </span>
-                        {" vs "}
+                        {frenchCopy(" vs ")}
                         {formatUsdCents(videoMonthComparison.previousTotalCostCents)}
                         {")"}
                       </>
                     ) : (
-                      " · no renders in the previous month"
+                      frenchCopy(" · no renders in the previous month")
                     )}
                   </p>
                 )}
                 {videoHistoryFiltered.length === 0 ? (
-                  <p className="text-muted-foreground">No renders in {activeVideoHistoryLabel}.</p>
+                  <p className="text-muted-foreground"><FrenchText text={"No renders in "} />{activeVideoHistoryLabel}.</p>
                 ) : (
                 <ul className="space-y-1.5">
                   {videoHistoryFiltered.map((h) => (
@@ -1348,15 +1344,14 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                         {new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                         {h.quality ? ` · ${h.quality}` : ""}
                         {h.render_seconds != null ? ` · ${h.render_seconds}s` : ""}
-                        {videoRenderDelta(h).secondsDelta != null ? ` (${formatSecondsDelta(videoRenderDelta(h).secondsDelta!)} vs est.)` : ""}
+                        {videoRenderDelta(h).secondsDelta != null ? frenchTemplate(" (__MA_VALUE_0__ vs est.)", [formatSecondsDelta(videoRenderDelta(h).secondsDelta!)]) : ""}
                         {h.cost_usd != null ? ` · $${Number(h.cost_usd).toFixed(2)}` : ""}
-                        {videoRenderDelta(h).costCentsDelta != null ? ` (${formatUsdCentsDelta(videoRenderDelta(h).costCentsDelta!)} vs est.)` : ""}
+                        {videoRenderDelta(h).costCentsDelta != null ? frenchTemplate(" (__MA_VALUE_0__ vs est.)", [formatUsdCentsDelta(videoRenderDelta(h).costCentsDelta!)]) : ""}
                         {" — "}
-                        {h.video_url ? "Ready" : h.failure ? `Failed: ${h.failure}` : h.state}
+                        {h.video_url ? frenchCopy("Ready") : h.failure ? frenchTemplate("Failed: __MA_VALUE_0__", [h.failure]) : h.state}
                         {renderExceedsEstimate(h, overrunThresholdPct) && (
-                          <span className="ml-1.5 border border-amber-500/40 bg-amber-500/10 px-1 py-0.5 text-amber-600 dark:text-amber-400" aria-label="Overrun warning">
-                            ⚠ over estimate
-                          </span>
+                          <span className="ml-1.5 border border-amber-500/40 bg-amber-500/10 px-1 py-0.5 text-amber-600 dark:text-amber-400" aria-label={frenchCopy("Overrun warning")}>
+                            <FrenchText text={"⚠ over estimate"} /></span>
                         )}
                       </span>
                       {h.video_url && (
@@ -1366,28 +1361,26 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                             className="underline underline-offset-2 hover:text-foreground"
                             onClick={() => setVideoJob({ id: h.job_id, state: "completed", url: h.video_url ?? undefined })}
                           >
-                            Replay
-                          </button>
+                            <FrenchText text={"Replay"} /></button>
                           <button
                             type="button"
                             aria-pressed={videoCompareIds.includes(h.job_id)}
-                            aria-label={`Compare render from ${new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`}
+                            aria-label={frenchTemplate("Compare render from __MA_VALUE_0__", [new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })])}
                             className={`underline underline-offset-2 hover:text-foreground ${videoCompareIds.includes(h.job_id) ? "font-medium text-foreground" : ""}`}
                             onClick={() => toggleVideoCompare(h.job_id)}
                           >
-                            {videoCompareIds.includes(h.job_id) ? "Selected" : "Compare"}
+                            {videoCompareIds.includes(h.job_id) ? frenchCopy("Selected") : frenchCopy("Compare")}
                           </button>
                           {dashboardPreviewId === h.job_id ? (
-                            <span className="text-muted-foreground" aria-label="This render is shown in your dashboard card preview">Card preview</span>
+                            <span className="text-muted-foreground" aria-label={frenchCopy("This render is shown in your dashboard card preview")}><FrenchText text={"Card preview"} /></span>
                           ) : (
                             <button
                               type="button"
-                              aria-label={`Show render from ${new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} in your dashboard card preview`}
+                              aria-label={frenchTemplate("Show render from __MA_VALUE_0__ in your dashboard card preview", [new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })])}
                               className="underline underline-offset-2 hover:text-foreground"
                               onClick={() => chooseDashboardPreview(h.job_id)}
                             >
-                              Set as card preview
-                            </button>
+                              <FrenchText text={"Set as card preview"} /></button>
                           )}
                         </span>
                       )}
@@ -1396,20 +1389,18 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                 </ul>
                 )}
                 {compareItems.length === 2 && (
-                  <div className="mt-3 border-t border-border pt-3" aria-label="Walkthrough quality comparison">
+                  <div className="mt-3 border-t border-border pt-3" aria-label={frenchCopy("Walkthrough quality comparison")}>
                     <div className="mb-2 flex items-center justify-between">
-                      <p className="font-medium">Side-by-side comparison <span className="font-normal text-muted-foreground">— playback and seeking stay in sync</span></p>
+                      <p className="font-medium"><FrenchText text={"Side-by-side comparison "} /><span className="font-normal text-muted-foreground"><FrenchText text={"— playback and seeking stay in sync"} /></span></p>
                       <span className="flex items-center gap-3">
                         <button
                           type="button"
                           className="underline underline-offset-2 hover:text-foreground"
                           onClick={() => compareVideoRefs.current.forEach((v) => { if (v) { v.currentTime = 0; void v.play().catch(() => {}); } })}
                         >
-                          Restart both
-                        </button>
+                          <FrenchText text={"Restart both"} /></button>
                         <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => setVideoCompareIds([])}>
-                          Close comparison
-                        </button>
+                          <FrenchText text={"Close comparison"} /></button>
                       </span>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1422,7 +1413,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                               <span className="absolute right-1 top-1 flex gap-1">
                                 <button
                                   type="button"
-                                  aria-label={compareMuted[i] ? `Unmute ${q.label} video` : `Mute ${q.label} video`}
+                                  aria-label={compareMuted[i] ? frenchTemplate("Unmute __MA_VALUE_0__ video", [q.label]) : frenchTemplate("Mute __MA_VALUE_0__ video", [q.label])}
                                   className="border border-border bg-background/90 p-1.5 hover:bg-accent"
                                   onClick={() => toggleCompareMute(i)}
                                 >
@@ -1430,7 +1421,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                                 </button>
                                 <button
                                   type="button"
-                                  aria-label={`Fullscreen ${q.label} video`}
+                                  aria-label={frenchTemplate("Fullscreen __MA_VALUE_0__ video", [q.label])}
                                   className="border border-border bg-background/90 p-1.5 hover:bg-accent"
                                   onClick={() => toggleCompareFullscreen(i)}
                                 >
@@ -1439,16 +1430,15 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                               </span>
                             </div>
                             <figcaption className="text-muted-foreground">
-                              {q.label} · est. {q.eta} · {q.cost}
-                              {h.render_seconds != null ? ` · actual ${h.render_seconds}s` : ""}
-                              {videoRenderDelta(h).secondsDelta != null ? ` (${formatSecondsDelta(videoRenderDelta(h).secondsDelta!)} vs est.)` : ""}
-                              {h.cost_usd != null ? ` · billed $${Number(h.cost_usd).toFixed(2)}` : ""}
-                              {videoRenderDelta(h).costCentsDelta != null ? ` (${formatUsdCentsDelta(videoRenderDelta(h).costCentsDelta!)} vs est.)` : ""}
+                              {q.label} <FrenchText text={" · est. "} />{q.eta} · {q.cost}
+                              {h.render_seconds != null ? frenchTemplate(" · actual __MA_VALUE_0__s", [h.render_seconds]) : ""}
+                              {videoRenderDelta(h).secondsDelta != null ? frenchTemplate(" (__MA_VALUE_0__ vs est.)", [formatSecondsDelta(videoRenderDelta(h).secondsDelta!)]) : ""}
+                              {h.cost_usd != null ? frenchTemplate(" · billed $__MA_VALUE_0__", [Number(h.cost_usd).toFixed(2)]) : ""}
+                              {videoRenderDelta(h).costCentsDelta != null ? frenchTemplate(" (__MA_VALUE_0__ vs est.)", [formatUsdCentsDelta(videoRenderDelta(h).costCentsDelta!)]) : ""}
                               {" · "}{new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                               {renderExceedsEstimate(h, overrunThresholdPct) && (
-                                <span className="ml-1.5 border border-amber-500/40 bg-amber-500/10 px-1 py-0.5 text-amber-600 dark:text-amber-400" aria-label="Overrun warning">
-                                  ⚠ over estimate
-                                </span>
+                                <span className="ml-1.5 border border-amber-500/40 bg-amber-500/10 px-1 py-0.5 text-amber-600 dark:text-amber-400" aria-label={frenchCopy("Overrun warning")}>
+                                  <FrenchText text={"⚠ over estimate"} /></span>
                               )}
                             </figcaption>
                           </figure>
@@ -1458,12 +1448,10 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <label className="flex items-center gap-1.5">
                         <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={diffOn} onChange={(e) => setDiffOn(e.target.checked)} />
-                        Show difference overlay
-                      </label>
+                        <FrenchText text={"Show difference overlay"} /></label>
                       {diffOn && (
                         <label className="flex items-center gap-1.5 text-muted-foreground">
-                          Sensitivity
-                          <input type="range" min={5} max={80} value={85 - diffThreshold} onChange={(e) => setDiffThreshold(85 - Number(e.target.value))} aria-label="Difference sensitivity" />
+                          <FrenchText text={"Sensitivity"} /><input type="range" min={5} max={80} value={85 - diffThreshold} onChange={(e) => setDiffThreshold(85 - Number(e.target.value))} aria-label={frenchCopy("Difference sensitivity")} />
                         </label>
                       )}
                     </div>
@@ -1471,26 +1459,26 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                   </div>
                 )}
                 {compareItems.length === 1 && (
-                  <p className="mt-2 text-muted-foreground">Select one more ready render to compare side by side.</p>
+                  <p className="mt-2 text-muted-foreground"><FrenchText text={"Select one more ready render to compare side by side."} /></p>
                 )}
               </div>
             )}
             {(pathSyncStatus.lastSyncAt || pathSyncStatus.pendingRetry.length > 0) && (
               <div className="w-full space-y-1">
-                <p role="status" aria-label="Camera path sync status" className="flex w-full items-center justify-end gap-2 text-[11px] text-muted-foreground">
+                <p role="status" aria-label={frenchCopy("Camera path sync status")} className="flex w-full items-center justify-end gap-2 text-[11px] text-muted-foreground">
                   {pathSyncStatus.pendingRetry.length > 0 ? (
                     <>
-                      <span className="text-amber-600">{pathSyncStatus.pendingRetry.length} path{pathSyncStatus.pendingRetry.length > 1 ? "s" : ""} still need{pathSyncStatus.pendingRetry.length > 1 ? "" : "s"} syncing ({pathSyncStatus.pendingRetry.join(", ")})</span>
-                      <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => void loadCustomPaths()}>Retry now</button>
+                      <span className="text-amber-600">{pathSyncStatus.pendingRetry.length} <FrenchText text={" path"} />{pathSyncStatus.pendingRetry.length > 1 ? "s" : ""} <FrenchText text={" still need"} />{pathSyncStatus.pendingRetry.length > 1 ? "" : "s"} <FrenchText text={" syncing ("} />{pathSyncStatus.pendingRetry.join(", ")})</span>
+                      <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => void loadCustomPaths()}><FrenchText text={"Retry now"} /></button>
                     </>
                   ) : (
-                    <span>Camera paths synced {pathSyncStatus.lastSyncAt ? syncTimeAgo(pathSyncStatus.lastSyncAt) : ""}{pathSyncStatus.lastMoved > 0 ? ` · ${pathSyncStatus.lastMoved} uploaded` : ""}</span>
+                    <span><FrenchText text={"Camera paths synced "} />{pathSyncStatus.lastSyncAt ? syncTimeAgo(pathSyncStatus.lastSyncAt) : ""}{pathSyncStatus.lastMoved > 0 ? frenchTemplate(" · __MA_VALUE_0__ uploaded", [pathSyncStatus.lastMoved]) : ""}</span>
                   )}
                   {pathSyncHistory.length > 0 && (
-                    <button type="button" aria-expanded={syncHistoryOpen} aria-label="Camera path sync history"
+                    <button type="button" aria-expanded={syncHistoryOpen} aria-label={frenchCopy("Camera path sync history")}
                       className="underline underline-offset-2 hover:text-foreground"
                       onClick={() => setSyncHistoryOpen((v) => !v)}>
-                      {syncHistoryOpen ? "Hide history" : "History"}
+                      {syncHistoryOpen ? frenchCopy("Hide history") : frenchCopy("History")}
                     </button>
                   )}
                 </p>
@@ -1505,23 +1493,23 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                   );
                   return (
                     <div className="ml-auto w-fit space-y-1 text-right">
-                      <div role="group" aria-label="Filter sync history" className="flex items-center justify-end gap-2 text-[11px] text-muted-foreground">
+                      <div role="group" aria-label={frenchCopy("Filter sync history")} className="flex items-center justify-end gap-2 text-[11px] text-muted-foreground">
                         {opt("all", "All", pathSyncHistory.length)}
                         {opt("failed", "Failed", failed.length)}
                         {opt("ok", "Successful", ok.length)}
                       </div>
                       {shown.length > 0 ? (
-                        <ul aria-label="Recent camera path syncs" className="space-y-0.5 text-[11px] text-muted-foreground">
+                        <ul aria-label={frenchCopy("Recent camera path syncs")} className="space-y-0.5 text-[11px] text-muted-foreground">
                           {shown.map((e) => (
                             <li key={e.at}>
                               {syncTimeAgo(e.at)} — {e.failed.length > 0
-                                ? <span className="text-amber-600">{e.moved} synced, {e.failed.length} failed ({e.failed.join(", ")})</span>
-                                : <span>{e.moved > 0 ? `${e.moved} path${e.moved > 1 ? "s" : ""} synced` : "Up to date"}</span>}
+                                ? <span className="text-amber-600">{e.moved} <FrenchText text={" synced, "} />{e.failed.length} <FrenchText text={" failed ("} />{e.failed.join(", ")})</span>
+                                : <span>{e.moved > 0 ? frenchTemplate("__MA_VALUE_0__ path__MA_VALUE_1__ synced", [e.moved, e.moved > 1 ? "s" : ""]) : frenchCopy("Up to date")}</span>}
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-[11px] text-muted-foreground">No {syncHistoryFilter === "failed" ? "failed" : "successful"} syncs yet.</p>
+                        <p className="text-[11px] text-muted-foreground"><FrenchText text={"No "} />{syncHistoryFilter === "failed" ? frenchCopy("failed") : frenchCopy("successful")} <FrenchText text={" syncs yet."} /></p>
                       )}
                     </div>
                   );
@@ -1531,7 +1519,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
         )}
         {!scene && !loading && (
-          <Canvas frameloop="demand" dpr={[1, 1.5]} aria-label="Empty room grid">
+          <Canvas frameloop="demand" dpr={[1, 1.5]} aria-label={frenchCopy("Empty room grid")}>
             <PerspectiveCamera makeDefault fov={45} position={[brief.roomDimensions.width * 1.1, Math.max(brief.roomDimensions.width, brief.roomDimensions.length) * 1.1, brief.roomDimensions.length * 1.3]} />
             <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.05} />
             <ambientLight intensity={0.8} />
@@ -1541,7 +1529,7 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         {scene && !exploring && !roomPending && (
           <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 border border-border bg-background/95 px-3 py-2">
             <Switch id="curated-show-labels" checked={showLabels} onCheckedChange={setShowLabels} />
-            <Label htmlFor="curated-show-labels" className="text-xs">Show Labels</Label>
+            <Label htmlFor="curated-show-labels" className="text-xs"><FrenchText text={"Show Labels"} /></Label>
           </div>
         )}
         {scene && (
@@ -1571,31 +1559,30 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         {exploring && <RoomWalkthroughControls input={exploreInput} view={exploreView.view}
           onView={view => setExploreView(v => ({ id: v.id + 1, view }))} onExit={exitExplore} />}
         {authorMode && scene && (
-          <div role="group" aria-label="Custom path builder" className="absolute bottom-3 left-3 z-10 w-[300px] space-y-3 border border-border bg-background/95 p-3 text-xs shadow-sm">
-            <p className={micro}>{authorMode === "draw" ? "Draw on floor plan" : "Capture viewpoints"}</p>
-            <p className="text-muted-foreground">{authorMode === "draw" ? "Click the floor to drop points. Each new point uses the height below." : "Frame the view, then add it. The camera glides through points in order."}</p>
-            <Input aria-label="Path name" value={pathName} maxLength={120} onChange={(e) => setPathName(e.target.value)} className="h-8 text-xs" />
+          <div role="group" aria-label={frenchCopy("Custom path builder")} className="absolute bottom-3 left-3 z-10 w-[300px] space-y-3 border border-border bg-background/95 p-3 text-xs shadow-sm">
+            <p className={micro}>{authorMode === "draw" ? frenchCopy("Draw on floor plan") : frenchCopy("Capture viewpoints")}</p>
+            <p className="text-muted-foreground">{authorMode === "draw" ? frenchCopy("Click the floor to drop points. Each new point uses the height below.") : frenchCopy("Frame the view, then add it. The camera glides through points in order.")}</p>
+            <Input aria-label={frenchCopy("Path name")} value={pathName} maxLength={120} onChange={(e) => setPathName(e.target.value)} className="h-8 text-xs" />
             {authorMode === "draw" && (
-              <Label className="flex items-center gap-2">Height (m)
-                <Input type="number" step={0.1} min={0.5} max={scene.roomDimensions.height - 0.2} value={drawHeight} className="h-8 w-20 text-xs"
+              <Label className="flex items-center gap-2"><FrenchText text={"Height (m)"} /><Input type="number" step={0.1} min={0.5} max={scene.roomDimensions.height - 0.2} value={drawHeight} className="h-8 w-20 text-xs"
                   onChange={(e) => setDrawHeight(Math.max(0.5, Math.min(scene.roomDimensions.height - 0.2, Number(e.target.value) || 1.8)))} />
               </Label>
             )}
-            {authorMode === "capture" && <Button size="sm" className="w-full" onClick={addViewpoint}><Camera className="mr-1.5 h-3.5 w-3.5" />Add Viewpoint</Button>}
+            {authorMode === "capture" && <Button size="sm" className="w-full" onClick={addViewpoint}><Camera className="mr-1.5 h-3.5 w-3.5" /><FrenchText text={"Add Viewpoint"} /></Button>}
             <ol className="max-h-40 space-y-1 overflow-auto">
               {authorNodes.map((n, i) => (
                 <li key={i} className="flex items-center gap-1">
                   <span className="w-5 tabular-nums text-muted-foreground">{i + 1}</span>
                   <span className="flex-1 tabular-nums">{n.position.map((v) => v.toFixed(1)).join(", ")}</span>
-                  {authorMode === "draw" && <Input aria-label={`Point ${i + 1} height`} type="number" step={0.1} value={n.position[1]} className="h-6 w-14 px-1 text-xs"
+                  {authorMode === "draw" && <Input aria-label={frenchTemplate("Point __MA_VALUE_0__ height", [i + 1])} type="number" step={0.1} value={n.position[1]} className="h-6 w-14 px-1 text-xs"
                     onChange={(e) => { const y = Math.max(0.5, Math.min(scene.roomDimensions.height - 0.2, Number(e.target.value) || 1.8)); setAuthorNodes((all) => all.map((m, j) => j === i ? { ...m, position: [m.position[0], y, m.position[2]] } : m)); }} />}
-                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={`Move point ${i + 1} up`} onClick={() => moveNode(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
-                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={`Move point ${i + 1} down`} onClick={() => moveNode(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
-                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={`Delete point ${i + 1}`} onClick={() => setAuthorNodes((all) => all.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button>
+                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={frenchTemplate("Move point __MA_VALUE_0__ up", [i + 1])} onClick={() => moveNode(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={frenchTemplate("Move point __MA_VALUE_0__ down", [i + 1])} onClick={() => moveNode(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={frenchTemplate("Delete point __MA_VALUE_0__", [i + 1])} onClick={() => setAuthorNodes((all) => all.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button>
                 </li>
               ))}
             </ol>
-            <p className="text-muted-foreground">{authorNodes.length < 2 ? "Add at least 2 points." : authorPreview ? `${authorNodes.length} points · ${Math.round(authorPreview.durationSec)}s` : "Points too close together."}</p>
+            <p className="text-muted-foreground">{authorNodes.length < 2 ? frenchCopy("Add at least 2 points.") : authorPreview ? frenchTemplate("__MA_VALUE_0__ points · __MA_VALUE_1__s", [authorNodes.length, Math.round(authorPreview.durationSec)]) : frenchCopy("Points too close together.")}</p>
             {authorPreview && (authorConflicts.length ? <>
               <ClearanceWarning conflicts={authorConflicts} />
               <div className="flex gap-2">
@@ -1603,29 +1590,28 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
                   const r = autoRaiseFlaggedNodes(scene, authorNodes);
                   setAuthorNodes(r.nodes);
                   if (r.conflicts.length) toast.warning(`Raised to the ceiling limit — ${r.conflicts.length} spot${r.conflicts.length > 1 ? "s" : ""} still flagged; try shifting them sideways`);
-                  else toast.success("Flagged viewpoints raised — path is now clear");
-                }}>Raise flagged viewpoints</Button>
+                  else toast.success(frenchCopy("Flagged viewpoints raised — path is now clear"));
+                }}><FrenchText text={"Raise flagged viewpoints"} /></Button>
                 <Button size="sm" variant="outline" className="flex-1" onClick={() => {
                   const r = autoShiftFlaggedNodes(scene, authorNodes, 0.15, 30, shiftDirection);
                   setAuthorNodes(r.nodes);
                   if (r.conflicts.length) toast.warning(`Shifted as far as the room allows — ${r.conflicts.length} spot${r.conflicts.length > 1 ? "s" : ""} still flagged; move those points by hand`);
-                  else toast.success("Flagged viewpoints shifted sideways — path is now clear");
-                }}>Shift sideways</Button>
+                  else toast.success(frenchCopy("Flagged viewpoints shifted sideways — path is now clear"));
+                }}><FrenchText text={"Shift sideways"} /></Button>
               </div>
-              <Label className="flex items-center gap-2">Shift direction
-                <Select value={shiftDirection} onValueChange={(v) => setShiftDirection(v as ShiftDirection)}>
-                  <SelectTrigger aria-label="Shift direction" className="h-8 flex-1 bg-background text-xs"><SelectValue /></SelectTrigger>
+              <Label className="flex items-center gap-2"><FrenchText text={"Shift direction"} /><Select value={shiftDirection} onValueChange={(v) => setShiftDirection(v as ShiftDirection)}>
+                  <SelectTrigger aria-label={frenchCopy("Shift direction")} className="h-8 flex-1 bg-background text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="auto">Auto (try both sides)</SelectItem>
-                    <SelectItem value="left">Left of path</SelectItem>
-                    <SelectItem value="right">Right of path</SelectItem>
+                    <SelectItem value="auto"><FrenchText text={"Auto (try both sides)"} /></SelectItem>
+                    <SelectItem value="left"><FrenchText text={"Left of path"} /></SelectItem>
+                    <SelectItem value="right"><FrenchText text={"Right of path"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </Label>
-            </> : <p className="text-muted-foreground">✓ Clear of furniture and room openings</p>)}
+            </> : <p className="text-muted-foreground"><FrenchText text={"✓ Clear of furniture and room openings"} /></p>)}
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => { setAuthorMode(null); setAuthorNodes([]); }}>Cancel</Button>
-              <Button size="sm" className="ml-auto" disabled={!authorPreview} onClick={() => setStorageOpen(true)}><Save className="mr-1.5 h-3.5 w-3.5" />Save path</Button>
+              <Button size="sm" variant="ghost" onClick={() => { setAuthorMode(null); setAuthorNodes([]); }}><FrenchText text={"Cancel"} /></Button>
+              <Button size="sm" className="ml-auto" disabled={!authorPreview} onClick={() => setStorageOpen(true)}><Save className="mr-1.5 h-3.5 w-3.5" /><FrenchText text={"Save path"} /></Button>
             </div>
           </div>
         )}
@@ -1633,22 +1619,22 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         <PathStoragePreferencesModal open={storageOpen} onOpenChange={setStorageOpen} layoutSaved={!!current?.id}
           onBack={() => setStorageOpen(false)} onStoragePreferenceSubmit={(m, t) => void onStoragePreferenceSubmit(m, t)} />
         {walkActive && cinematic && (
-          <div role="group" aria-label="Walkthrough playback controls" className="absolute inset-x-3 bottom-3 z-10 space-y-3 border border-border bg-background/95 p-3 shadow-sm">
+          <div role="group" aria-label={frenchCopy("Walkthrough playback controls")} className="absolute inset-x-3 bottom-3 z-10 space-y-3 border border-border bg-background/95 p-3 shadow-sm">
             {activeCustom && activeConflicts.length > 0 && <ClearanceWarning conflicts={activeConflicts} />}
             <Slider thumbLabel="Walkthrough timeline" min={0} max={walkDuration} step={0.1} value={[walkTime]}
               onValueChange={([time]) => { if (time !== undefined) { setWalking(false); seekWalk(time); } }} />
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="icon" variant="ghost" aria-label={walking ? "Pause walkthrough" : "Resume walkthrough"}
-                aria-keyshortcuts="Space" title={walking ? "Pause walkthrough (Space)" : "Resume walkthrough (Space)"}
+              <Button size="icon" variant="ghost" aria-label={walking ? frenchCopy("Pause walkthrough") : frenchCopy("Resume walkthrough")}
+                aria-keyshortcuts="Space" title={walking ? frenchCopy("Pause walkthrough (Space)") : frenchCopy("Resume walkthrough (Space)")}
                 onClick={toggleWalk}>
                 {walking ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               </Button>
-              <Button size="icon" variant="ghost" aria-label="Restart walkthrough" aria-keyshortcuts="R" title="Restart walkthrough (R)" onClick={restartWalk}><RotateCcw className="h-4 w-4" /></Button>
-              <Button size="icon" variant={walkLoop ? "secondary" : "ghost"} aria-label="Loop walkthrough" aria-pressed={walkLoop} title="Continuous replay" onClick={() => setWalkLoop((loop) => !loop)}><Repeat className="h-4 w-4" /></Button>
-              <Button size="icon" variant="ghost" aria-label="Stop walkthrough" title="Stop walkthrough" onClick={stopWalk}><Square className="h-3.5 w-3.5" /></Button>
-              <output aria-label="Walkthrough time" className="text-xs tabular-nums text-muted-foreground">{playbackTimeLabel(walkTime)} / {playbackTimeLabel(walkDuration)}</output>
+              <Button size="icon" variant="ghost" aria-label={frenchCopy("Restart walkthrough")} aria-keyshortcuts="R" title={frenchCopy("Restart walkthrough (R)")} onClick={restartWalk}><RotateCcw className="h-4 w-4" /></Button>
+              <Button size="icon" variant={walkLoop ? "secondary" : "ghost"} aria-label={frenchCopy("Loop walkthrough")} aria-pressed={walkLoop} title={frenchCopy("Continuous replay")} onClick={() => setWalkLoop((loop) => !loop)}><Repeat className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label={frenchCopy("Stop walkthrough")} title={frenchCopy("Stop walkthrough")} onClick={stopWalk}><Square className="h-3.5 w-3.5" /></Button>
+              <output aria-label={frenchCopy("Walkthrough time")} className="text-xs tabular-nums text-muted-foreground">{playbackTimeLabel(walkTime)} / {playbackTimeLabel(walkDuration)}</output>
               <Select value={String(walkSpeed)} onValueChange={(value) => setWalkSpeed(Number(value))}>
-                <SelectTrigger aria-label="Playback speed" title="Playback speed (− / + or [ / ])" className="ml-auto h-8 w-[88px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={frenchCopy("Playback speed")} title={frenchCopy("Playback speed (− / + or [ / ])")} className="ml-auto h-8 w-[88px]"><SelectValue /></SelectTrigger>
                 <SelectContent>{WALKTHROUGH_SPEEDS.map((speed) => <SelectItem key={speed} value={String(speed)}>{speed}×</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -1656,30 +1642,30 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
         )}
       </div>
 
-      <aside className={cn("space-y-5 border border-border bg-card p-6", exploring && "hidden")} aria-label="Curation Breakdown">
+      <aside className={cn("space-y-5 border border-border bg-card p-6", exploring && "hidden")} aria-label={frenchCopy("Curation Breakdown")}>
         <div>
-          <p className={micro}>Curation matrix</p>
-          <h2 className="mt-1 font-serif text-xl">Curation Breakdown</h2>
+          <p className={micro}><FrenchText text={"Curation matrix"} /></p>
+          <h2 className="mt-1 font-serif text-xl"><FrenchText text={"Curation Breakdown"} /></h2>
         </div>
         {scene && scene.curatedAssets.length > 0 && (
           <div className="space-y-1">
-            <p className={micro}>Placed in room ({scene.curatedAssets.length})</p>
+            <p className={micro}><FrenchText text={"Placed in room ("} />{scene.curatedAssets.length})</p>
             {detailsPending ? <FurniturePlaceholders count={scene.curatedAssets.length} /> : <ul className="divide-y divide-border text-xs">
               {scene.curatedAssets.map((a, i) => {
                 const item = byId.get(a.componentId);
                 return <li key={`${a.componentId}-${i}`} className="flex items-start justify-between gap-3 py-2">
-                  <div className="min-w-0"><p className="truncate font-medium">{item?.name ?? "Furniture details unavailable"}</p><p className="mt-0.5 truncate text-muted-foreground">{item?.manufacturer}</p></div>
-                  {item?.name && <span className="shrink-0 tabular-nums">{item.price == null ? "Price upon Request" : eur(a.priceAtCuration)}</span>}
+                  <div className="min-w-0"><p className="truncate font-medium">{item?.name ?? frenchCopy("Furniture details unavailable")}</p><p className="mt-0.5 truncate text-muted-foreground">{item?.manufacturer}</p></div>
+                  {item?.name && <span className="shrink-0 tabular-nums">{item.price == null ? frenchCopy("Price upon Request") : eur(a.priceAtCuration)}</span>}
                 </li>;
               })}
             </ul>}
           </div>
         )}
         <div className="space-y-2">
-          <Textarea aria-label="Curate from brief" value={briefText} onChange={(e) => setBriefText(e.target.value || generatedBrief)} rows={3} maxLength={2000}
-            className="resize-none text-xs" placeholder="e.g. Warm minimalism, neutral tones, budget €50,000" />
+          <Textarea aria-label={frenchCopy("Curate from brief")} value={briefText} onChange={(e) => setBriefText(e.target.value || generatedBrief)} rows={3} maxLength={2000}
+            className="resize-none text-xs" placeholder={frenchCopy("e.g. Warm minimalism, neutral tones, budget €50,000")} />
           <Button className="w-full" variant="outline" onClick={runCuration} disabled={loading || aiLoading || curating || catLoading || !!catError || !briefText.trim()}>
-            {curating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />} {curating ? "Curating…" : "Curate from brief"}
+            {curating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />} {curating ? frenchCopy("Curating…") : frenchCopy("Curate from brief")}
           </Button>
         </div>
         {curation && !detailsPending && (() => {
@@ -1704,15 +1690,14 @@ const TradeAILayoutStudio = ({ embedded = false }: { embedded?: boolean } = {}) 
               </ul>
               <div className="space-y-2 border-t border-border pt-3">
                 <div className="flex items-baseline justify-between">
-                  <span className={micro}>Allocation</span>
+                  <span className={micro}><FrenchText text={"Allocation"} /></span>
                   <span className="font-serif text-lg tabular-nums">{eur(curation.total)}</span>
                 </div>
                 <Progress value={Math.min(100, util)} />
                 <p className="text-xs text-muted-foreground">
-                  {util.toFixed(1)}% of the {eur(curation.budget)} threshold · {eur(curation.budget - curation.total)} remaining
-                </p>
-                {curation.unmet.length > 0 && <p className="text-xs text-destructive">No eligible piece for: {curation.unmet.join(", ")}</p>}
-                {curation.parsed.budget == null && <p className="text-xs text-muted-foreground">No budget in brief — using the panel budget.</p>}
+                  {util.toFixed(1)}<FrenchText text={"% of the "} />{eur(curation.budget)} <FrenchText text={" threshold · "} />{eur(curation.budget - curation.total)} <FrenchText text={" remaining"} /></p>
+                {curation.unmet.length > 0 && <p className="text-xs text-destructive"><FrenchText text={"No eligible piece for: "} />{curation.unmet.join(", ")}</p>}
+                {curation.parsed.budget == null && <p className="text-xs text-muted-foreground"><FrenchText text={"No budget in brief — using the panel budget."} /></p>}
               </div>
             </>
           );

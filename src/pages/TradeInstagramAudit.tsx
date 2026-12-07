@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import React, { useMemo, useState, useCallback } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -86,6 +88,8 @@ function extractHandle(url: string): string {
 type FilterMode = "all" | "missing" | "db-only" | "fallback-only" | "parents" | "sub-designers";
 
 const TradeInstagramAudit = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading: authLoading } = useAuth();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterMode>("all");
@@ -212,7 +216,7 @@ const TradeInstagramAudit = () => {
   if (!isAdmin) {
     return (
       <div className="p-8 text-center">
-        <p className="font-body text-muted-foreground">Admin access required.</p>
+        <p className="font-body text-muted-foreground"><FrenchText text={"Admin access required."} /></p>
       </div>
     );
   }
@@ -234,10 +238,9 @@ const TradeInstagramAudit = () => {
           <ArrowLeft className="h-4 w-4 text-muted-foreground" />
         </Link>
         <div>
-          <h1 className="font-display text-xl md:text-2xl text-foreground">Instagram Audit</h1>
+          <h1 className="font-display text-xl md:text-2xl text-foreground"><FrenchText text={"Instagram Audit"} /></h1>
           <p className="font-body text-xs text-muted-foreground mt-0.5">
-            Visual map of all designer Instagram accounts — click <Pencil className="inline h-3 w-3 mx-0.5" /> to edit
-          </p>
+            <FrenchText text={"Visual map of all designer Instagram accounts — click "} /><Pencil className="inline h-3 w-3 mx-0.5" /> <FrenchText text={" to edit"} /></p>
         </div>
       </div>
 
@@ -253,25 +256,25 @@ const TradeInstagramAudit = () => {
       {/* Coverage bar */}
       <div className="space-y-1.5">
         <div className="flex justify-between font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          <span>Instagram Coverage</span>
+          <span><FrenchText text={"Instagram Coverage"} /></span>
           <span>{Math.round((stats.withIg / stats.total) * 100)}%</span>
         </div>
         <div className="h-2 bg-muted/30 rounded-full overflow-hidden flex">
           <div
             className="bg-emerald-500/80 h-full transition-all"
             style={{ width: `${(stats.dbCount / stats.total) * 100}%` }}
-            title={`DB: ${stats.dbCount}`}
+            title={frenchTemplate("DB: __MA_VALUE_0__", [stats.dbCount])}
           />
           <div
             className="bg-amber-400/80 h-full transition-all"
             style={{ width: `${(stats.fallbackCount / stats.total) * 100}%` }}
-            title={`Fallback: ${stats.fallbackCount}`}
+            title={frenchTemplate("Fallback: __MA_VALUE_0__", [stats.fallbackCount])}
           />
         </div>
         <div className="flex gap-4 font-body text-[9px] text-muted-foreground">
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500/80" /> Database</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400/80" /> Fallback</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-muted/50" /> Missing</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500/80" /> <FrenchText text={" Database"} /></span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400/80" /> <FrenchText text={" Fallback"} /></span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-muted/50" /> <FrenchText text={" Missing"} /></span>
         </div>
       </div>
 
@@ -297,7 +300,7 @@ const TradeInstagramAudit = () => {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search designer or handle…"
+            placeholder={frenchCopy("Search designer or handle…")}
             className="pl-9 h-8 text-xs font-body"
           />
         </div>
@@ -312,7 +315,7 @@ const TradeInstagramAudit = () => {
 
       {filtered.length === 0 && (
         <div className="text-center py-12">
-          <p className="font-body text-sm text-muted-foreground">No designers match your filters.</p>
+          <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No designers match your filters."} /></p>
         </div>
       )}
     </div>
@@ -335,6 +338,8 @@ function StatCard({ label, value, variant }: { label: string; value: number; var
 }
 
 function DesignerIGCard({ row, onSave }: { row: DesignerIG; onSave: (row: DesignerIG, url: string) => Promise<void> }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editValue, setEditValue] = useState("");
@@ -405,8 +410,8 @@ function DesignerIGCard({ row, onSave }: { row: DesignerIG; onSave: (row: Design
             <button
               onClick={startEditing}
               className="p-0.5 rounded hover:bg-muted/50 transition-colors"
-              aria-label={`Edit Instagram for ${displayName}`}
-              title="Edit Instagram URL"
+              aria-label={frenchTemplate("Edit Instagram for __MA_VALUE_0__", [displayName])}
+              title={frenchCopy("Edit Instagram URL")}
             >
               <Pencil className="h-3 w-3 text-muted-foreground hover:text-foreground" />
             </button>
@@ -436,16 +441,14 @@ function DesignerIGCard({ row, onSave }: { row: DesignerIG; onSave: (row: Design
               className="flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25 transition-colors font-body text-[9px] uppercase tracking-[0.1em] disabled:opacity-50"
             >
               {saving ? <DotCircleLoader size="sm" className="h-2.5 w-2.5" /> : <Save className="h-2.5 w-2.5" />}
-              Save
-            </button>
+              <FrenchText text={"Save"} /></button>
             <button
               onClick={cancelEditing}
               disabled={saving}
               className="flex items-center gap-1 px-2 py-1 rounded bg-muted/30 text-muted-foreground hover:bg-muted/50 transition-colors font-body text-[9px] uppercase tracking-[0.1em] disabled:opacity-50"
             >
               <X className="h-2.5 w-2.5" />
-              Cancel
-            </button>
+              <FrenchText text={"Cancel"} /></button>
           </div>
         </div>
       ) : (
@@ -467,8 +470,7 @@ function DesignerIGCard({ row, onSave }: { row: DesignerIG; onSave: (row: Design
               onClick={startEditing}
               className="font-body text-[10px] text-red-400 italic hover:text-red-300 transition-colors cursor-pointer"
             >
-              + Add link
-            </button>
+              <FrenchText text={"+ Add link"} /></button>
           )}
         </div>
       )}
@@ -484,12 +486,11 @@ function DesignerIGCard({ row, onSave }: { row: DesignerIG; onSave: (row: Design
               : "bg-red-500/10 text-red-500"
           }`}
         >
-          {row.igSource === "db" ? "Database" : row.igSource === "fallback" ? "Fallback" : "Missing"}
+          {row.igSource === "db" ? frenchCopy("Database") : row.igSource === "fallback" ? frenchCopy("Fallback") : frenchCopy("Missing")}
         </span>
         {row.isParent && (
           <span className="font-body text-[8px] uppercase tracking-[0.1em] px-1.5 py-0.5 rounded-full bg-muted/50 text-muted-foreground">
-            Parent
-          </span>
+            <FrenchText text={"Parent"} /></span>
         )}
       </div>
     </div>

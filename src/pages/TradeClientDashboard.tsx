@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useAIGuideName } from "@/hooks/useAIGuideName";
@@ -64,6 +66,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 function Onboarding({ onDone }: { onDone: (name: string) => void }) {
+  const frenchCopy = useFrenchCopy();
   const [step, setStep] = useState<1 | 2>(1);
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -100,16 +103,14 @@ function Onboarding({ onDone }: { onDone: (name: string) => void }) {
           boxShadow: "0 40px 120px rgba(0,0,0,0.28)",
         }}
       >
-        <Eyebrow>Maison Affluency · Trade Portal</Eyebrow>
+        <Eyebrow><FrenchText text={"Maison Affluency · Trade Portal"} /></Eyebrow>
 
         {step === 1 ? (
           <>
             <h2 style={{ fontFamily: serif, fontSize: 30, lineHeight: 1.25, color: INK, margin: "20px 0 0", fontWeight: 400 }}>
-              Welcome to the Maison.
-            </h2>
+              <FrenchText text={"Welcome to the Maison."} /></h2>
             <p style={{ fontFamily: sans, fontSize: 13.5, lineHeight: 1.7, color: MUTED, margin: "14px auto 0", maxWidth: 380 }}>
-              To help you manage your architectural projects, your digital concierge is ready.
-            </p>
+              <FrenchText text={"To help you manage your architectural projects, your digital concierge is ready."} /></p>
             <button
               onClick={() => setStep(2)}
               style={{
@@ -126,24 +127,20 @@ function Onboarding({ onDone }: { onDone: (name: string) => void }) {
                 cursor: "pointer",
               }}
             >
-              Meet your copilot
-            </button>
+              <FrenchText text={"Meet your copilot"} /></button>
           </>
         ) : (
           <>
             <h2 style={{ fontFamily: serif, fontSize: 28, lineHeight: 1.3, color: INK, margin: "20px 0 0", fontWeight: 400 }}>
-              Name your copilot.
-            </h2>
+              <FrenchText text={"Name your copilot."} /></h2>
             <p style={{ fontFamily: sans, fontSize: 13.5, lineHeight: 1.7, color: MUTED, margin: "14px auto 0", maxWidth: 400 }}>
-              We call him Felix, but every great design studio operates differently. What would you like to call your AI
-              curation copilot?
-            </p>
+              <FrenchText text={"We call him Felix, but every great design studio operates differently. What would you like to call your AI curation copilot?"} /></p>
             <input
               ref={inputRef}
               value={value}
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && onDone(value.trim() || "Felix")}
-              placeholder="e.g., Felix, Pierre, Assistant"
+              placeholder={frenchCopy("e.g., Felix, Pierre, Assistant")}
               style={{
                 marginTop: 26,
                 width: "100%",
@@ -175,8 +172,7 @@ function Onboarding({ onDone }: { onDone: (name: string) => void }) {
                 cursor: "pointer",
               }}
             >
-              Initialize Copilot
-            </button>
+              <FrenchText text={"Initialize Copilot"} /></button>
           </>
         )}
       </div>
@@ -193,6 +189,7 @@ function MoodboardScanner({
   onAdd: (r: ScanResult) => void;
   added: string[];
 }) {
+  const frenchCopy = useFrenchCopy();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [stepIdx, setStepIdx] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -234,12 +231,12 @@ function MoodboardScanner({
           transition: "border-color .2s, background .2s",
         }}
       >
-        <Eyebrow>Moodboard Scanner</Eyebrow>
+        <Eyebrow><FrenchText text={"Moodboard Scanner"} /></Eyebrow>
         <p style={{ fontFamily: serif, fontSize: 22, color: INK, margin: "12px 0 6px" }}>
-          {state === "loading" ? SCAN_STEPS[stepIdx] : "Drop a moodboard to source it."}
+          {state === "loading" ? SCAN_STEPS[stepIdx] : frenchCopy("Drop a moodboard to source it.")}
         </p>
         <p style={{ fontFamily: sans, fontSize: 12, color: MUTED, margin: 0 }}>
-          {fileName ? fileName : "Drag an image anywhere in this frame — JPG, PNG or PDF."}
+          {fileName ? fileName : frenchCopy("Drag an image anywhere in this frame — JPG, PNG or PDF.")}
         </p>
 
         {state === "loading" && (
@@ -272,14 +269,13 @@ function MoodboardScanner({
               cursor: "pointer",
             }}
           >
-            Use a sample board
-          </button>
+            <FrenchText text={"Use a sample board"} /></button>
         )}
       </div>
 
       {state === "done" && (
         <div style={{ marginTop: 28 }}>
-          <Eyebrow>4 matches · Trade pricing applied</Eyebrow>
+          <Eyebrow><FrenchText text={"4 matches · Trade pricing applied"} /></Eyebrow>
           <div
             style={{
               marginTop: 14,
@@ -295,7 +291,7 @@ function MoodboardScanner({
                   <Eyebrow>{r.maker}</Eyebrow>
                   <p style={{ fontFamily: serif, fontSize: 17, color: INK, margin: "6px 0 4px", lineHeight: 1.3 }}>{r.name}</p>
                   <p style={{ fontFamily: sans, fontSize: 11, color: MUTED, margin: 0 }}>{r.material}</p>
-                  <p style={{ fontFamily: sans, fontSize: 11, color: MUTED, margin: "4px 0 10px" }}>Lead time {r.lead}</p>
+                  <p style={{ fontFamily: sans, fontSize: 11, color: MUTED, margin: "4px 0 10px" }}><FrenchText text={"Lead time "} />{r.lead}</p>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
                     <span style={{ fontFamily: sans, fontSize: 13, color: INK, fontWeight: 500 }}>{r.trade}</span>
                     <span style={{ fontFamily: sans, fontSize: 11, color: MUTED, textDecoration: "line-through" }}>{r.rrp}</span>
@@ -318,7 +314,7 @@ function MoodboardScanner({
                       cursor: added.includes(r.id) ? "default" : "pointer",
                     }}
                   >
-                    {added.includes(r.id) ? "In project" : "Add to project"}
+                    {added.includes(r.id) ? frenchCopy("In project") : frenchCopy("Add to project")}
                   </button>
                 </div>
               </div>
@@ -331,6 +327,8 @@ function MoodboardScanner({
 }
 
 function Presentation({ items, name }: { items: ScanResult[]; name: string }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [state, setState] = useState<"idle" | "building" | "ready">("idle");
 
   const compile = () => {
@@ -340,14 +338,13 @@ function Presentation({ items, name }: { items: ScanResult[]; name: string }) {
 
   return (
     <div style={{ border: `1px solid ${LINE}`, borderRadius: 3, padding: "40px 32px" }}>
-      <Eyebrow>Bespoke Presentation</Eyebrow>
+      <Eyebrow><FrenchText text={"Bespoke Presentation"} /></Eyebrow>
       <p style={{ fontFamily: serif, fontSize: 24, color: INK, margin: "10px 0 6px" }}>
-        Compile your active project into a client-ready document.
-      </p>
+        <FrenchText text={"Compile your active project into a client-ready document."} /></p>
       <p style={{ fontFamily: sans, fontSize: 12.5, color: MUTED, margin: 0, lineHeight: 1.7 }}>
         {items.length
-          ? `${items.length} piece${items.length > 1 ? "s" : ""} selected — ${name} will lay out tearsheets, finishes and trade pricing.`
-          : `No pieces yet. Scan a moodboard and ${name} will assemble the presentation for you.`}
+          ? frenchTemplate("__MA_VALUE_0__ piece__MA_VALUE_1__ selected — __MA_VALUE_2__ will lay out tearsheets, finishes and trade pricing.", [items.length, items.length > 1 ? "s" : "", name])
+          : frenchTemplate("No pieces yet. Scan a moodboard and __MA_VALUE_0__ will assemble the presentation for you.", [name])}
       </p>
 
       {items.length > 0 && (
@@ -392,19 +389,19 @@ function Presentation({ items, name }: { items: ScanResult[]; name: string }) {
           cursor: items.length && state !== "building" ? "pointer" : "default",
         }}
       >
-        {state === "building" ? "Compiling…" : state === "ready" ? "Regenerate presentation" : "Compile presentation"}
+        {state === "building" ? frenchCopy("Compiling…") : state === "ready" ? frenchCopy("Regenerate presentation") : frenchCopy("Compile presentation")}
       </button>
 
       {state === "ready" && (
         <p style={{ fontFamily: sans, fontSize: 12, color: JADE, margin: "16px 0 0" }}>
-          Presentation ready — {items.length} tearsheets, cover page and FF&amp;E summary.
-        </p>
+          <FrenchText text={"Presentation ready — "} />{items.length} <FrenchText text={" tearsheets, cover page and FF&E summary."} /></p>
       )}
     </div>
   );
 }
 
 function DirectChat({ name }: { name: string }) {
+  const frenchTemplate = useFrenchTemplate();
   const [messages, setMessages] = useState<{ role: "you" | "ai"; text: string }[]>([
     { role: "ai", text: `Good day. I'm ${name}. Tell me about the room you're specifying and I'll source it.` },
   ]);
@@ -437,7 +434,7 @@ function DirectChat({ name }: { name: string }) {
   return (
     <div style={{ border: `1px solid ${LINE}`, borderRadius: 3, display: "flex", flexDirection: "column", height: 460 }}>
       <div style={{ padding: "16px 20px", borderBottom: `1px solid ${LINE}` }}>
-        <Eyebrow>Direct Chat · {name}</Eyebrow>
+        <Eyebrow><FrenchText text={"Direct Chat · "} />{name}</Eyebrow>
       </div>
       <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
         {messages.map((m, i) => (
@@ -459,7 +456,7 @@ function DirectChat({ name }: { name: string }) {
           </div>
         ))}
         {typing && (
-          <p style={{ fontFamily: sans, fontSize: 11.5, color: MUTED, margin: 0 }}>{name} is composing…</p>
+          <p style={{ fontFamily: sans, fontSize: 11.5, color: MUTED, margin: 0 }}>{name} <FrenchText text={" is composing…"} /></p>
         )}
         <div ref={endRef} />
       </div>
@@ -468,7 +465,7 @@ function DirectChat({ name }: { name: string }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder={`Ask ${name} for a specification…`}
+          placeholder={frenchTemplate("Ask __MA_VALUE_0__ for a specification…", [name])}
           style={{
             flex: 1,
             padding: "11px 13px",
@@ -496,8 +493,7 @@ function DirectChat({ name }: { name: string }) {
             cursor: "pointer",
           }}
         >
-          Send
-        </button>
+          <FrenchText text={"Send"} /></button>
       </div>
     </div>
   );
@@ -506,6 +502,7 @@ function DirectChat({ name }: { name: string }) {
 /* ---------------------------------- Page ----------------------------------- */
 
 export default function TradeClientDashboard() {
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const [nickname, setNickname] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -553,21 +550,18 @@ export default function TradeClientDashboard() {
 
       <header style={{ borderBottom: `1px solid ${LINE}`, padding: "22px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <Eyebrow>Maison Affluency</Eyebrow>
-          <p style={{ fontFamily: serif, fontSize: 19, margin: "4px 0 0" }}>Trade Portal</p>
+          <Eyebrow><FrenchText text={"Maison Affluency"} /></Eyebrow>
+          <p style={{ fontFamily: serif, fontSize: 19, margin: "4px 0 0" }}><FrenchText text={"Trade Portal"} /></p>
         </div>
-        <Eyebrow>Verified Studio Account</Eyebrow>
+        <Eyebrow><FrenchText text={"Verified Studio Account"} /></Eyebrow>
       </header>
 
       <main style={{ maxWidth: 1160, margin: "0 auto", padding: "56px 32px 96px" }}>
-        <Eyebrow>Your AI Curation Copilot</Eyebrow>
+        <Eyebrow><FrenchText text={"Your AI Curation Copilot"} /></Eyebrow>
         <h1 style={{ fontFamily: serif, fontSize: 42, fontWeight: 400, lineHeight: 1.15, margin: "12px 0 8px" }}>
-          {displayName} is ready.
-        </h1>
+          {displayName} <FrenchText text={" is ready."} /></h1>
         <p style={{ fontFamily: sans, fontSize: 13.5, color: MUTED, maxWidth: 560, lineHeight: 1.75, margin: 0 }}>
-          Scan a moodboard, compile a client presentation, or brief {displayName} directly. Trade pricing is applied to
-          everything you see here.
-        </p>
+          <FrenchText text={"Scan a moodboard, compile a client presentation, or brief "} />{displayName} <FrenchText text={" directly. Trade pricing is applied to everything you see here."} /></p>
 
         <nav style={{ display: "flex", gap: 28, margin: "44px 0 28px", borderBottom: `1px solid ${LINE}` }}>
           {tabs.map((t) => (

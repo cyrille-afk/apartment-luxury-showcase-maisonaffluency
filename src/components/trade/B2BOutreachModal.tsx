@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * B2B Outreach Acquisition Workspace — same layout as the Instagram workspace,
  * with AI-procurement and white-label hooks.
@@ -30,6 +32,8 @@ const buildScript = (tab: "A" | "B", name: string | null, company: string) => {
 };
 
 const B2BOutreachModal = ({ open, leadId, onOpenChange, studioName, founderName, instagramHandle, linkedinUrl, onInstagramLaunched }: Props) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [tab, setTab] = useState<"A" | "B">("A");
   const [copied, setCopied] = useState(false);
   const handle = (instagramHandle ?? "").replace(/^@+/, "").trim();
@@ -47,7 +51,7 @@ const B2BOutreachModal = ({ open, leadId, onOpenChange, studioName, founderName,
       const ta = document.createElement("textarea"); ta.value = fullText; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
     setCopied(true);
-    toast.success("Personalised message copied to clipboard.");
+    toast.success(frenchCopy("Personalised message copied to clipboard."));
     window.setTimeout(() => setCopied(false), 2000);
   };
 
@@ -65,9 +69,9 @@ const B2BOutreachModal = ({ open, leadId, onOpenChange, studioName, founderName,
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl">Maison Affluency — B2B Acquisition Workspace</DialogTitle>
+          <DialogTitle className="font-serif text-xl"><FrenchText text={"Maison Affluency — B2B Acquisition Workspace"} /></DialogTitle>
           <DialogDescription>
-            {studioName}{handle ? ` · @${handle}` : linkedinUrl ? " · LinkedIn" : ""}
+            {studioName}{handle ? ` · @${handle}` : linkedinUrl ? frenchCopy(" · LinkedIn") : ""}
           </DialogDescription>
         </DialogHeader>
 
@@ -76,23 +80,23 @@ const B2BOutreachModal = ({ open, leadId, onOpenChange, studioName, founderName,
             <button key={v} type="button" onClick={() => setTab(v)}
               className={`h-9 flex-1 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors ${
                 tab === v ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:bg-muted/40"}`}>
-              {v === "A" ? "A · AI Procurement Hook" : "B · White-Label Hook"}
+              {v === "A" ? frenchCopy("A · AI Procurement Hook") : frenchCopy("B · White-Label Hook")}
             </button>
           ))}
         </div>
 
         <div className="space-y-2 border border-border bg-muted/20 p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Resolved salutation</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Resolved salutation"} /></span>
             <span className={`text-[10px] uppercase tracking-[0.12em] ${greetingName ? "text-emerald-600" : "text-amber-600"}`}>
-              {greetingName ? "Personal" : "Generic fallback"}
+              {greetingName ? frenchCopy("Personal") : frenchCopy("Generic fallback")}
             </span>
           </div>
-          <p className="font-serif text-lg text-foreground">{greetingName ? `Hi ${greetingName},` : "Hi there,"}</p>
+          <p className="font-serif text-lg text-foreground">{greetingName ? frenchTemplate("Hi __MA_VALUE_0__,", [greetingName]) : frenchCopy("Hi there,")}</p>
           <p className="text-xs text-muted-foreground">
             {greetingName
-              ? `Greeting will use "${greetingName}" from the active lead data field.`
-              : "No personal first name in the lead's contact field, so the generic greeting is used."}
+              ? frenchTemplate("Greeting will use \"__MA_VALUE_0__\" from the active lead data field.", [greetingName])
+              : frenchCopy("No personal first name in the lead's contact field, so the generic greeting is used.")}
           </p>
         </div>
 
@@ -101,11 +105,11 @@ const B2BOutreachModal = ({ open, leadId, onOpenChange, studioName, founderName,
         <div className="grid gap-2 sm:grid-cols-2">
           <Button type="button" onClick={copy} className="h-11 gap-2">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Copied!" : "Copy Message Text"}
+            {copied ? frenchCopy("Copied!") : frenchCopy("Copy Message Text")}
           </Button>
           <Button type="button" variant="outline" onClick={launch} disabled={!handle && !linkedinUrl} className="h-11 gap-2">
             {handle ? <Instagram className="h-4 w-4" /> : <Linkedin className="h-4 w-4" />}
-            {handle ? "Launch Instagram Profile" : "Open LinkedIn Workspace"}
+            {handle ? frenchCopy("Launch Instagram Profile") : frenchCopy("Open LinkedIn Workspace")}
             <ExternalLink className="h-3.5 w-3.5" />
           </Button>
         </div>

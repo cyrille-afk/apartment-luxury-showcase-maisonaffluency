@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { downloadDocumentPdf } from "@/lib/appPdfDownload";
 import coverLogoAsset from "@/assets/affluency-quote-logo.jpg.asset.json";
 import { Helmet } from "react-helmet-async";
@@ -157,6 +159,8 @@ const escapeHtml = (v: string) =>
 /* ------------------------------------------------------------------ */
 
 export default function TradeSpecSheetGenerator() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [replacementItem, setReplacementItem] = useState<SpecItem | null>(null);
@@ -402,7 +406,7 @@ export default function TradeSpecSheetGenerator() {
       await refreshRooms();
       toast({ title: `${item.product_name} moved to ${room.name}` });
     } catch {
-      toast({ title: "Room assignment could not be saved", description: "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Room assignment could not be saved"), description: frenchCopy("Please try again."), variant: "destructive" });
     }
   };
 
@@ -431,7 +435,7 @@ export default function TradeSpecSheetGenerator() {
       if (error) throw error;
       await refreshRooms();
     } catch {
-      toast({ title: "Room budget could not be saved", description: "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Room budget could not be saved"), description: frenchCopy("Please try again."), variant: "destructive" });
     }
   };
 
@@ -470,7 +474,7 @@ export default function TradeSpecSheetGenerator() {
   const onLogoFile = (file: File | undefined) => {
     if (!file) return;
     if (file.size > 1_500_000) {
-      toast({ title: "Logo too large", description: "Please use an image under 1.5 MB.", variant: "destructive" });
+      toast({ title: frenchCopy("Logo too large"), description: frenchCopy("Please use an image under 1.5 MB."), variant: "destructive" });
       return;
     }
     const reader = new FileReader();
@@ -482,7 +486,7 @@ export default function TradeSpecSheetGenerator() {
 
   const exportPdf = () => {
     if (!chosen.length) {
-      toast({ title: "Nothing selected", description: "Tick at least one item to include in the deck." });
+      toast({ title: frenchCopy("Nothing selected"), description: frenchCopy("Tick at least one item to include in the deck.") });
       return;
     }
     const t = THEMES[settings.theme];
@@ -654,7 +658,7 @@ export default function TradeSpecSheetGenerator() {
       >
         <button
           type="button"
-          aria-label={`${isOn ? "Exclude" : "Include"} ${i.product_name}`}
+          aria-label={`${isOn ? frenchCopy("Exclude") : frenchCopy("Include")} ${i.product_name}`}
           aria-pressed={isOn}
           onClick={event => { event.stopPropagation(); toggleItem(i.item_id); }}
           className={cn(
@@ -672,18 +676,18 @@ export default function TradeSpecSheetGenerator() {
           {settings.fields.dimensions && <p className={cn("mt-1.5 h-4 truncate font-body text-xs", i.dimensions === SPEC_DIMENSIONS_PLACEHOLDER ? "italic text-muted-foreground/60" : "text-muted-foreground")}>{i.dimensions}</p>}
           {settings.fields.finish && <div className="mt-1.5 flex h-4 min-w-0 items-center gap-1.5">
             {i.finishes.slice(0, 3).map(finish => <span key={finish} className="h-3 w-3 shrink-0 rounded-full border border-border" style={{ background: materialSwatchTone(finish).css }} aria-hidden />)}
-            <span className={cn("truncate font-body text-xs", i.finish ? "text-muted-foreground" : "italic text-muted-foreground/60")}>{i.finish || "Finish on request"}</span>
+            <span className={cn("truncate font-body text-xs", i.finish ? "text-muted-foreground" : "italic text-muted-foreground/60")}>{i.finish || frenchCopy("Finish on request")}</span>
           </div>}
           {settings.fields.description && <p className="mt-1.5 line-clamp-2 h-8 font-body text-xs leading-4 text-muted-foreground">{i.description}</p>}
           <SpecRoomAssignmentSelect value={itemRoom} roomNames={roomNames} productName={i.product_name} onChange={name => void changeItemRoom(i, name)} onCustomRoom={() => { setCustomRoomItem(i); setAddRoomOpen(true); }} />
           <div className="mt-auto flex items-center justify-between pt-3">
-            {settings.fields.quantity ? <span className="font-body text-[11px] uppercase tracking-widest text-muted-foreground">Qty {i.quantity}</span> : <span />}
+            {settings.fields.quantity ? <span className="font-body text-[11px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Qty "} />{i.quantity}</span> : <span />}
             {settings.fields.price && <span className="font-body text-sm text-foreground">{money(i.client_price_cents, i.currency)}</span>}
           </div>
         </div>
       </div>
-      <Button variant="outline" size="icon" title="Replace catalogue record" aria-label={`Replace catalogue record for ${i.product_name.trim()}`} className="absolute left-2 top-2 z-10 h-7 w-7 bg-background/90" onClick={event => { event.stopPropagation(); setReplacementError(""); setReplacementItem(i); }}><Replace className="h-3.5 w-3.5" /></Button>
-      <Button variant="outline" size="icon" title="Remove from sheet" aria-label={`Remove ${i.product_name.trim()} from sheet`} className="absolute right-10 top-2 z-10 h-7 w-7 bg-background/90" onClick={event => { event.stopPropagation(); saveRemovals([...removedIds, i.item_id]); }}><X className="h-3.5 w-3.5" /></Button>
+      <Button variant="outline" size="icon" title={frenchCopy("Replace catalogue record")} aria-label={frenchTemplate("Replace catalogue record for __MA_VALUE_0__", [i.product_name.trim()])} className="absolute left-2 top-2 z-10 h-7 w-7 bg-background/90" onClick={event => { event.stopPropagation(); setReplacementError(""); setReplacementItem(i); }}><Replace className="h-3.5 w-3.5" /></Button>
+      <Button variant="outline" size="icon" title={frenchCopy("Remove from sheet")} aria-label={frenchTemplate("Remove __MA_VALUE_0__ from sheet", [i.product_name.trim()])} className="absolute right-10 top-2 z-10 h-7 w-7 bg-background/90" onClick={event => { event.stopPropagation(); saveRemovals([...removedIds, i.item_id]); }}><X className="h-3.5 w-3.5" /></Button>
     </div>;
   };
 
@@ -700,20 +704,18 @@ export default function TradeSpecSheetGenerator() {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl tracking-wide text-foreground">Specification Sheet Generator</h1>
+          <h1 className="font-display text-2xl tracking-wide text-foreground"><FrenchText text={"Specification Sheet Generator"} /></h1>
           <p className="mt-1 font-body text-sm text-muted-foreground">
-            Curate project items and export a branded client pitch — supplier costs never leave the studio.
-          </p>
+            <FrenchText text={"Curate project items and export a branded client pitch — supplier costs never leave the studio."} /></p>
         </div>
         <div className="flex items-center gap-3">
           {projectFilter && (
             <Button variant="ghost" size="sm" className="font-body text-xs" onClick={clearProjectFilter}>
-              <X className="mr-1 h-3 w-3" /> Clear project filter
-            </Button>
+              <X className="mr-1 h-3 w-3" /> <FrenchText text={" Clear project filter"} /></Button>
           )}
           <Button onClick={exportPdf} className="font-body text-xs uppercase tracking-widest">
             <FileDown className="mr-2 h-4 w-4" />
-            Export Branded Pitch PDF ({chosen.length})
+            <FrenchText text={"Export Branded Pitch PDF ("} />{chosen.length})
           </Button>
         </div>
       </header>
@@ -727,16 +729,15 @@ export default function TradeSpecSheetGenerator() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search items, brands, categories…"
+                placeholder={frenchCopy("Search items, brands, categories…")}
                 className="pl-9 font-body text-sm"
               />
             </div>
-            <Button variant="outline" size="sm" className="font-body text-xs" onClick={selectAll}>Select all</Button>
-            <Button variant="ghost" size="sm" className="font-body text-xs" onClick={clearAll}>Clear</Button>
-            {removedIds.length > 0 && <Button variant="ghost" size="sm" onClick={() => saveRemovals([])}>Restore removed ({removedIds.length})</Button>}
+            <Button variant="outline" size="sm" className="font-body text-xs" onClick={selectAll}><FrenchText text={"Select all"} /></Button>
+            <Button variant="ghost" size="sm" className="font-body text-xs" onClick={clearAll}><FrenchText text={"Clear"} /></Button>
+            {removedIds.length > 0 && <Button variant="ghost" size="sm" onClick={() => saveRemovals([])}><FrenchText text={"Restore removed ("} />{removedIds.length})</Button>}
             <span className="font-body text-xs uppercase tracking-widest text-muted-foreground">
-              {chosen.length} of {sheetItems.length} selected
-            </span>
+              {chosen.length} <FrenchText text={" of "} />{sheetItems.length} <FrenchText text={" selected"} /></span>
           </div>
 
           <SpecRoomFilterBar
@@ -754,12 +755,10 @@ export default function TradeSpecSheetGenerator() {
             <PageLoader />
           ) : sheetItems.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-12 text-center font-body text-sm text-muted-foreground">
-              No project items found. Add products to a quote to build a presentation deck.
-            </div>
+              <FrenchText text={"No project items found. Add products to a quote to build a presentation deck."} /></div>
           ) : visibleItems.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-12 text-center font-body text-sm text-muted-foreground">
-              No items match this room and search. Choose another filter or add an item to this room.
-            </div>
+              <FrenchText text={"No items match this room and search. Choose another filter or add an item to this room."} /></div>
           ) : groupByRoom || activeRoom !== "all" ? (
             <div className="space-y-8">
               {visibleRoomGroups.map(group => <section key={group.name} className="space-y-4">
@@ -775,20 +774,19 @@ export default function TradeSpecSheetGenerator() {
         {/* -------- Customizer sidebar -------- */}
         <aside className="h-fit space-y-6 rounded-lg border border-border bg-card p-5 xl:sticky xl:top-6">
           <div>
-            <h2 className="font-body text-xs uppercase tracking-[0.22em] text-muted-foreground">Header &amp; branding</h2>
+            <h2 className="font-body text-xs uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Header & branding"} /></h2>
             <div className="mt-3 space-y-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-14 w-20 items-center justify-center overflow-hidden rounded border border-border bg-background">
                   {settings.logoUrl ? (
-                    <img src={settings.logoUrl} alt="Deck logo" className="max-h-12 max-w-[72px] object-contain" />
+                    <img src={settings.logoUrl} alt={frenchCopy("Deck logo")} className="max-h-12 max-w-[72px] object-contain" />
                   ) : (
                     <ImageIcon className="h-4 w-4 text-muted-foreground" />
                   )}
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="logo-upload" className="inline-flex cursor-pointer items-center gap-2 rounded border border-border px-3 py-1.5 font-body text-xs hover:bg-muted">
-                    <Upload className="h-3.5 w-3.5" /> Upload logo
-                  </Label>
+                    <Upload className="h-3.5 w-3.5" /> <FrenchText text={" Upload logo"} /></Label>
                   <input
                     id="logo-upload"
                     type="file"
@@ -801,27 +799,26 @@ export default function TradeSpecSheetGenerator() {
                     onClick={() => patch({ logoUrl: DEFAULT_LOGO })}
                     className="block font-body text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
                   >
-                    Use Maison Affluency logo
-                  </button>
+                    <FrenchText text={"Use Maison Affluency logo"} /></button>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="project-name" className="font-body text-xs text-muted-foreground">Project name</Label>
+                <Label htmlFor="project-name" className="font-body text-xs text-muted-foreground"><FrenchText text={"Project name"} /></Label>
                 <Input
                   id="project-name"
                   value={settings.projectName}
                   onChange={(e) => patch({ projectName: e.target.value })}
-                  placeholder="e.g. Villa Alix — Ground Floor"
+                  placeholder={frenchCopy("e.g. Villa Alix — Ground Floor")}
                   className="font-body text-sm"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="proposal-title" className="font-body text-xs text-muted-foreground">Proposal title</Label>
+                <Label htmlFor="proposal-title" className="font-body text-xs text-muted-foreground"><FrenchText text={"Proposal title"} /></Label>
                 <Input
                   id="proposal-title"
                   value={settings.proposalTitle}
                   onChange={(e) => patch({ proposalTitle: e.target.value })}
-                  placeholder="Specification Proposal"
+                  placeholder={frenchCopy("Specification Proposal")}
                   className="font-body text-sm"
                 />
               </div>
@@ -829,7 +826,7 @@ export default function TradeSpecSheetGenerator() {
           </div>
 
           <div className="border-t border-border pt-5">
-            <h2 className="font-body text-xs uppercase tracking-[0.22em] text-muted-foreground">Typography &amp; theme</h2>
+            <h2 className="font-body text-xs uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Typography & theme"} /></h2>
             <div className="mt-3 space-y-3">
               <Select value={settings.theme} onValueChange={(v) => patch({ theme: v as ThemeKey })}>
                 <SelectTrigger className="font-body text-sm"><SelectValue /></SelectTrigger>
@@ -843,31 +840,29 @@ export default function TradeSpecSheetGenerator() {
                 {THEMES[settings.theme].swatch.map((c) => (
                   <span key={c} className="h-5 w-5 rounded-full border border-border" style={{ backgroundColor: c }} />
                 ))}
-                <span className="font-body text-[11px] text-muted-foreground">Deck palette</span>
+                <span className="font-body text-[11px] text-muted-foreground"><FrenchText text={"Deck palette"} /></span>
               </div>
             </div>
           </div>
 
           <div className="border-t border-border pt-5">
-            <h2 className="font-body text-xs uppercase tracking-[0.22em] text-muted-foreground">Information shown</h2>
+            <h2 className="font-body text-xs uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Information shown"} /></h2>
             <div className="mt-3 space-y-2.5">
               {FIELDS.map((field) => (
                 <label key={field.key} className="flex cursor-pointer items-center gap-2.5 font-body text-sm text-foreground">
                   <Checkbox checked={settings.fields[field.key]} onCheckedChange={() => toggleField(field.key)} />
-                  {field.label}
+                  {<FrenchText text={field.label} />}
                 </label>
               ))}
             </div>
             <p className="mt-3 font-body text-[11px] leading-relaxed text-muted-foreground">
-              Supplier costs and studio margins are never included in the exported deck.
-            </p>
+              <FrenchText text={"Supplier costs and studio margins are never included in the exported deck."} /></p>
           </div>
 
           <Button onClick={exportPdf} className="w-full font-body text-xs uppercase tracking-widest">
-            <FileDown className="mr-2 h-4 w-4" /> Export Branded Pitch PDF
-          </Button>
+            <FileDown className="mr-2 h-4 w-4" /> <FrenchText text={" Export Branded Pitch PDF"} /></Button>
           <p className="text-center font-body text-[11px] text-muted-foreground">
-            {chosen.length} item{chosen.length === 1 ? "" : "s"} · {chosenTotals.length ? chosenTotals.map(total => money(total.cents, total.currency)).join(" · ") : "Price upon Request"}
+            {chosen.length} <FrenchText text={" item"} />{chosen.length === 1 ? "" : "s"} · {chosenTotals.length ? chosenTotals.map(total => money(total.cents, total.currency)).join(" · ") : frenchCopy("Price upon Request")}
           </p>
         </aside>
       </div>
@@ -875,10 +870,10 @@ export default function TradeSpecSheetGenerator() {
       <Dialog open={!!replacementItem} onOpenChange={(open) => { if (!open && !savingReplacement) setReplacementItem(null); }}>
         <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Replace catalogue record</DialogTitle>
-            <DialogDescription>{replacementItem?.product_name} — use complete specifications and catalogue prices in this sheet and its PDF. Saved quotes and quantities remain unchanged.</DialogDescription>
+            <DialogTitle><FrenchText text={"Replace catalogue record"} /></DialogTitle>
+            <DialogDescription>{replacementItem?.product_name} <FrenchText text={" — use complete specifications and catalogue prices in this sheet and its PDF. Saved quotes and quantities remain unchanged."} /></DialogDescription>
           </DialogHeader>
-          {loadingCandidates ? <DotCircleLoader /> : candidateError ? <p className="text-sm text-destructive">Catalogue records could not be loaded. Close and try again.</p> : candidates.length === 0 ? <p className="text-sm text-muted-foreground">No complete matching catalogue record is available.</p> : candidates.map(p => (
+          {loadingCandidates ? <DotCircleLoader /> : candidateError ? <p className="text-sm text-destructive"><FrenchText text={"Catalogue records could not be loaded. Close and try again."} /></p> : candidates.length === 0 ? <p className="text-sm text-muted-foreground"><FrenchText text={"No complete matching catalogue record is available."} /></p> : candidates.map(p => (
             <div key={p.id} className="space-y-3 border-t border-border pt-4">
               <p className="font-display text-lg">{p.brand_name}</p>
               <p className="text-sm text-muted-foreground">{specDimensions(p)}</p>
@@ -887,12 +882,12 @@ export default function TradeSpecSheetGenerator() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span>{money(specClientPriceCents(p), p.currency || "EUR")}</span>
                 <Button disabled={savingReplacement || replacementItem?.replacement_id === p.id} onClick={() => saveReplacement(p)}>
-                  <Replace className="mr-2 h-4 w-4" />{replacementItem?.replacement_id === p.id ? "Current record" : "Use this record"}
+                  <Replace className="mr-2 h-4 w-4" />{replacementItem?.replacement_id === p.id ? frenchCopy("Current record") : frenchCopy("Use this record")}
                 </Button>
               </div>
             </div>
           ))}
-          {replacementItem?.replacement_id && <Button variant="outline" disabled={savingReplacement} onClick={() => saveReplacement(null)}>Restore original record</Button>}
+          {replacementItem?.replacement_id && <Button variant="outline" disabled={savingReplacement} onClick={() => saveReplacement(null)}><FrenchText text={"Restore original record"} /></Button>}
           <p role="alert" className="min-h-5 text-sm text-destructive">{replacementError}</p>
         </DialogContent>
       </Dialog>

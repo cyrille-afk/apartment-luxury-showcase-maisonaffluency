@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useParams, Navigate } from "@/lib/router-compat";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { lazy, Suspense, useMemo, useEffect } from "react";
@@ -10,6 +11,7 @@ import logoMarkAsset from "@/assets/maison-affluency-mark.jpg.asset.json";
 const logoMark = logoMarkAsset.url;
 
 export default function TradeGuideDetail() {
+  const frenchCopy = useFrenchCopy();
   const { slug } = useParams();
 
   // Redirect legacy slugs to their canonical form.
@@ -67,13 +69,12 @@ export default function TradeGuideDetail() {
         <div className="flex flex-col items-center gap-3 text-center">
           <img
             src={logoMark}
-            alt="Maison Affluency"
+            alt={frenchCopy("Maison Affluency")}
             className="h-10 w-auto opacity-80"
             loading="lazy"
           />
           <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            © 2026 Maison Affluency · Trade Portal Guide
-          </p>
+            <FrenchText text={"© 2026 Maison Affluency · Trade Portal Guide"} /></p>
         </div>
       </footer>
     </Suspense>

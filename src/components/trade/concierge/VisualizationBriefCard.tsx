@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useNavigate } from "@/lib/router-compat";
 import { Sparkles, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function VisualizationBriefCard({ proposal, resolved, onResolved }: Props) {
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const { args, preview } = proposal;
@@ -67,7 +69,7 @@ export function VisualizationBriefCard({ proposal, resolved, onResolved }: Props
             type="button"
             onClick={() => onResolved("discarded")}
             className="text-muted-foreground/60 hover:text-muted-foreground transition-colors"
-            aria-label="Discard brief"
+            aria-label={frenchCopy("Discard brief")}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -83,7 +85,7 @@ export function VisualizationBriefCard({ proposal, resolved, onResolved }: Props
       {preview.length > 0 && (
         <div>
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">
-            Overlay pieces ({preview.length})
+            <FrenchText text={"Overlay pieces ("} />{preview.length})
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {preview.map((p) => (
@@ -108,19 +110,17 @@ export function VisualizationBriefCard({ proposal, resolved, onResolved }: Props
 
       {args.source_image_url && (
         <div className="text-[11px] text-muted-foreground">
-          Reference image attached.
-        </div>
+          <FrenchText text={"Reference image attached."} /></div>
       )}
 
       <div className="flex items-center justify-end gap-2 pt-1">
         {resolved === "opened" ? (
-          <span className="text-xs text-muted-foreground">Opened in studio</span>
+          <span className="text-xs text-muted-foreground"><FrenchText text={"Opened in studio"} /></span>
         ) : resolved === "discarded" ? (
-          <span className="text-xs text-muted-foreground">Discarded</span>
+          <span className="text-xs text-muted-foreground"><FrenchText text={"Discarded"} /></span>
         ) : (
           <Button size="sm" onClick={handleRender} className="gap-1.5">
-            Render Scene
-            <ArrowRight className="w-3.5 h-3.5" />
+            <FrenchText text={"Render Scene"} /><ArrowRight className="w-3.5 h-3.5" />
           </Button>
         )}
       </div>

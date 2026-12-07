@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Loader2, Smartphone, Share, Plus, MoreVertical, Check } from "lucide-react";
@@ -19,6 +20,7 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 export default function TradeMobileLaunch() {
+  const frenchCopy = useFrenchCopy();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [status, setStatus] = useState<"auth" | "ready" | "installing" | "forwarding">("auth");
@@ -126,7 +128,7 @@ export default function TradeMobileLaunch() {
         {status === "auth" && (
           <div className="text-center space-y-4">
             <Loader2 className="h-6 w-6 animate-spin mx-auto text-white/70" />
-            <p className="font-body text-sm text-white/70">Signing you in…</p>
+            <p className="font-body text-sm text-white/70"><FrenchText text={"Signing you in…"} /></p>
           </div>
         )}
 
@@ -134,10 +136,9 @@ export default function TradeMobileLaunch() {
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <Check className="h-6 w-6 text-emerald-400 mx-auto" />
-              <h1 className="font-display text-2xl">You're signed in</h1>
+              <h1 className="font-display text-2xl"><FrenchText text={"You're signed in"} /></h1>
               <p className="font-body text-sm text-white/70">
-                Add Maison Affluency to your home screen for a fullscreen, app-like experience.
-              </p>
+                <FrenchText text={"Add Maison Affluency to your home screen for a fullscreen, app-like experience."} /></p>
             </div>
 
             {isAndroid && installEvent ? (
@@ -145,27 +146,25 @@ export default function TradeMobileLaunch() {
                 onClick={onInstall}
                 className="w-full py-3 rounded-md bg-white text-[#0a0a0a] font-body font-medium tracking-wide hover:bg-white/90 transition-colors"
               >
-                {status === "installing" ? "Installing…" : "Install app"}
+                {status === "installing" ? frenchCopy("Installing…") : frenchCopy("Install app")}
               </button>
             ) : isIOS ? (
               <div className="rounded-md border border-white/15 bg-white/[0.03] p-4 space-y-2">
                 <h2 className="font-display text-sm flex items-center gap-2">
-                  <Smartphone className="h-4 w-4" /> Add to Home Screen
-                </h2>
+                  <Smartphone className="h-4 w-4" /> <FrenchText text={" Add to Home Screen"} /></h2>
                 <ol className="space-y-1.5 font-body text-xs text-white/80">
-                  <li className="flex gap-2"><span className="text-white/50">1.</span><span className="flex items-center gap-1 flex-wrap">Tap <Share className="inline h-3 w-3" /> <strong>Share</strong> in Safari.</span></li>
-                  <li className="flex gap-2"><span className="text-white/50">2.</span><span className="flex items-center gap-1 flex-wrap">Choose <Plus className="inline h-3 w-3" /> <strong>Add to Home Screen</strong>.</span></li>
-                  <li className="flex gap-2"><span className="text-white/50">3.</span><span>Tap <strong>Add</strong> — then open Maison Affluency from your home screen.</span></li>
+                  <li className="flex gap-2"><span className="text-white/50">1.</span><span className="flex items-center gap-1 flex-wrap"><FrenchText text={"Tap "} /><Share className="inline h-3 w-3" /> <strong><FrenchText text={"Share"} /></strong> <FrenchText text={" in Safari."} /></span></li>
+                  <li className="flex gap-2"><span className="text-white/50">2.</span><span className="flex items-center gap-1 flex-wrap"><FrenchText text={"Choose "} /><Plus className="inline h-3 w-3" /> <strong><FrenchText text={"Add to Home Screen"} /></strong>.</span></li>
+                  <li className="flex gap-2"><span className="text-white/50">3.</span><span><FrenchText text={"Tap "} /><strong><FrenchText text={"Add"} /></strong> <FrenchText text={" — then open Maison Affluency from your home screen."} /></span></li>
                 </ol>
               </div>
             ) : isAndroid ? (
               <div className="rounded-md border border-white/15 bg-white/[0.03] p-4 space-y-2">
                 <h2 className="font-display text-sm flex items-center gap-2">
-                  <Smartphone className="h-4 w-4" /> Install from Chrome
-                </h2>
+                  <Smartphone className="h-4 w-4" /> <FrenchText text={" Install from Chrome"} /></h2>
                 <ol className="space-y-1.5 font-body text-xs text-white/80">
-                  <li className="flex gap-2"><span className="text-white/50">1.</span><span className="flex items-center gap-1 flex-wrap">Open the <MoreVertical className="inline h-3 w-3" /> menu.</span></li>
-                  <li className="flex gap-2"><span className="text-white/50">2.</span><span>Tap <strong>Install app</strong> or <em>Add to Home screen</em>.</span></li>
+                  <li className="flex gap-2"><span className="text-white/50">1.</span><span className="flex items-center gap-1 flex-wrap"><FrenchText text={"Open the "} /><MoreVertical className="inline h-3 w-3" /> <FrenchText text={" menu."} /></span></li>
+                  <li className="flex gap-2"><span className="text-white/50">2.</span><span><FrenchText text={"Tap "} /><strong><FrenchText text={"Install app"} /></strong> <FrenchText text={" or "} /><em><FrenchText text={"Add to Home screen"} /></em>.</span></li>
                 </ol>
               </div>
             ) : null}
@@ -174,15 +173,14 @@ export default function TradeMobileLaunch() {
               onClick={forward}
               className="w-full py-3 rounded-md border border-white/25 text-white font-body text-sm hover:bg-white/[0.05] transition-colors"
             >
-              Continue in browser →
-            </button>
+              <FrenchText text={"Continue in browser →"} /></button>
           </div>
         )}
 
         {status === "forwarding" && (
           <div className="text-center space-y-4">
             <Loader2 className="h-6 w-6 animate-spin mx-auto text-white/70" />
-            <p className="font-body text-sm text-white/70">Opening your workspace…</p>
+            <p className="font-body text-sm text-white/70"><FrenchText text={"Opening your workspace…"} /></p>
           </div>
         )}
       </div>

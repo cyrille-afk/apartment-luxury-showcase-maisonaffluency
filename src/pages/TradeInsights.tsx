@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,7 +145,7 @@ export default function TradeInsights() {
   }, [isAdmin]);
 
   if (!isAdmin) {
-    return <div className="p-8 text-center font-body text-muted-foreground">Admin access required</div>;
+    return <div className="p-8 text-center font-body text-muted-foreground"><FrenchText text={"Admin access required"} /></div>;
   }
 
   if (loading) {
@@ -237,18 +238,17 @@ export default function TradeInsights() {
       <div className="max-w-6xl mx-auto p-6 md:p-8 space-y-8">
       {/* Header */}
         <div>
-          <h1 className="font-display text-lg text-foreground">Platform Insights</h1>
+          <h1 className="font-display text-lg text-foreground"><FrenchText text={"Platform Insights"} /></h1>
           <p className="font-body text-xs text-muted-foreground mt-1">
-            Overview of trade portal health, feature adoption, and actionable recommendations.
-          </p>
+            <FrenchText text={"Overview of trade portal health, feature adoption, and actionable recommendations."} /></p>
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="font-body">
-            <TabsTrigger value="overview" className="text-xs">Overview</TabsTrigger>
-            <TabsTrigger value="video" className="text-xs">Video Analytics</TabsTrigger>
-            <TabsTrigger value="competitive" className="text-xs">Competitive Intelligence</TabsTrigger>
-            <TabsTrigger value="cron" className="text-xs">Cron Jobs</TabsTrigger>
+            <TabsTrigger value="overview" className="text-xs"><FrenchText text={"Overview"} /></TabsTrigger>
+            <TabsTrigger value="video" className="text-xs"><FrenchText text={"Video Analytics"} /></TabsTrigger>
+            <TabsTrigger value="competitive" className="text-xs"><FrenchText text={"Competitive Intelligence"} /></TabsTrigger>
+            <TabsTrigger value="cron" className="text-xs"><FrenchText text={"Cron Jobs"} /></TabsTrigger>
           </TabsList>
 
           <TabsContent value="video">
@@ -280,13 +280,13 @@ export default function TradeInsights() {
 
         {/* Feature Adoption */}
         <Card className="p-5 space-y-4">
-          <h2 className="font-display text-sm text-foreground">Feature Adoption</h2>
+          <h2 className="font-display text-sm text-foreground"><FrenchText text={"Feature Adoption"} /></h2>
           <div className="space-y-3">
             {featureAdoption.map((f) => (
               <div key={f.name} className="space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-body text-xs text-foreground">{f.name}</span>
-                  <span className="font-body text-[10px] text-muted-foreground">{f.value} uses</span>
+                  <span className="font-body text-[10px] text-muted-foreground">{f.value} <FrenchText text={" uses"} /></span>
                 </div>
                 <Progress value={(f.value / f.max) * 100} className="h-1.5" />
               </div>
@@ -296,7 +296,7 @@ export default function TradeInsights() {
 
         {/* Insights & Recommendations */}
         <div className="space-y-3">
-          <h2 className="font-display text-sm text-foreground">Insights & Recommendations</h2>
+          <h2 className="font-display text-sm text-foreground"><FrenchText text={"Insights & Recommendations"} /></h2>
           <div className="grid gap-3 md:grid-cols-2">
             {insights.map((insight, i) => (
               <InsightCard key={i} {...insight} />
@@ -307,7 +307,7 @@ export default function TradeInsights() {
         {/* Top Favorited Products */}
         {stats.topFavoritedProducts.length > 0 && (
           <Card className="p-5 space-y-3">
-            <h2 className="font-display text-sm text-foreground">Most Favorited Products</h2>
+            <h2 className="font-display text-sm text-foreground"><FrenchText text={"Most Favorited Products"} /></h2>
             <div className="space-y-2">
               {stats.topFavoritedProducts.map((p, i) => (
                 <div key={i} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
@@ -315,7 +315,7 @@ export default function TradeInsights() {
                     <span className="font-body text-xs text-foreground">{p.product_name}</span>
                     <span className="font-body text-[10px] text-muted-foreground ml-2">{p.brand_name}</span>
                   </div>
-                  <Badge variant="secondary" className="text-[10px]">{p.count} saves</Badge>
+                  <Badge variant="secondary" className="text-[10px]">{p.count} <FrenchText text={" saves"} /></Badge>
                 </div>
               ))}
             </div>

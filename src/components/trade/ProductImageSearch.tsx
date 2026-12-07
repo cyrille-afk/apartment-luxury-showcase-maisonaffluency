@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useCallback } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Search, Loader2, ChevronRight, ImageOff } from "lucide-react";
@@ -18,6 +19,7 @@ interface ProductImageSearchProps {
 }
 
 const ProductImageSearch = ({ onSelectImage }: ProductImageSearchProps) => {
+  const frenchCopy = useFrenchCopy();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -75,11 +77,11 @@ const ProductImageSearch = ({ onSelectImage }: ProductImageSearchProps) => {
         sourceUrl: result.contextLink,
       });
 
-      toast({ title: "Image imported successfully" });
+      toast({ title: frenchCopy("Image imported successfully") });
     } catch (err: any) {
       console.error("Image import error:", err);
       toast({
-        title: "Import failed",
+        title: frenchCopy("Import failed"),
         description: err.message || "Could not import this image. Try another.",
         variant: "destructive",
       });
@@ -103,7 +105,7 @@ const ProductImageSearch = ({ onSelectImage }: ProductImageSearchProps) => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search for product images (e.g., Apparatus lighting, Man of Parts lounge chair)..."
+            placeholder={frenchCopy("Search for product images (e.g., Apparatus lighting, Man of Parts lounge chair)...")}
             className="w-full pl-10 pr-4 py-2.5 border border-border rounded-md bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary/40 transition-colors"
           />
         </div>
@@ -115,7 +117,7 @@ const ProductImageSearch = ({ onSelectImage }: ProductImageSearchProps) => {
           {loading && results.length === 0 ? (
             <DotCircleLoader size="sm" />
           ) : (
-            "[ SEARCH ]"
+            frenchCopy("[ SEARCH ]")
           )}
         </button>
       </form>
@@ -173,8 +175,7 @@ const ProductImageSearch = ({ onSelectImage }: ProductImageSearchProps) => {
             className="flex items-center gap-1.5 px-4 py-2 text-sm text-muted-foreground hover:text-foreground border border-border rounded-md hover:border-foreground/30 transition-colors disabled:opacity-50"
           >
             {loading ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-            Load more results
-          </button>
+            <FrenchText text={"Load more results"} /></button>
         </div>
       )}
 
@@ -182,7 +183,7 @@ const ProductImageSearch = ({ onSelectImage }: ProductImageSearchProps) => {
       {hasSearched && results.length === 0 && !loading && !error && (
         <div className="text-center py-12 text-muted-foreground">
           <ImageOff className="h-8 w-8 mx-auto mb-2 opacity-50" />
-          <p className="text-sm">No images found. Try a different search term.</p>
+          <p className="text-sm"><FrenchText text={"No images found. Try a different search term."} /></p>
         </div>
       )}
     </div>

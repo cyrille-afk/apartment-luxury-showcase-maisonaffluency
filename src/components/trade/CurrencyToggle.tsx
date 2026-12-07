@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 import { useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { getFxRates } from "@/lib/fxRates";
@@ -154,6 +156,7 @@ interface CurrencyToggleProps {
 }
 
 export default function CurrencyToggle({ value, onChange, className = "", compact = false, minimal = false, variant }: CurrencyToggleProps) {
+  const frenchTemplate = useFrenchTemplate();
   const [menuOpen, setMenuOpen] = useState(false);
   const useDropdown = variant === "dropdown";
 
@@ -184,14 +187,14 @@ export default function CurrencyToggle({ value, onChange, className = "", compac
           onClick={() => setMenuOpen((o) => !o)}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          aria-label={`Display currency: ${activeLabel}`}
+          aria-label={frenchTemplate("Display currency: __MA_VALUE_0__", [activeLabel])}
           className={cn(
             "inline-flex items-center gap-2 whitespace-nowrap border border-border bg-background px-4 py-2.5",
             "font-body text-[11px] uppercase tracking-[0.14em] transition-colors",
             menuOpen ? "text-foreground border-foreground/40" : "text-foreground/70 hover:text-foreground",
           )}
         >
-          <span className="text-muted-foreground/70">Currency:</span>
+          <span className="text-muted-foreground/70"><FrenchText text={"Currency:"} /></span>
           <span className={cn(value === "original" ? "font-medium" : "font-medium")}>{activeLabel}</span>
           <span aria-hidden="true" className={cn("text-[9px] leading-none transition-transform duration-200", menuOpen && "rotate-180")}>▾</span>
         </button>
@@ -312,8 +315,7 @@ export default function CurrencyToggle({ value, onChange, className = "", compac
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            More
-            <span aria-hidden="true" className="text-[9px] leading-none">▾</span>
+            <FrenchText text={"More"} /><span aria-hidden="true" className="text-[9px] leading-none">▾</span>
           </button>
           {menuOpen && (
             <div

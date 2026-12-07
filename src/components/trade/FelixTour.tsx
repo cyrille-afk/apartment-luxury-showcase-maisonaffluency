@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { ensureSampleBoard } from "@/lib/sampleBoard";
 import { beginTourActivity } from '@/lib/onboardingTourActivity';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -185,7 +187,7 @@ const FELIX_STEPS: FelixStep[] = orderFelixSteps<FelixStep>([
     title: "The Transition to Collaboration",
     target: "client-view-toggle",
     route: "board",
-    done: () => switchOn('[aria-label="Toggle client editorial presentation"]'),
+    done: () => switchOn('[data-client-editorial-switch]'),
     dialogue:
       "We now open one of your project boards — the same boards listed under **Projects & Interventions → Projects** in your sidebar. Exceptional sourcing is only the first step; bringing your client along on the journey is where projects come to life. Switch on **Client Editorial Presentation** to show this board without the internal trade calculations.",
   },
@@ -323,6 +325,8 @@ export function FelixTour({ autoStart = true }: { autoStart?: boolean }) {
 }
 
 function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const { clientSafe } = useClientSafeMode();
   const projectExampleByCurrency = {
@@ -1135,10 +1139,9 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
       type="button"
       onClick={() => setIsPaused(false)}
       className="fixed bottom-6 right-6 z-[132] inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 font-body text-[11px] uppercase tracking-widest text-foreground shadow-lg hover:bg-muted print:hidden"
-      aria-label={`Resume ${guideName} tour`}
+      aria-label={frenchTemplate("Resume __MA_VALUE_0__ tour", [guideName])}
     >
-      <Play className="h-3 w-3" /> Resume tour
-    </button>,
+      <Play className="h-3 w-3" /> <FrenchText text={" Resume tour"} /></button>,
     document.body,
   );
 
@@ -1163,7 +1166,7 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
       {/* The card is not mounted until this step's actual target is measured. */}
       {/* Screen-reader announcement for each step change */}
       <div aria-live="polite" role="status" className="sr-only">
-        {`Step ${currentStep + 1} of ${FELIX_STEPS.length}: ${step.title}`}
+        {frenchTemplate("Step __MA_VALUE_0__ of __MA_VALUE_1__: __MA_VALUE_2__", [currentStep + 1, FELIX_STEPS.length, step.title])}
       </div>
 
       {rect && <div
@@ -1172,7 +1175,7 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
         aria-modal="false"
         data-felix-tour-card
         tabIndex={-1}
-        aria-label={`${guideName} — Your Curatorial Guide, step ${currentStep + 1} of ${FELIX_STEPS.length}: ${step.title}`}
+        aria-label={frenchTemplate("__MA_VALUE_0__ — Your Curatorial Guide, step __MA_VALUE_1__ of __MA_VALUE_2__: __MA_VALUE_3__", [guideName, currentStep + 1, FELIX_STEPS.length, step.title])}
         className={cn(
           "fixed z-[140] isolate print:hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
         )}
@@ -1187,16 +1190,15 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
               </span>
               <div className="min-w-0">
                 <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {guideName} — Your Curatorial Guide
-                </p>
+                  {guideName} <FrenchText text={" — Your Curatorial Guide"} /></p>
                 <h4 className="font-display text-base text-foreground leading-snug">{step.title}</h4>
               </div>
             </div>
             {!isLast && <button
               onClick={() => close(false)}
               className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted -mr-1 -mt-1 shrink-0 outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
-              aria-label="Close tour"
-              title="Close tour"
+              aria-label={frenchCopy("Close tour")}
+              title={frenchCopy("Close tour")}
             >
               <X className="h-4 w-4" />
             </button>}
@@ -1214,14 +1216,14 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
                 style={{ transform: `rotate(${Math.atan2(rect.top + rect.height / 2 - (cardTop + 92), rect.left + rect.width / 2 - (cardLeft + 44)) * 180 / Math.PI}deg)` }}
               />
               <p className="font-body text-sm font-semibold leading-snug">
-                {step.id === "collection" ? "Open The Collection to continue." : step.id === "quotes" ? "Click a different Collection tab." : step.id === "white-label" ? "Turn on ‘Use studio branding only’ below to unlock Next." : step.id === "client-view" ? "Switch to Client View to unlock Next." : "Use the highlighted control to continue."}
+                {step.id === "collection" ? frenchCopy("Open The Collection to continue.") : step.id === "quotes" ? frenchCopy("Click a different Collection tab.") : step.id === "white-label" ? frenchCopy("Turn on ‘Use studio branding only’ below to unlock Next.") : step.id === "client-view" ? frenchCopy("Switch to Client View to unlock Next.") : frenchCopy("Use the highlighted control to continue.")}
               </p>
             </div>
           )}
 
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-            <label htmlFor="felix-reduced-motion" className="font-body text-xs text-muted-foreground">Reduce motion</label>
-            <Switch id="felix-reduced-motion" aria-label="Reduce motion" checked={reducedMotion} disabled={systemReducedMotion} onCheckedChange={changeMotionPreference} title={systemReducedMotion ? "Enabled by your device preference" : "Reduce tour animation"} />
+            <label htmlFor="felix-reduced-motion" className="font-body text-xs text-muted-foreground"><FrenchText text={"Reduce motion"} /></label>
+            <Switch id="felix-reduced-motion" aria-label={frenchCopy("Reduce motion")} checked={reducedMotion} disabled={systemReducedMotion} onCheckedChange={changeMotionPreference} title={systemReducedMotion ? frenchCopy("Enabled by your device preference") : frenchCopy("Reduce tour animation")} />
           </div>
 
           {/* Progress */}
@@ -1239,14 +1241,14 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
               />
             </div>
             <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground shrink-0">
-              Step {currentStep + 1} of {FELIX_STEPS.length}
+              <FrenchText text={"Step "} />{currentStep + 1} <FrenchText text={" of "} />{FELIX_STEPS.length}
               {FELIX_STEPS.length - currentStep - 1 > 0 && (
-                <span className="normal-case tracking-normal"> · {FELIX_STEPS.length - currentStep - 1} left</span>
+                <span className="normal-case tracking-normal"> · {FELIX_STEPS.length - currentStep - 1} <FrenchText text={" left"} /></span>
               )}
             </span>
           </div>
           {/* Step dots — completed steps are clickable to jump back */}
-          <div className="mt-2 flex items-center gap-1.5" role="group" aria-label="Tour progress">
+          <div className="mt-2 flex items-center gap-1.5" role="group" aria-label={frenchCopy("Tour progress")}>
             {FELIX_STEPS.map((s, i) => {
               const completed = i < currentStep;
               const active = i === currentStep;
@@ -1257,7 +1259,7 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
                   type="button"
                   disabled={!jumpable}
                   onClick={() => jumpable && setCurrentStep(i)}
-                  aria-label={completed ? `Go back to step ${i + 1}: ${s.title}` : `Step ${i + 1}: ${s.title}`}
+                  aria-label={completed ? frenchTemplate("Go back to step __MA_VALUE_0__: __MA_VALUE_1__", [i + 1, s.title]) : frenchTemplate("Step __MA_VALUE_0__: __MA_VALUE_1__", [i + 1, s.title])}
                   aria-current={active ? "step" : undefined}
                   className={cn(
                     "h-2 rounded-full transition-all duration-300 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
@@ -1271,10 +1273,10 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
           {/* Dialogue */}
           {targetUnavailable && (
             <div role="status" className="mt-4 space-y-3 border border-border bg-muted px-4 py-3">
-              <p className="font-body text-sm">This feature is not available here yet. Retry, or skip this step without changing your workspace.</p>
+              <p className="font-body text-sm"><FrenchText text={"This feature is not available here yet. Retry, or skip this step without changing your workspace."} /></p>
               <div className="flex gap-3">
-                <Button variant="outline" size="sm" onClick={() => setTargetRetry((value) => value + 1)}>Retry</Button>
-                <Button variant="outline" size="sm" onClick={() => isLast ? close(true) : changeStep(1)}>Skip step</Button>
+                <Button variant="outline" size="sm" onClick={() => setTargetRetry((value) => value + 1)}><FrenchText text={"Retry"} /></Button>
+                <Button variant="outline" size="sm" onClick={() => isLast ? close(true) : changeStep(1)}><FrenchText text={"Skip step"} /></Button>
               </div>
             </div>
           )}
@@ -1299,8 +1301,8 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
               <PanelLeft className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
               <span>
                 {FELIX_STEP_SIDEBAR[step.id].where === "header"
-                  ? "Find it later in the top-right of the header:"
-                  : "Find it later in your sidebar:"}{" "}
+                  ? frenchCopy("Find it later in the top-right of the header:")
+                  : frenchCopy("Find it later in your sidebar:")}{" "}
                 <span className="text-foreground">{FELIX_STEP_SIDEBAR[step.id].label}</span>
               </span>
             </p>
@@ -1310,8 +1312,7 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
           {step.id === "welcome" && (
             <div className="mt-4 animate-fade-in">
               <p className="font-body text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-                Trade Tier Structure
-              </p>
+                <FrenchText text={"Trade Tier Structure"} /></p>
               <div className="mt-2 divide-y divide-border border-y border-border">
                 {([
                   { key: "silver" as TradeTier, note: "Base entry tier", current: true },
@@ -1322,17 +1323,15 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
                 ]).map((row) => (
                   <div key={row.key} className="flex items-start justify-between gap-4 py-3">
                     <div className="flex flex-col items-start gap-1.5 shrink-0">
-                      <span className="font-display text-[13px] text-foreground whitespace-nowrap">{tiers[row.key].label} Partner</span>
+                      <span className="font-display text-[13px] text-foreground whitespace-nowrap">{tiers[row.key].label} <FrenchText text={" Partner"} /></span>
                       {row.current ? (
                         <span className="inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 font-body text-[8px] uppercase tracking-[0.18em] text-accent">
-                          Current Status
-                        </span>
+                          <FrenchText text={"Current Status"} /></span>
                       ) : null}
                     </div>
                     <div className="text-right min-w-0">
                       <p className="font-display text-[13px] font-semibold tracking-tight text-foreground whitespace-nowrap">
-                        {fmtPct(tiers[row.key].discount_pct)} Trade Discount
-                      </p>
+                        {fmtPct(tiers[row.key].discount_pct)} <FrenchText text={" Trade Discount"} /></p>
                       <p className="mt-0.5 font-body text-[10px] leading-snug text-muted-foreground">
                         {row.note}
                       </p>
@@ -1341,8 +1340,7 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
                 ))}
               </div>
               <p className="mt-3 font-body text-[10px] italic leading-relaxed text-muted-foreground">
-                Prices shown across The Collection — the Interactive Gallery and Designers & Ateliers — calculate automatically based on your active {fmtPct(tiers.silver.discount_pct)} discount level.
-              </p>
+                <FrenchText text={"Prices shown across The Collection — the Interactive Gallery and Designers & Ateliers — calculate automatically based on your active "} />{fmtPct(tiers.silver.discount_pct)} <FrenchText text={" discount level."} /></p>
             </div>
           )}
 
@@ -1350,11 +1348,9 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
           {step.id === "tier-tracking" && (
             <div className="mt-4 animate-fade-in">
               <p className="font-body text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-                How Volume Progresses — Worked Example
-              </p>
+                <FrenchText text={"How Volume Progresses — Worked Example"} /></p>
               <p className="mt-2 font-body text-[10px] leading-relaxed text-muted-foreground">
-                Gold Tier — {tierVolume.format(tierVolume.gold)} cumulative spend · Platinum Tier — {tierVolume.format(tierVolume.platinum)} cumulative spend
-              </p>
+                <FrenchText text={"Gold Tier — "} />{tierVolume.format(tierVolume.gold)} <FrenchText text={" cumulative spend · Platinum Tier — "} />{tierVolume.format(tierVolume.platinum)} <FrenchText text={" cumulative spend"} /></p>
               <div className="mt-2 divide-y divide-border border-y border-border">
                 {(() => {
                   const [p1, p2, p3] = tierVolume.examples;
@@ -1377,10 +1373,9 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
                 ))}
                 <div className="flex items-start justify-between gap-4 py-3">
                   <div className="min-w-0">
-                    <p className="font-display text-[13px] text-foreground">Continued volume across studio portfolio</p>
+                    <p className="font-display text-[13px] text-foreground"><FrenchText text={"Continued volume across studio portfolio"} /></p>
                     <p className="mt-0.5 font-body text-[10px] leading-snug text-muted-foreground">
-                      Running total: {tierVolume.format(tierVolume.platinum)}+ — Platinum privileges maintained
-                    </p>
+                      <FrenchText text={"Running total: "} />{tierVolume.format(tierVolume.platinum)}<FrenchText text={"+ — Platinum privileges maintained"} /></p>
                   </div>
                   <p className="font-display text-[13px] font-semibold tracking-tight text-foreground whitespace-nowrap shrink-0">
                     {tierVolume.format(tierVolume.platinum)}+
@@ -1388,16 +1383,14 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
                 </div>
               </div>
               <p className="mt-3 font-body text-[10px] italic leading-relaxed text-muted-foreground">
-                Every confirmed quote counts toward the same rolling 12-month total — a single {tierVolume.format(tierVolume.gold)} project reaches {tiers.gold.label} on its own.
-              </p>
+                <FrenchText text={"Every confirmed quote counts toward the same rolling 12-month total — a single "} />{tierVolume.format(tierVolume.gold)} <FrenchText text={" project reaches "} />{tiers.gold.label} <FrenchText text={" on its own."} /></p>
             </div>
           )}
 
 
           {isPaused && (
             <p className="mt-3 font-body text-[10px] uppercase tracking-[0.18em] text-accent">
-              ● Paused — highlights hidden
-            </p>
+              <FrenchText text={"● Paused — highlights hidden"} /></p>
           )}
 
           {/* Controls */}
@@ -1406,33 +1399,31 @@ function DesktopFelixTour({ autoStart = true }: { autoStart?: boolean }) {
               onClick={() => close(false)}
               className="font-body text-[11px] uppercase tracking-widest text-muted-foreground underline-offset-4 hover:text-foreground hover:underline rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
             >
-              Skip tour
-            </button>
+              <FrenchText text={"Skip tour"} /></button>
             <button
               onClick={back}
                disabled={currentStep === 0 || transitioning}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 font-body text-[11px] uppercase tracking-widest text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
             >
               <ArrowLeft className="h-3 w-3" />
-              Back
-            </button>
+              <FrenchText text={"Back"} /></button>
             <button
               onClick={() => setIsPaused((p) => !p)}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 font-body text-[11px] uppercase tracking-widest text-foreground hover:bg-muted outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
               aria-pressed={isPaused}
             >
               {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-              {isPaused ? "Resume" : "Pause"}
+              {isPaused ? frenchCopy("Resume") : frenchCopy("Pause")}
             </button>
             <Button variant="outline"
               onClick={next}
                disabled={!stepDone || !settled || transitioning}
               className="h-auto gap-1.5 rounded-none px-3.5 py-1.5 font-body text-[11px] uppercase"
             >
-              {step.cta ?? (isLast ? "Finish" : "Next")}
+              {step.cta ?? (isLast ? frenchCopy("Finish") : frenchCopy("Next"))}
               {isLast ? <Check className="h-3 w-3" /> : <ArrowRight className="h-3 w-3" />}
             </Button>
-            {isLast && <Button variant="link" onClick={() => close(true)} className="h-auto w-full p-0 pt-2 font-body text-[11px] text-muted-foreground">Skip to Dashboard</Button>}
+            {isLast && <Button variant="link" onClick={() => close(true)} className="h-auto w-full p-0 pt-2 font-body text-[11px] text-muted-foreground"><FrenchText text={"Skip to Dashboard"} /></Button>}
           </div>
         </div>
       </div>}

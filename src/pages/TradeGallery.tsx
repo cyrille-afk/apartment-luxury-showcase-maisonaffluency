@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { parseBudgetAmount, parseGallerySearch, matchesSize, priceForSize, activeBudgetPresetId, budgetPresetFields, budgetPresetLabel, BUDGET_PRESETS, type PricedVariant } from "@/lib/gallerySearchIntent";
 import { productAttribution } from "@/lib/productAttribution";
 import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from "react";
@@ -79,6 +81,8 @@ const TradeGallery = () => {
 };
 
 const StudioGallery = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin } = useAuth();
   const { isPinned, togglePin, items: compareItems } = useCompare();
   const { isFavorited, toggleFavorite } = useFavorites();
@@ -278,7 +282,7 @@ const StudioGallery = () => {
     setAddingProductId(product.id);
     const { data, error } = await createActiveDraftQuote(user.id);
     if (error || !data) {
-      toast({ title: "Error creating quote", description: error?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error creating quote"), description: error?.message, variant: "destructive" });
       setAddingProductId(null);
       return;
     }
@@ -304,12 +308,12 @@ const StudioGallery = () => {
       _quantity: 1,
     });
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
       setAddedProductIds((prev) => new Set(prev).add(product.id));
       setDrawerRefreshKey((k) => k + 1);
       setDrawerOpen(true);
-      toast({ title: "Added to quote", description: `${product.product_name} added to QU-${quoteId.slice(0, 6).toUpperCase()}` });
+      toast({ title: frenchCopy("Added to quote"), description: `${product.product_name} added to QU-${quoteId.slice(0, 6).toUpperCase()}` });
     }
     setAddingProductId(null);
   };
@@ -406,11 +410,11 @@ const StudioGallery = () => {
         {showTradePrice ? (
           <>
             <span className="text-muted-foreground font-normal">
-              RRP: {retailLabel}
+              <FrenchText text={"RRP: "} />{retailLabel}
             </span>
             <span className="text-muted-foreground/50" aria-hidden="true">|</span>
             <span className={cardUtility ? "text-muted-foreground font-normal" : "text-accent font-semibold"}>
-              TRADE: {tradeLabel}
+              <FrenchText text={"TRADE: "} />{tradeLabel}
             </span>
             {capped && !cardUtility && (
               <span
@@ -418,13 +422,12 @@ const StudioGallery = () => {
                 aria-label={MARGIN_CAP_TOOLTIP}
                 className="inline-flex items-center gap-1 rounded border border-border px-1 py-0.5 text-[9px] uppercase tracking-wider text-muted-foreground"
               >
-                <Info className="h-2.5 w-2.5" /> Margin cap
-              </span>
+                <Info className="h-2.5 w-2.5" /> <FrenchText text={" Margin cap"} /></span>
             )}
           </>
         ) : (
           <span className="text-foreground font-normal">
-            RRP: {retailLabel}
+            <FrenchText text={"RRP: "} />{retailLabel}
           </span>
         )}
       </span>
@@ -660,10 +663,10 @@ const StudioGallery = () => {
     if (realId) {
       setLastFavoritedRealId(realId);
       setLastFavoritedName(product.product_name);
-      toast({ title: "Added to favorites", description: product.product_name });
+      toast({ title: frenchCopy("Added to favorites"), description: product.product_name });
     } else {
       setLastFavoritedRealId(null);
-      toast({ title: "Removed from favorites", description: product.product_name });
+      toast({ title: frenchCopy("Removed from favorites"), description: product.product_name });
     }
   };
 
@@ -687,10 +690,10 @@ const StudioGallery = () => {
       )}
       <div className="flex items-end justify-between gap-4 pb-2 border-b border-[#E5E5E5]">
         <div>
-          <h1 className="font-display text-base md:text-lg font-normal tracking-wide text-foreground">Trade Gallery</h1>
+          <h1 className="font-display text-base md:text-lg font-normal tracking-wide text-foreground"><FrenchText text={"Trade Gallery"} /></h1>
           <p className="mt-0.5 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-            {filtered.length} {filtered.length === 1 ? "collected piece" : "collected pieces"}
-            {selectedBrand !== "all" ? ` from ${selectedBrand}` : ""}
+            {filtered.length} {filtered.length === 1 ? frenchCopy("collected piece") : frenchCopy("collected pieces")}
+            {selectedBrand !== "all" ? frenchTemplate(" from __MA_VALUE_0__", [selectedBrand]) : ""}
           </p>
         </div>
         {isAdmin && (
@@ -704,14 +707,14 @@ const StudioGallery = () => {
           <div className="flex min-w-0 items-center gap-3 w-full sm:w-[26rem]" data-testid="gallery-search-currency">
             <div className="relative min-w-0 flex-1">
               <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input type="search" aria-label="Search pieces" placeholder="e.g. 260 cm table under €20,000" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 border-border pl-9 font-body" />
+              <Input type="search" aria-label={frenchCopy("Search pieces")} placeholder={frenchCopy("e.g. 260 cm table under €20,000")} value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 border-border pl-9 font-body" />
             </div>
             <CurrencyToggle value={displayCurrency} onChange={setDisplayCurrency} variant="dropdown" className="[&>button]:h-11 [&>button]:px-3 [&>button]:tracking-normal" />
           </div>
           <button
             onClick={() => setDrawerOpen(true)}
             className="relative p-1.5 text-muted-foreground/60 hover:text-foreground transition-colors"
-            title="View active quote"
+            title={frenchCopy("View active quote")}
           >
             <ShoppingCart className="h-4 w-4" />
             {addedProductIds.size > 0 && (
@@ -730,7 +733,7 @@ const StudioGallery = () => {
           <div className={cn("grid min-w-0 grid-cols-1 gap-3 xl:flex-1", subcategories.length > 0 ? "sm:grid-cols-4" : "sm:grid-cols-3")} data-testid="gallery-primary-filters">
             <div className="min-w-0 [&>div]:w-full">
               {productsLoading ? (
-                <div className={`${filterInputClass} gallery-filter-pill flex items-center rounded-full text-muted-foreground`} aria-busy="true">Loading designers…</div>
+                <div className={`${filterInputClass} gallery-filter-pill flex items-center rounded-full text-muted-foreground`} aria-busy="true"><FrenchText text={"Loading designers…"} /></div>
               ) : (
                 <AlphabetDesignerPicker brands={dropdownBrands} value={selectedBrand} onChange={handleBrandChange} allLabel="Studio / Creator" hideCount selectClassName={`${filterInputClass} gallery-filter-pill !w-full !min-w-0 rounded-full text-base sm:text-sm`} />
               )}
@@ -740,27 +743,27 @@ const StudioGallery = () => {
             <GalleryFilterSelect value={selectedEdition} onChange={setSelectedEdition} label="Filter by collection or edition" allLabel="All Collections" options={editions} counts={editionCounts} allCount={collectionCounts.total} />
           </div>
           <div className="ml-auto flex shrink-0 items-center justify-end gap-3" data-testid="gallery-view-controls">
-            <span role="status" aria-live="polite" className="whitespace-nowrap font-body text-xs text-muted-foreground">{productsLoading ? "…" : filtered.length} {filtered.length === 1 ? "Item" : "Items"} Found</span>
+            <span role="status" aria-live="polite" className="whitespace-nowrap font-body text-xs text-muted-foreground">{productsLoading ? "…" : filtered.length} {filtered.length === 1 ? frenchCopy("Item") : frenchCopy("Items")} <FrenchText text={" Found"} /></span>
             <div className="flex items-center gap-1">
               <GridDensityToggle value={density === "compact" ? 4 : 3} onChange={(columns) => { setViewMode("grid"); setDensity(columns === 4 ? "compact" : "comfortable"); }} className="!flex shrink-0" />
-              <Button type="button" variant={viewMode === "list" ? "default" : "outline"} size="icon" aria-label="Display list" aria-pressed={viewMode === "list"} title="Display list" onClick={() => setViewMode("list")} className={cn("h-10 w-10", viewMode === "list" && "bg-foreground text-background hover:bg-foreground/90")}><List /></Button>
+              <Button type="button" variant={viewMode === "list" ? "default" : "outline"} size="icon" aria-label={frenchCopy("Display list")} aria-pressed={viewMode === "list"} title={frenchCopy("Display list")} onClick={() => setViewMode("list")} className={cn("h-10 w-10", viewMode === "list" && "bg-foreground text-background hover:bg-foreground/90")}><List /></Button>
             </div>
           </div>
         </div>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" data-testid="gallery-secondary-tools">
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label="Sort pieces" className={`${filterInputClass} text-base sm:w-52 sm:text-sm`}>
-            <option value="curated">Sort: Curated order</option>
-            <option value="designer">Sort: Designer A–Z</option>
-            <option value="title">Sort: Title A–Z</option>
-            <option value="recent">Sort: Most recently added</option>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label={frenchCopy("Sort pieces")} className={`${filterInputClass} text-base sm:w-52 sm:text-sm`}>
+            <option value="curated"><FrenchText text={"Sort: Curated order"} /></option>
+            <option value="designer"><FrenchText text={"Sort: Designer A–Z"} /></option>
+            <option value="title"><FrenchText text={"Sort: Title A–Z"} /></option>
+            <option value="recent"><FrenchText text={"Sort: Most recently added"} /></option>
           </select>
           <div className="flex items-center gap-2" data-testid="gallery-budget-filter">
-            <span className="whitespace-nowrap font-body text-xs uppercase tracking-[0.1em] text-muted-foreground">Budget</span>
-            <Input type="text" inputMode="decimal" aria-label="Minimum budget" placeholder="Min" value={budgetMin} onChange={(e) => setBudgetMin(e.target.value)} className={`${filterInputClass} w-24 rounded-full text-base sm:text-sm`} />
+            <span className="whitespace-nowrap font-body text-xs uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Budget"} /></span>
+            <Input type="text" inputMode="decimal" aria-label={frenchCopy("Minimum budget")} placeholder={frenchCopy("Min")} value={budgetMin} onChange={(e) => setBudgetMin(e.target.value)} className={`${filterInputClass} w-24 rounded-full text-base sm:text-sm`} />
             <span aria-hidden="true" className="text-muted-foreground">–</span>
-            <Input type="text" inputMode="decimal" aria-label="Maximum budget" placeholder="Max" value={budgetMax} onChange={(e) => setBudgetMax(e.target.value)} className={`${filterInputClass} w-24 rounded-full text-base sm:text-sm`} />
+            <Input type="text" inputMode="decimal" aria-label={frenchCopy("Maximum budget")} placeholder={frenchCopy("Max")} value={budgetMax} onChange={(e) => setBudgetMax(e.target.value)} className={`${filterInputClass} w-24 rounded-full text-base sm:text-sm`} />
           </div>
-          <select value="" aria-label="Saved views"
+          <select value="" aria-label={frenchCopy("Saved views")}
               onChange={(e) => {
                 const val = e.target.value;
                 if (val === "__save") {
@@ -791,14 +794,14 @@ const StudioGallery = () => {
                 if (v.brand !== selectedBrand) handleBrandChange(v.brand);
               }}
             className={`${filterInputClass} text-base sm:w-52 sm:text-sm`}>
-            <option value="" disabled>Saved views{savedViews.length ? ` (${savedViews.length})` : ""}</option>
+            <option value="" disabled><FrenchText text={"Saved views"} />{savedViews.length ? ` (${savedViews.length})` : ""}</option>
             {savedViews.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-            <option value="__save">+ Save current view…</option>
-            {savedViews.length > 0 && <optgroup label="Delete">{savedViews.map((v) => <option key={`d-${v.id}`} value={`__del:${v.id}`}>Delete “{v.name}”</option>)}</optgroup>}
+            <option value="__save"><FrenchText text={"+ Save current view…"} /></option>
+            {savedViews.length > 0 && <optgroup label="Delete">{savedViews.map((v) => <option key={`d-${v.id}`} value={`__del:${v.id}`}><FrenchText text={"Delete “"} />{v.name}”</option>)}</optgroup>}
           </select>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="gallery-budget-presets">
-          <span className="whitespace-nowrap font-body text-xs uppercase tracking-[0.1em] text-muted-foreground">Quick budgets</span>
+          <span className="whitespace-nowrap font-body text-xs uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Quick budgets"} /></span>
           {BUDGET_PRESETS.map((preset) => {
             const active = preset.id === activeBudgetPresetId(fieldBudget.min, fieldBudget.max);
             return (
@@ -806,7 +809,7 @@ const StudioGallery = () => {
                 key={preset.id}
                 type="button"
                 aria-pressed={active}
-                title={active ? "Clear this budget" : "Apply this budget"}
+                title={active ? frenchCopy("Clear this budget") : frenchCopy("Apply this budget")}
                 onClick={() => {
                   if (active) {
                     setBudgetMin("");
@@ -852,8 +855,8 @@ const StudioGallery = () => {
                 key={f.key}
                 type="button"
                 onClick={f.clear}
-                aria-label={`Clear filter: ${f.label}`}
-                title="Clear this filter"
+                aria-label={frenchTemplate("Clear filter: __MA_VALUE_0__", [f.label])}
+                title={frenchCopy("Clear this filter")}
                 className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1 font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
               >
                 <span className="max-w-[14rem] truncate">{f.label}</span>
@@ -874,8 +877,7 @@ const StudioGallery = () => {
                 }}
                 className="ml-1 font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground/70 underline underline-offset-4 transition-colors hover:text-foreground"
               >
-                Clear all
-              </button>
+                <FrenchText text={"Clear all"} /></button>
             )}
           </div>
         );
@@ -886,8 +888,7 @@ const StudioGallery = () => {
       ) : filtered.length === 0 ? (
         <div className="border border-dashed border-border rounded-lg p-16 text-center">
           <p className="font-body text-sm text-muted-foreground">
-            No products match your search criteria.
-          </p>
+            <FrenchText text={"No products match your search criteria."} /></p>
         </div>
       ) : viewMode === "grid" ? (
         <div className={cn(
@@ -921,7 +922,7 @@ const StudioGallery = () => {
                       {product.hover_image_url && (
                         <img
                           src={product.hover_image_url}
-                          alt={`${product.product_name} hover view`}
+                          alt={frenchTemplate("__MA_VALUE_0__ hover view", [product.product_name])}
                           width={800}
                           height={1000}
                           decoding="async"
@@ -961,7 +962,7 @@ const StudioGallery = () => {
                              ? "bg-background/90 text-destructive shadow-md"
                              : "bg-background/70 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-background/90"
                          )}
-                         aria-label={isFavorited(product.id) ? "Manage folders" : "Add to favorites"}
+                         aria-label={isFavorited(product.id) ? frenchCopy("Manage folders") : frenchCopy("Add to favorites")}
                        >
                          <Heart className={cn("h-3.5 w-3.5", isFavorited(product.id) && "fill-current")} />
                        </button>
@@ -978,7 +979,7 @@ const StudioGallery = () => {
                          : "bg-background/70 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-background/90",
                        compareItems.length >= 3 && !pinned && "pointer-events-none"
                      )}
-                     aria-label={pinned ? "Remove from selection" : "Pin to selection"}
+                     aria-label={pinned ? frenchCopy("Remove from selection") : frenchCopy("Pin to selection")}
                    >
                      <Scale className="h-3.5 w-3.5" />
                    </button>
@@ -989,8 +990,8 @@ const StudioGallery = () => {
                     meta={{ product_name: product.product_name, brand_name: product.brand_name, category: product.category, image_url: product.image_url, dimensions: product.dimensions, materials: product.materials }} />
                   {(metadata.leadTime || metadata.dimensions) && (
                     <div data-card-specifications className="pointer-events-none absolute inset-x-0 bottom-[104px] @[340px]:bottom-14 z-30 flex flex-col gap-0.5 bg-background/95 py-1 text-left font-mono text-[9px] uppercase tracking-normal text-muted-foreground opacity-0 transition-opacity duration-300 motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100">
-                      {metadata.leadTime && <span>Lead Time: {metadata.leadTime}</span>}
-                      {metadata.dimensions && <span className="truncate" title={metadata.dimensions}>Dimensions: {metadata.dimensions}</span>}
+                      {metadata.leadTime && <span><FrenchText text={"Lead Time: "} />{metadata.leadTime}</span>}
+                      {metadata.dimensions && <span className="truncate" title={metadata.dimensions}><FrenchText text={"Dimensions: "} />{metadata.dimensions}</span>}
                     </div>
                   )}
                 </div>
@@ -1001,7 +1002,7 @@ const StudioGallery = () => {
                      </h3>
                      <div className="min-w-0 text-right">
                        {renderPriceDisplay(price, "font-mono text-[9px] uppercase tracking-normal flex flex-col items-end gap-0.5 whitespace-nowrap tabular-nums [&>span]:max-w-full [&>span]:truncate [&>span[aria-hidden]]:hidden", product.brand_name, true) || (
-                         <span className="block truncate font-mono text-[9px] uppercase tracking-normal text-muted-foreground" title="Price upon Request">Price upon Request</span>
+                         <span className="block truncate font-mono text-[9px] uppercase tracking-normal text-muted-foreground" title={frenchCopy("Price upon Request")}><FrenchText text={"Price upon Request"} /></span>
                        )}
                      </div>
                    </div>
@@ -1009,7 +1010,7 @@ const StudioGallery = () => {
                      <p data-card-brand className="mt-1 truncate font-mono text-[9px] uppercase tracking-normal text-muted-foreground" title={credits.designer || product.brand_name}>{credits.designer}</p>
                    )}
                    {credits.edition && <p className="mt-1 font-body text-[10px] uppercase text-muted-foreground">{credits.edition}</p>}
-                   {product.hidden_in_trade && <p className="font-body text-xs text-muted-foreground" data-trade-sensitive>Public listing · Hidden in Trade</p>}
+                   {product.hidden_in_trade && <p className="font-body text-xs text-muted-foreground" data-trade-sensitive><FrenchText text={"Public listing · Hidden in Trade"} /></p>}
                    {isAdmin && !product.hidden_in_trade && (
                      <div className="mt-auto flex flex-col items-start gap-1.5 pt-3">
                        <InlinePriceEditor
@@ -1052,9 +1053,9 @@ const StudioGallery = () => {
                      <p className="mb-1 inline-flex w-fit rounded-sm bg-muted/60 px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-[hsl(var(--edition-foreground))]">{product.edition}</p>
                    )}
                    <h3 className="font-display text-sm text-foreground truncate hover:text-primary transition-colors">{product.product_name}</h3>
-                   {product.hidden_in_trade && <p className="font-body text-xs text-muted-foreground" data-trade-sensitive>Public listing · Hidden in Trade</p>}
+                   {product.hidden_in_trade && <p className="font-body text-xs text-muted-foreground" data-trade-sensitive><FrenchText text={"Public listing · Hidden in Trade"} /></p>}
                 </div>
-                {product.hidden_in_trade ? <span className="font-body text-xs text-muted-foreground">Price upon Request</span> : isAdmin ? (
+                {product.hidden_in_trade ? <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Price upon Request"} /></span> : isAdmin ? (
                   <div className="shrink-0 flex flex-col items-end gap-1.5">
                     {renderPriceDisplay(price, "font-display text-sm inline-flex items-center gap-1.5 flex-wrap justify-end", product.brand_name)}
                     <InlinePriceEditor
@@ -1087,11 +1088,11 @@ const StudioGallery = () => {
                   ) : (
                     <ShoppingCart className="h-3 w-3" />
                   )}
-                  {product.hidden_in_trade ? "Hidden in Trade" : isAdded ? "Added" : "Add"}
+                  {product.hidden_in_trade ? frenchCopy("Hidden in Trade") : isAdded ? frenchCopy("Added") : frenchCopy("Add")}
                 </Button>
                 {product.pdf_url && (
                   <a href={buildSpecSheetUrl(product.pdf_url, product.brand_name, product.product_name)} target="_blank" rel="noopener noreferrer"
-                    className="p-2 text-[hsl(var(--pdf-red))] hover:text-[hsl(var(--pdf-red))]/80 transition-colors" title="Spec sheet">
+                    className="p-2 text-[hsl(var(--pdf-red))] hover:text-[hsl(var(--pdf-red))]/80 transition-colors" title={frenchCopy("Spec sheet")}>
                     <FileDown className="h-4 w-4" />
                   </a>
                 )}
@@ -1114,7 +1115,7 @@ const StudioGallery = () => {
                       "p-2 rounded-full transition-all shrink-0",
                       isFavorited(product.id) ? "text-destructive" : "text-muted-foreground hover:text-foreground"
                     )}
-                    aria-label={isFavorited(product.id) ? "Manage folders" : "Favorite"}
+                    aria-label={isFavorited(product.id) ? frenchCopy("Manage folders") : frenchCopy("Favorite")}
                   >
                     <Heart className={cn("h-3.5 w-3.5", isFavorited(product.id) && "fill-current")} />
                   </button>
@@ -1127,7 +1128,7 @@ const StudioGallery = () => {
                     pinned ? "bg-[hsl(var(--gold))] text-foreground" : "text-muted-foreground hover:text-foreground",
                     compareItems.length >= 3 && !pinned && "opacity-40 pointer-events-none"
                   )}
-                  aria-label={pinned ? "Remove from selection" : "Pin"}
+                  aria-label={pinned ? frenchCopy("Remove from selection") : frenchCopy("Pin")}
                 >
                   <Scale className="h-3.5 w-3.5" />
                 </button>

@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -100,16 +101,14 @@ export default function CanonicalRagMigration() {
     <section className="border bg-card">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4">
         <div>
-          <h2 className="font-serif text-lg">Canonical RAG Migration</h2>
+          <h2 className="font-serif text-lg"><FrenchText text={"Canonical RAG Migration"} /></h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Structures and embeds catalog products into the canonical vector store.
-          </p>
+            <FrenchText text={"Structures and embeds catalog products into the canonical vector store."} /></p>
         </div>
         <div className="flex items-center gap-2">
           {running && (
             <Button variant="outline" onClick={() => (stopRef.current = true)}>
-              <Square className="h-4 w-4 mr-2" /> Halt
-            </Button>
+              <Square className="h-4 w-4 mr-2" /> <FrenchText text={" Halt"} /></Button>
           )}
           <Button
             onClick={runLoop}
@@ -121,20 +120,19 @@ export default function CanonicalRagMigration() {
             ) : (
               <Database className="h-4 w-4 mr-2" />
             )}
-            Execute Global Backfill Loop
-          </Button>
+            <FrenchText text={"Execute Global Backfill Loop"} /></Button>
         </div>
       </header>
 
       <div className="px-5 py-4 space-y-4">
         <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Unprocessed Products</div>
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Unprocessed Products"} /></div>
             <div className="text-3xl font-serif tabular-nums">
-              {missing} <span className="text-base text-muted-foreground">/ Total Catalog: {total}</span>
+              {missing} <span className="text-base text-muted-foreground"><FrenchText text={"/ Total Catalog: "} />{total}</span>
             </div>
           </div>
-          <div className="text-xs text-muted-foreground">Embedded: {stats?.embedded ?? 0}</div>
+          <div className="text-xs text-muted-foreground"><FrenchText text={"Embedded: "} />{stats?.embedded ?? 0}</div>
         </div>
 
         <div className="h-2 w-full bg-muted overflow-hidden">
@@ -146,7 +144,7 @@ export default function CanonicalRagMigration() {
 
         <div className="bg-neutral-950 text-neutral-200 font-mono text-[11px] leading-relaxed p-4 h-64 overflow-y-auto">
           {log.length === 0 ? (
-            <span className="text-neutral-500">Terminal idle. Execute the backfill loop to stream results.</span>
+            <span className="text-neutral-500"><FrenchText text={"Terminal idle. Execute the backfill loop to stream results."} /></span>
           ) : (
             log.map((line, i) => (
               <div

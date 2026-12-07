@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -392,6 +394,8 @@ function renderAiUsagePdf(args: {
 }
 
 export default function TradeAiUsageDashboard() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading, rolesLoaded } = useAuth();
   const [days, setDays] = useState(30);
 
@@ -616,23 +620,21 @@ export default function TradeAiUsageDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8 print:px-0 print:py-0 print:space-y-4">
         <header className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-light tracking-tight">AI Usage Dashboard</h1>
+            <h1 className="text-2xl font-light tracking-tight"><FrenchText text={"AI Usage Dashboard"} /></h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Tokens, requests, and estimated cost by feature and day. Estimates based on published model pricing.
-            </p>
+              <FrenchText text={"Tokens, requests, and estimated cost by feature and day. Estimates based on published model pricing."} /></p>
             <p className="hidden print:block text-xs text-muted-foreground mt-1">
-              Window: last {days} days · Generated {format(new Date(), "MMM d, yyyy HH:mm")}
+              <FrenchText text={"Window: last "} />{days} <FrenchText text={" days · Generated "} />{format(new Date(), "MMM d, yyyy HH:mm")}
             </p>
           </div>
           <div className="flex gap-2 no-print items-center">
             <a
               href="/trade/admin/rag-debug"
               className="px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
-              title="RAG Debug — top matched catalog items and injected context per concierge answer"
+              title={frenchCopy("RAG Debug — top matched catalog items and injected context per concierge answer")}
             >
               <Database className="h-3.5 w-3.5" />
-              RAG Debug
-            </a>
+              <FrenchText text={"RAG Debug"} /></a>
             {PRESETS.map((p) => (
               <button
                 key={p.days}
@@ -653,11 +655,10 @@ export default function TradeAiUsageDashboard() {
               }}
               disabled={isLoading}
               className="px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Download PDF"
+              title={frenchCopy("Download PDF")}
             >
               <Download className="h-3.5 w-3.5" />
-              Download PDF
-            </button>
+              <FrenchText text={"Download PDF"} /></button>
 
 
           </div>
@@ -680,11 +681,11 @@ export default function TradeAiUsageDashboard() {
           />
         </div>
 
-        {isLoading && <div className="text-sm text-muted-foreground">Loading…</div>}
+        {isLoading && <div className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>}
 
         {/* Daily tokens stacked by feature */}
         <section className="bg-card border border-border rounded-lg p-4 print-break-inside-avoid">
-          <h2 className="text-sm font-medium mb-3">Daily tokens by feature</h2>
+          <h2 className="text-sm font-medium mb-3"><FrenchText text={"Daily tokens by feature"} /></h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dailyTokens}>
@@ -707,15 +708,13 @@ export default function TradeAiUsageDashboard() {
         {/* Tier breakdown — Flash vs Frontier */}
         <section className="bg-card border border-border rounded-lg p-4 space-y-4 print-break-inside-avoid">
           <div>
-            <h2 className="text-sm font-medium">Model tier — Flash vs Frontier</h2>
+            <h2 className="text-sm font-medium"><FrenchText text={"Model tier — Flash vs Frontier"} /></h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Share of calls, tokens and estimated cost by routing tier. “Untagged” covers calls logged before tier
-              tracking was added.
-            </p>
+              <FrenchText text={"Share of calls, tokens and estimated cost by routing tier. “Untagged” covers calls logged before tier tracking was added."} /></p>
           </div>
 
           {tierRows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No tier data in this window.</p>
+            <p className="text-sm text-muted-foreground"><FrenchText text={"No tier data in this window."} /></p>
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -742,23 +741,23 @@ export default function TradeAiUsageDashboard() {
                       </div>
                       <dl className="text-xs text-muted-foreground space-y-0.5">
                         <div className="flex justify-between">
-                          <dt>Calls</dt>
+                          <dt><FrenchText text={"Calls"} /></dt>
                           <dd className="text-foreground">
                             {fmtNum(r.requests)} · {pct(Number(r.requests), tierTotals.requests).toFixed(1)}%
                           </dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt>Tokens</dt>
+                          <dt><FrenchText text={"Tokens"} /></dt>
                           <dd className="text-foreground">{fmtNum(r.tokens)}</dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt>Est. cost</dt>
+                          <dt><FrenchText text={"Est. cost"} /></dt>
                           <dd className="text-foreground">
                             {fmtUSD(Number(r.cost_usd || 0))} · {pct(Number(r.cost_usd), tierTotals.cost_usd).toFixed(1)}%
                           </dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt>Avg tokens / call</dt>
+                          <dt><FrenchText text={"Avg tokens / call"} /></dt>
                           <dd className="text-foreground">{fmtNum(r.avg_tokens)}</dd>
                         </div>
                       </dl>
@@ -800,15 +799,13 @@ export default function TradeAiUsageDashboard() {
         <section className="bg-card border border-border rounded-lg overflow-hidden print-break-inside-avoid">
           <div className="p-4 border-b border-border flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-sm font-medium">Tier drilldown</h2>
+              <h2 className="text-sm font-medium"><FrenchText text={"Tier drilldown"} /></h2>
               <p className="text-xs text-muted-foreground mt-1">
-                Flash vs Frontier broken down by feature and by day — calls, tokens and cost priced from the model
-                pricing table.
-              </p>
+                <FrenchText text={"Flash vs Frontier broken down by feature and by day — calls, tokens and cost priced from the model pricing table."} /></p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1">
-                <span className="text-xs text-muted-foreground mr-1">Tier</span>
+                <span className="text-xs text-muted-foreground mr-1"><FrenchText text={"Tier"} /></span>
                 {["all", ...drilldownTiers].map((t) => (
                   <button
                     key={t}
@@ -819,12 +816,12 @@ export default function TradeAiUsageDashboard() {
                         : "border-border hover:bg-muted/40"
                     }`}
                   >
-                    {t === "all" ? "All" : t}
+                    {t === "all" ? frenchCopy("All") : t}
                   </button>
                 ))}
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-xs text-muted-foreground mr-1">Group</span>
+                <span className="text-xs text-muted-foreground mr-1"><FrenchText text={"Group"} /></span>
                 {([
                   ["both", "Feature × Day"],
                   ["feature", "Feature"],
@@ -849,23 +846,22 @@ export default function TradeAiUsageDashboard() {
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs text-muted-foreground sticky top-0">
                 <tr>
-                  <th className="text-left px-4 py-2 font-medium">Tier</th>
-                  {groupBy !== "day" && <th className="text-left px-4 py-2 font-medium">Feature</th>}
-                  {groupBy !== "feature" && <th className="text-left px-4 py-2 font-medium">Day</th>}
-                  <th className="text-right px-4 py-2 font-medium">Calls</th>
-                  <th className="text-right px-4 py-2 font-medium">Prompt</th>
-                  <th className="text-right px-4 py-2 font-medium">Completion</th>
-                  <th className="text-right px-4 py-2 font-medium">Tokens</th>
-                  <th className="text-right px-4 py-2 font-medium">Errors</th>
-                  <th className="text-right px-4 py-2 font-medium">Est. cost</th>
+                  <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Tier"} /></th>
+                  {groupBy !== "day" && <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Feature"} /></th>}
+                  {groupBy !== "feature" && <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Day"} /></th>}
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Calls"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Prompt"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Completion"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Tokens"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Errors"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Est. cost"} /></th>
                 </tr>
               </thead>
               <tbody>
                 {drilldown.length === 0 && !isLoading && (
                   <tr>
                     <td colSpan={9} className="text-center px-4 py-8 text-muted-foreground text-xs">
-                      No tier-tagged usage in this window.
-                    </td>
+                      <FrenchText text={"No tier-tagged usage in this window."} /></td>
                   </tr>
                 )}
                 {drilldown.map((r) => (
@@ -895,7 +891,7 @@ export default function TradeAiUsageDashboard() {
                     <td className="px-4 py-2 text-right">
                       {fmtUSD(r.cost_usd)}
                       {r.unpriced_events > 0 && (
-                        <span className="ml-1 text-[10px] text-muted-foreground" title="Some events use a model with no pricing row">
+                        <span className="ml-1 text-[10px] text-muted-foreground" title={frenchCopy("Some events use a model with no pricing row")}>
                           *
                         </span>
                       )}
@@ -907,8 +903,7 @@ export default function TradeAiUsageDashboard() {
                 <tfoot className="bg-muted/30 text-xs">
                   <tr className="border-t border-border">
                     <td className="px-4 py-2 font-medium" colSpan={groupBy === "both" ? 3 : 2}>
-                      Total
-                    </td>
+                      <FrenchText text={"Total"} /></td>
                     <td className="px-4 py-2 text-right font-medium">{fmtNum(drilldownTotals.requests)}</td>
                     <td className="px-4 py-2" colSpan={2} />
                     <td className="px-4 py-2 text-right font-medium">{fmtNum(drilldownTotals.tokens)}</td>
@@ -924,19 +919,18 @@ export default function TradeAiUsageDashboard() {
         {/* Pricing source */}
         <section className="bg-card border border-border rounded-lg overflow-hidden print-break-inside-avoid">
           <div className="p-4 border-b border-border">
-            <h2 className="text-sm font-medium">Pricing source</h2>
+            <h2 className="text-sm font-medium"><FrenchText text={"Pricing source"} /></h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Costs are computed per event from the exact input / output rates below (or a flat per-image rate), not a
-              blended average. Cached responses are counted at zero.{" "}
+              <FrenchText text={"Costs are computed per event from the exact input / output rates below (or a flat per-image rate), not a blended average. Cached responses are counted at zero."} />{" "}
               {pricingMeta
-                ? `${fmtNum(pricingMeta.priced_events)} events priced from this table · ${fmtNum(
+                ? frenchTemplate("__MA_VALUE_0__ events priced from this table · __MA_VALUE_1__ fell back to the logged estimate · __MA_VALUE_2__ cached.", [fmtNum(pricingMeta.priced_events), fmtNum(
                     pricingMeta.unpriced_events,
-                  )} fell back to the logged estimate · ${fmtNum(pricingMeta.cached_events)} cached.`
+                  ), fmtNum(pricingMeta.cached_events)])
                 : ""}
             </p>
             {pricingMeta && pricingMeta.unpriced_models?.length > 0 && (
               <p className="text-xs text-destructive mt-1">
-                Missing pricing rows: {pricingMeta.unpriced_models.filter(Boolean).join(", ")}
+                <FrenchText text={"Missing pricing rows: "} />{pricingMeta.unpriced_models.filter(Boolean).join(", ")}
               </p>
             )}
           </div>
@@ -944,12 +938,12 @@ export default function TradeAiUsageDashboard() {
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs text-muted-foreground sticky top-0">
                 <tr>
-                  <th className="text-left px-4 py-2 font-medium">Model</th>
-                  <th className="text-right px-4 py-2 font-medium">Input / 1M</th>
-                  <th className="text-right px-4 py-2 font-medium">Output / 1M</th>
-                  <th className="text-right px-4 py-2 font-medium">Flat / call</th>
-                  <th className="text-left px-4 py-2 font-medium">Source</th>
-                  <th className="text-right px-4 py-2 font-medium">Effective</th>
+                  <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Model"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Input / 1M"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Output / 1M"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Flat / call"} /></th>
+                  <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Source"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Effective"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -987,7 +981,7 @@ export default function TradeAiUsageDashboard() {
 
         {/* Daily cost line */}
         <section className="bg-card border border-border rounded-lg p-4 print-break-inside-avoid">
-          <h2 className="text-sm font-medium mb-3">Estimated cost (USD) per day</h2>
+          <h2 className="text-sm font-medium mb-3"><FrenchText text={"Estimated cost (USD) per day"} /></h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={dailyCost}>
@@ -1008,29 +1002,28 @@ export default function TradeAiUsageDashboard() {
         {/* Per-feature table */}
         <section className="bg-card border border-border rounded-lg overflow-hidden print-break-inside-avoid">
           <div className="p-4 border-b border-border">
-            <h2 className="text-sm font-medium">By feature</h2>
+            <h2 className="text-sm font-medium"><FrenchText text={"By feature"} /></h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs text-muted-foreground">
                 <tr>
-                  <th className="text-left px-4 py-2 font-medium">Feature</th>
-                  <th className="text-right px-4 py-2 font-medium">Requests</th>
-                  <th className="text-right px-4 py-2 font-medium">Prompt</th>
-                  <th className="text-right px-4 py-2 font-medium">Completion</th>
-                  <th className="text-right px-4 py-2 font-medium">Total tokens</th>
-                  <th className="text-right px-4 py-2 font-medium">Avg / req</th>
-                  <th className="text-right px-4 py-2 font-medium">Errors</th>
-                  <th className="text-right px-4 py-2 font-medium">Est. cost</th>
-                  <th className="text-right px-4 py-2 font-medium">Last call</th>
+                  <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Feature"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Requests"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Prompt"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Completion"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Total tokens"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Avg / req"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Errors"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Est. cost"} /></th>
+                  <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Last call"} /></th>
                 </tr>
               </thead>
               <tbody>
                 {byFeature.length === 0 && !isLoading && (
                   <tr>
                     <td colSpan={9} className="text-center px-4 py-8 text-muted-foreground text-xs">
-                      No AI usage recorded in this window yet.
-                    </td>
+                      <FrenchText text={"No AI usage recorded in this window yet."} /></td>
                   </tr>
                 )}
                 {byFeature.map((r) => (
@@ -1056,12 +1049,7 @@ export default function TradeAiUsageDashboard() {
         </section>
 
         <p className="text-xs text-muted-foreground">
-          Cost is recomputed per event at query time from the exact per-model rates in the pricing table above
-          (prompt tokens × input rate + completion tokens × output rate, or the flat per-image rate). Events whose model
-          has no pricing row fall back to the cost logged at write time by
-          <code className="mx-1">supabase/functions/_shared/aiUsage.ts</code>; keep both in sync when Lovable pricing
-          changes.
-        </p>
+          <FrenchText text={"Cost is recomputed per event at query time from the exact per-model rates in the pricing table above (prompt tokens × input rate + completion tokens × output rate, or the flat per-image rate). Events whose model has no pricing row fall back to the cost logged at write time by"} /><code className="mx-1"><FrenchText text={"supabase/functions/_shared/aiUsage.ts"} /></code><FrenchText text={"; keep both in sync when Lovable pricing changes."} /></p>
       </div>
     </div>
   );
@@ -1099,6 +1087,8 @@ interface EmbedStats {
 }
 
 function EmbedCatalogPanel() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const qc = useQueryClient();
   const [lastResult, setLastResult] = useState<EmbedStats | null>(null);
 
@@ -1149,10 +1139,9 @@ function EmbedCatalogPanel() {
         <div className="flex items-start gap-3">
           <div className="mt-0.5 text-muted-foreground"><Database className="h-4 w-4" /></div>
           <div>
-            <div className="text-sm font-medium">Catalog embeddings (RAG)</div>
+            <div className="text-sm font-medium"><FrenchText text={"Catalog embeddings (RAG)"} /></div>
             <div className="text-xs text-muted-foreground mt-1">
-              Backfills semantic vectors for trade products and curator picks. Idempotent — only rows with changed content are re-embedded unless you force.
-            </div>
+              <FrenchText text={"Backfills semantic vectors for trade products and curator picks. Idempotent — only rows with changed content are re-embedded unless you force."} /></div>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <CoverageRow
                 label="Trade products"
@@ -1171,7 +1160,7 @@ function EmbedCatalogPanel() {
             </div>
             {lastResult && (
               <div className="mt-3 text-xs text-muted-foreground">
-                Last run: wrote {lastResult.trade_products} trade · {lastResult.designer_curator_picks} picks · skipped {lastResult.skipped} · failed {lastResult.failed}
+                <FrenchText text={"Last run: wrote "} />{lastResult.trade_products} <FrenchText text={" trade · "} />{lastResult.designer_curator_picks} <FrenchText text={" picks · skipped "} />{lastResult.skipped} <FrenchText text={" · failed "} />{lastResult.failed}
               </div>
             )}
           </div>
@@ -1181,10 +1170,10 @@ function EmbedCatalogPanel() {
             onClick={() => run.mutate({ force: false })}
             disabled={run.isPending}
             className="px-3 py-1.5 text-xs rounded-md border border-primary bg-primary text-primary-foreground inline-flex items-center gap-1.5 disabled:opacity-50"
-            title={totalRemaining > 0 ? `${totalRemaining} rows pending` : "All rows embedded — nothing to do"}
+            title={totalRemaining > 0 ? frenchTemplate("__MA_VALUE_0__ rows pending", [totalRemaining]) : frenchCopy("All rows embedded — nothing to do")}
           >
             {run.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Database className="h-3.5 w-3.5" />}
-            {run.isPending ? "Embedding…" : `Run backfill${totalRemaining ? ` (${totalRemaining})` : ""}`}
+            {run.isPending ? frenchCopy("Embedding…") : frenchTemplate("Run backfill__MA_VALUE_0__", [totalRemaining ? ` (${totalRemaining})` : ""])}
           </button>
           <button
             onClick={() => {
@@ -1195,13 +1184,11 @@ function EmbedCatalogPanel() {
             disabled={run.isPending}
             className="px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:opacity-50"
           >
-            Force re-embed
-          </button>
+            <FrenchText text={"Force re-embed"} /></button>
         </div>
       </div>
       <div className="mt-2 text-[10px] text-muted-foreground">
-        Processes up to 500 rows per click. Re-run until the pending count reaches 0.
-      </div>
+        <FrenchText text={"Processes up to 500 rows per click. Re-run until the pending count reaches 0."} /></div>
     </div>
   );
 }

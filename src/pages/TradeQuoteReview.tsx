@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useParams } from "@/lib/router-compat";
@@ -60,6 +61,7 @@ interface PriceCellProps {
 }
 
 const PriceCell = ({ value, currency, saving, onSave, placeholder }: PriceCellProps) => {
+  const frenchCopy = useFrenchCopy();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -114,7 +116,7 @@ const PriceCell = ({ value, currency, saving, onSave, placeholder }: PriceCellPr
     <button
       onClick={start}
       className="group/price inline-flex items-center justify-end gap-1.5 cursor-pointer hover:text-accent transition-colors"
-      title="Edit price"
+      title={frenchCopy("Edit price")}
     >
       <span>{value == null ? (placeholder ?? "—") : fmt(value, currency)}</span>
       <Pencil className="h-2.5 w-2.5 text-muted-foreground/40 opacity-0 group-hover/price:opacity-100 transition-opacity" />
@@ -123,6 +125,7 @@ const PriceCell = ({ value, currency, saving, onSave, placeholder }: PriceCellPr
 };
 
 const TradeQuoteReview = () => {
+  const frenchCopy = useFrenchCopy();
   const { quoteId } = useParams<{ quoteId: string }>();
   const { toast } = useToast();
   const [quote, setQuote] = useState<QuoteRow | null>(null);
@@ -177,15 +180,15 @@ const TradeQuoteReview = () => {
       setItems((prevItems) =>
         prevItems.map((it) => (it.id === item.id ? { ...it, unit_price_cents: prev } : it)),
       );
-      toast({ title: "Failed to update unit price", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to update unit price"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Unit price updated" });
+    toast({ title: frenchCopy("Unit price updated") });
   };
 
   const saveCatalogPrice = async (item: ItemRow, newCents: number | null) => {
     if (!item.product_id) {
-      toast({ title: "No catalog product linked", variant: "destructive" });
+      toast({ title: frenchCopy("No catalog product linked"), variant: "destructive" });
       return;
     }
     const prevMap = new Map(
@@ -214,10 +217,10 @@ const TradeQuoteReview = () => {
           return { ...it, trade_products: { ...it.trade_products, trade_price_cents: prevCents } };
         }),
       );
-      toast({ title: "Failed to update catalog price", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to update catalog price"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Catalog price updated" });
+    toast({ title: frenchCopy("Catalog price updated") });
   };
 
   const { grouped, needsReview, totalCents } = useMemo(() => {
@@ -250,8 +253,8 @@ const TradeQuoteReview = () => {
   if (!quote) {
     return (
       <div className="max-w-5xl p-6">
-        <p className="font-body text-sm text-muted-foreground">Quote not found.</p>
-        <Link to="/trade/quotes" className="text-accent underline text-sm">Back to quotes</Link>
+        <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Quote not found."} /></p>
+        <Link to="/trade/quotes" className="text-accent underline text-sm"><FrenchText text={"Back to quotes"} /></Link>
       </div>
     );
   }
@@ -436,25 +439,21 @@ const TradeQuoteReview = () => {
         <div className="flex items-center justify-between gap-4">
           <div>
             <Link to="/trade/quotes" className="inline-flex items-center gap-1 text-xs font-body text-muted-foreground hover:text-foreground mb-2">
-              <ArrowLeft className="h-3 w-3" /> Quotes
-            </Link>
-            <h1 className="font-display text-2xl text-foreground">Review draft quote {quoteCode}</h1>
+              <ArrowLeft className="h-3 w-3" /> <FrenchText text={" Quotes"} /></Link>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Review draft quote "} />{quoteCode}</h1>
             <p className="font-body text-xs text-muted-foreground mt-1">
-              {items.length} items · {Object.keys(grouped).length} rooms · {currency}
+              {items.length} <FrenchText text={" items · "} />{Object.keys(grouped).length} <FrenchText text={" rooms · "} />{currency}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={exportCsv}>
-              <Download className="h-3.5 w-3.5" /> Export CSV
-            </Button>
+              <Download className="h-3.5 w-3.5" /> <FrenchText text={" Export CSV"} /></Button>
             <Button variant="outline" size="sm" onClick={exportPdf}>
-              <Download className="h-3.5 w-3.5" /> Export PDF
-            </Button>
+              <Download className="h-3.5 w-3.5" /> <FrenchText text={" Export PDF"} /></Button>
 
             <Button asChild variant="outline" size="sm">
               <Link to={`/trade/quotes/${quote.id}`}>
-                <Pencil className="h-3.5 w-3.5" /> Open in editor
-              </Link>
+                <Pencil className="h-3.5 w-3.5" /> <FrenchText text={" Open in editor"} /></Link>
             </Button>
           </div>
 
@@ -465,20 +464,17 @@ const TradeQuoteReview = () => {
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
-                {needsReview.length} item{needsReview.length === 1 ? "" : "s"} need manual pricing
-              </CardTitle>
+                {needsReview.length} <FrenchText text={" item"} />{needsReview.length === 1 ? "" : "s"} <FrenchText text={" need manual pricing"} /></CardTitle>
             </CardHeader>
             <CardContent className="font-body text-xs text-muted-foreground">
-              No catalog price was found for these items. Click any price below to edit inline — unit prices save to this quote, catalog prices update the product.
-            </CardContent>
+              <FrenchText text={"No catalog price was found for these items. Click any price below to edit inline — unit prices save to this quote, catalog prices update the product."} /></CardContent>
           </Card>
         ) : (
           <Card className="border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                All items priced
-              </CardTitle>
+                <FrenchText text={"All items priced"} /></CardTitle>
             </CardHeader>
           </Card>
         )}
@@ -509,12 +505,12 @@ const TradeQuoteReview = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Product</TableHead>
-                      <TableHead>Variant</TableHead>
-                      <TableHead className="text-right">Qty</TableHead>
-                      <TableHead className="text-right">Catalog</TableHead>
-                      <TableHead className="text-right">Unit</TableHead>
-                      <TableHead className="text-right">Line</TableHead>
+                      <TableHead><FrenchText text={"Product"} /></TableHead>
+                      <TableHead><FrenchText text={"Variant"} /></TableHead>
+                      <TableHead className="text-right"><FrenchText text={"Qty"} /></TableHead>
+                      <TableHead className="text-right"><FrenchText text={"Catalog"} /></TableHead>
+                      <TableHead className="text-right"><FrenchText text={"Unit"} /></TableHead>
+                      <TableHead className="text-right"><FrenchText text={"Line"} /></TableHead>
                       <TableHead></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -542,7 +538,7 @@ const TradeQuoteReview = () => {
                                 currency={it.trade_products?.currency || currency}
                                 saving={!!savingIds[`catalog-${it.id}`]}
                                 onSave={(v) => saveCatalogPrice(it, v)}
-                                placeholder="Set"
+                                placeholder={frenchCopy("Set")}
                               />
                             ) : (
                               <span className="text-muted-foreground">—</span>
@@ -554,14 +550,14 @@ const TradeQuoteReview = () => {
                               currency={currency}
                               saving={!!savingIds[it.id]}
                               onSave={(v) => saveUnitPrice(it, v)}
-                              placeholder="Override"
+                              placeholder={frenchCopy("Override")}
                             />
                           </TableCell>
                           <TableCell className="text-right font-body text-sm">
                             {effective == null ? (
-                              <span className="text-amber-700 dark:text-amber-300">Unpriced</span>
+                              <span className="text-amber-700 dark:text-amber-300"><FrenchText text={"Unpriced"} /></span>
                             ) : effective === 0 ? (
-                              <span className="text-foreground">Free</span>
+                              <span className="text-foreground"><FrenchText text={"Free"} /></span>
                             ) : (
                               fmt(effective * it.quantity, currency)
                             )}
@@ -569,8 +565,7 @@ const TradeQuoteReview = () => {
                           <TableCell>
                             {flagged ? (
                               <Badge variant="outline" className="border-amber-500/60 text-amber-700 dark:text-amber-300">
-                                Price required
-                              </Badge>
+                                <FrenchText text={"Price required"} /></Badge>
                             ) : null}
                           </TableCell>
                         </TableRow>
@@ -578,31 +573,27 @@ const TradeQuoteReview = () => {
                     })}
                     <TableRow className="border-t-2 border-border">
                       <TableCell colSpan={4} className="text-right font-body text-xs text-muted-foreground">
-                        Room subtotal
-                      </TableCell>
+                        <FrenchText text={"Room subtotal"} /></TableCell>
                       <TableCell colSpan={2} className="text-right font-display text-sm text-foreground">
                         <div>
                           {roomHasAnyPriced
                             ? roomTotalCents === 0
-                              ? "Free"
+                              ? frenchCopy("Free")
                               : fmt(roomTotalCents, currency)
-                            : <span className="text-amber-700 dark:text-amber-300">Unpriced</span>}
+                            : <span className="text-amber-700 dark:text-amber-300"><FrenchText text={"Unpriced"} /></span>}
                         </div>
                         <div className="flex items-center justify-end gap-1.5 mt-1">
                           {pricedCount > 0 && (
                             <span className="inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 px-2 py-0.5 font-body text-[10px] text-emerald-700 dark:text-emerald-300">
-                              {pricedCount} priced
-                            </span>
+                              {pricedCount} <FrenchText text={" priced"} /></span>
                           )}
                           {freeCount > 0 && (
                             <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-body text-[10px] text-slate-600 dark:text-slate-300">
-                              {freeCount} free
-                            </span>
+                              {freeCount} <FrenchText text={" free"} /></span>
                           )}
                           {unpricedCount > 0 && (
                             <span className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-950/40 px-2 py-0.5 font-body text-[10px] text-amber-700 dark:text-amber-300">
-                              {unpricedCount} unpriced
-                            </span>
+                              {unpricedCount} <FrenchText text={" unpriced"} /></span>
                           )}
                         </div>
                       </TableCell>
@@ -616,19 +607,18 @@ const TradeQuoteReview = () => {
         })}
 
         <div className="flex items-start justify-end gap-6 border-t border-border pt-4">
-          <div className="font-body text-xs text-muted-foreground pt-2">Subtotal</div>
+          <div className="font-body text-xs text-muted-foreground pt-2"><FrenchText text={"Subtotal"} /></div>
           <div className="text-right">
             <div className="font-display text-xl text-foreground">
               {totalCents > 0
                 ? fmt(totalCents, currency)
                 : needsReview.length === items.length
-                  ? <span className="text-amber-700 dark:text-amber-300">Unpriced</span>
-                  : "Free"}
+                  ? <span className="text-amber-700 dark:text-amber-300"><FrenchText text={"Unpriced"} /></span>
+                  : frenchCopy("Free")}
             </div>
             {needsReview.length > 0 && totalCents > 0 && (
               <div className="font-body text-xs text-amber-700 dark:text-amber-300 mt-1">
-                + {needsReview.reduce((s, it) => s + it.quantity, 0)} unpriced item{needsReview.length === 1 ? "" : "s"} pending
-              </div>
+                + {needsReview.reduce((s, it) => s + it.quantity, 0)} <FrenchText text={" unpriced item"} />{needsReview.length === 1 ? "" : "s"} <FrenchText text={" pending"} /></div>
             )}
           </div>
         </div>

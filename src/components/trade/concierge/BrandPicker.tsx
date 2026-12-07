@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import designersIndex from "@/data/designersIndex.json";
@@ -92,6 +94,8 @@ export function BrandPicker({
   onChange: (next: string) => void;
   defaultCategory?: BrandCategory;
 }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const selected = useMemo(() => parseSelected(value), [value]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -144,8 +148,7 @@ export function BrandPicker({
   return (
     <div className="block sm:col-span-2">
       <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-        References (in-catalogue brands)
-      </span>
+        <FrenchText text={"References (in-catalogue brands)"} /></span>
 
       <div className="mt-1 flex min-h-10 flex-wrap items-center gap-1.5 border border-border bg-background px-2.5 py-2">
         {selected.map((name) => (
@@ -160,7 +163,7 @@ export function BrandPicker({
               size="icon"
               onClick={() => removeSelected(name)}
               className="h-4 w-4 rounded-sm text-muted-foreground hover:text-foreground"
-              aria-label={`Remove ${name}`}
+              aria-label={frenchTemplate("Remove __MA_VALUE_0__", [name])}
             >
               <X className="h-2.5 w-2.5" />
             </Button>
@@ -172,8 +175,7 @@ export function BrandPicker({
           onClick={openDirectory}
           className="h-auto px-1 py-1 font-body text-[11px] uppercase tracking-[0.1em] text-accent"
         >
-          + Browse A–Z Directory
-        </Button>
+          <FrenchText text={"+ Browse A–Z Directory"} /></Button>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -185,21 +187,19 @@ export function BrandPicker({
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <DialogTitle className="font-heading text-xl font-normal tracking-[0.04em] text-foreground sm:text-2xl">
-                  Select Curated Ateliers &amp; Brands
-                </DialogTitle>
+                  <FrenchText text={"Select Curated Ateliers & Brands"} /></DialogTitle>
                 <DialogDescription className="mt-2 font-body text-[11px] uppercase tracking-[0.14em]">
-                  Browse the Maison Affluency catalogue directory
-                </DialogDescription>
+                  <FrenchText text={"Browse the Maison Affluency catalogue directory"} /></DialogDescription>
               </div>
               <div className="flex items-center gap-3">
                 <label className="flex h-10 min-w-0 flex-1 items-center gap-2 border border-border bg-background px-3 lg:w-80">
                   <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="sr-only">Search brands</span>
+                  <span className="sr-only"><FrenchText text={"Search brands"} /></span>
                   <input
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search ateliers and brands"
+                    placeholder={frenchCopy("Search ateliers and brands")}
                     className="min-w-0 flex-1 bg-transparent font-body text-xs text-foreground outline-hidden placeholder:text-muted-foreground"
                   />
                 </label>
@@ -209,14 +209,14 @@ export function BrandPicker({
                   size="icon"
                   onClick={() => setOpen(false)}
                   className="h-10 w-10 rounded-sm"
-                  aria-label="Close brand directory"
+                  aria-label={frenchCopy("Close brand directory")}
                 >
                   <X className="h-4 w-4" />
                 </Button>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-1.5" aria-label="Filter brands by category">
+            <div className="mt-5 flex flex-wrap gap-1.5" aria-label={frenchCopy("Filter brands by category")}>
               {CATEGORY_LABELS.map((item) => (
                 <Button
                   key={item.key}
@@ -253,7 +253,7 @@ export function BrandPicker({
                             <Checkbox
                               checked={checked}
                               onCheckedChange={() => toggleDraftBrand(brand)}
-                              aria-label={`Select ${brand}`}
+                              aria-label={frenchTemplate("Select __MA_VALUE_0__", [brand])}
                               className="h-3.5 w-3.5 rounded-none border-muted-foreground/50"
                             />
                             <span>{brand}</span>
@@ -266,8 +266,7 @@ export function BrandPicker({
               </div>
             ) : (
               <div className="flex h-full min-h-48 items-center justify-center font-body text-xs uppercase tracking-[0.12em] text-muted-foreground">
-                No catalogue brands match this search
-              </div>
+                <FrenchText text={"No catalogue brands match this search"} /></div>
             )}
           </div>
 
@@ -275,10 +274,9 @@ export function BrandPicker({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-body text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground">
-                  {draftSelection.length} {draftSelection.length === 1 ? "Brand" : "Brands"} Selected
-                </p>
+                  {draftSelection.length} {draftSelection.length === 1 ? frenchCopy("Brand") : frenchCopy("Brands")} <FrenchText text={" Selected"} /></p>
                 <p className="mt-1 truncate font-body text-[11px] text-muted-foreground">
-                  {draftSelection.length > 0 ? draftSelection.join(" · ") : "No ateliers selected"}
+                  {draftSelection.length > 0 ? draftSelection.join(" · ") : frenchCopy("No ateliers selected")}
                 </p>
               </div>
               <Button
@@ -286,8 +284,7 @@ export function BrandPicker({
                 onClick={applySelection}
                 className="h-10 shrink-0 rounded-sm px-7 font-body text-[10px] uppercase tracking-[0.14em]"
               >
-                Apply Selection
-              </Button>
+                <FrenchText text={"Apply Selection"} /></Button>
             </div>
           </div>
         </DialogContent>

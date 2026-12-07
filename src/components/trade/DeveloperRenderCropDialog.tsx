@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Crop, Maximize2, Move, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +45,8 @@ const aspectValue = (key: CropAspectKey, image: CropSize | null): number => {
 };
 
 export default function DeveloperRenderCropDialog({ file, uploading, replacesExisting, onCancel, onUse }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const imageRef = useRef<HTMLImageElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
@@ -285,12 +289,12 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
     <Dialog open onOpenChange={open => { if (!open && !busy) onCancel(); }}>
       <DialogContent hideClose={busy} className="flex max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b border-border p-5 pl-12 pr-12 text-left sm:p-6 sm:pl-6 sm:pr-12">
-          <DialogTitle className="font-display text-xl">Prepare developer render</DialogTitle>
-          <DialogDescription>Fit the room view, crop out unwanted edges, then approve the exact image before using it.</DialogDescription>
-          <ol className="flex items-center gap-2 pt-2 text-xs" aria-label="Upload progress">
-            <li className={step === "crop" ? "font-medium text-foreground" : "text-muted-foreground"}><span className="mr-1.5">1</span>Fit &amp; crop</li>
+          <DialogTitle className="font-display text-xl"><FrenchText text={"Prepare developer render"} /></DialogTitle>
+          <DialogDescription><FrenchText text={"Fit the room view, crop out unwanted edges, then approve the exact image before using it."} /></DialogDescription>
+          <ol className="flex items-center gap-2 pt-2 text-xs" aria-label={frenchCopy("Upload progress")}>
+            <li className={step === "crop" ? "font-medium text-foreground" : "text-muted-foreground"}><span className="mr-1.5">1</span><FrenchText text={"Fit & crop"} /></li>
             <li aria-hidden="true" className="h-px w-6 bg-border" />
-            <li className={step === "preview" ? "font-medium text-foreground" : "text-muted-foreground"}><span className="mr-1.5">2</span>Preview &amp; use</li>
+            <li className={step === "preview" ? "font-medium text-foreground" : "text-muted-foreground"}><span className="mr-1.5">2</span><FrenchText text={"Preview & use"} /></li>
           </ol>
         </DialogHeader>
 
@@ -300,18 +304,18 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">{imageSize ? `${imageSize.width} × ${imageSize.height} px original` : "Loading image…"}</p>
+                  <p className="text-xs text-muted-foreground">{imageSize ? frenchTemplate("__MA_VALUE_0__ × __MA_VALUE_1__ px original", [imageSize.width, imageSize.height]) : frenchCopy("Loading image…")}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready} onClick={() => { pendingPresetRef.current = null; setActivePresetId(null); setAspect("original"); setZoom(1); if (aspect === "original" && imageSize) setOffset(centerCropOffset(imageSize, frameSize, baseScale)); }}><Maximize2 />Fit whole image</Button>
-                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready || !imageSize} onClick={() => { if (imageSize) { pendingPresetRef.current = null; setActivePresetId(null); setZoom(1); setOffset(centerCropOffset(imageSize, frameSize, baseScale)); } }}><Crop />Fill frame</Button>
+                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready} onClick={() => { pendingPresetRef.current = null; setActivePresetId(null); setAspect("original"); setZoom(1); if (aspect === "original" && imageSize) setOffset(centerCropOffset(imageSize, frameSize, baseScale)); }}><Maximize2 /><FrenchText text={"Fit whole image"} /></Button>
+                  <Button type="button" size="sm" variant="outline" disabled={busy || !ready || !imageSize} onClick={() => { if (imageSize) { pendingPresetRef.current = null; setActivePresetId(null); setZoom(1); setOffset(centerCropOffset(imageSize, frameSize, baseScale)); } }}><Crop /><FrenchText text={"Fill frame"} /></Button>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-xs text-muted-foreground">Frame</span>
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Crop aspect ratio">
-                  {CROP_ASPECTS.map(option => <Button key={option.key} type="button" size="sm" variant={aspect === option.key ? "default" : "outline"} aria-pressed={aspect === option.key} disabled={busy || !imageSize} onClick={() => { pendingPresetRef.current = null; setActivePresetId(null); setAspect(option.key); }}>{option.label}</Button>)}
+                <span className="mr-1 text-xs text-muted-foreground"><FrenchText text={"Frame"} /></span>
+                <div className="flex flex-wrap gap-1" role="group" aria-label={frenchCopy("Crop aspect ratio")}>
+                  {CROP_ASPECTS.map(option => <Button key={option.key} type="button" size="sm" variant={aspect === option.key ? "default" : "outline"} aria-pressed={aspect === option.key} disabled={busy || !imageSize} onClick={() => { pendingPresetRef.current = null; setActivePresetId(null); setAspect(option.key); }}>{<FrenchText text={option.label} />}</Button>)}
                 </div>
               </div>
 
@@ -333,7 +337,7 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
                   className="relative mx-auto touch-none select-none overflow-hidden rounded-md border border-border bg-muted shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   style={{ width: `min(100%, calc(52dvh * ${ratio}))`, aspectRatio: ratio }}
                   role="application"
-                  aria-label="Developer render crop. Drag to reposition; use arrow keys for fine adjustment."
+                  aria-label={frenchCopy("Developer render crop. Drag to reposition; use arrow keys for fine adjustment.")}
                   tabIndex={0}
                   onPointerDown={startDrag}
                   onPointerMove={moveDrag}
@@ -345,7 +349,7 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
                     <img
                       ref={imageRef}
                       src={sourceUrl}
-                      alt="Developer render being cropped"
+                      alt={frenchCopy("Developer render being cropped")}
                       draggable={false}
                       className={`pointer-events-none absolute left-0 top-0 max-w-none ${displaySize ? "opacity-100" : "opacity-0"}`}
                       style={{ width: displaySize?.width, height: displaySize?.height, transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
@@ -353,31 +357,31 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
                       onError={() => setError("This image couldn’t be opened. Choose another developer render.")}
                     />
                   )}
-                  {!imageSize && !error && <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Loading preview…</div>}
+                  {!imageSize && !error && <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground"><FrenchText text={"Loading preview…"} /></div>}
                   {imageSize && <svg className="pointer-events-none absolute inset-0 h-full w-full text-foreground/20" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V200M200 0V200M0 66.67H300M0 133.33H300" fill="none" stroke="currentColor" strokeWidth="0.45" /></svg>}
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-                <Label htmlFor="developer-render-zoom" className="flex items-center gap-2 text-xs"><ZoomIn className="size-4" />Zoom</Label>
+                <Label htmlFor="developer-render-zoom" className="flex items-center gap-2 text-xs"><ZoomIn className="size-4" /><FrenchText text={"Zoom"} /></Label>
                 <div className="flex items-center gap-2">
-                  <Button type="button" size="icon" variant="outline" aria-label="Zoom out" disabled={busy || zoom <= 1} onClick={() => changeZoom(zoom - 0.1)}><ZoomOut /></Button>
+                  <Button type="button" size="icon" variant="outline" aria-label={frenchCopy("Zoom out")} disabled={busy || zoom <= 1} onClick={() => changeZoom(zoom - 0.1)}><ZoomOut /></Button>
                   <input id="developer-render-zoom" type="range" min="1" max="4" step="0.01" value={zoom} disabled={busy || !ready} onChange={event => changeZoom(Number(event.target.value))} className="min-w-0 flex-1 accent-primary" />
-                  <Button type="button" size="icon" variant="outline" aria-label="Zoom in" disabled={busy || zoom >= 4} onClick={() => changeZoom(zoom + 0.1)}><ZoomIn /></Button>
+                  <Button type="button" size="icon" variant="outline" aria-label={frenchCopy("Zoom in")} disabled={busy || zoom >= 4} onClick={() => changeZoom(zoom + 0.1)}><ZoomIn /></Button>
                 </div>
                 <output htmlFor="developer-render-zoom" className="w-12 text-right text-xs text-muted-foreground">{Math.round(zoom * 100)}%</output>
               </div>
-              <p className="flex items-center gap-2 text-xs text-muted-foreground"><Move className="size-4 shrink-0" />Drag to reposition. Use arrow keys for fine adjustment and + / − to zoom.</p>
+              <p className="flex items-center gap-2 text-xs text-muted-foreground"><Move className="size-4 shrink-0" /><FrenchText text={"Drag to reposition. Use arrow keys for fine adjustment and + / − to zoom."} /></p>
             </div>
           ) : (
             <div className="space-y-4">
               <div>
-                <h3 className="font-display text-base">Exact room-shell preview</h3>
-                <p className="text-sm text-muted-foreground">This is the cropped image that will be uploaded and used for furniture placement.</p>
+                <h3 className="font-display text-base"><FrenchText text={"Exact room-shell preview"} /></h3>
+                <p className="text-sm text-muted-foreground"><FrenchText text={"This is the cropped image that will be uploaded and used for furniture placement."} /></p>
               </div>
-              {preview && <div className="rounded-lg border border-border bg-muted/20 p-2 sm:p-4"><img src={preview.url} alt="Final cropped developer render preview" className="mx-auto max-h-[58dvh] w-auto max-w-full object-contain" /></div>}
-              <p className="text-xs text-muted-foreground">{preview ? `${preview.width} × ${preview.height} px · ${(preview.file.size / 1024 / 1024).toFixed(2)} MB` : "Preparing preview…"}</p>
-              {replacesExisting && <p className="rounded-md border border-border bg-muted/20 p-3 text-sm">Using this image replaces the current shell and clears its furniture pins and generated result. Your existing room remains unchanged until you confirm.</p>}
+              {preview && <div className="rounded-lg border border-border bg-muted/20 p-2 sm:p-4"><img src={preview.url} alt={frenchCopy("Final cropped developer render preview")} className="mx-auto max-h-[58dvh] w-auto max-w-full object-contain" /></div>}
+              <p className="text-xs text-muted-foreground">{preview ? frenchTemplate("__MA_VALUE_0__ × __MA_VALUE_1__ px · __MA_VALUE_2__ MB", [preview.width, preview.height, (preview.file.size / 1024 / 1024).toFixed(2)]) : frenchCopy("Preparing preview…")}</p>
+              {replacesExisting && <p className="rounded-md border border-border bg-muted/20 p-3 text-sm"><FrenchText text={"Using this image replaces the current shell and clears its furniture pins and generated result. Your existing room remains unchanged until you confirm."} /></p>}
             </div>
           )}
           {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
@@ -386,13 +390,13 @@ export default function DeveloperRenderCropDialog({ file, uploading, replacesExi
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4 sm:px-6">
           {step === "crop" ? (
             <>
-              <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>Cancel</Button>
-              <Button type="button" disabled={busy || !ready || !imageSize} onClick={() => void preparePreview()}>{preparing ? "Preparing preview…" : "Continue to preview"}<ArrowRight /></Button>
+              <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}><FrenchText text={"Cancel"} /></Button>
+              <Button type="button" disabled={busy || !ready || !imageSize} onClick={() => void preparePreview()}>{preparing ? frenchCopy("Preparing preview…") : frenchCopy("Continue to preview")}<ArrowRight /></Button>
             </>
           ) : (
             <>
-              <Button type="button" variant="outline" disabled={busy} onClick={() => { setStep("crop"); setError(null); }}><ArrowLeft />Back to crop</Button>
-              <Button type="button" disabled={busy || !preview} onClick={() => void useRoomShell()}>{uploading ? "Uploading room shell…" : "Use as Room Shell"}{!uploading && <Check />}</Button>
+              <Button type="button" variant="outline" disabled={busy} onClick={() => { setStep("crop"); setError(null); }}><ArrowLeft /><FrenchText text={"Back to crop"} /></Button>
+              <Button type="button" disabled={busy || !preview} onClick={() => void useRoomShell()}>{uploading ? frenchCopy("Uploading room shell…") : frenchCopy("Use as Room Shell")}{!uploading && <Check />}</Button>
             </>
           )}
         </div>

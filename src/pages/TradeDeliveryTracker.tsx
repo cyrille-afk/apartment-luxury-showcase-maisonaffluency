@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { downloadDocumentPdf } from "@/lib/appPdfDownload";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
@@ -60,10 +62,10 @@ function fmtDate(d: Date | null): string {
 function slackBadge(slackDays: number | null) {
   if (slackDays == null) return <span className="text-muted-foreground text-xs">—</span>;
   if (slackDays < 0)
-    return <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}d late</span>;
+    return <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}<FrenchText text={"d late"} /></span>;
   if (slackDays <= 14)
-    return <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}d slack</span>;
-  return <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}d slack</span>;
+    return <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}<FrenchText text={"d slack"} /></span>;
+  return <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}<FrenchText text={"d slack"} /></span>;
 }
 
 function statusDot(slackDays: number | null) {
@@ -103,10 +105,10 @@ function statusDot(slackDays: number | null) {
 function statusLabelBadge(slackDays: number | null) {
   if (slackDays == null) return null;
   if (slackDays < 0)
-    return <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">Late</span>;
+    return <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium tabular-nums"><FrenchText text={"Late"} /></span>;
   if (slackDays <= 14)
-    return <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">Tight Timeline</span>;
-  return <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">On Track</span>;
+    return <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium tabular-nums"><FrenchText text={"Tight Timeline"} /></span>;
+  return <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-medium tabular-nums"><FrenchText text={"On Track"} /></span>;
 }
 
 function formatMoney(cents: number | null, currency: string): string {
@@ -144,6 +146,8 @@ interface Line {
 }
 
 export default function TradeDeliveryTracker() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const [selectedLine, setSelectedLine] = useState<Line | null>(null);
   const [previewLine, setPreviewLine] = useState<Line | null>(null);
@@ -450,11 +454,9 @@ export default function TradeDeliveryTracker() {
       <div className="w-full min-w-0 max-w-[1800px] space-y-6">
         <TradeBreadcrumb current="Delivery tracker" />
         <div>
-          <h1 className="font-display text-2xl text-foreground">Delivery Tracker</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Delivery Tracker"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Each line's order stage, expected ready date and slack against the deadline you set on the FF&E Schedule.
-            Red = late, amber = ≤2 weeks of slack, green = comfortable.
-          </p>
+            <FrenchText text={"Each line's order stage, expected ready date and slack against the deadline you set on the FF&E Schedule. Red = late, amber = ≤2 weeks of slack, green = comfortable."} /></p>
         </div>
 
         {isLoading ? (
@@ -462,7 +464,7 @@ export default function TradeDeliveryTracker() {
         ) : groups.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <CalendarClock className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No confirmed lines yet.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No confirmed lines yet."} /></p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -475,7 +477,7 @@ export default function TradeDeliveryTracker() {
                     onClick={() => setStatusFilter(tab.key)}
                     className={filterButtonClasses(tab.key)}
                   >
-                    <span>{tab.label}</span>
+                    <span>{<FrenchText text={tab.label} />}</span>
                     <span className={cn("inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0 font-body text-[10px] tabular-nums", statusFilter === tab.key ? "bg-white/30" : "bg-muted text-muted-foreground")}>
                       {statusCounts[tab.key]}
                     </span>
@@ -490,14 +492,14 @@ export default function TradeDeliveryTracker() {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search items, brands, clients..."
+                    placeholder={frenchCopy("Search items, brands, clients...")}
                     className="h-8 w-[260px] rounded-full border-border bg-background pl-8 pr-3 font-body text-xs placeholder:text-muted-foreground/70"
                   />
                 </div>
 
                 <div className="flex items-center gap-2">
                   <div className="rounded-lg border border-border bg-background px-3 py-2 min-w-[90px] transition-colors">
-                    <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Total Items</p>
+                    <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Total Items"} /></p>
                     <p className="font-display text-sm font-semibold text-foreground mt-0.5">{visibleTotals.totalItems}</p>
                   </div>
                   {Object.entries(visibleTotals.byCurrency).length === 0 ? (
@@ -508,7 +510,7 @@ export default function TradeDeliveryTracker() {
                       <p className={cn(
                         "font-body text-[10px] uppercase tracking-wider transition-colors",
                         statusFilter === "late" ? "text-red-400" : "text-muted-foreground"
-                      )}>Filtered Value</p>
+                      )}><FrenchText text={"Filtered Value"} /></p>
                       <p className={cn(
                         "font-display text-sm font-semibold mt-0.5 transition-colors",
                         statusFilter === "late" ? "text-red-600" : "text-foreground"
@@ -523,7 +525,7 @@ export default function TradeDeliveryTracker() {
                         <p className={cn(
                           "font-body text-[10px] uppercase tracking-wider transition-colors",
                           statusFilter === "late" ? "text-red-400" : "text-muted-foreground"
-                        )}>Filtered Value</p>
+                        )}><FrenchText text={"Filtered Value"} /></p>
                         <p className={cn(
                           "font-display text-sm font-semibold mt-0.5 transition-colors",
                           statusFilter === "late" ? "text-red-600" : "text-foreground"
@@ -533,8 +535,8 @@ export default function TradeDeliveryTracker() {
                   )}
                   {statusFilter === "late" && visibleTotals.avgDaysOverdue > 0 && (
                     <div className="rounded-lg border bg-red-50/80 border-red-200 px-3 py-2 min-w-[90px] transition-colors">
-                      <p className="font-body text-[10px] uppercase tracking-wider text-red-400">Avg. Delay</p>
-                      <p className="font-display text-sm font-semibold text-red-600 mt-0.5">{visibleTotals.avgDaysOverdue} Days</p>
+                      <p className="font-body text-[10px] uppercase tracking-wider text-red-400"><FrenchText text={"Avg. Delay"} /></p>
+                      <p className="font-display text-sm font-semibold text-red-600 mt-0.5">{visibleTotals.avgDaysOverdue} <FrenchText text={" Days"} /></p>
                     </div>
                   )}
                 </div>
@@ -543,18 +545,15 @@ export default function TradeDeliveryTracker() {
                   <DropdownMenuTrigger asChild>
                     <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 rounded-full px-3 font-body text-xs" disabled={exportRows.length === 0}>
                       <Download className="h-3.5 w-3.5" />
-                      Export
-                    </Button>
+                      <FrenchText text={"Export"} /></Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem onSelect={() => handleExportCsv()} className="font-body text-xs">
                       <FileSpreadsheet className="mr-2 h-3.5 w-3.5" />
-                      Export to CSV
-                    </DropdownMenuItem>
+                      <FrenchText text={"Export to CSV"} /></DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => handleExportPdf()} className="font-body text-xs">
                       <FileText className="mr-2 h-3.5 w-3.5" />
-                      Export to PDF
-                    </DropdownMenuItem>
+                      <FrenchText text={"Export to PDF"} /></DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -564,7 +563,7 @@ export default function TradeDeliveryTracker() {
             {visibleGroups.length === 0 ? (
               <div className="text-center py-16 border border-dashed border-border rounded-lg">
                 <CalendarClock className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-                <p className="font-body text-sm text-muted-foreground">No items match the selected filters.</p>
+                <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No items match the selected filters."} /></p>
               </div>
             ) : (
               <div className="space-y-8">
@@ -586,11 +585,11 @@ export default function TradeDeliveryTracker() {
                       ) : (
                         <span className="font-display text-base text-foreground">{g.name}</span>
                       )}
-                      <span className="font-body text-[11px] text-muted-foreground">· {g.lines.length} line{g.lines.length === 1 ? "" : "s"}</span>
+                      <span className="font-body text-[11px] text-muted-foreground">· {g.lines.length} <FrenchText text={" line"} />{g.lines.length === 1 ? "" : "s"}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      {lateCount > 0 && <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium">{lateCount} late</span>}
-                      {tightCount > 0 && <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium">{tightCount} tight</span>}
+                      {lateCount > 0 && <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium">{lateCount} <FrenchText text={" late"} /></span>}
+                      {tightCount > 0 && <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium">{tightCount} <FrenchText text={" tight"} /></span>}
                       {worst != null && slackBadge(worst)}
                     </div>
                   </div>
@@ -631,7 +630,7 @@ export default function TradeDeliveryTracker() {
                                     type="button"
                                     onClick={() => setPreviewLine(l)}
                                     className="group relative flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded border border-border/50 bg-muted/20 transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                                    aria-label={`Preview ${l.product_name}`}
+                                    aria-label={frenchTemplate("Preview __MA_VALUE_0__", [l.product_name])}
                                   >
                                     {l.image_url ? (
                                       <img
@@ -653,7 +652,7 @@ export default function TradeDeliveryTracker() {
                               <td className="px-2.5 py-2 font-body text-xs text-muted-foreground break-words">{l.client_name || "—"}</td>
                               <td className="px-2.5 py-2 font-body text-xs text-muted-foreground">{STAGE_LABEL[l.stage || ""] || (l.stage || "—")}</td>
                               <td className="px-2.5 py-2 font-body text-xs text-muted-foreground tabular-nums">{fmtDate(l.expected)}</td>
-                              <td className="px-2.5 py-2 font-body text-xs text-muted-foreground tabular-nums">{l.required_by_date ? fmtDate(new Date(l.required_by_date)) : <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setSelectedLine(l)}><CalendarPlus className="h-3 w-3 mr-1" />Set on FF&amp;E</Button>}</td>
+                              <td className="px-2.5 py-2 font-body text-xs text-muted-foreground tabular-nums">{l.required_by_date ? fmtDate(new Date(l.required_by_date)) : <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setSelectedLine(l)}><CalendarPlus className="h-3 w-3 mr-1" /><FrenchText text={"Set on FF&E"} /></Button>}</td>
                               <td className="px-2.5 py-2 font-body text-xs">{slackBadge(l.slack)}</td>
                               <td className="px-2.5 py-2 pr-4 font-body text-xs">
                                 <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-[10px] tabular-nums" onClick={() => setSelectedLine(l)}>
@@ -686,7 +685,7 @@ export default function TradeDeliveryTracker() {
             ) : (
               <div className="flex flex-col items-center gap-2 text-muted-foreground">
                 <ImageOff className="h-12 w-12" />
-                <span className="font-body text-xs uppercase tracking-wider">No image</span>
+                <span className="font-body text-xs uppercase tracking-wider"><FrenchText text={"No image"} /></span>
               </div>
             )}
           </div>

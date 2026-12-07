@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "@/lib/router-compat";
@@ -51,6 +53,8 @@ const tierBadgeClass = (tier: TradeTier) => {
 };
 
 export default function TradeRegisteredUsers() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -128,7 +132,7 @@ export default function TradeRegisteredUsers() {
       .eq("id", userId);
     setSavingId(null);
     if (error) {
-      toast({ title: "Failed to update tier", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to update tier"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Tier set to ${TIER_LABEL[tier]} (${tierPct(tier)}%)` });
@@ -139,7 +143,7 @@ export default function TradeRegisteredUsers() {
   const recomputeAll = async () => {
     const { data, error } = await supabase.rpc("recompute_trade_tier_suggestions");
     if (error) {
-      toast({ title: "Failed to recompute", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to recompute"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Suggestions refreshed`, description: `${data ?? 0} profiles updated` });
@@ -160,7 +164,7 @@ export default function TradeRegisteredUsers() {
   };
 
   const appStatusIcon = (status: string | null) => {
-    if (!status) return <span className="text-[10px] text-muted-foreground">No application</span>;
+    if (!status) return <span className="text-[10px] text-muted-foreground"><FrenchText text={"No application"} /></span>;
     if (status === "approved") return <UserCheck className="h-3.5 w-3.5 text-green-600" />;
     if (status === "pending") return <Clock className="h-3.5 w-3.5 text-amber-500" />;
     if (status === "rejected") return <UserX className="h-3.5 w-3.5 text-destructive" />;
@@ -178,11 +182,11 @@ export default function TradeRegisteredUsers() {
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </Link>
             <div>
-              <h1 className="font-display text-2xl text-foreground">Registered Users</h1>
+              <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Registered Users"} /></h1>
               <p className="font-body text-sm text-muted-foreground mt-0.5">
                 {search.trim()
-                  ? `${filtered.length} of ${users.length} users`
-                  : `All accounts that have signed up — ${users.length} total`}
+                  ? frenchTemplate("__MA_VALUE_0__ of __MA_VALUE_1__ users", [filtered.length, users.length])
+                  : frenchTemplate("All accounts that have signed up — __MA_VALUE_0__ total", [users.length])}
               </p>
             </div>
           </div>
@@ -192,15 +196,14 @@ export default function TradeRegisteredUsers() {
               onClick={recomputeAll}
               className="px-3 py-1.5 text-[11px] uppercase tracking-wider font-body rounded-md border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
             >
-              Recompute tier suggestions
-            </button>
+              <FrenchText text={"Recompute tier suggestions"} /></button>
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name, email, tier, month…"
+                placeholder={frenchCopy("Search name, email, tier, month…")}
                 className="pl-8 pr-3 py-1.5 text-sm font-body rounded-md border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary/30 w-56"
               />
             </div>
@@ -209,7 +212,7 @@ export default function TradeRegisteredUsers() {
 
         {/* Tier legend */}
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-body text-muted-foreground">
-          <span className="uppercase tracking-wider">Trade tiers:</span>
+          <span className="uppercase tracking-wider"><FrenchText text={"Trade tiers:"} /></span>
           {TIER_OPTIONS.map((t) => (
             <span key={t} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border ${tierBadgeClass(t)}`}>
               <span className="font-medium">{TIER_LABEL[t]}</span>
@@ -219,21 +222,21 @@ export default function TradeRegisteredUsers() {
         </div>
 
         {isLoading ? (
-          <div className="text-sm text-muted-foreground py-8 text-center">Loading…</div>
+          <div className="text-sm text-muted-foreground py-8 text-center"><FrenchText text={"Loading…"} /></div>
         ) : (
           <div className="border border-border rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-muted/50 border-b border-border">
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">User</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Company</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Roles</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Trade Tier</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Suggested (12mo spend)</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Application</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Joined</th>
-                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5">Dashboard</th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"User"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Company"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Roles"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Trade Tier"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Suggested (12mo spend)"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Application"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Joined"} /></th>
+                    <th className="text-left font-body text-[10px] uppercase tracking-wider text-muted-foreground px-4 py-2.5"><FrenchText text={"Dashboard"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -249,7 +252,7 @@ export default function TradeRegisteredUsers() {
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           {u.roles.length > 0 ? u.roles.map(roleBadge) : (
-                            <span className="text-[10px] text-muted-foreground">none</span>
+                            <span className="text-[10px] text-muted-foreground"><FrenchText text={"none"} /></span>
                           )}
                         </div>
                       </td>
@@ -280,8 +283,7 @@ export default function TradeRegisteredUsers() {
                                 disabled={savingId === u.id}
                                 className="text-[10px] uppercase tracking-wider text-primary hover:underline disabled:opacity-50"
                               >
-                                Apply
-                              </button>
+                                <FrenchText text={"Apply"} /></button>
                             )}
                           </div>
                         ) : (
@@ -303,17 +305,16 @@ export default function TradeRegisteredUsers() {
                         <Link
                           to={`/trade/me?as=${u.id}`}
                           className="inline-flex items-center gap-1 px-2 py-1 text-[11px] uppercase tracking-wider font-body rounded-md border border-border bg-background hover:bg-muted transition-colors text-foreground"
-                          title="View this user's dashboard"
+                          title={frenchCopy("View this user's dashboard")}
                         >
-                          <Eye className="h-3 w-3" /> View
-                        </Link>
+                          <Eye className="h-3 w-3" /> <FrenchText text={" View"} /></Link>
                       </td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (
                     <tr>
                       <td colSpan={8} className="px-4 py-8 text-center text-sm text-muted-foreground">
-                        No users match "{search}"
+                        <FrenchText text={"No users match \""} />{search}"
                       </td>
                     </tr>
                   )}

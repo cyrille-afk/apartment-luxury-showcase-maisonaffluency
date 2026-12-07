@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import { useProjectFilter } from "@/hooks/useProjectFilter";
@@ -55,6 +57,8 @@ const filterDateInputClass =
   "min-h-[38px] rounded-md border border-border bg-background px-2.5 py-1 font-body text-xs normal-case tracking-normal text-foreground focus:border-foreground focus:outline-none";
 
 const TradeQuotes = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, canEdit } = useStudio();
   const { toast } = useToast();
@@ -290,8 +294,8 @@ const TradeQuotes = () => {
         const prod = await resolveTradeProductId();
         if (!prod) {
           toast({
-            title: "Product not in the trade catalogue",
-            description: "The quote was created — add the piece manually from the catalogue.",
+            title: frenchCopy("Product not in the trade catalogue"),
+            description: frenchCopy("The quote was created — add the piece manually from the catalogue."),
             variant: "destructive",
           });
           return;
@@ -311,7 +315,7 @@ const TradeQuotes = () => {
           ].filter(Boolean).join(" · ") || null,
         } as any);
         if (itemError) {
-          toast({ title: "Could not add the piece to the quote", description: itemError.message, variant: "destructive" });
+          toast({ title: frenchCopy("Could not add the piece to the quote"), description: itemError.message, variant: "destructive" });
         }
       };
 
@@ -348,7 +352,7 @@ const TradeQuotes = () => {
         .select()
         .single();
       if (error || !data) {
-        toast({ title: "Could not start quote", description: error?.message || "Please try again.", variant: "destructive" });
+        toast({ title: frenchCopy("Could not start quote"), description: error?.message || "Please try again.", variant: "destructive" });
         return;
       }
       updateConciergeSession({ quoteId: (data as any).id });
@@ -357,7 +361,7 @@ const TradeQuotes = () => {
       clean.delete("fromSession");
       setSearchParams(clean, { replace: true });
       setSelectedQuoteId((data as any).id);
-      toast({ title: "Quote seeded from concierge session", description: "Your piece, brief and locked finishes were added to the quote." });
+      toast({ title: frenchCopy("Quote seeded from concierge session"), description: frenchCopy("Your piece, brief and locked finishes were added to the quote.") });
     })();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -367,7 +371,7 @@ const TradeQuotes = () => {
   const handleCreateQuote = async () => {
     if (!user) return;
     if (currentStudio && !canEdit) {
-      toast({ title: "Read-only role", description: "Your role in this studio doesn't allow creating quotes.", variant: "destructive" });
+      toast({ title: frenchCopy("Read-only role"), description: frenchCopy("Your role in this studio doesn't allow creating quotes."), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -378,7 +382,7 @@ const TradeQuotes = () => {
       .single();
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else if (data) {
       setSelectedQuoteId(data.id);
     }
@@ -431,11 +435,9 @@ const TradeQuotes = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
           <div>
             <h1 className="font-display text-3xl md:text-4xl font-light text-foreground leading-tight">
-              Quotes & Proformas
-            </h1>
+              <FrenchText text={"Quotes & Proformas"} /></h1>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              OFFICIAL LEDGER // VALIDATED RUNNING ACCOUNTS
-            </p>
+              <FrenchText text={"OFFICIAL LEDGER // VALIDATED RUNNING ACCOUNTS"} /></p>
           </div>
           <button
             data-tour-target="brief"
@@ -445,8 +447,7 @@ const TradeQuotes = () => {
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-sans text-[11px] uppercase tracking-[0.15em] rounded-none hover:bg-primary/90 transition-colors disabled:opacity-50 shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
-            [ + NEW PROFORMA SPECIFICATION ]
-          </button>
+            <FrenchText text={"[ + NEW PROFORMA SPECIFICATION ]"} /></button>
         </div>
 
         <div data-felix-target="quotes-ledger-panel" className="grid grid-cols-1 md:grid-cols-3 gap-8 py-8 border-t border-b border-border">
@@ -479,13 +480,12 @@ const TradeQuotes = () => {
       <ActiveFilterChips className="mb-4" confirmClearAll />
 
       <section
-        aria-label="Filter quotes by status and date"
+        aria-label={frenchCopy("Filter quotes by status and date")}
         className="mb-6 rounded-lg border border-border bg-background p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Status
-          </span>
+            <FrenchText text={"Status"} /></span>
           {[
             { key: "all", label: "All", count: quotes.length },
             ...statusOptions.map((s) => ({
@@ -518,8 +518,7 @@ const TradeQuotes = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Date
-          </span>
+            <FrenchText text={"Date"} /></span>
           {quoteRangePresets.map((preset) => (
             <button
               key={preset.label}
@@ -530,13 +529,12 @@ const TradeQuotes = () => {
               }
               className={filterPillClass(isRangePresetActive(quoteFilters, preset))}
             >
-              {preset.label}
+              {<FrenchText text={preset.label} />}
             </button>
           ))}
           <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
           <label className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            From
-            <input
+            <FrenchText text={"From"} /><input
               type="date"
               value={quoteFilters.from}
               max={quoteFilters.to || undefined}
@@ -545,8 +543,7 @@ const TradeQuotes = () => {
             />
           </label>
           <label className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            To
-            <input
+            <FrenchText text={"To"} /><input
               type="date"
               value={quoteFilters.to}
               min={quoteFilters.from || undefined}
@@ -559,8 +556,8 @@ const TradeQuotes = () => {
 
         <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
           <p aria-live="polite" className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Showing {visibleQuotes.length} of {quotes.length}{" "}
-            {quotes.length === 1 ? "quote" : "quotes"}
+            <FrenchText text={"Showing "} />{visibleQuotes.length} <FrenchText text={" of "} />{quotes.length}{" "}
+            {quotes.length === 1 ? frenchCopy("quote") : frenchCopy("quotes")}
           </p>
           {filtersActive && (
             <button
@@ -568,8 +565,7 @@ const TradeQuotes = () => {
               onClick={() => setQuoteFilters(emptyQuoteFilters)}
               className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
             >
-              Clear filters
-            </button>
+              <FrenchText text={"Clear filters"} /></button>
           )}
         </div>
       </section>
@@ -584,18 +580,17 @@ const TradeQuotes = () => {
           <ShoppingCart className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
           <p className="font-body text-sm text-muted-foreground mb-4">
             {designerFilter
-              ? `No quotes contain ${designerLabel}.`
+              ? frenchTemplate("No quotes contain __MA_VALUE_0__.", [designerLabel])
               : filtersActive
-                ? "No quotes match these filters. Widen the date range or pick another status."
-                : "No quotes yet. Create your first quote to start building a product selection."}
+                ? frenchCopy("No quotes match these filters. Widen the date range or pick another status.")
+                : frenchCopy("No quotes yet. Create your first quote to start building a product selection.")}
           </p>
           {filtersActive ? (
             <button
               onClick={() => setQuoteFilters(emptyQuoteFilters)}
               className="inline-flex items-center gap-2 px-5 py-2.5 border border-foreground text-foreground font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground hover:text-background transition-colors"
             >
-              Clear filters
-            </button>
+              <FrenchText text={"Clear filters"} /></button>
           ) : (
             <button
               onClick={handleCreateQuote}
@@ -603,8 +598,7 @@ const TradeQuotes = () => {
               className="inline-flex items-center gap-2 px-5 py-2.5 border border-foreground text-foreground font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground hover:text-background transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
-              Create First Quote
-            </button>
+              <FrenchText text={"Create First Quote"} /></button>
           )}
         </div>
       ) : (
@@ -644,7 +638,7 @@ const TradeQuotes = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-1">
                       <h3 className="font-display text-sm text-foreground">
-                        QU-{quote.id.slice(0, 6).toUpperCase()}
+                        <FrenchText text={"QU-"} />{quote.id.slice(0, 6).toUpperCase()}
                       </h3>
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body uppercase tracking-wider ${config.className}`}>
                         <StatusIcon className="h-3 w-3" />
@@ -652,7 +646,7 @@ const TradeQuotes = () => {
                       </span>
                       {quote.item_count > 0 && (
                         <span className="font-body text-[10px] text-muted-foreground">
-                          {quote.item_count} {quote.item_count === 1 ? "item" : "items"}
+                          {quote.item_count} {quote.item_count === 1 ? frenchCopy("item") : frenchCopy("items")}
                         </span>
                       )}
                       {quote.project_name && (
@@ -675,9 +669,9 @@ const TradeQuotes = () => {
                       )}
                     </div>
                     <p className="font-body text-[10px] text-muted-foreground">
-                      Created {formatQuoteDate(quote.created_at)}
-                      {quote.last_activity && ` · Updated ${formatQuoteDate(quote.last_activity)}`}
-                      {quote.submitted_at && ` · Submitted ${formatQuoteDate(quote.submitted_at)}`}
+                      <FrenchText text={"Created "} />{formatQuoteDate(quote.created_at)}
+                      {quote.last_activity && frenchTemplate(" · Updated __MA_VALUE_0__", [formatQuoteDate(quote.last_activity)])}
+                      {quote.submitted_at && frenchTemplate(" · Submitted __MA_VALUE_0__", [formatQuoteDate(quote.submitted_at)])}
                     </p>
                     {quote.notes && (
                       <p className="font-body text-xs text-muted-foreground mt-1 italic truncate">"{quote.notes}"</p>
@@ -696,8 +690,7 @@ const TradeQuotes = () => {
                       }}
                       className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
                     >
-                      [ VIEW RECORD ]
-                    </span>
+                      <FrenchText text={"[ VIEW RECORD ]"} /></span>
                     <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                   </div>
                 </div>

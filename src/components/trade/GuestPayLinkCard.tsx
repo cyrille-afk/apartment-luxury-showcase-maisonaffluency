@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Copy, Link2, Loader2, Check, Trash2, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +40,8 @@ interface Props {
  * then copy it into WhatsApp or email. No trade account needed by the payer.
  */
 export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 0, depositPct = 0.6, defaultEmail }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const pctLabel = `${Math.round(depositPct * 100)}% deposit`;
   const autoDepositCents = Math.round(orderTotalCents * depositPct);
@@ -86,7 +90,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
   const handleCreate = async () => {
     const cents = Math.round(Number(amount) * 100);
     if (!Number.isFinite(cents) || cents <= 0) {
-      toast({ title: "Enter an amount", description: "Add the agreed amount before creating the link.", variant: "destructive" });
+      toast({ title: frenchCopy("Enter an amount"), description: frenchCopy("Add the agreed amount before creating the link."), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -103,16 +107,16 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
       .single();
     setCreating(false);
     if (error || !data) {
-      toast({ title: "Could not create link", description: error?.message ?? "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not create link"), description: error?.message ?? "Please try again.", variant: "destructive" });
       return;
     }
     setLinks((prev) => [data as PayLink, ...prev]);
     try {
       await navigator.clipboard.writeText(linkUrl((data as PayLink).token));
       window.__lovableEvents?.track?.("project.client_link_copied", { link_type: "guest_payment" });
-      toast({ title: "Pay Now link created", description: "The link is copied — paste it into WhatsApp or email." });
+      toast({ title: frenchCopy("Pay Now link created"), description: frenchCopy("The link is copied — paste it into WhatsApp or email.") });
     } catch {
-      toast({ title: "Pay Now link created", description: "It couldn't be copied. Use Copy below to try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Pay Now link created"), description: frenchCopy("It couldn't be copied. Use Copy below to try again."), variant: "destructive" });
     }
   };
 
@@ -120,11 +124,11 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
   const handleEmailClient = async () => {
     const cents = Math.round(Number(amount) * 100);
     if (!Number.isFinite(cents) || cents <= 0) {
-      toast({ title: "Enter an amount", description: "Add the agreed amount before emailing the client.", variant: "destructive" });
+      toast({ title: frenchCopy("Enter an amount"), description: frenchCopy("Add the agreed amount before emailing the client."), variant: "destructive" });
       return;
     }
     if (!email.trim()) {
-      toast({ title: "Client email required", description: "Add the client's email address to send the quotation.", variant: "destructive" });
+      toast({ title: frenchCopy("Client email required"), description: frenchCopy("Add the client's email address to send the quotation."), variant: "destructive" });
       return;
     }
     setSending(true);
@@ -140,12 +144,12 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
     setSending(false);
     const err = (data as { error?: string } | null)?.error;
     if (error || err) {
-      toast({ title: "Email not sent", description: err ?? "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Email not sent"), description: err ?? "Please try again.", variant: "destructive" });
       return;
     }
     window.__lovableEvents?.track?.("project.client_link_sent", { link_type: "guest_payment", channel: "email" });
     await load();
-    toast({ title: "Quotation sent", description: `Pay Now link emailed to ${email.trim()}.` });
+    toast({ title: frenchCopy("Quotation sent"), description: `Pay Now link emailed to ${email.trim()}.` });
   };
 
   const handleCopy = async (link: PayLink) => {
@@ -155,7 +159,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
       setCopiedId(link.id);
       setTimeout(() => setCopiedId(null), 1800);
     } catch {
-      toast({ title: "Link not copied", description: "Please try Copy again.", variant: "destructive" });
+      toast({ title: frenchCopy("Link not copied"), description: frenchCopy("Please try Copy again."), variant: "destructive" });
     }
   };
 
@@ -163,7 +167,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
     if (!confirm("Revoke this payment link? It will stop working immediately.")) return;
     const { error } = await supabase.from("quote_payment_links").update({ status: "revoked" }).eq("id", link.id);
     if (error) {
-      toast({ title: "Could not revoke link", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not revoke link"), description: error.message, variant: "destructive" });
       return;
     }
     setLinks((prev) => prev.map((l) => (l.id === link.id ? { ...l, status: "revoked" } : l)));
@@ -172,12 +176,9 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
   return (
     <div className="border-t border-border p-4 md:p-6 lg:p-8 print:hidden space-y-4">
       <div>
-        <p className="font-display text-xs uppercase tracking-[0.15em] text-foreground mb-1">Guest Pay Now Link</p>
+        <p className="font-display text-xs uppercase tracking-[0.15em] text-foreground mb-1"><FrenchText text={"Guest Pay Now Link"} /></p>
         <p className="font-body text-[11px] text-muted-foreground max-w-xl">
-          The {pctLabel} is calculated automatically from this quote&apos;s order total
-          {orderTotalCents > 0 ? ` (${fmt(orderTotalCents, currency)})` : ""}. Override it only if the agreed amount or FX differs.
-          The client pays by card on Stripe with no account or sign-in.
-        </p>
+          <FrenchText text={"The "} />{pctLabel} <FrenchText text={" is calculated automatically from this quote's order total"} />{orderTotalCents > 0 ? ` (${fmt(orderTotalCents, currency)})` : ""}<FrenchText text={". Override it only if the agreed amount or FX differs. The client pays by card on Stripe with no account or sign-in."} /></p>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-[130px_1fr_1fr_auto_auto] items-center">
@@ -186,14 +187,14 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
           onChange={(e) => setManualAmount(e.target.value)}
           readOnly={!overrideAmount}
           inputMode="decimal"
-          placeholder={`Amount (${currency.toUpperCase()})`}
-          title={overrideAmount ? "Manual amount" : `Auto: ${pctLabel} of the order total`}
+          placeholder={frenchTemplate("Amount (__MA_VALUE_0__)", [currency.toUpperCase()])}
+          title={overrideAmount ? frenchCopy("Manual amount") : frenchTemplate("Auto: __MA_VALUE_0__ of the order total", [pctLabel])}
           className={`px-3 py-2 border border-border rounded-md font-body text-xs ${overrideAmount ? "bg-background" : "bg-muted/40 text-muted-foreground cursor-default"}`}
         />
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="Label (e.g. 60% deposit)"
+          placeholder={frenchCopy("Label (e.g. 60% deposit)")}
           className="px-3 py-2 border border-border rounded-md bg-background font-body text-xs"
         />
         <input
@@ -201,7 +202,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
           onChange={(e) => { setEmailTouched(true); setEmail(e.target.value); }}
           type="email"
           onFocus={() => setEmailTouched(true)}
-          placeholder="Client email"
+          placeholder={frenchCopy("Client email")}
           className="px-3 py-2 border border-border rounded-md bg-background font-body text-xs"
         />
         <button
@@ -210,7 +211,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
           className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-foreground text-background font-body text-[10px] uppercase tracking-[0.1em] rounded-md hover:bg-foreground/90 transition-colors disabled:opacity-50"
         >
           {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
-          {creating ? "Creating…" : "Create link"}
+          {creating ? frenchCopy("Creating…") : frenchCopy("Create link")}
         </button>
         <button
           onClick={handleEmailClient}
@@ -218,7 +219,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
           className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-foreground text-foreground font-body text-[10px] uppercase tracking-[0.1em] rounded-md hover:bg-foreground/5 transition-colors disabled:opacity-50"
         >
           {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
-          {sending ? "Sending…" : "Email client"}
+          {sending ? frenchCopy("Sending…") : frenchCopy("Email client")}
         </button>
       </div>
 
@@ -233,8 +234,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
           }}
           className="h-3.5 w-3.5 accent-foreground"
         />
-        Override amount (incorrect total or FX adjustment)
-      </label>
+        <FrenchText text={"Override amount (incorrect total or FX adjustment)"} /></label>
 
       {links.length > 0 && (
         <div className="space-y-2">
@@ -253,7 +253,7 @@ export default function GuestPayLinkCard({ quoteId, currency, orderTotalCents = 
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md font-body text-[10px] uppercase tracking-[0.1em] hover:bg-muted transition-colors"
                 >
                   {copiedId === link.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copiedId === link.id ? "Copied" : "Copy"}
+                  {copiedId === link.id ? frenchCopy("Copied") : frenchCopy("Copy")}
                 </button>
                 {link.status === "active" && (
                   <button

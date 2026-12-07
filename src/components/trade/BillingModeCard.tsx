@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudio } from "@/hooks/useStudio";
@@ -96,6 +98,8 @@ export default function BillingModeCard({
   isEditable,
   onBillingModeChange,
 }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { currentStudio } = useStudio();
   const { toast } = useToast();
   const { discountPct: tierDiscountPct } = useTradeDiscount();
@@ -220,7 +224,7 @@ export default function BillingModeCard({
     const { error } = await supabase.from("trade_quotes").update(updates).eq("id", quoteId);
     setSaving(false);
     if (error) {
-      toast({ title: "Could not save billing mode", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not save billing mode"), description: error.message, variant: "destructive" });
       return;
     }
     const persistedBilling: QuoteBilling = {
@@ -251,13 +255,13 @@ export default function BillingModeCard({
   const saveEndClient = async () => {
     const json = { name: ecName.trim(), email: ecEmail.trim(), address: ecAddress.trim() };
     await persist({ end_client_billing: json });
-    toast({ title: "End-client billing saved" });
+    toast({ title: frenchCopy("End-client billing saved") });
   };
 
   if (loading) {
     return (
       <div className="p-4 md:p-6 lg:p-8 border-t border-border">
-        <p className="text-sm text-muted-foreground">Loading billing options…</p>
+        <p className="text-sm text-muted-foreground"><FrenchText text={"Loading billing options…"} /></p>
       </div>
     );
   }
@@ -272,8 +276,8 @@ export default function BillingModeCard({
     <div className="border-t border-border p-4 md:p-6 lg:p-8 print:hidden">
       <div className="flex items-center gap-2 mb-3">
         <Banknote className="h-4 w-4" />
-        <p className="font-display text-xs uppercase tracking-[0.15em]">Billing mode</p>
-        {!isEditable && <Badge variant="outline">Locked — submitted</Badge>}
+        <p className="font-display text-xs uppercase tracking-[0.15em]"><FrenchText text={"Billing mode"} /></p>
+        {!isEditable && <Badge variant="outline"><FrenchText text={"Locked — submitted"} /></Badge>}
       </div>
 
       <div className="grid md:grid-cols-3 gap-3">
@@ -295,14 +299,12 @@ export default function BillingModeCard({
             />
             <div className="space-y-1 min-w-0 flex-1">
               <div className="font-medium text-sm flex items-center gap-2">
-                <User className="h-3.5 w-3.5" /> Bill my client — receive commission
-              </div>
+                <User className="h-3.5 w-3.5" /> <FrenchText text={" Bill my client — receive commission"} /></div>
               <p className="text-xs text-muted-foreground">
-                Maison Affluency invoices your client at full MSRP. You receive{" "}
-                <strong>{Math.round(tierPct * 100)}%</strong> wired after delivery.
-              </p>
+                <FrenchText text={"Maison Affluency invoices your client at full MSRP. You receive"} />{" "}
+                <strong>{Math.round(tierPct * 100)}%</strong> <FrenchText text={" wired after delivery."} /></p>
               <p className="text-xs text-foreground/80 tabular-nums">
-                Client pays: {fmtCents(subtotalCents, currency)} • You receive: {fmtCents(commissionCents, currency)}
+                <FrenchText text={"Client pays: "} />{fmtCents(subtotalCents, currency)} <FrenchText text={" • You receive: "} />{fmtCents(commissionCents, currency)}
               </p>
             </div>
           </div>
@@ -326,13 +328,11 @@ export default function BillingModeCard({
             />
             <div className="space-y-1 min-w-0 flex-1">
               <div className="font-medium text-sm flex items-center gap-2">
-                <Building2 className="h-3.5 w-3.5" /> Buy net — I'll invoice my client
-              </div>
+                <Building2 className="h-3.5 w-3.5" /> <FrenchText text={" Buy net — I'll invoice my client"} /></div>
               <p className="text-xs text-muted-foreground">
-                You pay net (<strong>{100 - Math.round(tierPct * 100)}%</strong> of MSRP) + managed freight. We invoice your studio only. White-label tearsheets included.
-              </p>
+                <FrenchText text={"You pay net ("} /><strong>{100 - Math.round(tierPct * 100)}%</strong> <FrenchText text={" of MSRP) + managed freight. We invoice your studio only. White-label tearsheets included."} /></p>
               <p className="text-xs text-foreground/80 tabular-nums">
-                You pay: {fmtCents(netSubtotal, currency)} (saved {fmtCents(discountCents, currency)})
+                <FrenchText text={"You pay: "} />{fmtCents(netSubtotal, currency)} <FrenchText text={" (saved "} />{fmtCents(discountCents, currency)})
               </p>
             </div>
           </div>
@@ -356,14 +356,11 @@ export default function BillingModeCard({
             />
             <div className="space-y-1 min-w-0 flex-1">
               <div className="font-medium text-sm flex items-center gap-2">
-                <Tag className="h-3.5 w-3.5" /> MSRP only — price upon request
-              </div>
+                <Tag className="h-3.5 w-3.5" /> <FrenchText text={" MSRP only — price upon request"} /></div>
               <p className="text-xs text-muted-foreground">
-                Retail quote at full MSRP with no trade commission or buy-net margin. Use for
-                price-upon-request replies to prospective clients before a trade relationship is set.
-              </p>
+                <FrenchText text={"Retail quote at full MSRP with no trade commission or buy-net margin. Use for price-upon-request replies to prospective clients before a trade relationship is set."} /></p>
               <p className="text-xs text-foreground/80 tabular-nums">
-                Client pays: {fmtCents(subtotalCents, currency)}
+                <FrenchText text={"Client pays: "} />{fmtCents(subtotalCents, currency)}
               </p>
             </div>
           </div>
@@ -373,30 +370,29 @@ export default function BillingModeCard({
       {/* AGENT mode — end-client billing */}
       {mode === "agent_commission" && (
         <div className="mt-4 rounded-md border border-border p-4 space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">End-client billing</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground"><FrenchText text={"End-client billing"} /></p>
           {isEditable ? (
             <>
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <Label htmlFor="ec-name">Client legal name</Label>
+                  <Label htmlFor="ec-name"><FrenchText text={"Client legal name"} /></Label>
                   <Input id="ec-name" value={ecName} onChange={(e) => setEcName(e.target.value)} />
                 </div>
                 <div>
-                  <Label htmlFor="ec-email">Client email (invoice goes here)</Label>
+                  <Label htmlFor="ec-email"><FrenchText text={"Client email (invoice goes here)"} /></Label>
                   <Input id="ec-email" type="email" value={ecEmail} onChange={(e) => setEcEmail(e.target.value)} />
                 </div>
               </div>
               <div>
-                <Label htmlFor="ec-addr">Billing address</Label>
-                <Input id="ec-addr" value={ecAddress} onChange={(e) => setEcAddress(e.target.value)} placeholder="Street, city, postal code, country" />
+                <Label htmlFor="ec-addr"><FrenchText text={"Billing address"} /></Label>
+                <Input id="ec-addr" value={ecAddress} onChange={(e) => setEcAddress(e.target.value)} placeholder={frenchCopy("Street, city, postal code, country")} />
               </div>
               <Button size="sm" variant="outline" onClick={saveEndClient} disabled={saving || !ecName.trim() || !ecEmail.trim()}>
-                Save end-client details
-              </Button>
+                <FrenchText text={"Save end-client details"} /></Button>
             </>
           ) : (
             <div className="text-sm space-y-1">
-              <div>{ecName || <span className="text-muted-foreground">No name set</span>}</div>
+              <div>{ecName || <span className="text-muted-foreground"><FrenchText text={"No name set"} /></span>}</div>
               <div className="text-muted-foreground">{ecEmail}</div>
               <div className="text-muted-foreground">{ecAddress}</div>
             </div>
@@ -404,15 +400,13 @@ export default function BillingModeCard({
 
           {/* Payout account selector */}
           <div className="pt-2 border-t border-border">
-            <Label className="text-xs">Wire commission to</Label>
+            <Label className="text-xs"><FrenchText text={"Wire commission to"} /></Label>
             {accounts.length === 0 ? (
               <p className="text-xs text-muted-foreground mt-1">
-                No payout account yet.{" "}
+                <FrenchText text={"No payout account yet."} />{" "}
                 <Link to="/trade/studio-settings" className="underline">
-                  Add one in Studio Settings
-                </Link>{" "}
-                to receive your commission.
-              </p>
+                  <FrenchText text={"Add one in Studio Settings"} /></Link>{" "}
+                <FrenchText text={"to receive your commission."} /></p>
             ) : (
               <div className="flex items-center gap-2 mt-1">
                 <Select
@@ -421,7 +415,7 @@ export default function BillingModeCard({
                   disabled={!isEditable || saving}
                 >
                   <SelectTrigger className="max-w-md">
-                    <SelectValue placeholder="Select payout account" />
+                    <SelectValue placeholder={frenchCopy("Select payout account")} />
                   </SelectTrigger>
                   <SelectContent>
                     {accounts.map((a) => (
@@ -440,9 +434,9 @@ export default function BillingModeCard({
               accounts.find((a) => a.id === billing.designer_payout_account_id)?.stripe_connect_status !== "active" && (
                 <p className="text-xs text-amber-700 mt-1 flex items-center gap-1">
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  This payout account isn't fully verified yet — wire will queue until Stripe Connect is active.{" "}
+                  <FrenchText text={"This payout account isn't fully verified yet — wire will queue until Stripe Connect is active."} />{" "}
                   <Link to="/trade/studio-settings" className="underline">
-                    Finish setup <ExternalLink className="inline h-3 w-3" />
+                    <FrenchText text={"Finish setup "} /><ExternalLink className="inline h-3 w-3" />
                   </Link>
                 </p>
               )}
@@ -453,26 +447,26 @@ export default function BillingModeCard({
       {/* NET BUY mode — resale cert + managed freight notice */}
       {mode === "net_buy" && (
         <div className="mt-4 rounded-md border border-border p-4 space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Net-buy requirements</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground"><FrenchText text={"Net-buy requirements"} /></p>
 
           {isUS ? (
             verifiedCertForState ? (
               <div className="flex items-start gap-2 text-sm">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5" />
                 <div>
-                  <div className="font-medium">Resale certificate verified ({verifiedCertForState.state_code})</div>
-                  <p className="text-xs text-muted-foreground">No sales tax will be charged on the net invoice.</p>
+                  <div className="font-medium"><FrenchText text={"Resale certificate verified ("} />{verifiedCertForState.state_code})</div>
+                  <p className="text-xs text-muted-foreground"><FrenchText text={"No sales tax will be charged on the net invoice."} /></p>
                 </div>
               </div>
             ) : (
               <div className="flex items-start gap-2 text-sm">
                 <ShieldAlert className="h-4 w-4 text-destructive mt-0.5" />
                 <div>
-                  <div className="font-medium text-destructive">Resale certificate required</div>
+                  <div className="font-medium text-destructive"><FrenchText text={"Resale certificate required"} /></div>
                   <p className="text-xs text-muted-foreground">
-                    US net-buy is blocked until you upload a verified resale certificate for the ship-to state.{" "}
+                    <FrenchText text={"US net-buy is blocked until you upload a verified resale certificate for the ship-to state."} />{" "}
                     <Link to="/trade/studio-settings" className="underline">
-                      Upload now <ExternalLink className="inline h-3 w-3" />
+                      <FrenchText text={"Upload now "} /><ExternalLink className="inline h-3 w-3" />
                     </Link>
                   </p>
                 </div>
@@ -480,8 +474,7 @@ export default function BillingModeCard({
             )
           ) : (
             <p className="text-xs text-muted-foreground">
-              Non-US ship-to: no resale certificate required. Your studio is invoiced net, you handle local taxes downstream.
-            </p>
+              <FrenchText text={"Non-US ship-to: no resale certificate required. Your studio is invoiced net, you handle local taxes downstream."} /></p>
           )}
 
           {/* Managed freight — mandatory, locked at checkout */}
@@ -489,10 +482,9 @@ export default function BillingModeCard({
             <div className="flex items-start gap-2">
               <Truck className="h-4 w-4 text-muted-foreground mt-0.5" />
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-sm">Managed door-to-drayage freight (required)</div>
+                <div className="font-medium text-sm"><FrenchText text={"Managed door-to-drayage freight (required)"} /></div>
                 <p className="text-xs text-muted-foreground">
-                  Customs brokerage + ocean freight to your receiving warehouse, handled by Maison Affluency. Lock a freight estimate here — the figure is fixed when you pay the deposit.
-                </p>
+                  <FrenchText text={"Customs brokerage + ocean freight to your receiving warehouse, handled by Maison Affluency. Lock a freight estimate here — the figure is fixed when you pay the deposit."} /></p>
               </div>
             </div>
 
@@ -505,9 +497,9 @@ export default function BillingModeCard({
                 <>
                   {matching.length === 0 ? (
                     <p className="text-xs text-amber-700">
-                      No freight estimate in {currency.toUpperCase()} yet.{" "}
+                      <FrenchText text={"No freight estimate in "} />{currency.toUpperCase()} <FrenchText text={" yet."} />{" "}
                       <Link to={`/trade/shipping-estimator?quote=${quoteId}`} className="underline">
-                        Create one <ExternalLink className="inline h-3 w-3" />
+                        <FrenchText text={"Create one "} /><ExternalLink className="inline h-3 w-3" />
                       </Link>
                     </p>
                   ) : (
@@ -518,14 +510,14 @@ export default function BillingModeCard({
                         disabled={!isEditable || saving}
                       >
                         <SelectTrigger className="flex-1">
-                          <SelectValue placeholder="Select a managed freight quote to lock" />
+                          <SelectValue placeholder={frenchCopy("Select a managed freight quote to lock")} />
                         </SelectTrigger>
                         <SelectContent>
                           {matching.map((f) => (
                             <SelectItem key={f.id} value={f.id}>
                               {f.origin_city || f.origin_country} → {f.dest_city || f.dest_country} ·{" "}
-                              {f.selected_carrier || f.selected_mode || "freight"} ·{" "}
-                              {fmtCents(f.total_cents, f.currency)} {f.status === "estimate" ? "(est.)" : ""}
+                              {f.selected_carrier || f.selected_mode || frenchCopy("freight")} ·{" "}
+                              {fmtCents(f.total_cents, f.currency)} {f.status === "estimate" ? frenchCopy("(est.)") : ""}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -535,15 +527,15 @@ export default function BillingModeCard({
                   )}
                   {locked && (
                     <p className="text-xs text-muted-foreground tabular-nums">
-                      Locked freight: <strong>{fmtCents(locked.total_cents, locked.currency)}</strong>
-                      {locked.valid_until ? ` · valid until ${new Date(locked.valid_until).toLocaleDateString()}` : ""}
+                      <FrenchText text={"Locked freight: "} /><strong>{fmtCents(locked.total_cents, locked.currency)}</strong>
+                      {locked.valid_until ? frenchTemplate(" · valid until __MA_VALUE_0__", [new Date(locked.valid_until).toLocaleDateString()]) : ""}
                     </p>
                   )}
                   {matching.length > 0 && (
                     <p className="text-[11px] text-muted-foreground">
-                      Need a different lane?{" "}
+                      <FrenchText text={"Need a different lane?"} />{" "}
                       <Link to={`/trade/shipping-estimator?quote=${quoteId}`} className="underline">
-                        Create a new freight estimate <ExternalLink className="inline h-3 w-3" />
+                        <FrenchText text={"Create a new freight estimate "} /><ExternalLink className="inline h-3 w-3" />
                       </Link>
                     </p>
                   )}
@@ -554,15 +546,13 @@ export default function BillingModeCard({
 
 
           <p className="text-xs text-muted-foreground italic pt-2 border-t border-border">
-            You invoice your end-client on your own studio paper. Maison Affluency never sees or generates the end-client invoice.
-          </p>
+            <FrenchText text={"You invoice your end-client on your own studio paper. Maison Affluency never sees or generates the end-client invoice."} /></p>
         </div>
       )}
 
       <p className="text-[10px] text-muted-foreground mt-3">
-        Default for ship-to {shipToCountry || "your country"}:{" "}
-        <strong>{defaultModeForCountry(shipToCountry) === "net_buy" ? "Buy net" : "Bill client"}</strong>. You can switch modes per quote until you submit.
-      </p>
+        <FrenchText text={"Default for ship-to "} />{shipToCountry || frenchCopy("your country")}:{" "}
+        <strong>{defaultModeForCountry(shipToCountry) === "net_buy" ? frenchCopy("Buy net") : frenchCopy("Bill client")}</strong><FrenchText text={". You can switch modes per quote until you submit."} /></p>
     </div>
   );
 }

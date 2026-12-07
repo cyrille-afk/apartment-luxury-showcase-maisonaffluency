@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "@/lib/router-compat";
@@ -49,6 +51,8 @@ const KIND_LABEL: Record<Mismatch["kind"], string> = {
 };
 
 export default function TradePriceDriftAudit() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const [rows, setRows] = useState<Mismatch[] | null>(null);
@@ -195,10 +199,10 @@ export default function TradePriceDriftAudit() {
       setRows((prev) =>
         prev ? prev.filter((r) => !(r.pick_id === m.pick_id && r.kind === m.kind)) : prev,
       );
-      toast({ title: "Resynced", description: m.product_name ?? m.pick_id.slice(0, 8) });
+      toast({ title: frenchCopy("Resynced"), description: m.product_name ?? m.pick_id.slice(0, 8) });
     } catch (e) {
       toast({
-        title: "Resync failed",
+        title: frenchCopy("Resync failed"),
         description: (e as Error).message,
         variant: "destructive",
       });
@@ -272,8 +276,7 @@ export default function TradePriceDriftAudit() {
   if (loading) {
     return (
       <div className="p-8 text-sm text-muted-foreground font-body">
-        Checking admin access…
-      </div>
+        <FrenchText text={"Checking admin access…"} /></div>
     );
   }
   if (!isAdmin) return <Navigate to="/trade" replace />;
@@ -292,25 +295,19 @@ export default function TradePriceDriftAudit() {
               to="/trade"
               className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="w-3 h-3" /> Back to Trade
-            </Link>
-            <h1 className="font-display text-2xl mt-2">Price Drift Audit</h1>
+              <ArrowLeft className="w-3 h-3" /> <FrenchText text={" Back to Trade"} /></Link>
+            <h1 className="font-display text-2xl mt-2"><FrenchText text={"Price Drift Audit"} /></h1>
             <p className="text-sm text-muted-foreground font-body max-w-2xl mt-1">
-              Compares <code>designer_curator_picks.trade_price_cents</code> (source of truth)
-              against the mirrored <code>trade_products.trade_price_cents</code> for the same
-              <code> source_pick_id</code>. Any row here means a quote line could resolve to a
-              wrong or missing price without the runtime fallback.
-            </p>
+              <FrenchText text={"Compares "} /><code><FrenchText text={"designer_curator_picks.trade_price_cents"} /></code> <FrenchText text={" (source of truth) against the mirrored "} /><code><FrenchText text={"trade_products.trade_price_cents"} /></code> <FrenchText text={" for the same"} /><code> <FrenchText text={" source_pick_id"} /></code><FrenchText text={". Any row here means a quote line could resolve to a wrong or missing price without the runtime fallback."} /></p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={load} disabled={busy}>
               <RefreshCw className={`w-3.5 h-3.5 mr-1 ${busy ? "animate-spin" : ""}`} />
-              {busy ? "Scanning…" : "Rescan"}
+              {busy ? frenchCopy("Scanning…") : frenchCopy("Rescan")}
             </Button>
             <Button variant="outline" size="sm" onClick={exportCsv} disabled={!filtered.length}>
               <Download className="w-3.5 h-3.5 mr-1" />
-              CSV
-            </Button>
+              <FrenchText text={"CSV"} /></Button>
             <Button
               variant="default"
               size="sm"
@@ -318,7 +315,7 @@ export default function TradePriceDriftAudit() {
               disabled={resyncingAll || busy || !filtered.length}
             >
               <Wand2 className={`w-3.5 h-3.5 mr-1 ${resyncingAll ? "animate-pulse" : ""}`} />
-              {resyncingAll ? "Resyncing…" : `Resync all (${filtered.length})`}
+              {resyncingAll ? frenchCopy("Resyncing…") : frenchTemplate("Resync all (__MA_VALUE_0__)", [filtered.length])}
             </Button>
           </div>
         </div>
@@ -344,7 +341,7 @@ export default function TradePriceDriftAudit() {
                       : "border-border hover:border-foreground/40"
                   }`}
                 >
-                  {k === "all" ? "All" : KIND_LABEL[k]} · {count}
+                  {k === "all" ? frenchCopy("All") : KIND_LABEL[k]} · {count}
                 </button>
               );
             },
@@ -352,7 +349,7 @@ export default function TradePriceDriftAudit() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Filter by designer, product or pick id…"
+            placeholder={frenchCopy("Filter by designer, product or pick id…")}
             className="max-w-xs h-8 text-sm"
           />
         </div>
@@ -361,28 +358,26 @@ export default function TradePriceDriftAudit() {
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="text-left px-3 py-2">Kind</th>
-                <th className="text-left px-3 py-2">Designer</th>
-                <th className="text-left px-3 py-2">Product</th>
-                <th className="text-right px-3 py-2">Pick price</th>
-                <th className="text-right px-3 py-2">Mirror price</th>
-                <th className="text-left px-3 py-2">Pick id</th>
-                <th className="text-right px-3 py-2">Action</th>
+                <th className="text-left px-3 py-2"><FrenchText text={"Kind"} /></th>
+                <th className="text-left px-3 py-2"><FrenchText text={"Designer"} /></th>
+                <th className="text-left px-3 py-2"><FrenchText text={"Product"} /></th>
+                <th className="text-right px-3 py-2"><FrenchText text={"Pick price"} /></th>
+                <th className="text-right px-3 py-2"><FrenchText text={"Mirror price"} /></th>
+                <th className="text-left px-3 py-2"><FrenchText text={"Pick id"} /></th>
+                <th className="text-right px-3 py-2"><FrenchText text={"Action"} /></th>
               </tr>
             </thead>
             <tbody>
               {busy && !rows && (
                 <tr>
                   <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
-                    Scanning…
-                  </td>
+                    <FrenchText text={"Scanning…"} /></td>
                 </tr>
               )}
               {rows && filtered.length === 0 && !busy && (
                 <tr>
                   <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
-                    No mismatches. Every priced pick has a matching mirror row.
-                  </td>
+                    <FrenchText text={"No mismatches. Every priced pick has a matching mirror row."} /></td>
                 </tr>
               )}
               {filtered.map((r) => (
@@ -428,7 +423,7 @@ export default function TradePriceDriftAudit() {
                       <Wand2
                         className={`w-3 h-3 mr-1 ${resyncing.has(r.pick_id) ? "animate-pulse" : ""}`}
                       />
-                      {resyncing.has(r.pick_id) ? "Resyncing…" : "Resync"}
+                      {resyncing.has(r.pick_id) ? frenchCopy("Resyncing…") : frenchCopy("Resync")}
                     </Button>
                   </td>
                 </tr>

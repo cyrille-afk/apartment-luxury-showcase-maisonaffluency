@@ -84,7 +84,7 @@ export default function PublicDesignerBiography() {
             className="group inline-flex items-center gap-3 font-body text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-foreground/60 hover:text-foreground transition-colors duration-300"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" strokeWidth={1.25} />
-            <span>{language === "zh-CN" ? `返回 ${name}` : <>Back to {name}</>}</span>
+            <span>{language === "zh-CN" ? `返回 ${name}` : <>{language === "fr" ? "Retour à" : "Back to"} {name}</>}</span>
           </Link>
 
           <h1 className="mt-3 font-display text-4xl md:text-6xl leading-[1.05] tracking-[-0.01em] text-foreground">
@@ -122,7 +122,7 @@ export default function PublicDesignerBiography() {
           <div className="bg-cream">
             <div className="mx-auto max-w-[1400px] px-6 md:px-[6vw] py-16">
               <p className="max-w-[600px] font-body text-[15px] leading-[1.85] text-foreground/70">
-                {language === "zh-CN" ? `${name} 的完整档案正在撰写中。` : <>The full portrait for {name} is being written.</>}
+                {language === "zh-CN" ? `${name} 的完整档案正在撰写中。` : <>{language === "fr" ? <>Le portrait complet de {name} est en cours de rédaction.</> : <>The full portrait for {name} is being written.</>}</>}
               </p>
             </div>
           </div>

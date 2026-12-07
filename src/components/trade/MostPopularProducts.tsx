@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
 import { Link } from "@/lib/router-compat";
@@ -77,8 +78,7 @@ export function MostPopularProducts() {
     <div className="mt-16 md:mt-24">
       <h2 className="font-display text-2xl text-foreground mb-6 flex items-center gap-3">
         <Heart className="h-4 w-4 text-destructive" />
-        Most Popular
-      </h2>
+        <FrenchText text={"Most Popular"} /></h2>
       {loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {Array.from({ length: 5 }).map((_, i) => (

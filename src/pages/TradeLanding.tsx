@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { useFrenchCopy } from "@/components/FrenchText";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { prefillCountryForPhone } from "@/lib/phoneCountry";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -170,6 +172,8 @@ const MobileBenefitsCarousel = ({ benefits }: { benefits: { title: string; descr
 
 /* ─── Mobile Testimonials (truncated) ─── */
 const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; name: string; title: string; location: string }[] }) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { language, t: translate } = usePublicLanguage();
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? testimonials : testimonials.slice(0, 1);
@@ -214,7 +218,7 @@ const MobileTestimonials = ({ testimonials }: { testimonials: { quote: string; n
             onClick={() => setShowAll(true)}
             className="w-full py-3 font-body text-xs tracking-[0.15em] uppercase text-accent border border-accent/30 rounded-sm hover:bg-accent/5 transition-colors"
           >
-            {language === "zh-CN" ? `查看更多 ${testimonials.length - 1} 条评价` : `Show ${testimonials.length - 1} more reviews`}
+            {language === "zh-CN" ? `查看更多 ${testimonials.length - 1} 条评价` : frenchTemplate("Show __MA_VALUE_0__ more reviews", [testimonials.length - 1])}
           </button>
         )}
         {showAll && testimonials.length > 1 && (
@@ -429,6 +433,7 @@ const HeroJoinForm = ({
 };
 
 const TradeLanding = () => {
+  const frenchCopy = useFrenchCopy();
   const { language, t } = usePublicLanguage();
   useEffect(() => { captureOutreachClick(); }, []);
   useEffect(() => {
@@ -555,7 +560,7 @@ const TradeLanding = () => {
   return (
     <>
       <Helmet>
-        <title data-public-localized="true">{language === "zh-CN" ? "行业客户计划 — Maison Affluency" : "Trade Program — Maison Affluency"}</title>
+        <title data-public-localized="true">{language === "zh-CN" ? frenchCopy("行业客户计划 — Maison Affluency") : frenchCopy("Trade Program — Maison Affluency")}</title>
         <meta data-public-localized="true" name="description" content={language === "zh-CN" ? "加入 Maison Affluency 行业客户计划，享受专属价格、客户顾问、定制采购与运输保险服务。面向建筑师与室内设计师。" : "Join Maison Affluency's Trade Program for architects and interior designers — exclusive pricing, dedicated advisors, custom sourcing, and insured shipping."} />
         <meta data-public-localized="true" property="og:title" content={language === "zh-CN" ? "行业客户计划 — Maison Affluency" : "Trade Program — Maison Affluency"} />
         <meta data-public-localized="true" property="og:description" content={language === "zh-CN" ? "建筑师与室内设计师专属计划：行业客户价格、定制服务与全球配送。" : "Trade pricing, bespoke services and global shipping for architects and interior designers."} />
@@ -643,7 +648,7 @@ const TradeLanding = () => {
           <div className="relative h-[60dvh] min-h-[430px] max-h-[620px] w-full bg-background md:aspect-auto md:col-start-7 md:col-span-5 md:h-full md:min-h-0 md:max-h-none">
             <img
               src={TRADE_PROGRAM_HERO_IMAGE}
-              alt="Maison Affluency Trade Program"
+              alt={frenchCopy("Maison Affluency Trade Program")}
               className="pointer-events-none absolute inset-0 h-full w-full touch-none object-cover object-center md:object-contain md:object-center md:-translate-x-[80px]"
               data-pin-nopin="true"
             />
@@ -900,7 +905,7 @@ const TradeLanding = () => {
                 <div className="aspect-[4/3] rounded-sm overflow-hidden border border-background/10">
                   <img
                     src={optimizeImageUrl(studioBeforeImg, "f_auto,q_auto,w_900,c_limit")}
-                    alt="Architectural floor plan sketch"
+                    alt={frenchCopy("Architectural floor plan sketch")}
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
@@ -918,7 +923,7 @@ const TradeLanding = () => {
                 <div className="aspect-[4/3] rounded-sm overflow-hidden border border-background/10">
                   <img
                     src={optimizeImageUrl(studioAfterImg, "f_auto,q_auto,w_900,c_limit")}
-                    alt="3D furnished room visualization"
+                    alt={frenchCopy("3D furnished room visualization")}
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />

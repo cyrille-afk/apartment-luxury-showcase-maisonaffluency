@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +16,7 @@ const PHASE_COLORS: Record<string, string> = {
 };
 
 export default function TradeLeadTimeCalendar() {
+  const frenchTemplate = useFrenchTemplate();
   const { user, isAdmin } = useAuth();
 
   const { data: timelines = [], isLoading } = useQuery({
@@ -55,10 +58,9 @@ export default function TradeLeadTimeCalendar() {
       <Helmet><title>Lead Time Calendar — Trade Portal</title></Helmet>
       <div className="max-w-6xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Lead Time Calendar</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Lead Time Calendar"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Visual calendar overlay of all active orders showing production, shipping, and delivery milestones.
-          </p>
+            <FrenchText text={"Visual calendar overlay of all active orders showing production, shipping, and delivery milestones."} /></p>
         </div>
 
         <div className="flex flex-wrap gap-4 mb-4">
@@ -75,7 +77,7 @@ export default function TradeLeadTimeCalendar() {
         ) : ranges.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <CalendarDays className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No active orders. Calendar data will appear after orders are placed.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No active orders. Calendar data will appear after orders are placed."} /></p>
           </div>
         ) : (
           <div className="overflow-x-auto border border-border rounded-lg">
@@ -83,7 +85,7 @@ export default function TradeLeadTimeCalendar() {
               {/* Month headers */}
               <div className="flex border-b border-border bg-muted/30">
                 <div className="w-40 shrink-0 px-4 py-2 border-r border-border">
-                  <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Order</span>
+                  <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Order"} /></span>
                 </div>
                 <div className="flex-1 flex">
                   {eachMonthOfInterval({ start: startOfMonth(minDate), end: endOfMonth(maxDate) }).map((month) => {
@@ -122,7 +124,7 @@ export default function TradeLeadTimeCalendar() {
                       <div
                         className="absolute top-0 bottom-0 w-0.5 bg-destructive"
                         style={{ left: `${((range.balanceDue.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24) / totalDays) * 100}%` }}
-                        title={`Balance due: ${format(range.balanceDue, "dd MMM yyyy")}`}
+                        title={frenchTemplate("Balance due: __MA_VALUE_0__", [format(range.balanceDue, "dd MMM yyyy")])}
                       />
                     </div>
                   </div>

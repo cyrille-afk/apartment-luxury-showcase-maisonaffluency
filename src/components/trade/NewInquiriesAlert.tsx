@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { Inbox, ArrowRight } from "lucide-react";
@@ -32,6 +34,8 @@ const relative = (dateStr: string) => {
 };
 
 export function NewInquiriesAlert() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin } = useAuth();
   const [items, setItems] = useState<NewInquiry[]>([]);
 
@@ -89,23 +93,22 @@ export function NewInquiriesAlert() {
           </span>
           <div className="min-w-0">
             <p className="font-body text-[11px] uppercase tracking-[0.2em] text-foreground">
-              {`${items.length} quote request${items.length === 1 ? "" : "s"} — ${headline}`}
+              {frenchTemplate("__MA_VALUE_0__ quote request__MA_VALUE_1__ — __MA_VALUE_2__", [items.length, items.length === 1 ? "" : "s", headline])}
             </p>
             <p className="mt-1 truncate font-body text-sm text-muted-foreground">
-              {latest.product_name ?? "Quote request"}
+              {latest.product_name ?? frenchCopy("Quote request")}
               {" · "}
-              {latest.company || latest.email || "Private client"}
+              {latest.company || latest.email || frenchCopy("Private client")}
               {" · "}
               {relative(latest.created_at)}
               {" · "}
-              {STAGE_LABEL[latest.status ?? "new"] ?? "Open"}
+              {STAGE_LABEL[latest.status ?? "new"] ?? frenchCopy("Open")}
             </p>
           </div>
         </div>
         <span className="flex shrink-0 items-center gap-2 font-body text-[11px] uppercase tracking-[0.2em] text-foreground">
           <Inbox className="h-4 w-4" />
-          Review
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          <FrenchText text={"Review"} /><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </span>
       </div>
     </Link>

@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Link } from "@/lib/router-compat";
 import { useEffect, useRef } from "react";
 import { BookOpen, Users, ChevronRight, BarChart3, FileSpreadsheet, FileText, Smartphone, Download } from "lucide-react";
@@ -92,15 +93,11 @@ export default function TradeGuides() {
       <header className="flex items-start justify-between gap-4">
         <div>
           <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Trade Portal
-          </p>
+            <FrenchText text={"Trade Portal"} /></p>
           <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide mt-1">
-            Guides
-          </h1>
+            <FrenchText text={"Guides"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-2 max-w-2xl">
-            Concise playbooks for design studios using Maison Affluency. Each guide is
-            available to read in-app and as a downloadable PDF you can share with your team.
-          </p>
+            <FrenchText text={"Concise playbooks for design studios using Maison Affluency. Each guide is available to read in-app and as a downloadable PDF you can share with your team."} /></p>
         </div>
         {isAdmin && (
           <Link
@@ -108,8 +105,7 @@ export default function TradeGuides() {
             className="shrink-0 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 font-body text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
           >
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-            Analytics
-          </Link>
+            <FrenchText text={"Analytics"} /></Link>
         )}
       </header>
 
@@ -130,19 +126,15 @@ export default function TradeGuides() {
         </span>
         <div className="flex-1 min-w-0">
           <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            Latest update · Mobile essentials
-          </p>
+            <FrenchText text={"Latest update · Mobile essentials"} /></p>
           <h2 className="font-display text-base md:text-lg text-foreground leading-snug mt-0.5">
-            Installing Maison Affluency on Your Phone
-          </h2>
+            <FrenchText text={"Installing Maison Affluency on Your Phone"} /></h2>
           <p className="font-body text-xs text-muted-foreground mt-0.5">
-            Get the updated PDF — share with designers and architects on your team.
-          </p>
+            <FrenchText text={"Get the updated PDF — share with designers and architects on your team."} /></p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[hsl(var(--pdf-red))] px-3 py-2 font-body text-xs text-white group-hover:opacity-90 transition-opacity">
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          Download PDF
-        </span>
+          <FrenchText text={"Download PDF"} /></span>
       </a>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -157,13 +149,9 @@ export default function TradeGuides() {
           <BookOpen className="h-4 w-4 text-muted-foreground mt-0.5" aria-hidden="true" />
           <div>
             <p className="font-body text-sm text-foreground">
-              More guides are on the way.
-            </p>
+              <FrenchText text={"More guides are on the way."} /></p>
             <p className="font-body text-xs text-muted-foreground mt-1">
-              Tearsheets, FF&amp;E and Order Timeline playbooks are coming next. If you'd
-              like a custom walkthrough for your team, get in touch with your Maison
-              Affluency contact.
-            </p>
+              <FrenchText text={"Tearsheets, FF&E and Order Timeline playbooks are coming next. If you'd like a custom walkthrough for your team, get in touch with your Maison Affluency contact."} /></p>
           </div>
         </div>
       </aside>
@@ -238,11 +226,10 @@ function GuideCard({ guide: g, Icon }: { guide: Guide; Icon: any }) {
               className="inline-flex items-center gap-1.5 rounded-md bg-[hsl(var(--pdf-red))]/10 border border-[hsl(var(--pdf-red))]/30 px-2.5 py-1.5 font-body text-xs text-[hsl(var(--pdf-red))] hover:bg-[hsl(var(--pdf-red))]/20 transition-colors"
             >
               <Download className="h-3 w-3" aria-hidden="true" />
-              Download PDF
-            </a>
+              <FrenchText text={"Download PDF"} /></a>
           )}
           <span className="inline-flex items-center gap-1 font-body text-xs text-foreground group-hover:text-primary">
-            Read guide <ChevronRight className="h-3 w-3" aria-hidden="true" />
+            <FrenchText text={"Read guide "} /><ChevronRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </div>
       </div>

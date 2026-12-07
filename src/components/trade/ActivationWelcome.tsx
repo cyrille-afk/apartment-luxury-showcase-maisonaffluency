@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 
@@ -44,7 +45,7 @@ export const ActivationWelcome: React.FC = () => {
     if (!wanted) return;
     const t = setTimeout(() => {
       document
-        .querySelector<HTMLButtonElement>('[aria-label="Open AI Concierge"]')
+        .querySelector<HTMLButtonElement>('[data-concierge-open]')
         ?.click();
     }, 900);
     return () => clearTimeout(t);
@@ -62,8 +63,7 @@ export const ActivationWelcome: React.FC = () => {
         className="text-[12px] md:text-[13px] tracking-wide"
         style={{ color: "#1A1A1A" }}
       >
-        ✓ Hello {name}. Your pre-approved studio profile is fully active. Net trade pricing is now live.
-      </p>
+        <FrenchText text={"✓ Hello "} />{name}<FrenchText text={". Your pre-approved studio profile is fully active. Net trade pricing is now live."} /></p>
     </div>
   );
 };

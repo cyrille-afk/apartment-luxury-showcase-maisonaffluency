@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -96,6 +98,8 @@ interface GanttLine {
 }
 
 export default function TradeGanttTimeline() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { projectFilter } = useProjectFilter();
   const queryClient = useQueryClient();
@@ -290,7 +294,7 @@ export default function TradeGanttTimeline() {
         } as never)
         .eq("id", line.item_id);
       if (error) {
-        toast({ title: "Could not move the schedule", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Could not move the schedule"), description: error.message, variant: "destructive" });
         return;
       }
       const newSlack = line.requiredBy ? diffDays(line.requiredBy, nextExpected) : null;
@@ -344,11 +348,9 @@ export default function TradeGanttTimeline() {
       <TradeBreadcrumb />
 
       <header className="mb-5">
-        <h1 className="font-display text-2xl text-foreground">Gantt Chart &amp; Project Timeline</h1>
+        <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Gantt Chart & Project Timeline"} /></h1>
         <p className="mt-1 font-body text-sm text-muted-foreground">
-          Fabrication and delivery windows tracked against the cash milestones that fund them. Drag any bar to
-          reschedule — every linked tool updates instantly.
-        </p>
+          <FrenchText text={"Fabrication and delivery windows tracked against the cash milestones that fund them. Drag any bar to reschedule — every linked tool updates instantly."} /></p>
       </header>
 
       {/* toolbar */}
@@ -358,7 +360,7 @@ export default function TradeGanttTimeline() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search item, brand, project…"
+            placeholder={frenchCopy("Search item, brand, project…")}
             className="h-9 pl-8 font-body text-xs"
           />
         </div>
@@ -378,11 +380,11 @@ export default function TradeGanttTimeline() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3 font-body text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-red-500/85" />Overdue {counts.late}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-amber-500/85" />Tight {counts.tight}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-emerald-600/85" />Comfortable {counts.ontrack}</span>
-          <span className="inline-flex items-center gap-1.5"><CircleDollarSign className="h-3.5 w-3.5 text-emerald-600" />Client deposit</span>
-          <span className="inline-flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-red-500" />Supplier payment</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-red-500/85" /><FrenchText text={"Overdue "} />{counts.late}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-amber-500/85" /><FrenchText text={"Tight "} />{counts.tight}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-emerald-600/85" /><FrenchText text={"Comfortable "} />{counts.ontrack}</span>
+          <span className="inline-flex items-center gap-1.5"><CircleDollarSign className="h-3.5 w-3.5 text-emerald-600" /><FrenchText text={"Client deposit"} /></span>
+          <span className="inline-flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-red-500" /><FrenchText text={"Supplier payment"} /></span>
         </div>
       </div>
 
@@ -392,8 +394,7 @@ export default function TradeGanttTimeline() {
         <div className="rounded-xl border border-border bg-muted/20 px-6 py-16 text-center">
           <CalendarRange className="mx-auto mb-3 h-6 w-6 text-muted-foreground" />
           <p className="font-body text-sm text-muted-foreground">
-            No scheduled items yet. Lines appear here once a confirmed quote has lead times or delivery dates.
-          </p>
+            <FrenchText text={"No scheduled items yet. Lines appear here once a confirmed quote has lead times or delivery dates."} /></p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-background">
@@ -401,8 +402,7 @@ export default function TradeGanttTimeline() {
             {/* sticky item column */}
             <div className="w-[240px] shrink-0 border-r border-border bg-muted/30">
               <div className="h-10 border-b border-border px-3 py-2 font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                Line item
-              </div>
+                <FrenchText text={"Line item"} /></div>
               {filtered.map((l) => (
                 <div key={l.item_id} className="h-[58px] border-b border-border/70 px-3 py-2">
                   <p className="truncate font-body text-xs font-medium text-foreground">{l.product_name}</p>
@@ -472,7 +472,7 @@ export default function TradeGanttTimeline() {
                               shift !== 0 && "ring-2 ring-primary/60",
                             )}
                             style={{ left, width }}
-                            aria-label={`${l.product_name} fabrication window`}
+                            aria-label={frenchTemplate("__MA_VALUE_0__ fabrication window", [l.product_name])}
                           >
                             <span className="pointer-events-none block truncate px-1.5 py-0.5 font-body text-[10px] text-white">
                               {width > 90 ? `${fmtDate(start)} → ${fmtDate(expected)}` : ""}
@@ -482,13 +482,13 @@ export default function TradeGanttTimeline() {
                         <TooltipContent side="top" className="max-w-[18rem]">
                           <p className="font-body text-xs font-medium">{l.product_name}</p>
                           <p className="font-body text-[10px] text-muted-foreground">
-                            Fabrication {fmtDate(start)} → expected ready {fmtDate(expected)}
+                            <FrenchText text={"Fabrication "} />{fmtDate(start)} <FrenchText text={" → expected ready "} />{fmtDate(expected)}
                           </p>
                           <p className="font-body text-[10px] text-muted-foreground">
-                            Required by {fmtDate(l.requiredBy)} · {STATE_LABEL[state]}
+                            <FrenchText text={"Required by "} />{fmtDate(l.requiredBy)} · {STATE_LABEL[state]}
                             {slack != null ? ` (${slack}d)` : ""}
                           </p>
-                          <p className="mt-1 font-body text-[10px] text-muted-foreground">Drag to reschedule</p>
+                          <p className="mt-1 font-body text-[10px] text-muted-foreground"><FrenchText text={"Drag to reschedule"} /></p>
                         </TooltipContent>
                       </Tooltip>
 
@@ -505,7 +505,7 @@ export default function TradeGanttTimeline() {
                             </span>
                           </TooltipTrigger>
                           <TooltipContent side="top">
-                            <p className="font-body text-[11px]">Required by {fmtDate(l.requiredBy)}</p>
+                            <p className="font-body text-[11px]"><FrenchText text={"Required by "} />{fmtDate(l.requiredBy)}</p>
                           </TooltipContent>
                         </Tooltip>
                       )}
@@ -524,7 +524,7 @@ export default function TradeGanttTimeline() {
                           </TooltipTrigger>
                           <TooltipContent side="bottom">
                             <p className="font-body text-[11px]">
-                              Client deposit clears {fmtDate(l.depositAt)} — {formatMoneyIn(l.depositCents, l.currency)}
+                              <FrenchText text={"Client deposit clears "} />{fmtDate(l.depositAt)} — {formatMoneyIn(l.depositCents, l.currency)}
                             </p>
                           </TooltipContent>
                         </Tooltip>
@@ -542,7 +542,7 @@ export default function TradeGanttTimeline() {
                           </TooltipTrigger>
                           <TooltipContent side="bottom">
                             <p className="font-body text-[11px]">
-                              Supplier balance due {fmtDate(addDays(l.supplierDueAt, shift))} —{" "}
+                              <FrenchText text={"Supplier balance due "} />{fmtDate(addDays(l.supplierDueAt, shift))} —{" "}
                               {formatMoneyIn(l.supplierBalanceCents, l.currency)}
                             </p>
                           </TooltipContent>
@@ -556,9 +556,9 @@ export default function TradeGanttTimeline() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/20 px-4 py-2 font-body text-[11px] text-muted-foreground">
-            <span>{filtered.length} scheduled line items</span>
+            <span>{filtered.length} <FrenchText text={" scheduled line items"} /></span>
             <span>
-              Committed value on this timeline:{" "}
+              <FrenchText text={"Committed value on this timeline:"} />{" "}
               {formatMoneyIn(filtered.reduce((s, l) => s + l.total_cents, 0), currency)}
             </span>
           </div>

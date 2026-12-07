@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,7 @@ interface Board {
  * Wraps a trigger element (e.g. a button).
  */
 export default function AddToProjectPopover({ productId, productName, defaultProjectName, onAdded, align = "start", children }: AddToProjectPopoverProps) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio } = useStudio();
   const { toast } = useToast();
@@ -82,7 +84,7 @@ export default function AddToProjectPopover({ productId, productName, defaultPro
       .maybeSingle();
 
     if (existing) {
-      toast({ title: "Already in project", description: `${productName} is already in "${boardTitle}"` });
+      toast({ title: frenchCopy("Already in project"), description: `${productName} is already in "${boardTitle}"` });
       setAddedTo((prev) => new Set(prev).add(boardId));
       setAdding(null);
       return;
@@ -107,11 +109,11 @@ export default function AddToProjectPopover({ productId, productName, defaultPro
       });
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
       setAddedTo((prev) => new Set(prev).add(boardId));
       await onAdded?.();
-      toast({ title: "Added to project", description: `${productName} → "${boardTitle}"` });
+      toast({ title: frenchCopy("Added to project"), description: `${productName} → "${boardTitle}"` });
     }
     setAdding(null);
   };
@@ -127,7 +129,7 @@ export default function AddToProjectPopover({ productId, productName, defaultPro
       .single();
 
     if (error || !data) {
-      toast({ title: "Error", description: error?.message || "Failed to create project", variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error?.message || "Failed to create project", variant: "destructive" });
       setAdding(null);
       return;
     }
@@ -147,7 +149,7 @@ export default function AddToProjectPopover({ productId, productName, defaultPro
       </PopoverTrigger>
       <PopoverContent side="bottom" align={align} className="w-64 p-0 bg-background/95 backdrop-blur-xl border-border z-[120]">
         <div className="p-2.5 border-b border-border">
-          <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Save to project folder</p>
+          <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Save to project folder"} /></p>
         </div>
         <div className="max-h-48 overflow-y-auto py-1">
           {loading ? (
@@ -156,8 +158,7 @@ export default function AddToProjectPopover({ productId, productName, defaultPro
             </div>
           ) : boards.length === 0 ? (
             <p className="font-body text-[10px] text-muted-foreground text-center py-3 px-2">
-              No project folders yet
-            </p>
+              <FrenchText text={"No project folders yet"} /></p>
           ) : (
             boards.map((board) => {
               const done = addedTo.has(board.id);
@@ -195,7 +196,7 @@ export default function AddToProjectPopover({ productId, productName, defaultPro
             ) : (
               <Plus className="w-3.5 h-3.5 text-[hsl(var(--gold))] shrink-0" />
             )}
-            <span className="font-body text-xs text-foreground">New project folder</span>
+            <span className="font-body text-xs text-foreground"><FrenchText text={"New project folder"} /></span>
           </button>
         </div>
       </PopoverContent>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { FileDown, LayoutGrid, X, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +50,8 @@ interface Props {
 }
 
 export function ProactiveTearsheetCard({ data, resolved, onGenerate, onAddToBoard, onDismiss, onQuantityChange }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { clientSafe } = useClientSafeMode();
   // Finishes (upholstery, frame finish, …) live in the right column of the
   // 2-col card; everything else (SKU, trade price, lead time) stays below.
@@ -76,13 +80,12 @@ export function ProactiveTearsheetCard({ data, resolved, onGenerate, onAddToBoar
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <div className="flex items-start justify-between gap-2">
             <div className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-              Preview 3D · custom finish
-            </div>
+              <FrenchText text={"Preview 3D · custom finish"} /></div>
             {!isResolved && (
               <button
                 type="button"
                 onClick={onDismiss}
-                aria-label="Dismiss"
+                aria-label={frenchCopy("Dismiss")}
                 className="shrink-0 p-1 -mr-1 -mt-1 text-muted-foreground hover:text-foreground"
               >
                 <X size={13} />
@@ -105,7 +108,7 @@ export function ProactiveTearsheetCard({ data, resolved, onGenerate, onAddToBoar
                     {finish.label}
                   </span>
                   {finish.imageUrl && (
-                    <img src={finish.imageUrl} alt={`${finish.name} swatch`} className="h-6 w-6 shrink-0 object-cover border border-border" />
+                    <img src={finish.imageUrl} alt={frenchTemplate("__MA_VALUE_0__ swatch", [finish.name])} className="h-6 w-6 shrink-0 object-cover border border-border" />
                   )}
                   <span className="text-foreground/90 font-body truncate" title={finish.name}>{finish.name}</span>
                 </div>
@@ -133,14 +136,14 @@ export function ProactiveTearsheetCard({ data, resolved, onGenerate, onAddToBoar
       <div className="px-3 py-2 border-t border-border/60">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
-            <span className="font-body text-[10px] uppercase text-muted-foreground">Qty</span>
-            <Button variant="ghost" size="icon-sm" aria-label={`Decrease quantity for ${data.productName}`} title="Decrease quantity" disabled={isResolved || quantity <= 1} onClick={() => onQuantityChange(quantity - 1)}><Minus /></Button>
-            <Input type="number" min={1} step={1} aria-label={`Quantity for ${data.productName}`} value={quantity} disabled={isResolved} onChange={(event) => onQuantityChange(felixQuantity(event.currentTarget.valueAsNumber))} className="h-8 w-14 px-1 text-center tabular-nums" />
-            <Button variant="ghost" size="icon-sm" aria-label={`Increase quantity for ${data.productName}`} title="Increase quantity" disabled={isResolved} onClick={() => onQuantityChange(quantity + 1)}><Plus /></Button>
+            <span className="font-body text-[10px] uppercase text-muted-foreground"><FrenchText text={"Qty"} /></span>
+            <Button variant="ghost" size="icon-sm" aria-label={frenchTemplate("Decrease quantity for __MA_VALUE_0__", [data.productName])} title={frenchCopy("Decrease quantity")} disabled={isResolved || quantity <= 1} onClick={() => onQuantityChange(quantity - 1)}><Minus /></Button>
+            <Input type="number" min={1} step={1} aria-label={frenchTemplate("Quantity for __MA_VALUE_0__", [data.productName])} value={quantity} disabled={isResolved} onChange={(event) => onQuantityChange(felixQuantity(event.currentTarget.valueAsNumber))} className="h-8 w-14 px-1 text-center tabular-nums" />
+            <Button variant="ghost" size="icon-sm" aria-label={frenchTemplate("Increase quantity for __MA_VALUE_0__", [data.productName])} title={frenchCopy("Increase quantity")} disabled={isResolved} onClick={() => onQuantityChange(quantity + 1)}><Plus /></Button>
           </div>
           <div data-trade-sensitive className="flex items-baseline gap-2 font-body text-[11px]">
-            <span className="text-muted-foreground uppercase tracking-[0.1em] text-[9px]">Line total</span>
-            <span className="text-foreground tabular-nums" aria-label={`Line total for ${data.productName}`}>{lineCents !== null && data.priceCurrency ? formatFelixMoney(lineCents, data.priceCurrency) : "Price upon Request"}</span>
+            <span className="text-muted-foreground uppercase tracking-[0.1em] text-[9px]"><FrenchText text={"Line total"} /></span>
+            <span className="text-foreground tabular-nums" aria-label={frenchTemplate("Line total for __MA_VALUE_0__", [data.productName])}>{lineCents !== null && data.priceCurrency ? formatFelixMoney(lineCents, data.priceCurrency) : frenchCopy("Price upon Request")}</span>
           </div>
         </div>
       </div>
@@ -148,17 +151,16 @@ export function ProactiveTearsheetCard({ data, resolved, onGenerate, onAddToBoar
       {/* Framing copy */}
       {!isResolved && (
         <p className="px-3 pb-2 font-body text-[10.5px] leading-relaxed text-muted-foreground">
-          Generating a tearsheet locks this exact spec — pricing and lead time — into a snapshot for your project records.
-        </p>
+          <FrenchText text={"Generating a tearsheet locks this exact spec — pricing and lead time — into a snapshot for your project records."} /></p>
       )}
 
       {/* Actions */}
       <div className="flex items-stretch gap-2 p-3 pt-2 border-t border-border/60 bg-muted/30">
         {isResolved ? (
           <div className="flex-1 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-            {resolved === "generated" && "Tearsheet requested"}
-            {resolved === "boarded" && "Added to project board"}
-            {resolved === "dismissed" && "Dismissed"}
+            {resolved === "generated" && frenchCopy("Tearsheet requested")}
+            {resolved === "boarded" && frenchCopy("Added to project board")}
+            {resolved === "dismissed" && frenchCopy("Dismissed")}
           </div>
         ) : (
           <>
@@ -168,16 +170,14 @@ export function ProactiveTearsheetCard({ data, resolved, onGenerate, onAddToBoar
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded font-body text-[10px] uppercase tracking-[0.14em] bg-foreground text-background hover:opacity-90 transition-opacity"
             >
               <FileDown size={11} />
-              Generate tearsheet
-            </button>
+              <FrenchText text={"Generate tearsheet"} /></button>
             <button
               type="button"
               onClick={onAddToBoard}
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded font-body text-[10px] uppercase tracking-[0.14em] border border-border text-foreground hover:bg-background transition-colors"
             >
               <LayoutGrid size={11} />
-              Add to project board
-            </button>
+              <FrenchText text={"Add to project board"} /></button>
           </>
         )}
       </div>

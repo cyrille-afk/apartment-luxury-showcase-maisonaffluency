@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { Check, X, ExternalLink, ClipboardList, Minus, Plus, FolderOpen, Repeat } from "lucide-react";
 import { buildSwapPrompt, sendConciergePrefill } from "@/lib/conciergePrefill";
@@ -37,6 +39,8 @@ function formatPrice(cents: number | null | undefined, currency: string | null |
 }
 
 export function FfeProposalCard({ proposal, onResolved }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [status, setStatus] = useState<Status>("pending");
   const [error, setError] = useState<string | null>(null);
   const [rows, setRows] = useState(proposal.preview);
@@ -100,7 +104,7 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
 
   const handleApprove = async () => {
     if (visibleRows.length === 0) {
-      toast.error("Add at least one row to draft the schedule.");
+      toast.error(frenchCopy("Add at least one row to draft the schedule."));
       return;
     }
     setStatus("committing");
@@ -170,13 +174,12 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
     <div className="rounded-2xl border border-accent/40 bg-accent/[0.04] p-3.5 my-2 animate-fade-in">
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="font-display text-[10px] uppercase tracking-widest text-accent">
-          ✦ Concierge proposes an FF&E schedule
-        </span>
+          <FrenchText text={"✦ Concierge proposes an FF&E schedule"} /></span>
         <div className="flex items-center gap-2 shrink-0">
           <RequirementsBadge validation={proposal.requirements_validation} />
           {displayCurrency && (
             <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-              {displayCurrency} · trade −{TRADE_DISCOUNT_PCT}%
+              {displayCurrency} <FrenchText text={" · trade −"} />{TRADE_DISCOUNT_PCT}%
             </span>
           )}
         </div>
@@ -197,7 +200,7 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
         {grouped.map(([room, items]) => (
           <div key={room}>
             <div className="font-body text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5 border-b border-border/40 pb-1">
-              {room} · {items.length} {items.length === 1 ? "item" : "items"}
+              {room} · {items.length} {items.length === 1 ? frenchCopy("item") : frenchCopy("items")}
             </div>
             <ul className="space-y-1.5">
               {items.map((r) => {
@@ -230,7 +233,7 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
                             × {r.qty} = {formatPrice(lineTotal, r.currency)}
                           </span>
                         )}
-                        {r.lead_weeks != null && <span className="ml-2">· {r.lead_weeks}w lead</span>}
+                        {r.lead_weeks != null && <span className="ml-2">· {r.lead_weeks}<FrenchText text={"w lead"} /></span>}
                       </div>
                     </div>
                     {status === "pending" && (
@@ -239,7 +242,7 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
                           <button
                             onClick={() => setQty(r.room, r.pick_id, r.qty - 1)}
                             className="px-1.5 py-0.5 text-muted-foreground hover:text-foreground"
-                            aria-label="Decrease quantity"
+                            aria-label={frenchCopy("Decrease quantity")}
                             disabled={isExcluded || r.qty <= 1}
                           >
                             <Minus className="h-3 w-3" />
@@ -248,7 +251,7 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
                           <button
                             onClick={() => setQty(r.room, r.pick_id, r.qty + 1)}
                             className="px-1.5 py-0.5 text-muted-foreground hover:text-foreground"
-                            aria-label="Increase quantity"
+                            aria-label={frenchCopy("Increase quantity")}
                             disabled={isExcluded}
                           >
                             <Plus className="h-3 w-3" />
@@ -270,17 +273,16 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
                             },
                           )}
                           className="inline-flex items-center gap-1 text-muted-foreground hover:text-accent text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-border transition-colors"
-                          aria-label={`Swap ${r.title || "this row"} for a similar piece`}
-                          title="Swap for a similar piece (darker wood / warmer finish)"
+                          aria-label={frenchTemplate("Swap __MA_VALUE_0__ for a similar piece", [r.title || frenchCopy("this row")])}
+                          title={frenchCopy("Swap for a similar piece (darker wood / warmer finish)")}
                         >
                           <Repeat className="h-3 w-3" />
-                          Swap
-                        </button>
+                          <FrenchText text={"Swap"} /></button>
                         <button
                           onClick={() => toggleExclude(r.room, r.pick_id)}
                           className="text-muted-foreground hover:text-foreground text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-border"
                         >
-                          {isExcluded ? "Add" : "Skip"}
+                          {isExcluded ? frenchCopy("Add") : frenchCopy("Skip")}
                         </button>
                       </div>
                     )}
@@ -295,21 +297,20 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
       {subtotalCents > 0 && (
         <div className="rounded-md border border-border/60 bg-background/40 px-2.5 py-2 mb-3 font-body text-[11px] text-foreground/80 space-y-0.5">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Subtotal (RRP)</span>
+            <span className="text-muted-foreground"><FrenchText text={"Subtotal (RRP)"} /></span>
             <span className="tabular-nums">{formatPrice(subtotalCents, displayCurrency)}</span>
           </div>
           <div className="flex justify-between text-accent">
-            <span>Trade discount −{TRADE_DISCOUNT_PCT}%</span>
+            <span><FrenchText text={"Trade discount −"} />{TRADE_DISCOUNT_PCT}%</span>
             <span className="tabular-nums">−{formatPrice(discountCents, displayCurrency)}</span>
           </div>
           <div className="flex justify-between font-display text-foreground">
-            <span>Total</span>
+            <span><FrenchText text={"Total"} /></span>
             <span className="tabular-nums">{formatPrice(totalCents, displayCurrency)}</span>
           </div>
           {hasUnpriced && (
             <div className="pt-1 text-[10px] text-muted-foreground italic">
-              Some items priced on request — final total confirmed at quoting.
-            </div>
+              <FrenchText text={"Some items priced on request — final total confirmed at quoting."} /></div>
           )}
         </div>
       )}
@@ -322,23 +323,21 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
             onClick={handleDiscard}
             className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground px-2.5 py-1.5 transition-colors"
           >
-            Discard
-          </button>
+            <FrenchText text={"Discard"} /></button>
           <button
             onClick={handleApprove}
             disabled={visibleRows.length === 0}
             className="flex items-center gap-1.5 rounded-full bg-foreground text-background font-body text-[11px] uppercase tracking-widest px-3.5 py-1.5 hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ClipboardList className="h-3 w-3" />
-            Approve schedule
-          </button>
+            <FrenchText text={"Approve schedule"} /></button>
         </div>
       )}
 
       {status === "committing" && (
         <div className="flex items-center justify-end gap-2 text-muted-foreground">
           <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
-          <span className="font-body text-[11px]">Drafting FF&E schedule…</span>
+          <span className="font-body text-[11px]"><FrenchText text={"Drafting FF&E schedule…"} /></span>
         </div>
       )}
 
@@ -346,14 +345,13 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
         <div className="flex items-center justify-between gap-2">
           <span className="font-body text-[11px] text-foreground/80">
             <Check className="inline h-3 w-3 mr-1 text-accent" />
-            Drafted {result.added} {result.added === 1 ? "row" : "rows"} across {result.rooms} {result.rooms === 1 ? "room" : "rooms"}
+            <FrenchText text={"Drafted "} />{result.added} {result.added === 1 ? frenchCopy("row") : frenchCopy("rows")} <FrenchText text={" across "} />{result.rooms} {result.rooms === 1 ? frenchCopy("room") : frenchCopy("rooms")}
           </span>
           <Link
             to={result.url}
             className="flex items-center gap-1 font-body text-[11px] uppercase tracking-widest text-accent hover:underline shrink-0"
           >
-            Open quote
-            <ExternalLink className="h-3 w-3" />
+            <FrenchText text={"Open quote"} /><ExternalLink className="h-3 w-3" />
           </Link>
         </div>
       )}
@@ -361,7 +359,7 @@ export function FfeProposalCard({ proposal, onResolved }: Props) {
       {status === "discarded" && (
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <X className="h-3.5 w-3.5" />
-          <span className="font-body text-[11px]">Discarded</span>
+          <span className="font-body text-[11px]"><FrenchText text={"Discarded"} /></span>
         </div>
       )}
     </div>

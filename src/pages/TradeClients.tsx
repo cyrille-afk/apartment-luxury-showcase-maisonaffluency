@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { UkCrnField, isUkCountry } from "@/components/trade/UkCrnField";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
@@ -109,6 +110,7 @@ function clearDraft(id: string | undefined) {
 }
 
 export default function TradeClients() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, canEdit } = useStudio();
   const { toast } = useToast();
@@ -178,7 +180,7 @@ export default function TradeClients() {
       .eq("studio_id", currentStudio.id)
       .order("name");
     if (error) {
-      toast({ title: "Failed to load clients", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to load clients"), description: error.message, variant: "destructive" });
       setLoading(false); return;
     }
     const list = (cls || []) as unknown as Client[];
@@ -382,7 +384,7 @@ export default function TradeClients() {
     if (!editing || !user || !currentStudio) return;
     setAttemptedSave(true);
     if (hasErrors) {
-      toast({ title: "Please fix the highlighted fields.", variant: "destructive" });
+      toast({ title: frenchCopy("Please fix the highlighted fields."), variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -464,7 +466,7 @@ export default function TradeClients() {
       closeEdit();
       await refresh();
     } catch (e: any) {
-      toast({ title: "Save failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: e.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -474,9 +476,9 @@ export default function TradeClients() {
     if (!confirmDelete) return;
     const { error } = await supabase.from("clients" as any).delete().eq("id", confirmDelete.id);
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Client deleted" });
+      toast({ title: frenchCopy("Client deleted") });
       setConfirmDelete(null);
       await refresh();
     }
@@ -487,8 +489,7 @@ export default function TradeClients() {
       <div className="px-4 md:px-12 py-12">
         <Card className="p-8 text-center">
           <p className="font-body text-muted-foreground">
-            Select or create a studio to manage shared clients.
-          </p>
+            <FrenchText text={"Select or create a studio to manage shared clients."} /></p>
         </Card>
       </div>
     );
@@ -504,8 +505,7 @@ export default function TradeClients() {
         </Helmet>
         <div className="flex items-center justify-center min-h-[60vh]">
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground text-center">
-            Private studio directory component is securely masked.
-          </p>
+            <FrenchText text={"Private studio directory component is securely masked."} /></p>
         </div>
       </div>
     );
@@ -521,11 +521,9 @@ export default function TradeClients() {
       <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
         <div>
           <h1 className="font-display font-light text-3xl md:text-5xl text-foreground tracking-tight">
-            Client Management
-          </h1>
+            <FrenchText text={"Client Management"} /></h1>
           <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-muted-foreground mt-3">
-            Studio Directory // Client &amp; Budget Registry
-          </p>
+            <FrenchText text={"Studio Directory // Client & Budget Registry"} /></p>
         </div>
         {canEdit && (
           <button
@@ -533,8 +531,7 @@ export default function TradeClients() {
             onClick={openNew}
             className="font-body text-[11px] uppercase tracking-[0.25em] text-foreground hover:text-muted-foreground transition-colors whitespace-nowrap"
           >
-            [ + Add New Client Profile ]
-          </button>
+            <FrenchText text={"[ + Add New Client Profile ]"} /></button>
         )}
       </header>
 
@@ -543,7 +540,7 @@ export default function TradeClients() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search clients or contacts…"
+          placeholder={frenchCopy("Search clients or contacts…")}
           className="w-full bg-transparent border-0 border-b border-border/60 pl-7 pr-2 py-2 font-body text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden focus:border-foreground transition-colors"
         />
       </div>
@@ -554,7 +551,7 @@ export default function TradeClients() {
         <div className="py-20 text-center border-t border-border/40">
           <Building2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
           <p className="font-body text-muted-foreground">
-            {clients.length === 0 ? "No clients yet." : "No clients match your search."}
+            {clients.length === 0 ? frenchCopy("No clients yet.") : frenchCopy("No clients match your search.")}
           </p>
           {canEdit && clients.length === 0 && (
             <button
@@ -562,19 +559,18 @@ export default function TradeClients() {
               onClick={openNew}
               className="mt-6 font-body text-[11px] uppercase tracking-[0.25em] text-foreground hover:text-muted-foreground transition-colors"
             >
-              [ + Add New Client Profile ]
-            </button>
+              <FrenchText text={"[ + Add New Client Profile ]"} /></button>
           )}
         </div>
       ) : (
         <div className="border-t border-border/40">
           {/* Column headers */}
           <div className="hidden md:grid md:grid-cols-[1.4fr_1.2fr_1fr_1fr_auto] gap-6 py-3 border-b border-border/40">
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground">Client</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground">Active Project</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground">Markup Rule</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground">Currency</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground text-right">Triggers</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Client"} /></span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Active Project"} /></span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Markup Rule"} /></span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Currency"} /></span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground text-right"><FrenchText text={"Triggers"} /></span>
           </div>
           {filtered.map((c) => {
             const project = projectsByClient[c.id];
@@ -618,8 +614,7 @@ export default function TradeClients() {
                 {/* Financial markup rule */}
                 <div className="min-w-0">
                   <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                    Net Cost Pass-Through
-                  </span>
+                    <FrenchText text={"Net Cost Pass-Through"} /></span>
                 </div>
 
                 {/* Base operating currency */}
@@ -627,8 +622,8 @@ export default function TradeClients() {
                   <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-foreground">
                     {location.currency || "—"}
                   </span>
-                  {!c.default_currency && location.countryCurrency && <p className="font-body text-xs text-muted-foreground">Country-based</p>}
-                  {location.ipCurrency && <p className="font-body text-xs text-muted-foreground">IP-detected: {location.ipCurrency}</p>}
+                  {!c.default_currency && location.countryCurrency && <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Country-based"} /></p>}
+                  {location.ipCurrency && <p className="font-body text-xs text-muted-foreground"><FrenchText text={"IP-detected: "} />{location.ipCurrency}</p>}
                 </div>
 
                 {/* Operational triggers */}
@@ -639,15 +634,13 @@ export default function TradeClients() {
                       onClick={() => setConfirmDelete(c)}
                       className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
                     >
-                      [ Delete Studio ]
-                    </button>
+                      <FrenchText text={"[ Delete Studio ]"} /></button>
                     <button
                       type="button"
                       onClick={() => openEdit(c)}
                       className="font-body text-[10px] uppercase tracking-[0.2em] text-foreground hover:text-muted-foreground transition-colors whitespace-nowrap"
                     >
-                      [ View Account Sheet ]
-                    </button>
+                      <FrenchText text={"[ View Account Sheet ]"} /></button>
                   </div>
                 )}
               </div>
@@ -660,14 +653,12 @@ export default function TradeClients() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && closeEdit()}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Edit client" : "New client"}</DialogTitle>
+            <DialogTitle>{editing?.id ? frenchCopy("Edit client") : frenchCopy("New client")}</DialogTitle>
             <DialogDescription>
-              Visible to all members of {currentStudio.name}. Your changes are auto-saved as a draft while you type.
-            </DialogDescription>
+              <FrenchText text={"Visible to all members of "} />{currentStudio.name}<FrenchText text={". Your changes are auto-saved as a draft while you type."} /></DialogDescription>
             {draftRestored && (
               <p className="text-xs text-amber-600 mt-1">
-                Draft restored — your previously entered details were recovered.
-              </p>
+                <FrenchText text={"Draft restored — your previously entered details were recovered."} /></p>
             )}
           </DialogHeader>
 
@@ -677,20 +668,20 @@ export default function TradeClients() {
                 const location = clientLocationDetails(editing, ipCountryByClient[editing.id]);
                 return (
                   <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-border pb-4 text-sm font-body" data-testid="client-location-details">
-                    <div><dt className="text-muted-foreground">Country</dt><dd>{location.country || "Not available"}</dd></div>
-                    <div><dt className="text-muted-foreground">Country-based currency</dt><dd>{location.countryCurrency || "Not available"}</dd></div>
-                    <div><dt className="text-muted-foreground">IP-detected currency</dt><dd>{location.ipCurrency || "Not available"}</dd>{location.ipCountry && <dd className="text-xs text-muted-foreground">{location.ipCountry}</dd>}</div>
+                    <div><dt className="text-muted-foreground"><FrenchText text={"Country"} /></dt><dd>{location.country || frenchCopy("Not available")}</dd></div>
+                    <div><dt className="text-muted-foreground"><FrenchText text={"Country-based currency"} /></dt><dd>{location.countryCurrency || frenchCopy("Not available")}</dd></div>
+                    <div><dt className="text-muted-foreground"><FrenchText text={"IP-detected currency"} /></dt><dd>{location.ipCurrency || frenchCopy("Not available")}</dd>{location.ipCountry && <dd className="text-xs text-muted-foreground">{location.ipCountry}</dd>}</div>
                   </dl>
                 );
               })()}
               <section className="space-y-3">
                 <div className="grid gap-3 md:grid-cols-2">
                   <div>
-                    <Label>Name *</Label>
+                    <Label><FrenchText text={"Name *"} /></Label>
                     <Input
                       value={editing.name || ""}
                       onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                      placeholder="Studio Volpe"
+                      placeholder={frenchCopy("Studio Volpe")}
                       aria-invalid={attemptedSave && !!clientErrors.name}
                       className={attemptedSave && clientErrors.name ? "border-destructive" : ""}
                     />
@@ -699,21 +690,21 @@ export default function TradeClients() {
                     )}
                   </div>
                   <div>
-                    <Label>Type</Label>
+                    <Label><FrenchText text={"Type"} /></Label>
                     <Select
                       value={editing.type || "company"}
                       onValueChange={(v) => setEditing({ ...editing, type: v as ClientType })}
                     >
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="company">Company</SelectItem>
-                        <SelectItem value="studio">Studio</SelectItem>
-                        <SelectItem value="individual">Individual</SelectItem>
+                        <SelectItem value="company"><FrenchText text={"Company"} /></SelectItem>
+                        <SelectItem value="studio"><FrenchText text={"Studio"} /></SelectItem>
+                        <SelectItem value="individual"><FrenchText text={"Individual"} /></SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div>
-                    <Label>Website</Label>
+                    <Label><FrenchText text={"Website"} /></Label>
                     <Input
                       value={editing.website || ""}
                       onChange={(e) => setEditing({ ...editing, website: e.target.value })}
@@ -726,14 +717,14 @@ export default function TradeClients() {
                     )}
                   </div>
                   <div>
-                    <Label>Default currency</Label>
+                    <Label><FrenchText text={"Default currency"} /></Label>
                     <Input
                       value={editing.default_currency || ""}
                       onChange={(e) => {
                         setCurrencyManuallyEdited(true);
                         setEditing({ ...editing, default_currency: e.target.value.toUpperCase() });
                       }}
-                      placeholder="EUR"
+                      placeholder={frenchCopy("EUR")}
                       maxLength={3}
                       aria-invalid={attemptedSave && !!clientErrors.default_currency}
                       className={attemptedSave && clientErrors.default_currency ? "border-destructive" : ""}
@@ -743,7 +734,7 @@ export default function TradeClients() {
                     )}
                   </div>
                   <div className="md:col-span-2">
-                    <Label>Tax ID / VAT</Label>
+                    <Label><FrenchText text={"Tax ID / VAT"} /></Label>
                     <Input
                       value={editing.tax_id || ""}
                       onChange={(e) => setEditing({ ...editing, tax_id: e.target.value })}
@@ -761,46 +752,45 @@ export default function TradeClients() {
 
               <section className="space-y-3">
                 <h4 className="font-body text-sm uppercase tracking-wider text-muted-foreground">
-                  Billing address
-                </h4>
+                  <FrenchText text={"Billing address"} /></h4>
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
-                    <Label>Address line 1</Label>
+                    <Label><FrenchText text={"Address line 1"} /></Label>
                     <Input
                       value={editing.billing_address_line1 || ""}
                       onChange={(e) => setEditing({ ...editing, billing_address_line1: e.target.value })}
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <Label>Address line 2</Label>
+                    <Label><FrenchText text={"Address line 2"} /></Label>
                     <Input
                       value={editing.billing_address_line2 || ""}
                       onChange={(e) => setEditing({ ...editing, billing_address_line2: e.target.value })}
                     />
                   </div>
                   <div>
-                    <Label>City</Label>
+                    <Label><FrenchText text={"City"} /></Label>
                     <Input
                       value={editing.billing_city || ""}
                       onChange={(e) => setEditing({ ...editing, billing_city: e.target.value })}
                     />
                   </div>
                   <div>
-                    <Label>Region / State</Label>
+                    <Label><FrenchText text={"Region / State"} /></Label>
                     <Input
                       value={editing.billing_region || ""}
                       onChange={(e) => setEditing({ ...editing, billing_region: e.target.value })}
                     />
                   </div>
                   <div>
-                    <Label>Postal code</Label>
+                    <Label><FrenchText text={"Postal code"} /></Label>
                     <Input
                       value={editing.billing_postal_code || ""}
                       onChange={(e) => setEditing({ ...editing, billing_postal_code: e.target.value })}
                     />
                   </div>
                   <div>
-                    <Label>Country</Label>
+                    <Label><FrenchText text={"Country"} /></Label>
                     <Select
                       value={editing.billing_country || undefined}
                       onValueChange={(country) => {
@@ -815,7 +805,7 @@ export default function TradeClients() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select country" />
+                        <SelectValue placeholder={frenchCopy("Select country")} />
                       </SelectTrigger>
                       <SelectContent>
                         {SHIPPING_COUNTRIES.map((country) => (
@@ -832,15 +822,13 @@ export default function TradeClients() {
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="font-body text-sm uppercase tracking-wider text-muted-foreground">
-                    Contacts
-                  </h4>
+                    <FrenchText text={"Contacts"} /></h4>
                   <Button type="button" variant="outline" size="sm" onClick={addContactRow}>
-                    <Plus className="h-3 w-3 mr-1" /> Add contact
-                  </Button>
+                    <Plus className="h-3 w-3 mr-1" /> <FrenchText text={" Add contact"} /></Button>
                 </div>
 
                 {editingContacts.length === 0 && (
-                  <p className="text-sm font-body text-muted-foreground">No contacts yet.</p>
+                  <p className="text-sm font-body text-muted-foreground"><FrenchText text={"No contacts yet."} /></p>
                 )}
 
                 {editingContacts.map((ct, i) => (
@@ -852,28 +840,28 @@ export default function TradeClients() {
                         className={`flex items-center gap-1.5 text-xs font-body ${
                           ct.is_primary ? "text-primary" : "text-muted-foreground hover:text-foreground"
                         }`}
-                        title="Mark as primary contact"
+                        title={frenchCopy("Mark as primary contact")}
                       >
                         <Star className={`h-3.5 w-3.5 ${ct.is_primary ? "fill-current" : ""}`} />
-                        {ct.is_primary ? "Primary contact" : "Make primary"}
+                        {ct.is_primary ? frenchCopy("Primary contact") : frenchCopy("Make primary")}
                       </button>
                       <Button
                         type="button" size="icon" variant="ghost"
-                        onClick={() => removeContactRow(i)} aria-label="Remove contact"
+                        onClick={() => removeContactRow(i)} aria-label={frenchCopy("Remove contact")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                     <div className="grid gap-3 md:grid-cols-2">
                       <div>
-                        <Label className="text-xs">First name</Label>
+                        <Label className="text-xs"><FrenchText text={"First name"} /></Label>
                         <Input value={ct.first_name || ""}
                           aria-invalid={attemptedSave && !!contactErrors[i]?.name}
                           className={attemptedSave && contactErrors[i]?.name ? "border-destructive" : ""}
                           onChange={(e) => updateContact(i, { first_name: e.target.value })} />
                       </div>
                       <div>
-                        <Label className="text-xs">Last name</Label>
+                        <Label className="text-xs"><FrenchText text={"Last name"} /></Label>
                         <Input value={ct.last_name || ""}
                           aria-invalid={attemptedSave && !!contactErrors[i]?.name}
                           className={attemptedSave && contactErrors[i]?.name ? "border-destructive" : ""}
@@ -883,13 +871,13 @@ export default function TradeClients() {
                         <p className="md:col-span-2 -mt-2 text-xs text-destructive">{contactErrors[i].name}</p>
                       )}
                       <div className="md:col-span-2">
-                        <Label className="text-xs">Role / Title</Label>
+                        <Label className="text-xs"><FrenchText text={"Role / Title"} /></Label>
                         <Input value={ct.role_title || ""}
                           onChange={(e) => updateContact(i, { role_title: e.target.value })}
-                          placeholder="Project Manager" />
+                          placeholder={frenchCopy("Project Manager")} />
                       </div>
                       <div>
-                        <Label className="text-xs">Email</Label>
+                        <Label className="text-xs"><FrenchText text={"Email"} /></Label>
                         <Input type="email" value={ct.email || ""}
                           aria-invalid={attemptedSave && !!contactErrors[i]?.email}
                           className={attemptedSave && contactErrors[i]?.email ? "border-destructive" : ""}
@@ -899,7 +887,7 @@ export default function TradeClients() {
                         )}
                       </div>
                       <div>
-                        <Label className="text-xs">Phone</Label>
+                        <Label className="text-xs"><FrenchText text={"Phone"} /></Label>
                         <Input type="tel" value={ct.phone || ""}
                           aria-invalid={attemptedSave && !!contactErrors[i]?.phone}
                           className={attemptedSave && contactErrors[i]?.phone ? "border-destructive" : ""}
@@ -917,16 +905,16 @@ export default function TradeClients() {
                 <>
                 {editing.onboarding_details && (
                   <section className="space-y-3">
-                    <h4 className="font-body text-sm uppercase tracking-wider text-muted-foreground">Trade onboarding</h4>
+                    <h4 className="font-body text-sm uppercase tracking-wider text-muted-foreground"><FrenchText text={"Trade onboarding"} /></h4>
                     <dl className="grid gap-3 md:grid-cols-2 text-sm font-body">
                       {Object.entries(editing.onboarding_details).map(([key, value]) => value === null ? null : (
                         <div key={key} className="min-w-0">
                           <dt className="text-muted-foreground capitalize">{key.replace(/_/g, " ")}</dt>
-                          <dd className="whitespace-pre-wrap break-words">{typeof value === "boolean" ? (value ? "Yes" : "No") : value}</dd>
+                          <dd className="whitespace-pre-wrap break-words">{typeof value === "boolean" ? (value ? frenchCopy("Yes") : frenchCopy("No")) : value}</dd>
                         </div>
                       ))}
                     </dl>
-                    {editing.onboarding_synced_at && <p className="text-xs text-muted-foreground">Last synced: {new Date(editing.onboarding_synced_at).toLocaleString()}</p>}
+                    {editing.onboarding_synced_at && <p className="text-xs text-muted-foreground"><FrenchText text={"Last synced: "} />{new Date(editing.onboarding_synced_at).toLocaleString()}</p>}
                   </section>
                 )}
                 <ClientDocumentsSection
@@ -939,27 +927,26 @@ export default function TradeClients() {
               )}
               {!editing.id && (
                 <section className="border border-dashed border-border rounded-lg p-3 text-xs text-muted-foreground font-body">
-                  Save the client first to attach documents (NDA, T&Cs, counterparty form…).
-                </section>
+                  <FrenchText text={"Save the client first to attach documents (NDA, T&Cs, counterparty form…)."} /></section>
               )}
 
               <section>
-                <Label>Notes</Label>
+                <Label><FrenchText text={"Notes"} /></Label>
                 <Textarea
                   value={editing.notes || ""}
                   onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
                   rows={3}
-                  placeholder="Preferences, billing instructions, key dates…"
+                  placeholder={frenchCopy("Preferences, billing instructions, key dates…")}
                 />
               </section>
             </div>
           )}
 
           <DialogFooter>
-            <Button variant="ghost" onClick={closeEdit} disabled={saving}>Cancel</Button>
+            <Button variant="ghost" onClick={closeEdit} disabled={saving}><FrenchText text={"Cancel"} /></Button>
             <Button onClick={handleSave} disabled={saving || (attemptedSave && hasErrors)}>
               {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {editing?.id ? "Save changes" : "Create client"}
+              {editing?.id ? frenchCopy("Save changes") : frenchCopy("Create client")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -968,18 +955,15 @@ export default function TradeClients() {
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {confirmDelete?.name}?</AlertDialogTitle>
+            <AlertDialogTitle><FrenchText text={"Delete "} />{confirmDelete?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the client and all its contacts. Quotes and projects already linked
-              will keep their saved client name but lose the live link.
-            </AlertDialogDescription>
+              <FrenchText text={"This removes the client and all its contacts. Quotes and projects already linked will keep their saved client name but lose the live link."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Delete
-            </AlertDialogAction>
+              <FrenchText text={"Delete"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

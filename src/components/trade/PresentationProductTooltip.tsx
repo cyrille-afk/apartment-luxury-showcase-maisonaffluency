@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Package, Info } from "lucide-react";
@@ -10,6 +11,7 @@ interface Props {
 
 /** Wraps a furnishing slide image, showing a product info button that reveals a popover with all linked products */
 export default function PresentationProductTooltip({ products, children }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
 
   if (!products.length) return <>{children}</>;
@@ -21,15 +23,15 @@ export default function PresentationProductTooltip({ products, children }: Props
         <PopoverTrigger asChild>
           <button
             className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/85 backdrop-blur-md border border-border text-muted-foreground hover:text-foreground hover:bg-background transition-all shadow-md"
-            aria-label="View product details"
+            aria-label={frenchCopy("View product details")}
           >
             <Info className="w-3.5 h-3.5" />
-            <span className="font-body text-[10px] uppercase tracking-wider">{products.length} Product{products.length !== 1 ? "s" : ""}</span>
+            <span className="font-body text-[10px] uppercase tracking-wider">{products.length} <FrenchText text={" Product"} />{products.length !== 1 ? "s" : ""}</span>
           </button>
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="w-80 p-0 bg-background/95 backdrop-blur-xl border-border">
           <div className="p-3 border-b border-border">
-            <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Products in this view</p>
+            <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Products in this view"} /></p>
           </div>
           <div className="max-h-64 overflow-y-auto divide-y divide-border">
             {products.map((p) => (

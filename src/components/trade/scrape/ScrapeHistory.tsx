@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const ScrapeHistory = () => {
+  const frenchCopy = useFrenchCopy();
   const [scrapeHistory, setScrapeHistory] = useState<any[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [historyFrom, setHistoryFrom] = useState<Date | undefined>(undefined);
@@ -76,14 +78,13 @@ const ScrapeHistory = () => {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h3 className="font-display text-sm text-foreground flex items-center gap-2">
           <History className="h-4 w-4 text-muted-foreground" />
-          Scrape History
-        </h3>
+          <FrenchText text={"Scrape History"} /></h3>
         <div className="flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
               <button className="flex items-center gap-1 text-[10px] font-body border border-border rounded px-2 py-1 hover:bg-muted/30 transition-colors">
                 <CalendarIcon className="h-3 w-3" />
-                {historyFrom ? format(historyFrom, "dd/MM/yy") : "From"}
+                {historyFrom ? format(historyFrom, "dd/MM/yy") : frenchCopy("From")}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -95,7 +96,7 @@ const ScrapeHistory = () => {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-1 text-[10px] font-body border border-border rounded px-2 py-1 hover:bg-muted/30 transition-colors">
                 <CalendarIcon className="h-3 w-3" />
-                {historyTo ? format(historyTo, "dd/MM/yy") : "To"}
+                {historyTo ? format(historyTo, "dd/MM/yy") : frenchCopy("To")}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -104,8 +105,7 @@ const ScrapeHistory = () => {
           </Popover>
           {(historyFrom || historyTo) && (
             <button onClick={() => { setHistoryFrom(undefined); setHistoryTo(undefined); }} className="text-[10px] font-body text-muted-foreground hover:text-foreground transition-colors">
-              Clear dates
-            </button>
+              <FrenchText text={"Clear dates"} /></button>
           )}
           {historyBrands.length > 1 && (
             <select
@@ -113,7 +113,7 @@ const ScrapeHistory = () => {
               onChange={(e) => setHistoryBrand(e.target.value)}
               className="text-[10px] font-body border border-border rounded px-1.5 py-1 bg-background text-foreground"
             >
-              <option value="">All brands</option>
+              <option value=""><FrenchText text={"All brands"} /></option>
               {historyBrands.map((b) => (
                 <option key={b} value={b}>{b}</option>
               ))}
@@ -125,13 +125,11 @@ const ScrapeHistory = () => {
             className="font-body text-[10px] text-primary hover:underline flex items-center gap-1"
           >
             {loadingHistory ? <DotCircleLoader size="sm" /> : <RefreshCw className="h-3 w-3" />}
-            Refresh
-          </button>
+            <FrenchText text={"Refresh"} /></button>
           {filteredHistory.length > 0 && (
             <button onClick={exportCsv} className="font-body text-[10px] text-primary hover:underline flex items-center gap-1">
               <Download className="h-3 w-3" />
-              CSV
-            </button>
+              <FrenchText text={"CSV"} /></button>
           )}
         </div>
       </div>
@@ -161,17 +159,17 @@ const ScrapeHistory = () => {
       )}
 
       {filteredHistory.length === 0 ? (
-        <p className="font-body text-xs text-muted-foreground">No scrape runs yet.</p>
+        <p className="font-body text-xs text-muted-foreground"><FrenchText text={"No scrape runs yet."} /></p>
       ) : (
         <div className="space-y-1.5">
           <div className="grid grid-cols-[1fr_80px_60px_60px_60px_70px_70px] gap-2 font-body text-[10px] text-muted-foreground uppercase tracking-wider px-2 pb-1 border-b border-border">
-            <span>Brand</span>
-            <span>Status</span>
-            <span className="text-right">URLs</span>
-            <span className="text-right">Inserted</span>
-            <span className="text-right">Updated</span>
-            <span className="text-right">Duration</span>
-            <span className="text-right">When</span>
+            <span><FrenchText text={"Brand"} /></span>
+            <span><FrenchText text={"Status"} /></span>
+            <span className="text-right"><FrenchText text={"URLs"} /></span>
+            <span className="text-right"><FrenchText text={"Inserted"} /></span>
+            <span className="text-right"><FrenchText text={"Updated"} /></span>
+            <span className="text-right"><FrenchText text={"Duration"} /></span>
+            <span className="text-right"><FrenchText text={"When"} /></span>
           </div>
           {filteredHistory.map((run) => {
             const dur = Number(run.duration_seconds);
@@ -217,7 +215,7 @@ const ScrapeHistory = () => {
             const durLabel = totals.duration >= 60 ? `${Math.floor(totals.duration / 60)}m ${totals.duration % 60}s` : `${totals.duration}s`;
             return (
               <div className="grid grid-cols-[1fr_80px_60px_60px_60px_70px_70px] gap-2 font-body text-[11px] font-semibold text-foreground px-2 py-1.5 border-t border-border mt-1">
-                <span>{filteredHistory.length} runs</span>
+                <span>{filteredHistory.length} <FrenchText text={" runs"} /></span>
                 <span />
                 <span className="text-right">{totals.scraped}/{totals.urls}</span>
                 <span className="text-right text-green-600">{totals.inserted}</span>

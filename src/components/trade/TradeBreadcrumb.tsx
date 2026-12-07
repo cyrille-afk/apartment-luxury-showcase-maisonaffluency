@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { ChevronRight, FolderKanban, Home, ChevronDown } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -66,6 +67,7 @@ export default function TradeBreadcrumb({
   extraSegments?: BreadcrumbExtraSegment[];
   className?: string;
 }) {
+  const frenchCopy = useFrenchCopy();
   const [searchParams] = useSearchParams();
   const queryProjectId = searchParams.get("project");
   const [fetchedName, setFetchedName] = useState<string | null>(null);
@@ -107,18 +109,17 @@ export default function TradeBreadcrumb({
 
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={frenchCopy("Breadcrumb")}
       className={`mb-4 flex flex-wrap items-center gap-1.5 font-body text-[11px] text-muted-foreground ${className}`}
     >
       <Link to="/trade" className={linkCls}>
         <Home className="h-3 w-3" />
-        Trade
-      </Link>
+        <FrenchText text={"Trade"} /></Link>
 
       {includeProjectsRoot && (
         <>
           <ChevronRight className="h-3 w-3 opacity-60" />
-          <Link to="/trade/projects" className={linkCls}>Projects</Link>
+          <Link to="/trade/projects" className={linkCls}><FrenchText text={"Projects"} /></Link>
         </>
       )}
 
@@ -178,12 +179,11 @@ export default function TradeBreadcrumb({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="min-w-[12rem]">
                   <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Jump to
-                  </DropdownMenuLabel>
+                    <FrenchText text={"Jump to"} /></DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {seg.items.length === 0 ? (
                     <DropdownMenuItem disabled className="text-xs italic">
-                      {seg.emptyLabel || "Nothing here yet"}
+                      {seg.emptyLabel || frenchCopy("Nothing here yet")}
                     </DropdownMenuItem>
                   ) : (
                     seg.items.map((it, i) => (

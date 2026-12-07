@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useProjectWorkspace, type WorkspaceClientProfile } from "@/contexts/ProjectWorkspaceContext";
@@ -5,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 /** Saved quote sheet wins; unrelated project contacts must never appear on this document. */
 export default function QuoteWorkspaceClient({ quoteId, projectId, onClientProfileChange }: { quoteId: string; projectId: string | null; onClientProfileChange?: (profile: WorkspaceClientProfile | null) => void }) {
+  const frenchCopy = useFrenchCopy();
   const workspace = useProjectWorkspace();
   const activeFolderId = workspace?.activeFolder?.projectId === projectId ? workspace.activeFolder.folderId : null;
   const { data, isPending, isError, refetch } = useQuery({
@@ -80,11 +82,11 @@ export default function QuoteWorkspaceClient({ quoteId, projectId, onClientProfi
   const clientName = matchesContact ? profile?.clientName?.trim() : "";
   const contactLine = clientName ? `Attn: ${clientName}${email ? ` (${email})` : ""}` : email;
   return <div className="mt-2 font-body" aria-live="polite" data-testid="quote-workspace-client">
-    <span className="block text-[10px] uppercase tracking-normal text-muted-foreground">Client workspace</span>
+    <span className="block text-[10px] uppercase tracking-normal text-muted-foreground"><FrenchText text={"Client workspace"} /></span>
     {companyName && <p className="mt-1 break-words text-sm font-semibold leading-snug text-foreground">{companyName}</p>}
     {contactLine && <p className="mt-0.5 break-words text-xs leading-snug text-foreground">{contactLine}</p>}
     {!companyName && !contactLine && <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-      {projectId && isPending ? "Loading client…" : isError ? "Client details unavailable" : "CLIENT: UNASSIGNED TO PROJECT"}
+      {projectId && isPending ? frenchCopy("Loading client…") : isError ? frenchCopy("Client details unavailable") : frenchCopy("CLIENT: UNASSIGNED TO PROJECT")}
     </p>}
   </div>;
 }

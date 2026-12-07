@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * LinkedIn Premium Outreach Workspace — same layout as the B2B/Instagram workspaces.
  */
@@ -31,6 +33,8 @@ const buildScript = (tab: "A" | "B" | "C", name: string | null, company: string)
 };
 
 const LinkedInOutreachModal = ({ open, leadId, onOpenChange, studioName, founderName, linkedinUrl, onLaunched }: Props) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [tab, setTab] = useState<"A" | "B" | "C">("A");
   const [copied, setCopied] = useState(false);
   const { greetingName } = useMemo(() => resolveGreeting(founderName, studioName), [founderName, studioName]);
@@ -47,7 +51,7 @@ const LinkedInOutreachModal = ({ open, leadId, onOpenChange, studioName, founder
       const ta = document.createElement("textarea"); ta.value = fullText; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
     setCopied(true);
-    toast.success("Personalised message copied to clipboard.");
+    toast.success(frenchCopy("Personalised message copied to clipboard."));
     window.setTimeout(() => setCopied(false), 2000);
   };
 
@@ -61,8 +65,8 @@ const LinkedInOutreachModal = ({ open, leadId, onOpenChange, studioName, founder
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl">Maison Affluency — LinkedIn Premium Outreach Workspace</DialogTitle>
-          <DialogDescription>{studioName} · LinkedIn Workspace</DialogDescription>
+          <DialogTitle className="font-serif text-xl"><FrenchText text={"Maison Affluency — LinkedIn Premium Outreach Workspace"} /></DialogTitle>
+          <DialogDescription>{studioName} <FrenchText text={" · LinkedIn Workspace"} /></DialogDescription>
         </DialogHeader>
 
         <div className="flex gap-2">
@@ -70,23 +74,23 @@ const LinkedInOutreachModal = ({ open, leadId, onOpenChange, studioName, founder
             <button key={v} type="button" onClick={() => setTab(v)}
               className={`h-9 flex-1 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors ${
                 tab === v ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:bg-muted/40"}`}>
-              {v === "A" ? "A · System Speed Hook" : v === "B" ? "B · Revenue Preservation Hook" : "C · Follow-Up"}
+              {v === "A" ? frenchCopy("A · System Speed Hook") : v === "B" ? frenchCopy("B · Revenue Preservation Hook") : frenchCopy("C · Follow-Up")}
             </button>
           ))}
         </div>
 
         <div className="space-y-2 border border-border bg-muted/20 p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Resolved salutation</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Resolved salutation"} /></span>
             <span className={`text-[10px] uppercase tracking-[0.12em] ${greetingName ? "text-emerald-600" : "text-amber-600"}`}>
-              {greetingName ? "Personal" : "Generic fallback"}
+              {greetingName ? frenchCopy("Personal") : frenchCopy("Generic fallback")}
             </span>
           </div>
-          <p className="font-serif text-lg text-foreground">{greetingName ? `Hi ${greetingName},` : "Hi there,"}</p>
+          <p className="font-serif text-lg text-foreground">{greetingName ? frenchTemplate("Hi __MA_VALUE_0__,", [greetingName]) : frenchCopy("Hi there,")}</p>
           <p className="text-xs text-muted-foreground">
             {greetingName
-              ? `Greeting will use "${greetingName}" from the active lead data field.`
-              : "No personal first name in the lead's contact field, so the generic greeting is used."}
+              ? frenchTemplate("Greeting will use \"__MA_VALUE_0__\" from the active lead data field.", [greetingName])
+              : frenchCopy("No personal first name in the lead's contact field, so the generic greeting is used.")}
           </p>
         </div>
 
@@ -95,11 +99,11 @@ const LinkedInOutreachModal = ({ open, leadId, onOpenChange, studioName, founder
         <div className="grid gap-2 sm:grid-cols-2">
           <Button type="button" onClick={copy} className="h-11 gap-2">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Copied!" : "Copy Message Text"}
+            {copied ? frenchCopy("Copied!") : frenchCopy("Copy Message Text")}
           </Button>
           <Button type="button" variant="outline" onClick={launch} disabled={!linkedinUrl} className="h-11 gap-2">
             <Linkedin className="h-4 w-4" />
-            {linkedinUrl ? "Launch LinkedIn Profile" : "No LinkedIn URL on file"}
+            {linkedinUrl ? frenchCopy("Launch LinkedIn Profile") : frenchCopy("No LinkedIn URL on file")}
             <ExternalLink className="h-3.5 w-3.5" />
           </Button>
         </div>

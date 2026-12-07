@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 
 export default function TradeReorder() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -48,7 +50,7 @@ export default function TradeReorder() {
       .eq("quote_id", quoteId);
 
     if (!sourceItems?.length) {
-      toast.error("No items to reorder");
+      toast.error(frenchCopy("No items to reorder"));
       return;
     }
 
@@ -59,7 +61,7 @@ export default function TradeReorder() {
       .single();
 
     if (error || !newQuote) {
-      toast.error("Failed to create reorder");
+      toast.error(frenchCopy("Failed to create reorder"));
       return;
     }
 
@@ -71,7 +73,7 @@ export default function TradeReorder() {
     }));
 
     await supabase.from("trade_quote_items").insert(newItems);
-    toast.success("Reorder created as draft quote");
+    toast.success(frenchCopy("Reorder created as draft quote"));
     navigate("/trade/quotes");
   };
 
@@ -80,10 +82,9 @@ export default function TradeReorder() {
       <Helmet><title>Reorder — Trade Portal</title></Helmet>
       <div className="max-w-4xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Reorder / Repurchase</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Reorder / Repurchase"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Quick-reorder from past confirmed quotes for repeat specifications.
-          </p>
+            <FrenchText text={"Quick-reorder from past confirmed quotes for repeat specifications."} /></p>
         </div>
 
         {isLoading ? (
@@ -91,22 +92,21 @@ export default function TradeReorder() {
         ) : pastQuotes.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <RefreshCw className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No past orders found. Confirmed quotes will appear here for quick reordering.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No past orders found. Confirmed quotes will appear here for quick reordering."} /></p>
           </div>
         ) : (
           <div className="space-y-3">
             {pastQuotes.map((q: any) => (
               <div key={q.id} className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/20 transition-colors">
                 <div>
-                  <p className="font-display text-sm text-foreground">{q.client_name || "Untitled Quote"}</p>
+                  <p className="font-display text-sm text-foreground">{q.client_name || frenchCopy("Untitled Quote")}</p>
                   <p className="font-body text-[11px] text-muted-foreground mt-0.5">
-                    {format(new Date(q.created_at), "dd MMM yyyy")} · {q.itemCount} item{q.itemCount !== 1 ? "s" : ""} · {q.total > 0 ? `€${(q.total / 100).toFixed(2)}` : "Price TBD"}
+                    {format(new Date(q.created_at), "dd MMM yyyy")} · {q.itemCount} <FrenchText text={" item"} />{q.itemCount !== 1 ? "s" : ""} · {q.total > 0 ? `€${(q.total / 100).toFixed(2)}` : frenchCopy("Price TBD")}
                   </p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => handleReorder(q.id)}>
                   <ShoppingCart className="h-4 w-4 mr-2" />
-                  Reorder
-                </Button>
+                  <FrenchText text={"Reorder"} /></Button>
               </div>
             ))}
           </div>

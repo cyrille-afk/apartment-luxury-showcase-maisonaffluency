@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { downloadDocumentPdf } from "@/lib/appPdfDownload";
 import { useEffect, useRef, useState } from "react";
 import { BadgeCheck, CheckCircle2, Loader2, Download, RotateCcw, Send, X } from "lucide-react";
@@ -88,6 +90,8 @@ const longDate = (value?: string | null) =>
     : "—";
 
 export default function PODocumentViewer({ document: po, onOpenChange, onStatusChange }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const sheetRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { user, profile, isAdmin: isPlatformAdmin, isSuperAdmin } = useAuth();
@@ -150,14 +154,14 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
     if (!po?.item_id) return;
     if (!supplier?.contact_email) {
       toast({
-        title: "No supplier email on file",
+        title: frenchCopy("No supplier email on file"),
         description: `Add a supplier contact for ${po.brand_name} to dispatch this purchase order automatically.`,
       });
       return;
     }
     setDispatching(true);
     toast({
-      title: "PO approved",
+      title: frenchCopy("PO approved"),
       description: `Dispatching document to ${supplier.contact_email}…`,
     });
     try {
@@ -189,12 +193,12 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
       }
       setDispatchedTo(supplier.contact_email);
       toast({
-        title: "Purchase order dispatched",
+        title: frenchCopy("Purchase order dispatched"),
         description: `${po.po_number} sent to ${supplier.contact_email}${supplier.cc_email ? ` (cc ${supplier.cc_email})` : ""}.`,
       });
     } catch (err) {
       toast({
-        title: "Supplier dispatch failed",
+        title: frenchCopy("Supplier dispatch failed"),
         description: err instanceof Error ? err.message : "The purchase order was approved but not emailed.",
         variant: "destructive",
       });
@@ -215,7 +219,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
     setSubmitting(false);
     setPendingAction(null);
     if (error) {
-      toast({ title: "Sign-off failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Sign-off failed"), description: error.message, variant: "destructive" });
       return;
     }
     const applied = {
@@ -230,7 +234,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
       return;
     }
     toast({
-      title: "Changes requested",
+      title: frenchCopy("Changes requested"),
       description: `${po.po_number} is now marked ${statusLabel(next).toLowerCase()}.`,
     });
   };
@@ -252,21 +256,19 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
       >
         {po && (
           <>
-            <DialogTitle className="sr-only">Purchase order {po.po_number}</DialogTitle>
+            <DialogTitle className="sr-only"><FrenchText text={"Purchase order "} />{po.po_number}</DialogTitle>
             <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
               <div>
-                <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground">Purchase order</p>
+                <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Purchase order"} /></p>
                 <p className="font-display text-base text-foreground">{po.po_number}</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" className="font-body text-xs" onClick={print}>
                   <Download className="mr-1.5 h-3.5 w-3.5" />
-                  Download PDF
-                </Button>
+                  <FrenchText text={"Download PDF"} /></Button>
                 <Button variant="ghost" size="sm" className="font-body text-xs" onClick={() => onOpenChange(false)}>
                   <X className="mr-1.5 h-3.5 w-3.5" />
-                  Close view
-                </Button>
+                  <FrenchText text={"Close view"} /></Button>
               </div>
             </div>
 
@@ -274,41 +276,40 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
               <div ref={sheetRef} className="mx-auto w-full max-w-[794px] bg-background p-8 shadow-sm sm:p-12">
                 <header className="flex items-start justify-between gap-6 border-b border-border pb-6">
                   <div>
-                    <p className="font-display text-xl text-foreground">Maison Affluency</p>
+                    <p className="font-display text-xl text-foreground"><FrenchText text={"Maison Affluency"} /></p>
                     <p className="mt-1 font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                      Trade procurement
-                    </p>
+                      <FrenchText text={"Trade procurement"} /></p>
                   </div>
                   <div className="text-right">
-                    <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Purchase order</p>
+                    <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Purchase order"} /></p>
                     <p className="font-display text-lg text-foreground">{po.po_number}</p>
-                    <p className="mt-1 font-body text-xs text-muted-foreground">Issued {longDate(new Date().toISOString())}</p>
+                    <p className="mt-1 font-body text-xs text-muted-foreground"><FrenchText text={"Issued "} />{longDate(new Date().toISOString())}</p>
                   </div>
                 </header>
 
                 <section className="mt-6 grid gap-6 font-body text-xs sm:grid-cols-3">
                   <div>
-                    <p className="uppercase tracking-[0.16em] text-muted-foreground">Client</p>
+                    <p className="uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Client"} /></p>
                     <p className="mt-1 text-foreground">{po.client_name || "—"}</p>
                   </div>
                   <div>
-                    <p className="uppercase tracking-[0.16em] text-muted-foreground">Project</p>
+                    <p className="uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Project"} /></p>
                     <p className="mt-1 text-foreground">{po.project_name || "—"}</p>
                   </div>
                   <div>
-                    <p className="uppercase tracking-[0.16em] text-muted-foreground">Quote reference</p>
+                    <p className="uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Quote reference"} /></p>
                     <p className="mt-1 text-foreground">{po.quote_ref}</p>
                   </div>
                   <div>
-                    <p className="uppercase tracking-[0.16em] text-muted-foreground">Cost code</p>
+                    <p className="uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Cost code"} /></p>
                     <p className="mt-1 text-foreground">{po.cost_code || "—"}</p>
                   </div>
                   <div>
-                    <p className="uppercase tracking-[0.16em] text-muted-foreground">Required by</p>
+                    <p className="uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Required by"} /></p>
                     <p className="mt-1 text-foreground">{longDate(po.required_by_date)}</p>
                   </div>
                   <div>
-                    <p className="uppercase tracking-[0.16em] text-muted-foreground">Lead time</p>
+                    <p className="uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Lead time"} /></p>
                     <p className="mt-1 text-foreground">{po.lead_time || "—"}</p>
                   </div>
                 </section>
@@ -316,11 +317,11 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                 <table className="mt-8 w-full border-collapse font-body text-xs">
                   <thead>
                     <tr className="border-y border-border text-left uppercase tracking-[0.14em] text-muted-foreground">
-                      <th className="py-2 pr-3 font-normal">Description</th>
-                      <th className="py-2 px-3 font-normal">SKU</th>
-                      <th className="py-2 px-3 text-right font-normal">Qty</th>
-                      <th className="py-2 px-3 text-right font-normal">Unit</th>
-                      <th className="py-2 pl-3 text-right font-normal">Total</th>
+                      <th className="py-2 pr-3 font-normal"><FrenchText text={"Description"} /></th>
+                      <th className="py-2 px-3 font-normal"><FrenchText text={"SKU"} /></th>
+                      <th className="py-2 px-3 text-right font-normal"><FrenchText text={"Qty"} /></th>
+                      <th className="py-2 px-3 text-right font-normal"><FrenchText text={"Unit"} /></th>
+                      <th className="py-2 pl-3 text-right font-normal"><FrenchText text={"Total"} /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -343,8 +344,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                   <tfoot>
                     <tr>
                       <td colSpan={4} className="py-3 pr-3 text-right uppercase tracking-[0.14em] text-muted-foreground">
-                        Order total
-                      </td>
+                        <FrenchText text={"Order total"} /></td>
                       <td className="py-3 pl-3 text-right font-display text-sm tabular-nums text-foreground">
                         {money(lineTotal, currency)}
                       </td>
@@ -353,35 +353,31 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                 </table>
 
                 <section className="mt-8 border-t border-border pt-5 font-body text-[11px] leading-relaxed text-muted-foreground">
-                  <p className="uppercase tracking-[0.16em] text-foreground">Terms</p>
+                  <p className="uppercase tracking-[0.16em] text-foreground"><FrenchText text={"Terms"} /></p>
                   <p className="mt-2">
-                    This purchase order is issued against the referenced trade quote. Supplier confirmation of lead time and
-                    ex-works readiness is required within five business days. Goods must be inspected, protected and labelled
-                    with the purchase order reference prior to collection. Invoices quoting this reference are settled per the
-                    agreed trade payment schedule.
-                  </p>
+                    <FrenchText text={"This purchase order is issued against the referenced trade quote. Supplier confirmation of lead time and ex-works readiness is required within five business days. Goods must be inspected, protected and labelled with the purchase order reference prior to collection. Invoices quoting this reference are settled per the agreed trade payment schedule."} /></p>
                 </section>
 
                 <section className="mt-10 grid gap-10 font-body text-[11px] sm:grid-cols-2">
                   <div>
                     <div className="h-10 border-b border-border" />
-                    <p className="mt-2 uppercase tracking-[0.16em] text-muted-foreground">Approved by · Maison Affluency</p>
+                    <p className="mt-2 uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Approved by · Maison Affluency"} /></p>
                   </div>
                   <div>
                     <div className="h-10 border-b border-border" />
-                    <p className="mt-2 uppercase tracking-[0.16em] text-muted-foreground">Supplier acknowledgement · Date</p>
+                    <p className="mt-2 uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Supplier acknowledgement · Date"} /></p>
                   </div>
                 </section>
 
                 <section className="mt-10 border-t border-border pt-6">
-                  <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Manager sign-off</p>
+                  <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Manager sign-off"} /></p>
 
                   {status === "approved" ? (
                     <div className="mt-4 inline-flex animate-fade-in items-start gap-3 rounded-sm border-2 border-emerald-600/60 bg-emerald-50/70 px-5 py-4">
                       <BadgeCheck className="mt-0.5 h-6 w-6 text-emerald-700" />
                       <div>
-                        <p className="font-display text-base tracking-wide text-emerald-800">Approved</p>
-                        <p className="mt-0.5 font-body text-[11px] text-emerald-800/90">{approverName || "Studio manager"}</p>
+                        <p className="font-display text-base tracking-wide text-emerald-800"><FrenchText text={"Approved"} /></p>
+                        <p className="mt-0.5 font-body text-[11px] text-emerald-800/90">{approverName || frenchCopy("Studio manager")}</p>
                         <p className="font-body text-[11px] text-emerald-800/70">{stampTime(approvedAt)}</p>
                       </div>
                     </div>
@@ -392,18 +388,18 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                       {dispatching ? (
                         <span className="inline-flex items-center gap-2">
                           <Loader2 className="h-3 w-3 animate-spin" />
-                          Dispatching document to {supplier?.contact_email}…
+                          <FrenchText text={"Dispatching document to "} />{supplier?.contact_email}…
                         </span>
                       ) : dispatchedTo ? (
                         <span className="inline-flex items-center gap-2 text-emerald-700">
                           <Send className="h-3 w-3" />
-                          Dispatched to {dispatchedTo}
-                          {supplier?.cc_email ? ` · cc ${supplier.cc_email}` : ""}
+                          <FrenchText text={"Dispatched to "} />{dispatchedTo}
+                          {supplier?.cc_email ? frenchTemplate(" · cc __MA_VALUE_0__", [supplier.cc_email]) : ""}
                         </span>
                       ) : supplier?.contact_email ? (
-                        `Supplier on file: ${supplier.supplier_name} · ${supplier.contact_email}`
+                        frenchTemplate("Supplier on file: __MA_VALUE_0__ · __MA_VALUE_1__", [supplier.supplier_name, supplier.contact_email])
                       ) : (
-                        `No supplier email on file for ${po.brand_name}.`
+                        frenchTemplate("No supplier email on file for __MA_VALUE_0__.", [po.brand_name])
                       )}
                     </p>
                   )}
@@ -413,8 +409,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <span className="inline-flex items-center gap-2 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 font-body text-[11px] uppercase tracking-[0.16em] text-amber-800">
                         <RotateCcw className="h-3.5 w-3.5" />
-                        Status: Changes requested
-                      </span>
+                        <FrenchText text={"Status: Changes requested"} /></span>
                       {canSignOff && (
                         <Button
                           size="sm"
@@ -422,8 +417,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                           onClick={() => setPendingAction("approved")}
                         >
                           <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-                          Approve purchase order
-                        </Button>
+                          <FrenchText text={"Approve purchase order"} /></Button>
                       )}
                     </div>
                   ) : canSignOff ? (
@@ -434,8 +428,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                         onClick={() => setPendingAction("approved")}
                       >
                         <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-                        Approve purchase order
-                      </Button>
+                        <FrenchText text={"Approve purchase order"} /></Button>
                       <Button
                         size="sm"
                         variant="outline"
@@ -443,13 +436,11 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                         onClick={() => setPendingAction("changes_requested")}
                       >
                         <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                        Request changes
-                      </Button>
+                        <FrenchText text={"Request changes"} /></Button>
                     </div>
                   ) : (
                     <span className="mt-4 inline-flex items-center rounded-sm border border-border bg-muted/50 px-3 py-2 font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-                      Status: Pending review
-                    </span>
+                      <FrenchText text={"Status: Pending review"} /></span>
                   )}
                 </section>
               </div>
@@ -459,16 +450,16 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle className="font-display text-xl font-normal">
-                    {pendingAction === "approved" ? `Approve ${po.po_number}?` : `Request changes on ${po.po_number}?`}
+                    {pendingAction === "approved" ? frenchTemplate("Approve __MA_VALUE_0__?", [po.po_number]) : frenchTemplate("Request changes on __MA_VALUE_0__?", [po.po_number])}
                   </AlertDialogTitle>
                   <AlertDialogDescription className="font-body text-sm">
                     {pendingAction === "approved"
-                      ? "This records your sign-off on the purchase order with your name and a time stamp."
-                      : "This marks the purchase order as requiring changes before it can be issued."}
+                      ? frenchCopy("This records your sign-off on the purchase order with your name and a time stamp.")
+                      : frenchCopy("This marks the purchase order as requiring changes before it can be issued.")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="font-body text-xs">Cancel</AlertDialogCancel>
+                  <AlertDialogCancel className="font-body text-xs"><FrenchText text={"Cancel"} /></AlertDialogCancel>
                   <AlertDialogAction
                     className="font-body text-xs"
                     disabled={submitting}
@@ -477,7 +468,7 @@ export default function PODocumentViewer({ document: po, onOpenChange, onStatusC
                       if (pendingAction) void applyDecision(pendingAction);
                     }}
                   >
-                    {submitting ? "Saving…" : pendingAction === "approved" ? "Approve" : "Request changes"}
+                    {submitting ? frenchCopy("Saving…") : pendingAction === "approved" ? frenchCopy("Approve") : frenchCopy("Request changes")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

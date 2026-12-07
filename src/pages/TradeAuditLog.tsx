@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,7 +64,7 @@ function ChangedFields({ oldData, newData }: { oldData: Record<string, any> | nu
       changed.push({ key, from: oldData[key], to: newData[key] });
     }
   }
-  if (changed.length === 0) return <p className="font-body text-xs text-muted-foreground italic">No visible field changes</p>;
+  if (changed.length === 0) return <p className="font-body text-xs text-muted-foreground italic"><FrenchText text={"No visible field changes"} /></p>;
   return (
     <div className="space-y-1.5">
       {changed.map((c) => {
@@ -83,6 +84,7 @@ function ChangedFields({ oldData, newData }: { oldData: Record<string, any> | nu
 }
 
 const TradeAuditLog = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, isSuperAdmin, loading } = useAuth();
   const { toast } = useToast();
   const [entries, setEntries] = useState<AuditEntry[]>([]);
@@ -139,10 +141,10 @@ const TradeAuditLog = () => {
       const { error } = await supabase.from(entry.table_name as any).upsert(record as any, { onConflict: "id" });
       if (error) throw error;
 
-      toast({ title: "Restored", description: `"${getRecordLabel(entry)}" has been restored to ${TABLE_LABELS[entry.table_name]}.` });
+      toast({ title: frenchCopy("Restored"), description: `"${getRecordLabel(entry)}" has been restored to ${TABLE_LABELS[entry.table_name]}.` });
       setRestoredIds((prev) => new Set(prev).add(entry.id));
     } catch (err: any) {
-      toast({ title: "Restore failed", description: err.message || "Unknown error", variant: "destructive" });
+      toast({ title: frenchCopy("Restore failed"), description: err.message || "Unknown error", variant: "destructive" });
     } finally {
       setRestoring(false);
       setRestoreTarget(null);
@@ -183,11 +185,10 @@ const TradeAuditLog = () => {
       <div className="max-w-5xl space-y-6">
         <div className="flex items-center gap-3">
           <History className="h-5 w-5 text-muted-foreground" />
-          <h1 className="font-display text-2xl text-foreground">Content Audit Log</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Content Audit Log"} /></h1>
         </div>
         <p className="font-body text-sm text-muted-foreground -mt-3">
-          Immutable record of every change to designer profiles, curator picks, and brand documents.
-        </p>
+          <FrenchText text={"Immutable record of every change to designer profiles, curator picks, and brand documents."} /></p>
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
@@ -195,7 +196,7 @@ const TradeAuditLog = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search by name…"
+              placeholder={frenchCopy("Search by name…")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 pr-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground w-56 focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
@@ -254,10 +255,9 @@ const TradeAuditLog = () => {
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
             <History className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No audit entries found.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No audit entries found."} /></p>
             <p className="font-body text-xs text-muted-foreground/60 mt-1">
-              Changes made after the audit triggers were installed will appear here.
-            </p>
+              <FrenchText text={"Changes made after the audit triggers were installed will appear here."} /></p>
           </div>
         ) : (
           <div className="space-y-8">
@@ -307,7 +307,7 @@ const TradeAuditLog = () => {
                           <div className="px-4 pb-4 pt-1 border-t border-border bg-muted/10">
                             {entry.operation === "DELETE" && entry.old_data && (
                               <div>
-                                <p className="font-body text-[10px] text-destructive uppercase tracking-wider mb-2">Deleted Record Snapshot</p>
+                                <p className="font-body text-[10px] text-destructive uppercase tracking-wider mb-2"><FrenchText text={"Deleted Record Snapshot"} /></p>
                                 <pre className="font-body text-xs text-muted-foreground bg-muted/50 rounded p-3 overflow-x-auto max-h-64 whitespace-pre-wrap">
                                   {JSON.stringify(entry.old_data, null, 2)}
                                 </pre>
@@ -322,27 +322,27 @@ const TradeAuditLog = () => {
                                     }`}
                                   >
                                     <RotateCcw className="h-3 w-3" />
-                                    {restoredIds.has(entry.id) ? "Restored" : "Restore this record"}
+                                    {restoredIds.has(entry.id) ? frenchCopy("Restored") : frenchCopy("Restore this record")}
                                   </button>
                                 )}
                               </div>
                             )}
                             {entry.operation === "UPDATE" && (
                               <div>
-                                <p className="font-body text-[10px] text-warning uppercase tracking-wider mb-2">Changed Fields</p>
+                                <p className="font-body text-[10px] text-warning uppercase tracking-wider mb-2"><FrenchText text={"Changed Fields"} /></p>
                                 <ChangedFields oldData={entry.old_data} newData={entry.new_data} />
                               </div>
                             )}
                             {entry.operation === "INSERT" && entry.new_data && (
                               <div>
-                                <p className="font-body text-[10px] text-success uppercase tracking-wider mb-2">Created Record</p>
+                                <p className="font-body text-[10px] text-success uppercase tracking-wider mb-2"><FrenchText text={"Created Record"} /></p>
                                 <pre className="font-body text-xs text-muted-foreground bg-muted/50 rounded p-3 overflow-x-auto max-h-64 whitespace-pre-wrap">
                                   {JSON.stringify(entry.new_data, null, 2)}
                                 </pre>
                               </div>
                             )}
                             <p className="font-body text-[10px] text-muted-foreground/50 mt-2">
-                              Record ID: {entry.record_id}
+                              <FrenchText text={"Record ID: "} />{entry.record_id}
                             </p>
                           </div>
                         )}
@@ -356,27 +356,24 @@ const TradeAuditLog = () => {
         )}
 
         <p className="font-body text-[10px] text-muted-foreground/40 text-center py-4">
-          Showing {filtered.length} of {entries.length} entries · Audit logging active since March 23, 2026
-        </p>
+          <FrenchText text={"Showing "} />{filtered.length} <FrenchText text={" of "} />{entries.length} <FrenchText text={" entries · Audit logging active since March 23, 2026"} /></p>
       </div>
 
       <AlertDialog open={!!restoreTarget} onOpenChange={(open) => !open && setRestoreTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Restore Deleted Record</AlertDialogTitle>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Restore Deleted Record"} /></AlertDialogTitle>
             <AlertDialogDescription className="font-body">
-              This will reinsert <span className="font-medium text-foreground">"{restoreTarget ? getRecordLabel(restoreTarget) : ""}"</span> back
-              into {restoreTarget ? TABLE_LABELS[restoreTarget.table_name] || restoreTarget.table_name : ""}. The record will be restored exactly as it was before deletion.
-            </AlertDialogDescription>
+              <FrenchText text={"This will reinsert "} /><span className="font-medium text-foreground">"{restoreTarget ? getRecordLabel(restoreTarget) : ""}"</span> <FrenchText text={" back into "} />{restoreTarget ? TABLE_LABELS[restoreTarget.table_name] || restoreTarget.table_name : ""}<FrenchText text={". The record will be restored exactly as it was before deletion."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="font-body text-xs" disabled={restoring}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="font-body text-xs" disabled={restoring}><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction
               className="font-body text-xs"
               disabled={restoring}
               onClick={() => restoreTarget && handleRestore(restoreTarget)}
             >
-              {restoring ? "Restoring…" : "Restore"}
+              {restoring ? frenchCopy("Restoring…") : frenchCopy("Restore")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

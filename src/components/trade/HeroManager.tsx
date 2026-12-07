@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +43,7 @@ interface HeroRecord {
 }
 
 const HeroManager = () => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [heroes, setHeroes] = useState<Record<string, HeroRecord>>({});
   const [loading, setLoading] = useState(true);
@@ -77,11 +79,11 @@ const HeroManager = () => {
       );
 
     if (error) {
-      toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to save"), description: error.message, variant: "destructive" });
     } else {
       setHeroes((prev) => ({ ...prev, [sectionKey]: { section_key: sectionKey, image_url: urls[0], gravity } }));
       invalidateHeroCache();
-      toast({ title: "Hero image updated" });
+      toast({ title: frenchCopy("Hero image updated") });
     }
     setSaving(null);
   };
@@ -112,7 +114,7 @@ const HeroManager = () => {
       return next;
     });
     invalidateHeroCache();
-    toast({ title: "Reverted to default hero" });
+    toast({ title: frenchCopy("Reverted to default hero") });
     setSaving(null);
   };
 
@@ -120,7 +122,7 @@ const HeroManager = () => {
     return (
       <div className="flex items-center gap-2 py-8 justify-center">
         <DotCircleLoader size="sm" className="text-muted-foreground" />
-        <span className="font-body text-sm text-muted-foreground">Loading heroes…</span>
+        <span className="font-body text-sm text-muted-foreground"><FrenchText text={"Loading heroes…"} /></span>
       </div>
     );
   }
@@ -154,9 +156,9 @@ const HeroManager = () => {
               })()}
               <div className="absolute inset-0 bg-gradient-to-r from-foreground/50 via-foreground/20 to-transparent" />
               <div className="absolute bottom-3 left-4">
-                <p className="font-display text-sm text-background">{section.label}</p>
+                <p className="font-display text-sm text-background">{<FrenchText text={section.label} />}</p>
                 <p className="font-body text-[10px] text-background/60">
-                  {isCustom ? "Custom upload" : "Default (Cloudinary)"}
+                  {isCustom ? frenchCopy("Custom upload") : frenchCopy("Default (Cloudinary)")}
                 </p>
               </div>
               {saving === section.key && (
@@ -191,11 +193,10 @@ const HeroManager = () => {
                   <button
                     onClick={() => handleRemove(section.key)}
                     className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-body text-destructive hover:text-destructive/80 transition-colors"
-                    title="Revert to default"
+                    title={frenchCopy("Revert to default")}
                   >
                     <Trash2 className="w-3 h-3" />
-                    Reset
-                  </button>
+                    <FrenchText text={"Reset"} /></button>
                 </>
               )}
             </div>

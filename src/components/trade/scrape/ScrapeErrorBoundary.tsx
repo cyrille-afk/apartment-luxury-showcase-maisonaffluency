@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Component, ReactNode } from "react";
 
 interface Props {
@@ -25,8 +26,7 @@ class ScrapeErrorBoundary extends Component<Props, State> {
       return (
         <div className="border border-destructive/30 rounded-md p-3 bg-destructive/5">
           <p className="font-display text-xs text-destructive">
-            {this.props.section} failed to load
-          </p>
+            {this.props.section} <FrenchText text={" failed to load"} /></p>
           <p className="font-body text-[10px] text-muted-foreground mt-1">
             {this.state.error?.message}
           </p>
@@ -34,8 +34,7 @@ class ScrapeErrorBoundary extends Component<Props, State> {
             onClick={() => this.setState({ hasError: false, error: null })}
             className="mt-2 px-2 py-1 rounded border border-border font-body text-[10px] text-foreground hover:bg-muted transition-colors"
           >
-            Retry
-          </button>
+            <FrenchText text={"Retry"} /></button>
         </div>
       );
     }

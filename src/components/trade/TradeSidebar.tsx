@@ -1,3 +1,6 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useAIGuideName } from "@/hooks/useAIGuideName";
 import { useState, useEffect, useCallback } from "react";
 import { useRealtimeTables } from "@/contexts/RealtimeMultiplexerContext";
@@ -56,6 +59,8 @@ const projectItems: NavItem[] = [
 ];
 
 export function TradeSidebar() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const { state, setOpen } = useSidebar();
   const collapsed = state === "collapsed";
@@ -219,11 +224,11 @@ export function TradeSidebar() {
         <div className={`px-5 py-8 ${collapsed ? "px-2 py-5" : ""}`}>
           <NavLink data-tour-id="tour-brand" to="/trade" className="block">
             {collapsed ? (
-              <span className="font-display text-lg text-foreground block text-center">MA</span>
+              <span className="font-display text-lg text-foreground block text-center"><FrenchText text={"MA"} /></span>
             ) : (
               <>
-                <span className="font-display text-lg text-foreground block">Maison Affluency</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em]">Trade Portal</span>
+                <span className="font-display text-lg text-foreground block"><FrenchText text={"Maison Affluency"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em]"><FrenchText text={"Trade Portal"} /></span>
               </>
             )}
           </NavLink>
@@ -234,7 +239,7 @@ export function TradeSidebar() {
           {(section, sectionHandle) => section.id !== "projects" ? (
         <SidebarGroup data-tour-id={`tour-section-${section.id}`}>
           <SidebarGroupLabel className="sidebar-drag-heading flex font-body text-[10px] uppercase text-muted-foreground">
-            {!collapsed && <span className="min-w-0 flex-1">{section.label}</span>}{sectionHandle}
+            {!collapsed && <span className="min-w-0 flex-1">{<FrenchText text={section.label} />}</span>}{sectionHandle}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
@@ -286,7 +291,7 @@ export function TradeSidebar() {
                     >
                       <item.icon className="h-4 w-4 shrink-0" />
                       {!collapsed && (() => {
-                        const label = item.title.replace(/\bFelix\b/g, guideName);
+                        const label = frenchCopy(item.title).replace(/\bFelix\b/g, guideName);
                         const open = label.indexOf(" (");
                         if (open === -1) return <span>{label}</span>;
                         return (
@@ -315,7 +320,7 @@ export function TradeSidebar() {
           ) : (
         <SidebarGroup data-tour-id="tour-section-projects" data-felix-target="nav-projects">
           <SidebarGroupLabel data-tour-sidebar-anchor="projects" className="sidebar-drag-heading flex font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-            {!collapsed && <span className="min-w-0 flex-1">PROJECTS &amp; INTERVENTIONS</span>}{sectionHandle}
+            {!collapsed && <span className="min-w-0 flex-1"><FrenchText text={"PROJECTS & INTERVENTIONS"} /></span>}{sectionHandle}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
@@ -342,7 +347,7 @@ export function TradeSidebar() {
                             <span
                               role="button"
                               tabIndex={0}
-                              aria-label={`${bridgeCount} item${bridgeCount > 1 ? "s" : ""} flagged from mobile`}
+                              aria-label={frenchTemplate("__MA_VALUE_0__ item__MA_VALUE_1__ flagged from mobile", [bridgeCount, bridgeCount > 1 ? "s" : ""])}
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); setBridgeOpen(true); }}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setBridgeOpen(true); }
@@ -359,11 +364,11 @@ export function TradeSidebar() {
                         </span>
                         {!collapsed && (
                           <span className="flex items-center gap-2">
-                            <span>{item.title.replace(/\bFelix\b/g, guideName)}</span>
+                            <span>{frenchCopy(item.title).replace(/\bFelix\b/g, guideName)}</span>
                             {showUpgrades && (
                               <span
-                                aria-label={`${clientUpgradeCount} client${clientUpgradeCount > 1 ? "s" : ""} eligible for a tier upgrade`}
-                                title={`${clientUpgradeCount} client${clientUpgradeCount > 1 ? "s" : ""} eligible for a tier upgrade`}
+                                aria-label={frenchTemplate("__MA_VALUE_0__ client__MA_VALUE_1__ eligible for a tier upgrade", [clientUpgradeCount, clientUpgradeCount > 1 ? "s" : ""])}
+                                title={frenchTemplate("__MA_VALUE_0__ client__MA_VALUE_1__ eligible for a tier upgrade", [clientUpgradeCount, clientUpgradeCount > 1 ? "s" : ""])}
                                 className="inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full border border-accent/40 bg-accent/10 px-1 font-mono text-[9px] leading-none text-accent"
                               >
                                 {clientUpgradeCount}
@@ -375,8 +380,7 @@ export function TradeSidebar() {
                                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); setBridgeOpen(true); }}
                                 className="inline-flex items-center text-muted-foreground text-[9px] font-normal leading-none"
                               >
-                                {bridgeCount} from mobile
-                              </button>
+                                {bridgeCount} <FrenchText text={" from mobile"} /></button>
                             )}
                           </span>
                         )}
@@ -384,7 +388,7 @@ export function TradeSidebar() {
                     </SidebarMenuButton>
                      {isProjects && !collapsed && activeProjects.length > 0 && (
                       <ul
-                         aria-label="Active project workspaces"
+                         aria-label={frenchCopy("Active project workspaces")}
                          className="ml-8 mr-2 mt-0.5 mb-2 space-y-0.5 border-l border-border pl-2"
                       >
                          <SortableSidebarList list="projects" tag="li" items={orderedSidebarItems(activeProjects, sidebarOrder.projects).map(project => ({ ...project, label: project.name }))} onReorder={projects => updateSidebarOrder({ projects })}>
@@ -394,7 +398,7 @@ export function TradeSidebar() {
                            return (
                              <>
                                <div data-active-project={project.id === currentProject?.id ? "true" : undefined} className={`sidebar-drag-heading flex min-w-0 items-center ${project.id === currentProject?.id ? "border-l border-accent bg-accent/10 text-accent" : ""}`}>
-                                 <Button type="button" variant="ghost" size="icon" className="h-7 w-6 shrink-0" aria-label={`${expanded ? "Collapse" : "Expand"} ${project.name}`} aria-expanded={expanded} onClick={() => setExpandedProjects((ids) => expanded ? ids.filter((id) => id !== project.id) : [...ids, project.id])}>
+                                 <Button type="button" variant="ghost" size="icon" className="h-7 w-6 shrink-0" aria-label={`${expanded ? frenchCopy("Collapse") : frenchCopy("Expand")} ${project.name}`} aria-expanded={expanded} onClick={() => setExpandedProjects((ids) => expanded ? ids.filter((id) => id !== project.id) : [...ids, project.id])}>
                                    {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
                                  </Button>
                                  <NavLink data-tour-id={`tour-project-${project.id}`} to={projectDefaultUrl(project.id, boards)} onClick={() => { pushRecentProject(project.id); setExpandedProjects((ids) => ids.includes(project.id) ? ids : [...ids, project.id]); }} className={`block min-w-0 flex-1 truncate py-1.5 font-body text-[11px] transition-colors hover:text-foreground ${project.id === currentProject?.id ? "font-medium text-accent" : "text-muted-foreground"}`} activeClassName="text-foreground font-medium" title={project.name}>{project.name}</NavLink>
@@ -402,12 +406,12 @@ export function TradeSidebar() {
                                </div>
                                {expanded && (
                                  <ul className="ml-4 border-l border-border/70 pl-3 font-body text-[10px] text-muted-foreground">
-                                   <li><NavLink data-tour-id={`tour-project-folders-${project.id}`} to={`/trade/projects/${project.id}?tab=boards`} className="flex items-center gap-2 py-1.5 hover:text-foreground"><FolderOpen className="h-3 w-3 shrink-0" /> Folders & Drafts</NavLink></li>
+                                   <li><NavLink data-tour-id={`tour-project-folders-${project.id}`} to={`/trade/projects/${project.id}?tab=boards`} className="flex items-center gap-2 py-1.5 hover:text-foreground"><FolderOpen className="h-3 w-3 shrink-0" /> <FrenchText text={" Folders & Drafts"} /></NavLink></li>
                                    <SortableSidebarList list={`folders:${project.id}`} tag="li" items={projectBoards.map(board => ({ ...board, label: board.title }))} onReorder={folderIds => updateSidebarOrder({ folders: { ...sidebarOrder.folders, [project.id]: folderIds } })}>
-                                     {(board, folderHandle) => <div className="sidebar-drag-heading ml-2 flex min-w-0 items-center border-l border-border/60 pl-3"><NavLink data-tour-id={`tour-folder-${board.id}`} to={`/trade/boards/${board.id}?project=${project.id}`} data-active-folder={board.id === activeFolderId ? "true" : undefined} className={`flex min-w-0 flex-1 items-center gap-2 py-1.5 hover:text-foreground ${board.id === activeFolderId ? "text-foreground font-medium" : ""}`} activeClassName="text-foreground font-medium" title={board.title}><span className="min-w-0 flex-1 truncate">{board.title}</span><span className="shrink-0 tabular-nums">{board.item_count === undefined ? "…" : `${board.item_count} items`}</span></NavLink>{folderHandle}</div>}
+                                     {(board, folderHandle) => <div className="sidebar-drag-heading ml-2 flex min-w-0 items-center border-l border-border/60 pl-3"><NavLink data-tour-id={`tour-folder-${board.id}`} to={`/trade/boards/${board.id}?project=${project.id}`} data-active-folder={board.id === activeFolderId ? "true" : undefined} className={`flex min-w-0 flex-1 items-center gap-2 py-1.5 hover:text-foreground ${board.id === activeFolderId ? "text-foreground font-medium" : ""}`} activeClassName="text-foreground font-medium" title={board.title}><span className="min-w-0 flex-1 truncate">{board.title}</span><span className="shrink-0 tabular-nums">{board.item_count === undefined ? "…" : `${board.item_count} ${frenchCopy("items")}`}</span></NavLink>{folderHandle}</div>}
                                    </SortableSidebarList>
-                                   <li><NavLink data-tour-id={`tour-project-tearsheets-${project.id}`} to={`/trade/projects/${project.id}?tab=tearsheets`} className="block py-1.5 hover:text-foreground">Tearsheets</NavLink></li>
-                                   <li><NavLink data-tour-id={`tour-project-studio-${project.id}`} to={`/trade/projects/${project.id}/studio`} className="block py-1.5 hover:text-foreground">Project Studio</NavLink></li>
+                                   <li><NavLink data-tour-id={`tour-project-tearsheets-${project.id}`} to={`/trade/projects/${project.id}?tab=tearsheets`} className="block py-1.5 hover:text-foreground"><FrenchText text={"Tearsheets"} /></NavLink></li>
+                                   <li><NavLink data-tour-id={`tour-project-studio-${project.id}`} to={`/trade/projects/${project.id}/studio`} className="block py-1.5 hover:text-foreground"><FrenchText text={"Project Studio"} /></NavLink></li>
                                  </ul>
                                )}
                              </>
@@ -424,12 +428,12 @@ export function TradeSidebar() {
         </SidebarGroup>
           )}
         </SortableSidebarList>
-        {!collapsed && !TRADE_SANDBOX_ONLY && showReorderTip && <p className="px-5 py-2 font-body text-[10px] text-muted-foreground/70">Tip: Drag headers to reorder</p>}
+        {!collapsed && !TRADE_SANDBOX_ONLY && showReorderTip && <p className="px-5 py-2 font-body text-[10px] text-muted-foreground/70"><FrenchText text={"Tip: Drag headers to reorder"} /></p>}
 
         {showAdminNav && (
           <SidebarGroup>
             <SidebarGroupLabel className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-              {!collapsed && "Admin"}
+              {!collapsed && frenchCopy("Admin")}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -442,25 +446,25 @@ export function TradeSidebar() {
                       <Shield className="h-4 w-4 shrink-0" />
                       {!collapsed && (
                         <span className="flex flex-col gap-1">
-                          <span>Admin</span>
+                          <span><FrenchText text={"Admin"} /></span>
                           {(submittedQuotes > 0 || pendingApps > 0 || pendingSamples > 0) && (
                             <span className="flex flex-col gap-0.5">
                               {submittedQuotes > 0 && (
                                 <span className="inline-flex items-center gap-1 text-muted-foreground text-[9px] font-normal leading-none">
                                   <DollarSign className="h-2.5 w-2.5" />
-                                  {submittedQuotes} Quote{submittedQuotes > 1 ? 's' : ''}
+                                  {submittedQuotes} <FrenchText text={" Quote"} />{submittedQuotes > 1 ? 's' : ''}
                                 </span>
                               )}
                               {pendingApps > 0 && (
                                 <span className="inline-flex items-center gap-1 text-muted-foreground text-[9px] font-normal leading-none">
                                   <ClipboardList className="h-2.5 w-2.5" />
-                                  {pendingApps} Application{pendingApps > 1 ? 's' : ''}
+                                  {pendingApps} <FrenchText text={" Application"} />{pendingApps > 1 ? 's' : ''}
                                 </span>
                               )}
                               {pendingSamples > 0 && (
                                 <span className="inline-flex items-center gap-1 text-muted-foreground text-[9px] font-normal leading-none">
                                   <Package className="h-2.5 w-2.5" />
-                                  {pendingSamples} Sample{pendingSamples > 1 ? 's' : ''}
+                                  {pendingSamples} <FrenchText text={" Sample"} />{pendingSamples > 1 ? 's' : ''}
                                 </span>
                               )}
                             </span>
@@ -477,7 +481,7 @@ export function TradeSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink data-tour-id="tour-admin-ai-render-studio" to="/admin/ai-render-studio" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
                       <Image className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>AI Render Studio</span>}
+                      {!collapsed && <span><FrenchText text={"AI Render Studio"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -485,7 +489,7 @@ export function TradeSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink data-tour-id="tour-admin-tour-analytics" to="/trade/admin/tour-analytics" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
                       <BarChart3 className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Tour Activity</span>}
+                      {!collapsed && <span><FrenchText text={"Tour Activity"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -493,7 +497,7 @@ export function TradeSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink data-tour-id="tour-trade-admin-directory-activity" to="/trade/admin/directory-activity" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
                       <BarChart3 className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Directory Activity</span>}
+                      {!collapsed && <span><FrenchText text={"Directory Activity"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -501,7 +505,7 @@ export function TradeSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink data-tour-id="tour-trade-admin-studios" to="/trade/admin/studios" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
                       <Users className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Studios</span>}
+                      {!collapsed && <span><FrenchText text={"Studios"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -519,10 +523,10 @@ export function TradeSidebar() {
                       </span>
                       {!collapsed && (
                         <span className="flex items-center gap-2">
-                          <span>Quote Requests</span>
+                          <span><FrenchText text={"Quote Requests"} /></span>
                           {pendingInquiryCount > 0 && (
                             <span
-                              aria-label={`${pendingInquiryCount} pending quote request${pendingInquiryCount > 1 ? "s" : ""}`}
+                              aria-label={frenchTemplate("__MA_VALUE_0__ pending quote request__MA_VALUE_1__", [pendingInquiryCount, pendingInquiryCount > 1 ? "s" : ""])}
                               className="relative inline-flex h-4 min-w-[1rem] animate-pulse items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] leading-none text-white"
                             >
                               {pendingInquiryCount}
@@ -540,7 +544,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <TrendingDown className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Sales Funnel</span>}
+                      {!collapsed && <span><FrenchText text={"Sales Funnel"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -551,7 +555,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <Wallet className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Procurement Ledger</span>}
+                      {!collapsed && <span><FrenchText text={"Procurement Ledger"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -562,7 +566,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <Lock className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Payment Settings</span>}
+                      {!collapsed && <span><FrenchText text={"Payment Settings"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -573,7 +577,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <Activity className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Event Queue</span>}
+                      {!collapsed && <span><FrenchText text={"Event Queue"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -581,7 +585,7 @@ export function TradeSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink data-tour-id="tour-trade-admin-stripe-metrics" to="/trade/admin/stripe-metrics" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
                       <Activity className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Stripe Monitoring</span>}
+                      {!collapsed && <span><FrenchText text={"Stripe Monitoring"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -589,7 +593,7 @@ export function TradeSidebar() {
                   <SidebarMenuButton asChild>
                     <NavLink data-tour-id="tour-trade-admin-curated-pairings" to="/trade/admin/curated-pairings" className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors" activeClassName="text-foreground font-medium">
                       <Sparkles className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Curated Pairings</span>}
+                      {!collapsed && <span><FrenchText text={"Curated Pairings"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -600,7 +604,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <Inbox className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Inbound Applications</span>}
+                      {!collapsed && <span><FrenchText text={"Inbound Applications"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -611,7 +615,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <Target className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Client Acquisitions</span>}
+                      {!collapsed && <span><FrenchText text={"Client Acquisitions"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -622,7 +626,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <BarChart3 className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Acquisition KPI Ledger</span>}
+                      {!collapsed && <span><FrenchText text={"Acquisition KPI Ledger"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -633,7 +637,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <BarChart3 className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Alert Email Deliverability</span>}
+                      {!collapsed && <span><FrenchText text={"Alert Email Deliverability"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -644,7 +648,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <ShieldCheck className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Sub-processors</span>}
+                      {!collapsed && <span><FrenchText text={"Sub-processors"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -655,7 +659,7 @@ export function TradeSidebar() {
                       activeClassName="text-foreground font-medium"
                     >
                       <Scan className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Price List Audit</span>}
+                      {!collapsed && <span><FrenchText text={"Price List Audit"} /></span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -666,7 +670,7 @@ export function TradeSidebar() {
                       className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <Image className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>Locked Layout Gallery</span>}
+                      {!collapsed && <span><FrenchText text={"Locked Layout Gallery"} /></span>}
                     </a>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -677,19 +681,19 @@ export function TradeSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-border p-4">
+        {!collapsed && <PublicLanguageSwitcher className="mb-3" />}
         {connectionIssue && (
           <div
             role="status"
             aria-live="polite"
-            title="Connection to the studio database is interrupted. Showing your last known menu; retrying automatically."
+            title={frenchCopy("Connection to the studio database is interrupted. Showing your last known menu; retrying automatically.")}
             className={`mb-3 flex items-start gap-2 rounded-sm border border-border bg-muted/60 px-2.5 py-2 ${collapsed ? "justify-center" : ""}`}
           >
             <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[hsl(var(--gold))] animate-pulse" aria-hidden />
             {!collapsed && (
               <span className="font-body text-[10px] uppercase leading-snug tracking-[0.14em] text-muted-foreground">
-                Reconnecting…
-                <span className="mt-0.5 block normal-case tracking-normal text-[10px]">
-                  {usingCache || cachedAccess ? "Showing your last known menu" : "Some links may be unavailable"}
+                <FrenchText text={"Reconnecting…"} /><span className="mt-0.5 block normal-case tracking-normal text-[10px]">
+                  {usingCache || cachedAccess ? frenchCopy("Showing your last known menu") : frenchCopy("Some links may be unavailable")}
                 </span>
               </span>
             )}
@@ -718,7 +722,7 @@ export function TradeSidebar() {
           className="flex items-center gap-2 w-full px-3 py-2 font-body text-xs text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          {!collapsed && <span>Sign Out</span>}
+          {!collapsed && <span><FrenchText text={"Sign Out"} /></span>}
         </button>
       </SidebarFooter>
       <StudioBridgeSidebar open={bridgeOpen} onOpenChange={setBridgeOpen} />

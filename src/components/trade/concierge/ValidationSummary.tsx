@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 // Structured validation banner + per-row pill.
 //
 // Renders the JSON verdict returned by `trade-concierge-validate` inside
@@ -20,6 +21,7 @@ const OVERALL_STYLES = {
 } as const;
 
 export function ValidationBanner({ verdict, onDismiss }: BannerProps) {
+  const frenchCopy = useFrenchCopy();
   const s = OVERALL_STYLES[verdict.overall];
   const Icon = s.icon;
   return (
@@ -29,12 +31,12 @@ export function ValidationBanner({ verdict, onDismiss }: BannerProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="font-display text-[10px] uppercase tracking-widest">
-              Validator · {s.label}
+              <FrenchText text={"Validator · "} />{s.label}
             </span>
             <button
               onClick={onDismiss}
               className="opacity-60 hover:opacity-100 transition"
-              aria-label="Dismiss validation"
+              aria-label={frenchCopy("Dismiss validation")}
             >
               <X className="h-3 w-3" />
             </button>

@@ -1,3 +1,6 @@
+import { FrenchText } from "@/components/FrenchText";
+import { useFrenchArticles } from "@/hooks/useFrenchArticles";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { useState, useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
@@ -16,7 +19,9 @@ const ALL_CATEGORIES: JournalCategory[] = [
 ];
 
 const Journal = () => {
-  const [articles, setArticles] = useState<JournalArticle[]>([]);
+  const [sourceArticles, setArticles] = useState<JournalArticle[]>([]);
+  const articles = useFrenchArticles(sourceArticles);
+  const { language, t } = usePublicLanguage();
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<JournalCategory | "all">("all");
 
@@ -32,7 +37,7 @@ const Journal = () => {
     : articles.filter((a) => a.category === activeCategory);
 
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 
   return (
     <>
@@ -59,16 +64,14 @@ const Journal = () => {
             transition={{ duration: 0.8 }}
             className="font-display text-3xl md:text-5xl text-foreground tracking-wide"
           >
-            The Journal
-          </motion.h1>
+            <FrenchText text={"The Journal"} /></motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15 }}
             className="font-body text-base md:text-lg text-muted-foreground mt-4 max-w-xl mx-auto"
           >
-            Design stories, interviews, and curatorial insights from the world of collectible furniture.
-          </motion.p>
+            <FrenchText text={"Design stories, interviews, and curatorial insights from the world of collectible furniture."} /></motion.p>
         </div>
 
         {/* Category filter */}
@@ -82,8 +85,7 @@ const Journal = () => {
                   : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
               }`}
             >
-              All
-            </button>
+              <FrenchText text={"All"} /></button>
             {ALL_CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -94,7 +96,7 @@ const Journal = () => {
                     : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
                 }`}
               >
-                {CATEGORY_LABELS[cat]}
+                {t(CATEGORY_LABELS[cat])}
               </button>
             ))}
           </div>
@@ -126,10 +128,9 @@ const Journal = () => {
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-20">
-              <p className="font-display text-xl text-foreground mb-2">Coming Soon</p>
+              <p className="font-display text-xl text-foreground mb-2"><FrenchText text={"Coming Soon"} /></p>
               <p className="font-body text-sm text-muted-foreground">
-                Our editorial team is crafting stories worth reading. Check back soon.
-              </p>
+                <FrenchText text={"Our editorial team is crafting stories worth reading. Check back soon."} /></p>
             </div>
           ) : (
             <div className="space-y-16">
@@ -155,16 +156,14 @@ const Journal = () => {
                     <div className="flex items-center gap-3 mb-2">
                       {filtered[0].is_featured && (
                         <span className="font-body text-[9px] uppercase tracking-[0.18em] text-white bg-primary px-2 py-0.5 rounded-sm font-semibold">
-                          Editor's Pick
-                        </span>
+                          <FrenchText text={"Editor's Pick"} /></span>
                       )}
                       <span className="font-body text-[10px] uppercase tracking-[0.15em] text-primary">
-                        {CATEGORY_LABELS[filtered[0].category]}
+                        {t(CATEGORY_LABELS[filtered[0].category])}
                       </span>
                       {filtered[0].read_time_minutes && (
                         <span className="font-body text-[10px] text-muted-foreground">
-                          {filtered[0].read_time_minutes} min read
-                        </span>
+                          {filtered[0].read_time_minutes} <FrenchText text={" min read"} /></span>
                       )}
                     </div>
                     <h2 className="font-display text-xl md:text-2xl text-foreground group-hover:text-primary transition-colors mb-2 leading-snug">
@@ -206,11 +205,10 @@ const Journal = () => {
                             <div className="flex items-center gap-2 flex-wrap">
                               {article.is_featured && (
                                 <span className="font-body text-[9px] uppercase tracking-[0.18em] text-white bg-primary px-1.5 py-0.5 rounded-sm font-semibold">
-                                  Editor's Pick
-                                </span>
+                                  <FrenchText text={"Editor's Pick"} /></span>
                               )}
                               <span className="font-body text-[10px] uppercase tracking-[0.15em] text-primary">
-                                {CATEGORY_LABELS[article.category]}
+                                {t(CATEGORY_LABELS[article.category])}
                               </span>
                             </div>
                             <h3 className="font-display text-sm md:text-base text-foreground group-hover:text-primary transition-colors mt-1 mb-1 leading-snug line-clamp-2">
@@ -255,16 +253,14 @@ const Journal = () => {
                         <div className="flex items-center gap-3 mb-2">
                           {article.is_featured && (
                             <span className="font-body text-[9px] uppercase tracking-[0.18em] text-white bg-primary px-2 py-0.5 rounded-sm font-semibold">
-                              Editor's Pick
-                            </span>
+                              <FrenchText text={"Editor's Pick"} /></span>
                           )}
                           <span className="font-body text-[10px] uppercase tracking-[0.15em] text-primary">
-                            {CATEGORY_LABELS[article.category]}
+                            {t(CATEGORY_LABELS[article.category])}
                           </span>
                           {article.read_time_minutes && (
                             <span className="font-body text-[10px] text-muted-foreground">
-                              {article.read_time_minutes} min read
-                            </span>
+                              {article.read_time_minutes} <FrenchText text={" min read"} /></span>
                           )}
                         </div>
                         <h2 className="font-display text-lg md:text-xl text-foreground group-hover:text-primary transition-colors mb-2 leading-snug">

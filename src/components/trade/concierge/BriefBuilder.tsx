@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import React, { useEffect, useRef, useState } from "react";
 import { Bookmark, BookmarkPlus, ChevronDown, ChevronLeft, ChevronRight, ClipboardPaste, Loader2, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -713,8 +715,7 @@ function Field({
       />
       {required && invalid && (
         <span className="mt-1 block font-body text-[10px] uppercase tracking-wider text-amber-500/80">
-          Required field to unlock curation
-        </span>
+          <FrenchText text={"Required field to unlock curation"} /></span>
       )}
     </label>
   );
@@ -742,6 +743,8 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
   onSubmit,
   onSubmittingChange,
 }, ref) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [values, setValues] = useState<BriefValues>(DEFAULT_VALUES);
   const [prefix, setPrefix] = useState("");
   const [suffix, setSuffix] = useState("");
@@ -1149,7 +1152,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
       onClick={onToggle}
       className="mb-2 flex w-full items-center justify-between font-heading text-[12px] font-semibold text-accent"
       aria-expanded={open}
-      aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
+      aria-label={open ? frenchTemplate("Collapse __MA_VALUE_0__", [title]) : frenchTemplate("Expand __MA_VALUE_0__", [title])}
     >
       <span>{title}</span>
       {open ? (
@@ -1169,57 +1172,50 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             type="button"
             onClick={onClose}
             className="inline-flex shrink-0 items-center gap-1 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
-            aria-label="Collapse Brief Builder"
-            title="Collapse Brief Builder"
+            aria-label={frenchCopy("Collapse Brief Builder")}
+            title={frenchCopy("Collapse Brief Builder")}
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Collapse Brief
-          </button>
+            <FrenchText text={"Collapse Brief"} /></button>
           <span className="h-3 w-px bg-border" aria-hidden="true" />
           <span className="truncate font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-            Brief Builder
-          </span>
+            <FrenchText text={"Brief Builder"} /></span>
         </div>
         <div className="flex items-center gap-1.5">
           {pasteStatus === "ok" && (
             <span className="font-body text-[10px] uppercase tracking-[0.12em] text-accent">
-              Filled from clipboard
-            </span>
+              <FrenchText text={"Filled from clipboard"} /></span>
           )}
           {pasteStatus === "notes" && (
             <span className="font-body text-[10px] uppercase tracking-[0.12em] text-accent">
-              Added as free-form notes
-            </span>
+              <FrenchText text={"Added as free-form notes"} /></span>
           )}
           {pasteStatus === "empty" && (
             <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-              Nothing to apply
-            </span>
+              <FrenchText text={"Nothing to apply"} /></span>
           )}
           {pasteStatus === "denied" && (
             <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-              Clipboard blocked
-            </span>
+              <FrenchText text={"Clipboard blocked"} /></span>
           )}
           {presetStatus === "saved" && (
-            <span className="font-body text-[10px] uppercase tracking-[0.12em] text-accent">Preset saved</span>
+            <span className="font-body text-[10px] uppercase tracking-[0.12em] text-accent"><FrenchText text={"Preset saved"} /></span>
           )}
           {presetStatus === "loaded" && (
-            <span className="font-body text-[10px] uppercase tracking-[0.12em] text-accent">Preset loaded</span>
+            <span className="font-body text-[10px] uppercase tracking-[0.12em] text-accent"><FrenchText text={"Preset loaded"} /></span>
           )}
           {presetStatus === "empty" && (
-            <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Nothing to save</span>
+            <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground"><FrenchText text={"Nothing to save"} /></span>
           )}
           <button
             type="button"
             onClick={handleSavePreset}
             className="flex items-center gap-1 rounded-md border border-accent/40 px-2 py-1 font-body text-[11px] text-accent hover:bg-accent/10"
-            aria-label="Save current brief as preset"
-            title="Save current brief as preset"
+            aria-label={frenchCopy("Save current brief as preset")}
+            title={frenchCopy("Save current brief as preset")}
           >
             <BookmarkPlus className="h-3.5 w-3.5" />
-            Save preset
-          </button>
+            <FrenchText text={"Save preset"} /></button>
           <div className="relative">
             <button
               type="button"
@@ -1227,11 +1223,11 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
               className="flex items-center gap-1 rounded-md border border-accent/40 px-2 py-1 font-body text-[11px] text-accent hover:bg-accent/10"
               aria-haspopup="menu"
               aria-expanded={presetsMenuOpen}
-              aria-label="Load a saved preset"
-              title="Load a saved preset"
+              aria-label={frenchCopy("Load a saved preset")}
+              title={frenchCopy("Load a saved preset")}
             >
               <Bookmark className="h-3.5 w-3.5" />
-              Presets{presets.length ? ` (${presets.length})` : ""}
+              <FrenchText text={"Presets"} />{presets.length ? ` (${presets.length})` : ""}
               <ChevronDown className="h-3 w-3" />
             </button>
             {presetsMenuOpen && (
@@ -1247,8 +1243,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
                 >
                   {presets.length === 0 ? (
                     <div className="px-3 py-2 font-body text-[11px] text-muted-foreground">
-                      No presets yet. Fill the brief and click "Save preset".
-                    </div>
+                      <FrenchText text={"No presets yet. Fill the brief and click \"Save preset\"."} /></div>
                   ) : (
                     <ul className="max-h-72 overflow-y-auto py-1">
                       {presets.map((p) => {
@@ -1277,8 +1272,8 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
                               type="button"
                               onClick={() => handleDeletePreset(p.id)}
                               className="mt-0.5 rounded p-1 text-muted-foreground opacity-0 hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
-                              aria-label={`Delete preset ${p.name}`}
-                              title="Delete preset"
+                              aria-label={frenchTemplate("Delete preset __MA_VALUE_0__", [p.name])}
+                              title={frenchCopy("Delete preset")}
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -1295,12 +1290,11 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             type="button"
             onClick={handlePasteBrief}
             className="flex items-center gap-1 rounded-md border border-accent/40 px-2 py-1 font-body text-[11px] text-accent hover:bg-accent/10"
-            aria-label="Paste the full architectural brief"
-            title="Paste the full architectural brief from clipboard"
+            aria-label={frenchCopy("Paste the full architectural brief")}
+            title={frenchCopy("Paste the full architectural brief from clipboard")}
           >
             <ClipboardPaste className="h-3.5 w-3.5" />
-            Paste the full architectural brief
-          </button>
+            <FrenchText text={"Paste the full architectural brief"} /></button>
 
         </div>
       </div>
@@ -1309,8 +1303,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
         {(prefix || suffix) && (
           <section>
             <div className="mb-2 font-heading text-[12px] font-semibold text-accent">
-              Notes
-            </div>
+              <FrenchText text={"Notes"} /></div>
             <textarea
               value={[prefix, suffix].filter(Boolean).join("\n\n")}
               onChange={(e) => {
@@ -1321,7 +1314,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
               }}
               rows={4}
               className="w-full rounded-md border border-accent/30 bg-background/60 p-2 font-body text-[12px] outline-hidden focus:border-accent"
-              placeholder="Free-form notes captured from your paste…"
+              placeholder={frenchCopy("Free-form notes captured from your paste…")}
             />
           </section>
         )}
@@ -1338,7 +1331,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Project Profile"
               value={values.block1.projectProfile}
-              placeholder="[typology, city/area]"
+              placeholder={frenchCopy("[typology, city/area]")}
               onChange={(v) => setBlockField("block1", "projectProfile", v)}
               required
               invalid={isPlaceholderValue(values.block1.projectProfile, DEFAULT_VALUES.block1.projectProfile)}
@@ -1348,7 +1341,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Zone"
               value={values.block1.zone}
-              placeholder="[room, ceiling height]"
+              placeholder={frenchCopy("[room, ceiling height]")}
               onChange={(v) => setBlockField("block1", "zone", v)}
               required
               invalid={isPlaceholderValue(values.block1.zone, DEFAULT_VALUES.block1.zone)}
@@ -1358,7 +1351,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Budget"
               value={values.block1.budget}
-              placeholder="[currency and target range]"
+              placeholder={frenchCopy("[currency and target range]")}
               onChange={(v) => setBlockField("block1", "budget", v)}
               required
               invalid={isPlaceholderValue(values.block1.budget, DEFAULT_VALUES.block1.budget)}
@@ -1368,13 +1361,13 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Environment"
               value={values.block1.environment}
-              placeholder="[humidity, sun exposure, glazing]"
+              placeholder={frenchCopy("[humidity, sun exposure, glazing]")}
               onChange={(v) => setBlockField("block1", "environment", v)}
             />
             <Field
               label="Timeline"
               value={values.block1.timeline}
-              placeholder="Handover in [N] weeks (max lead time [N] weeks)."
+              placeholder={frenchCopy("Handover in [N] weeks (max lead time [N] weeks).")}
               onChange={(v) => setBlockField("block1", "timeline", v)}
             />
           </div>
@@ -1390,7 +1383,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Typology"
               value={values.block2.typology}
-              placeholder="[e.g. sectional + accent chairs]"
+              placeholder={frenchCopy("[e.g. sectional + accent chairs]")}
               onChange={(v) => setBlockField("block2", "typology", v)}
               required
               invalid={isPlaceholderValue(values.block2.typology, DEFAULT_VALUES.block2.typology)}
@@ -1398,19 +1391,19 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Max Footprint"
               value={values.block2.maxFootprint}
-              placeholder="length ≤ [mm], depth ≤ [mm]"
+              placeholder={frenchCopy("length ≤ [mm], depth ≤ [mm]")}
               onChange={(v) => setBlockField("block2", "maxFootprint", v)}
             />
             <Field
               label="Clearance"
               value={values.block2.clearance}
-              placeholder="min [mm] perimeter pathway"
+              placeholder={frenchCopy("min [mm] perimeter pathway")}
               onChange={(v) => setBlockField("block2", "clearance", v)}
             />
             <Field
               label="Materials"
               value={values.block2.materials}
-              placeholder="[performance criteria, exclusions]"
+              placeholder={frenchCopy("[performance criteria, exclusions]")}
               onChange={(v) => setBlockField("block2", "materials", v)}
             />
           </div>
@@ -1426,7 +1419,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Vibe"
               value={values.block3.vibe}
-              placeholder="[e.g. Japandi-Luxe, Italian Minimalism]"
+              placeholder={frenchCopy("[e.g. Japandi-Luxe, Italian Minimalism]")}
               onChange={(v) => setBlockField("block3", "vibe", v)}
               required
               invalid={isPlaceholderValue(values.block3.vibe, DEFAULT_VALUES.block3.vibe)}
@@ -1438,7 +1431,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
             <Field
               label="Palette"
               value={values.block3.palette}
-              placeholder="[materials + finishes]"
+              placeholder={frenchCopy("[materials + finishes]")}
               onChange={(v) => setBlockField("block3", "palette", v)}
             />
           </div>
@@ -1468,13 +1461,13 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
                 ? "bg-muted text-muted-foreground tracking-[0.2em]"
                 : "bg-foreground text-background tracking-wider hover:opacity-90",
             )}
-            aria-label={isSubmitting ? "Curating architectural layouts" : "Submit brief"}
-            title={isSubmitting ? "Curating architectural layouts" : "Submit brief"}
+            aria-label={isSubmitting ? frenchCopy("Curating architectural layouts") : frenchCopy("Submit brief")}
+            title={isSubmitting ? frenchCopy("Curating architectural layouts") : frenchCopy("Submit brief")}
           >
             {isSubmitting && (
               <Loader2 className="h-3.5 w-3.5 animate-[spin_2s_linear_infinite] motion-reduce:animate-none" aria-hidden="true" />
             )}
-            <span>{isSubmitting ? "CURATING ARCHITECTURAL LAYOUTS..." : "Submit Brief"}</span>
+            <span>{isSubmitting ? frenchCopy("CURATING ARCHITECTURAL LAYOUTS...") : frenchCopy("Submit Brief")}</span>
           </Button>
         </div>
       )}
@@ -1490,22 +1483,19 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
           >
             <div className="mb-2 flex items-center justify-between">
               <span className="font-heading text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">
-                Paste brief
-              </span>
+                <FrenchText text={"Paste brief"} /></span>
               <button
                 type="button"
                 onClick={() => setPasteFallbackOpen(false)}
-                aria-label="Close"
+                aria-label={frenchCopy("Close")}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <p className="mb-2 font-body text-[11px] text-muted-foreground">
-              Paste the full architectural brief here (⌘/Ctrl+V) and hit Apply. For example:
-              <span className="mt-1 block italic text-muted-foreground/80">
-                "The living room is 5×6m with a 4m high ceiling. I'm looking to furnish it in an understated luxury manner — sofa, armchairs, coffee table and side table. I'll select the rug and chandelier at a later date."
-              </span>
+              <FrenchText text={"Paste the full architectural brief here (⌘/Ctrl+V) and hit Apply. For example:"} /><span className="mt-1 block italic text-muted-foreground/80">
+                <FrenchText text={"\"The living room is 5×6m with a 4m high ceiling. I'm looking to furnish it in an understated luxury manner — sofa, armchairs, coffee table and side table. I'll select the rug and chandelier at a later date.\""} /></span>
             </p>
             <textarea
               autoFocus
@@ -1513,7 +1503,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
               onChange={(e) => setPasteFallbackText(e.target.value)}
               rows={10}
               className="w-full rounded-md border border-accent/30 bg-muted/30 p-2 font-body text-[12px] outline-hidden focus:border-accent"
-              placeholder="e.g. The living room is 5×6m with a 4m high ceiling. Understated luxury — sofa, armchairs, coffee table and side table. Rug and chandelier to be selected later."
+              placeholder={frenchCopy("e.g. The living room is 5×6m with a 4m high ceiling. Understated luxury — sofa, armchairs, coffee table and side table. Rug and chandelier to be selected later.")}
             />
             {(() => {
               const t = pasteFallbackText.trim();
@@ -1539,7 +1529,7 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
               return (
                 <div className="mt-3 rounded-md border border-accent/30 bg-accent/5 p-2">
                   <div className="mb-1 font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
-                    {anyDetected ? "Detected fields (live preview)" : "No fields detected yet"}
+                    {anyDetected ? frenchCopy("Detected fields (live preview)") : frenchCopy("No fields detected yet")}
                   </div>
                   <dl className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1 font-body text-[11px]">
                     {Object.entries(preview).map(([k, v]) => (
@@ -1559,16 +1549,14 @@ export const BriefBuilder = React.forwardRef<BriefBuilderHandle, {
                 onClick={() => setPasteFallbackOpen(false)}
                 className="rounded-md px-3 py-1 font-body text-[11px] text-muted-foreground hover:text-foreground"
               >
-                Cancel
-              </button>
+                <FrenchText text={"Cancel"} /></button>
               <button
                 type="button"
                 onClick={handleFallbackApply}
                 disabled={!pasteFallbackText.trim()}
                 className="rounded-md border border-accent/40 bg-accent/10 px-3 py-1 font-body text-[11px] text-accent hover:bg-accent/20 disabled:opacity-40"
               >
-                Apply
-              </button>
+                <FrenchText text={"Apply"} /></button>
             </div>
           </div>
         </div>

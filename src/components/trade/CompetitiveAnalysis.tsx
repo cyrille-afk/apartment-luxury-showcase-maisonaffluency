@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -113,6 +115,7 @@ function TrafficForm({
   galleries: Gallery[];
   onSaved: () => void;
 }) {
+  const frenchCopy = useFrenchCopy();
   const now = new Date();
   const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
@@ -125,7 +128,7 @@ function TrafficForm({
 
   const handleSave = async () => {
     if (!galleryId || !month) {
-      toast.error("Select a gallery and month");
+      toast.error(frenchCopy("Select a gallery and month"));
       return;
     }
     setSaving(true);
@@ -137,14 +140,14 @@ function TrafficForm({
         bounce_rate: bounce ? parseFloat(bounce) : null,
         avg_duration_seconds: duration ? parseInt(duration) : null,
       });
-      toast.success("Traffic data saved");
+      toast.success(frenchCopy("Traffic data saved"));
       setVisits("");
       setBounce("");
       setDuration("");
       onSaved();
     } catch (err) {
       console.error(err);
-      toast.error("Failed to save traffic data");
+      toast.error(frenchCopy("Failed to save traffic data"));
     } finally {
       setSaving(false);
     }
@@ -154,11 +157,10 @@ function TrafficForm({
     <div className="grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
       <div className="col-span-2 md:col-span-1">
         <label className="font-body text-[10px] text-muted-foreground mb-1 block">
-          Gallery
-        </label>
+          <FrenchText text={"Gallery"} /></label>
         <Select value={galleryId} onValueChange={setGalleryId}>
           <SelectTrigger className="h-8 text-xs">
-            <SelectValue placeholder="Select…" />
+            <SelectValue placeholder={frenchCopy("Select…")} />
           </SelectTrigger>
           <SelectContent>
             {galleries.map((g) => (
@@ -171,8 +173,7 @@ function TrafficForm({
       </div>
       <div>
         <label className="font-body text-[10px] text-muted-foreground mb-1 block">
-          Month
-        </label>
+          <FrenchText text={"Month"} /></label>
         <Input
           type="month"
           value={month}
@@ -182,8 +183,7 @@ function TrafficForm({
       </div>
       <div>
         <label className="font-body text-[10px] text-muted-foreground mb-1 block">
-          Monthly Visits
-        </label>
+          <FrenchText text={"Monthly Visits"} /></label>
         <Input
           type="number"
           placeholder="e.g. 12500"
@@ -194,8 +194,7 @@ function TrafficForm({
       </div>
       <div>
         <label className="font-body text-[10px] text-muted-foreground mb-1 block">
-          Bounce Rate %
-        </label>
+          <FrenchText text={"Bounce Rate %"} /></label>
         <Input
           type="number"
           step="0.1"
@@ -207,8 +206,7 @@ function TrafficForm({
       </div>
       <div>
         <label className="font-body text-[10px] text-muted-foreground mb-1 block">
-          Avg Duration (s)
-        </label>
+          <FrenchText text={"Avg Duration (s)"} /></label>
         <Input
           type="number"
           placeholder="e.g. 180"
@@ -224,7 +222,7 @@ function TrafficForm({
         className="h-8 gap-1.5 text-xs"
       >
         <Save className="w-3 h-3" />
-        {saving ? "Saving…" : "Save"}
+        {saving ? frenchCopy("Saving…") : frenchCopy("Save")}
       </Button>
     </div>
   );
@@ -266,8 +264,7 @@ function TrafficCharts({
   if (chartData.length < 2) {
     return (
       <p className="font-body text-[11px] text-muted-foreground text-center py-6">
-        Add at least 2 months of data to see trend charts
-      </p>
+        <FrenchText text={"Add at least 2 months of data to see trend charts"} /></p>
     );
   }
 
@@ -275,7 +272,7 @@ function TrafficCharts({
     <div className="grid gap-6 md:grid-cols-2">
       {/* Monthly Visits */}
       <div className="space-y-2">
-        <h4 className="font-display text-xs text-foreground">Monthly Visits</h4>
+        <h4 className="font-display text-xs text-foreground"><FrenchText text={"Monthly Visits"} /></h4>
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
@@ -301,7 +298,7 @@ function TrafficCharts({
 
       {/* Bounce Rate */}
       <div className="space-y-2">
-        <h4 className="font-display text-xs text-foreground">Bounce Rate %</h4>
+        <h4 className="font-display text-xs text-foreground"><FrenchText text={"Bounce Rate %"} /></h4>
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
@@ -336,6 +333,7 @@ function TrafficTable({
   traffic: TrafficRow[];
   galleries: Gallery[];
 }) {
+  const frenchCopy = useFrenchCopy();
   // Get latest month per gallery
   const latest = useMemo(() => {
     const map: Record<string, TrafficRow> = {};
@@ -362,18 +360,18 @@ function TrafficTable({
       <table className="w-full text-left">
         <thead>
           <tr className="border-b border-border">
-            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4">Gallery</th>
-            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4 text-right">Month</th>
-            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4 text-right">Visits</th>
-            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4 text-right">Bounce</th>
-            <th className="font-body text-[10px] text-muted-foreground pb-2 text-right">Avg Duration</th>
+            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4"><FrenchText text={"Gallery"} /></th>
+            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4 text-right"><FrenchText text={"Month"} /></th>
+            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4 text-right"><FrenchText text={"Visits"} /></th>
+            <th className="font-body text-[10px] text-muted-foreground pb-2 pr-4 text-right"><FrenchText text={"Bounce"} /></th>
+            <th className="font-body text-[10px] text-muted-foreground pb-2 text-right"><FrenchText text={"Avg Duration"} /></th>
           </tr>
         </thead>
         <tbody>
           {latest.map((t) => (
             <tr key={t.id} className="border-b border-border last:border-0">
               <td className="font-body text-xs text-foreground py-2 pr-4">
-                {galleryNames[t.gallery_id] || "Unknown"}
+                {galleryNames[t.gallery_id] || frenchCopy("Unknown")}
               </td>
               <td className="font-body text-xs text-muted-foreground py-2 pr-4 text-right">
                 {t.month.substring(0, 7)}
@@ -399,6 +397,8 @@ function TrafficTable({
 
 // ── Auction Price Trend Charts ───────────────────────────────────────
 function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const withDates = useMemo(
     () => auctions.filter((a) => a.sale_date && a.sold_price_usd),
     [auctions]
@@ -488,8 +488,7 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
   if (withDates.length < 2) {
     return (
       <p className="font-body text-[11px] text-muted-foreground text-center py-4">
-        Need at least 2 auction results with dates to show trend charts
-      </p>
+        <FrenchText text={"Need at least 2 auction results with dates to show trend charts"} /></p>
     );
   }
 
@@ -497,6 +496,7 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
     v >= 1_000_000 ? `$${(v / 1_000_000).toFixed(1)}M` : `$${(v / 1_000).toFixed(0)}K`;
 
   const CustomTooltip = ({ active, payload }: any) => {
+  const frenchTemplate = useFrenchTemplate();
     if (!active || !payload?.[0]) return null;
     const d = payload[0].payload;
     return (
@@ -511,10 +511,10 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
           <p className="font-body text-[10px] text-muted-foreground">{d.house}</p>
         )}
         <p className="font-display text-xs text-foreground mt-1">
-          {d.price ? `$${d.price.toLocaleString()}` : d.avg_price ? `Avg $${d.avg_price.toLocaleString()}` : ""}
+          {d.price ? `$${d.price.toLocaleString()}` : d.avg_price ? frenchTemplate("Avg $__MA_VALUE_0__", [d.avg_price.toLocaleString()]) : ""}
         </p>
         {d.lots && (
-          <p className="font-body text-[10px] text-muted-foreground">{d.lots} lot{d.lots > 1 ? "s" : ""}</p>
+          <p className="font-body text-[10px] text-muted-foreground">{d.lots} <FrenchText text={" lot"} />{d.lots > 1 ? "s" : ""}</p>
         )}
       </div>
     );
@@ -524,13 +524,13 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
     <div className="space-y-4">
       {/* Designer filter */}
       <div className="flex items-center gap-3">
-        <label className="font-body text-[10px] text-muted-foreground">Filter by designer</label>
+        <label className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Filter by designer"} /></label>
         <Select value={selectedDesigner} onValueChange={setSelectedDesigner}>
           <SelectTrigger className="h-7 text-xs w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all" className="text-xs">All Top Designers</SelectItem>
+            <SelectItem value="all" className="text-xs"><FrenchText text={"All Top Designers"} /></SelectItem>
             {designerNames.map((name) => (
               <SelectItem key={name} value={name} className="text-xs">{name}</SelectItem>
             ))}
@@ -542,7 +542,7 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
         {/* Average price trend */}
         <div className="space-y-2">
           <h4 className="font-display text-xs text-foreground">
-            {selectedDesigner === "all" ? "Avg Sold Price by Designer" : `${selectedDesigner} — Price Trend`}
+            {selectedDesigner === "all" ? frenchCopy("Avg Sold Price by Designer") : frenchTemplate("__MA_VALUE_0__ — Price Trend", [selectedDesigner])}
           </h4>
           <ResponsiveContainer width="100%" height={260}>
             {selectedDesigner === "all" && designerTrends ? (
@@ -585,7 +585,7 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
 
         {/* Individual lots scatter */}
         <div className="space-y-2">
-          <h4 className="font-display text-xs text-foreground">Individual Lots</h4>
+          <h4 className="font-display text-xs text-foreground"><FrenchText text={"Individual Lots"} /></h4>
           <ResponsiveContainer width="100%" height={260}>
             <ScatterChart>
               <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
@@ -608,6 +608,8 @@ function AuctionTrendCharts({ auctions }: { auctions: AuctionLot[] }) {
 
 
 export default function CompetitiveAnalysis() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [designers, setDesigners] = useState<Designer[]>([]);
   const [auctions, setAuctions] = useState<AuctionLot[]>([]);
@@ -671,7 +673,7 @@ export default function CompetitiveAnalysis() {
       await loadData();
     } catch (err) {
       console.error("SimilarWeb scrape failed:", err);
-      toast.error("SimilarWeb scrape failed — check Firecrawl connection");
+      toast.error(frenchCopy("SimilarWeb scrape failed — check Firecrawl connection"));
     } finally {
       setScrapingSW(false);
     }
@@ -705,11 +707,9 @@ export default function CompetitiveAnalysis() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display text-sm text-foreground">
-            Competitive Intelligence
-          </h2>
+            <FrenchText text={"Competitive Intelligence"} /></h2>
           <p className="font-body text-[11px] text-muted-foreground mt-1">
-            Automated tracking of competitor galleries and auction benchmarks
-          </p>
+            <FrenchText text={"Automated tracking of competitor galleries and auction benchmarks"} /></p>
         </div>
         <Button
           size="sm"
@@ -719,16 +719,16 @@ export default function CompetitiveAnalysis() {
           className="gap-2 font-body text-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${scraping ? "animate-spin" : ""}`} />
-          {scraping ? "Scraping…" : "Run Scrape"}
+          {scraping ? frenchCopy("Scraping…") : frenchCopy("Run Scrape")}
         </Button>
       </div>
 
       {intel && (
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-xs uppercase tracking-wider text-foreground">Weekly Market Brief</h3>
+            <h3 className="font-display text-xs uppercase tracking-wider text-foreground"><FrenchText text={"Weekly Market Brief"} /></h3>
             <span className="font-body text-[10px] text-muted-foreground">
-              {intel.status === "completed" ? new Date(intel.finished_at || intel.started_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : intel.status === "running" ? "Scan in progress…" : `Scan ${intel.status}`}
+              {intel.status === "completed" ? new Date(intel.finished_at || intel.started_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : intel.status === "running" ? frenchCopy("Scan in progress…") : frenchTemplate("Scan __MA_VALUE_0__", [intel.status])}
             </span>
           </div>
           {intel.status === "completed" && intel.summary ? (
@@ -753,7 +753,7 @@ export default function CompetitiveAnalysis() {
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
               <Globe className="w-4 h-4 text-primary" />
             </div>
-            <span className="font-body text-xs text-muted-foreground">Galleries Tracked</span>
+            <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Galleries Tracked"} /></span>
           </div>
           <p className="font-display text-2xl text-foreground">{galleries.length}</p>
         </Card>
@@ -762,7 +762,7 @@ export default function CompetitiveAnalysis() {
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
               <Users className="w-4 h-4 text-primary" />
             </div>
-            <span className="font-body text-xs text-muted-foreground">Designers Identified</span>
+            <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Designers Identified"} /></span>
           </div>
           <p className="font-display text-2xl text-foreground">{totalDesigners}</p>
         </Card>
@@ -771,19 +771,18 @@ export default function CompetitiveAnalysis() {
             <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
             </div>
-            <span className="font-body text-xs text-muted-foreground">Roster Overlap</span>
+            <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Roster Overlap"} /></span>
           </div>
           <p className="font-display text-2xl text-foreground">{overlapRate}%</p>
           <p className="font-body text-[10px] text-muted-foreground">
-            {overlapDesigners.length} shared designers
-          </p>
+            {overlapDesigners.length} <FrenchText text={" shared designers"} /></p>
         </Card>
         <Card className="p-4 space-y-2">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
               <TrendingUp className="w-4 h-4 text-primary" />
             </div>
-            <span className="font-body text-xs text-muted-foreground">Auction Records</span>
+            <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Auction Records"} /></span>
           </div>
           <p className="font-display text-2xl text-foreground">{auctions.length}</p>
         </Card>
@@ -795,8 +794,7 @@ export default function CompetitiveAnalysis() {
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-primary" />
             <h3 className="font-display text-sm text-foreground">
-              Traffic Benchmarks
-            </h3>
+              <FrenchText text={"Traffic Benchmarks"} /></h3>
           </div>
           <div className="flex gap-2">
             <Button
@@ -807,7 +805,7 @@ export default function CompetitiveAnalysis() {
               className="gap-1.5 text-xs font-body"
             >
               <RefreshCw className={`w-3 h-3 ${scrapingSW ? "animate-spin" : ""}`} />
-              {scrapingSW ? "Scraping…" : "Auto-Scrape SimilarWeb"}
+              {scrapingSW ? frenchCopy("Scraping…") : frenchCopy("Auto-Scrape SimilarWeb")}
             </Button>
             <Button
               size="sm"
@@ -816,14 +814,12 @@ export default function CompetitiveAnalysis() {
               className="gap-1.5 text-xs font-body"
             >
               <Plus className="w-3 h-3" />
-              {showForm ? "Hide Form" : "Add Data"}
+              {showForm ? frenchCopy("Hide Form") : frenchCopy("Add Data")}
             </Button>
           </div>
         </div>
         <p className="font-body text-[11px] text-muted-foreground">
-          Monthly traffic estimates from SimilarWeb or manual entry — compare
-          visits, bounce rate, and session duration across galleries.
-        </p>
+          <FrenchText text={"Monthly traffic estimates from SimilarWeb or manual entry — compare visits, bounce rate, and session duration across galleries."} /></p>
 
         {showForm && (
           <TrafficForm galleries={galleries} onSaved={loadData} />
@@ -836,8 +832,7 @@ export default function CompetitiveAnalysis() {
           <div className="text-center py-6 space-y-2">
             <BarChart3 className="w-6 h-6 text-muted-foreground mx-auto" />
             <p className="font-body text-xs text-muted-foreground">
-              No traffic data yet — click "Add Data" to enter SimilarWeb estimates
-            </p>
+              <FrenchText text={"No traffic data yet — click \"Add Data\" to enter SimilarWeb estimates"} /></p>
           </div>
         )}
       </Card>
@@ -845,8 +840,7 @@ export default function CompetitiveAnalysis() {
       {/* Competitor Gallery Cards */}
       <div className="space-y-3">
         <h3 className="font-display text-xs text-foreground uppercase tracking-wider">
-          Competitor Galleries
-        </h3>
+          <FrenchText text={"Competitor Galleries"} /></h3>
         <div className="grid gap-4 md:grid-cols-2">
           {designersByGallery.map(({ gallery, designers: gDesigners }) => {
             const overlap = gDesigners.filter((d) => d.is_overlap).length;
@@ -876,9 +870,9 @@ export default function CompetitiveAnalysis() {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-body text-[10px] text-foreground">{gDesigners.length} designers identified</span>
+                    <span className="font-body text-[10px] text-foreground">{gDesigners.length} <FrenchText text={" designers identified"} /></span>
                     {overlap > 0 && (
-                      <span className="font-body text-[10px] text-amber-500">{overlap} overlap</span>
+                      <span className="font-body text-[10px] text-amber-500">{overlap} <FrenchText text={" overlap"} /></span>
                     )}
                   </div>
                   <Progress value={gDesigners.length > 0 ? (overlap / gDesigners.length) * 100 : 0} className="h-1.5" />
@@ -892,7 +886,7 @@ export default function CompetitiveAnalysis() {
                       </Badge>
                     ))}
                     {gDesigners.length > 8 && (
-                      <Badge variant="outline" className="text-[9px] font-body">+{gDesigners.length - 8} more</Badge>
+                      <Badge variant="outline" className="text-[9px] font-body">+{gDesigners.length - 8} <FrenchText text={" more"} /></Badge>
                     )}
                   </div>
                 )}
@@ -900,8 +894,8 @@ export default function CompetitiveAnalysis() {
                 <div className="flex items-center justify-between border-t border-border pt-2">
                   <span className="font-body text-[10px] text-muted-foreground">
                     {gallery.last_scraped_at
-                      ? `Last scraped ${new Date(gallery.last_scraped_at).toLocaleDateString()}`
-                      : "Not yet scraped"}
+                      ? frenchTemplate("Last scraped __MA_VALUE_0__", [new Date(gallery.last_scraped_at).toLocaleDateString()])
+                      : frenchCopy("Not yet scraped")}
                   </span>
                   <Badge
                     variant="secondary"
@@ -927,17 +921,16 @@ export default function CompetitiveAnalysis() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-amber-500" />
-            <h3 className="font-display text-sm text-foreground">Shared Roster — Designer Overlap</h3>
+            <h3 className="font-display text-sm text-foreground"><FrenchText text={"Shared Roster — Designer Overlap"} /></h3>
           </div>
           <p className="font-body text-[11px] text-muted-foreground">
-            These designers are represented by both Maison Affluency and at least one competitor gallery.
-          </p>
+            <FrenchText text={"These designers are represented by both Maison Affluency and at least one competitor gallery."} /></p>
           <div className="space-y-2">
             {overlapDesigners.map((d) => (
               <div key={d.id} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
                 <span className="font-body text-xs text-foreground">{d.designer_name}</span>
                 <Badge variant="secondary" className="text-[10px] font-body">
-                  {(d.competitor_galleries as any)?.name || "Unknown"}
+                  {(d.competitor_galleries as any)?.name || frenchCopy("Unknown")}
                 </Badge>
               </div>
             ))}
@@ -948,10 +941,9 @@ export default function CompetitiveAnalysis() {
       {/* Auction Benchmarks */}
       {auctions.length > 0 && (
         <Card className="p-5 space-y-3">
-          <h3 className="font-display text-sm text-foreground">Auction Price Benchmarks</h3>
+          <h3 className="font-display text-sm text-foreground"><FrenchText text={"Auction Price Benchmarks"} /></h3>
           <p className="font-body text-[11px] text-muted-foreground">
-            Recent auction results from Phillips, Christie's, Piasa & Sotheby's
-          </p>
+            <FrenchText text={"Recent auction results from Phillips, Christie's, Piasa & Sotheby's"} /></p>
           <AuctionTrendCharts auctions={auctions} />
           <div className="space-y-2">
             {auctions.slice(0, 15).map((lot) => (
@@ -968,7 +960,7 @@ export default function CompetitiveAnalysis() {
                   <p className="font-display text-sm text-foreground">{formatUsd(lot.sold_price_usd)}</p>
                   {lot.estimate_low_usd && lot.estimate_high_usd && (
                     <p className="font-body text-[10px] text-muted-foreground">
-                      Est. {formatUsd(lot.estimate_low_usd)} – {formatUsd(lot.estimate_high_usd)}
+                      <FrenchText text={"Est. "} />{formatUsd(lot.estimate_low_usd)} – {formatUsd(lot.estimate_high_usd)}
                     </p>
                   )}
                 </div>
@@ -988,8 +980,7 @@ export default function CompetitiveAnalysis() {
           <div className="text-center space-y-2">
             <TrendingUp className="w-6 h-6 text-muted-foreground mx-auto" />
             <p className="font-body text-xs text-muted-foreground">
-              No auction data yet — click "Run Scrape" to collect pricing benchmarks
-            </p>
+              <FrenchText text={"No auction data yet — click \"Run Scrape\" to collect pricing benchmarks"} /></p>
           </div>
         </Card>
       )}

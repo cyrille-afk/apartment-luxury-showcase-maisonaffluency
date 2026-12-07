@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useAuth } from "@/hooks/useAuth";
@@ -67,6 +68,7 @@ function formatDate(d: string | null) {
 }
 
 function OrderCard({ order, isAdmin, onMoveNext }: { order: OrderTimeline; isAdmin: boolean; onMoveNext: (order: OrderTimeline) => void }) {
+  const frenchCopy = useFrenchCopy();
   const currentColIndex = KANBAN_COLUMNS.findIndex(c => c.key === order.kanban_status);
   const nextCol = currentColIndex < KANBAN_COLUMNS.length - 1 ? KANBAN_COLUMNS[currentColIndex + 1] : null;
 
@@ -75,7 +77,7 @@ function OrderCard({ order, isAdmin, onMoveNext }: { order: OrderTimeline; isAdm
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
           <p className="font-display text-sm text-foreground truncate">
-            {order.client_name || "No client"}
+            {order.client_name || frenchCopy("No client")}
           </p>
           <p className="font-body text-[10px] text-muted-foreground truncate">
             {order.profile_first_name} {order.profile_last_name}
@@ -83,7 +85,7 @@ function OrderCard({ order, isAdmin, onMoveNext }: { order: OrderTimeline; isAdm
           </p>
         </div>
         <Badge variant="outline" className="text-[9px] shrink-0">
-          {order.currency || "EUR"}
+          {order.currency || frenchCopy("EUR")}
         </Badge>
       </div>
 
@@ -106,7 +108,7 @@ function OrderCard({ order, isAdmin, onMoveNext }: { order: OrderTimeline; isAdm
       {/* Duration info */}
       <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-body">
         <Clock className="h-3 w-3" />
-        <span>{order.production_weeks}w prod · {order.shipping_weeks}w ship · {order.customs_days}d customs</span>
+        <span>{order.production_weeks}<FrenchText text={"w prod · "} />{order.shipping_weeks}<FrenchText text={"w ship · "} />{order.customs_days}<FrenchText text={"d customs"} /></span>
       </div>
 
       {/* Ship-to + Incoterm */}
@@ -114,7 +116,7 @@ function OrderCard({ order, isAdmin, onMoveNext }: { order: OrderTimeline; isAdm
         <div className="mt-2 pt-2 border-t border-border/60 text-[10px] font-body text-muted-foreground space-y-0.5">
           {order.incoterm && (
             <div>
-              <span className="uppercase tracking-widest">Incoterm</span>
+              <span className="uppercase tracking-widest"><FrenchText text={"Incoterm"} /></span>
               <span className="ml-1 font-medium text-foreground">{order.incoterm}</span>
             </div>
           )}
@@ -135,7 +137,7 @@ function OrderCard({ order, isAdmin, onMoveNext }: { order: OrderTimeline; isAdm
           onClick={() => onMoveNext(order)}
           className="mt-2 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md bg-muted hover:bg-muted/80 font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
         >
-          Move to {nextCol.label}
+          <FrenchText text={"Move to "} />{nextCol.label}
           <ChevronRight className="h-3 w-3" />
         </button>
       )}
@@ -154,6 +156,7 @@ function MilestoneLine({ icon: Icon, label, date, highlight }: { icon: React.Ele
 }
 
 export default function TradeOrderTimeline() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, isTradeUser, loading, user } = useAuth();
   const queryClient = useQueryClient();
   const { projectFilter, clearProjectFilter } = useProjectFilter();
@@ -243,7 +246,7 @@ export default function TradeOrderTimeline() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["order-timelines"] });
-      toast.success("Order moved successfully");
+      toast.success(frenchCopy("Order moved successfully"));
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -299,10 +302,9 @@ export default function TradeOrderTimeline() {
       <div className="space-y-6">
         <TradeBreadcrumb current="Order timeline" currentProjectTab="shipping" />
         <div>
-          <h1 className="font-display text-2xl text-foreground">Order Timeline</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Order Timeline"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Track orders from deposit through delivery.
-          </p>
+            <FrenchText text={"Track orders from deposit through delivery."} /></p>
         </div>
 
         {projectFilter && (
@@ -310,9 +312,9 @@ export default function TradeOrderTimeline() {
             <div className="flex items-center gap-2 min-w-0">
               <FolderKanban className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <span className="font-body text-xs text-muted-foreground truncate">
-                Showing timelines for project:{" "}
+                <FrenchText text={"Showing timelines for project:"} />{" "}
                 <Link to={`/trade/projects/${projectFilter}`} className="text-foreground underline underline-offset-2">
-                  {projectName || "loading…"}
+                  {projectName || frenchCopy("loading…")}
                 </Link>
               </span>
             </div>
@@ -320,7 +322,7 @@ export default function TradeOrderTimeline() {
               onClick={clearProjectFilter}
               className="inline-flex items-center gap-1 rounded-full border border-border bg-background hover:bg-muted/40 px-2 py-0.5 font-body text-[11px] text-muted-foreground"
             >
-              Clear <X className="h-3 w-3" />
+              <FrenchText text={"Clear "} /><X className="h-3 w-3" />
             </button>
           </div>
         )}
@@ -330,10 +332,9 @@ export default function TradeOrderTimeline() {
         ) : orders.length === 0 ? (
           <div className="text-center py-20">
             <PackageCheck className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No active orders yet.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No active orders yet."} /></p>
             <p className="font-body text-xs text-muted-foreground/60 mt-1">
-              Orders appear here once a deposit is paid on a confirmed quote.
-            </p>
+              <FrenchText text={"Orders appear here once a deposit is paid on a confirmed quote."} /></p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">

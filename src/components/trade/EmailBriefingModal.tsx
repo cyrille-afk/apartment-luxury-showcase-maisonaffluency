@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Email Private Briefing Workspace — manual send of the founder letter (same copy as the
  * automated campaign in dispatch-acquisition-campaign), with a tracked onboarding link.
@@ -55,6 +56,7 @@ Founder & Managing Director, Maison Affluency
 Singapore, District 9 | concierge@maisonaffluency.com`;
 
 const EmailBriefingModal = ({ open, onOpenChange, leadId, studioName, founderName, email, onSent }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const director = useMemo(() => directorName(founderName, studioName), [founderName, studioName]);
@@ -68,7 +70,7 @@ const EmailBriefingModal = ({ open, onOpenChange, leadId, studioName, founderNam
       const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
     setCopied(true);
-    toast.success("Briefing copied to clipboard.");
+    toast.success(frenchCopy("Briefing copied to clipboard."));
     window.setTimeout(() => setCopied(false), 2000);
   };
 
@@ -82,22 +84,22 @@ const EmailBriefingModal = ({ open, onOpenChange, leadId, studioName, founderNam
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl">Maison Affluency — Private Briefing Email Workspace</DialogTitle>
-          <DialogDescription>{studioName} · {email ?? "No email on file"}</DialogDescription>
+          <DialogTitle className="font-serif text-xl"><FrenchText text={"Maison Affluency — Private Briefing Email Workspace"} /></DialogTitle>
+          <DialogDescription>{studioName} · {email ?? frenchCopy("No email on file")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2 border border-border bg-muted/20 p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Resolved salutation</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Resolved salutation"} /></span>
             <span className={`text-[10px] uppercase tracking-[0.12em] ${director.personal ? "text-emerald-600" : "text-amber-600"}`}>
-              {director.personal ? "Personal" : "Generic fallback"}
+              {director.personal ? frenchCopy("Personal") : frenchCopy("Generic fallback")}
             </span>
           </div>
-          <p className="font-serif text-lg text-foreground">Dear {director.name},</p>
+          <p className="font-serif text-lg text-foreground"><FrenchText text={"Dear "} />{director.name},</p>
         </div>
 
         <div className="border border-border bg-muted/20 px-5 py-3 text-sm">
-          <span className="mr-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Subject</span>
+          <span className="mr-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Subject"} /></span>
           <span className="text-foreground">{subject}</span>
         </div>
 
@@ -106,11 +108,11 @@ const EmailBriefingModal = ({ open, onOpenChange, leadId, studioName, founderNam
         <div className="grid gap-2 sm:grid-cols-2">
           <Button type="button" onClick={copy} className="h-11 gap-2">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Copied!" : "Copy Email Text"}
+            {copied ? frenchCopy("Copied!") : frenchCopy("Copy Email Text")}
           </Button>
           <Button type="button" variant="outline" onClick={openMail} disabled={!email} className="h-11 gap-2">
             <Mail className="h-4 w-4" />
-            {email ? "Open in Mail" : "No email on file"}
+            {email ? frenchCopy("Open in Mail") : frenchCopy("No email on file")}
             <ExternalLink className="h-3.5 w-3.5" />
           </Button>
         </div>

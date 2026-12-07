@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { publicLanguageMetadata } from "@/lib/publicSeoLanguage";
@@ -11,21 +11,8 @@ import {
   type PublicLanguage,
 } from "@/lib/publicLanguage";
 
-type PublicLanguageContextValue = {
-  language: PublicLanguage;
-  homePath: "/" | "/zh";
-  setLanguage: (language: PublicLanguage) => void;
-  t: (text: string) => string;
-};
-
-const defaultValue: PublicLanguageContextValue = {
-  language: "en",
-  homePath: "/",
-  setLanguage: () => undefined,
-  t: (text) => text,
-};
-
-const PublicLanguageContext = createContext<PublicLanguageContextValue>(defaultValue);
+import { PublicLanguageContext, type PublicLanguageContextValue } from "./PublicLanguageValue";
+export { usePublicLanguage } from "./PublicLanguageValue";
 
 function readStoredLanguage(): PublicLanguage | null {
   try {
@@ -90,6 +77,3 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
   </PublicLanguageContext.Provider>;
 }
 
-export function usePublicLanguage(): PublicLanguageContextValue {
-  return useContext(PublicLanguageContext);
-}

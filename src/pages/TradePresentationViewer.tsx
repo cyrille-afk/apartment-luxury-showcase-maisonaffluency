@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { toast } from "sonner";
@@ -43,6 +45,8 @@ interface Comment {
 }
 
 const TradePresentationViewer = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { id } = useParams<{ id: string }>();
   const { isAdmin, loading, user } = useAuth();
   const navigate = useNavigate();
@@ -216,7 +220,7 @@ const TradePresentationViewer = () => {
   const handleExportPdf = useCallback(async () => {
     if (!presentation || slides.length === 0) return;
     setExportingPdf(true);
-    toast.info("Preparing PDF export…");
+    toast.info(frenchCopy("Preparing PDF export…"));
     try {
       const slidesWithDataUrls = await prepareSlidesWithDataUrls();
 
@@ -245,7 +249,7 @@ const TradePresentationViewer = () => {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success("PDF downloaded successfully");
+      toast.success(frenchCopy("PDF downloaded successfully"));
     } catch (err) {
       console.error("PDF export failed:", err);
       const message = err instanceof Error ? err.message : "Unknown error";
@@ -260,7 +264,7 @@ const TradePresentationViewer = () => {
     if (exportingPptx || exportingPdf) return;
     setExportingPptx(true);
     setPptxProgress({ ratio: 0.01, label: "Preparing images…" });
-    toast.info("Preparing PPTX export…");
+    toast.info(frenchCopy("Preparing PPTX export…"));
     try {
       const slidesWithDataUrls = await prepareSlidesWithDataUrls();
       setPptxProgress({ ratio: 0.15, label: "Building deck…" });
@@ -273,7 +277,7 @@ const TradePresentationViewer = () => {
         slides: slidesWithDataUrls,
         onProgress: (p) => setPptxProgress(p),
       });
-      toast.success("PPTX downloaded — fully editable in PowerPoint or Keynote");
+      toast.success(frenchCopy("PPTX downloaded — fully editable in PowerPoint or Keynote"));
     } catch (err) {
       console.error("PPTX export failed:", err);
       const message = err instanceof Error ? err.message : "Unknown error";
@@ -297,7 +301,7 @@ const TradePresentationViewer = () => {
 
   return (
     <>
-      <Helmet><title>{presentation?.title || "Presentation"} — Maison Affluency</title></Helmet>
+      <Helmet><title>{presentation?.title || frenchCopy("Presentation")} — Maison Affluency</title></Helmet>
       <div ref={containerRef} className={`${fullscreen ? "fixed inset-0 z-50 bg-background" : "max-w-6xl"} flex`}>
         {/* Main content */}
         <div className="flex-1 flex flex-col min-w-0">
@@ -314,7 +318,7 @@ const TradePresentationViewer = () => {
                 <p className="font-body text-[10px] text-muted-foreground">
                   {presentation?.client_name && `${presentation.client_name} · `}
                   {presentation?.project_name && `${presentation.project_name} · `}
-                  Slide {currentSlide + 1} of {totalSlides}
+                  <FrenchText text={"Slide "} />{currentSlide + 1} <FrenchText text={" of "} />{totalSlides}
                 </p>
               </div>
             </div>
@@ -324,18 +328,18 @@ const TradePresentationViewer = () => {
                   const url = `${window.location.origin}/trade/presentations/${id}/view`;
                   navigator.clipboard.writeText(url);
                   setLinkCopied(true);
-                  toast.success("Link copied to clipboard");
+                  toast.success(frenchCopy("Link copied to clipboard"));
                   setTimeout(() => setLinkCopied(false), 2000);
                 }}
                 className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                title="Copy link"
+                title={frenchCopy("Copy link")}
               >
                 {linkCopied ? <Check className="w-4 h-4 text-primary" /> : <Link2 className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setShowComments(!showComments)}
                 className={`p-2 rounded-md transition-colors relative ${showComments ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}
-                title="Comments"
+                title={frenchCopy("Comments")}
               >
                 <MessageSquare className="w-4 h-4" />
                 {comments.length > 0 && (
@@ -349,7 +353,7 @@ const TradePresentationViewer = () => {
                   onClick={handleExportPdf}
                   disabled={exportingPdf || exportingPptx}
                   className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                  title="Export as PDF"
+                  title={frenchCopy("Export as PDF")}
                 >
                   {exportingPdf ? <DotCircleLoader size="sm" /> : <FileDown className="w-4 h-4" />}
                 </button>
@@ -362,14 +366,14 @@ const TradePresentationViewer = () => {
                     aria-busy={exportingPptx}
                     aria-label={
                       exportingPptx
-                        ? `Exporting PPTX: ${Math.round((pptxProgress?.ratio ?? 0) * 100)}%`
-                        : "Export as editable PowerPoint"
+                        ? frenchTemplate("Exporting PPTX: __MA_VALUE_0__%", [Math.round((pptxProgress?.ratio ?? 0) * 100)])
+                        : frenchCopy("Export as editable PowerPoint")
                     }
                     className="px-2 py-1 rounded-md text-[10px] font-body uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-wait flex items-center gap-1.5"
                     title={
                       exportingPptx
-                        ? pptxProgress?.label ?? "Exporting…"
-                        : "Export as editable PowerPoint (.pptx)"
+                        ? pptxProgress?.label ?? frenchCopy("Exporting…")
+                        : frenchCopy("Export as editable PowerPoint (.pptx)")
                     }
                   >
                     {exportingPptx ? (
@@ -380,7 +384,7 @@ const TradePresentationViewer = () => {
                         </span>
                       </>
                     ) : (
-                      <span>PPTX</span>
+                      <span><FrenchText text={"PPTX"} /></span>
                     )}
                   </button>
                   {exportingPptx && (
@@ -390,7 +394,7 @@ const TradePresentationViewer = () => {
                       aria-valuenow={Math.round((pptxProgress?.ratio ?? 0) * 100)}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-label="Generating PPTX"
+                      aria-label={frenchCopy("Generating PPTX")}
                     >
                       <div
                         className="h-full bg-foreground/70 transition-[width] duration-200 ease-out"
@@ -406,7 +410,7 @@ const TradePresentationViewer = () => {
                     className="sr-only"
                   >
                     {exportingPptx && pptxProgress
-                      ? `PPTX export ${Math.round(pptxProgress.ratio * 100)}%: ${pptxProgress.label}`
+                      ? frenchTemplate("PPTX export __MA_VALUE_0__%: __MA_VALUE_1__", [Math.round(pptxProgress.ratio * 100), pptxProgress.label])
                       : ""}
                   </span>
                 </div>
@@ -428,7 +432,7 @@ const TradePresentationViewer = () => {
                     }
                   }}
                   className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  title="Download image"
+                  title={frenchCopy("Download image")}
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -441,7 +445,7 @@ const TradePresentationViewer = () => {
 
           {slides.length === 0 && !isCoverSlide ? (
             <div className="text-center py-16">
-              <p className="font-body text-sm text-muted-foreground">This presentation has no slides yet.</p>
+              <p className="font-body text-sm text-muted-foreground"><FrenchText text={"This presentation has no slides yet."} /></p>
             </div>
           ) : (
             <div className="flex flex-col items-center flex-1">
@@ -452,14 +456,14 @@ const TradePresentationViewer = () => {
                   <div className={`w-full ${fullscreen ? "max-h-[calc(100vh-180px)]" : "max-h-[60vh]"} aspect-[16/9] max-w-4xl bg-foreground rounded-lg flex flex-col items-center justify-center text-center px-12 relative overflow-hidden`}>
                     {/* Subtle border frame */}
                     <div className="absolute inset-4 border border-background/20 rounded-md pointer-events-none" />
-                    <span className="font-body text-[10px] text-background/40 uppercase tracking-[0.35em] mb-6">Prepared by</span>
-                    <h2 className="font-display text-4xl md:text-5xl text-background tracking-wide mb-2">Maison Affluency</h2>
+                    <span className="font-body text-[10px] text-background/40 uppercase tracking-[0.35em] mb-6"><FrenchText text={"Prepared by"} /></span>
+                    <h2 className="font-display text-4xl md:text-5xl text-background tracking-wide mb-2"><FrenchText text={"Maison Affluency"} /></h2>
                     <div className="w-16 h-px bg-background/30 my-6" />
                     {presentation?.title && (
                       <h3 className="font-display text-xl md:text-2xl text-background/90 mb-3">{presentation.title}</h3>
                     )}
                     {presentation?.client_name && (
-                      <p className="font-body text-sm text-background/60 mb-1">For {presentation.client_name}</p>
+                      <p className="font-body text-sm text-background/60 mb-1"><FrenchText text={"For "} />{presentation.client_name}</p>
                     )}
                     {presentation?.project_name && (
                       <p className="font-body text-sm text-background/60 mb-4">{presentation.project_name}</p>
@@ -469,20 +473,18 @@ const TradePresentationViewer = () => {
                     </p>
                     {/* Disclaimer on cover */}
                     <p className="font-body text-[8px] text-background/25 mt-6 max-w-md leading-relaxed">
-                      This presentation contains AI-generated visualizations for concept reference only. All imagery is indicative and subject to final design review.
-                    </p>
+                      <FrenchText text={"This presentation contains AI-generated visualizations for concept reference only. All imagery is indicative and subject to final design review."} /></p>
                   </div>
                 ) : isDisclaimerSlide ? (
                   /* Disclaimer Page */
                   <div className={`w-full ${fullscreen ? "max-h-[calc(100vh-180px)]" : "max-h-[60vh]"} aspect-[16/9] max-w-4xl bg-foreground rounded-lg flex flex-col items-center justify-center text-center px-16 relative overflow-hidden`}>
                     <div className="absolute inset-4 border border-background/20 rounded-md pointer-events-none" />
-                    <h2 className="font-display text-2xl text-background/85 tracking-wider mb-6">Disclaimer</h2>
+                    <h2 className="font-display text-2xl text-background/85 tracking-wider mb-6"><FrenchText text={"Disclaimer"} /></h2>
                     <div className="w-12 h-px bg-background/25 mb-8" />
                     <p className="font-body text-[11px] text-background/50 max-w-xl leading-relaxed">
-                      The architectural visualizations contained in this document have been generated using artificial intelligence and are intended for concept and design exploration purposes only. These renderings are indicative representations and do not constitute final design specifications. All materials, finishes, dimensions, and spatial configurations shown are approximate and remain subject to the owner's final review and approval. The architectural base layouts shown herein are for reference only and shall be verified against the latest coordinated and approved architectural drawings.
-                    </p>
+                      <FrenchText text={"The architectural visualizations contained in this document have been generated using artificial intelligence and are intended for concept and design exploration purposes only. These renderings are indicative representations and do not constitute final design specifications. All materials, finishes, dimensions, and spatial configurations shown are approximate and remain subject to the owner's final review and approval. The architectural base layouts shown herein are for reference only and shall be verified against the latest coordinated and approved architectural drawings."} /></p>
                     <p className="font-body text-[9px] text-background/25 mt-8">
-                      © Maison Affluency {new Date().getFullYear()}
+                      <FrenchText text={"© Maison Affluency "} />{new Date().getFullYear()}
                     </p>
                   </div>
                 ) : (
@@ -552,8 +554,8 @@ const TradePresentationViewer = () => {
                   {actualSlide.title && <h2 className="font-display text-xl text-foreground mb-1">{actualSlide.title}</h2>}
                   {actualSlide.description && <p className="font-body text-sm text-muted-foreground">{actualSlide.description}</p>}
                   <div className="flex items-center justify-center gap-4 mt-2 text-[10px] text-muted-foreground/60 font-body">
-                    {actualSlide.project_name && <span>Project: {actualSlide.project_name}</span>}
-                    {actualSlide.style_preset && <span>Style: {actualSlide.style_preset}</span>}
+                    {actualSlide.project_name && <span><FrenchText text={"Project: "} />{actualSlide.project_name}</span>}
+                    {actualSlide.style_preset && <span><FrenchText text={"Style: "} />{actualSlide.style_preset}</span>}
                   </div>
                 </div>
               )}
@@ -567,7 +569,7 @@ const TradePresentationViewer = () => {
                     currentSlide === 0 ? "border-primary ring-2 ring-primary/20 bg-foreground" : "border-border hover:border-foreground/30 bg-foreground/80"
                   }`}
                 >
-                  <span className="font-display text-[8px] text-background tracking-wider">MA</span>
+                  <span className="font-display text-[8px] text-background tracking-wider"><FrenchText text={"MA"} /></span>
                 </button>
                 {slides.map((s, i) => (
                   <button
@@ -589,14 +591,14 @@ const TradePresentationViewer = () => {
         {showComments && (
           <div className="w-80 border-l border-border flex flex-col bg-background shrink-0">
             <div className="p-4 border-b border-border">
-              <h3 className="font-display text-sm text-foreground">Comments</h3>
+              <h3 className="font-display text-sm text-foreground"><FrenchText text={"Comments"} /></h3>
               <p className="font-body text-[10px] text-muted-foreground mt-0.5">
-                {isCoverSlide ? "Cover page" : actualSlide ? `On slide ${currentSlide}: ${actualSlide.title || "Untitled"}` : "Select a slide"}
+                {isCoverSlide ? frenchCopy("Cover page") : actualSlide ? frenchTemplate("On slide __MA_VALUE_0__: __MA_VALUE_1__", [currentSlide, actualSlide.title || frenchCopy("Untitled")]) : frenchCopy("Select a slide")}
               </p>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {slideComments.length === 0 && generalComments.length === 0 && (
-                <p className="font-body text-xs text-muted-foreground text-center py-8">No comments yet. Be the first to share your thoughts.</p>
+                <p className="font-body text-xs text-muted-foreground text-center py-8"><FrenchText text={"No comments yet. Be the first to share your thoughts."} /></p>
               )}
               {slideComments.map((c) => (
                 <div key={c.id} className="space-y-1">
@@ -609,7 +611,7 @@ const TradePresentationViewer = () => {
               ))}
               {generalComments.length > 0 && slideComments.length > 0 && (
                 <div className="border-t border-border pt-3 mt-3">
-                  <p className="font-body text-[9px] text-muted-foreground uppercase tracking-wider mb-2">General</p>
+                  <p className="font-body text-[9px] text-muted-foreground uppercase tracking-wider mb-2"><FrenchText text={"General"} /></p>
                 </div>
               )}
               {generalComments.map((c) => (
@@ -629,7 +631,7 @@ const TradePresentationViewer = () => {
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSubmitComment()}
-                  placeholder="Add a comment…"
+                  placeholder={frenchCopy("Add a comment…")}
                   className="flex-1 px-3 py-2 rounded-lg border border-border bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors"
                 />
                 <button

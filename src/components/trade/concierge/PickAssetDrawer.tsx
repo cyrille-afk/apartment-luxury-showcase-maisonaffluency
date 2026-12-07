@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,6 +78,7 @@ function classifySwatch(s: Swatch): FinishRole {
  * per-row "3D & finishes" section.
  */
 export function PickAssetDrawer({ pickId, title }: Props) {
+  const frenchCopy = useFrenchCopy();
   // Per-row finish persistence. Keyed by pickId so collapsing/re-locking a
   // row restores the exact fabric/base/top the architect had chosen. Scoped
   // to the tab via sessionStorage — never leaves the concierge session.
@@ -404,8 +406,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
   if (!loading && !hasGlb && !hasSwatches) {
     return (
       <div className="mt-2 rounded-md border border-border/60 bg-background/40 px-2 py-1.5 font-body text-[10px] text-muted-foreground">
-        No 3D model or finish swatches on file for this piece.
-        {error && <span className="ml-1 text-destructive">({error})</span>}
+        <FrenchText text={"No 3D model or finish swatches on file for this piece."} />{error && <span className="ml-1 text-destructive">({error})</span>}
       </div>
     );
   }
@@ -516,8 +517,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
               onClick={() => setSelected(null)}
               className="font-body text-[9px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
             >
-              Reset
-            </button>
+              <FrenchText text={"Reset"} /></button>
           )}
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5 scrollbar-none">
@@ -589,8 +589,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
             className="flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
           >
             <RotateCcw size={10} />
-            Reset finishes
-          </button>
+            <FrenchText text={"Reset finishes"} /></button>
         </div>
       )}
       {hasGlb && (
@@ -598,7 +597,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
           {hasGlbVariantChoices && (
             <div>
               <div className="mb-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">
-                Size ({glbVariants.length})
+                <FrenchText text={"Size ("} />{glbVariants.length})
               </div>
               <div className="flex flex-wrap gap-1">
                 {glbVariants.map((v) => {
@@ -640,7 +639,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
             <div>
               <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="font-display text-[9px] uppercase tracking-widest text-muted-foreground">
-                  Finish Combinations ({combinations.length})
+                  <FrenchText text={"Finish Combinations ("} />{combinations.length})
                 </span>
                 {(selectedBaseId || selectedTopId) && (
                   <button
@@ -648,8 +647,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                     onClick={() => { setSelectedBaseId(null); setSelectedTopId(null); }}
                     className="font-body text-[9px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    Reset
-                  </button>
+                    <FrenchText text={"Reset"} /></button>
                 )}
               </div>
               <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5 scrollbar-none">
@@ -731,47 +729,46 @@ export function PickAssetDrawer({ pickId, title }: Props) {
           {canDraft && (
             <div className="mt-1 rounded-md border border-border/60 bg-background/60 px-2.5 py-2 space-y-1">
               <div className="font-display text-[9px] uppercase tracking-widest text-muted-foreground">
-                Current Selection
-              </div>
+                <FrenchText text={"Current Selection"} /></div>
               <dl className="grid grid-cols-[auto,1fr] gap-x-2 gap-y-0.5 font-body text-[10px] leading-tight text-foreground">
-                <dt className="text-muted-foreground">SKU</dt>
-                <dd className="tabular-nums">MA-{pickId.replace(/-/g, "").slice(0, 8).toUpperCase()}</dd>
+                <dt className="text-muted-foreground"><FrenchText text={"SKU"} /></dt>
+                <dd className="tabular-nums"><FrenchText text={"MA-"} />{pickId.replace(/-/g, "").slice(0, 8).toUpperCase()}</dd>
                 {woodLabel && (
                   <>
-                    <dt className="text-muted-foreground">Frame</dt>
+                    <dt className="text-muted-foreground"><FrenchText text={"Frame"} /></dt>
                     <dd className="break-words">{woodLabel}</dd>
                   </>
                 )}
                 {fabricLabel && (
                   <>
-                    <dt className="text-muted-foreground">Seating</dt>
+                    <dt className="text-muted-foreground"><FrenchText text={"Seating"} /></dt>
                     <dd className="break-words">{fabricLabel}</dd>
                   </>
                 )}
                 <dt className="text-muted-foreground">
-                  Trade Price{tradeMeta.currency ? ` (${tradeMeta.currency})` : ""}
+                  <FrenchText text={"Trade Price"} />{tradeMeta.currency ? ` (${tradeMeta.currency})` : ""}
                 </dt>
                 <dd>
                   {livePriceCents
-                    ? `${isFromPrice ? "From " : ""}${
+                    ? `${isFromPrice ? frenchCopy("From ") : ""}${
                         tradeMeta.currency === "USD" ? "$" :
                         tradeMeta.currency === "GBP" ? "£" :
                         tradeMeta.currency === "SGD" ? "S$" : "€"
                       }${(livePriceCents / 100).toLocaleString()}`
-                    : "Price upon Request"}
+                    : frenchCopy("Price upon Request")}
                 </dd>
-                <dt className="text-muted-foreground">Lead Time</dt>
+                <dt className="text-muted-foreground"><FrenchText text={"Lead Time"} /></dt>
                 <dd>{tradeMeta.leadTime || "—"}</dd>
                 {projectName && !editingProject && (
                   <>
-                    <dt className="text-muted-foreground">Project</dt>
+                    <dt className="text-muted-foreground"><FrenchText text={"Project"} /></dt>
                     <dd className="flex items-center gap-1 break-words">
                       <span className="truncate">{projectName}</span>
                       <button
                         type="button"
                         onClick={() => { setProjectDraft(projectName); setEditingProject(true); }}
                         className="text-muted-foreground/70 hover:text-foreground shrink-0"
-                        aria-label="Rename project"
+                        aria-label={frenchCopy("Rename project")}
                       >
                         <Pencil size={9} />
                       </button>
@@ -792,15 +789,15 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                 >
                   <label className="font-body text-[10px] text-muted-foreground block">
                     {editingProject
-                      ? "Rename this project folder"
-                      : "Save this to a project — what name or client folder?"}
+                      ? frenchCopy("Rename this project folder")
+                      : frenchCopy("Save this to a project — what name or client folder?")}
                   </label>
                   <div className="flex gap-1">
                     <input
                       type="text"
                       value={projectDraft}
                       onChange={(e) => setProjectDraft(e.target.value)}
-                      placeholder="e.g. Apt 4B"
+                      placeholder={frenchCopy("e.g. Apt 4B")}
                       autoFocus={editingProject}
                       className="flex-1 rounded-md border border-border bg-background px-2 py-1 font-body text-[11px] focus:outline-hidden focus:ring-1 focus:ring-foreground/30"
                     />
@@ -819,8 +816,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                         }}
                         className="rounded-md border border-border bg-background px-2 py-1 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
                       >
-                        Skip
-                      </button>
+                        <FrenchText text={"Skip"} /></button>
                     )}
                     {editingProject && (
                       <button
@@ -828,8 +824,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                         onClick={() => setEditingProject(false)}
                         className="rounded-md border border-border bg-background px-2 py-1 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
                       >
-                        Cancel
-                      </button>
+                        <FrenchText text={"Cancel"} /></button>
                     )}
                   </div>
                 </form>
@@ -860,8 +855,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-md border border-foreground/30 bg-foreground text-background px-2.5 py-1.5 font-body text-[10px] uppercase tracking-widest hover:bg-foreground/90 transition-colors"
               >
                 <FileText size={11} />
-                Generate Tearsheet
-              </Link>
+                <FrenchText text={"Generate Tearsheet"} /></Link>
             ) : (
               <button
                 type="button"
@@ -873,7 +867,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                 ) : (
                   <FileText size={11} />
                 )}
-                {loading ? "Loading finishes…" : "Generate Tearsheet"}
+                {loading ? frenchCopy("Loading finishes…") : frenchCopy("Generate Tearsheet")}
               </button>
             )}
             {canDraft && tradeMeta.tradeProductId ? (
@@ -887,8 +881,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                   className="flex-1 flex items-center justify-center gap-1.5 rounded-md border border-foreground/30 bg-background text-foreground px-2.5 py-1.5 font-body text-[10px] uppercase tracking-widest hover:bg-foreground/5 transition-colors"
                 >
                   <FolderPlus size={11} />
-                  Add to Project Board
-                </button>
+                  <FrenchText text={"Add to Project Board"} /></button>
               </AddToProjectPopover>
             ) : (
               <button
@@ -897,8 +890,7 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-md border border-foreground/30 bg-background text-foreground px-2.5 py-1.5 font-body text-[10px] uppercase tracking-widest opacity-50 cursor-not-allowed transition-colors"
               >
                 <FolderPlus size={11} />
-                Add to Project Board
-              </button>
+                <FrenchText text={"Add to Project Board"} /></button>
             )}
           </div>
           {tradeMeta.tradeProductId && (
@@ -917,11 +909,10 @@ export function PickAssetDrawer({ pickId, title }: Props) {
                 return `/trade/products/${tradeMeta.tradeProductId}${qs ? `?${qs}` : ""}`;
               })()}
               className="mt-1 flex items-center justify-center gap-1.5 rounded-md border border-border/60 bg-background/60 text-foreground px-2.5 py-1.5 font-body text-[10px] uppercase tracking-widest hover:bg-foreground/5 transition-colors"
-              title="Open the full product page with live pricing for the selected finishes"
+              title={frenchCopy("Open the full product page with live pricing for the selected finishes")}
             >
               <ExternalLink size={11} />
-              View on Product Page
-            </Link>
+              <FrenchText text={"View on Product Page"} /></Link>
           )}
         </>
       )}

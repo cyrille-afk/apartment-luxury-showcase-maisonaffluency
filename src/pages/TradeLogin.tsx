@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,6 +23,7 @@ const GoogleGlyph = ({ className }: { className?: string }) => (
 );
 
 const TradeLogin = () => {
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [identifier, setIdentifier] = useState("");
@@ -156,7 +158,7 @@ const TradeLogin = () => {
       }
       clearGoogleAttempt();
       setGoogleSucceeded(true);
-      toast({ title: "Google sign-in succeeded", description: "Opening your requested page." });
+      toast({ title: frenchCopy("Google sign-in succeeded"), description: frenchCopy("Opening your requested page.") });
       navigate(getReturnPath());
     } catch (err) {
       clearGoogleAttempt();
@@ -174,12 +176,11 @@ const TradeLogin = () => {
       <header className="flex items-start justify-between px-6 pt-6 md:px-10 md:pt-8">
         <Link to="/" className="inline-flex min-h-10 items-center">
           <span className="font-brand text-[1.4rem] font-bold tracking-widest text-foreground">
-            Maison Affluency
-          </span>
+            <FrenchText text={"Maison Affluency"} /></span>
         </Link>
         <Link
           to="/"
-          aria-label="Close"
+          aria-label={frenchCopy("Close")}
           className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground hover:opacity-60 transition-opacity -mr-2"
         >
           <X className="w-6 h-6" strokeWidth={1} />
@@ -190,8 +191,7 @@ const TradeLogin = () => {
       <div className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md">
           <h1 className="font-display text-xl md:text-2xl text-foreground tracking-[0.12em] uppercase text-center mb-12">
-            Trade Program Sign In
-          </h1>
+            <FrenchText text={"Trade Program Sign In"} /></h1>
 
           <div className="mb-6"><MobileTradeTourNotice /></div>
           <form onSubmit={handleLogin} aria-busy={loading} className="space-y-5">
@@ -201,10 +201,10 @@ const TradeLogin = () => {
               autoComplete="off"
               inputMode="email"
               required
-              aria-label="Trade ID or Email Address"
+              aria-label={frenchCopy("Trade ID or Email Address")}
               disabled={loading || googleLoading || loginSucceeded}
               aria-describedby={loginError ? "credential-sign-in-status" : undefined}
-              placeholder="Trade ID or Email Address"
+              placeholder={frenchCopy("Trade ID or Email Address")}
               value={identifier}
               onChange={(e) => { setIdentifier(e.target.value); setLoginError(null); }}
               className="w-full border border-border bg-transparent px-4 py-3.5 font-body text-sm text-foreground placeholder:text-muted-foreground/70 outline-hidden focus:border-foreground transition-colors rounded-none"
@@ -215,10 +215,10 @@ const TradeLogin = () => {
                 name="password"
                 autoComplete="new-password"
                 required
-                aria-label="Password"
+                aria-label={frenchCopy("Password")}
                 disabled={loading || googleLoading || loginSucceeded}
                 aria-describedby={loginError ? "credential-sign-in-status" : undefined}
-                placeholder="Password"
+                placeholder={frenchCopy("Password")}
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setLoginError(null); }}
                 className="w-full border border-border bg-transparent px-4 py-3.5 pr-12 font-body text-sm text-foreground placeholder:text-muted-foreground/70 outline-hidden focus:border-foreground transition-colors rounded-none"
@@ -229,7 +229,7 @@ const TradeLogin = () => {
               <Button variant="ghost" size="icon"
                 type="button"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? frenchCopy("Hide password") : frenchCopy("Show password")}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
@@ -246,7 +246,7 @@ const TradeLogin = () => {
               className="w-full h-14 mt-2 bg-foreground text-background font-body text-xs uppercase tracking-[0.3em] rounded-none hover:bg-foreground/90 transition-opacity disabled:opacity-70"
             >
               {loading ? <Loader2 className="motion-safe:animate-spin" aria-hidden="true" /> : loginSucceeded ? <CircleCheck aria-hidden="true" /> : null}
-              {loginSucceeded ? "Signed In" : loading ? "Signing In" : "Sign In"}
+              {loginSucceeded ? frenchCopy("Signed In") : loading ? frenchCopy("Signing In") : frenchCopy("Sign In")}
             </Button>
           </form>
 
@@ -256,15 +256,15 @@ const TradeLogin = () => {
                 className={`border-l-2 pl-4 py-1 ${loginError ? "border-destructive text-destructive" : "border-primary text-foreground"}`}>
                 <p className="font-display text-base flex items-center gap-2">
                   {loginError ? <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" /> : loginSucceeded ? <CircleCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> : null}
-                  {loginError ? "Unable to sign in" : loginSucceeded ? "Welcome back" : "Signing you in"}
+                  {loginError ? frenchCopy("Unable to sign in") : loginSucceeded ? frenchCopy("Welcome back") : frenchCopy("Signing you in")}
                 </p>
                 <p className="mt-1 font-body text-xs leading-relaxed text-muted-foreground">
-                  {loginError || (loginSucceeded ? "Your sign-in is confirmed. Opening your requested page." : "Checking your account securely…")}
+                  {loginError || (loginSucceeded ? frenchCopy("Your sign-in is confirmed. Opening your requested page.") : frenchCopy("Checking your account securely…"))}
                 </p>
               </div>
             )}
           </div>
-          <div className="flex items-center gap-4" aria-hidden="true"><span className="h-px flex-1 bg-border" /><span className="font-body text-xs text-muted-foreground">or</span><span className="h-px flex-1 bg-border" /></div>
+          <div className="flex items-center gap-4" aria-hidden="true"><span className="h-px flex-1 bg-border" /><span className="font-body text-xs text-muted-foreground"><FrenchText text={"or"} /></span><span className="h-px flex-1 bg-border" /></div>
 
           {/* Google sign-in — quiet, outlined, monochrome */}
           <Button variant="outline"
@@ -274,7 +274,7 @@ const TradeLogin = () => {
             className="mt-5 h-14 w-full border border-foreground/30 bg-transparent text-foreground font-body text-xs uppercase tracking-[0.3em] rounded-none hover:border-foreground hover:bg-muted transition-colors disabled:opacity-70 gap-3"
           >
             {googleLoading ? <Loader2 className="motion-safe:animate-spin" aria-hidden="true" /> : <GoogleGlyph className="w-4 h-4 text-foreground/80" />}
-            {googleLoading ? "Connecting" : "Continue with Google"}
+            {googleLoading ? frenchCopy("Connecting") : frenchCopy("Continue with Google")}
           </Button>
           <GoogleAccessNotice showAccessRequest showApplyLink={false} />
 
@@ -287,12 +287,12 @@ const TradeLogin = () => {
                 {googleLoading ? <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
                   : googleSucceeded ? <CircleCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     : <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                <span>{googleLoading ? "Google sign-in in progress" : googleSucceeded ? "Google sign-in succeeded" : "Google sign-in failed"}</span>
+                <span>{googleLoading ? frenchCopy("Google sign-in in progress") : googleSucceeded ? frenchCopy("Google sign-in succeeded") : frenchCopy("Google sign-in failed")}</span>
               </div>
               <p className="mt-1.5 font-body text-xs leading-relaxed text-muted-foreground">
-                {googleLoading ? "Waiting for Google sign-in to complete. Finish signing in in the Google window."
-                  : googleSucceeded ? "Opening your requested page."
-                    : "Google sign-in didn’t complete. Try again, or use your approved account’s email and password."}
+                {googleLoading ? frenchCopy("Waiting for Google sign-in to complete. Finish signing in in the Google window.")
+                  : googleSucceeded ? frenchCopy("Opening your requested page.")
+                    : frenchCopy("Google sign-in didn’t complete. Try again, or use your approved account’s email and password.")}
               </p>
               {!googleLoading && !googleSucceeded && <>
               <Button
@@ -302,7 +302,7 @@ const TradeLogin = () => {
                 disabled={googleLoading}
                 className="mt-3 w-full rounded-none font-body text-xs uppercase tracking-[0.2em]"
               >
-                {googleLoading ? "Retrying" : "Retry Google sign-in"}
+                {googleLoading ? frenchCopy("Retrying") : frenchCopy("Retry Google sign-in")}
               </Button>
               <Button variant="link" type="button" className="mt-2 h-auto px-0 text-foreground"
                 onClick={() => {
@@ -312,8 +312,7 @@ const TradeLogin = () => {
                   setGoogleError(null);
                   document.querySelector<HTMLInputElement>('input[name="identifier"]')?.focus();
                 }}>
-                Use email and password
-              </Button>
+                <FrenchText text={"Use email and password"} /></Button>
               </>}
             </div>
           )}
@@ -325,8 +324,7 @@ const TradeLogin = () => {
                 to="/trade-program?intent=apply"
                 className="font-body text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
               >
-                Don’t have an account? Apply for the Trade Program.
-              </Link>
+                <FrenchText text={"Don’t have an account? Apply for the Trade Program."} /></Link>
             </p>
             <p>
               <button
@@ -334,16 +332,14 @@ const TradeLogin = () => {
                 onClick={() => setShowForgot(true)}
                 className="font-body text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
               >
-                Forgot Password?
-              </button>
+                <FrenchText text={"Forgot Password?"} /></button>
             </p>
             <p>
               <Link
                 to="/trade-faq"
                 className="font-body text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
               >
-                Trade FAQ
-              </Link>
+                <FrenchText text={"Trade FAQ"} /></Link>
             </p>
           </div>
 
@@ -354,10 +350,9 @@ const TradeLogin = () => {
       {showForgot && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4" onClick={() => setShowForgot(false)}>
           <div className="bg-background border border-border p-8 w-full max-w-sm shadow-lg" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-display text-lg text-foreground tracking-wide mb-2">Reset Password</h2>
+            <h2 className="font-display text-lg text-foreground tracking-wide mb-2"><FrenchText text={"Reset Password"} /></h2>
             <p className="font-body text-xs text-muted-foreground mb-6">
-              Enter your email and we'll send you a link to reset your password.
-            </p>
+              <FrenchText text={"Enter your email and we'll send you a link to reset your password."} /></p>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -368,10 +363,10 @@ const TradeLogin = () => {
                 });
                 setResetLoading(false);
                 if (error) {
-                  toast({ title: "Error", description: error.message, variant: "destructive" });
+                  toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
                   return;
                 }
-                toast({ title: "Check your email", description: "We've sent you a password reset link." });
+                toast({ title: frenchCopy("Check your email"), description: frenchCopy("We've sent you a password reset link.") });
                 setShowForgot(false);
               }}
               className="space-y-5"
@@ -379,7 +374,7 @@ const TradeLogin = () => {
               <input
                 type="email"
                 required
-                placeholder="Email Address"
+                placeholder={frenchCopy("Email Address")}
                 value={resetEmail}
                 onChange={(e) => setResetEmail(e.target.value)}
                 className="w-full border border-border bg-transparent px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground/70 outline-hidden focus:border-foreground transition-colors rounded-none"
@@ -389,7 +384,7 @@ const TradeLogin = () => {
                 disabled={resetLoading}
                 className="w-full py-3.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.3em] rounded-none hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {resetLoading ? "Sending" : "Send Reset Link"}
+                {resetLoading ? frenchCopy("Sending") : frenchCopy("Send Reset Link")}
               </button>
             </form>
           </div>

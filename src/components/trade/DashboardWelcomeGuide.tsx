@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ArrowUpRight, ChevronDown, X } from "lucide-react";
@@ -21,6 +22,7 @@ const FEATURES = [
  * Felix tour has been finished or skipped, and stays hidden once dismissed.
  */
 export const DashboardWelcomeGuide = () => {
+  const frenchCopy = useFrenchCopy();
   const [eligible, setEligible] = useState<boolean | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -52,7 +54,7 @@ export const DashboardWelcomeGuide = () => {
 
   return (
     <aside
-      aria-label="Welcome guide"
+      aria-label={frenchCopy("Welcome guide")}
       className="mb-8 md:mb-12 border-b border-border"
     >
       <div className="flex items-center justify-between gap-4 py-4">
@@ -65,12 +67,10 @@ export const DashboardWelcomeGuide = () => {
         >
           <span className="min-w-0 truncate font-body text-sm md:text-[15px]">
             <span className="trade-micro-label uppercase tracking-[0.2em] text-muted-foreground">
-              Getting Started
-            </span>
+              <FrenchText text={"Getting Started"} /></span>
             <span aria-hidden className="mx-2 text-muted-foreground/60">—</span>
             <span className="text-foreground transition-colors group-hover:text-[hsl(var(--felix-bronze-ink))]">
-              View Dashboard Guide
-            </span>
+              <FrenchText text={"View Dashboard Guide"} /></span>
           </span>
           <ChevronDown
             aria-hidden
@@ -80,7 +80,7 @@ export const DashboardWelcomeGuide = () => {
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss welcome guide"
+          aria-label={frenchCopy("Dismiss welcome guide")}
           className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
         >
           <X aria-hidden className="h-3.5 w-3.5" />

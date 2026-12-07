@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, FilePlus2 } from "lucide-react";
 import { useUserBoards } from "@/hooks/useUserBoards";
@@ -17,6 +18,7 @@ interface Props {
  * Designed to fit inside the concierge chat panel (380px wide).
  */
 export function BoardPicker({ value, onChange, onCreateNew, disabled }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -59,13 +61,13 @@ export function BoardPicker({ value, onChange, onCreateNew, disabled }: Props) {
       >
         <span className="flex-1 min-w-0">
           <span className="block font-display text-sm text-foreground truncate">
-            {selected ? selected.title : "Select a tearsheet…"}
+            {selected ? selected.title : frenchCopy("Select a tearsheet…")}
           </span>
           {selected && (
             <span className="block font-body text-[10px] text-muted-foreground truncate">
-              {selected.item_count} {selected.item_count === 1 ? "piece" : "pieces"}
+              {selected.item_count} {selected.item_count === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
               {selected.client_name ? ` · ${selected.client_name}` : ""}
-              {selected.status === "draft" ? " · Draft" : ""}
+              {selected.status === "draft" ? frenchCopy(" · Draft") : ""}
             </span>
           )}
         </span>
@@ -80,18 +82,18 @@ export function BoardPicker({ value, onChange, onCreateNew, disabled }: Props) {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search tearsheets…"
+              placeholder={frenchCopy("Search tearsheets…")}
               className="flex-1 bg-transparent font-body text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden"
             />
           </div>
 
           <ul className="max-h-56 overflow-y-auto">
             {loading && (
-              <li className="px-2.5 py-2 font-body text-[11px] text-muted-foreground">Loading…</li>
+              <li className="px-2.5 py-2 font-body text-[11px] text-muted-foreground"><FrenchText text={"Loading…"} /></li>
             )}
             {!loading && filtered.length === 0 && (
               <li className="px-2.5 py-2 font-body text-[11px] text-muted-foreground">
-                {query ? "No matches" : "No tearsheets yet"}
+                {query ? frenchCopy("No matches") : frenchCopy("No tearsheets yet")}
               </li>
             )}
             {!loading && filtered.map((b) => {
@@ -113,9 +115,9 @@ export function BoardPicker({ value, onChange, onCreateNew, disabled }: Props) {
                     <span className="flex-1 min-w-0">
                       <span className="block font-display text-xs text-foreground truncate">{b.title}</span>
                       <span className="block font-body text-[10px] text-muted-foreground truncate">
-                        {b.item_count} {b.item_count === 1 ? "piece" : "pieces"}
+                        {b.item_count} {b.item_count === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
                         {b.client_name ? ` · ${b.client_name}` : ""}
-                        {b.status === "draft" ? " · Draft" : ""}
+                        {b.status === "draft" ? frenchCopy(" · Draft") : ""}
                       </span>
                     </span>
                   </button>
@@ -135,8 +137,7 @@ export function BoardPicker({ value, onChange, onCreateNew, disabled }: Props) {
               className="flex w-full items-center gap-1.5 border-t border-border px-2.5 py-2 font-body text-[11px] uppercase tracking-widest text-accent hover:bg-accent/5 transition-colors"
             >
               <FilePlus2 className="h-3 w-3" />
-              Create new instead
-            </button>
+              <FrenchText text={"Create new instead"} /></button>
           )}
         </div>
       )}

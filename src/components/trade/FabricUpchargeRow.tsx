@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useMemo } from "react";
 import { Scissors, X } from "lucide-react";
 import {
@@ -45,6 +46,7 @@ export default function FabricUpchargeRow({
   canEdit,
   onChange,
 }: FabricUpchargeRowProps) {
+  const frenchCopy = useFrenchCopy();
   const fabricOptions = useMemo(
     () => options.filter((f) => f.price_per_lm_cents && f.price_per_lm_cents > 0),
     [options],
@@ -108,15 +110,14 @@ export default function FabricUpchargeRow({
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 rounded border border-primary/20 bg-primary/[0.03] px-2 py-1">
         <Scissors className="h-2.5 w-2.5 text-primary/70 shrink-0" />
         <span className="font-body text-[10px] md:text-[11px] text-foreground">
-          <span className="text-muted-foreground">Fabric:</span>{" "}
+          <span className="text-muted-foreground"><FrenchText text={"Fabric:"} /></span>{" "}
           <span className="font-medium">{current.name}</span>
-          {current.tier && <span className="text-muted-foreground"> · CAT {current.tier}</span>}
+          {current.tier && <span className="text-muted-foreground"> <FrenchText text={" · CAT "} />{current.tier}</span>}
           {current.price_per_lm_cents && (
             <span className="text-muted-foreground">
               {" · "}
               {ccySym(current.currency || "EUR")}
-              {(current.price_per_lm_cents / 100).toLocaleString(undefined, { maximumFractionDigits: 0 })}/lm
-            </span>
+              {(current.price_per_lm_cents / 100).toLocaleString(undefined, { maximumFractionDigits: 0 })}<FrenchText text={"/lm"} /></span>
           )}
         </span>
         <span className="text-muted-foreground text-[10px]">×</span>
@@ -153,7 +154,7 @@ export default function FabricUpchargeRow({
           <button
             onClick={clear}
             className="p-0.5 text-muted-foreground hover:text-destructive"
-            title="Remove fabric"
+            title={frenchCopy("Remove fabric")}
           >
             <X className="h-3 w-3" />
           </button>
@@ -172,15 +173,13 @@ export default function FabricUpchargeRow({
           onClick={() => setPickerOpen(true)}
           className="inline-flex items-center gap-1 font-body text-[10px] text-primary/80 hover:text-primary"
         >
-          <Scissors className="h-3 w-3" /> Add fabric upcharge
-        </button>
+          <Scissors className="h-3 w-3" /> <FrenchText text={" Add fabric upcharge"} /></button>
       ) : (
         <div className="rounded border border-primary/30 bg-primary/[0.03] p-2 space-y-1">
           <div className="flex items-center justify-between">
             <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-              Select fabric — {fabricOptions.length} available
-              {comMetersDefault && (
-                <span className="text-foreground/70"> · default {comMetersDefault} m</span>
+              <FrenchText text={"Select fabric — "} />{fabricOptions.length} <FrenchText text={" available"} />{comMetersDefault && (
+                <span className="text-foreground/70"> <FrenchText text={" · default "} />{comMetersDefault} m</span>
               )}
             </span>
             <button onClick={() => setPickerOpen(false)} className="p-0.5 text-muted-foreground hover:text-foreground">

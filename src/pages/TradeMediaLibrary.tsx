@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useMemo } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,6 +47,8 @@ function fileIcon(mime: string) {
 }
 
 export default function TradeMediaLibrary() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin } = useAuth();
   const { toast } = useToast();
   const [files, setFiles] = useState<StorageFile[]>([]);
@@ -103,16 +107,16 @@ export default function TradeMediaLibrary() {
 
   const handleCopy = (url: string) => {
     navigator.clipboard.writeText(url);
-    toast({ title: "URL copied to clipboard" });
+    toast({ title: frenchCopy("URL copied to clipboard") });
   };
 
   const handleDelete = async (file: StorageFile) => {
     setDeleting(file.fullPath);
     const { error } = await supabase.storage.from(BUCKET).remove([file.fullPath]);
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "File deleted" });
+      toast({ title: frenchCopy("File deleted") });
       setFiles((prev) => prev.filter((f) => f.fullPath !== file.fullPath));
     }
     setDeleting(null);
@@ -126,31 +130,30 @@ export default function TradeMediaLibrary() {
   const isPdf = (mime: string) => mime?.includes("pdf");
 
   if (!isAdmin) {
-    return <p className="p-8 font-body text-sm text-muted-foreground">Admin access required.</p>;
+    return <p className="p-8 font-body text-sm text-muted-foreground"><FrenchText text={"Admin access required."} /></p>;
   }
 
   return (
     <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Media Library</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Media Library"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            {allFiles.length} file{allFiles.length !== 1 ? "s" : ""} across all folders ({curatorPickFiles.length} curator picks)
-          </p>
+            {allFiles.length} <FrenchText text={" file"} />{allFiles.length !== 1 ? "s" : ""} <FrenchText text={" across all folders ("} />{curatorPickFiles.length} <FrenchText text={" curator picks)"} /></p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center border border-border rounded-md overflow-hidden">
             <button
               onClick={() => setViewMode("grid")}
               className={`p-2 transition-colors ${viewMode === "grid" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-              title="Grid view"
+              title={frenchCopy("Grid view")}
             >
               <Grid className="h-4 w-4" />
             </button>
             <button
               onClick={() => setViewMode("list")}
               className={`p-2 transition-colors ${viewMode === "list" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-              title="List view"
+              title={frenchCopy("List view")}
             >
               <List className="h-4 w-4" />
             </button>
@@ -174,8 +177,7 @@ export default function TradeMediaLibrary() {
             filterFolder === "all" ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-muted/80"
           }`}
         >
-          All
-        </button>
+          <FrenchText text={"All"} /></button>
         {[...FOLDERS, VIRTUAL_FOLDER_CURATOR].map((f) => (
           <button
             key={f}
@@ -184,7 +186,7 @@ export default function TradeMediaLibrary() {
               filterFolder === f ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
-            {f === VIRTUAL_FOLDER_CURATOR ? `curator picks (${curatorPickFiles.length})` : f}
+            {f === VIRTUAL_FOLDER_CURATOR ? frenchTemplate("curator picks (__MA_VALUE_0__)", [curatorPickFiles.length]) : f}
           </button>
         ))}
       </div>
@@ -192,7 +194,7 @@ export default function TradeMediaLibrary() {
       {loading ? (
         <PageLoader />
       ) : filtered.length === 0 ? (
-        <p className="py-12 text-center font-body text-sm text-muted-foreground">No files found.</p>
+        <p className="py-12 text-center font-body text-sm text-muted-foreground"><FrenchText text={"No files found."} /></p>
       ) : viewMode === "grid" ? (
         /* ── Grid View ── */
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -216,12 +218,12 @@ export default function TradeMediaLibrary() {
                 ) : isPdf(file.mimeType) ? (
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <FileText className="h-10 w-10" />
-                    <span className="font-body text-[10px] uppercase tracking-wider">PDF</span>
+                    <span className="font-body text-[10px] uppercase tracking-wider"><FrenchText text={"PDF"} /></span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <File className="h-10 w-10" />
-                    <span className="font-body text-[10px] uppercase tracking-wider">{file.mimeType?.split("/")[1] || "File"}</span>
+                    <span className="font-body text-[10px] uppercase tracking-wider">{file.mimeType?.split("/")[1] || frenchCopy("File")}</span>
                   </div>
                 )}
                 {/* Hover overlay */}
@@ -239,10 +241,10 @@ export default function TradeMediaLibrary() {
                   <span className="font-body text-[10px] text-muted-foreground">{file.folder} · {formatBytes(file.size)}</span>
                 </div>
                 <div className="flex items-center gap-1 pt-0.5">
-                  <Button variant="ghost" size="icon" className="h-7 w-7" title="Copy URL" onClick={() => handleCopy(file.publicUrl)}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7" title={frenchCopy("Copy URL")} onClick={() => handleCopy(file.publicUrl)}>
                     <Copy className="h-3 w-3" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" title="Open" asChild>
+                  <Button variant="ghost" size="icon" className="h-7 w-7" title={frenchCopy("Open")} asChild>
                     <a href={file.publicUrl} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-3 w-3" />
                     </a>
@@ -252,7 +254,7 @@ export default function TradeMediaLibrary() {
                       variant="ghost"
                       size="icon"
                       className="h-7 w-7 text-destructive hover:text-destructive"
-                      title="Delete"
+                      title={frenchCopy("Delete")}
                       disabled={deleting === file.fullPath}
                       onClick={() => setConfirmDelete(file)}
                     >
@@ -270,12 +272,12 @@ export default function TradeMediaLibrary() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">Preview</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead className="hidden md:table-cell">Folder</TableHead>
-                <TableHead className="hidden sm:table-cell">Size</TableHead>
-                <TableHead className="hidden lg:table-cell">Uploaded</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-16"><FrenchText text={"Preview"} /></TableHead>
+                <TableHead><FrenchText text={"Name"} /></TableHead>
+                <TableHead className="hidden md:table-cell"><FrenchText text={"Folder"} /></TableHead>
+                <TableHead className="hidden sm:table-cell"><FrenchText text={"Size"} /></TableHead>
+                <TableHead className="hidden lg:table-cell"><FrenchText text={"Uploaded"} /></TableHead>
+                <TableHead className="text-right"><FrenchText text={"Actions"} /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -304,10 +306,10 @@ export default function TradeMediaLibrary() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" title="Copy URL" onClick={() => handleCopy(file.publicUrl)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" title={frenchCopy("Copy URL")} onClick={() => handleCopy(file.publicUrl)}>
                         <Copy className="h-3.5 w-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" title="Open in new tab" asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" title={frenchCopy("Open in new tab")} asChild>
                         <a href={file.publicUrl} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
@@ -317,7 +319,7 @@ export default function TradeMediaLibrary() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-destructive hover:text-destructive"
-                          title="Delete"
+                          title={frenchCopy("Delete")}
                           disabled={deleting === file.fullPath}
                           onClick={() => setConfirmDelete(file)}
                         >
@@ -343,11 +345,11 @@ export default function TradeMediaLibrary() {
                 <p className="font-body text-[10px] text-muted-foreground">{preview.folder} · {formatBytes(preview.size)} · {preview.createdAt ? new Date(preview.createdAt).toLocaleDateString() : ""}</p>
               </div>
               <div className="flex items-center gap-1 ml-4">
-                <Button variant="ghost" size="icon" className="h-8 w-8" title="Copy URL" onClick={() => handleCopy(preview.publicUrl)}>
+                <Button variant="ghost" size="icon" className="h-8 w-8" title={frenchCopy("Copy URL")} onClick={() => handleCopy(preview.publicUrl)}>
                   <Copy className="h-3.5 w-3.5" />
                 </Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-                  <a href={preview.publicUrl} target="_blank" rel="noopener noreferrer" title="Open in new tab">
+                  <a href={preview.publicUrl} target="_blank" rel="noopener noreferrer" title={frenchCopy("Open in new tab")}>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </Button>
@@ -364,9 +366,9 @@ export default function TradeMediaLibrary() {
               ) : (
                 <div className="py-20 flex flex-col items-center gap-3 text-muted-foreground">
                   <File className="h-16 w-16" />
-                  <p className="font-body text-sm">Preview not available</p>
+                  <p className="font-body text-sm"><FrenchText text={"Preview not available"} /></p>
                   <Button variant="outline" size="sm" asChild>
-                    <a href={preview.publicUrl} target="_blank" rel="noopener noreferrer">Download file</a>
+                    <a href={preview.publicUrl} target="_blank" rel="noopener noreferrer"><FrenchText text={"Download file"} /></a>
                   </Button>
                 </div>
               )}
@@ -381,8 +383,7 @@ export default function TradeMediaLibrary() {
                   onClick={(e) => (e.target as HTMLInputElement).select()}
                 />
                 <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px]" onClick={() => handleCopy(preview.publicUrl)}>
-                  Copy
-                </Button>
+                  <FrenchText text={"Copy"} /></Button>
               </div>
             </div>
           </div>
@@ -393,19 +394,17 @@ export default function TradeMediaLibrary() {
       <AlertDialog open={!!confirmDelete} onOpenChange={() => setConfirmDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete file</AlertDialogTitle>
+            <AlertDialogTitle><FrenchText text={"Delete file"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong>{confirmDelete?.name}</strong>? This action cannot be undone.
-            </AlertDialogDescription>
+              <FrenchText text={"Are you sure you want to delete "} /><strong>{confirmDelete?.name}</strong><FrenchText text={"? This action cannot be undone."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => confirmDelete && handleDelete(confirmDelete)}
             >
-              Delete
-            </AlertDialogAction>
+              <FrenchText text={"Delete"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

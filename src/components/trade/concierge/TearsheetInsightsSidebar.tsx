@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 // TearsheetInsightsSidebar
 //
 // Docked right-hand column that surfaces the Validate/Sync verdict and the
@@ -45,6 +47,8 @@ export function TearsheetInsightsSidebar({
   lockedItems, keptUnlockedItems, previewById,
   onDismissVerdict, onDismissDelta, onApplyRealignment, onFocusRow,
 }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [showApproved, setShowApproved] = useState(false);
   const [replDecisions, setReplDecisions] = useState<Record<string, "pending" | "accepted" | "rejected">>({});
   const [addDecisions, setAddDecisions] = useState<Record<string, "pending" | "accepted" | "rejected">>({});
@@ -118,13 +122,13 @@ export function TearsheetInsightsSidebar({
         "hidden lg:flex fixed z-[10001] bottom-6 right-[calc(1rem+560px+12px)] w-[340px]",
         "max-h-[calc(100vh-4rem)] flex-col rounded-2xl border border-border bg-background shadow-2xl overflow-hidden animate-fade-in",
       )}
-      aria-label="AI Insights"
+      aria-label={frenchCopy("AI Insights")}
       style={{ height: 600 }}
     >
       <header className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5 bg-muted/40">
         <div className="flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-accent" />
-          <span className="font-display text-[11px] uppercase tracking-widest text-foreground">AI Insights</span>
+          <span className="font-display text-[11px] uppercase tracking-widest text-foreground"><FrenchText text={"AI Insights"} /></span>
         </div>
       </header>
 
@@ -135,13 +139,13 @@ export function TearsheetInsightsSidebar({
             {verdictLoading && (
               <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/30 px-2 py-1.5">
                 <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
-                <span className="font-body text-[11px] text-muted-foreground">Validator reviewing edits…</span>
+                <span className="font-body text-[11px] text-muted-foreground"><FrenchText text={"Validator reviewing edits…"} /></span>
               </div>
             )}
             {deltaLoading && (
               <div className="flex items-center gap-2 rounded-md border border-accent/40 bg-accent/[0.04] px-2 py-1.5">
                 <Loader2 className="h-3 w-3 animate-spin text-accent" />
-                <span className="font-body text-[11px] text-accent">Re-aligner considering alternatives…</span>
+                <span className="font-body text-[11px] text-accent"><FrenchText text={"Re-aligner considering alternatives…"} /></span>
               </div>
             )}
           </div>
@@ -151,11 +155,11 @@ export function TearsheetInsightsSidebar({
         {verdict && !verdictLoading && (
           <section>
             <div className="flex items-center justify-between mb-1.5">
-              <h5 className="font-display text-[10px] uppercase tracking-widest text-foreground">Validation Log</h5>
+              <h5 className="font-display text-[10px] uppercase tracking-widest text-foreground"><FrenchText text={"Validation Log"} /></h5>
               <button
                 onClick={onDismissVerdict}
                 className="text-muted-foreground hover:text-foreground transition"
-                aria-label="Dismiss validation log"
+                aria-label={frenchCopy("Dismiss validation log")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -167,13 +171,13 @@ export function TearsheetInsightsSidebar({
 
             <div className="flex items-center gap-1.5 mb-2 text-[10px] font-body">
               {redCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 text-red-700 dark:text-red-200"><span className="h-1.5 w-1.5 rounded-full bg-red-500" />{redCount} critical</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 text-red-700 dark:text-red-200"><span className="h-1.5 w-1.5 rounded-full bg-red-500" />{redCount} <FrenchText text={" critical"} /></span>
               )}
               {yellowCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-amber-800 dark:text-amber-100"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{yellowCount} warning</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-amber-800 dark:text-amber-100"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{yellowCount} <FrenchText text={" warning"} /></span>
               )}
               {greenCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{greenCount} ok</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{greenCount} <FrenchText text={" ok"} /></span>
               )}
             </div>
 
@@ -191,7 +195,7 @@ export function TearsheetInsightsSidebar({
 
             {/* Per-row cards */}
             {rowsSorted.length === 0 ? (
-              <p className="font-body text-[11px] text-muted-foreground italic">No issues flagged.</p>
+              <p className="font-body text-[11px] text-muted-foreground italic"><FrenchText text={"No issues flagged."} /></p>
             ) : (
               <ul className="space-y-1.5">
                 {rowsSorted.map((row) => {
@@ -208,7 +212,7 @@ export function TearsheetInsightsSidebar({
                           row.status === "yellow" && "border-amber-500/40",
                           row.status === "green" && "border-emerald-500/30 opacity-80",
                         )}
-                        aria-label={`Scroll to ${pick?.title || "pick"}: ${row.reason}`}
+                        aria-label={frenchTemplate("Scroll to __MA_VALUE_0__: __MA_VALUE_1__", [pick?.title || frenchCopy("pick"), row.reason])}
                       >
                         <div className="flex items-start gap-1.5">
                           <span className={cn("mt-1 h-1.5 w-1.5 rounded-full shrink-0", sev.dot)} />
@@ -237,7 +241,7 @@ export function TearsheetInsightsSidebar({
                 onClick={() => setShowApproved((v) => !v)}
                 className="mt-2 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition"
               >
-                {showApproved ? "Hide approved" : `Show ${greenCount} approved`}
+                {showApproved ? frenchCopy("Hide approved") : frenchTemplate("Show __MA_VALUE_0__ approved", [greenCount])}
               </button>
             )}
           </section>
@@ -247,11 +251,11 @@ export function TearsheetInsightsSidebar({
         {delta && !deltaLoading && (
           <section>
             <div className="flex items-center justify-between mb-1.5">
-              <h5 className="font-display text-[10px] uppercase tracking-widest text-foreground">Realignment</h5>
+              <h5 className="font-display text-[10px] uppercase tracking-widest text-foreground"><FrenchText text={"Realignment"} /></h5>
               <button
                 onClick={onDismissDelta}
                 className="text-muted-foreground hover:text-foreground transition"
-                aria-label="Dismiss realignment"
+                aria-label={frenchCopy("Dismiss realignment")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -265,13 +269,12 @@ export function TearsheetInsightsSidebar({
               <div className="mb-2 rounded-md border border-accent/30 bg-accent/[0.04] px-2 py-1.5">
                 <div className="flex items-center gap-1.5 font-body text-[10px] uppercase tracking-widest text-accent">
                   <Lock className="h-2.5 w-2.5" />
-                  {lockedItems.length} locked · never changed
-                </div>
+                  {lockedItems.length} <FrenchText text={" locked · never changed"} /></div>
               </div>
             )}
 
             {delta.replacements.length === 0 && delta.additions.length === 0 && delta.removals.length === 0 ? (
-              <p className="font-body text-[11px] text-muted-foreground italic">Nothing to re-align.</p>
+              <p className="font-body text-[11px] text-muted-foreground italic"><FrenchText text={"Nothing to re-align."} /></p>
             ) : (
               <ul className="space-y-1.5">
                 {delta.replacements.map((r) => {
@@ -286,8 +289,7 @@ export function TearsheetInsightsSidebar({
                       )}
                     >
                       <div className="flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-sky-700 dark:text-sky-300 mb-1">
-                        <ArrowRight className="h-2.5 w-2.5" /> Replace
-                      </div>
+                        <ArrowRight className="h-2.5 w-2.5" /> <FrenchText text={" Replace"} /></div>
                       <button
                         type="button"
                         onClick={() => from && onFocusRow(from.id)}
@@ -324,8 +326,7 @@ export function TearsheetInsightsSidebar({
                       )}
                     >
                       <div className="flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-sky-700 dark:text-sky-300 mb-1">
-                        <Plus className="h-2.5 w-2.5" /> Add
-                      </div>
+                        <Plus className="h-2.5 w-2.5" /> <FrenchText text={" Add"} /></div>
                       <div className="flex items-center gap-2">
                         <Thumb src={to?.image_url ?? null} alt={to?.title || a.new_pick_id} />
                         <div className="min-w-0 flex-1 font-body text-[11px] text-foreground truncate">
@@ -352,8 +353,7 @@ export function TearsheetInsightsSidebar({
                       )}
                     >
                       <div className="flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-sky-700 dark:text-sky-300 mb-1">
-                        <Trash2 className="h-2.5 w-2.5" /> Remove
-                      </div>
+                        <Trash2 className="h-2.5 w-2.5" /> <FrenchText text={" Remove"} /></div>
                       <button
                         type="button"
                         onClick={() => from && onFocusRow(from.id)}
@@ -388,8 +388,7 @@ export function TearsheetInsightsSidebar({
             onClick={acceptAll}
             className="font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition"
           >
-            Accept all
-          </button>
+            <FrenchText text={"Accept all"} /></button>
           <button
             type="button"
             onClick={applyAll}
@@ -402,7 +401,7 @@ export function TearsheetInsightsSidebar({
             )}
           >
             <Check className="h-2.5 w-2.5" />
-            Apply {acceptedCount > 0 ? `(${acceptedCount})` : ""}
+            <FrenchText text={"Apply "} />{acceptedCount > 0 ? `(${acceptedCount})` : ""}
           </button>
         </footer>
       )}
@@ -432,8 +431,7 @@ function DecisionButtons({
             : "border-border text-muted-foreground hover:text-foreground",
         )}
       >
-        <Check className="h-2.5 w-2.5" /> Accept
-      </button>
+        <Check className="h-2.5 w-2.5" /> <FrenchText text={" Accept"} /></button>
       <button
         type="button"
         onClick={onReject}
@@ -444,8 +442,7 @@ function DecisionButtons({
             : "border-border text-muted-foreground hover:text-foreground",
         )}
       >
-        <X className="h-2.5 w-2.5" /> Reject
-      </button>
+        <X className="h-2.5 w-2.5" /> <FrenchText text={" Reject"} /></button>
     </div>
   );
 }

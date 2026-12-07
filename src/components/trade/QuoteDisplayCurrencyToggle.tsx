@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * QuoteDisplayCurrencyToggle
  * --------------------------
@@ -19,6 +20,7 @@ export const QuoteDisplayCurrencyToggle = ({
   quoteCurrency,
   disabled,
 }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const base =
     "px-3 py-1 font-body text-[11px] uppercase tracking-wider transition-colors";
   const active = "bg-foreground text-background";
@@ -27,8 +29,7 @@ export const QuoteDisplayCurrencyToggle = ({
   return (
     <div className="flex items-center justify-end gap-2 mb-2">
       <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-        Display
-      </span>
+        <FrenchText text={"Display"} /></span>
       <div
         role="group"
         className={`inline-flex border border-border rounded-full overflow-hidden ${disabled ? "opacity-50 pointer-events-none" : ""}`}
@@ -46,11 +47,10 @@ export const QuoteDisplayCurrencyToggle = ({
           onClick={() => onChange("gbp")}
           className={`${base} flex items-center gap-1 ${value === "gbp" ? active : inactive}`}
           aria-pressed={value === "gbp"}
-          title="GBP — UK DDP landed cost (Paris → London)"
+          title={frenchCopy("GBP — UK DDP landed cost (Paris → London)")}
         >
           <Truck className="w-3 h-3" />
-          GBP DDP
-        </button>
+          <FrenchText text={"GBP DDP"} /></button>
       </div>
     </div>
   );

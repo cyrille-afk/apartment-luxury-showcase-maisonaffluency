@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Link, useSearchParams } from "@/lib/router-compat";
@@ -35,6 +37,8 @@ type BrandUserRow = {
 };
 
 export default function TradeGuidesAnalytics() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialWindow = searchParams.get("window") === "30" ? 30 : 7;
   const initialTab = (() => {
@@ -70,7 +74,7 @@ export default function TradeGuidesAnalytics() {
       toast.success(`${label} link for ${brand} copied`);
       setTimeout(() => setCopiedSlug((s) => (s === key ? null : s)), 1500);
     } catch {
-      toast.error("Could not copy link");
+      toast.error(frenchCopy("Could not copy link"));
     }
   };
   const [drillRows, setDrillRows] = useState<BrandUserRow[] | null>(null);
@@ -270,24 +274,21 @@ export default function TradeGuidesAnalytics() {
           to="/trade/guides"
           className="inline-flex items-center gap-1 font-body text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-3 w-3" aria-hidden="true" /> All guides
-        </Link>
+          <ArrowLeft className="h-3 w-3" aria-hidden="true" /> <FrenchText text={" All guides"} /></Link>
         <div className="flex items-center gap-3">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-foreground">
             <BarChart3 className="h-4 w-4" aria-hidden="true" />
           </span>
           <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide">
-            Guide views
-          </h1>
+            <FrenchText text={"Guide views"} /></h1>
         </div>
         <p className="font-body text-sm text-muted-foreground">
-          Internal dashboard — totals and top viewed slugs in the selected window.
-        </p>
+          <FrenchText text={"Internal dashboard — totals and top viewed slugs in the selected window."} /></p>
       </header>
 
       <div
         role="tablist"
-        aria-label="Time window"
+        aria-label={frenchCopy("Time window")}
         className="inline-flex rounded-md border border-border overflow-hidden"
       >
         {[7, 30].map((d) => (
@@ -302,21 +303,20 @@ export default function TradeGuidesAnalytics() {
                 : "bg-background text-muted-foreground hover:text-foreground"
             }`}
           >
-            Last {d} days
-          </button>
+            <FrenchText text={"Last "} />{d} <FrenchText text={" days"} /></button>
         ))}
       </div>
 
       {error && (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 font-body text-sm text-destructive">
-          Failed to load: {error}
+          <FrenchText text={"Failed to load: "} />{error}
         </div>
       )}
 
       {!rows && !error && (
         <div className="flex items-center gap-2 text-muted-foreground py-8">
           <DotCircleLoader size="sm" />
-          <span className="font-body text-sm">Loading…</span>
+          <span className="font-body text-sm"><FrenchText text={"Loading…"} /></span>
         </div>
       )}
 
@@ -331,12 +331,10 @@ export default function TradeGuidesAnalytics() {
 
           <section className="space-y-3">
             <h2 className="font-body text-xs uppercase tracking-wider text-muted-foreground">
-              Top viewed slugs
-            </h2>
+              <FrenchText text={"Top viewed slugs"} /></h2>
             {perSlug.length === 0 ? (
               <p className="font-body text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
-                No views recorded in this window.
-              </p>
+                <FrenchText text={"No views recorded in this window."} /></p>
             ) : (
               <ol className="divide-y divide-border rounded-md border border-border overflow-hidden">
                 {perSlug.map((row, i) => {
@@ -359,8 +357,7 @@ export default function TradeGuidesAnalytics() {
                           {row.count}
                           <span className="text-muted-foreground">
                             {" "}
-                            · {row.uniqueTrade} trade · {row.uniqueAdmin} staff
-                          </span>
+                            · {row.uniqueTrade} <FrenchText text={" trade · "} />{row.uniqueAdmin} <FrenchText text={" staff"} /></span>
                         </span>
                       </div>
                       <div
@@ -382,11 +379,10 @@ export default function TradeGuidesAnalytics() {
           <section id="engagement" className="space-y-3 scroll-mt-24">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-body text-xs uppercase tracking-wider text-muted-foreground">
-                Designer engagement (trade users only)
-              </h2>
+                <FrenchText text={"Designer engagement (trade users only)"} /></h2>
               <div
                 role="tablist"
-                aria-label="Engagement filter"
+                aria-label={frenchCopy("Engagement filter")}
                 className="inline-flex rounded-md border border-border overflow-hidden"
               >
                 {([
@@ -412,8 +408,7 @@ export default function TradeGuidesAnalytics() {
             </div>
             {designerRanking.length === 0 ? (
               <p className="font-body text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
-                No designer engagement recorded in this window.
-              </p>
+                <FrenchText text={"No designer engagement recorded in this window."} /></p>
             ) : (
               <ol className="divide-y divide-border rounded-md border border-border overflow-hidden">
                 {designerRanking.map((row, i) => {
@@ -428,11 +423,11 @@ export default function TradeGuidesAnalytics() {
                     <li
                       key={row.brand}
                       className="px-4 py-3 bg-card"
-                      aria-label={`Rank ${i + 1}: ${row.brand}`}
+                      aria-label={frenchTemplate("Rank __MA_VALUE_0__: __MA_VALUE_1__", [i + 1, row.brand])}
                     >
                       <div
                         role="group"
-                        aria-label={`${row.brand} actions`}
+                        aria-label={frenchTemplate("__MA_VALUE_0__ actions", [row.brand])}
                         className="flex items-center justify-between gap-4"
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -450,7 +445,7 @@ export default function TradeGuidesAnalytics() {
                             return slug ? (
                               <Link
                                 to={`/designers/${slug}`}
-                                aria-label={`Open ${row.brand} profile`}
+                                aria-label={frenchTemplate("Open __MA_VALUE_0__ profile", [row.brand])}
                                 className="font-body text-sm text-foreground hover:text-primary truncate flex items-center gap-1.5 rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                               >
                                 {inner}
@@ -467,14 +462,13 @@ export default function TradeGuidesAnalytics() {
                             {primary}
                             <span className="text-muted-foreground">
                               {" "}
-                              · {row.quoteUsers}q / {row.quoteLines} lines · {row.boardUsers}b /{" "}
-                              {row.boardItems} picks
-                            </span>
+                              · {row.quoteUsers}q / {row.quoteLines} <FrenchText text={" lines · "} />{row.boardUsers}b /{" "}
+                              {row.boardItems} <FrenchText text={" picks"} /></span>
                           </span>
                           <button
                             type="button"
                             onClick={() => setDrillBrand(row.brand)}
-                            aria-label={`View users contributing to ${row.brand}`}
+                            aria-label={frenchTemplate("View users contributing to __MA_VALUE_0__", [row.brand])}
                             className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           >
                             <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -495,7 +489,7 @@ export default function TradeGuidesAnalytics() {
                                   <button
                                     type="button"
                                     onClick={() => copyDesignerLink(slug, row.brand, tab)}
-                                    aria-label={`${label} for ${row.brand}`}
+                                    aria-label={frenchTemplate("__MA_VALUE_0__ for __MA_VALUE_1__", [label, row.brand])}
                                     aria-describedby={isCopied ? tipId : undefined}
                                     title={label}
                                     className="inline-flex h-7 items-center gap-1 px-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -516,8 +510,7 @@ export default function TradeGuidesAnalytics() {
                                       isCopied ? "opacity-100" : "opacity-0"
                                     }`}
                                   >
-                                    Copied {tabLabel} link
-                                  </span>
+                                    <FrenchText text={"Copied "} />{tabLabel} <FrenchText text={" link"} /></span>
                                   {/* Screen-reader-only live region: announces only after copy */}
                                   <span
                                     id={tipId}
@@ -525,7 +518,7 @@ export default function TradeGuidesAnalytics() {
                                     aria-live="polite"
                                     className="sr-only"
                                   >
-                                    {isCopied ? `Copied ${tabLabel} link for ${row.brand}` : ""}
+                                    {isCopied ? frenchTemplate("Copied __MA_VALUE_0__ link for __MA_VALUE_1__", [tabLabel, row.brand]) : ""}
                                   </span>
                                 </span>
                               );
@@ -555,21 +548,18 @@ export default function TradeGuidesAnalytics() {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-display text-xl tracking-wide">
-              {drillBrand} — top contributors
-            </DialogTitle>
+              {drillBrand} <FrenchText text={" — top contributors"} /></DialogTitle>
             <DialogDescription className="font-body text-xs text-muted-foreground">
-              Trade users who quoted or saved {drillBrand} pieces in the last {windowDays} days.
-            </DialogDescription>
+              <FrenchText text={"Trade users who quoted or saved "} />{drillBrand} <FrenchText text={" pieces in the last "} />{windowDays} <FrenchText text={" days."} /></DialogDescription>
           </DialogHeader>
           {!drillRows ? (
             <div className="flex items-center gap-2 text-muted-foreground py-8">
               <DotCircleLoader size="sm" />
-              <span className="font-body text-sm">Loading…</span>
+              <span className="font-body text-sm"><FrenchText text={"Loading…"} /></span>
             </div>
           ) : drillRows.length === 0 ? (
             <p className="font-body text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
-              No contributors found in this window.
-            </p>
+              <FrenchText text={"No contributors found in this window."} /></p>
           ) : (
             <BrandUsersTables rows={drillRows} />
           )}
@@ -580,6 +570,7 @@ export default function TradeGuidesAnalytics() {
 }
 
 function BrandUsersTables({ rows }: { rows: BrandUserRow[] }) {
+  const frenchCopy = useFrenchCopy();
   const quoters = rows
     .filter((r) => r.quote_lines > 0)
     .sort((a, b) => b.quote_lines - a.quote_lines)
@@ -591,9 +582,9 @@ function BrandUsersTables({ rows }: { rows: BrandUserRow[] }) {
 
   return (
     <div className="grid md:grid-cols-2 gap-6">
-      <UserList title="Top quoters" metricLabel="lines" rows={quoters} metric={(r) => r.quote_lines} />
+      <UserList title={frenchCopy("Top quoters")} metricLabel="lines" rows={quoters} metric={(r) => r.quote_lines} />
       <UserList
-        title="Top board contributors"
+        title={frenchCopy("Top board contributors")}
         metricLabel="picks"
         rows={boarders}
         metric={(r) => r.board_items}
@@ -619,7 +610,7 @@ function UserList({
         {title}
       </h3>
       {rows.length === 0 ? (
-        <p className="font-body text-xs text-muted-foreground italic">None in this window.</p>
+        <p className="font-body text-xs text-muted-foreground italic"><FrenchText text={"None in this window."} /></p>
       ) : (
         <ol className="divide-y divide-border rounded-md border border-border overflow-hidden">
           {rows.map((r, i) => {

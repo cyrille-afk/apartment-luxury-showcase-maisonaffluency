@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { ArrowLeft, Check, Download, Loader2, Lock, Share2 } from "lucide-react";
 import { Link } from "@/lib/router-compat";
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export default function SpecSheetWorkspace({ brand, product, sheetLabel, sheetIndex, pdfUrl, remoteUrl, coverIncluded, clientView, loading, signedIn, isMobile, onSignIn, onDownload }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
@@ -48,30 +50,29 @@ export default function SpecSheetWorkspace({ brand, product, sheetLabel, sheetIn
   };
   return <div className="spec-sheet-workspace flex min-h-[100dvh] flex-col bg-background text-foreground">
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/20 bg-background px-5 py-4 md:px-10">
-      <Link to="/trade/the-collection" className="group flex min-w-0 items-center" aria-label="Maison Affluency — The Collection">
+      <Link to="/trade/the-collection" className="group flex min-w-0 items-center" aria-label={frenchCopy("Maison Affluency — The Collection")}>
         <span className="font-brand text-xl lg:text-3xl font-normal tracking-[0.18em] text-foreground transition-opacity duration-300 group-hover:opacity-70">
-          MAISON AFFLUENCY
-        </span>
+          <FrenchText text={"MAISON AFFLUENCY"} /></span>
       </Link>
-      <div className="flex flex-wrap items-center gap-1.5" aria-label="Document actions">
-        <Button variant="outline" size="sm" title="Download Document" disabled={!ready || busy} onClick={download} className="gap-2 text-xs">{busy ? <Loader2 className="animate-spin" /> : <Download />}<span className="hidden sm:inline">Download Document</span></Button>
-        <Button variant="outline" size="sm" title="Share Spec Sheet Link" disabled={!ready} onClick={share} className="gap-2 text-xs">{copied ? <Check /> : <Share2 />}<span className="hidden sm:inline">{copied ? "Link copied" : "Share Spec Sheet Link"}</span></Button>
+      <div className="flex flex-wrap items-center gap-1.5" aria-label={frenchCopy("Document actions")}>
+        <Button variant="outline" size="sm" title={frenchCopy("Download Document")} disabled={!ready || busy} onClick={download} className="gap-2 text-xs">{busy ? <Loader2 className="animate-spin" /> : <Download />}<span className="hidden sm:inline"><FrenchText text={"Download Document"} /></span></Button>
+        <Button variant="outline" size="sm" title={frenchCopy("Share Spec Sheet Link")} disabled={!ready} onClick={share} className="gap-2 text-xs">{copied ? <Check /> : <Share2 />}<span className="hidden sm:inline">{copied ? frenchCopy("Link copied") : frenchCopy("Share Spec Sheet Link")}</span></Button>
       </div>
     </header>
     <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col px-5 py-6 md:px-12 md:py-8">
       <div className="mb-6 flex items-end justify-between gap-4">
-        <div className="min-w-0"><p className="mb-2 font-body text-[10px] uppercase tracking-[0.18em] text-foreground">{brand} / Technical documentation</p><h1 className="break-words font-display text-2xl md:text-3xl">{title}</h1>{sheetLabel && <p className="mt-2 font-body text-xs text-muted-foreground">{sheetLabel}</p>}</div>
-        <Button asChild variant="ghost" size="sm" className="shrink-0 text-muted-foreground"><Link to="/trade/the-collection"><ArrowLeft /><span className="hidden md:inline">Collection</span></Link></Button>
+        <div className="min-w-0"><p className="mb-2 font-body text-[10px] uppercase tracking-[0.18em] text-foreground">{brand} <FrenchText text={" / Technical documentation"} /></p><h1 className="break-words font-display text-2xl md:text-3xl">{title}</h1>{sheetLabel && <p className="mt-2 font-body text-xs text-muted-foreground">{sheetLabel}</p>}</div>
+        <Button asChild variant="ghost" size="sm" className="shrink-0 text-muted-foreground"><Link to="/trade/the-collection"><ArrowLeft /><span className="hidden md:inline"><FrenchText text={"Collection"} /></span></Link></Button>
       </div>
       {notice && <p role="status" className="mb-4 font-body text-xs text-foreground">{notice}</p>}
       {ready && pdfUrl ? <InlineSpecSheetDocument url={pdfUrl} title={title} /> :
         <div className="flex min-h-[400px] flex-1 flex-col items-center justify-center gap-5 text-center">
           {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : !signedIn ? <Lock className="h-6 w-6" strokeWidth={1} /> : null}
-          <p className="font-body text-sm text-muted-foreground">{loading ? "Preparing your document…" : !signedIn ? "Sign in to view and download this specification sheet." : "No specification sheet was found for this piece."}</p>
-          {!loading && !signedIn && <Button onClick={onSignIn} className="gap-2"><Lock />Sign in to view</Button>}
+          <p className="font-body text-sm text-muted-foreground">{loading ? frenchCopy("Preparing your document…") : !signedIn ? frenchCopy("Sign in to view and download this specification sheet.") : frenchCopy("No specification sheet was found for this piece.")}</p>
+          {!loading && !signedIn && <Button onClick={onSignIn} className="gap-2"><Lock /><FrenchText text={"Sign in to view"} /></Button>}
         </div>}
-      {ready && <div className="mt-4 font-body text-[10px] text-muted-foreground">{coverIncluded ? "PAGE 1 · CONFIDENTIAL TRADE COVER SHEET — NOT INCLUDED IN CLIENT LINKS" : clientView ? "CLIENT SPECIFICATION SHEET · PDF" : "SPECIFICATION SHEET · PDF"}</div>}
+      {ready && <div className="mt-4 font-body text-[10px] text-muted-foreground">{coverIncluded ? frenchCopy("PAGE 1 · CONFIDENTIAL TRADE COVER SHEET — NOT INCLUDED IN CLIENT LINKS") : clientView ? frenchCopy("CLIENT SPECIFICATION SHEET · PDF") : frenchCopy("SPECIFICATION SHEET · PDF")}</div>}
     </main>
-    <footer className="border-t border-border/20 px-5 py-4 text-center font-body text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Maison Affluency · Technical Documents</footer>
+    <footer className="border-t border-border/20 px-5 py-4 text-center font-body text-[9px] uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Maison Affluency · Technical Documents"} /></footer>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,6 +43,7 @@ interface FabricDesigner {
 }
 
 export default function TradeMaterialLibrary() {
+  const frenchCopy = useFrenchCopy();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [supplierFilter, setSupplierFilter] = useState("all");
@@ -162,16 +164,14 @@ export default function TradeMaterialLibrary() {
       <div className="mx-auto w-full max-w-6xl space-y-6 lg:w-[calc(100%-4rem)] lg:max-w-none [@media(min-width:1440px)]:max-w-[1800px]">
         <div className="flex items-end justify-between gap-6 border-b border-border pb-5">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Material Library</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Material Library"} /></h1>
 
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Browse finishes, fabrics, and stone samples by category, colour, or application.
-            </p>
+              <FrenchText text={"Browse finishes, fabrics, and stone samples by category, colour, or application."} /></p>
           </div>
           {activeMaterial && (
             <Button variant="ghost" onClick={() => navigate("/trade/visualiser")} className="h-auto px-0 font-mono text-[10px] uppercase tracking-[0.15em]">
-              Apply {activeMaterial.name} in Visualiser →
-            </Button>
+              <FrenchText text={"Apply "} />{activeMaterial.name} <FrenchText text={" in Visualiser →"} /></Button>
           )}
         </div>
 
@@ -181,7 +181,7 @@ export default function TradeMaterialLibrary() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search materials..."
+              placeholder={frenchCopy("Search materials...")}
               className="pl-10 font-body text-sm"
             />
             </div>
@@ -201,20 +201,20 @@ export default function TradeMaterialLibrary() {
           </div>
           <div className="flex flex-col gap-2 sm:flex-row lg:ml-auto">
             <Select value={supplierFilter} onValueChange={setSupplierFilter}>
-              <SelectTrigger aria-label="Filter by supplier" className="h-9 w-full border-border/70 bg-background font-body text-xs text-muted-foreground sm:w-48">
-                <SelectValue placeholder="All Suppliers" />
+              <SelectTrigger aria-label={frenchCopy("Filter by supplier")} className="h-9 w-full border-border/70 bg-background font-body text-xs text-muted-foreground sm:w-48">
+                <SelectValue placeholder={frenchCopy("All Suppliers")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Suppliers</SelectItem>
+                <SelectItem value="all"><FrenchText text={"All Suppliers"} /></SelectItem>
                 {supplierOptions.map((supplier) => <SelectItem key={supplier} value={supplier}>{supplier}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={designerFilter} onValueChange={setDesignerFilter}>
-              <SelectTrigger aria-label="Filter by designer" className="h-9 w-full border-border/70 bg-background font-body text-xs text-muted-foreground sm:w-48">
-                <SelectValue placeholder="All Designers" />
+              <SelectTrigger aria-label={frenchCopy("Filter by designer")} className="h-9 w-full border-border/70 bg-background font-body text-xs text-muted-foreground sm:w-48">
+                <SelectValue placeholder={frenchCopy("All Designers")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Designers</SelectItem>
+                <SelectItem value="all"><FrenchText text={"All Designers"} /></SelectItem>
                 {designerOptions.map((designer) => (
                   <SelectItem key={designer.id} value={designer.id}>{designer.display_name || designer.name}</SelectItem>
                 ))}
@@ -228,7 +228,7 @@ export default function TradeMaterialLibrary() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <Layers className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No materials found. Swatches will appear here once added.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No materials found. Swatches will appear here once added."} /></p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 [@media(min-width:1440px)]:grid-cols-6">
@@ -254,7 +254,7 @@ export default function TradeMaterialLibrary() {
                 </div>
                 <div className="p-3">
                   <p className="font-display text-xs text-foreground truncate">{swatch.name}</p>
-                  <p className="font-body text-[10px] text-muted-foreground mt-0.5">{swatch.supplier || "Maison Affluency"}</p>
+                  <p className="font-body text-[10px] text-muted-foreground mt-0.5">{swatch.supplier || frenchCopy("Maison Affluency")}</p>
                   <p className="font-body text-[10px] text-muted-foreground/70 mt-0.5">{normalizeFabricCategory(swatch.category)}</p>
                 </div>
               </button>

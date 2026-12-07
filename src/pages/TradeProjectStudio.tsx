@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import { ArrowLeft, FileDown, FileText, Sparkles, Box, Trash2, RotateCw } from "lucide-react";
@@ -82,6 +84,8 @@ function dimsLabel(item: StudioItem) {
 }
 
 export default function TradeProjectStudio() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -322,7 +326,7 @@ export default function TradeProjectStudio() {
       rrp_cents: studioFinishPrice(item.catalog, selection, item.catalogue_rrp, item.original_finish, (cents, currency) => convertCents(cents, currency || item.currency, item.currency as DisplayCurrency, fxRates)) };
     setItems(current => current.map(row => row.id === item.id ? changed : row));
     const { error } = await supabase.from("project_studio_finishes").upsert({ project_id: id, item_key: item.id, selection: JSON.parse(JSON.stringify(selection)), updated_by: user.id, updated_at: new Date().toISOString() });
-    if (error) { setItems(current => current.map(row => row.id === item.id ? previous : row)); toast.error("Finish couldn't save. Your previous selection is unchanged."); }
+    if (error) { setItems(current => current.map(row => row.id === item.id ? previous : row)); toast.error(frenchCopy("Finish couldn't save. Your previous selection is unchanged.")); }
     setSavingFinishes(false);
   };
   const confirmRemoval = async () => {
@@ -436,10 +440,9 @@ export default function TradeProjectStudio() {
   if (!project) {
     return (
       <div className="py-20 text-center">
-        <p className="font-body text-sm text-muted-foreground mb-4">Project not found.</p>
+        <p className="font-body text-sm text-muted-foreground mb-4"><FrenchText text={"Project not found."} /></p>
         <Link to="/trade/projects" className="font-body text-xs underline">
-          Back to projects
-        </Link>
+          <FrenchText text={"Back to projects"} /></Link>
       </div>
     );
   }
@@ -454,46 +457,45 @@ export default function TradeProjectStudio() {
           to={`/trade/projects/${project.id}`}
           className="inline-flex items-center gap-1.5 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-3 w-3" /> Project file
-        </Link>
+          <ArrowLeft className="h-3 w-3" /> <FrenchText text={" Project file"} /></Link>
         <h1 className="mt-4 font-body text-lg md:text-2xl uppercase tracking-[0.15em] text-foreground">
            {isClientMode ? <><StudioBrand studio={currentStudio} /> <span className="ml-3">{project.name}</span></> : titleLine}
         </h1>
       </div>
 
       {rolesLoaded && isAdmin && !isClientMode && <Tabs value={studioTab} onValueChange={value => { setSearchParams(previous => { previous.set("tab", value); return previous; }, { replace: true }); setIsAiPanelOpen(false); setIsSpecPanelOpen(false); }} className="shrink-0 border-b border-border px-4 py-2 md:px-8 lg:px-12">
-        <TabsList><TabsTrigger value="canvas" className="cursor-pointer">Project Studio</TabsTrigger><TabsTrigger value="admin" className="cursor-pointer">Admin</TabsTrigger></TabsList>
+        <TabsList><TabsTrigger value="canvas" className="cursor-pointer"><FrenchText text={"Project Studio"} /></TabsTrigger><TabsTrigger value="admin" className="cursor-pointer"><FrenchText text={"Admin"} /></TabsTrigger></TabsList>
       </Tabs>}
       <AlertDialog open={unsavedAdminBlocker.status === "blocked"} onOpenChange={open => { if (!open) unsavedAdminBlocker.reset?.(); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Unsaved viewing room changes</AlertDialogTitle>
-            <AlertDialogDescription>You have changes in the Developer Viewing Room Manager that haven’t been saved. Switching to another project will discard them.</AlertDialogDescription>
+            <AlertDialogTitle><FrenchText text={"Unsaved viewing room changes"} /></AlertDialogTitle>
+            <AlertDialogDescription><FrenchText text={"You have changes in the Developer Viewing Room Manager that haven’t been saved. Switching to another project will discard them."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { try { if (user && id) localStorage.removeItem(adminRecoveryKey(user.id, id)); } catch {} unsavedAdminBlocker.proceed?.(); }}>Discard and switch</AlertDialogAction>
+            <AlertDialogCancel><FrenchText text={"Keep editing"} /></AlertDialogCancel>
+            <AlertDialogAction onClick={() => { try { if (user && id) localStorage.removeItem(adminRecoveryKey(user.id, id)); } catch {} unsavedAdminBlocker.proceed?.(); }}><FrenchText text={"Discard and switch"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       {studioTab === "admin" && rolesLoaded && isAdmin && !isClientMode ? <div className="min-h-0 flex-1"><DeveloperViewingRoomAdmin key={project.id} projectId={project.id} /></div> : <>
       <div className="flex shrink-0 flex-wrap justify-start gap-2 border-b border-border px-4 py-3 md:px-6">
         <Select value={selectedBoardId ?? (boards.length === 1 ? boards[0]?.id : undefined)} onValueChange={board => { setItems([]); setLoadedBoardId(null); setLoadingItems(true); setSearchParams(previous => { previous.set("board", board); return previous; }); }}>
-          <SelectTrigger aria-label="Selected mood board" className="h-10 w-full cursor-pointer sm:w-80"><SelectValue placeholder="Select a mood board" /></SelectTrigger>
-          <SelectContent>{boards.map((board, index) => <SelectItem key={board.id} value={board.id}>{board.title} · Folder {index + 1}{typeof board.item_count === "number" ? ` · ${board.item_count} item${board.item_count === 1 ? "" : "s"}` : ""}</SelectItem>)}</SelectContent>
+          <SelectTrigger aria-label={frenchCopy("Selected mood board")} className="h-10 w-full cursor-pointer sm:w-80"><SelectValue placeholder={frenchCopy("Select a mood board")} /></SelectTrigger>
+          <SelectContent>{boards.map((board, index) => <SelectItem key={board.id} value={board.id}>{board.title} <FrenchText text={" · Folder "} />{index + 1}{typeof board.item_count === "number" ? frenchTemplate(" · __MA_VALUE_0__ item__MA_VALUE_1__", [board.item_count, board.item_count === 1 ? "" : "s"]) : ""}</SelectItem>)}</SelectContent>
         </Select>
-        {hiddenCount > 0 && loadedBoardId && <p className="self-center font-body text-xs text-muted-foreground">{hiddenCount} piece{hiddenCount === 1 ? "" : "s"} removed from Project Studio · still saved in this mood board</p>}
-        <Button variant="studio-utility" aria-controls="studio-spec-panel" aria-expanded={isSpecPanelOpen} onClick={() => setIsSpecPanelOpen(!isSpecPanelOpen)} className="h-10 cursor-pointer rounded-none px-4 py-2 font-body text-[10px] uppercase tracking-[0.15em] transition-colors duration-200 motion-reduce:transition-none">Specsheet ({items.length})</Button>
-        <Button variant="outline" aria-haspopup="dialog" disabled={!items.length} onClick={openVisualStudio} className="felix-surface h-10 cursor-pointer rounded-none px-4 py-2 font-body text-[10px] uppercase tracking-[0.15em] transition-colors duration-200 motion-reduce:transition-none [&_svg]:size-3.5"><Sparkles aria-hidden="true" strokeWidth={1.5} />AI Co-Designer</Button>
-        {!isClientMode && <Button variant="studio-primary" disabled={loadingItems || !items.length || savingFinishes || !canEdit} onClick={openInVisualiser} className="h-10 cursor-pointer rounded-none px-4 font-body text-[10px] uppercase"><Box className="size-3.5" />Open in Visualiser Sandbox</Button>}
+        {hiddenCount > 0 && loadedBoardId && <p className="self-center font-body text-xs text-muted-foreground">{hiddenCount} <FrenchText text={" piece"} />{hiddenCount === 1 ? "" : "s"} <FrenchText text={" removed from Project Studio · still saved in this mood board"} /></p>}
+        <Button variant="studio-utility" aria-controls="studio-spec-panel" aria-expanded={isSpecPanelOpen} onClick={() => setIsSpecPanelOpen(!isSpecPanelOpen)} className="h-10 cursor-pointer rounded-none px-4 py-2 font-body text-[10px] uppercase tracking-[0.15em] transition-colors duration-200 motion-reduce:transition-none"><FrenchText text={"Specsheet ("} />{items.length})</Button>
+        <Button variant="outline" aria-haspopup="dialog" disabled={!items.length} onClick={openVisualStudio} className="felix-surface h-10 cursor-pointer rounded-none px-4 py-2 font-body text-[10px] uppercase tracking-[0.15em] transition-colors duration-200 motion-reduce:transition-none [&_svg]:size-3.5"><Sparkles aria-hidden="true" strokeWidth={1.5} /><FrenchText text={"AI Co-Designer"} /></Button>
+        {!isClientMode && <Button variant="studio-primary" disabled={loadingItems || !items.length || savingFinishes || !canEdit} onClick={openInVisualiser} className="h-10 cursor-pointer rounded-none px-4 font-body text-[10px] uppercase"><Box className="size-3.5" /><FrenchText text={"Open in Visualiser Sandbox"} /></Button>}
       </div>
       <div className="relative min-h-[70dvh] overflow-hidden lg:min-h-0 lg:flex-1">
         {/* Canvas expands into the space released by either independent drawer. */}
-        <section aria-label="Visual canvas" className={`relative flex h-full flex-col bg-background transition-[margin] duration-500 ease-in-out motion-reduce:transition-none ${isSpecPanelOpen ? "lg:ml-[40%]" : "lg:ml-0"}`}>
+        <section aria-label={frenchCopy("Visual canvas")} className={`relative flex h-full flex-col bg-background transition-[margin] duration-500 ease-in-out motion-reduce:transition-none ${isSpecPanelOpen ? "lg:ml-[40%]" : "lg:ml-0"}`}>
           {/* Upper zone — visual canvas */}
           <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
           <div className="px-4 py-6 md:px-8 lg:px-12 lg:py-5">
-            <p className="trade-micro-label text-muted-foreground">Visual canvas</p>
+            <p className="trade-micro-label text-muted-foreground"><FrenchText text={"Visual canvas"} /></p>
           </div>
           {loadingItems ? (
             <div role="status" aria-live="polite" aria-busy="true" data-trade-page-loading className="flex min-h-64 flex-col items-center justify-center gap-4 px-4 text-center">
@@ -502,17 +504,17 @@ export default function TradeProjectStudio() {
             </div>
           ) : loadError ? (
             <div role="alert" className="flex min-h-64 flex-col items-center justify-center gap-4 px-4 text-center md:px-8">
-              <h2 className="font-display text-xl text-foreground">Project Studio couldn’t load</h2>
+              <h2 className="font-display text-xl text-foreground"><FrenchText text={"Project Studio couldn’t load"} /></h2>
               <p className="max-w-md font-body text-sm text-muted-foreground">{loadError}</p>
-              <Button variant="outline" className="cursor-pointer" onClick={() => { setLoadingItems(true); setLoadError(null); setItemsVersion(version => version + 1); }}><RotateCw className="size-4" />Retry selected board</Button>
+              <Button variant="outline" className="cursor-pointer" onClick={() => { setLoadingItems(true); setLoadError(null); setItemsVersion(version => version + 1); }}><RotateCw className="size-4" /><FrenchText text={"Retry selected board"} /></Button>
             </div>
           ) : items.length === 0 ? (
             <div role="status" className="flex min-h-64 flex-col items-center justify-center gap-3 px-4 pb-16 text-center md:px-8 lg:px-12">
-              <h2 className="font-display text-xl text-foreground">{loadedBoardId ? "No pieces to display" : boards.length ? "Select a mood board" : "No mood boards yet"}</h2>
+              <h2 className="font-display text-xl text-foreground">{loadedBoardId ? frenchCopy("No pieces to display") : boards.length ? frenchCopy("Select a mood board") : frenchCopy("No mood boards yet")}</h2>
               <p className="max-w-md font-body text-sm text-muted-foreground">
-                {loadedBoardId ? "This mood board has no visible pieces, so there are no furniture hotspots to load." : boards.length ? "Choose a mood board above to load its pieces and finishes." : "This project has no saved mood boards."}
+                {loadedBoardId ? frenchCopy("This mood board has no visible pieces, so there are no furniture hotspots to load.") : boards.length ? frenchCopy("Choose a mood board above to load its pieces and finishes.") : frenchCopy("This project has no saved mood boards.")}
               </p>
-              {loadedBoardId && <Button variant="outline" className="cursor-pointer" onClick={() => { setLoadingItems(true); setItemsVersion(version => version + 1); }}><RotateCw className="size-4" />Reload selected board</Button>}
+              {loadedBoardId && <Button variant="outline" className="cursor-pointer" onClick={() => { setLoadingItems(true); setItemsVersion(version => version + 1); }}><RotateCw className="size-4" /><FrenchText text={"Reload selected board"} /></Button>}
             </div>
           ) : (
             <div className={`grid grid-cols-2 items-start pb-10 transition-all duration-300 ease-in-out motion-reduce:transition-none ${isSpecPanelOpen ? "lg:grid-cols-3 gap-6 px-4 md:px-8 lg:px-12" : "lg:grid-cols-4 gap-4 px-4"}`}>
@@ -529,11 +531,11 @@ export default function TradeProjectStudio() {
                   <div key={item.id} className="relative min-w-0">
                   {!isClientMode && canEdit && <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button type="button" variant="outline" size="icon" aria-label={`Remove ${item.name} from Visual Canvas`} disabled={savingFinishes || removingItem} className="absolute right-1 top-1 z-10 size-8 cursor-pointer bg-background text-muted-foreground hover:text-destructive" onClick={() => { setRemovalError(null); setRemoveItem(item); }}>
+                      <Button type="button" variant="outline" size="icon" aria-label={frenchTemplate("Remove __MA_VALUE_0__ from Visual Canvas", [item.name])} disabled={savingFinishes || removingItem} className="absolute right-1 top-1 z-10 size-8 cursor-pointer bg-background text-muted-foreground hover:text-destructive" onClick={() => { setRemovalError(null); setRemoveItem(item); }}>
                         <Trash2 className="size-3.5" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Remove from Project Studio</TooltipContent>
+                    <TooltipContent><FrenchText text={"Remove from Project Studio"} /></TooltipContent>
                   </Tooltip>}
                   <figure
                     key={item.product_id}
@@ -548,13 +550,13 @@ export default function TradeProjectStudio() {
                         activate();
                       }
                     }}
-                    aria-label={`Open AI curatorial guide for ${item.name}`}
+                    aria-label={frenchTemplate("Open AI curatorial guide for __MA_VALUE_0__", [item.name])}
                   >
                     <div data-curatorial-focus={isCuratorialActive && isAiPanelOpen ? "true" : undefined} className={`relative transition-shadow duration-300 ${isCuratorialActive && isAiPanelOpen ? "ring-1 ring-foreground ring-offset-4 ring-offset-background" : ""}`}>
                       {item.image_url ? (
                         <img
                           src={item.image_url}
-                           alt={isClientMode ? item.name : `${item.name} by ${item.designer}`}
+                           alt={isClientMode ? item.name : frenchTemplate("__MA_VALUE_0__ by __MA_VALUE_1__", [item.name, item.designer])}
                           loading={idx < 4 ? "eager" : "lazy"}
                           className="w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.01] lg:max-h-[24dvh]"
                         />
@@ -563,8 +565,7 @@ export default function TradeProjectStudio() {
                       )}
                       {isCuratorialActive && isRecommendationHovered && (
                         <span className="pointer-events-none absolute inset-x-0 top-0 font-body text-[8px] uppercase leading-relaxed tracking-[0.15em] text-muted-foreground/70">
-                          Anchor target for material match
-                        </span>
+                          <FrenchText text={"Anchor target for material match"} /></span>
                       )}
                     </div>
 
@@ -596,13 +597,13 @@ export default function TradeProjectStudio() {
         <AlertDialog open={removeItem !== null} onOpenChange={open => { if (!open && !removingItem) setRemoveItem(null); }}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remove {removeItem?.name}?</AlertDialogTitle>
-              <AlertDialogDescription>This removes the piece from Project Studio, its Specsheet and future Sandbox exports. Your source boards, quotes and orders stay unchanged.</AlertDialogDescription>
+              <AlertDialogTitle><FrenchText text={"Remove "} />{removeItem?.name}?</AlertDialogTitle>
+              <AlertDialogDescription><FrenchText text={"This removes the piece from Project Studio, its Specsheet and future Sandbox exports. Your source boards, quotes and orders stay unchanged."} /></AlertDialogDescription>
             </AlertDialogHeader>
             {removalError && <p role="alert" className="text-sm text-destructive">{removalError}</p>}
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={removingItem}>Cancel</AlertDialogCancel>
-              <Button variant="destructive" disabled={removingItem || savingFinishes} onClick={() => void confirmRemoval()}>{removingItem ? "Removing…" : "Remove piece"}</Button>
+              <AlertDialogCancel disabled={removingItem}><FrenchText text={"Cancel"} /></AlertDialogCancel>
+              <Button variant="destructive" disabled={removingItem || savingFinishes} onClick={() => void confirmRemoval()}>{removingItem ? frenchCopy("Removing…") : frenchCopy("Remove piece")}</Button>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -616,18 +617,18 @@ export default function TradeProjectStudio() {
             onRecommendationHover={setIsRecommendationHovered}
           />
         </StudioFocusOverlay>
-        <StudioSidePanel id="studio-spec-panel" title="Specsheet" side="left" size="wide" open={isSpecPanelOpen} onClose={() => setIsSpecPanelOpen(false)}>
+        <StudioSidePanel id="studio-spec-panel" title={frenchCopy("Specsheet")} side="left" size="wide" open={isSpecPanelOpen} onClose={() => setIsSpecPanelOpen(false)}>
         <div className="flex min-h-0 flex-1 flex-col px-6 py-6 md:px-8">
           {/* Header — fixed at the top of the left pane */}
           <div className="shrink-0 border-b border-border pb-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div>
-                <p className="trade-micro-label text-muted-foreground">Client</p>
+                <p className="trade-micro-label text-muted-foreground"><FrenchText text={"Client"} /></p>
                 <p className="mt-2 font-display text-2xl leading-none text-foreground">
-                  {project.client_name || "Unassigned"}
+                  {project.client_name || frenchCopy("Unassigned")}
                 </p>
                 <p className="mt-2 font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
-                  {project.location || "Location TBC"} · {project.status}
+                  {project.location || frenchCopy("Location TBC")} · {project.status}
                 </p>
               </div>
 
@@ -640,32 +641,29 @@ export default function TradeProjectStudio() {
                   className="inline-flex h-auto items-center gap-1.5 p-0 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground"
                 >
                   <FileText className="h-3.5 w-3.5" />
-                  [ ⎙ Generate Proposal ]
-                </Button>
+                  <FrenchText text={"[ ⎙ Generate Proposal ]"} /></Button>
                 <Link
                   to={`/trade/projects/${project.id}?tab=ffe`}
                   className="inline-flex items-center gap-1.5 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground"
                 >
                   <FileDown className="h-3.5 w-3.5" />
-                  [ ↓ Export Spec Sheets ]
-                </Link>
+                  <FrenchText text={"[ ↓ Export Spec Sheets ]"} /></Link>
                 <div className="flex items-center gap-2">
                   <span className="font-body text-[10px] uppercase tracking-[0.15em] text-foreground">
-                    Client view
-                  </span>
+                    <FrenchText text={"Client view"} /></span>
                   <Switch
                     checked={isClientMode}
                     onCheckedChange={(checked) => setShowTradePrice(!checked)}
-                    aria-label="Client view"
+                    aria-label={frenchCopy("Client view")}
                   />
                 </div>
               </div>
             </div>
 
             <p className="mt-4 font-body text-xs text-foreground">{roomLabel}</p>
-               <div className="mt-6" aria-label="Studio room budget">
+               <div className="mt-6" aria-label={frenchCopy("Studio room budget")}>
                 <div className="flex items-baseline justify-between font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                  <span>Budget allocated</span>
+                  <span><FrenchText text={"Budget allocated"} /></span>
                   <span className="text-foreground">
                     {formatPdfMoney(totals.msrp, baseCurrency)} / {formatPdfMoney(budgetCents, baseCurrency, currentStudio?.pdf_locale, "Target not set")}
                   </span>
@@ -674,7 +672,7 @@ export default function TradeProjectStudio() {
                   <div className="h-px bg-foreground" style={{ width: `${budgetPct}%` }} />
                 </div>
                 <p className="mt-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground/72">
-                  {unpriced ? `${unpriced} pieces awaiting pricing · budget incomplete` : budgetCents == null ? "Target not set" : `${budgetPct}% committed`}
+                  {unpriced ? frenchTemplate("__MA_VALUE_0__ pieces awaiting pricing · budget incomplete", [unpriced]) : budgetCents == null ? frenchCopy("Target not set") : frenchTemplate("__MA_VALUE_0__% committed", [budgetPct])}
                 </p>
               </div>
              {!isClientMode && <div data-client-placeholder aria-hidden="true" className="mt-6 h-3 w-40 animate-pulse bg-muted/60" />}
@@ -684,9 +682,9 @@ export default function TradeProjectStudio() {
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mt-8 px-1 md:px-2">
               <div className="grid grid-cols-[44px_minmax(0,1fr)_auto] gap-3 border-b border-border pb-4 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                <span>Spec</span>
-                <span>Item</span>
-                <span className="text-right">Status</span>
+                <span><FrenchText text={"Spec"} /></span>
+                <span><FrenchText text={"Item"} /></span>
+                <span className="text-right"><FrenchText text={"Status"} /></span>
               </div>
 
               {loadingItems ? (
@@ -694,7 +692,7 @@ export default function TradeProjectStudio() {
                   <DotCircleLoader size="sm" className="text-muted-foreground" />
                 </div>
               ) : items.length === 0 ? (
-                <p className="py-8 font-body text-xs text-muted-foreground">No line items yet.</p>
+                <p className="py-8 font-body text-xs text-muted-foreground"><FrenchText text={"No line items yet."} /></p>
               ) : (
                 items.map((item, idx) => {
                   const msrp = toBase(item.rrp_cents, item.currency) * item.quantity;
@@ -715,7 +713,7 @@ export default function TradeProjectStudio() {
                             setExpandedId(expanded ? null : item.product_id);
                           }
                         }}
-                        aria-label={`Toggle details for ${item.name}`}
+                        aria-label={frenchTemplate("Toggle details for __MA_VALUE_0__", [item.name])}
                       >
                         <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70">
                           {String(idx + 1).padStart(2, "0")}
@@ -726,7 +724,7 @@ export default function TradeProjectStudio() {
                             {item.name}
                           </span>
                            <span data-trade-sensitive={!isClientMode ? "" : undefined} className="mt-1.5 block font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground/60">
-                             {isClientMode ? "Curated Collection" : item.designer}
+                             {isClientMode ? frenchCopy("Curated Collection") : item.designer}
                             {item.quantity > 1 ? ` · ×${item.quantity}` : ""}
                           </span>
                            {!isClientMode && <span data-client-placeholder aria-hidden="true" className="h-3 w-24 bg-muted/60 animate-pulse" />}
@@ -734,10 +732,10 @@ export default function TradeProjectStudio() {
                         <span className="whitespace-nowrap pt-1 text-right">
                            <span data-trade-sensitive={!isClientMode ? "" : undefined} className="block font-body text-[11px] tracking-[0.05em] text-foreground">
                             {isClientMode
-                               ? money(client) || "Price upon Request"
+                               ? money(client) || frenchCopy("Price upon Request")
                               : msrp
                                 ? money(trade)
-                                : "Price upon Request"}
+                                : frenchCopy("Price upon Request")}
                           </span>
                            {!isClientMode && <span data-client-placeholder aria-hidden="true" className="h-3 w-20 animate-pulse bg-muted/60" />}
                            {!isClientMode && msrp > 0 && (
@@ -746,8 +744,7 @@ export default function TradeProjectStudio() {
                             </span>
                           )}
                           <span className="mt-1.5 block font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground/60">
-                            Specified
-                          </span>
+                            <FrenchText text={"Specified"} /></span>
                         </span>
                       </div>
 
@@ -757,18 +754,18 @@ export default function TradeProjectStudio() {
                         <div className="pb-9">
                           <dl className="space-y-3">
                               {!isClientMode && <div data-trade-sensitive className="flex items-baseline justify-between gap-4 font-body text-[10px] uppercase tracking-[0.15em]">
-                              <dt className="text-muted-foreground/60">Spec</dt>
+                              <dt className="text-muted-foreground/60"><FrenchText text={"Spec"} /></dt>
                               <dd className="text-foreground">{item.sku || "—"}</dd>
                              </div>}
                               <div className="flex items-baseline justify-between gap-4 font-body text-[10px] uppercase tracking-[0.15em]">
-                              <dt className="text-muted-foreground/60">Lead</dt>
+                              <dt className="text-muted-foreground/60"><FrenchText text={"Lead"} /></dt>
                               <dd className="text-foreground">{leadLabel(item)}</dd>
                             </div>
                              <div data-trade-sensitive={!isClientMode ? "" : undefined} className="flex items-baseline justify-between gap-4 font-body text-[10px] uppercase tracking-[0.15em]">
-                               <dt className="text-muted-foreground/60">{isClientMode ? "Client Price" : "Trade"}</dt>
+                               <dt className="text-muted-foreground/60">{isClientMode ? frenchCopy("Client Price") : frenchCopy("Trade")}</dt>
                               <dd className="tracking-[0.05em] text-foreground">
                                 {isClientMode ? (
-                                   money(client) || "Price upon Request"
+                                   money(client) || frenchCopy("Price upon Request")
                                 ) : msrp ? (
                                   <>
                                     {money(trade)}
@@ -777,7 +774,7 @@ export default function TradeProjectStudio() {
                                     </span>
                                   </>
                                 ) : (
-                                  "Price upon Request"
+                                  frenchCopy("Price upon Request")
                                 )}
                               </dd>
                             </div>
@@ -788,8 +785,7 @@ export default function TradeProjectStudio() {
                             onClick={() => setSpecItemId(item.product_id)}
                             className="mt-4 font-body text-[10px] uppercase tracking-[0.15em] text-foreground underline underline-offset-4 hover:no-underline"
                           >
-                            Open full specification
-                          </button>
+                            <FrenchText text={"Open full specification"} /></button>
                         </div>
                       )}
                     </div>
@@ -801,7 +797,7 @@ export default function TradeProjectStudio() {
               {items.length > 0 && (
                  <div data-trade-sensitive={!isClientMode ? "" : undefined} className="flex items-baseline justify-between gap-4 border-b border-foreground py-9">
                   <span className="font-body text-[10px] uppercase tracking-[0.15em] text-foreground">
-                    {isClientMode ? "Total Estimate" : "Total (Trade)"}
+                    {isClientMode ? frenchCopy("Total Estimate") : frenchCopy("Total (Trade)")}
                   </span>
                   <span className="font-body text-[11px] tracking-[0.05em] text-foreground">
                   {isClientMode ? money(totals.clientEstimateCents) || "—" : money(totals.trade) || "—"}

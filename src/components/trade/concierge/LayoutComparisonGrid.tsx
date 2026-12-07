@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -90,12 +91,12 @@ export function LayoutComparisonGrid({
   options?: LayoutOption[];
   styleInput?: string | null;
 }) {
+  const frenchCopy = useFrenchCopy();
   const layoutOptions = options ?? deriveLayoutOptions(styleInput);
   return (
     <div className="w-full animate-fade-in">
       <div className="mb-3 font-body text-[11px] uppercase tracking-[0.26em] text-muted-foreground">
-        Proposed Spatial Configurations
-      </div>
+        <FrenchText text={"Proposed Spatial Configurations"} /></div>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {layoutOptions.map((option) => {
           const isActive = selected === option.id;
@@ -114,7 +115,7 @@ export function LayoutComparisonGrid({
               <div className="flex items-center justify-between gap-2 bg-foreground px-3 py-2.5 text-background">
                 <div>
                   <div className="font-body text-[10px] uppercase tracking-[0.24em] opacity-70">
-                    Option {option.id}
+                    <FrenchText text={"Option "} />{option.id}
                   </div>
                   <div className="font-serif text-sm leading-tight">{option.name}</div>
                 </div>
@@ -127,23 +128,22 @@ export function LayoutComparisonGrid({
                   <li className="flex gap-2">
                     <span className="text-muted-foreground">•</span>
                     <span>
-                      <span className="text-muted-foreground">Primary alignment — </span>
+                      <span className="text-muted-foreground"><FrenchText text={"Primary alignment — "} /></span>
                       {option.alignment}
                     </span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-muted-foreground">•</span>
                     <span>
-                      <span className="text-muted-foreground">Circulation clearance — </span>
+                      <span className="text-muted-foreground"><FrenchText text={"Circulation clearance — "} /></span>
                       {option.clearance}
                     </span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-muted-foreground">•</span>
                     <span>
-                      <span className="text-muted-foreground">Total trade items — </span>
-                      {option.itemCount} pieces
-                    </span>
+                      <span className="text-muted-foreground"><FrenchText text={"Total trade items — "} /></span>
+                      {option.itemCount} <FrenchText text={" pieces"} /></span>
                   </li>
                 </ul>
               </div>
@@ -162,10 +162,9 @@ export function LayoutComparisonGrid({
                 >
                   {isActive ? (
                     <span className="inline-flex items-center justify-center gap-1.5">
-                      <Check className="h-3 w-3" /> Selected
-                    </span>
+                      <Check className="h-3 w-3" /> <FrenchText text={" Selected"} /></span>
                   ) : (
-                    "Select Configuration Layout"
+                    frenchCopy("Select Configuration Layout")
                   )}
                 </button>
               </div>

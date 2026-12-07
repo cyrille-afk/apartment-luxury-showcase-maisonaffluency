@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { useFrenchCopy } from "@/components/FrenchText";
 /**
  * SpecSheetButton — renders a single PDF link or a dropdown when multiple PDFs exist.
  * Accepts either `pdfUrl` (legacy single) or `pdfUrls` (multi).
@@ -11,7 +13,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 
 export type PdfEntry = { label: string; url: string; filename?: string };
 
@@ -39,6 +41,8 @@ export default function SpecSheetButton({
   className,
   icon,
 }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { clientSafe } = useClientSafeMode();
   const { t } = usePublicLanguage();
   if (clientSafe) return null;
@@ -89,7 +93,7 @@ export default function SpecSheetButton({
           }
         }}
         className={className || "p-2 bg-[hsl(var(--pdf-red))]/80 rounded-md text-white hover:bg-[hsl(var(--pdf-red))] transition-colors"}
-        title="Spec sheet"
+        title={frenchCopy("Spec sheet")}
       >
         <FileText className="h-3.5 w-3.5" />
       </a>
@@ -120,7 +124,7 @@ export default function SpecSheetButton({
               className="flex items-center gap-2 cursor-pointer font-body text-xs"
             >
               <FileDown className="h-3.5 w-3.5 text-[hsl(var(--pdf-red))]" />
-              {entry.label || `Spec Sheet ${i + 1}`}
+              {entry.label || frenchTemplate("Spec Sheet __MA_VALUE_0__", [i + 1])}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -134,7 +138,7 @@ export default function SpecSheetButton({
         <button
           onClick={(e) => e.stopPropagation()}
           className={className || "p-2 bg-[hsl(var(--pdf-red))]/80 rounded-md text-white hover:bg-[hsl(var(--pdf-red))] transition-colors"}
-          title="Spec sheets"
+          title={frenchCopy("Spec sheets")}
         >
           <FileText className="h-3.5 w-3.5" />
         </button>
@@ -150,7 +154,7 @@ export default function SpecSheetButton({
             className="flex items-center gap-2 cursor-pointer font-body text-xs"
           >
             <FileDown className="h-3.5 w-3.5 text-[hsl(var(--pdf-red))]" />
-            {entry.label || `Spec Sheet ${i + 1}`}
+            {entry.label || frenchTemplate("Spec Sheet __MA_VALUE_0__", [i + 1])}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

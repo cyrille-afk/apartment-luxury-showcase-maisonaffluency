@@ -2563,6 +2563,13 @@
       "when": 1796547197298,
       "tag": "0365_designer_simplified_chinese_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 366,
+      "version": "7",
+      "when": 1796603581394,
+      "tag": "0366_french_editorial_content",
+      "breakpoints": true
     }
   ]
 }

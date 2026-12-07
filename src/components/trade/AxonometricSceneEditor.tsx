@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { useTradeProducts } from "@/hooks/useTradeProducts";
@@ -40,6 +41,7 @@ interface Props {
 type Tool = "select" | "erase";
 
 const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -256,10 +258,10 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
         text: data.text || "",
       });
 
-      toast({ title: "Scene rendered successfully" });
+      toast({ title: frenchCopy("Scene rendered successfully") });
     } catch (e: any) {
       console.error(e);
-      toast({ title: "Rendering failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Rendering failed"), description: e.message, variant: "destructive" });
     } finally {
       setGenerating(false);
     }
@@ -270,21 +272,21 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
       {/* Top Bar */}
       <div className="flex items-center justify-between border-b border-border px-4 py-2 shrink-0">
         <div className="flex items-center gap-3">
-          <h2 className="font-display text-sm text-foreground">Scene Editor</h2>
+          <h2 className="font-display text-sm text-foreground"><FrenchText text={"Scene Editor"} /></h2>
           <div className="h-4 w-px bg-border" />
           {/* Tool buttons */}
           <div className="flex items-center gap-1">
             <button
               onClick={() => setTool("select")}
               className={`p-1.5 rounded transition-colors ${tool === "select" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-              title="Select & Move"
+              title={frenchCopy("Select & Move")}
             >
               <Move className="w-4 h-4" />
             </button>
             <button
               onClick={() => setTool("erase")}
               className={`p-1.5 rounded transition-colors ${tool === "erase" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-              title="Eraser — mark furniture to remove"
+              title={frenchCopy("Eraser — mark furniture to remove")}
             >
               <Eraser className="w-4 h-4" />
             </button>
@@ -292,7 +294,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
 
           {tool === "erase" && (
             <div className="flex items-center gap-2 ml-2">
-              <span className="font-body text-[10px] text-muted-foreground">Brush</span>
+              <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Brush"} /></span>
               <Slider
                 value={[brushSize]}
                 onValueChange={([v]) => setBrushSize(v)}
@@ -302,7 +304,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
                 className="w-24"
               />
               <span className="font-body text-[10px] text-muted-foreground w-6">{brushSize}</span>
-              <button onClick={clearMask} className="font-body text-[10px] text-muted-foreground hover:text-foreground ml-1" title="Clear mask">
+              <button onClick={clearMask} className="font-body text-[10px] text-muted-foreground hover:text-foreground ml-1" title={frenchCopy("Clear mask")}>
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -327,9 +329,9 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
             disabled={generating || (!hasMask && placedProducts.length === 0)}
           >
             {generating ? (
-              <><DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" />Rendering…</>
+              <><DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Rendering…"} /></>
             ) : (
-              <><Wand2 className="w-3.5 h-3.5 mr-1.5" />AI Render</>
+              <><Wand2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"AI Render"} /></>
             )}
           </Button>
           <button onClick={onClose} className="p-1.5 text-muted-foreground hover:text-foreground">
@@ -352,7 +354,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
             {/* Base image */}
             <img
               src={imageUrl}
-              alt="Scene"
+              alt={frenchCopy("Scene")}
               className="block max-w-none select-none"
               style={{ width: imgSize.w ? `${imgSize.w}px` : "auto", height: imgSize.h ? `${imgSize.h}px` : "auto", maxWidth: "none" }}
               draggable={false}
@@ -426,7 +428,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
               <div className="space-y-2">
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-body text-[10px] text-muted-foreground">Size</span>
+                    <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Size"} /></span>
                     <span className="font-body text-[10px] text-muted-foreground">{selectedItem.width}%</span>
                   </div>
                   <Slider
@@ -439,7 +441,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
                 </div>
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-body text-[10px] text-muted-foreground">Rotation</span>
+                    <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Rotation"} /></span>
                     <span className="font-body text-[10px] text-muted-foreground">{selectedItem.rotation}°</span>
                   </div>
                   <Slider
@@ -452,7 +454,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
                 </div>
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-body text-[10px] text-muted-foreground">Opacity</span>
+                    <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Opacity"} /></span>
                     <span className="font-body text-[10px] text-muted-foreground">{Math.round(selectedItem.opacity * 100)}%</span>
                   </div>
                   <Slider
@@ -470,14 +472,14 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
           {/* Product Picker */}
           <div className="flex-1 overflow-hidden flex flex-col">
             <div className="p-3 border-b border-border space-y-2">
-              <p className="font-display text-xs text-foreground">Add Products</p>
+              <p className="font-display text-xs text-foreground"><FrenchText text={"Add Products"} /></p>
               <div className="flex gap-1.5">
                 <select
                   value={sceneCategory}
                   onChange={(e) => { setSceneCategory(e.target.value); setSceneSubcategory(""); }}
                   className="flex-1 border border-border rounded-md px-2 py-1.5 font-body text-[10px] bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
                 >
-                  <option value="">All Categories</option>
+                  <option value=""><FrenchText text={"All Categories"} /></option>
                   {CATEGORY_ORDER.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
                 {sceneCategory && (SUBCATEGORY_MAP[sceneCategory] || []).length > 0 && (
@@ -486,7 +488,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
                     onChange={(e) => setSceneSubcategory(e.target.value)}
                     className="flex-1 border border-border rounded-md px-2 py-1.5 font-body text-[10px] bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
                   >
-                    <option value="">All {sceneCategory}</option>
+                    <option value=""><FrenchText text={"All "} />{sceneCategory}</option>
                     {(SUBCATEGORY_MAP[sceneCategory] || []).map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 )}
@@ -496,7 +498,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
                 onChange={(e) => setSceneBrand(e.target.value)}
                 className="w-full border border-border rounded-md px-2 py-1.5 font-body text-[10px] bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
               >
-                <option value="">All Brands</option>
+                <option value=""><FrenchText text={"All Brands"} /></option>
                 {allBrands.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
               <div className="relative">
@@ -505,7 +507,7 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
                   type="text"
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
-                  placeholder="Search products…"
+                  placeholder={frenchCopy("Search products…")}
                   className="w-full pl-8 pr-3 py-1.5 border border-border rounded-md font-body text-xs bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
                 />
               </div>
@@ -539,12 +541,12 @@ const AxonometricSceneEditor = ({ imageUrl, style, onClose, onResult }: Props) =
           {/* Instructions */}
           <div className="border-t border-border p-3">
             <div className="bg-muted/50 rounded-md p-2.5 space-y-1">
-              <p className="font-display text-[10px] text-foreground">How to use</p>
+              <p className="font-display text-[10px] text-foreground"><FrenchText text={"How to use"} /></p>
               <ul className="font-body text-[9px] text-muted-foreground space-y-0.5 list-disc pl-3">
-                <li><strong>Eraser</strong> — paint over furniture to remove</li>
-                <li><strong>Products</strong> — click to place, drag to position</li>
-                <li><strong>Size/Rotate</strong> — adjust in the properties panel</li>
-                <li><strong>AI Render</strong> — generates the final composition</li>
+                <li><strong><FrenchText text={"Eraser"} /></strong> <FrenchText text={" — paint over furniture to remove"} /></li>
+                <li><strong><FrenchText text={"Products"} /></strong> <FrenchText text={" — click to place, drag to position"} /></li>
+                <li><strong><FrenchText text={"Size/Rotate"} /></strong> <FrenchText text={" — adjust in the properties panel"} /></li>
+                <li><strong><FrenchText text={"AI Render"} /></strong> <FrenchText text={" — generates the final composition"} /></li>
               </ul>
             </div>
           </div>

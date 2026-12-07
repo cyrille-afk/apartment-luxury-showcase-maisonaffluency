@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ interface DownloadEvent {
 const fmtDay = (iso: string) => format(new Date(iso), "yyyy-MM-dd");
 
 export default function TradeMagazineAnalytics() {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { doc: featuredDoc, loading: docLoading } = useFeaturedPublicDocument();
 
@@ -142,21 +144,20 @@ export default function TradeMagazineAnalytics() {
             <ArrowLeft className="h-4 w-4 text-muted-foreground" />
           </Link>
           <div>
-            <h1 className="font-display text-2xl text-foreground">Featured Magazine Analytics</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Featured Magazine Analytics"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-0.5">
               {docLoading
-                ? "Loading featured issue…"
+                ? frenchCopy("Loading featured issue…")
                 : featuredDoc
-                  ? <>Currently featured: <span className="text-foreground">{featuredDoc.title}</span></>
-                  : "No issue is currently flagged as featured."}
+                  ? <><FrenchText text={"Currently featured: "} /><span className="text-foreground">{featuredDoc.title}</span></>
+                  : frenchCopy("No issue is currently flagged as featured.")}
             </p>
           </div>
         </div>
 
         {!featuredDoc && !docLoading ? (
           <p className="text-sm text-muted-foreground">
-            Mark a document as the public featured issue from the Documents admin to see analytics.
-          </p>
+            <FrenchText text={"Mark a document as the public featured issue from the Documents admin to see analytics."} /></p>
         ) : (
           <>
             {/* Top metrics */}
@@ -182,21 +183,21 @@ export default function TradeMagazineAnalytics() {
 
             {/* By day */}
             <section className="space-y-3">
-              <h2 className="font-display text-lg text-foreground">Daily activity</h2>
+              <h2 className="font-display text-lg text-foreground"><FrenchText text={"Daily activity"} /></h2>
               {badgeLoading ? (
-                <p className="text-sm text-muted-foreground">Loading…</p>
+                <p className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
               ) : stats.byDay.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No events yet.</p>
+                <p className="text-sm text-muted-foreground"><FrenchText text={"No events yet."} /></p>
               ) : (
                 <div className="overflow-x-auto rounded-md border border-border">
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                       <tr>
-                        <th className="text-left px-3 py-2">Day</th>
-                        <th className="text-right px-3 py-2">Impressions</th>
-                        <th className="text-right px-3 py-2">Clicks</th>
-                        <th className="text-right px-3 py-2">Downloads</th>
-                        <th className="px-3 py-2 w-[40%]">Distribution</th>
+                        <th className="text-left px-3 py-2"><FrenchText text={"Day"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Impressions"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Clicks"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Downloads"} /></th>
+                        <th className="px-3 py-2 w-[40%]"><FrenchText text={"Distribution"} /></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -220,30 +221,26 @@ export default function TradeMagazineAnalytics() {
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                <span className="inline-block w-2 h-2 bg-muted-foreground/40 rounded-sm mr-1 align-middle" /> impressions
-                <span className="inline-block w-2 h-2 bg-primary/70 rounded-sm mx-1 ml-3 align-middle" /> clicks
-                <span className="inline-block w-2 h-2 bg-foreground rounded-sm mx-1 ml-3 align-middle" /> downloads
-              </p>
+                <span className="inline-block w-2 h-2 bg-muted-foreground/40 rounded-sm mr-1 align-middle" /> <FrenchText text={" impressions"} /><span className="inline-block w-2 h-2 bg-primary/70 rounded-sm mx-1 ml-3 align-middle" /> <FrenchText text={" clicks"} /><span className="inline-block w-2 h-2 bg-foreground rounded-sm mx-1 ml-3 align-middle" /> <FrenchText text={" downloads"} /></p>
             </section>
 
             {/* By country */}
             <section className="space-y-3">
               <h2 className="font-display text-lg text-foreground flex items-center gap-2">
-                <Globe className="h-4 w-4" /> By country
-              </h2>
+                <Globe className="h-4 w-4" /> <FrenchText text={" By country"} /></h2>
               {stats.byCountry.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No events yet.</p>
+                <p className="text-sm text-muted-foreground"><FrenchText text={"No events yet."} /></p>
               ) : (
                 <div className="overflow-x-auto rounded-md border border-border">
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                       <tr>
-                        <th className="text-left px-3 py-2">Country</th>
-                        <th className="text-right px-3 py-2">Impressions</th>
-                        <th className="text-right px-3 py-2">Clicks</th>
-                        <th className="text-right px-3 py-2">Downloads</th>
-                        <th className="text-right px-3 py-2">CTR</th>
-                        <th className="text-right px-3 py-2">Conv.</th>
+                        <th className="text-left px-3 py-2"><FrenchText text={"Country"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Impressions"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Clicks"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Downloads"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"CTR"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Conv."} /></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -269,18 +266,18 @@ export default function TradeMagazineAnalytics() {
 
             {/* By source */}
             <section className="space-y-3">
-              <h2 className="font-display text-lg text-foreground">By surface</h2>
+              <h2 className="font-display text-lg text-foreground"><FrenchText text={"By surface"} /></h2>
               {stats.bySource.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No events yet.</p>
+                <p className="text-sm text-muted-foreground"><FrenchText text={"No events yet."} /></p>
               ) : (
                 <div className="overflow-x-auto rounded-md border border-border">
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                       <tr>
-                        <th className="text-left px-3 py-2">Source</th>
-                        <th className="text-right px-3 py-2">Impressions</th>
-                        <th className="text-right px-3 py-2">Clicks</th>
-                        <th className="text-right px-3 py-2">CTR</th>
+                        <th className="text-left px-3 py-2"><FrenchText text={"Source"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Impressions"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"Clicks"} /></th>
+                        <th className="text-right px-3 py-2"><FrenchText text={"CTR"} /></th>
                       </tr>
                     </thead>
                     <tbody>

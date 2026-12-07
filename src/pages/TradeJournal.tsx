@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,6 +79,8 @@ const emptyArticle = (): Omit<Article, "id" | "created_at"> => ({
 });
 
 const TradeJournal = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
   const [articles, setArticles] = useState<Article[]>([]);
@@ -117,7 +121,7 @@ const TradeJournal = () => {
   const handleSave = async () => {
     if (!editing) return;
     if (!editing.title.trim() || !editing.slug.trim()) {
-      toast({ title: "Title and slug are required", variant: "destructive" });
+      toast({ title: frenchCopy("Title and slug are required"), variant: "destructive" });
       return;
     }
 
@@ -151,7 +155,7 @@ const TradeJournal = () => {
 
     setSaving(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
       return;
     }
 
@@ -163,7 +167,7 @@ const TradeJournal = () => {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     await supabase.from("journal_articles").delete().eq("id", deleteTarget.id);
-    toast({ title: "Article deleted" });
+    toast({ title: frenchCopy("Article deleted") });
     setDeleteTarget(null);
     fetchArticles();
   };
@@ -185,10 +189,10 @@ const TradeJournal = () => {
         .update({ is_featured: false, updated_at: new Date().toISOString() })
         .eq("id", a.id);
       if (error) {
-        toast({ title: "Could not update", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Could not update"), description: error.message, variant: "destructive" });
         return;
       }
-      toast({ title: "Featured Read cleared", description: `"${a.title}" is no longer the homepage Featured Read.` });
+      toast({ title: frenchCopy("Featured Read cleared"), description: `"${a.title}" is no longer the homepage Featured Read.` });
       fetchArticles();
       return;
     }
@@ -198,17 +202,17 @@ const TradeJournal = () => {
       .update({ is_featured: false, updated_at: new Date().toISOString() })
       .eq("is_featured", true);
     if (clearErr) {
-      toast({ title: "Could not update", description: clearErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not update"), description: clearErr.message, variant: "destructive" });
       return;
     }
     const { error: setErr } = await supabase.from("journal_articles")
       .update({ is_featured: true, updated_at: new Date().toISOString() })
       .eq("id", a.id);
     if (setErr) {
-      toast({ title: "Could not update", description: setErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not update"), description: setErr.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Featured Read set", description: `"${a.title}" now appears in the homepage banner.` });
+    toast({ title: frenchCopy("Featured Read set"), description: `"${a.title}" now appears in the homepage banner.` });
     fetchArticles();
   };
 
@@ -219,24 +223,23 @@ const TradeJournal = () => {
   if (editing) {
     return (
       <>
-        <Helmet><title>{editing.id ? "Edit" : "New"} Article — Admin — Maison Affluency</title></Helmet>
+        <Helmet><title>{editing.id ? frenchCopy("Edit") : frenchCopy("New")} Article — Admin — Maison Affluency</title></Helmet>
         <div className="max-w-4xl">
           <div className="flex items-center justify-between mb-6">
             <h1 className="font-display text-2xl text-foreground">
-              {editing.id ? "Edit Article" : "New Article"}
+              {editing.id ? frenchCopy("Edit Article") : frenchCopy("New Article")}
             </h1>
             <button
               onClick={() => setEditing(null)}
               className="font-body text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              Cancel
-            </button>
+              <FrenchText text={"Cancel"} /></button>
           </div>
 
           <div className="space-y-5">
             {/* Title */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Title</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Title"} /></label>
               <input
                 value={editing.title}
                 onChange={(e) => {
@@ -248,25 +251,25 @@ const TradeJournal = () => {
                   } : null);
                 }}
                 className="w-full pb-2 border-b border-border bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors"
-                placeholder="Article title"
+                placeholder={frenchCopy("Article title")}
               />
             </div>
 
             {/* Slug */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Slug</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Slug"} /></label>
               <input
                 value={editing.slug}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, slug: e.target.value } : null)}
                 className="w-full pb-2 border-b border-border bg-transparent font-body text-xs text-muted-foreground outline-hidden focus:border-foreground transition-colors font-mono"
-                placeholder="article-url-slug"
+                placeholder={frenchCopy("article-url-slug")}
               />
             </div>
 
             {/* Category + Author row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div>
-                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Category</label>
+                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Category"} /></label>
                 <select
                   value={editing.category}
                   onChange={(e) => setEditing(prev => prev ? { ...prev, category: e.target.value as JournalCategory } : null)}
@@ -278,7 +281,7 @@ const TradeJournal = () => {
                 </select>
               </div>
               <div>
-                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Author</label>
+                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Author"} /></label>
                 <input
                   value={editing.author}
                   onChange={(e) => setEditing(prev => prev ? { ...prev, author: e.target.value } : null)}
@@ -286,7 +289,7 @@ const TradeJournal = () => {
                 />
               </div>
               <div>
-                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Read time (min)</label>
+                <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Read time (min)"} /></label>
                 <input
                   type="number"
                   min={1}
@@ -299,7 +302,7 @@ const TradeJournal = () => {
 
             {/* Cover image */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Cover Image</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Cover Image"} /></label>
               <div className="flex items-center gap-3">
                 <CloudUpload
                   folder="journal/covers"
@@ -320,11 +323,11 @@ const TradeJournal = () => {
                 value={editing.cover_image_url || ""}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, cover_image_url: e.target.value } : null)}
                 className="w-full mt-2 pb-2 border-b border-border bg-transparent font-body text-[10px] text-muted-foreground/60 outline-hidden focus:border-foreground transition-colors font-mono"
-                placeholder="Or paste image URL…"
+                placeholder={frenchCopy("Or paste image URL…")}
               />
               {editing.cover_image_url && (
                 <div className="mt-3 aspect-[16/9] max-w-sm overflow-hidden rounded-sm border border-border">
-                  <img src={editing.cover_image_url} alt="Cover preview" className="w-full h-full object-cover" />
+                  <img src={editing.cover_image_url} alt={frenchCopy("Cover preview")} className="w-full h-full object-cover" />
                 </div>
               )}
             </div>
@@ -332,7 +335,7 @@ const TradeJournal = () => {
             {/* PDF Document */}
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">
-                PDF Document <span className="text-muted-foreground/50">(embedded viewer + download)</span>
+                <FrenchText text={"PDF Document "} /><span className="text-muted-foreground/50"><FrenchText text={"(embedded viewer + download)"} /></span>
               </label>
               <div className="flex items-center gap-3">
                 <CloudUpload
@@ -345,7 +348,7 @@ const TradeJournal = () => {
                   <button
                     onClick={() => setEditing(prev => prev ? { ...prev, pdf_url: null } : null)}
                     className="p-1 rounded-full hover:bg-muted transition-colors"
-                    aria-label="Remove PDF"
+                    aria-label={frenchCopy("Remove PDF")}
                   >
                     <X className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
@@ -353,21 +356,21 @@ const TradeJournal = () => {
               </div>
               {editing.pdf_url && (
                 <p className="mt-2 font-body text-[10px] text-primary truncate max-w-full">
-                  ✓ PDF attached — <a href={editing.pdf_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{editing.pdf_url.split("/").pop()}</a>
+                  <FrenchText text={"✓ PDF attached — "} /><a href={editing.pdf_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{editing.pdf_url.split("/").pop()}</a>
                 </p>
               )}
               <input
                 value={editing.pdf_url || ""}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, pdf_url: e.target.value } : null)}
                 className="w-full mt-2 pb-2 border-b border-border bg-transparent font-body text-[10px] text-muted-foreground/60 outline-hidden focus:border-foreground transition-colors font-mono"
-                placeholder="Or paste URL manually…"
+                placeholder={frenchCopy("Or paste URL manually…")}
               />
             </div>
 
 
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">
-                Gallery Photos <span className="text-muted-foreground/50">(for photo-focused articles)</span>
+                <FrenchText text={"Gallery Photos "} /><span className="text-muted-foreground/50"><FrenchText text={"(for photo-focused articles)"} /></span>
               </label>
               
               {/* Upload button */}
@@ -383,7 +386,7 @@ const TradeJournal = () => {
               <div className="mt-2 flex gap-2">
                 <input
                   id="gallery-url-input"
-                  placeholder="Or paste image URL and press Enter"
+                  placeholder={frenchCopy("Or paste image URL and press Enter")}
                   className="flex-1 pb-2 border-b border-border bg-transparent font-body text-xs text-muted-foreground outline-hidden focus:border-foreground transition-colors font-mono"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -406,7 +409,7 @@ const TradeJournal = () => {
                     return (
                     <div key={i} className="flex gap-3 items-start border border-border rounded-md p-2 group">
                       <div className="relative w-20 h-20 flex-shrink-0 rounded-sm overflow-hidden">
-                        <img src={imgUrl} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
+                        <img src={imgUrl} alt={frenchTemplate("Gallery __MA_VALUE_0__", [i + 1])} className="w-full h-full object-cover" />
                         <span className="absolute bottom-0.5 left-0.5 font-body text-[9px] text-white/70 bg-black/40 px-1 rounded">
                           {i + 1}
                         </span>
@@ -426,11 +429,11 @@ const TradeJournal = () => {
                           autoCorrect="off"
                           autoCapitalize="words"
                           className="w-full pb-1 border-b border-border bg-transparent font-body text-xs text-foreground outline-hidden focus:border-foreground transition-colors"
-                          placeholder="Photo caption (e.g. Designer Name, 'Title', 2025)"
+                          placeholder={frenchCopy("Photo caption (e.g. Designer Name, 'Title', 2025)")}
                         />
                         <button
                           type="button"
-                          title="Insert image URL into content at cursor"
+                          title={frenchCopy("Insert image URL into content at cursor")}
                           className="font-body text-[10px] text-primary/70 hover:text-primary transition-colors"
                           onClick={() => {
                             const ta = document.getElementById("journal-content-editor") as HTMLTextAreaElement | null;
@@ -443,14 +446,13 @@ const TradeJournal = () => {
                             requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(pos + insertion.length, pos + insertion.length); });
                           }}
                         >
-                          ↳ Insert in content
-                        </button>
+                          <FrenchText text={"↳ Insert in content"} /></button>
                       </div>
                       <button
                         type="button"
                         onClick={() => setEditing(prev => prev ? { ...prev, gallery_images: prev.gallery_images.filter((_, idx) => idx !== i) } : null)}
                         className="p-1 text-muted-foreground/40 hover:text-destructive transition-colors"
-                        aria-label="Remove image"
+                        aria-label={frenchCopy("Remove image")}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -463,20 +465,20 @@ const TradeJournal = () => {
 
             {/* Excerpt */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Excerpt</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Excerpt"} /></label>
               <textarea
                 rows={2}
                 value={editing.excerpt}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, excerpt: e.target.value } : null)}
                 className="w-full p-3 border border-border rounded-md bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors resize-y"
-                placeholder="Short summary for listing cards and SEO..."
+                placeholder={frenchCopy("Short summary for listing cards and SEO...")}
               />
             </div>
 
             {/* Content (Markdown) */}
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">
-                Content <span className="text-muted-foreground/50">(Markdown)</span>
+                <FrenchText text={"Content "} /><span className="text-muted-foreground/50"><FrenchText text={"(Markdown)"} /></span>
               </label>
               <div className="flex items-center gap-1 mb-1 flex-wrap">
                 {[
@@ -552,18 +554,18 @@ const TradeJournal = () => {
                 value={editing.content}
                 onChange={(e) => setEditing(prev => prev ? { ...prev, content: e.target.value } : null)}
                 className="w-full p-3 border border-border rounded-md bg-transparent font-body text-xs text-foreground outline-hidden focus:border-foreground transition-colors resize-y font-mono leading-relaxed"
-                placeholder="Write article content in Markdown. Use **bold**, *italic*, ## headings..."
+                placeholder={frenchCopy("Write article content in Markdown. Use **bold**, *italic*, ## headings...")}
               />
             </div>
 
             {/* Tags */}
             <div>
-              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Tags (comma-separated)</label>
+              <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Tags (comma-separated)"} /></label>
               <input
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 className="w-full pb-2 border-b border-border bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors"
-                placeholder="collectible design, singapore, luxury interiors"
+                placeholder={frenchCopy("collectible design, singapore, luxury interiors")}
               />
             </div>
 
@@ -576,7 +578,7 @@ const TradeJournal = () => {
                   onChange={(e) => setEditing(prev => prev ? { ...prev, is_published: e.target.checked } : null)}
                   className="w-4 h-4 accent-foreground"
                 />
-                <span className="font-body text-sm text-foreground">Publish immediately</span>
+                <span className="font-body text-sm text-foreground"><FrenchText text={"Publish immediately"} /></span>
               </label>
 
               <button
@@ -584,7 +586,7 @@ const TradeJournal = () => {
                 disabled={saving}
                 className="px-8 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {saving ? "Saving..." : editing.id ? "Update Article" : "Create Article"}
+                {saving ? frenchCopy("Saving...") : editing.id ? frenchCopy("Update Article") : frenchCopy("Create Article")}
               </button>
             </div>
           </div>
@@ -602,14 +604,13 @@ const TradeJournal = () => {
         <EditorialPipeline />
 
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl text-foreground">Journal Articles</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Journal Articles"} /></h1>
           <button
             onClick={startNew}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
           >
             <Plus className="w-3.5 h-3.5" />
-            New Article
-          </button>
+            <FrenchText text={"New Article"} /></button>
         </div>
 
         {fetching ? (
@@ -623,15 +624,14 @@ const TradeJournal = () => {
           </div>
         ) : articles.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-lg">
-            <p className="font-display text-lg text-foreground mb-2">No articles yet</p>
-            <p className="font-body text-sm text-muted-foreground mb-6">Create your first article to get started.</p>
+            <p className="font-display text-lg text-foreground mb-2"><FrenchText text={"No articles yet"} /></p>
+            <p className="font-body text-sm text-muted-foreground mb-6"><FrenchText text={"Create your first article to get started."} /></p>
             <button
               onClick={startNew}
               className="inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
             >
               <Plus className="w-3.5 h-3.5" />
-              Create Article
-            </button>
+              <FrenchText text={"Create Article"} /></button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -651,15 +651,14 @@ const TradeJournal = () => {
                     <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body uppercase tracking-wider ${
                       a.is_published ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
                     }`}>
-                      {a.is_published ? "Published" : "Draft"}
+                      {a.is_published ? frenchCopy("Published") : frenchCopy("Draft")}
                     </span>
                     {a.is_featured && (
                       <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body uppercase tracking-wider bg-primary/10 text-primary">
-                        <Star className="w-2.5 h-2.5 fill-current" /> Featured Read
-                      </span>
+                        <Star className="w-2.5 h-2.5 fill-current" /> <FrenchText text={" Featured Read"} /></span>
                     )}
                   </div>
-                  <p className="font-body text-xs text-muted-foreground truncate">{a.excerpt || "No excerpt"}</p>
+                  <p className="font-body text-xs text-muted-foreground truncate">{a.excerpt || frenchCopy("No excerpt")}</p>
                   <div className="flex items-center gap-3 mt-1.5">
                     <span className="font-body text-[10px] text-primary uppercase tracking-wider">{CATEGORY_LABELS[a.category]}</span>
                     <span className="font-body text-[10px] text-muted-foreground">{a.author}</span>
@@ -676,14 +675,14 @@ const TradeJournal = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title={a.is_published ? "View" : "Preview draft"}
+                    title={a.is_published ? frenchCopy("View") : frenchCopy("Preview draft")}
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <button
                     onClick={() => togglePublish(a)}
                     className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title={a.is_published ? "Unpublish" : "Publish"}
+                    title={a.is_published ? frenchCopy("Unpublish") : frenchCopy("Publish")}
                   >
                     {a.is_published ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -697,10 +696,10 @@ const TradeJournal = () => {
                     }`}
                     title={
                       a.is_featured
-                        ? "Remove from homepage Featured Read"
+                        ? frenchCopy("Remove from homepage Featured Read")
                         : !a.is_published
-                          ? "Publish article before featuring"
-                          : "Set as homepage Featured Read (replaces current)"
+                          ? frenchCopy("Publish article before featuring")
+                          : frenchCopy("Set as homepage Featured Read (replaces current)")
                     }
                   >
                     <Star className={`w-3.5 h-3.5 ${a.is_featured ? "fill-current" : ""}`} />
@@ -708,14 +707,14 @@ const TradeJournal = () => {
                   <button
                     onClick={() => startEdit(a)}
                     className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title="Edit"
+                    title={frenchCopy("Edit")}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(a)}
                     className="p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    title="Delete"
+                    title={frenchCopy("Delete")}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -729,19 +728,17 @@ const TradeJournal = () => {
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Delete Article</AlertDialogTitle>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Delete Article"} /></AlertDialogTitle>
             <AlertDialogDescription className="font-body">
-              Are you sure you want to delete "<span className="font-medium text-foreground">{deleteTarget?.title}</span>"? This cannot be undone.
-            </AlertDialogDescription>
+              <FrenchText text={"Are you sure you want to delete \""} /><span className="font-medium text-foreground">{deleteTarget?.title}</span><FrenchText text={"\"? This cannot be undone."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="font-body text-xs">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="font-body text-xs"><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction
               className="font-body text-xs bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={handleDelete}
             >
-              Delete
-            </AlertDialogAction>
+              <FrenchText text={"Delete"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

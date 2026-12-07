@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { X, Scale, ShoppingCart, Check, FileDown, Heart, FolderOpen } from "lucide-react";
@@ -76,6 +78,8 @@ interface TradeProductLightboxProps {
 }
 
 const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdded, onSelectRelated, allPicks }: TradeProductLightboxProps) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isPinned, togglePin, items: compareItems } = useCompare();
   const { isFavorited, toggleFavorite } = useFavorites();
   const isMobile = useIsMobile();
@@ -310,7 +314,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
             <button
               onClick={requestClose}
               className="p-2 rounded-full bg-foreground/15 text-foreground hover:bg-foreground/25 transition-all"
-              aria-label="Close"
+              aria-label={frenchCopy("Close")}
             >
               <X size={18} />
             </button>
@@ -319,7 +323,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
           <button
             onClick={requestClose}
             className="hidden md:flex absolute top-3 right-3 z-20 p-2 rounded-full bg-foreground/10 text-foreground hover:bg-foreground/20 transition-all"
-            aria-label="Close"
+            aria-label={frenchCopy("Close")}
           >
             <X size={18} />
           </button>
@@ -342,7 +346,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                 )}
                 {imageFailed && (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="font-body text-sm text-muted-foreground">Image unavailable</span>
+                    <span className="font-body text-sm text-muted-foreground"><FrenchText text={"Image unavailable"} /></span>
                   </div>
                 )}
                 <img
@@ -372,7 +376,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                 {canShowHoverImage && product.hover_image_url && (
                   <img
                     src={product.hover_image_url}
-                    alt={`${product.product_name} in context`}
+                    alt={frenchTemplate("__MA_VALUE_0__ in context", [product.product_name])}
                     onLoad={() => setHoverImageLoaded(true)}
                     onError={() => setHoverImageLoaded(false)}
                     className={cn(
@@ -384,7 +388,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
               </>
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <span className="font-body text-sm text-muted-foreground">No image</span>
+                <span className="font-body text-sm text-muted-foreground"><FrenchText text={"No image"} /></span>
               </div>
             )}
 
@@ -423,7 +427,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
               >
                 <button
                   onClick={(e) => e.stopPropagation()}
-                  title={product && isFavorited(product.id) ? "Manage folders" : "Favorite"}
+                  title={product && isFavorited(product.id) ? frenchCopy("Manage folders") : frenchCopy("Favorite")}
                   className={cn(
                     "flex items-center justify-center w-9 h-9 rounded-full backdrop-blur-md transition-all shadow-md",
                     product && isFavorited(product.id)
@@ -439,7 +443,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
               {product && isFavorited(product.id) && (
                 <AddToProjectPopover productId={lastFavRealId || product.id} productName={product.product_name}>
                   <button
-                    title="Add to Project"
+                    title={frenchCopy("Add to Project")}
                     className="flex items-center justify-center w-9 h-9 rounded-full bg-background/70 backdrop-blur-md text-muted-foreground hover:text-foreground transition-all shadow-md"
                   >
                     <FolderOpen size={15} />
@@ -449,7 +453,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
 
               <button
                 onClick={() => togglePin(compareItem)}
-                title={pinned ? "Pinned" : "Pin to Selection"}
+                title={pinned ? frenchCopy("Pinned") : frenchCopy("Pin to Selection")}
                 className={cn(
                   "flex items-center justify-center w-9 h-9 rounded-full backdrop-blur-md transition-all shadow-md",
                   pinned
@@ -466,7 +470,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                   href={buildSpecSheetUrl(product.pdf_url, designerDisplay, product.product_name)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="Spec Sheet"
+                  title={frenchCopy("Spec Sheet")}
                   className="flex items-center justify-center w-9 h-9 rounded-full bg-[hsl(var(--pdf-red))] backdrop-blur-md text-white transition-all shadow-md"
                 >
                   <FileDown size={15} />
@@ -499,7 +503,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                     <LightboxSpec
                       icon={specIcon("📐")}
                       text={withImperialPerLine(axes.dualSizeOptions.join("\n"))}
-                      placeholder="Select Your Size"
+                      placeholder={frenchCopy("Select Your Size")}
                       emphasized
                       value={sizeIdx}
                       onChange={(idx) => {
@@ -594,7 +598,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                   <LightboxSpec
                     icon={specIcon("📐")}
                     text={withImperialPerLine(axes.singleSizeOptions.join("\n"))}
-                    placeholder="Select Your Size"
+                    placeholder={frenchCopy("Select Your Size")}
                     emphasized
                     value={singleSplitSizeIdx}
                     onChange={(idx) => setSingleSplitSizeIdx(idx < 0 ? null : idx)}
@@ -602,7 +606,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                   <LightboxSpec
                     icon={specIcon("⬗")}
                     text={axes.singleMaterialOptions.join("\n")}
-                    placeholder="Select your finish"
+                    placeholder={frenchCopy("Select your finish")}
                     emphasized
                     value={singleSplitMatIdx}
                     onChange={(idx) => setSingleSplitMatIdx(idx < 0 ? null : idx)}
@@ -624,14 +628,14 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                       icon={specIcon("📐")}
                       text={withImperialPerLine(product.dimensions)}
                       emphasized
-                      placeholder="Select Your Size"
+                      placeholder={frenchCopy("Select Your Size")}
                     />
                   )}
                   {product.materials && (
                     <LightboxSpec
                       icon={specIcon("⬗")}
                       text={product.materials}
-                      placeholder="Select your finish"
+                      placeholder={frenchCopy("Select your finish")}
                       autoSplit
                     />
                   )}
@@ -700,7 +704,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                 ) : (
                   <ShoppingCart size={14} />
                 )}
-                {isAdded ? "Added to Quote" : "Add to Quote"}
+                {isAdded ? frenchCopy("Added to Quote") : frenchCopy("Add to Quote")}
               </button>
 
               {/* Secondary actions — desktop only (mobile icons are on the image) */}
@@ -721,7 +725,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                 >
                   <button
                     onClick={(e) => e.stopPropagation()}
-                    title={product && isFavorited(product.id) ? "Manage folders" : "Favorite"}
+                    title={product && isFavorited(product.id) ? frenchCopy("Manage folders") : frenchCopy("Favorite")}
                     className={cn(
                       "flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all border",
                       product && isFavorited(product.id)
@@ -730,7 +734,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                     )}
                   >
                     <Heart size={13} className={cn(product && isFavorited(product.id) && "fill-current")} />
-                    {product && isFavorited(product.id) ? "Saved" : "Favorite"}
+                    {product && isFavorited(product.id) ? frenchCopy("Saved") : frenchCopy("Favorite")}
                   </button>
                 </TradeFavoriteFolderPicker>
 
@@ -739,19 +743,18 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                 {product && isFavorited(product.id) && (
                   <AddToProjectPopover productId={lastFavRealId || product.id} productName={product.product_name}>
                     <button
-                      title="Add to Project"
+                      title={frenchCopy("Add to Project")}
                       className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"
                     >
                       <FolderOpen size={13} />
-                      Add to Project
-                    </button>
+                      <FrenchText text={"Add to Project"} /></button>
                   </AddToProjectPopover>
                 )}
 
                 {/* Pin to Selection */}
                 <button
                   onClick={() => togglePin(compareItem)}
-                  title={pinned ? "Pinned" : "Pin to Selection"}
+                  title={pinned ? frenchCopy("Pinned") : frenchCopy("Pin to Selection")}
                   className={cn(
                     "flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all border",
                     pinned
@@ -761,7 +764,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                   )}
                 >
                   <Scale size={13} />
-                  {pinned ? "Pinned" : "Pin to Selection"}
+                  {pinned ? frenchCopy("Pinned") : frenchCopy("Pin to Selection")}
                 </button>
 
                 {/* Spec Sheet */}
@@ -770,12 +773,11 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
                     href={buildSpecSheetUrl(product.pdf_url, designerDisplay, product.product_name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="Spec Sheet"
+                    title={frenchCopy("Spec Sheet")}
                     className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md font-body text-xs uppercase tracking-[0.12em] transition-all border border-[hsl(var(--pdf-red))]/30 text-[hsl(var(--pdf-red))] hover:bg-[hsl(var(--pdf-red))]/10 hover:border-[hsl(var(--pdf-red))]"
                   >
                     <FileDown size={13} />
-                    Spec Sheet
-                  </a>
+                    <FrenchText text={"Spec Sheet"} /></a>
                 )}
               </div>
 
@@ -783,7 +785,7 @@ const TradeProductLightbox = ({ product, onClose, onAddToQuote, isAdding, isAdde
               {relatedProducts.length > 0 && (
                 <div className="pt-4 border-t border-border">
                   <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground mb-3">
-                    More from {designerDisplay}
+                    <FrenchText text={"More from "} />{designerDisplay}
                   </p>
                   <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
                     {relatedProducts.map(rp => (

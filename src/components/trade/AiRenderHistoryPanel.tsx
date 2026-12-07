@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { format } from "date-fns";
 import { Columns2, FolderKanban, History, RotateCcw, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export function AiRenderHistoryPanel({
   onDelete,
   deletingId,
 }: AiRenderHistoryPanelProps) {
+  const frenchCopy = useFrenchCopy();
   const visible = filterRenderHistoryByScope(entries, scope);
   const selectedCount = compareIds.length;
 
@@ -57,7 +59,7 @@ export function AiRenderHistoryPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/30 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <History className="w-4 h-4 text-muted-foreground" />
-          <h2 className="font-display text-sm text-foreground">Project Render History</h2>
+          <h2 className="font-display text-sm text-foreground"><FrenchText text={"Project Render History"} /></h2>
           <span className="rounded-full bg-background border border-border px-2 py-0.5 font-body text-[10px] text-muted-foreground">
             {visible.length}
           </span>
@@ -65,30 +67,29 @@ export function AiRenderHistoryPanel({
 
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="render-history-project-filter">
-            Filter render history by project
-          </label>
+            <FrenchText text={"Filter render history by project"} /></label>
           <select
             id="render-history-project-filter"
             value={scope}
             onChange={(e) => onScopeChange(e.target.value)}
             className="h-8 rounded-md border border-border bg-background px-2.5 font-body text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
           >
-            <option value="all">All Projects ({entries.length})</option>
+            <option value="all"><FrenchText text={"All Projects ("} />{entries.length})</option>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name} ({countFor(project.id)})
               </option>
             ))}
-            <option value="unassigned">Unassigned ({countFor(null)})</option>
+            <option value="unassigned"><FrenchText text={"Unassigned ("} />{countFor(null)})</option>
           </select>
 
           {selectedCount > 0 && (
             <div className="flex items-center gap-1.5">
               <Button size="sm" className="h-8 text-xs" disabled={selectedCount !== 2} onClick={onOpenCompare}>
                 <Columns2 className="w-3.5 h-3.5 mr-1.5" />
-                {selectedCount === 2 ? "Compare 2 Renders" : "Select 1 more to compare"}
+                {selectedCount === 2 ? frenchCopy("Compare 2 Renders") : frenchCopy("Select 1 more to compare")}
               </Button>
-              <Button variant="ghost" size="sm" className="h-8 px-2" onClick={onClearCompare} title="Clear comparison selection">
+              <Button variant="ghost" size="sm" className="h-8 px-2" onClick={onClearCompare} title={frenchCopy("Clear comparison selection")}>
                 <X className="w-3.5 h-3.5" />
               </Button>
             </div>
@@ -98,17 +99,14 @@ export function AiRenderHistoryPanel({
 
       {loading ? (
         <div className="py-12 text-center font-body text-xs text-muted-foreground">
-          Loading render history…
-        </div>
+          <FrenchText text={"Loading render history…"} /></div>
       ) : visible.length === 0 ? (
         <div className="py-12 px-5 flex flex-col items-center justify-center gap-2 text-center">
           <FolderKanban className="w-6 h-6 text-muted-foreground/40" />
           <p className="font-body text-sm text-muted-foreground">
-            No saved renders for this project yet
-          </p>
+            <FrenchText text={"No saved renders for this project yet"} /></p>
           <p className="font-body text-xs text-muted-foreground/80 max-w-md">
-            Every axonometric generation and AI edit is saved here automatically so you can revisit, compare, and reopen versions anytime.
-          </p>
+            <FrenchText text={"Every axonometric generation and AI edit is saved here automatically so you can revisit, compare, and reopen versions anytime."} /></p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
@@ -129,20 +127,19 @@ export function AiRenderHistoryPanel({
                 <div className="relative aspect-[4/3] bg-muted overflow-hidden">
                   <img
                     src={entry.result_image_url}
-                    alt={`${renderModeLabel(entry.mode)} — ${entry.project_name || "Unassigned"}`}
+                    alt={`${renderModeLabel(entry.mode)} — ${entry.project_name || frenchCopy("Unassigned")}`}
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
                   <div className="absolute top-2 left-2 flex items-center gap-1">
                     {compareIdx >= 0 && (
                       <span className="rounded bg-primary px-1.5 py-0.5 font-body text-[10px] font-medium text-primary-foreground">
-                        Compare {compareIdx === 0 ? "A" : "B"}
+                        <FrenchText text={"Compare "} />{compareIdx === 0 ? "A" : "B"}
                       </span>
                     )}
                     {isActive && (
                       <span className="rounded bg-foreground/85 px-1.5 py-0.5 font-body text-[10px] text-background">
-                        Open
-                      </span>
+                        <FrenchText text={"Open"} /></span>
                     )}
                   </div>
                   <span className="absolute bottom-2 right-2 rounded bg-background/85 backdrop-blur-xs px-1.5 py-0.5 font-body text-[10px] text-foreground">
@@ -163,7 +160,7 @@ export function AiRenderHistoryPanel({
                     <div className="flex flex-wrap items-center gap-1">
                       {scope === "all" && (
                         <span className="rounded-full bg-muted px-2 py-0.5 font-body text-[10px] text-foreground truncate max-w-[140px]">
-                          {entry.project_name || "Unassigned"}
+                          {entry.project_name || frenchCopy("Unassigned")}
                         </span>
                       )}
                       {entry.style_preset && (
@@ -184,8 +181,7 @@ export function AiRenderHistoryPanel({
 
                   <div className="mt-auto pt-1 flex items-center gap-1.5">
                     <Button variant="outline" size="sm" className="flex-1 h-8 text-xs" onClick={() => onReopen(entry)}>
-                      <RotateCcw className="w-3 h-3 mr-1" />Reopen
-                    </Button>
+                      <RotateCcw className="w-3 h-3 mr-1" /><FrenchText text={"Reopen"} /></Button>
                     <Button
                       variant={compareIdx >= 0 ? "default" : "outline"}
                       size="sm"
@@ -194,7 +190,7 @@ export function AiRenderHistoryPanel({
                       aria-pressed={compareIdx >= 0}
                     >
                       <Columns2 className="w-3 h-3 mr-1" />
-                      {compareIdx >= 0 ? (compareIdx === 0 ? "A" : "B") : "Compare"}
+                      {compareIdx >= 0 ? (compareIdx === 0 ? "A" : "B") : frenchCopy("Compare")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -202,7 +198,7 @@ export function AiRenderHistoryPanel({
                       className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                       disabled={deletingId === entry.id}
                       onClick={() => onDelete(entry)}
-                      aria-label="Delete render from history"
+                      aria-label={frenchCopy("Delete render from history")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>

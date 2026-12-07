@@ -1,3 +1,7 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
+import { useFrenchArticles } from "@/hooks/useFrenchArticles";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useParams, Link, useNavigate, useSearchParams } from "@/lib/router-compat";
@@ -31,12 +35,16 @@ const JournalParagraph = ({ node, children, ...props }: any) => {
 };
 
 const JournalArticlePage = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { loading: authLoading, user } = useAuth();
   const isPreview = searchParams.get("preview") === "true";
-  const [article, setArticle] = useState<Article | null>(null);
+  const [sourceArticle, setArticle] = useState<Article | null>(null);
+  const article = useFrenchArticles(sourceArticle ? [sourceArticle] : [])[0] ?? null;
+  const { language, t } = usePublicLanguage();
   const [loading, setLoading] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -75,7 +83,7 @@ const JournalArticlePage = () => {
   }, [slug, navigate, isPreview, authLoading, user]);
 
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 
   const hasGallery = article?.gallery_images && article.gallery_images.length > 0;
 
@@ -151,8 +159,7 @@ const JournalArticlePage = () => {
               className="inline-flex items-center gap-1.5 font-body text-xs font-semibold text-foreground hover:text-primary transition-colors uppercase tracking-[0.1em]"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Journal
-            </Link>
+              <FrenchText text={"Back to Journal"} /></Link>
             <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
               {formatDate(article.published_at)}
             </span>
@@ -181,8 +188,7 @@ const JournalArticlePage = () => {
             </div>
             {article.slug === "thierry-lemaire-radical-simplicity" && (
               <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-3">
-                Unveiling master pieces, Maison Affluency, Singapore. Photography by Hosanna Swee
-              </p>
+                <FrenchText text={"Unveiling master pieces, Maison Affluency, Singapore. Photography by Hosanna Swee"} /></p>
             )}
           </div>
         )}
@@ -196,12 +202,11 @@ const JournalArticlePage = () => {
         >
           <div className="flex items-center gap-3 mb-4">
             <span className="font-body text-[10px] uppercase tracking-[0.15em] text-primary">
-              {CATEGORY_LABELS[article.category]}
+              {t(CATEGORY_LABELS[article.category])}
             </span>
             {article.read_time_minutes && (
               <span className="font-body text-[10px] text-muted-foreground">
-                {article.read_time_minutes} min read
-              </span>
+                {article.read_time_minutes} <FrenchText text={" min read"} /></span>
             )}
           </div>
           <h1 className="font-display text-2xl md:text-4xl lg:text-5xl text-foreground leading-tight mb-4">
@@ -228,8 +233,7 @@ const JournalArticlePage = () => {
             className="max-w-5xl mx-auto px-4 md:px-8 py-10 md:py-14"
           >
             <h2 className="font-display text-lg md:text-xl text-foreground mb-6 text-center tracking-wide">
-              View the Full Feature
-            </h2>
+              <FrenchText text={"View the Full Feature"} /></h2>
             <Suspense fallback={
               <PageLoader />
             }>
@@ -354,7 +358,7 @@ const JournalArticlePage = () => {
                           >
                             <img
                               src={image.url}
-                              alt={image.caption || `${article.title} — Photo ${imageIdx + 1}`}
+                              alt={image.caption || frenchTemplate("__MA_VALUE_0__ — Photo __MA_VALUE_1__", [article.title, imageIdx + 1])}
                               className="w-full rounded-sm object-cover transition-all duration-300 group-hover:shadow-lg group-hover:brightness-95"
                               loading="lazy"
                             />
@@ -399,8 +403,7 @@ const JournalArticlePage = () => {
             className="inline-flex items-center gap-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            All articles
-          </Link>
+            <FrenchText text={"All articles"} /></Link>
         </div>
       </div>
 
@@ -419,7 +422,7 @@ const JournalArticlePage = () => {
             <button
               onClick={() => setLightboxIndex(null)}
               className="absolute top-4 right-4 p-2 text-white/70 hover:text-white transition-colors z-10"
-              aria-label="Close"
+              aria-label={frenchCopy("Close")}
             >
               <X className="w-6 h-6" />
             </button>
@@ -430,14 +433,14 @@ const JournalArticlePage = () => {
                 <button
                   onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex - 1 + article.gallery_images.length) % article.gallery_images.length); }}
                   className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white/60 hover:text-white transition-colors text-2xl"
-                  aria-label="Previous"
+                  aria-label={frenchCopy("Previous")}
                 >
                   ‹
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + 1) % article.gallery_images.length); }}
                   className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white/60 hover:text-white transition-colors text-2xl"
-                  aria-label="Next"
+                  aria-label={frenchCopy("Next")}
                 >
                   ›
                 </button>
@@ -456,7 +459,7 @@ const JournalArticlePage = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     src={imgUrl}
-                    alt={caption || `Photo ${lightboxIndex + 1}`}
+                    alt={caption || frenchTemplate("Photo __MA_VALUE_0__", [lightboxIndex + 1])}
                     className="max-w-[90vw] max-h-[85vh] object-contain rounded-sm"
                     onClick={(e) => e.stopPropagation()}
                   />

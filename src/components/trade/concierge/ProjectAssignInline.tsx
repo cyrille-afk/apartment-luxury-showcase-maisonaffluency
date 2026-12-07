@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Loader2, Check, FolderPlus, Plus } from "lucide-react";
@@ -20,6 +21,7 @@ interface Props {
  * Updates client_boards.project_id directly (RLS allows owners).
  */
 export function ProjectAssignInline({ boardId, onResolved }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { projects, loading, refresh } = useProjects({ activeOnly: true });
   const { user } = useAuth();
   const { currentStudio } = useStudio();
@@ -166,7 +168,7 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
       <div className="mt-2.5 pt-2.5 border-t border-accent/20">
         <p className="font-body text-[11px] text-muted-foreground flex items-center gap-1.5">
           <Check className="h-3 w-3 text-accent" />
-          {done.projectName ? <>Assigned to <span className="text-foreground">{done.projectName}</span></> : "Not assigned to a project"}
+          {done.projectName ? <><FrenchText text={"Assigned to "} /><span className="text-foreground">{done.projectName}</span></> : frenchCopy("Not assigned to a project")}
         </p>
       </div>
     );
@@ -177,21 +179,19 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
       <div className="flex items-center gap-1.5 mb-2">
         <FolderPlus className="h-3 w-3 text-accent" />
         <span className="font-display text-[10px] uppercase tracking-widest text-accent">
-          Assign to a project?
-        </span>
+          <FrenchText text={"Assign to a project?"} /></span>
       </div>
 
       {loading ? (
         <div className="flex items-center gap-2 text-muted-foreground">
           <DotCircleLoader size="sm" />
-          <span className="font-body text-[11px]">Loading your projects…</span>
+          <span className="font-body text-[11px]"><FrenchText text={"Loading your projects…"} /></span>
         </div>
       ) : (
         <>
           {quick.length === 0 ? (
             <p className="font-body text-[11px] text-muted-foreground mb-2">
-              No active projects yet — create one for this tearsheet.
-            </p>
+              <FrenchText text={"No active projects yet — create one for this tearsheet."} /></p>
           ) : (
             <div className="flex flex-wrap gap-1.5 mb-2">
               {quick.map((p) => (
@@ -224,8 +224,7 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
                   disabled={saving !== null || creatingSaving}
                   className="rounded-full border border-dashed border-accent/60 bg-background px-2.5 py-1 font-body text-[11px] text-accent hover:bg-accent/5 transition-colors inline-flex items-center gap-1 disabled:opacity-50"
                 >
-                  <Plus className="h-3 w-3" /> New project
-                </button>
+                  <Plus className="h-3 w-3" /> <FrenchText text={" New project"} /></button>
               )}
             </div>
           )}
@@ -240,7 +239,7 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
                   if (e.key === "Enter") { e.preventDefault(); handleCreateAndAssign(); }
                   if (e.key === "Escape") { setCreating(false); setNewName(""); }
                 }}
-                placeholder="Project name…"
+                placeholder={frenchCopy("Project name…")}
                 disabled={creatingSaving}
                 className="flex-1 rounded-md border border-border bg-background px-2 py-1 font-body text-[11px] text-foreground focus:outline-hidden focus:ring-1 focus:ring-accent"
               />
@@ -250,15 +249,13 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
                 className="rounded-full bg-foreground text-background font-body text-[11px] uppercase tracking-widest px-2.5 py-1 hover:opacity-90 disabled:opacity-40 inline-flex items-center gap-1"
               >
                 {creatingSaving ? <DotCircleLoader size="sm" className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                Create
-              </button>
+                <FrenchText text={"Create"} /></button>
               <button
                 onClick={() => { setCreating(false); setNewName(""); }}
                 disabled={creatingSaving}
                 className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground px-2 py-1"
               >
-                Cancel
-              </button>
+                <FrenchText text={"Cancel"} /></button>
             </div>
           )}
 
@@ -268,8 +265,7 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
                 onClick={() => setCreating(true)}
                 className="rounded-full border border-dashed border-accent/60 bg-background px-2.5 py-1 font-body text-[11px] text-accent hover:bg-accent/5 transition-colors inline-flex items-center gap-1"
               >
-                <Plus className="h-3 w-3" /> New project
-              </button>
+                <Plus className="h-3 w-3" /> <FrenchText text={" New project"} /></button>
             </div>
           )}
 
@@ -287,7 +283,7 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
                 className="flex-1 rounded-md border border-border bg-background px-2 py-1 font-body text-[11px] text-foreground focus:outline-hidden focus:ring-1 focus:ring-accent"
               >
                 <option value="" disabled>
-                  More projects ({rest.length})…
+                  <FrenchText text={"More projects ("} />{rest.length})…
                 </option>
                 {rest.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -299,8 +295,7 @@ export function ProjectAssignInline({ boardId, onResolved }: Props) {
               disabled={saving !== null || creatingSaving}
               className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground px-2 py-1"
             >
-              Skip
-            </button>
+              <FrenchText text={"Skip"} /></button>
           </div>
         </>
       )}

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { FileDown, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +9,7 @@ import { buildMoodBoardPdf, moodBoardFileName, type MoodBoardExportItem } from "
 
 /** Client-safe PDF of a project tearsheet board: pictures, piece, maker, chosen finishes — never prices. */
 export default function TearsheetBoardPdfExport({ projectId, projectName }: { projectId: string; projectName: string }) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -57,28 +59,28 @@ export default function TearsheetBoardPdfExport({ projectId, projectName }: { pr
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}><FileDown className="mr-1.5 h-3.5 w-3.5" />Export PDF</Button>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}><FileDown className="mr-1.5 h-3.5 w-3.5" /><FrenchText text={"Export PDF"} /></Button>
       <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setReady(null); setError(""); } }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display">Export board PDF</DialogTitle>
-            <DialogDescription>Pictures, piece names, makers and chosen finishes. Prices are never included.</DialogDescription>
+            <DialogTitle className="font-display"><FrenchText text={"Export board PDF"} /></DialogTitle>
+            <DialogDescription><FrenchText text={"Pictures, piece names, makers and chosen finishes. Prices are never included."} /></DialogDescription>
           </DialogHeader>
-          {loading ? <p className="font-body text-sm text-muted-foreground">Loading boards…</p>
-            : boardsError ? <p role="alert" className="font-body text-sm text-destructive">Boards could not be loaded. Close and try again.</p>
-            : projectBoards.length === 0 ? <p className="font-body text-sm text-muted-foreground">This project has no boards yet.</p>
+          {loading ? <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Loading boards…"} /></p>
+            : boardsError ? <p role="alert" className="font-body text-sm text-destructive"><FrenchText text={"Boards could not be loaded. Close and try again."} /></p>
+            : projectBoards.length === 0 ? <p className="font-body text-sm text-muted-foreground"><FrenchText text={"This project has no boards yet."} /></p>
             : <ul className="space-y-2">
                 {projectBoards.map((b) => (
                   <li key={b.id} className="flex items-center justify-between gap-3 border-b border-border pb-2">
                     <span className="font-body text-sm truncate">{b.title}</span>
                     <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => build(b.id, b.title)}>
-                      {busy === b.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Prepare"}
+                      {busy === b.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : frenchCopy("Prepare")}
                     </Button>
                   </li>
                 ))}
               </ul>}
           <div className="min-h-[1.25rem]">{error && <p role="alert" className="font-body text-xs text-destructive">{error}</p>}</div>
-          {ready && <Button onClick={download}><FileDown className="mr-1.5 h-4 w-4" />Download {ready.name}</Button>}
+          {ready && <Button onClick={download}><FileDown className="mr-1.5 h-4 w-4" /><FrenchText text={"Download "} />{ready.name}</Button>}
         </DialogContent>
       </Dialog>
     </>

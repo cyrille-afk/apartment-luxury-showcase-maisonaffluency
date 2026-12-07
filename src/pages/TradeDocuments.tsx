@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Helmet } from "react-helmet-async";
@@ -44,6 +45,7 @@ const formatFileSize = (bytes: number | null) => {
 };
 
 const TradeDocuments = () => {
+  const frenchCopy = useFrenchCopy();
   const [documents, setDocuments] = useState<TradeDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -215,7 +217,7 @@ const TradeDocuments = () => {
 
       <SectionHero
         section="documents"
-        title="Resources"
+        title={frenchCopy("Resources")}
         subtitle="Access Catalogues, Price lists and Spec Sheets when available, organised by Ateliers and Designers."
       />
 
@@ -231,8 +233,7 @@ const TradeDocuments = () => {
                 onSelect={handleCarouselSelect}
                 label={
                   <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.15em] mb-2">
-                    Ateliers · {atelierEntries.length} brands
-                  </p>
+                    <FrenchText text={"Ateliers · "} />{atelierEntries.length} <FrenchText text={" brands"} /></p>
                 }
               />
             )}
@@ -243,7 +244,7 @@ const TradeDocuments = () => {
                 onSelect={handleCarouselSelect}
                 label={
                   <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.15em] mb-2">
-                    Designers · {designerEntries.length}
+                    <FrenchText text={"Designers · "} />{designerEntries.length}
                   </p>
                 }
               />
@@ -262,7 +263,7 @@ const TradeDocuments = () => {
                     : "bg-transparent text-muted-foreground border-border hover:border-foreground/40"
                 )}
               >
-                Ateliers · {atelierEntries.length}
+                <FrenchText text={"Ateliers · "} />{atelierEntries.length}
               </button>
               <button
                 onClick={() => setMobileCarouselMode("designers")}
@@ -273,7 +274,7 @@ const TradeDocuments = () => {
                     : "bg-transparent text-muted-foreground border-border hover:border-foreground/40"
                 )}
               >
-                Designers · {designerEntries.length}
+                <FrenchText text={"Designers · "} />{designerEntries.length}
               </button>
             </div>
             <BrandCarousel
@@ -291,7 +292,7 @@ const TradeDocuments = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search resources…"
+            placeholder={frenchCopy("Search resources…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className={`${inputClass} pl-9 w-full text-[16px] sm:text-sm`}
@@ -303,15 +304,15 @@ const TradeDocuments = () => {
           )}
         </div>
         <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className={`${inputClass} text-[16px] sm:text-sm`}>
-          <option value="all">All Types</option>
+          <option value="all"><FrenchText text={"All Types"} /></option>
           {types.map((t) => <option key={t} value={t}>{typeLabels[t] || t}</option>)}
         </select>
       </div>
 
       {/* A–Z: jump to makers by first letter */}
-      <div role="group" aria-label="Filter by first letter" className="mb-6 -mt-3 flex flex-wrap gap-1">
+      <div role="group" aria-label={frenchCopy("Filter by first letter")} className="mb-6 -mt-3 flex flex-wrap gap-1">
         <button type="button" onClick={() => setLetter(null)} aria-pressed={!letter}
-          className={cn("h-7 min-w-7 rounded border px-2 font-body text-[10px] uppercase tracking-wider transition-colors", !letter ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground")}>All</button>
+          className={cn("h-7 min-w-7 rounded border px-2 font-body text-[10px] uppercase tracking-wider transition-colors", !letter ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground")}><FrenchText text={"All"} /></button>
         {ALPHABET.map((l) => {
           const has = lettersWithDocs.has(l);
           return (
@@ -325,8 +326,8 @@ const TradeDocuments = () => {
       {downloadError && <p role="alert" className="font-body text-sm text-destructive">{downloadError}</p>}
       {loadError ? (
         <div role="alert" className="py-10 text-center">
-          <p className="mb-3 font-body text-sm text-muted-foreground">Resources could not load. Please try again.</p>
-          <Button variant="outline" onClick={() => setRetry(value => value + 1)}>Try again</Button>
+          <p className="mb-3 font-body text-sm text-muted-foreground"><FrenchText text={"Resources could not load. Please try again."} /></p>
+          <Button variant="outline" onClick={() => setRetry(value => value + 1)}><FrenchText text={"Try again"} /></Button>
         </div>
       ) : loading ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
@@ -337,8 +338,8 @@ const TradeDocuments = () => {
           <FolderOpen className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
           <p className="font-body text-sm text-muted-foreground">
             {documents.length === 0
-              ? "No documents have been uploaded yet. Documents will appear here once an admin adds them."
-              : "No documents match your search criteria."}
+              ? frenchCopy("No documents have been uploaded yet. Documents will appear here once an admin adds them.")
+              : frenchCopy("No documents match your search criteria.")}
           </p>
         </div>
       ) : (
@@ -349,7 +350,7 @@ const TradeDocuments = () => {
                 <FolderOpen className="h-4 w-4 text-muted-foreground" />
                 {brand}
                 <span className="font-body text-[10px] text-muted-foreground uppercase tracking-wider ml-1">
-                  {docs.length} {docs.length === 1 ? "file" : "files"}
+                  {docs.length} {docs.length === 1 ? frenchCopy("file") : frenchCopy("files")}
                 </span>
               </h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
@@ -417,7 +418,7 @@ const TradeDocuments = () => {
                       {/* Info */}
                       <div className="p-3">
                         <p className="font-body text-sm text-foreground truncate leading-tight">{doc.title}</p>
-                        {downloading === doc.id && <p role="status" className="mt-1 font-body text-xs text-muted-foreground">Downloading…</p>}
+                        {downloading === doc.id && <p role="status" className="mt-1 font-body text-xs text-muted-foreground"><FrenchText text={"Downloading…"} /></p>}
                         <p className="font-body text-[10px] text-muted-foreground mt-0.5">
                           {typeLabels[doc.document_type] || doc.document_type}
                           {doc.file_size_bytes ? ` · ${formatFileSize(doc.file_size_bytes)}` : ""}
@@ -436,7 +437,7 @@ const TradeDocuments = () => {
         <DialogContent className="max-w-5xl" onContextMenu={(e) => e.preventDefault()}>
           <DialogHeader>
             <DialogTitle className="font-display">{viewOnly?.brand_name} — {viewOnly?.title}</DialogTitle>
-            <DialogDescription>Restricted price list · view only, admins only. Downloading and printing are disabled here.</DialogDescription>
+            <DialogDescription><FrenchText text={"Restricted price list · view only, admins only. Downloading and printing are disabled here."} /></DialogDescription>
           </DialogHeader>
           {viewOnly && viewOnlySrc && (
             <iframe title={viewOnly.title} src={`${viewOnlySrc}#toolbar=0&navpanes=0`} className="h-[75vh] w-full rounded border border-border" />

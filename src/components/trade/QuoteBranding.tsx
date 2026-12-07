@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -78,28 +79,27 @@ export function QuoteBrandingControl({ branding, adminPreview }: { branding: Bra
   return <div className="mb-4 flex h-5 items-center justify-end gap-6 print:hidden">
     {adminPreview && <label className="flex cursor-pointer items-center gap-2 font-body text-[11px] text-muted-foreground">
       <Checkbox checked={adminPreview.active} onCheckedChange={checked => adminPreview.onChange(checked === true)} />
-      Preview header as trade user
-    </label>}
+      <FrenchText text={"Preview header as trade user"} /></label>}
     {branding.canHidePlatform && <label className="flex cursor-pointer items-center gap-2 font-body text-[11px] text-muted-foreground">
       <Checkbox checked={branding.hidePlatform} onCheckedChange={checked => branding.updateDraft({ hidePlatform: checked === true })} />
-      Hide platform branding
-    </label>}
+      <FrenchText text={"Hide platform branding"} /></label>}
   </div>;
 }
 
 export function QuoteBrandingHeader({ branding }: { branding: BrandingState }) {
+  const frenchCopy = useFrenchCopy();
   return <div className="h-36 min-w-0 w-full" data-testid="quote-branding-header">
     {branding.showPlatform ? <div className="flex items-start gap-3 md:gap-4">
-      <img src={affluencyLogo} alt="Affluency" className="h-14 w-14 shrink-0 object-contain md:h-16 md:w-16 lg:h-20 lg:w-20" />
+      <img src={affluencyLogo} alt={frenchCopy("Affluency")} className="h-14 w-14 shrink-0 object-contain md:h-16 md:w-16 lg:h-20 lg:w-20" />
       <div className="min-w-0 text-left">
-        <p className="font-display text-xs uppercase tracking-normal text-foreground">Affluency Etc Pte. Ltd.</p>
-        <p className="mt-0.5 font-body text-[11px] leading-relaxed text-muted-foreground">1 Grange Garden<br />#16-05<br />The Grange<br />249631<br />Singapore</p>
+        <p className="font-display text-xs uppercase tracking-normal text-foreground"><FrenchText text={"Affluency Etc Pte. Ltd."} /></p>
+        <p className="mt-0.5 font-body text-[11px] leading-relaxed text-muted-foreground"><FrenchText text={"1 Grange Garden"} /><br />#16-05<br /><FrenchText text={"The Grange"} /><br />249631<br /><FrenchText text={"Singapore"} /></p>
       </div>
     </div> : branding.logoUrl ? <div className="flex h-full min-w-0 flex-col items-start gap-2">
-      <div className="flex h-20 w-full items-start"><img src={branding.logoUrl} alt={branding.studioName || "Studio logo"} className="h-full w-auto max-w-full object-contain object-left-top" /></div>
+      <div className="flex h-20 w-full items-start"><img src={branding.logoUrl} alt={branding.studioName || frenchCopy("Studio logo")} className="h-full w-auto max-w-full object-contain object-left-top" /></div>
       {branding.studioName && <p className="break-words font-display text-xs uppercase tracking-normal text-foreground">{branding.studioName}</p>}
     </div> : <>
-      <Textarea aria-label="Company header information" value={branding.companyHeader} onChange={event => branding.updateDraft({ companyHeader: event.target.value })} placeholder="Company name and address" className="h-full min-h-0 resize-none rounded-none border-border/60 bg-transparent p-2 font-body text-[11px] leading-relaxed shadow-none focus-visible:ring-1 print:hidden" />
+      <Textarea aria-label={frenchCopy("Company header information")} value={branding.companyHeader} onChange={event => branding.updateDraft({ companyHeader: event.target.value })} placeholder={frenchCopy("Company name and address")} className="h-full min-h-0 resize-none rounded-none border-border/60 bg-transparent p-2 font-body text-[11px] leading-relaxed shadow-none focus-visible:ring-1 print:hidden" />
       <p className="hidden whitespace-pre-wrap break-words font-body text-[11px] leading-relaxed text-foreground print:block">{branding.companyHeader}</p>
     </>}
   </div>;

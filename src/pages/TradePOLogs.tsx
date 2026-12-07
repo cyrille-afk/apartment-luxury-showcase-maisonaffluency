@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Purchase Order Logs Dashboard
  *
@@ -91,6 +93,8 @@ const outstandingCents = (row: PORow) => {
 /* ------------------------------------------------------------------ */
 
 export default function TradePOLogs() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -217,7 +221,7 @@ export default function TradePOLogs() {
     const { error } = await supabase.from("trade_quote_items").update(patch as never).eq("id", row.item_id);
     setSaving(false);
     if (error) {
-      toast({ title: "Could not update", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not update"), description: error.message, variant: "destructive" });
       return;
     }
     await queryClient.invalidateQueries({ queryKey });
@@ -244,7 +248,7 @@ export default function TradePOLogs() {
   const saveInvoiceTotal = (row: PORow) => {
     const parsed = invoiceDraft.trim() === "" ? null : Math.round(Number(invoiceDraft) * 100);
     if (parsed != null && !Number.isFinite(parsed)) {
-      toast({ title: "Enter a valid amount", variant: "destructive" });
+      toast({ title: frenchCopy("Enter a valid amount"), variant: "destructive" });
       return;
     }
     patchRow(row, { supplier_invoice_total_cents: parsed }, "Invoice total saved");
@@ -264,18 +268,16 @@ export default function TradePOLogs() {
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Purchase Order Logs</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Purchase Order Logs"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Three-way match between purchase orders, supplier invoices and vendor payments.
-            </p>
+              <FrenchText text={"Three-way match between purchase orders, supplier invoices and vendor payments."} /></p>
           </div>
           {projectFilter && (
             <button
               onClick={clearProjectFilter}
               className="inline-flex items-center gap-1 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
             >
-              <X className="h-3 w-3" /> Clear project filter
-            </button>
+              <X className="h-3 w-3" /> <FrenchText text={" Clear project filter"} /></button>
           )}
         </div>
 
@@ -308,7 +310,7 @@ export default function TradePOLogs() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search PO, quote, supplier…"
+                placeholder={frenchCopy("Search PO, quote, supplier…")}
                 className="pl-9"
               />
             </div>
@@ -319,13 +321,13 @@ export default function TradePOLogs() {
                 <table className="w-full min-w-[1100px] text-left">
                   <thead className="border-b border-border bg-muted/40">
                     <tr className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                      <th className="px-4 py-3 font-normal">PO Reference</th>
-                      <th className="px-4 py-3 font-normal">Linked Quote</th>
-                      <th className="px-4 py-3 font-normal">Supplier</th>
-                      <th className="px-4 py-3 font-normal text-right">Total Amount</th>
-                      <th className="px-4 py-3 font-normal">Supplier Invoice</th>
-                      <th className="px-4 py-3 font-normal">Payment</th>
-                      <th className="px-4 py-3 font-normal">Due Date</th>
+                      <th className="px-4 py-3 font-normal"><FrenchText text={"PO Reference"} /></th>
+                      <th className="px-4 py-3 font-normal"><FrenchText text={"Linked Quote"} /></th>
+                      <th className="px-4 py-3 font-normal"><FrenchText text={"Supplier"} /></th>
+                      <th className="px-4 py-3 font-normal text-right"><FrenchText text={"Total Amount"} /></th>
+                      <th className="px-4 py-3 font-normal"><FrenchText text={"Supplier Invoice"} /></th>
+                      <th className="px-4 py-3 font-normal"><FrenchText text={"Payment"} /></th>
+                      <th className="px-4 py-3 font-normal"><FrenchText text={"Due Date"} /></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -334,8 +336,7 @@ export default function TradePOLogs() {
                         <td colSpan={7} className="px-4 py-16 text-center">
                           <ClipboardList className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
                           <p className="font-body text-sm text-muted-foreground">
-                            No purchase orders logged yet. Generate a PO reference from a quote line to track it here.
-                          </p>
+                            <FrenchText text={"No purchase orders logged yet. Generate a PO reference from a quote line to track it here."} /></p>
                         </td>
                       </tr>
                     )}
@@ -361,7 +362,7 @@ export default function TradePOLogs() {
                             {mismatch && (
                               <span className="mt-0.5 flex items-center justify-end gap-1 font-body text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-400">
                                 <AlertTriangle className="h-3 w-3" />
-                                Invoiced {formatMoneyIn(row.invoice_total_cents, row.currency)}
+                                <FrenchText text={"Invoiced "} />{formatMoneyIn(row.invoice_total_cents, row.currency)}
                               </span>
                             )}
                           </td>
@@ -431,7 +432,7 @@ export default function TradePOLogs() {
 
               <div className="mt-6 space-y-6">
                 <div className="rounded-lg border border-border p-4">
-                  <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">PO Total</p>
+                  <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"PO Total"} /></p>
                   <p className="mt-1 font-display text-xl text-foreground">
                     {formatMoneyIn(active.total_cents, active.currency)}
                   </p>
@@ -443,34 +444,33 @@ export default function TradePOLogs() {
                 {/* Transaction ledger */}
                 <div>
                   <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Transaction Ledger
-                  </p>
+                    <FrenchText text={"Transaction Ledger"} /></p>
                   <div className="mt-3 space-y-3">
                     <div className="rounded-lg border border-border p-3">
                       <p className="font-body text-xs text-foreground">
-                        50% Production Deposit —{" "}
+                        <FrenchText text={"50% Production Deposit —"} />{" "}
                         {formatMoneyIn(Math.round(active.total_cents / 2), active.currency)}
                       </p>
                       <p className="mt-1 font-body text-[11px] text-muted-foreground">
                         {active.payment_status === "unpaid"
-                          ? `Due by ${formatDate(active.due_date)}`
-                          : `Paid on ${formatDate(active.deposit_paid_at || active.fully_paid_at)}`}
+                          ? frenchTemplate("Due by __MA_VALUE_0__", [formatDate(active.due_date)])
+                          : frenchTemplate("Paid on __MA_VALUE_0__", [formatDate(active.deposit_paid_at || active.fully_paid_at)])}
                       </p>
                     </div>
                     <div className="rounded-lg border border-border p-3">
                       <p className="font-body text-xs text-foreground">
-                        50% Shipping Balance —{" "}
+                        <FrenchText text={"50% Shipping Balance —"} />{" "}
                         {formatMoneyIn(active.total_cents - Math.round(active.total_cents / 2), active.currency)}
                       </p>
                       <p className="mt-1 font-body text-[11px] text-muted-foreground">
                         {active.payment_status === "fully_paid"
-                          ? `Paid on ${formatDate(active.fully_paid_at)}`
-                          : `Due by ${formatDate(active.balance_due_date || active.due_date)}`}
+                          ? frenchTemplate("Paid on __MA_VALUE_0__", [formatDate(active.fully_paid_at)])
+                          : frenchTemplate("Due by __MA_VALUE_0__", [formatDate(active.balance_due_date || active.due_date)])}
                       </p>
                     </div>
                   </div>
                   <p className="mt-3 font-body text-[11px] text-muted-foreground">
-                    Outstanding vendor balance:{" "}
+                    <FrenchText text={"Outstanding vendor balance:"} />{" "}
                     <span className="text-foreground">
                       {formatMoneyIn(outstandingCents(active), active.currency, formatMoneyIn(0, active.currency, "—"))}
                     </span>
@@ -480,8 +480,7 @@ export default function TradePOLogs() {
                 {/* Invoice reconciliation */}
                 <div className="space-y-2">
                   <Label className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Supplier invoice total
-                  </Label>
+                    <FrenchText text={"Supplier invoice total"} /></Label>
                   <div className="flex gap-2">
                     <Input
                       value={invoiceDraft}
@@ -490,14 +489,12 @@ export default function TradePOLogs() {
                       placeholder={String(Math.round(active.total_cents / 100))}
                     />
                     <Button variant="outline" disabled={saving} onClick={() => saveInvoiceTotal(active)}>
-                      Save
-                    </Button>
+                      <FrenchText text={"Save"} /></Button>
                   </div>
                   {isMismatched(active) && (
                     <p className="flex items-center gap-1 font-body text-[11px] text-amber-700 dark:text-amber-400">
                       <AlertTriangle className="h-3 w-3" />
-                      Invoice deviates from the purchase order amount.
-                    </p>
+                      <FrenchText text={"Invoice deviates from the purchase order amount."} /></p>
                   )}
                 </div>
 
@@ -506,7 +503,7 @@ export default function TradePOLogs() {
                   disabled={saving || active.payment_status === "fully_paid"}
                   onClick={() => markFullyPaid(active)}
                 >
-                  {active.payment_status === "fully_paid" ? "Fully paid" : "Mark as Fully Paid"}
+                  {active.payment_status === "fully_paid" ? frenchCopy("Fully paid") : frenchCopy("Mark as Fully Paid")}
                 </Button>
               </div>
             </>

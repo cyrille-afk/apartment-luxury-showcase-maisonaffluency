@@ -1,9 +1,11 @@
+import { useFrenchCopy } from "@/components/FrenchText";
 import { Bold, Highlighter, List } from "lucide-react";
 
 interface Props { targetId: string; value: string; onChange: (value: string) => void; maxLength: number }
 
 /** Inserts **bold**, ==highlight== and "- " bullet markers into a Designer Notes textarea. */
 export default function DesignerNoteToolbar({ targetId, value, onChange, maxLength }: Props) {
+  const frenchCopy = useFrenchCopy();
   const apply = (kind: "bold" | "mark" | "bullet") => {
     const ta = document.getElementById(targetId) as HTMLTextAreaElement | null;
     const start = ta?.selectionStart ?? value.length, end = ta?.selectionEnd ?? value.length;
@@ -26,10 +28,10 @@ export default function DesignerNoteToolbar({ targetId, value, onChange, maxLeng
   };
   const btn = "inline-flex h-6 w-6 items-center justify-center rounded border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
   return (
-    <div className="mb-1 flex items-center gap-1" role="toolbar" aria-label="Designer notes formatting">
-      <button type="button" title="Bold (**text**)" aria-label="Bold" className={btn} onMouseDown={e => e.preventDefault()} onClick={() => apply("bold")}><Bold className="h-3 w-3" /></button>
-      <button type="button" title="Highlight (==text==)" aria-label="Highlight" className={btn} onMouseDown={e => e.preventDefault()} onClick={() => apply("mark")}><Highlighter className="h-3 w-3" /></button>
-      <button type="button" title="Bullet list (- item)" aria-label="Bullet list" className={btn} onMouseDown={e => e.preventDefault()} onClick={() => apply("bullet")}><List className="h-3 w-3" /></button>
+    <div className="mb-1 flex items-center gap-1" role="toolbar" aria-label={frenchCopy("Designer notes formatting")}>
+      <button type="button" title={frenchCopy("Bold (**text**)")} aria-label={frenchCopy("Bold")} className={btn} onMouseDown={e => e.preventDefault()} onClick={() => apply("bold")}><Bold className="h-3 w-3" /></button>
+      <button type="button" title={frenchCopy("Highlight (==text==)")} aria-label={frenchCopy("Highlight")} className={btn} onMouseDown={e => e.preventDefault()} onClick={() => apply("mark")}><Highlighter className="h-3 w-3" /></button>
+      <button type="button" title={frenchCopy("Bullet list (- item)")} aria-label={frenchCopy("Bullet list")} className={btn} onMouseDown={e => e.preventDefault()} onClick={() => apply("bullet")}><List className="h-3 w-3" /></button>
     </div>
   );
 }

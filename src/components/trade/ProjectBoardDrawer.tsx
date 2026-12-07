@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo } from "react";
 import { X } from "lucide-react";
 import type { PickPreview } from "@/lib/tradeConciergeStream";
@@ -41,6 +42,7 @@ export function ProjectBoardDrawer({
   onReviewLog,
   onExportTearsheets,
 }: ProjectBoardDrawerProps) {
+  const frenchCopy = useFrenchCopy();
   const { discountPct, tierLabel } = useTradeDiscount();
 
   useEffect(() => {
@@ -105,7 +107,7 @@ export function ProjectBoardDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Project board"
+        aria-label={frenchCopy("Project board")}
         className={cn(
           "absolute right-0 top-0 flex h-full w-[380px] max-w-full flex-col bg-[hsl(38_28%_96%)] dark:bg-muted shadow-[-24px_0_48px_-32px_hsl(var(--foreground)/0.45)] transition-transform duration-300 ease-out",
           open ? "translate-x-0" : "translate-x-full",
@@ -115,8 +117,7 @@ export function ProjectBoardDrawer({
         <header className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
           <div>
             <div className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Current Selection
-            </div>
+              <FrenchText text={"Current Selection"} /></div>
             <h2 className="mt-1 font-display text-[19px] font-light leading-tight text-foreground">
               {projectName}
             </h2>
@@ -124,11 +125,10 @@ export function ProjectBoardDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close project board"
+            aria-label={frenchCopy("Close project board")}
             className="mt-0.5 shrink-0 font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
           >
-            [ <X className="mb-px inline h-3 w-3" /> Close ]
-          </button>
+            [ <X className="mb-px inline h-3 w-3" /> <FrenchText text={" Close ]"} /></button>
         </header>
 
 
@@ -136,8 +136,7 @@ export function ProjectBoardDrawer({
         <div className="flex-1 overflow-y-auto px-5">
           {items.length === 0 ? (
             <p className="py-10 text-center font-body text-[12px] text-muted-foreground">
-              No pieces specified yet. Add items from the curated inventory.
-            </p>
+              <FrenchText text={"No pieces specified yet. Add items from the curated inventory."} /></p>
           ) : (
             <ul className="divide-y divide-border/50">
               {items.map((item) => {
@@ -159,14 +158,14 @@ export function ProjectBoardDrawer({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="font-body text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                        {item.brand_name || item.designer_name || "Maison Affluency"}
+                        {item.brand_name || item.designer_name || frenchCopy("Maison Affluency")}
                       </div>
                       <div className="truncate font-display text-[13px] font-medium text-foreground">
                         {item.title}
                       </div>
                       <div className="mt-0.5 flex items-baseline justify-between gap-2">
                         <span className="font-body text-[12px] text-foreground">
-                          {net ? fmt(net) : "Price upon Request"}
+                          {net ? fmt(net) : frenchCopy("Price upon Request")}
                         </span>
                         <span className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                           {leadLabel(item)}
@@ -178,8 +177,7 @@ export function ProjectBoardDrawer({
                           onClick={() => onRemove(item.id)}
                           className="mt-1 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
                         >
-                          [ Remove ]
-                        </button>
+                          <FrenchText text={"[ Remove ]"} /></button>
                       )}
                     </div>
                   </li>
@@ -193,27 +191,25 @@ export function ProjectBoardDrawer({
         <div className="mx-5 mb-3 mt-3 rounded-sm bg-[hsl(38_20%_92%)] dark:bg-background/40 px-4 py-3">
           <dl className="space-y-1.5 font-body text-[11.5px] text-foreground/80">
             <div className="flex items-baseline justify-between gap-3">
-              <dt>Subtotal · {tierLabel} net</dt>
+              <dt><FrenchText text={"Subtotal · "} />{tierLabel} <FrenchText text={" net"} /></dt>
               <dd className="text-foreground">{fmt(subtotal)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt>New York Trade Multiplier (15%)</dt>
+              <dt><FrenchText text={"New York Trade Multiplier (15%)"} /></dt>
               <dd className="text-foreground">− {fmt(multiplierCut)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt>Est. White-Glove Shipping</dt>
-              <dd className="text-foreground">Included</dd>
+              <dt><FrenchText text={"Est. White-Glove Shipping"} /></dt>
+              <dd className="text-foreground"><FrenchText text={"Included"} /></dd>
             </div>
             <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-2">
               <dt className="font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                Estimated Procurement Total
-              </dt>
+                <FrenchText text={"Estimated Procurement Total"} /></dt>
               <dd className="font-display text-[15px] font-semibold text-foreground">{fmt(total)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                Maximum Lead Time Projected
-              </dt>
+                <FrenchText text={"Maximum Lead Time Projected"} /></dt>
               <dd className="font-body text-[11.5px] uppercase tracking-[0.08em] text-foreground">
                 {maxLeadLabel}
               </dd>
@@ -228,15 +224,13 @@ export function ProjectBoardDrawer({
             onClick={onReviewLog}
             className="rounded-full border border-border/80 bg-muted/30 px-3 py-1.5 font-body text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            [ Review Procurement Log ]
-          </button>
+            <FrenchText text={"[ Review Procurement Log ]"} /></button>
           <button
             type="button"
             onClick={onExportTearsheets}
             className="rounded-full border border-border/80 bg-muted/30 px-3 py-1.5 font-body text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            [ Export Final PDF Tearsheets ]
-          </button>
+            <FrenchText text={"[ Export Final PDF Tearsheets ]"} /></button>
         </footer>
       </aside>
     </div>

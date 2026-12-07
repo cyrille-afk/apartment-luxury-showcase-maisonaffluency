@@ -1,3 +1,5 @@
+import { useFrenchCopy } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,6 +11,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 
 export default function TradeCPD() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const qc = useQueryClient();
 
@@ -45,9 +48,9 @@ export default function TradeCPD() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["cpd-attendance"] });
-      toast.success("Registered successfully");
+      toast.success(frenchCopy("Registered successfully"));
     },
-    onError: () => toast.error("Already registered or error occurred"),
+    onError: () => toast.error(frenchCopy("Already registered or error occurred")),
   });
 
   const attendedIds = new Set(attendance.map((a: any) => a.event_id));
@@ -57,10 +60,9 @@ export default function TradeCPD() {
       <Helmet><title>CPD & Education — Trade Portal</title></Helmet>
       <div className="max-w-4xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">CPD & Continuing Education</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"CPD & Continuing Education"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Designer webinars, material workshops, and brand presentations with attendance tracking.
-          </p>
+            <FrenchText text={"Designer webinars, material workshops, and brand presentations with attendance tracking."} /></p>
         </div>
 
         {isLoading ? (
@@ -68,7 +70,7 @@ export default function TradeCPD() {
         ) : events.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <GraduationCap className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No events published yet. Check back soon for upcoming workshops and webinars.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No events published yet. Check back soon for upcoming workshops and webinars."} /></p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -90,17 +92,15 @@ export default function TradeCPD() {
                             {event.event_type}
                           </span>
                           <h3 className="font-display text-sm text-foreground">{event.title}</h3>
-                          {event.presenter && <p className="font-body text-xs text-muted-foreground mt-0.5">by {event.presenter}</p>}
+                          {event.presenter && <p className="font-body text-xs text-muted-foreground mt-0.5"><FrenchText text={"by "} />{event.presenter}</p>}
                         </div>
                         <div>
                           {isRegistered ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-[10px] font-medium">
-                              <Check className="h-3 w-3" />Registered
-                            </span>
+                              <Check className="h-3 w-3" /><FrenchText text={"Registered"} /></span>
                           ) : !isPast ? (
                             <Button size="sm" variant="outline" onClick={() => registerMutation.mutate(event.id)} disabled={registerMutation.isPending}>
-                              Register
-                            </Button>
+                              <FrenchText text={"Register"} /></Button>
                           ) : null}
                         </div>
                       </div>
@@ -113,8 +113,7 @@ export default function TradeCPD() {
                         )}
                         {event.duration_minutes && (
                           <span className="flex items-center gap-1 font-body text-[10px] text-muted-foreground">
-                            <Clock className="h-3 w-3" />{event.duration_minutes} min
-                          </span>
+                            <Clock className="h-3 w-3" />{event.duration_minutes} <FrenchText text={" min"} /></span>
                         )}
                         {event.location && (
                           <span className="flex items-center gap-1 font-body text-[10px] text-muted-foreground">
@@ -123,8 +122,7 @@ export default function TradeCPD() {
                         )}
                         {event.video_url && (
                           <a href={event.video_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-body text-[10px] text-primary hover:underline">
-                            <Video className="h-3 w-3" />Watch recording
-                          </a>
+                            <Video className="h-3 w-3" /><FrenchText text={"Watch recording"} /></a>
                         )}
                       </div>
                     </div>

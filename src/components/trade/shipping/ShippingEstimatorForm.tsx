@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,6 +61,7 @@ export default function ShippingEstimatorForm({
   orderTimelineId,
   onSaved,
 }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [origin, setOrigin] = useState(defaultOrigin);
   const [dest, setDest] = useState(defaultDest);
   const [mode, setMode] = useState<string>("");
@@ -148,7 +150,7 @@ export default function ShippingEstimatorForm({
       }).select("id").single();
 
       if (error) throw error;
-      toast.success("Estimate saved");
+      toast.success(frenchCopy("Estimate saved"));
       onSaved?.(data.id);
     } catch (e: any) {
       toast.error(e.message || "Failed to save estimate");
@@ -162,47 +164,47 @@ export default function ShippingEstimatorForm({
       <ShippingDocIntake onExtracted={applyExtracted} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label className="font-body text-xs">Origin country</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Origin country"} /></Label>
           <select value={origin} onChange={e => setOrigin(e.target.value)}
             className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {ORIGINS.map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
           </select>
         </div>
         <div>
-          <Label className="font-body text-xs">Destination country</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Destination country"} /></Label>
           <select value={dest} onChange={e => setDest(e.target.value)}
             className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {DESTINATIONS.map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
           </select>
         </div>
         <div>
-          <Label className="font-body text-xs">Mode</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Mode"} /></Label>
           <select value={mode} onChange={e => setMode(e.target.value)}
             className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {MODES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
         <div>
-          <Label className="font-body text-xs">Category (for duty)</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Category (for duty)"} /></Label>
           <select value={category} onChange={e => setCategory(e.target.value)}
             className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {CATEGORIES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
         <div>
-          <Label className="font-body text-xs">Total volume (cbm)</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Total volume (cbm)"} /></Label>
           <Input type="number" step="0.001" min="0" value={cbm} onChange={e => setCbm(e.target.value)} className="mt-1" />
         </div>
         <div>
-          <Label className="font-body text-xs">Total weight (kg)</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Total weight (kg)"} /></Label>
           <Input type="number" step="1" value={kg} onChange={e => setKg(e.target.value)} className="mt-1" />
         </div>
         <div>
-          <Label className="font-body text-xs">Declared value</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Declared value"} /></Label>
           <Input type="number" step="1" value={value} onChange={e => setValue(e.target.value)} className="mt-1" />
         </div>
         <div>
-          <Label className="font-body text-xs">Currency</Label>
+          <Label className="font-body text-xs"><FrenchText text={"Currency"} /></Label>
           <select value={currency} onChange={e => setCurrency(e.target.value)}
             className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
             {["EUR","USD","GBP","SGD","HKD","AED"].map(c => <option key={c} value={c}>{c}</option>)}
@@ -212,11 +214,11 @@ export default function ShippingEstimatorForm({
 
       <div className="flex gap-2">
         <Button onClick={handleCompute} disabled={computing} className="flex-1">
-          {computing ? "Calculating…" : "Calculate estimate"}
+          {computing ? frenchCopy("Calculating…") : frenchCopy("Calculate estimate")}
         </Button>
         {breakdown?.available && (
           <Button onClick={handleSave} disabled={saving} variant="outline">
-            {saving ? "Saving…" : "Save estimate"}
+            {saving ? frenchCopy("Saving…") : frenchCopy("Save estimate")}
           </Button>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { clientUnitCents } from "@/lib/tradePricing";
 /**
  * Grid/list view of hotspot products from the gallery.
@@ -149,6 +151,8 @@ const ShowroomGridView = ({
   highlightProductId,
   initialDesigner,
 }: ShowroomGridViewProps) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   const { isPinned, togglePin, items: compareItems } = useCompare();
@@ -232,7 +236,7 @@ const ShowroomGridView = ({
             <span className="text-accent font-semibold">
               {`${pfx}${formatPriceConverted(tradePrice, price.currency, displayCurrency, fxRates, price.price_unit)}`}
             </span>
-             <span className="font-body text-[9px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-full uppercase tracking-wider" title={`${tierLabel} tier — ${discountLabel} trade discount`}>{tierLabel} –{discountLabel}</span>
+             <span className="font-body text-[9px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-full uppercase tracking-wider" title={frenchTemplate("__MA_VALUE_0__ tier — __MA_VALUE_1__ trade discount", [tierLabel, discountLabel])}>{tierLabel} –{discountLabel}</span>
            </span>
         ) : (
            <span className="text-foreground font-semibold">
@@ -565,12 +569,12 @@ const ShowroomGridView = ({
       _quantity: 1,
     });
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
       setAddedProductIds((prev) => new Set(prev).add(product.id));
       onDrawerRefreshKeyChange((k) => k + 1);
       onDrawerOpen();
-      toast({ title: "Added to quote", description: `${product.product_name} added to QU-${quoteId.slice(0, 6).toUpperCase()}` });
+      toast({ title: frenchCopy("Added to quote"), description: `${product.product_name} added to QU-${quoteId.slice(0, 6).toUpperCase()}` });
     }
     setAddingProductId(null);
   }, [user, toast, onDrawerRefreshKeyChange, onDrawerOpen]);
@@ -583,7 +587,7 @@ const ShowroomGridView = ({
       setAddingProductId(product.id);
       const { data, error } = await createActiveDraftQuote(user.id);
       if (error || !data) {
-        toast({ title: "Error creating quote", description: error?.message, variant: "destructive" });
+        toast({ title: frenchCopy("Error creating quote"), description: error?.message, variant: "destructive" });
         setAddingProductId(null);
         return;
       }
@@ -655,20 +659,20 @@ const ShowroomGridView = ({
             </button>
           </div>
           {viewMode === "grid" && (
-            <div className="hidden md:flex items-center gap-1 border border-border rounded-md p-0.5" title="Grid density">
+            <div className="hidden md:flex items-center gap-1 border border-border rounded-md p-0.5" title={frenchCopy("Grid density")}>
               <button
                 onClick={() => setDensity("comfortable")}
                 className={`p-1.5 rounded transition-colors ${density === "comfortable" ? "bg-muted text-foreground" : "text-muted-foreground"}`}
-                title="3-up grid"
-                aria-label="Comfortable grid"
+                title={frenchCopy("3-up grid")}
+                aria-label={frenchCopy("Comfortable grid")}
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setDensity("compact")}
                 className={`p-1.5 rounded transition-colors ${density === "compact" ? "bg-muted text-foreground" : "text-muted-foreground"}`}
-                title="6-up grid"
-                aria-label="Compact grid"
+                title={frenchCopy("6-up grid")}
+                aria-label={frenchCopy("Compact grid")}
               >
                 <Grid2X2 className="h-4 w-4" />
               </button>
@@ -683,7 +687,7 @@ const ShowroomGridView = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search products, designers, materials…"
+            placeholder={frenchCopy("Search products, designers, materials…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className={`${inputClass} pl-9 w-full text-[16px] sm:text-sm`}
@@ -691,7 +695,7 @@ const ShowroomGridView = ({
         </div>
         <div className="flex gap-2 flex-wrap">
           <select value={selectedDesigner} onChange={(e) => setSelectedDesigner(e.target.value)} className={`${inputClass} flex-1 sm:flex-none text-[16px] sm:text-sm`}>
-            <option value="all">All Designers ({designers.length})</option>
+            <option value="all"><FrenchText text={"All Designers ("} />{designers.length})</option>
             {designers.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
           <select
@@ -702,7 +706,7 @@ const ShowroomGridView = ({
             }}
             className={`${inputClass} flex-1 sm:flex-none text-[16px] sm:text-sm`}
           >
-            <option value="all">All Categories</option>
+            <option value="all"><FrenchText text={"All Categories"} /></option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           {selectedCategory !== "all" && availableSubcategories.length > 0 && (
@@ -711,12 +715,12 @@ const ShowroomGridView = ({
               onChange={(e) => setSelectedSubcategory(e.target.value)}
               className={`${inputClass} flex-1 sm:flex-none text-[16px] sm:text-sm`}
             >
-              <option value="all">All {selectedCategory}</option>
+              <option value="all"><FrenchText text={"All "} />{selectedCategory}</option>
               {availableSubcategories.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           )}
           <select value={selectedSection} onChange={(e) => setSelectedSection(e.target.value)} className={`${inputClass} flex-1 sm:flex-none text-[16px] sm:text-sm`}>
-            <option value="all">All Rooms</option>
+            <option value="all"><FrenchText text={"All Rooms"} /></option>
             {sections.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <CurrencyToggle value={displayCurrency} onChange={setDisplayCurrency} />
@@ -728,19 +732,19 @@ const ShowroomGridView = ({
                 ? "border-accent bg-accent/10 text-accent"
                 : "border-border text-muted-foreground hover:text-foreground"
             )}
-             title={showTradePrice ? `Showing trade price (–${discountLabel}, ${tierLabel} tier)` : "Showing client price"}
+             title={showTradePrice ? frenchTemplate("Showing trade price (–__MA_VALUE_0__, __MA_VALUE_1__ tier)", [discountLabel, tierLabel]) : frenchCopy("Showing client price")}
           >
             <Tag className="h-3.5 w-3.5" />
-            {showTradePrice ? "Client View" : "Trade View"}
+            {showTradePrice ? frenchCopy("Client View") : frenchCopy("Trade View")}
           </button>
         </div>
       </div>
 
       {/* Results count */}
       <p className="font-body text-xs text-muted-foreground mb-4">
-        {filtered.length} {filtered.length === 1 ? "product" : "products"}
-         {showTradePrice && selectedDesigner !== "all" ? ` by ${selectedDesigner}` : ""}
-        {selectedSection !== "all" ? ` in ${selectedSection}` : ""}
+        {filtered.length} {filtered.length === 1 ? frenchCopy("product") : frenchCopy("products")}
+         {showTradePrice && selectedDesigner !== "all" ? frenchTemplate(" by __MA_VALUE_0__", [selectedDesigner]) : ""}
+        {selectedSection !== "all" ? frenchTemplate(" in __MA_VALUE_0__", [selectedSection]) : ""}
       </p>
 
       {/* Content */}
@@ -751,7 +755,7 @@ const ShowroomGridView = ({
       >
       {filtered.length === 0 ? (
         <div className="border border-dashed border-border rounded-lg p-16 text-center">
-          <p className="font-body text-sm text-muted-foreground">No products match your search criteria.</p>
+          <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No products match your search criteria."} /></p>
         </div>
       ) : viewMode === "grid" ? (
         <div className={gridClass}>
@@ -781,7 +785,7 @@ const ShowroomGridView = ({
                     <>
                       <img src={product.product_image_url} alt={product.product_name} width={800} height={1000} decoding="async" className={cn("w-full h-full object-cover object-center transition-opacity duration-500", product.hover_image_url ? "group-hover:opacity-0" : "")} loading="lazy" />
                       {product.hover_image_url && (
-                        <img src={product.hover_image_url} alt={`${product.product_name} - in context`} width={800} height={1000} decoding="async" className="absolute inset-0 w-full h-full object-cover object-center opacity-0 group-hover:opacity-100 transition-opacity duration-500" loading="lazy" />
+                        <img src={product.hover_image_url} alt={frenchTemplate("__MA_VALUE_0__ - in context", [product.product_name])} width={800} height={1000} decoding="async" className="absolute inset-0 w-full h-full object-cover object-center opacity-0 group-hover:opacity-100 transition-opacity duration-500" loading="lazy" />
                       )}
                     </>
                   ) : (
@@ -802,7 +806,7 @@ const ShowroomGridView = ({
                       pinned ? "bg-[hsl(var(--gold))] text-foreground shadow-md" : "bg-background/70 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-background/90",
                       compareItems.length >= 3 && !pinned && "pointer-events-none"
                     )}
-                    aria-label={pinned ? "Remove from selection" : "Pin to selection"}
+                    aria-label={pinned ? frenchCopy("Remove from selection") : frenchCopy("Pin to selection")}
                   >
                     <Scale className="h-3.5 w-3.5" />
                   </button>
@@ -815,7 +819,7 @@ const ShowroomGridView = ({
                             "p-1.5 rounded-full transition-all border",
                             isFavorited(product.trade_product_id) ? "bg-destructive text-destructive-foreground shadow-md border-destructive" : "bg-background/80 text-foreground/60 border-border/50 shadow-sm opacity-0 group-hover:opacity-100 hover:bg-background hover:text-foreground",
                           )}
-                          aria-label={isFavorited(product.trade_product_id) ? "Manage folders" : "Save to favorites"}
+                          aria-label={isFavorited(product.trade_product_id) ? frenchCopy("Manage folders") : frenchCopy("Save to favorites")}
                         >
                           <Heart className={cn("h-3.5 w-3.5", isFavorited(product.trade_product_id) && "fill-current")} />
                         </button>
@@ -906,11 +910,11 @@ const ShowroomGridView = ({
                   ) : (
                     <ShoppingCart className="h-3 w-3" />
                   )}
-                  {isAdded ? "Added" : "Add"}
+                  {isAdded ? frenchCopy("Added") : frenchCopy("Add")}
                 </button>
                 {product.pdf_url && (
                   <a href={buildSpecSheetUrl(product.pdf_url, product.designer_name || product.product_name, product.product_name)} target="_blank" rel="noopener noreferrer"
-                    className="p-2 text-[hsl(var(--pdf-red))] hover:text-[hsl(var(--pdf-red))]/80 transition-colors" title="Spec sheet">
+                    className="p-2 text-[hsl(var(--pdf-red))] hover:text-[hsl(var(--pdf-red))]/80 transition-colors" title={frenchCopy("Spec sheet")}>
                     <FileDown className="h-4 w-4" />
                   </a>
                 )}
@@ -921,7 +925,7 @@ const ShowroomGridView = ({
                     pinned ? "bg-[hsl(var(--gold))] text-foreground" : "text-muted-foreground hover:text-foreground",
                     compareItems.length >= 3 && !pinned && "opacity-40 pointer-events-none"
                   )}
-                  aria-label={pinned ? "Remove from selection" : "Pin"}
+                  aria-label={pinned ? frenchCopy("Remove from selection") : frenchCopy("Pin")}
                 >
                   <Scale className="h-3.5 w-3.5" />
                 </button>

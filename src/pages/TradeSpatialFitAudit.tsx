@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "@/lib/router-compat";
@@ -116,6 +117,7 @@ function VerdictBadge({ verdict }: { verdict: string | null }) {
 }
 
 function RowLine({ row }: { row: AuditRow }) {
+  const frenchCopy = useFrenchCopy();
   const Icon =
     row.outcome === "accepted"
       ? CheckCircle2
@@ -148,7 +150,7 @@ function RowLine({ row }: { row: AuditRow }) {
         </div>
         {row.requested_value && (
           <div className="font-body text-sm text-foreground">
-            <span className="text-muted-foreground">requested:</span>{" "}
+            <span className="text-muted-foreground"><FrenchText text={"requested:"} /></span>{" "}
             <span className="font-mono text-xs">{row.requested_value}</span>
             {row.resolved_value && row.resolved_value !== row.requested_value && (
               <>
@@ -163,11 +165,11 @@ function RowLine({ row }: { row: AuditRow }) {
         )}
         {(row.cad_document_id || row.room_label || row.product_id || row.clearance_mm) && (
           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-mono text-muted-foreground">
-            {row.cad_document_id && <span>plan: {row.cad_document_id.slice(0, 8)}…</span>}
-            {row.room_label && <span>room: {row.room_label}</span>}
-            {row.product_id && <span>piece: {row.product_id.slice(0, 8)}…</span>}
-            {row.clearance_mm != null && <span>clearance: {row.clearance_mm}mm</span>}
-            {row.turns_since_confirm != null && <span>+{row.turns_since_confirm} turns</span>}
+            {row.cad_document_id && <span><FrenchText text={"plan: "} />{row.cad_document_id.slice(0, 8)}…</span>}
+            {row.room_label && <span><FrenchText text={"room: "} />{row.room_label}</span>}
+            {row.product_id && <span><FrenchText text={"piece: "} />{row.product_id.slice(0, 8)}…</span>}
+            {row.clearance_mm != null && <span><FrenchText text={"clearance: "} />{row.clearance_mm}<FrenchText text={"mm"} /></span>}
+            {row.turns_since_confirm != null && <span>+{row.turns_since_confirm} <FrenchText text={" turns"} /></span>}
           </div>
         )}
       </div>
@@ -176,6 +178,7 @@ function RowLine({ row }: { row: AuditRow }) {
 }
 
 const TradeSpatialFitAudit = () => {
+  const frenchCopy = useFrenchCopy();
   const { user, loading } = useAuth();
   const [rows, setRows] = useState<AuditRow[]>([]);
   const [fetching, setFetching] = useState(true);
@@ -293,15 +296,13 @@ const TradeSpatialFitAudit = () => {
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-3"
           >
             <ArrowLeft className="h-3 w-3" />
-            Back to Spatial Fit
-          </Link>
+            <FrenchText text={"Back to Spatial Fit"} /></Link>
           <div className="flex items-center gap-3">
             <History className="h-5 w-5 text-muted-foreground" />
-            <h1 className="font-display text-2xl text-foreground">Spatial-Fit Audit Log</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Spatial-Fit Audit Log"} /></h1>
           </div>
           <p className="font-body text-sm text-muted-foreground mt-2">
-            Every plan, room, piece, and clearance edit the concierge attempted on your behalf — grouped into sessions and capped by the final verdict. Rows older than 90 days are pruned automatically.
-          </p>
+            <FrenchText text={"Every plan, room, piece, and clearance edit the concierge attempted on your behalf — grouped into sessions and capped by the final verdict. Rows older than 90 days are pruned automatically."} /></p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -310,9 +311,9 @@ const TradeSpatialFitAudit = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All outcomes</SelectItem>
-              <SelectItem value="accepted">Accepted</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="all"><FrenchText text={"All outcomes"} /></SelectItem>
+              <SelectItem value="accepted"><FrenchText text={"Accepted"} /></SelectItem>
+              <SelectItem value="rejected"><FrenchText text={"Rejected"} /></SelectItem>
             </SelectContent>
           </Select>
           <Select value={fieldFilter} onValueChange={setFieldFilter}>
@@ -320,30 +321,28 @@ const TradeSpatialFitAudit = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All fields</SelectItem>
-              <SelectItem value="initial">Initial selection</SelectItem>
-              <SelectItem value="cad_document_id">Plan edits</SelectItem>
-              <SelectItem value="room_label">Room edits</SelectItem>
-              <SelectItem value="product_id">Piece edits</SelectItem>
-              <SelectItem value="clearance_mm">Clearance edits</SelectItem>
-              <SelectItem value="confirm">Confirmations</SelectItem>
-              <SelectItem value="cancel">Cancellations</SelectItem>
-              <SelectItem value="result">Results</SelectItem>
+              <SelectItem value="all"><FrenchText text={"All fields"} /></SelectItem>
+              <SelectItem value="initial"><FrenchText text={"Initial selection"} /></SelectItem>
+              <SelectItem value="cad_document_id"><FrenchText text={"Plan edits"} /></SelectItem>
+              <SelectItem value="room_label"><FrenchText text={"Room edits"} /></SelectItem>
+              <SelectItem value="product_id"><FrenchText text={"Piece edits"} /></SelectItem>
+              <SelectItem value="clearance_mm"><FrenchText text={"Clearance edits"} /></SelectItem>
+              <SelectItem value="confirm"><FrenchText text={"Confirmations"} /></SelectItem>
+              <SelectItem value="cancel"><FrenchText text={"Cancellations"} /></SelectItem>
+              <SelectItem value="result"><FrenchText text={"Results"} /></SelectItem>
             </SelectContent>
           </Select>
           <span className="text-xs text-muted-foreground ml-auto">
-            {filtered.length} {filtered.length === 1 ? "row" : "rows"} • {sessions.length} sessions
-          </span>
+            {filtered.length} {filtered.length === 1 ? frenchCopy("row") : frenchCopy("rows")} • {sessions.length} <FrenchText text={" sessions"} /></span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" disabled={!filtered.length}>
                 <Download className="h-3.5 w-3.5 mr-1.5" />
-                Export
-              </Button>
+                <FrenchText text={"Export"} /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={exportCSV}>Download CSV</DropdownMenuItem>
-              <DropdownMenuItem onClick={exportPDF}>Download PDF</DropdownMenuItem>
+              <DropdownMenuItem onClick={exportCSV}><FrenchText text={"Download CSV"} /></DropdownMenuItem>
+              <DropdownMenuItem onClick={exportPDF}><FrenchText text={"Download PDF"} /></DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -357,10 +356,9 @@ const TradeSpatialFitAudit = () => {
         ) : sessions.length === 0 ? (
           <div className="border border-dashed border-border rounded-lg p-12 text-center">
             <p className="font-body text-sm text-muted-foreground">
-              No spatial-fit activity yet. Ask the Trade Concierge to run a fit check from{" "}
+              <FrenchText text={"No spatial-fit activity yet. Ask the Trade Concierge to run a fit check from"} />{" "}
               <Link to="/trade/spatial-fit" className="text-primary hover:underline">
-                /trade/spatial-fit
-              </Link>
+                <FrenchText text={"/trade/spatial-fit"} /></Link>
               .
             </p>
           </div>
@@ -373,14 +371,14 @@ const TradeSpatialFitAudit = () => {
               >
                 <div className="flex items-center justify-between gap-3 mb-2 pb-2 border-b border-border">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-                    <span>Session started {formatDistanceToNow(new Date(session.startedAt), { addSuffix: true })}</span>
+                    <span><FrenchText text={"Session started "} />{formatDistanceToNow(new Date(session.startedAt), { addSuffix: true })}</span>
                     <span>•</span>
-                    <span>{session.rows.length} {session.rows.length === 1 ? "step" : "steps"}</span>
+                    <span>{session.rows.length} {session.rows.length === 1 ? frenchCopy("step") : frenchCopy("steps")}</span>
                     {session.batchId && session.batchSize > 1 && (
                       <>
                         <span>•</span>
                         <Badge variant="secondary" className="text-[10px] font-mono">
-                          batch ×{session.batchSize}
+                          <FrenchText text={"batch ×"} />{session.batchSize}
                         </Badge>
                       </>
                     )}
@@ -388,9 +386,9 @@ const TradeSpatialFitAudit = () => {
                   {session.finalVerdict ? (
                     <VerdictBadge verdict={session.finalVerdict} />
                   ) : session.rows.some((r) => r.field === "cancel") ? (
-                    <Badge variant="outline" className="text-muted-foreground">cancelled</Badge>
+                    <Badge variant="outline" className="text-muted-foreground"><FrenchText text={"cancelled"} /></Badge>
                   ) : (
-                    <Badge variant="outline" className="text-muted-foreground">in progress</Badge>
+                    <Badge variant="outline" className="text-muted-foreground"><FrenchText text={"in progress"} /></Badge>
                   )}
                 </div>
                 <div>

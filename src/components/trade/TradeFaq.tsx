@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
@@ -35,12 +36,10 @@ const TradeFaq = ({ isUKVariant = false }: { isUKVariant?: boolean }) => {
         className="mb-8 md:mb-10"
       >
         <h2 className="font-display text-2xl md:text-3xl text-foreground mb-3 text-center">
-          Frequently Asked Questions
-        </h2>
+          <FrenchText text={"Frequently Asked Questions"} /></h2>
         {isUKVariant && (
           <p className="font-body text-xs md:text-sm text-muted-foreground text-center mt-2 italic">
-            UK studios — see VAT, Brexit duties and DDP/DAP shipping below.
-          </p>
+            <FrenchText text={"UK studios — see VAT, Brexit duties and DDP/DAP shipping below."} /></p>
         )}
         <div className="border-t border-border mt-4" />
       </motion.div>

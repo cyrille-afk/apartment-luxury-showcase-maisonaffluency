@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Loader2, Maximize2, Minimize2, PanelLeft, Search, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -28,6 +30,8 @@ async function loadPdf(url: string): Promise<PdfDoc> {
 
 /** Full multi-page PDF viewer with zoom, page navigation and a download of the exact previewed file. */
 export function PdfViewerDialog({ open, onOpenChange, title, description, build, buildKey = "", fileName, controls }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [url, setUrl] = useState<string | null>(null);
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [state, setState] = useState<"idle" | "building" | "error">("idle");
@@ -179,36 +183,35 @@ export function PdfViewerDialog({ open, onOpenChange, title, description, build,
       <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
       {controls}
-      {doc && <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-2" role="toolbar" aria-label="PDF controls">
+      {doc && <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-2" role="toolbar" aria-label={frenchCopy("PDF controls")}>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={thumbsOpen ? "Hide page thumbnails" : "Show page thumbnails"} aria-pressed={thumbsOpen} onClick={() => setThumbsOpen(o => !o)}><PanelLeft className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Previous page" disabled={page <= 1} onClick={() => goTo(page - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-          <label className="flex items-center gap-1 text-xs text-muted-foreground">Page
-            <input aria-label="Page number" type="number" min={1} max={pages} value={page} onChange={e => goTo(Number(e.target.value) || 1)} className="h-7 w-12 rounded border border-input bg-background px-1 text-center text-xs tabular-nums text-foreground" />
-            of {pages}</label>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Next page" disabled={page >= pages} onClick={() => goTo(page + 1)}><ChevronRight className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={thumbsOpen ? frenchCopy("Hide page thumbnails") : frenchCopy("Show page thumbnails")} aria-pressed={thumbsOpen} onClick={() => setThumbsOpen(o => !o)}><PanelLeft className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Previous page")} disabled={page <= 1} onClick={() => goTo(page - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+          <label className="flex items-center gap-1 text-xs text-muted-foreground"><FrenchText text={"Page"} /><input aria-label={frenchCopy("Page number")} type="number" min={1} max={pages} value={page} onChange={e => goTo(Number(e.target.value) || 1)} className="h-7 w-12 rounded border border-input bg-background px-1 text-center text-xs tabular-nums text-foreground" />
+            <FrenchText text={"of "} />{pages}</label>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Next page")} disabled={page >= pages} onClick={() => goTo(page + 1)}><ChevronRight className="h-4 w-4" /></Button>
         </div>
         <div className="flex items-center gap-1" role="search">
           <Search className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-          <input aria-label="Search in PDF" placeholder="Search notes, finishes…" value={query} onChange={e => setQuery(e.target.value)}
+          <input aria-label={frenchCopy("Search in PDF")} placeholder={frenchCopy("Search notes, finishes…")} value={query} onChange={e => setQuery(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); showHit(hit + (e.shiftKey ? -1 : 1)); } else if (e.key === "Escape" && query) { e.stopPropagation(); setQuery(""); } }}
             className="h-7 w-44 rounded border border-input bg-background px-2 text-xs text-foreground" />
-          <span className="min-w-14 text-xs tabular-nums text-muted-foreground" aria-live="polite">{query.trim().length >= 2 ? (matches.length ? `${hit + 1} of ${matches.length}` : "No results") : ""}</span>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Previous result" disabled={!matches.length} onClick={() => showHit(hit - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Next result" disabled={!matches.length} onClick={() => showHit(hit + 1)}><ChevronRight className="h-4 w-4" /></Button>
-          {query && <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Clear search" onClick={() => setQuery("")}><X className="h-4 w-4" /></Button>}
+          <span className="min-w-14 text-xs tabular-nums text-muted-foreground" aria-live="polite">{query.trim().length >= 2 ? (matches.length ? frenchTemplate("__MA_VALUE_0__ of __MA_VALUE_1__", [hit + 1, matches.length]) : frenchCopy("No results")) : ""}</span>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Previous result")} disabled={!matches.length} onClick={() => showHit(hit - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Next result")} disabled={!matches.length} onClick={() => showHit(hit + 1)}><ChevronRight className="h-4 w-4" /></Button>
+          {query && <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Clear search")} onClick={() => setQuery("")}><X className="h-4 w-4" /></Button>}
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(z => clampZoom(z - 0.25))}><ZoomOut className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Zoom out")} disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(z => clampZoom(z - 0.25))}><ZoomOut className="h-4 w-4" /></Button>
           <span className="w-12 text-center text-xs tabular-nums" aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(z => clampZoom(z + 0.25))}><ZoomIn className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="sm" className="h-8 text-xs" aria-label="Fit to width" onClick={() => setZoom(1)}><Maximize2 className="mr-1 h-3.5 w-3.5" />Fit</Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={full ? "Exit fullscreen" : "Fullscreen"} aria-pressed={full} title={full ? "Exit fullscreen (F)" : "Fullscreen (F)"} onClick={() => setFull(f => !f)}>{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={frenchCopy("Zoom in")} disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(z => clampZoom(z + 0.25))}><ZoomIn className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="sm" className="h-8 text-xs" aria-label={frenchCopy("Fit to width")} onClick={() => setZoom(1)}><Maximize2 className="mr-1 h-3.5 w-3.5" /><FrenchText text={"Fit"} /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={full ? frenchCopy("Exit fullscreen") : frenchCopy("Fullscreen")} aria-pressed={full} title={full ? frenchCopy("Exit fullscreen (F)") : frenchCopy("Fullscreen (F)")} onClick={() => setFull(f => !f)}>{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</Button>
         </div>
       </div>}
       <div className="flex min-h-0 flex-1 gap-3">
-      {doc && thumbsOpen && <nav ref={thumbList} aria-label="Page thumbnails" className="hidden w-40 shrink-0 overflow-y-auto border-r border-border pr-2 sm:block">
-        {Array.from({ length: pages }, (_, i) => <button key={i} type="button" data-thumb={i + 1} aria-label={`Go to page ${i + 1}`} aria-current={page === i + 1 ? "page" : undefined} onClick={() => goTo(i + 1)}
+      {doc && thumbsOpen && <nav ref={thumbList} aria-label={frenchCopy("Page thumbnails")} className="hidden w-40 shrink-0 overflow-y-auto border-r border-border pr-2 sm:block">
+        {Array.from({ length: pages }, (_, i) => <button key={i} type="button" data-thumb={i + 1} aria-label={frenchTemplate("Go to page __MA_VALUE_0__", [i + 1])} aria-current={page === i + 1 ? "page" : undefined} onClick={() => goTo(i + 1)}
           className={`mb-3 flex w-full flex-col items-center gap-1 rounded p-1.5 text-left transition-colors hover:bg-muted ${page === i + 1 ? "bg-muted ring-1 ring-primary" : ""}`}>
           <canvas ref={el => { thumbs.current[i] = el; }} className="bg-background shadow-sm" />
           <span className="w-full text-[10px] font-medium tabular-nums">{i + 1}</span>
@@ -217,18 +220,18 @@ export function PdfViewerDialog({ open, onOpenChange, title, description, build,
         </button>)}
       </nav>}
       <div ref={scroller} onScroll={onScroll} className="relative min-h-0 flex-1 overflow-auto bg-muted/40 p-4">
-        {state === "building" && <div className="flex h-full items-center justify-center text-sm text-muted-foreground"><Loader2 className="mr-2 h-4 w-4 animate-spin" />Preparing preview…</div>}
-        {state === "error" && <p role="alert" className="p-6 text-sm text-destructive">The preview couldn't be prepared. Close and try again.</p>}
+        {state === "building" && <div className="flex h-full items-center justify-center text-sm text-muted-foreground"><Loader2 className="mr-2 h-4 w-4 animate-spin" /><FrenchText text={"Preparing preview…"} /></div>}
+        {state === "error" && <p role="alert" className="p-6 text-sm text-destructive"><FrenchText text={"The preview couldn't be prepared. Close and try again."} /></p>}
         {doc && <div className="flex w-max min-w-full flex-col items-center gap-4">
           {Array.from({ length: pages }, (_, i) => <div key={i} ref={el => { pageEls.current[i] = el; }} className="relative">
-            <canvas ref={el => { canvases.current[i] = el; }} aria-label={`Page ${i + 1}`} className="block bg-background shadow-sm" />
+            <canvas ref={el => { canvases.current[i] = el; }} aria-label={frenchTemplate("Page __MA_VALUE_0__", [i + 1])} className="block bg-background shadow-sm" />
             {matches.map((m, k) => m.page === i + 1 && <span key={k} data-search-hit={k === hit ? "active" : "match"} aria-hidden className={`pointer-events-none absolute rounded-sm ${k === hit ? "bg-primary/45 ring-2 ring-primary" : "bg-accent/50"}`}
               style={{ left: m.left * (scales[i] ?? 1) - 1, top: m.top * (scales[i] ?? 1) - 1, width: m.width * (scales[i] ?? 1) + 2, height: m.height * (scales[i] ?? 1) + 2 }} />)}
           </div>)}
         </div>}
       </div>
       </div>
-      {url && <div className="flex justify-end"><Button asChild size="sm"><a href={url} download={fileName}><Download className="mr-2 h-4 w-4" />Download this PDF</a></Button></div>}
+      {url && <div className="flex justify-end"><Button asChild size="sm"><a href={url} download={fileName}><Download className="mr-2 h-4 w-4" /><FrenchText text={"Download this PDF"} /></a></Button></div>}
     </DialogContent>
   </Dialog>;
 }

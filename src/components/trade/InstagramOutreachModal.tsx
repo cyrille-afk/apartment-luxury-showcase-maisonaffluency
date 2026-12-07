@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Instagram Premium Outreach Workspace.
  *
@@ -108,6 +110,8 @@ const InstagramOutreachModal = ({
   onLaunched,
   leadId,
 }: Props) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [variation, setVariation] = useState<"A" | "B">("A");
   const [copied, setCopied] = useState(false);
 
@@ -140,7 +144,7 @@ const InstagramOutreachModal = ({
       ta.remove();
     }
     setCopied(true);
-    toast.success("Copied!", { icon: <Check className="h-4 w-4" /> });
+    toast.success(frenchCopy("Copied!"), { icon: <Check className="h-4 w-4" /> });
     window.setTimeout(() => setCopied(false), 2000);
   };
 
@@ -154,8 +158,7 @@ const InstagramOutreachModal = ({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-serif text-xl">
-            Instagram Premium Outreach Workspace
-          </DialogTitle>
+            <FrenchText text={"Instagram Premium Outreach Workspace"} /></DialogTitle>
           <DialogDescription>
             {studioName} · @{handle}
           </DialogDescription>
@@ -173,7 +176,7 @@ const InstagramOutreachModal = ({
                   : "border-border text-muted-foreground hover:bg-muted/40"
               }`}
             >
-              {v === "A" ? "A · Project Sourcing" : "B · Portfolio Appreciation"}
+              {v === "A" ? frenchCopy("A · Project Sourcing") : frenchCopy("B · Portfolio Appreciation")}
             </button>
           ))}
         </div>
@@ -181,28 +184,27 @@ const InstagramOutreachModal = ({
         <div className="space-y-2 border border-border bg-muted/20 p-4">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Resolved salutation
-            </span>
+              <FrenchText text={"Resolved salutation"} /></span>
             <span
               className={`text-[10px] uppercase tracking-[0.12em] ${
                 greetingName ? "text-emerald-600" : "text-amber-600"
               }`}
             >
-              {greetingName ? "Personal" : "Generic fallback"}
+              {greetingName ? frenchCopy("Personal") : frenchCopy("Generic fallback")}
             </span>
           </div>
           <p className="font-serif text-lg text-foreground">
             {variation === "A"
               ? greetingName
-                ? `Hi ${greetingName},`
-                : "Hi there,"
+                ? frenchTemplate("Hi __MA_VALUE_0__,", [greetingName])
+                : frenchCopy("Hi there,")
               : greetingName
-                ? `Hello ${greetingName},`
-                : "Hello,"}
+                ? frenchTemplate("Hello __MA_VALUE_0__,", [greetingName])
+                : frenchCopy("Hello,")}
           </p>
           <p className="text-xs text-muted-foreground">
             {greetingName
-              ? `Greeting will use "${greetingName}" from the Contact field.`
+              ? frenchTemplate("Greeting will use \"__MA_VALUE_0__\" from the Contact field.", [greetingName])
               : `No personal first name detected. Studio name, generic group, or empty Contact triggers the fallback greeting.`}
           </p>
         </div>
@@ -214,7 +216,7 @@ const InstagramOutreachModal = ({
         <div className="grid gap-2 sm:grid-cols-2">
           <Button type="button" onClick={copy} className="h-11 gap-2">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Copied!" : "Copy Message Text"}
+            {copied ? frenchCopy("Copied!") : frenchCopy("Copy Message Text")}
           </Button>
           <Button
             type="button"
@@ -223,8 +225,7 @@ const InstagramOutreachModal = ({
             className="h-11 gap-2 border-[#C13584]/50 text-[#C13584] hover:bg-[#C13584] hover:text-white"
           >
             <Instagram className="h-4 w-4" />
-            Launch Instagram Profile
-            <ExternalLink className="h-3.5 w-3.5" />
+            <FrenchText text={"Launch Instagram Profile"} /><ExternalLink className="h-3.5 w-3.5" />
           </Button>
         </div>
       </DialogContent>

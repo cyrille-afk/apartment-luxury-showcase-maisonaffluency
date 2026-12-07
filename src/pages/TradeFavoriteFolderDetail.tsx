@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "@/lib/router-compat";
 import { ChevronLeft, Trash2, Heart } from "lucide-react";
@@ -15,6 +16,7 @@ interface FolderItem {
 }
 
 export default function TradeFavoriteFolderDetail() {
+  const frenchCopy = useFrenchCopy();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -51,23 +53,22 @@ export default function TradeFavoriteFolderDetail() {
     if (!id) return;
     await supabase.from("favorite_folder_items").delete().eq("folder_id", id).eq("favorite_id", favoriteId);
     setItems((p) => p.filter((i) => i.favoriteId !== favoriteId));
-    toast({ title: "Removed from folder" });
+    toast({ title: frenchCopy("Removed from folder") });
   };
 
   return (
     <div className="container max-w-6xl mx-auto px-4 py-8">
       <Link to="/trade/me" className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground mb-4">
-        <ChevronLeft className="h-3.5 w-3.5 mr-1" /> Back to dashboard
-      </Link>
-      <h1 className="font-display text-2xl text-foreground mb-6">{folderName || "Folder"}</h1>
+        <ChevronLeft className="h-3.5 w-3.5 mr-1" /> <FrenchText text={" Back to dashboard"} /></Link>
+      <h1 className="font-display text-2xl text-foreground mb-6">{folderName || frenchCopy("Folder")}</h1>
 
       {loading ? (
-        <div className="text-sm text-muted-foreground">Loading…</div>
+        <div className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></div>
       ) : items.length === 0 ? (
         <div className="border border-dashed border-border rounded-lg p-12 text-center">
           <Heart className="h-8 w-8 mx-auto text-muted-foreground/40 mb-3" />
-          <p className="font-body text-sm text-muted-foreground mb-3">No items in this folder yet</p>
-          <Button variant="outline" size="sm" onClick={() => navigate("/trade/favorites")}>Browse favorites</Button>
+          <p className="font-body text-sm text-muted-foreground mb-3"><FrenchText text={"No items in this folder yet"} /></p>
+          <Button variant="outline" size="sm" onClick={() => navigate("/trade/favorites")}><FrenchText text={"Browse favorites"} /></Button>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

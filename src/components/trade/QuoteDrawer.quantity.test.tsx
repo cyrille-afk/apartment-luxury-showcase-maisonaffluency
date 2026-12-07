@@ -6,7 +6,7 @@ import { setClientSafeMode } from "@/lib/clientSafeMode";
 const state = vi.hoisted(() => ({ quantity: 2, fail: false, update: vi.fn() }));
 vi.mock("./CollaboratorInviteProvider", () => ({ useCollaboratorInvite: () => vi.fn(), useCollaboratorInviteDefault: () => null }));
 vi.mock("@/lib/hydrateQuotePricesFromPicks", () => ({ hydrateQuotePricesFromPicks: async (items: unknown[]) => items }));
-vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
+vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...await importOriginal<typeof import("@tanstack/react-router")>(), Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (table: string) => ({
   select: () => ({ eq: () => table === "trade_quotes" ? { maybeSingle: async () => ({ data: { status: "draft" } }) } : { order: async () => ({ data: [
     { id: "chair", quantity: state.quantity, unit_price_cents: 501600, unit_price_currency: "EUR", product: { product_name: "Frenchmen Street Lounge Chair", brand_name: "Herkner", currency: "EUR" } },

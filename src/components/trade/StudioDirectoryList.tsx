@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
@@ -32,6 +34,8 @@ function ProfileDetails({ entry, products, houseMembers, onOpenProfile, onOpenPr
   entry: DirectoryEntry; products: DirectoryProduct[]; houseMembers: DirectoryEntry[];
   onOpenProfile: (slug: string) => void; onOpenProduct: (id: string) => void;
 }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { data, isLoading } = useQuery({
     queryKey: ["studio-directory-profile", entry.id],
     queryFn: async () => {
@@ -56,13 +60,13 @@ function ProfileDetails({ entry, products, houseMembers, onOpenProfile, onOpenPr
   return (
     <div className="grid gap-6 border-t border-border px-4 py-5 md:grid-cols-[1.1fr_1.4fr_0.8fr] md:px-6">
       <section>
-        <h4 className="mb-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Philosophy</h4>
+        <h4 className="mb-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Philosophy"} /></h4>
         {isLoading ? (
           <div className="h-16 animate-pulse rounded bg-muted/40" />
         ) : philosophy ? (
           <p className="font-serif text-sm leading-relaxed text-foreground/85 line-clamp-[8] whitespace-pre-line">{philosophy}</p>
         ) : (
-          <p className="font-body text-xs italic text-muted-foreground">{entry.specialty || "Philosophy to be published."}</p>
+          <p className="font-body text-xs italic text-muted-foreground">{entry.specialty || frenchCopy("Philosophy to be published.")}</p>
         )}
         {(data?.country || data?.era) && (
           <p className="mt-3 font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
@@ -73,7 +77,7 @@ function ProfileDetails({ entry, products, houseMembers, onOpenProfile, onOpenPr
 
       <section>
         <h4 className="mb-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-          Featured work{products.length ? ` · ${products.length} pieces` : ""}
+          <FrenchText text={"Featured work"} />{products.length ? frenchTemplate(" · __MA_VALUE_0__ pieces", [products.length]) : ""}
         </h4>
         {featured.length ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -94,13 +98,13 @@ function ProfileDetails({ entry, products, houseMembers, onOpenProfile, onOpenPr
         ) : data?.notable_works ? (
           <p className="font-body text-xs leading-relaxed text-foreground/80 line-clamp-6">{data.notable_works}</p>
         ) : (
-          <p className="font-body text-xs italic text-muted-foreground">No pieces in the catalogue yet.</p>
+          <p className="font-body text-xs italic text-muted-foreground"><FrenchText text={"No pieces in the catalogue yet."} /></p>
         )}
       </section>
 
       <section>
         <h4 className="mb-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-          {entry.isAtelierCard ? "Represented designers" : "Brands & houses"}
+          {entry.isAtelierCard ? frenchCopy("Represented designers") : frenchCopy("Brands & houses")}
         </h4>
         {brands.size ? (
           <ul className="flex flex-wrap gap-1.5">
@@ -118,20 +122,20 @@ function ProfileDetails({ entry, products, houseMembers, onOpenProfile, onOpenPr
             })}
           </ul>
         ) : (
-          <p className="font-body text-xs italic text-muted-foreground">Independent studio.</p>
+          <p className="font-body text-xs italic text-muted-foreground"><FrenchText text={"Independent studio."} /></p>
         )}
         <button
           onClick={() => onOpenProfile(entry.slug)}
           className="mt-4 font-body text-[10px] uppercase tracking-[0.15em] text-primary hover:underline"
         >
-          Open full profile →
-        </button>
+          <FrenchText text={"Open full profile →"} /></button>
       </section>
     </div>
   );
 }
 
 export default function StudioDirectoryList({ entries, productsByBrand, childrenByFounder, onOpenProfile, onOpenProduct }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState<Set<string>>(new Set());
   const toggle = (id: string) => setOpen((prev) => {
     const next = new Set(prev);
@@ -163,14 +167,14 @@ export default function StudioDirectoryList({ entries, productsByBrand, children
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-[15px] text-foreground">
                   {e.name}
-                  {e.isAtelierCard && <span className="ml-2 align-middle font-body text-[9px] uppercase tracking-[0.15em] text-primary">Atelier</span>}
+                  {e.isAtelierCard && <span className="ml-2 align-middle font-body text-[9px] uppercase tracking-[0.15em] text-primary"><FrenchText text={"Atelier"} /></span>}
                 </p>
                 <p className="truncate font-body text-xs text-muted-foreground">
                   {e.specialty || (e.founder && e.founder !== e.name ? e.founder : "")}
                 </p>
               </div>
               <span className="hidden font-body text-[10px] uppercase tracking-wider text-muted-foreground sm:inline">
-                {products.length} {products.length === 1 ? "piece" : "pieces"}
+                {products.length} {products.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
               </span>
               <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
             </button>

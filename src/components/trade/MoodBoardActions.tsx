@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { FileDown, FolderPlus, Loader2, Check, LayoutTemplate } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,8 @@ interface Props {
 
 /** Next steps once pieces are chosen: save to a project, export, and present. */
 export function MoodBoardActions({ items, defaultProjectId, pdfContext, anchorId, targetFolderId, onSaveFolder, folderSaveDisabled }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { currentStudio } = useStudio();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -147,16 +151,14 @@ export function MoodBoardActions({ items, defaultProjectId, pdfContext, anchorId
         <ClientViewToggle iconOnly />
         <Button variant="outline" size="sm" disabled={disabled || exporting} onClick={prepareCover} className="h-9 text-[11px] uppercase tracking-[0.12em]">
           {exporting ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <FileDown className="mr-1.5 h-3.5 w-3.5" />}
-          Export PDF
-        </Button>
+          <FrenchText text={"Export PDF"} /></Button>
         <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" disabled={targetFolderId ? folderSaveDisabled : disabled || saving} onClick={() => { if (targetFolderId && onSaveFolder) { void onSaveFolder(); return; } setStudioIntent(false); setMessage(null); setOpen(true); }} className="h-9 cursor-pointer text-[11px] uppercase tracking-[0.12em]">
           <FolderPlus className="mr-1.5 h-3.5 w-3.5" />
-          {targetFolderId ? "Save folder updates" : "Save to project"}
+          {targetFolderId ? frenchCopy("Save folder updates") : frenchCopy("Save to project")}
         </Button>
-        <Button variant="studio-primary" size="sm" title="Select finishes & AI pairings" disabled={disabled || saving || (targetFolderId ? folderSaveDisabled : false)} onClick={openStudio} className="h-9 cursor-pointer gap-1.5 px-4 text-[11px] uppercase tracking-[0.12em]">
-          {saving && studioIntent ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LayoutTemplate className="h-3.5 w-3.5" />}Open in Project Studio
-        </Button>
+        <Button variant="studio-primary" size="sm" title={frenchCopy("Select finishes & AI pairings")} disabled={disabled || saving || (targetFolderId ? folderSaveDisabled : false)} onClick={openStudio} className="h-9 cursor-pointer gap-1.5 px-4 text-[11px] uppercase tracking-[0.12em]">
+          {saving && studioIntent ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LayoutTemplate className="h-3.5 w-3.5" />}<FrenchText text={"Open in Project Studio"} /></Button>
         </div>
       </div>
       <p role="status" aria-live="polite" className={`min-h-4 font-body text-xs ${message?.tone === "error" ? "text-destructive" : "text-muted-foreground"}`}>
@@ -166,15 +168,15 @@ export function MoodBoardActions({ items, defaultProjectId, pdfContext, anchorId
 
       <Dialog open={coverOpen} onOpenChange={value => { if (!exporting) setCoverOpen(value); }}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle className="font-display">Mood Board cover</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="font-display"><FrenchText text={"Mood Board cover"} /></DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <label htmlFor="mood-cover-property" className="font-body text-xs">Property name</label>
-              <Input id="mood-cover-property" value={propertyName} maxLength={120} disabled={exporting} onChange={event => setPropertyName(event.target.value)} placeholder="Property name" />
+              <label htmlFor="mood-cover-property" className="font-body text-xs"><FrenchText text={"Property name"} /></label>
+              <Input id="mood-cover-property" value={propertyName} maxLength={120} disabled={exporting} onChange={event => setPropertyName(event.target.value)} placeholder={frenchCopy("Property name")} />
             </div>
-            {heroImageUrl && <img src={heroImageUrl} alt="Cover image preview" className="h-48 w-full object-contain" />}
+            {heroImageUrl && <img src={heroImageUrl} alt={frenchCopy("Cover image preview")} className="h-48 w-full object-contain" />}
             <div className="space-y-2">
-              <label htmlFor="mood-cover-image" className="font-body text-xs">Hero image</label>
+              <label htmlFor="mood-cover-image" className="font-body text-xs"><FrenchText text={"Hero image"} /></label>
               <Input id="mood-cover-image" type="file" accept="image/png,image/jpeg,image/webp" disabled={exporting} onChange={event => {
                 const file = event.target.files?.[0];
                 if (!file) return;
@@ -191,10 +193,9 @@ export function MoodBoardActions({ items, defaultProjectId, pdfContext, anchorId
             {message?.tone === "error" && <p role="alert" className="font-body text-xs text-destructive">{message.text}</p>}
           </div>
           <DialogFooter>
-            <Button variant="outline" disabled={exporting} onClick={() => setCoverOpen(false)}>Cancel</Button>
+            <Button variant="outline" disabled={exporting} onClick={() => setCoverOpen(false)}><FrenchText text={"Cancel"} /></Button>
             <Button disabled={exporting || !propertyName.trim() || !heroImageUrl} onClick={exportPdf}>
-              {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />}Export PDF
-            </Button>
+              {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />}<FrenchText text={"Export PDF"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -202,22 +203,22 @@ export function MoodBoardActions({ items, defaultProjectId, pdfContext, anchorId
       <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-display">{studioIntent ? "Open in Project Studio" : "Save mood board"}</DialogTitle>
+            <DialogTitle className="font-display">{studioIntent ? frenchCopy("Open in Project Studio") : frenchCopy("Save mood board")}</DialogTitle>
             <DialogDescription>
-              {studioIntent ? "Choose a project for your current pieces and catalogue finishes." : "Saved as a board you can share with your client or open from the project."}
-              {!studioIntent && items.length > MOOD_BOARD_MAX_SAVE && ` Only the first ${MOOD_BOARD_MAX_SAVE} pieces are saved.`}
+              {studioIntent ? frenchCopy("Choose a project for your current pieces and catalogue finishes.") : frenchCopy("Saved as a board you can share with your client or open from the project.")}
+              {!studioIntent && items.length > MOOD_BOARD_MAX_SAVE && frenchTemplate(" Only the first __MA_VALUE_0__ pieces are saved.", [MOOD_BOARD_MAX_SAVE])}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Board name" aria-label="Board name" />
+            <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={frenchCopy("Board name")} aria-label={frenchCopy("Board name")} />
             <ProjectPicker value={projectId} onChange={setProjectId} required={studioIntent} />
             {message?.tone === "error" && <p className="font-body text-xs text-destructive">{message.text}</p>}
           </div>
           <DialogFooter>
-            <Button variant="outline" disabled={saving} onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="outline" disabled={saving} onClick={() => setOpen(false)}><FrenchText text={"Cancel"} /></Button>
             <Button variant={studioIntent ? "studio-primary" : "default"} onClick={() => void save()} disabled={saving || !title.trim() || (studioIntent && !projectId)}>
               {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              {studioIntent ? "Save & open Project Studio" : "Save board"}
+              {studioIntent ? frenchCopy("Save & open Project Studio") : frenchCopy("Save board")}
             </Button>
           </DialogFooter>
         </DialogContent>

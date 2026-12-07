@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 import React from "react";
 
 /**
@@ -148,6 +150,7 @@ const axisLabel: Record<SignalAxis, string> = {
 };
 
 export const MatchBadge: React.FC<{ parsed: ParsedMatch }> = ({ parsed }) => {
+  const frenchTemplate = useFrenchTemplate();
   const s = bandStyles[parsed.band];
   const signals = parsed.signals ?? [];
   return (
@@ -157,7 +160,7 @@ export const MatchBadge: React.FC<{ parsed: ParsedMatch }> = ({ parsed }) => {
           className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-body text-[10px] uppercase tracking-[0.14em] ${s.chip}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} aria-hidden />
-          Match · {parsed.band}
+          <FrenchText text={"Match · "} />{parsed.band}
         </span>
         <span className="font-display text-sm text-foreground tabular-nums">
           {parsed.percent}%
@@ -168,7 +171,7 @@ export const MatchBadge: React.FC<{ parsed: ParsedMatch }> = ({ parsed }) => {
           aria-valuenow={parsed.percent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`Match confidence ${parsed.percent}%`}
+          aria-label={frenchTemplate("Match confidence __MA_VALUE_0__%", [parsed.percent])}
         >
           <div
             className={`h-full ${s.bar} transition-[width] duration-500`}

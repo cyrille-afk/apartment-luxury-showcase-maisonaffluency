@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Bell, X, ArrowRight } from "lucide-react";
@@ -55,6 +56,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export function NotificationBell() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -124,8 +126,8 @@ export function NotificationBell() {
       <Button variant="ghost"
         onClick={() => setOpen(!open)}
         className="relative h-11 w-11 md:h-8 md:w-8 p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-        title="Notifications"
-        aria-label="Notifications"
+        title={frenchCopy("Notifications")}
+        aria-label={frenchCopy("Notifications")}
         aria-expanded={open}
       >
         <Bell className="w-4 h-4" />
@@ -145,20 +147,18 @@ export function NotificationBell() {
           <div className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:right-0 md:top-full mt-2 md:w-96 bg-background border border-border rounded-lg shadow-lg z-50 overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
               <h3 className="font-display text-sm text-foreground">
-                Notifications
-              </h3>
+                <FrenchText text={"Notifications"} /></h3>
               <div className="flex items-center gap-2">
                 {unreadCount > 0 && (
                   <Button variant="ghost"
                     onClick={markAllRead}
                     className="min-h-11 md:min-h-0 h-auto px-2 font-body text-xs md:text-[10px] text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    Mark all read
-                  </Button>
+                    <FrenchText text={"Mark all read"} /></Button>
                 )}
                 <Button variant="ghost"
                   onClick={() => setOpen(false)}
-                  aria-label="Close notifications"
+                  aria-label={frenchCopy("Close notifications")}
                   className="h-11 w-11 md:h-7 md:w-7 p-1 text-muted-foreground hover:text-foreground"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -168,8 +168,7 @@ export function NotificationBell() {
             <div className="max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain">
               {notifications.length === 0 ? (
                 <p className="px-4 py-8 text-center font-body text-xs text-muted-foreground">
-                  No notifications yet
-                </p>
+                  <FrenchText text={"No notifications yet"} /></p>
               ) : (
                 notifications.map((n) => {
                   const meta = (n.metadata ?? {}) as NotificationMetadata;
@@ -208,7 +207,7 @@ export function NotificationBell() {
                               <div className="mt-1 space-y-0.5">
                                 {meta.requester_name && (
                                   <p className="font-body text-[11px] text-foreground/80 truncate">
-                                    <span className="text-muted-foreground">Name: </span>
+                                    <span className="text-muted-foreground"><FrenchText text={"Name: "} /></span>
                                     {meta.requester_name}
                                     {meta.requester_company
                                       ? ` · ${meta.requester_company}`
@@ -217,7 +216,7 @@ export function NotificationBell() {
                                 )}
                                 {meta.product_name && (
                                   <p className="font-body text-[11px] text-foreground/80 truncate">
-                                    <span className="text-muted-foreground">Item: </span>
+                                    <span className="text-muted-foreground"><FrenchText text={"Item: "} /></span>
                                     {meta.product_name}
                                     {meta.brand_name ? ` (${meta.brand_name})` : ""}
                                     {meta.quantity && meta.quantity > 1
@@ -227,7 +226,7 @@ export function NotificationBell() {
                                 )}
                                 {(meta.project_name || meta.project_location) && (
                                   <p className="font-body text-[11px] text-foreground/80 truncate">
-                                    <span className="text-muted-foreground">Property: </span>
+                                    <span className="text-muted-foreground"><FrenchText text={"Property: "} /></span>
                                     {meta.project_name || "—"}
                                     {meta.project_location
                                       ? ` · ${meta.project_location}`
@@ -264,8 +263,7 @@ export function NotificationBell() {
                               onClick={() => markAsRead(n.id)}
                               className="min-h-11 md:min-h-0 h-auto px-2 text-xs md:text-[10px] font-body text-muted-foreground hover:text-foreground transition-colors"
                             >
-                              Mark read
-                            </Button>
+                              <FrenchText text={"Mark read"} /></Button>
                           )}
                         </div>
                       )}

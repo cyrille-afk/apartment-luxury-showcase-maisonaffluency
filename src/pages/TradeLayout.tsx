@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import Navigation from "@/components/Navigation";
 import { CollaboratorInviteProvider } from "@/components/trade/CollaboratorInviteProvider";
 import { heldTradePageHeight, setHeldTradePageHeight } from "@/lib/tradePageHeightHold";
@@ -291,20 +292,17 @@ function TradePublicGate({ path }: { path: string }) {
       </Helmet>
       <main className="w-full max-w-2xl text-center space-y-6">
         <Link to="/" className="font-display text-sm uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors">
-          Maison Affluency
-        </Link>
+          <FrenchText text={"Maison Affluency"} /></Link>
         <div className="space-y-3">
-          <p className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground">Trade Access</p>
+          <p className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Trade Access"} /></p>
           <h1 className="font-display text-3xl md:text-5xl text-foreground tracking-wide">{copy.h1}</h1>
           <p className="font-body text-sm md:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">{copy.description}</p>
         </div>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <Link to="/trade/login" className="w-full sm:w-auto px-7 py-3 bg-foreground text-background font-body text-xs uppercase tracking-[0.16em] rounded-full hover:opacity-90 transition-opacity">
-            Sign in
-          </Link>
+            <FrenchText text={"Sign in"} /></Link>
           <Link to="/trade-program" className="w-full sm:w-auto px-7 py-3 border border-border font-body text-xs uppercase tracking-[0.16em] rounded-full hover:bg-muted transition-colors">
-            Apply for access
-          </Link>
+            <FrenchText text={"Apply for access"} /></Link>
         </div>
       </main>
     </div>
@@ -312,6 +310,7 @@ function TradePublicGate({ path }: { path: string }) {
 }
 
 function BackToTopButton() {
+  const frenchCopy = useFrenchCopy();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 600);
@@ -329,7 +328,7 @@ function BackToTopButton() {
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="fixed bottom-36 md:bottom-20 right-4 z-[90] w-10 h-10 flex items-center justify-center rounded-full bg-foreground text-background shadow-lg hover:opacity-80 transition-opacity"
-          aria-label="Back to top"
+          aria-label={frenchCopy("Back to top")}
         >
           <ChevronUp className="h-5 w-5" />
         </motion.button>
@@ -339,6 +338,7 @@ function BackToTopButton() {
 }
 
 const TradeLayout = () => {
+  const frenchCopy = useFrenchCopy();
   // Last rendered page height, used to hold layout while the next page loads.
   const outletObserver = useRef<ResizeObserver | null>(null);
   const outletHeightRef = useCallback((el: HTMLDivElement | null) => {
@@ -445,23 +445,19 @@ const TradeLayout = () => {
       return (
         <div role="alert" className="min-h-screen bg-background flex items-center justify-center px-6">
           <div className="max-w-md text-center">
-            <p className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Maison Affluency — Trade Portal</p>
-            <h1 className="mt-4 font-display text-3xl text-foreground">We can't reach the studio right now</h1>
+            <p className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground"><FrenchText text={"Maison Affluency — Trade Portal"} /></p>
+            <h1 className="mt-4 font-display text-3xl text-foreground"><FrenchText text={"We can't reach the studio right now"} /></h1>
             <p className="mt-4 font-body text-sm leading-relaxed text-muted-foreground">
-              Your account and workspace couldn't be loaded because our servers aren't responding.
-              Nothing has been lost — your projects, quotes and boards are safe. Please try again in a moment.
-            </p>
+              <FrenchText text={"Your account and workspace couldn't be loaded because our servers aren't responding. Nothing has been lost — your projects, quotes and boards are safe. Please try again in a moment."} /></p>
             <button
               type="button"
               onClick={() => window.location.reload()}
               className="mt-8 inline-flex items-center justify-center rounded-full bg-foreground px-6 py-2.5 font-body text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90"
             >
-              Retry connection
-            </button>
+              <FrenchText text={"Retry connection"} /></button>
             <p className="mt-6 flex items-center justify-center gap-2 font-body text-[11px] text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--gold))] animate-pulse" aria-hidden />
-              Still trying automatically in the background
-            </p>
+              <FrenchText text={"Still trying automatically in the background"} /></p>
           </div>
         </div>
       );
@@ -479,16 +475,15 @@ const TradeLayout = () => {
       return (
         <main className="min-h-screen bg-background text-foreground flex flex-col px-6 sm:px-10">
           <header className="w-full max-w-6xl mx-auto border-b border-border py-7 sm:py-9">
-            <Link to="/" className="font-display uppercase text-lg sm:text-xl">Maison Affluency</Link>
+            <Link to="/" className="font-display uppercase text-lg sm:text-xl"><FrenchText text={"Maison Affluency"} /></Link>
           </header>
           <section role="alert" aria-labelledby="session-expired-title" className="w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center py-20">
-            <p className="font-body text-xs uppercase text-primary mb-6">Trade Studio</p>
-            <h1 id="session-expired-title" className="font-display text-4xl sm:text-5xl leading-tight mb-6">Your session has expired</h1>
+            <p className="font-body text-xs uppercase text-primary mb-6"><FrenchText text={"Trade Studio"} /></p>
+            <h1 id="session-expired-title" className="font-display text-4xl sm:text-5xl leading-tight mb-6"><FrenchText text={"Your session has expired"} /></h1>
             <p className="font-body text-base text-muted-foreground leading-relaxed max-w-lg mb-8">
-              Please sign in again to continue. Your saved projects, quotes and studio settings are still here.
-            </p>
+              <FrenchText text={"Please sign in again to continue. Your saved projects, quotes and studio settings are still here."} /></p>
             <Button asChild size="lg" className="self-start font-body">
-              <Link to={tradeLoginHref(location.pathname, location.search)}><LogIn aria-hidden="true" />Sign in</Link>
+              <Link to={tradeLoginHref(location.pathname, location.search)}><LogIn aria-hidden="true" /><FrenchText text={"Sign in"} /></Link>
             </Button>
           </section>
         </main>
@@ -504,15 +499,13 @@ const TradeLayout = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center max-w-md">
-          <h1 className="font-display text-2xl text-foreground mb-4">Application Under Review</h1>
+          <h1 className="font-display text-2xl text-foreground mb-4"><FrenchText text={"Application Under Review"} /></h1>
           <p className="font-body text-sm text-muted-foreground mb-6">
-            Thank you for applying. Our team is reviewing your trade application and will get back to you within 1-2 business days.
-          </p>
+            <FrenchText text={"Thank you for applying. Our team is reviewing your trade application and will get back to you within 1-2 business days."} /></p>
           <p className="font-body text-xs text-muted-foreground">
-            Questions? Contact us at{" "}
+            <FrenchText text={"Questions? Contact us at"} />{" "}
             <a href="mailto:concierge@maisonaffluency.com" className="underline underline-offset-4">
-              concierge@maisonaffluency.com
-            </a>
+              <FrenchText text={"concierge@maisonaffluency.com"} /></a>
           </p>
         </div>
       </div>
@@ -523,13 +516,11 @@ const TradeLayout = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center max-w-md">
-          <h1 className="font-display text-2xl text-foreground mb-4">Application Not Approved</h1>
+          <h1 className="font-display text-2xl text-foreground mb-4"><FrenchText text={"Application Not Approved"} /></h1>
           <p className="font-body text-sm text-muted-foreground mb-6">
-            Unfortunately, your trade application was not approved at this time. Please contact us for more information.
-          </p>
+            <FrenchText text={"Unfortunately, your trade application was not approved at this time. Please contact us for more information."} /></p>
           <a href="mailto:concierge@maisonaffluency.com" className="font-body text-sm text-foreground underline underline-offset-4">
-            concierge@maisonaffluency.com
-          </a>
+            <FrenchText text={"concierge@maisonaffluency.com"} /></a>
         </div>
       </div>
     );
@@ -580,7 +571,7 @@ const TradeLayout = () => {
               {/* Desktop: Trade Portal branding */}
                {!presentation && (
                  <div className="hidden md:flex items-center gap-2">
-                   {showTradePrice ? <span data-trade-sensitive className="inline-flex items-center gap-2"><LayoutDashboard className="h-[18px] w-[18px] text-muted-foreground" /><span className="font-display text-sm text-foreground uppercase tracking-[0.15em]">Trade Portal</span></span> : <StudioBrand studio={currentStudio} />}
+                   {showTradePrice ? <span data-trade-sensitive className="inline-flex items-center gap-2"><LayoutDashboard className="h-[18px] w-[18px] text-muted-foreground" /><span className="font-display text-sm text-foreground uppercase tracking-[0.15em]"><FrenchText text={"Trade Portal"} /></span></span> : <StudioBrand studio={currentStudio} />}
                  </div>
                )}
             </div>
@@ -608,10 +599,9 @@ const TradeLayout = () => {
               <div role="alert" className="mb-6 rounded-md border border-accent/40 bg-accent/10 px-5 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 max-w-xl">
-                    <p className="font-body text-sm font-semibold text-foreground">We couldn't load your trade settings</p>
+                    <p className="font-body text-sm font-semibold text-foreground"><FrenchText text={"We couldn't load your trade settings"} /></p>
                     <p className="mt-1 font-body text-sm text-muted-foreground">
-                      This is usually a brief connection hiccup. Try again — if it persists, refresh the page or sign in again. Your account, tier and projects are safe.
-                    </p>
+                      <FrenchText text={"This is usually a brief connection hiccup. Try again — if it persists, refresh the page or sign in again. Your account, tier and projects are safe."} /></p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Button
@@ -624,11 +614,10 @@ const TradeLayout = () => {
                         try { await refreshRoles(); } finally { setRetryingRecovery(false); }
                       }}
                     >
-                      {retryingRecovery ? "Retrying…" : "Try again"}
+                      {retryingRecovery ? frenchCopy("Retrying…") : frenchCopy("Try again")}
                     </Button>
                     <Button type="button" variant="outline" size="sm" onClick={() => window.location.reload()}>
-                      Refresh page
-                    </Button>
+                      <FrenchText text={"Refresh page"} /></Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -639,8 +628,7 @@ const TradeLayout = () => {
                         window.location.href = `/trade/login?next=${encodeURIComponent(next)}`;
                       }}
                     >
-                      Sign in again
-                    </Button>
+                      <FrenchText text={"Sign in again"} /></Button>
                   </div>
                 </div>
               </div>
@@ -656,7 +644,7 @@ const TradeLayout = () => {
               <Suspense fallback={
                 // Holds the outgoing page's height so the browser never snaps the
                 // window up while the next page (e.g. a product) is loading.
-                <div data-trade-page-loading role="status" aria-label="Loading workspace" style={{ minHeight: heldTradePageHeight() || undefined }} className="relative">
+                <div data-trade-page-loading role="status" aria-label={frenchCopy("Loading workspace")} style={{ minHeight: heldTradePageHeight() || undefined }} className="relative">
                   <PageLoader />
                 </div>
               }>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
@@ -113,6 +115,8 @@ function loadPersisted(): Partial<PersistedState> {
 }
 
 export default function TradeDescriptionWriter() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading } = useAuth();
   const persisted = useRef<Partial<PersistedState>>(loadPersisted()).current;
 
@@ -241,15 +245,15 @@ export default function TradeDescriptionWriter() {
       setResult(description);
       setResultLength(length);
       setSeoWarning(seoWarning);
-      toast.success("Description generated");
+      toast.success(frenchCopy("Description generated"));
     },
     onError: (err: Error) => toast.error(err.message),
   });
 
   const saveMutation = useMutation({
     mutationFn: () => saveDescription(productId, source, result),
-    onSuccess: () => toast.success("Description saved to catalog"),
-    onError: () => toast.error("Failed to save — check permissions"),
+    onSuccess: () => toast.success(frenchCopy("Description saved to catalog")),
+    onError: () => toast.error(frenchCopy("Failed to save — check permissions")),
   });
 
   const handleCopy = () => {
@@ -376,10 +380,9 @@ export default function TradeDescriptionWriter() {
             <ArrowLeft className="h-4 w-4 text-muted-foreground" />
           </Link>
           <div>
-            <h1 className="font-display text-2xl text-foreground">Product Description Writer</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Product Description Writer"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-0.5">
-              AI-powered copy grounded in your catalog data
-            </p>
+              <FrenchText text={"AI-powered copy grounded in your catalog data"} /></p>
           </div>
         </div>
 
@@ -391,22 +394,20 @@ export default function TradeDescriptionWriter() {
               mode === "single" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Square className="h-3.5 w-3.5" /> Single product
-          </button>
+            <Square className="h-3.5 w-3.5" /> <FrenchText text={" Single product"} /></button>
           <button
             onClick={() => setMode("bulk")}
             className={`flex items-center gap-1.5 px-4 py-2 font-body text-xs transition-colors border-l border-border ${
               mode === "bulk" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Layers className="h-3.5 w-3.5" /> Bulk by designer
-          </button>
+            <Layers className="h-3.5 w-3.5" /> <FrenchText text={" Bulk by designer"} /></button>
         </div>
 
         {/* Shared: Source + Tone */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Source</label>
+            <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Source"} /></label>
             <select
               value={source}
               onChange={(e) => {
@@ -420,14 +421,14 @@ export default function TradeDescriptionWriter() {
               }}
               className="w-full rounded-md border border-border bg-background px-3 py-2 font-body text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
             >
-              <option value="curator_picks">Curator Picks (Gallery)</option>
-              <option value="trade_products">Trade Products (Gallery)</option>
+              <option value="curator_picks"><FrenchText text={"Curator Picks (Gallery)"} /></option>
+              <option value="trade_products"><FrenchText text={"Trade Products (Gallery)"} /></option>
             </select>
           </div>
 
           {mode === "single" ? (
             <div className="space-y-1.5">
-              <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Product</label>
+              <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Product"} /></label>
               {(() => {
                 const pickerItems: PickerItem[] = source === "curator_picks"
                   ? items.map((p: any) => ({
@@ -445,7 +446,7 @@ export default function TradeDescriptionWriter() {
                     items={pickerItems}
                     value={productId}
                     onChange={(id) => { setProductId(id); setResult(""); setResultLength(0); setSeoWarning(null); }}
-                    placeholder="Select a product…"
+                    placeholder={frenchCopy("Select a product…")}
                   />
                 );
               })()}
@@ -453,20 +454,20 @@ export default function TradeDescriptionWriter() {
           ) : (
             <div className="space-y-1.5">
               <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                {source === "curator_picks" ? "Designer" : "Brand"}
+                {source === "curator_picks" ? frenchCopy("Designer") : frenchCopy("Brand")}
               </label>
               <AlphabetGroupPicker
                 items={designerGroups.map((g) => ({ name: g.name, count: g.items.length }))}
                 value={bulkDesigner}
                 onChange={(name) => { setBulkDesigner(name); setBulkRows([]); }}
-                placeholder={`Select ${source === "curator_picks" ? "a designer" : "a brand"}…`}
+                placeholder={frenchTemplate("Select __MA_VALUE_0__…", [source === "curator_picks" ? frenchCopy("a designer") : frenchCopy("a brand")])}
               />
 
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Tone</label>
+            <label className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Tone"} /></label>
             <div className="flex gap-1.5">
               {TONES.map((t) => (
                 <button
@@ -495,7 +496,7 @@ export default function TradeDescriptionWriter() {
               className="flex items-center gap-2 rounded-md bg-foreground text-background px-5 py-2.5 font-body text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               {generateMutation.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              {generateMutation.isPending ? "Generating…" : "Generate Description"}
+              {generateMutation.isPending ? frenchCopy("Generating…") : frenchCopy("Generate Description")}
             </button>
 
             {result && (
@@ -508,8 +509,7 @@ export default function TradeDescriptionWriter() {
                         const over = resultLength > 160;
                         return (
                           <span className={cn("font-body text-xs", over ? "text-red-600 font-medium" : "text-muted-foreground")}>
-                            {resultLength} / 160 characters
-                            {over && " — exceeds Google display limit"}
+                            {resultLength} <FrenchText text={" / 160 characters"} />{over && frenchCopy(" — exceeds Google display limit")}
                           </span>
                         );
                       }
@@ -517,15 +517,13 @@ export default function TradeDescriptionWriter() {
                         const out = wordCount < 180 || wordCount > 260;
                         return (
                           <span className={cn("font-body text-xs", out ? "text-amber-600 font-medium" : "text-muted-foreground")}>
-                            {wordCount} / 180–260 words
-                            {out && (wordCount < 180 ? " — below target range" : " — above target range")}
+                            {wordCount} <FrenchText text={" / 180–260 words"} />{out && (wordCount < 180 ? frenchCopy(" — below target range") : frenchCopy(" — above target range"))}
                           </span>
                         );
                       }
                       return (
                         <span className="font-body text-xs text-muted-foreground">
-                          {resultLength} characters · {wordCount} words
-                        </span>
+                          {resultLength} <FrenchText text={" characters · "} />{wordCount} <FrenchText text={" words"} /></span>
                       );
                     })()}
                     {seoWarning && (
@@ -543,12 +541,11 @@ export default function TradeDescriptionWriter() {
                     }}
                     rows={Math.min(20, Math.max(6, result.split("\n").length + 2))}
                     className="w-full resize-y rounded-md border border-border bg-background p-3 font-body text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
-                    placeholder="Edit the generated description…"
+                    placeholder={frenchCopy("Edit the generated description…")}
                   />
                   <details className="group">
                     <summary className="cursor-pointer font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground">
-                      Preview
-                    </summary>
+                      <FrenchText text={"Preview"} /></summary>
                     <div className="prose prose-sm max-w-none font-body text-foreground mt-3 pt-3 border-t border-border">
                       <ReactMarkdown>{result}</ReactMarkdown>
                     </div>
@@ -561,7 +558,7 @@ export default function TradeDescriptionWriter() {
                     className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-body text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                   >
                     {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? frenchCopy("Copied") : frenchCopy("Copy")}
                   </button>
                   <button
                     onClick={() => saveMutation.mutate()}
@@ -569,7 +566,7 @@ export default function TradeDescriptionWriter() {
                     className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-body text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                   >
                     <Save className="h-3.5 w-3.5" />
-                    {saveMutation.isPending ? "Saving…" : "Save to Catalog"}
+                    {saveMutation.isPending ? frenchCopy("Saving…") : frenchCopy("Save to Catalog")}
                   </button>
                   <button
                     onClick={() => generateMutation.mutate()}
@@ -577,8 +574,7 @@ export default function TradeDescriptionWriter() {
                     className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-body text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${generateMutation.isPending ? "animate-spin" : ""}`} />
-                    Regenerate
-                  </button>
+                    <FrenchText text={"Regenerate"} /></button>
                 </div>
               </div>
             )}
@@ -590,8 +586,7 @@ export default function TradeDescriptionWriter() {
           <div className="space-y-4">
             {isSeoBundle && (
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2 font-body text-xs text-muted-foreground">
-                SEO bundle: each product will get <strong className="text-foreground">both</strong> an on-page long-form description and a ≤160-char meta snippet, saved to <code>description</code> and <code>meta_description</code> respectively.
-              </div>
+                <FrenchText text={"SEO bundle: each product will get "} /><strong className="text-foreground"><FrenchText text={"both"} /></strong> <FrenchText text={" an on-page long-form description and a ≤160-char meta snippet, saved to "} /><code><FrenchText text={"description"} /></code> <FrenchText text={" and "} /><code><FrenchText text={"meta_description"} /></code> <FrenchText text={" respectively."} /></div>
             )}
             <div className="flex flex-wrap items-center gap-3">
               <button
@@ -599,8 +594,7 @@ export default function TradeDescriptionWriter() {
                 disabled={!bulkDesigner || bulkRunning}
                 className="rounded-md border border-border px-4 py-2 font-body text-xs text-foreground hover:border-foreground/40 transition-colors disabled:opacity-40"
               >
-                Load products
-              </button>
+                <FrenchText text={"Load products"} /></button>
 
               <label className="flex items-center gap-2 font-body text-xs text-muted-foreground cursor-pointer">
                 <input
@@ -609,8 +603,7 @@ export default function TradeDescriptionWriter() {
                   onChange={(e) => setSkipExisting(e.target.checked)}
                   className="rounded border-border"
                 />
-                Skip products that already have a description
-              </label>
+                <FrenchText text={"Skip products that already have a description"} /></label>
 
               {bulkRows.length > 0 && (
                 <button
@@ -620,8 +613,8 @@ export default function TradeDescriptionWriter() {
                 >
                   {bulkRunning ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                   {bulkRunning
-                    ? `Generating… ${bulkProgress.done}/${bulkProgress.total}`
-                    : `Generate & save all (${bulkRows.length})`}
+                    ? frenchTemplate("Generating… __MA_VALUE_0__/__MA_VALUE_1__", [bulkProgress.done, bulkProgress.total])
+                    : frenchTemplate("Generate & save all (__MA_VALUE_0__)", [bulkRows.length])}
                 </button>
               )}
 
@@ -630,8 +623,7 @@ export default function TradeDescriptionWriter() {
                   onClick={() => setCancelRequested(true)}
                   className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-body text-xs text-muted-foreground hover:text-foreground"
                 >
-                  <X className="h-3.5 w-3.5" /> Stop after current
-                </button>
+                  <X className="h-3.5 w-3.5" /> <FrenchText text={" Stop after current"} /></button>
               )}
             </div>
 
@@ -665,19 +657,19 @@ export default function TradeDescriptionWriter() {
                       )}
                     </div>
                     <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/80">
-                      {row.status === "saved" && "Saved"}
-                      {row.status === "skipped" && "Skipped (has description)"}
-                      {row.status === "generating" && "Generating…"}
+                      {row.status === "saved" && frenchCopy("Saved")}
+                      {row.status === "skipped" && frenchCopy("Skipped (has description)")}
+                      {row.status === "generating" && frenchCopy("Generating…")}
                       {row.status === "pending" && (isSeoBundle
                         ? row.hasLong && row.hasMeta
-                          ? "Long-form + meta saved"
+                          ? frenchCopy("Long-form + meta saved")
                           : row.hasLong
-                            ? "Long-form saved · meta missing"
+                            ? frenchCopy("Long-form saved · meta missing")
                             : row.hasMeta
-                              ? "Meta saved · long-form missing"
-                              : "Empty"
-                        : row.hasLong ? "Has description" : "Empty")}
-                      {row.status === "failed" && "Failed"}
+                              ? frenchCopy("Meta saved · long-form missing")
+                              : frenchCopy("Empty")
+                        : row.hasLong ? frenchCopy("Has description") : frenchCopy("Empty"))}
+                      {row.status === "failed" && frenchCopy("Failed")}
                     </span>
                   </div>
                 ))}
@@ -686,8 +678,7 @@ export default function TradeDescriptionWriter() {
 
             {bulkRows.length === 0 && bulkDesigner && (
               <p className="font-body text-xs text-muted-foreground italic">
-                Click "Load products" to preview the list before generating.
-              </p>
+                <FrenchText text={"Click \"Load products\" to preview the list before generating."} /></p>
             )}
           </div>
         )}

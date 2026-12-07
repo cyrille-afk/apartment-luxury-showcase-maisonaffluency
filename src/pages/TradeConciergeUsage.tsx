@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
@@ -104,7 +105,7 @@ export default function TradeConciergeUsage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex items-center gap-2 mb-6">
           <Sparkles className="h-5 w-5 text-foreground/70" />
-          <h1 className="font-display text-2xl">AI Concierge — Token Usage (last 30 days)</h1>
+          <h1 className="font-display text-2xl"><FrenchText text={"AI Concierge — Token Usage (last 30 days)"} /></h1>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
@@ -120,20 +121,20 @@ export default function TradeConciergeUsage() {
             <thead className="bg-muted/40 text-foreground/60 uppercase tracking-wider text-xs">
               <tr>
                 <th className="text-left px-4 py-3 w-8"></th>
-                <th className="text-left px-4 py-3">User</th>
-                <th className="text-right px-4 py-3">Turns</th>
-                <th className="text-right px-4 py-3">Input</th>
-                <th className="text-right px-4 py-3">Output</th>
-                <th className="text-right px-4 py-3">Total tokens</th>
-                <th className="text-right px-4 py-3">Est. cost</th>
+                <th className="text-left px-4 py-3"><FrenchText text={"User"} /></th>
+                <th className="text-right px-4 py-3"><FrenchText text={"Turns"} /></th>
+                <th className="text-right px-4 py-3"><FrenchText text={"Input"} /></th>
+                <th className="text-right px-4 py-3"><FrenchText text={"Output"} /></th>
+                <th className="text-right px-4 py-3"><FrenchText text={"Total tokens"} /></th>
+                <th className="text-right px-4 py-3"><FrenchText text={"Est. cost"} /></th>
               </tr>
             </thead>
             <tbody>
               {isLoading && (
-                <tr><td colSpan={7} className="px-4 py-6 text-center text-foreground/50">Loading…</td></tr>
+                <tr><td colSpan={7} className="px-4 py-6 text-center text-foreground/50"><FrenchText text={"Loading…"} /></td></tr>
               )}
               {!isLoading && userRows.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-6 text-center text-foreground/50">No usage logged yet.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-6 text-center text-foreground/50"><FrenchText text={"No usage logged yet."} /></td></tr>
               )}
               {userRows.map((u) => {
                 const p = profileById.get(u.uid);
@@ -168,15 +169,15 @@ export default function TradeConciergeUsage() {
                             <table className="w-full text-xs">
                               <thead className="text-foreground/50 uppercase tracking-wider">
                                 <tr>
-                                  <th className="text-left py-2 pr-3">When</th>
-                                  <th className="text-left py-2 pr-3">Model</th>
-                                  <th className="text-left py-2 pr-3">Intent</th>
-                                  <th className="text-left py-2 pr-3">Sentiment</th>
-                                  <th className="text-right py-2 pr-3">Msgs</th>
-                                  <th className="text-right py-2 pr-3">Input</th>
-                                  <th className="text-right py-2 pr-3">Output</th>
-                                  <th className="text-right py-2 pr-3">Total</th>
-                                  <th className="text-right py-2">Cost</th>
+                                  <th className="text-left py-2 pr-3"><FrenchText text={"When"} /></th>
+                                  <th className="text-left py-2 pr-3"><FrenchText text={"Model"} /></th>
+                                  <th className="text-left py-2 pr-3"><FrenchText text={"Intent"} /></th>
+                                  <th className="text-left py-2 pr-3"><FrenchText text={"Sentiment"} /></th>
+                                  <th className="text-right py-2 pr-3"><FrenchText text={"Msgs"} /></th>
+                                  <th className="text-right py-2 pr-3"><FrenchText text={"Input"} /></th>
+                                  <th className="text-right py-2 pr-3"><FrenchText text={"Output"} /></th>
+                                  <th className="text-right py-2 pr-3"><FrenchText text={"Total"} /></th>
+                                  <th className="text-right py-2"><FrenchText text={"Cost"} /></th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -210,8 +211,7 @@ export default function TradeConciergeUsage() {
         </div>
 
         <p className="text-xs text-foreground/40 mt-4">
-          Pricing estimate: ${PRICE_IN_PER_M}/M input + ${PRICE_OUT_PER_M}/M output (Gemini 2.5 Pro list price). Actual billing depends on your AI gateway plan. Click a row to see every turn.
-        </p>
+          <FrenchText text={"Pricing estimate: $"} />{PRICE_IN_PER_M}<FrenchText text={"/M input + $"} />{PRICE_OUT_PER_M}<FrenchText text={"/M output (Gemini 2.5 Pro list price). Actual billing depends on your AI gateway plan. Click a row to see every turn."} /></p>
       </div>
     </>
   );

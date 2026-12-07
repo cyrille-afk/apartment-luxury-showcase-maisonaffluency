@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * TradeProductPage — full product sheet for trade users.
  * Mirrors PublicProductPage layout but with trade pricing, "Add to Quote" CTA,
@@ -610,6 +612,8 @@ export function tradeProductPageQueryOptions(
 }
 
 const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug: string; productSlug: string } }> = ({ embeddedProduct }) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const routeParams = useParams<{ id: string; slug: string; productSlug: string }>();
   const tradeProductIdParam = embeddedProduct ? embeddedProduct.id : routeParams.id;
   const designerSlug = embeddedProduct ? embeddedProduct.designerSlug : routeParams.slug;
@@ -1066,7 +1070,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
             : "EUR";
         const { data: q, error } = await createActiveDraftQuote(user.id, { currency: initialCurrency });
         if (error || !q) {
-          toast({ title: "Error creating quote", description: error?.message, variant: "destructive" });
+          toast({ title: frenchCopy("Error creating quote"), description: error?.message, variant: "destructive" });
           setCopilotSave({ state: "failed", message: error?.message || "The quote couldn't be created." });
           window.__lovableEvents?.track?.("project.copilot_quote_line_failed", { product_id: product.id, stage: "create_quote" });
           return;
@@ -1217,7 +1221,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
         _variant_label: variantLabel ?? undefined,
       });
       if (error) {
-        toast({ title: "Error", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
         setCopilotSave({ state: "failed", quoteId, message: error.message });
         window.__lovableEvents?.track?.("project.copilot_quote_line_failed", { product_id: product.id, stage: "add" });
       } else {
@@ -1463,7 +1467,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
           window.dispatchEvent(new CustomEvent("concierge:propose_tearsheet_proactive", { detail: { ...structuredClone(felixSelection), lockedAt: Date.now() } }));
         }
         toast({
-          title: "Added to quote",
+          title: frenchCopy("Added to quote"),
           description: `${product.title} added to QU-${quoteId.slice(0, 6).toUpperCase()}`,
         });
         setTimeout(() => setAdded(false), 2500);
@@ -2173,7 +2177,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
   const handleProceedToOrder = (orderQuantity = quantity, persistOnly = false) => {
     const unit = currentRrpCents();
     if (!unit) {
-      toast({ title: "Price upon Request", description: "Our concierge will confirm the rate for this configuration." });
+      toast({ title: frenchCopy("Price upon Request"), description: frenchCopy("Our concierge will confirm the rate for this configuration.") });
       return false;
     }
     const finishLabel = [selectedBase, selectedTop, selectedDualSize, selectedSingleSize, selectedFabric?.name]
@@ -2301,7 +2305,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
   const transactionUtilityClass = "flex min-h-8 h-auto w-full items-center justify-start gap-1.5 rounded-none px-0 py-1.5 text-left font-mono text-[10px] font-normal uppercase text-muted-foreground hover:text-foreground whitespace-normal leading-snug [&_svg]:size-3";
 
   const renderPrice = () => {
-    if (!priceLabels) return <p className="font-body text-sm text-muted-foreground italic">Price upon Request</p>;
+    if (!priceLabels) return <p className="font-body text-sm text-muted-foreground italic"><FrenchText text={"Price upon Request"} /></p>;
     const { prefix, netLabel, retailLabel, upcharge } = priceLabels;
 
 
@@ -2317,29 +2321,29 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
           )}
            <span className="text-foreground align-middle">{showTradePrice ? netLabel : retailLabel}</span>
           <span className="ml-2 align-middle font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-             {showTradePrice ? "Net Trade Price" : "Retail Price"}
+             {showTradePrice ? frenchCopy("Net Trade Price") : frenchCopy("Retail Price")}
           </span>
         </p>}
          {showTradePrice && <span data-client-placeholder aria-hidden="true" className="h-5 w-28 animate-pulse bg-muted/60" />}
          {showTradePrice && retailLabel && (
            <p data-trade-sensitive className="mt-1 font-body text-[11px] tracking-[0.04em] text-muted-foreground">
-            <span className="line-through decoration-muted-foreground/50">Retail: {retailLabel}</span>
+            <span className="line-through decoration-muted-foreground/50"><FrenchText text={"Retail: "} />{retailLabel}</span>
           </p>
         )}
         {(selectedWoodPrice || selectedFabric || (!selectedWoodPrice && !selectedFabric && (selectedTop || (isDualAxis && selectedBase && !baseAxisIsDim && !isFinishAxisLabel(baseAxisLabelRaw) ? false : selectedBase)))) && (
           <span className="block mt-2 font-body text-[10px] tracking-[0.06em] text-muted-foreground leading-snug">
             {selectedWoodPrice && (
-              <>Frame: {selectedWoodPrice.name}</>
+              <><FrenchText text={"Frame: "} />{selectedWoodPrice.name}</>
             )}
             {selectedWoodPrice && selectedFabric && " · "}
             {selectedFabric && (
               <>
-                {selectedWoodPrice ? "Fabric: " : "Includes "}{selectedFabric.name}
-               {showTradePrice && selectedFabric.tier ? ` (CAT ${selectedFabric.tier})` : ""}
+                {selectedWoodPrice ? frenchCopy("Fabric: ") : frenchCopy("Includes ")}{selectedFabric.name}
+               {showTradePrice && selectedFabric.tier ? frenchTemplate(" (CAT __MA_VALUE_0__)", [selectedFabric.tier]) : ""}
                {showTradePrice && upcharge > 0 && (
                   <>
                     {" — "}
-                    {formatPriceConverted(selectedFabric.price_per_lm_cents || 0, selectedFabric.currency, displayCurrency, fxRates)}/lm × {fabricMeters} m
+                    {formatPriceConverted(selectedFabric.price_per_lm_cents || 0, selectedFabric.currency, displayCurrency, fxRates)}<FrenchText text={"/lm × "} />{fabricMeters} m
                   </>
                 )}
               </>
@@ -2351,7 +2355,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   ? display
                   : resolved;
               const finishText = shrinkCap(selectedTop, selectedTopDisplay) || shrinkCap(selectedBase, selectedBaseDisplay);
-              return <>Finish: {finishText}</>;
+              return <><FrenchText text={"Finish: "} />{finishText}</>;
             })()}
           </span>
         )}
@@ -2377,8 +2381,8 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
   const renderLowerDetails = () => (
         <div className={isLg ? "flex flex-col gap-6" : "mt-16 flex flex-col gap-10 border-t border-border/50 pt-10"}>
           <div>
-            {curatorNoteSections.length > 0 && (<section aria-label="Curator notes" className="hidden md:block">
-              <h2 className="mb-3 font-display text-2xl italic text-foreground">Curator Notes</h2>
+            {curatorNoteSections.length > 0 && (<section aria-label={frenchCopy("Curator notes")} className="hidden md:block">
+              <h2 className="mb-3 font-display text-2xl italic text-foreground"><FrenchText text={"Curator Notes"} /></h2>
               {/* Product page: notes read vertically beneath the gallery; the lightbox uses a separate three-column treatment. */}
               <div className="grid grid-cols-1 gap-4">
                 {curatorNoteSections.map(({ label, text, Icon }, noteIdx) => {
@@ -2423,13 +2427,12 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
 
             {/* Inline subtle nudge: Sample Requests live in Procurement */}
             <p className="font-body text-[11px] text-muted-foreground text-center">
-              Need a material sample?{" "}
+              <FrenchText text={"Need a material sample?"} />{" "}
               <Link
                 to={sampleRequestUrl}
                 className="underline underline-offset-2 hover:text-foreground transition-colors"
               >
-                Request via Procurement →
-              </Link>
+                <FrenchText text={"Request via Procurement →"} /></Link>
             </p>
 
             {/* Origin only — lead time lives exclusively in the pricing block. */}
@@ -2505,9 +2508,9 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
       <div className="flex min-w-0 flex-col" ref={galleryScrollRef}>
         <div className="flex min-w-0 items-stretch gap-3 xl:gap-4">
           <div className="relative w-16 xl:w-[80px] 2xl:w-[88px] shrink-0">
-          <div className="absolute inset-0 flex flex-col gap-2 overflow-y-auto [scrollbar-width:none]" aria-label="Product views" onMouseLeave={() => setHoverPreviewIdx(null)}>
+          <div className="absolute inset-0 flex flex-col gap-2 overflow-y-auto [scrollbar-width:none]" aria-label={frenchCopy("Product views")} onMouseLeave={() => setHoverPreviewIdx(null)}>
             {r3d && (
-              <button type="button" aria-label="Show 3D model" aria-pressed={asset === "3d"} onClick={() => { setWorkspaceAsset("3d"); setHoverPreviewIdx(null); }} className={thumbCls(asset === "3d")}>
+              <button type="button" aria-label={frenchCopy("Show 3D model")} aria-pressed={asset === "3d"} onClick={() => { setWorkspaceAsset("3d"); setHoverPreviewIdx(null); }} className={thumbCls(asset === "3d")}>
                 <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-muted font-body text-[9px] uppercase tracking-[0.14em] text-foreground">
                   <Box size={16} className="text-accent" />3D
                 </span>
@@ -2517,9 +2520,9 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
               <button
                 key={src + i}
                 type="button"
-                aria-label={`Show photo ${i + 1}`}
+                aria-label={frenchTemplate("Show photo __MA_VALUE_0__", [i + 1])}
                 aria-pressed={live3d ? (galleryActiveIndex ?? 0) === realIdx(i) : photoIdx === i}
-                title={live3d ? "Hover to preview in 3D · click to apply" : undefined}
+                title={live3d ? frenchCopy("Hover to preview in 3D · click to apply") : undefined}
                 onMouseEnter={() => setHoverPreviewIdx(i)}
                 onFocus={() => setHoverPreviewIdx(i)}
                 onBlur={() => setHoverPreviewIdx((h) => (h === i ? null : h))}
@@ -2538,7 +2541,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   key={viewer3dKey}
                   autoOpen={viewer3dOpen}
                   url={r3d.url}
-                  alt={`${product.title} — 3D model${r3d.label ? ` (${r3d.label})` : ""}`}
+                  alt={frenchTemplate("__MA_VALUE_0__ — 3D model__MA_VALUE_1__", [product.title, r3d.label ? ` (${r3d.label})` : ""])}
                   poster={product.image_url}
                   fabricTextureUrl={selectedFabric?.image_url || previewFabricImg || null}
                   baseTextureUrl={hoverCfg?.fin.base || selectedWoodPrice?.image_url || picturedFinishImgs.base || previewWoodImg || null}
@@ -2549,7 +2552,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 />
               </div>
             ) : stagePhotoIdx !== null && visibleImages[stagePhotoIdx] ? (
-              <img src={visibleImages[stagePhotoIdx]} alt={`${product.title} — photo ${stagePhotoIdx + 1}`} className="h-full w-full object-contain" />
+              <img src={visibleImages[stagePhotoIdx]} alt={frenchTemplate("__MA_VALUE_0__ — photo __MA_VALUE_1__", [product.title, stagePhotoIdx + 1])} className="h-full w-full object-contain" />
             ) : null}
             {/* Fractional counter, lower-left — matches the public gallery. The 3D slide counts as 1. */}
             {(visibleImages.length + (r3d ? 1 : 0)) > 1 && (
@@ -2561,7 +2564,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
             )}
             {hoverCfg && (
               <div role="status" aria-live="polite" className="pointer-events-none absolute bottom-12 left-1/2 z-20 max-w-[85%] -translate-x-1/2 truncate rounded-full border border-border/60 bg-background/90 px-3.5 py-1.5 font-body text-[11px] tracking-[0.04em] text-foreground shadow-sm backdrop-blur-md motion-safe:animate-fade-in">
-                Previewing {hoverCfg.label}
+                <FrenchText text={"Previewing "} />{hoverCfg.label}
               </div>
             )}
             {live3d && (
@@ -2571,15 +2574,14 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 className="absolute left-3 top-14 z-10 flex h-9 items-center gap-1.5 rounded-full border border-border/40 bg-background/80 px-3 font-body text-[10px] uppercase tracking-[0.14em] text-foreground/80 backdrop-blur-md hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                Exit 3D
-              </button>
+                <FrenchText text={"Exit 3D"} /></button>
             )}
             <div className={cn("absolute right-3 z-10 flex items-center gap-2", asset === "3d" ? "top-14" : "top-3")}>
-              <button type="button" aria-label="Open full-screen gallery" title="Full screen" onClick={() => setFsStart(asset === "3d" ? 0 : (r3d ? 1 : 0) + (photoIdx ?? 0))} className="flex h-9 w-9 items-center justify-center rounded-full border border-border/40 bg-background/80 text-foreground/80 backdrop-blur-md hover:text-foreground">
+              <button type="button" aria-label={frenchCopy("Open full-screen gallery")} title={frenchCopy("Full screen")} onClick={() => setFsStart(asset === "3d" ? 0 : (r3d ? 1 : 0) + (photoIdx ?? 0))} className="flex h-9 w-9 items-center justify-center rounded-full border border-border/40 bg-background/80 text-foreground/80 backdrop-blur-md hover:text-foreground">
                 <FsIcon className="h-4 w-4" strokeWidth={1.5} />
               </button>
               <TradeFavoriteFolderPicker productId={favoriteId} productName={product.title} align="end">
-                  <button type="button" aria-label="Add to Project" className="flex h-9 w-9 items-center justify-center rounded-full border border-border/40 bg-background/80 text-foreground/80 backdrop-blur-md">
+                  <button type="button" aria-label={frenchCopy("Add to Project")} className="flex h-9 w-9 items-center justify-center rounded-full border border-border/40 bg-background/80 text-foreground/80 backdrop-blur-md">
                     <Heart className={cn("h-4 w-4", favorited && "fill-current")} strokeWidth={1.5} />
                   </button>
                 </TradeFavoriteFolderPicker>
@@ -2605,7 +2607,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
         render3d={fs3d ? () => (
           <Product3DViewer
             url={fs3d.url}
-            alt={`${product.title} — 3D model`}
+            alt={frenchTemplate("__MA_VALUE_0__ — 3D model", [product.title])}
             poster={product.image_url}
             fabricTextureUrl={selectedFabric?.image_url || previewFabricImg || null}
             baseTextureUrl={selectedWoodPrice?.image_url || picturedFinishImgs.base || previewWoodImg || null}
@@ -2625,7 +2627,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
           className="mb-4 inline-flex items-center gap-1.5 font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />{" "}
-          {fromPath && !fromPath.startsWith("/trade") ? "Back to product" : "Back"}
+          {fromPath && !fromPath.startsWith("/trade") ? frenchCopy("Back to product") : frenchCopy("Back")}
         </button>}
 
         {/* Breadcrumbs route back to the Trade Gallery grid pre-filtered
@@ -2654,7 +2656,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
             // Overflowing notes scroll inside the pinned column itself.
             <div className="min-w-0 lg:sticky lg:top-24 lg:flex lg:h-[calc(100vh-12rem)] lg:flex-col lg:overflow-y-auto lg:[scrollbar-width:none]">
               {renderDesktopWorkspace()}
-              <section aria-label="Curator notes and logistics" className="mt-7 border-t border-border/50 pt-5">
+              <section aria-label={frenchCopy("Curator notes and logistics")} className="mt-7 border-t border-border/50 pt-5">
                 {renderLowerDetails()}
               </section>
             </div>
@@ -2676,7 +2678,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    aria-label="Open full-screen gallery"
+                    aria-label={frenchCopy("Open full-screen gallery")}
                     onClick={(e) => { e.stopPropagation(); setFsStart((resolve3d() ? 1 : 0) + (visibleActiveIndex ?? 0)); }}
                     className="flex items-center justify-center w-9 h-9 rounded-full bg-background/25 backdrop-blur-md border border-border/25 text-foreground/80"
                   >
@@ -2687,7 +2689,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   <TradeFavoriteFolderPicker productId={favoriteId} productName={product.title} align="end">
                       <button
                         onClick={(e) => e.stopPropagation()}
-                        aria-label={favorited ? "Saved to favorites" : "Add to favorites"}
+                        aria-label={favorited ? frenchCopy("Saved to favorites") : frenchCopy("Add to favorites")}
                         className="flex items-center justify-center w-9 h-9 rounded-full bg-background/25 backdrop-blur-md border border-border/25"
                       >
                         <Heart size={18} strokeWidth={1.5} className={cn(favorited ? "fill-destructive text-destructive" : "text-foreground/80")} />
@@ -2754,23 +2756,20 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   <summary className="flex items-center justify-between gap-2 px-4 py-3 cursor-pointer list-none select-none border-b border-border/60">
                     <div className="flex items-center gap-2">
                       <Box size={14} className="text-accent" />
-                      <span className="font-display text-base leading-none text-foreground">Configure in 3D</span>
+                      <span className="font-display text-base leading-none text-foreground"><FrenchText text={"Configure in 3D"} /></span>
                       <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground ml-2">
-                        Live preview · rotate · AR
-                      </span>
+                        <FrenchText text={"Live preview · rotate · AR"} /></span>
                     </div>
                     <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground group-open:hidden">
-                      Open ▾
-                    </span>
+                      <FrenchText text={"Open ▾"} /></span>
                     <span className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground hidden group-open:inline">
-                      Close ▴
-                    </span>
+                      <FrenchText text={"Close ▴"} /></span>
                   </summary>
                   <div className="p-3">
                     <Product3DViewer
                       autoOpen={viewer3dOpen}
                       url={resolvedGlbUrl}
-                      alt={`${product.title} — 3D model${byLabel ? ` (${byLabel.variant_label})` : ""}`}
+                      alt={frenchTemplate("__MA_VALUE_0__ — 3D model__MA_VALUE_1__", [product.title, byLabel ? ` (${byLabel.variant_label})` : ""])}
                       poster={product.image_url}
                       fabricTextureUrl={selectedFabric?.image_url || previewFabricImg || null}
                       baseTextureUrl={selectedWoodPrice?.image_url || picturedFinishImgs.base || previewWoodImg || null}
@@ -2795,7 +2794,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   }}
                   className="font-body text-[12px] uppercase tracking-[0.18em] text-[hsl(var(--gold))] hover:text-primary hover:underline underline-offset-2 transition-colors"
                 >
-                   {showTradePrice ? credits.designer : "Curated Collection"}
+                   {showTradePrice ? credits.designer : frenchCopy("Curated Collection")}
                 </Link>
                 <ProductTitleBlock
                   title={credits.title}
@@ -2806,7 +2805,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 />
               </div>
               <div className="shrink-0 mt-1 flex items-center gap-2">
-                <span className="font-body text-[11px] text-muted-foreground" title="Contract baseline currency">EUR</span>
+                <span className="font-body text-[11px] text-muted-foreground" title={frenchCopy("Contract baseline currency")}><FrenchText text={"EUR"} /></span>
               </div>
             </div>
 
@@ -3008,7 +3007,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 <ExpandableSpec
                   icon={specIcon("⬗")}
                   text={singleMaterialOptions.join("\n")}
-                  placeholder="Select your finish"
+                  placeholder={frenchCopy("Select your finish")}
                   emphasized
                   value={selectedSingleMaterial != null ? Math.max(0, singleMaterialOptions.indexOf(selectedSingleMaterial)) : null}
                   onChange={(idx) => {
@@ -3064,7 +3063,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   <ExpandableSpec
                     icon={specIcon("⬗")}
                     text={product.materials}
-                    placeholder="Select your finish"
+                    placeholder={frenchCopy("Select your finish")}
                     autoSplit
                     autoDetectedHint
                     onChange={(idx) => handleMaterialChange(parsed[idx] ?? null)}
@@ -3154,8 +3153,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                       onClick={handleResetDefaultPair}
                       className="self-start mt-1 ml-[26px] font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground underline underline-offset-4 transition-colors"
                     >
-                      Reset to default pairing
-                    </button>
+                      <FrenchText text={"Reset to default pairing"} /></button>
                   )}
                 </>
               )}
@@ -3186,7 +3184,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   text={withImperialPerLine(baseOnlySizeOptions.join("\n"))}
                   secondaryText={null}
                   emphasized
-                  placeholder="Select Your Size"
+                  placeholder={frenchCopy("Select Your Size")}
                   value={selectedDualSize != null ? Math.max(0, baseOnlySizeOptions.indexOf(selectedDualSize)) : null}
                   onChange={(idx) => {
                     if (idx < 0) {
@@ -3224,7 +3222,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   text={withImperialPerLine(singleSizeOptions.join("\n"))}
                   secondaryText={null}
                   emphasized
-                  placeholder="Select Your Size"
+                  placeholder={frenchCopy("Select Your Size")}
                   value={selectedSingleSize != null ? Math.max(0, singleSizeOptions.indexOf(selectedSingleSize)) : null}
                   onChange={(idx) => {
                     const newSize = singleSizeOptions[idx] ?? null;
@@ -3283,7 +3281,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                     icon={specIcon("📐")}
                     text={formatted}
                     emphasized
-                    placeholder={interactive ? "Select Your Size" : undefined}
+                    placeholder={interactive ? frenchCopy("Select Your Size") : undefined}
                     value={interactive ? selectedVariantIdx : undefined}
                     onChange={interactive ? setSelectedVariantIdx : undefined}
                   />
@@ -3296,7 +3294,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   text={dualLabelIsDim ? withImperialPerLine(dualSizeOptions.join("\n")) : dualSizeOptions.join("\n")}
                   secondaryText={null}
                   emphasized
-                  placeholder={dualLabelIsDim ? "Select Your Size" : ((product as any)?.wood_label_override || (isRugCategory(product.category) ? "Select Your Size" : "Select the Wood Finish"))}
+                  placeholder={dualLabelIsDim ? frenchCopy("Select Your Size") : ((product as any)?.wood_label_override || (isRugCategory(product.category) ? frenchCopy("Select Your Size") : frenchCopy("Select the Wood Finish")))}
                   value={selectedDualSize != null ? Math.max(0, dualSizeOptions.indexOf(selectedDualSize)) : null}
                   onChange={(idx) => {
                     if (idx < 0) {
@@ -3455,49 +3453,47 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
             <div data-product-transaction className="flex flex-col gap-3 border-t border-border/60 pt-5">
               {product.lead_time && (
                 <p className="font-mono text-[11px] uppercase text-muted-foreground">
-                  Production lead time: {String(product.lead_time).replace(/^lead\s*time:?\s*/i, "")}
+                  <FrenchText text={"Production lead time: "} />{String(product.lead_time).replace(/^lead\s*time:?\s*/i, "")}
                 </p>
               )}
               {renderPrice()}
               <div className="flex items-center justify-between border-y border-border/50 py-2">
-                <span className="font-mono text-[11px] uppercase text-muted-foreground">Quantity</span>
+                <span className="font-mono text-[11px] uppercase text-muted-foreground"><FrenchText text={"Quantity"} /></span>
                 <div className="flex items-center gap-1">
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity(Math.max(1, quantity - 1))}>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={frenchCopy("Decrease quantity")} disabled={quantity <= 1} onClick={() => setQuantity(Math.max(1, quantity - 1))}>
                     <Minus strokeWidth={1.75} />
                   </Button>
                   <span data-product-quantity className="min-w-8 text-center font-mono text-sm tabular-nums">{quantity}</span>
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Increase quantity" disabled={quantity >= 99} onClick={() => setQuantity(Math.min(99, quantity + 1))}>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={frenchCopy("Increase quantity")} disabled={quantity >= 99} onClick={() => setQuantity(Math.min(99, quantity + 1))}>
                     <Plus strokeWidth={1.75} />
                   </Button>
                 </div>
               </div>
               {!embeddedProduct && <Button data-commerce-primary onClick={() => window.dispatchEvent(new Event("ma:open-workspace-order"))} className="w-full gap-2 rounded-none bg-foreground text-background hover:bg-foreground/90 font-body text-xs uppercase">
                 <ShoppingCart size={14} />
-                Proceed to Order
-              </Button>}
+                <FrenchText text={"Proceed to Order"} /></Button>}
               <Button variant={embeddedProduct ? "default" : "outline"} onClick={() => void handleAddToQuote()} disabled={adding} className={cn("w-full rounded-none font-body text-xs uppercase", embeddedProduct && "bg-foreground text-background hover:bg-foreground/90", added && "border-primary text-primary")}>
                 {adding ? <DotCircleLoader size="sm" /> : added ? <Check size={14} /> : null}
-                {embeddedProduct ? (added ? "Added to Quote" : "Add to Quote") : (added ? "Added to Co-Pilot Workspace" : "Add to Co-Pilot Workspace")}
+                {embeddedProduct ? (added ? frenchCopy("Added to Quote") : frenchCopy("Add to Quote")) : (added ? frenchCopy("Added to Co-Pilot Workspace") : frenchCopy("Add to Co-Pilot Workspace"))}
               </Button>
               <div aria-live="polite" className="text-center font-body text-[11px] empty:hidden">
-                {copilotSave.state === "saving" && <span className="text-muted-foreground">Saving to quote…</span>}
-                {copilotSave.state === "saved" && <span className="text-primary">Saved to QU-{copilotSave.quoteId.slice(0, 6).toUpperCase()} · qty {copilotSave.quantity} · {copilotSave.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>}
-                {copilotSave.state === "failed" && <span className="text-destructive">Not saved{copilotSave.quoteId ? ` to QU-${copilotSave.quoteId.slice(0, 6).toUpperCase()}` : ""}: {copilotSave.message}{" "}<Button variant="link" onClick={() => void handleAddToQuote(true)} disabled={adding} className="h-auto p-0 text-[11px]">Retry</Button></span>}
+                {copilotSave.state === "saving" && <span className="text-muted-foreground"><FrenchText text={"Saving to quote…"} /></span>}
+                {copilotSave.state === "saved" && <span className="text-primary"><FrenchText text={"Saved to QU-"} />{copilotSave.quoteId.slice(0, 6).toUpperCase()} <FrenchText text={" · qty "} />{copilotSave.quantity} · {copilotSave.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>}
+                {copilotSave.state === "failed" && <span className="text-destructive"><FrenchText text={"Not saved"} />{copilotSave.quoteId ? frenchTemplate(" to QU-__MA_VALUE_0__", [copilotSave.quoteId.slice(0, 6).toUpperCase()]) : ""}: {copilotSave.message}{" "}<Button variant="link" onClick={() => void handleAddToQuote(true)} disabled={adding} className="h-auto p-0 text-[11px]"><FrenchText text={"Retry"} /></Button></span>}
               </div>
-              {finishesMissingImages.length > 0 && <p className="font-body text-[11px] text-muted-foreground italic">Heads up — no reference image on file for <span className="text-foreground">{finishesMissingImages.join(", ")}</span>. A note will be attached to the quote so our concierge can confirm visuals.</p>}
+              {finishesMissingImages.length > 0 && <p className="font-body text-[11px] text-muted-foreground italic"><FrenchText text={"Heads up — no reference image on file for "} /><span className="text-foreground">{finishesMissingImages.join(", ")}</span><FrenchText text={". A note will be attached to the quote so our concierge can confirm visuals."} /></p>}
               <Button variant="outline" onClick={() => setCustomRequestOpen(true)} className="w-full rounded-none font-body text-[10px] uppercase">
-                <Wand2 size={13} /> Request Customisation
-              </Button>
+                <Wand2 size={13} /> <FrenchText text={" Request Customisation"} /></Button>
 
               {/* All secondary utilities share the transaction's outer grid lines. */}
               <div data-product-utilities className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-border/40 pt-3">
                 <FavoriteFolderPicker pickId={favoriteId} align="start" side="top">
                   <Button variant="ghost" onClick={(e) => e.stopPropagation()} className={cn(transactionUtilityClass, favorited && "text-destructive hover:text-destructive")}>
-                    <Heart size={12} strokeWidth={1.25} className={cn("shrink-0", favorited && "fill-current")} />{favorited ? "Saved" : "Favorite"}
+                    <Heart size={12} strokeWidth={1.25} className={cn("shrink-0", favorited && "fill-current")} />{favorited ? frenchCopy("Saved") : frenchCopy("Favorite")}
                   </Button>
                 </FavoriteFolderPicker>
                 <Button variant="ghost" onClick={() => togglePin(compareItem)} disabled={compareItems.length >= 3 && !pinned} className={cn(transactionUtilityClass, pinned && "text-accent-foreground")}>
-                  <Pin size={12} strokeWidth={1.25} className={cn("shrink-0", pinned && "fill-current")} />{pinned ? "Pinned" : "Pin to Selection"}
+                  <Pin size={12} strokeWidth={1.25} className={cn("shrink-0", pinned && "fill-current")} />{pinned ? frenchCopy("Pinned") : frenchCopy("Pin to Selection")}
                 </Button>
                 {priceLabels && showTradePrice && (
                   <Button type="button" variant="ghost" data-trade-sensitive onClick={() => {
@@ -3521,8 +3517,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                           a.click();
                           setTimeout(() => URL.revokeObjectURL(url), 60000);
                   }} className={transactionUtilityClass}>
-                    <FileText size={12} strokeWidth={1.25} />Trade Cover Sheet
-                  </Button>
+                    <FileText size={12} strokeWidth={1.25} /><FrenchText text={"Trade Cover Sheet"} /></Button>
                 )}
                 <FinishesPdfButton pickId={product.id} productName={product.title} brandName={designerDisplay} documents={product.pdf_urls} className={transactionUtilityClass} icon={<Layers size={12} strokeWidth={1.25} />} />
                 {(finishesLoading || hasLinkedFabrics || linkedWoodFinishes.length > 0) && (
@@ -3554,7 +3549,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                     navigate(buildTearsheetHref());
                     }} className={transactionUtilityClass}>
                       {finishesLoading ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />}
-                      {finishesLoading ? "Loading finishes…" : "Draft Tearsheet"}
+                      {finishesLoading ? frenchCopy("Loading finishes…") : frenchCopy("Draft Tearsheet")}
                     </Button>
                     <CopyTearsheetLink path={buildTearsheetHref()} className={transactionUtilityClass} />
                   </>
@@ -3631,7 +3626,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                   {relatedPicks.length > 3 && (
                     <div className="mb-3 hidden justify-end gap-2 md:flex">
                       {[-1, 1].map((d) => (
-                        <button key={d} type="button" aria-label={d < 0 ? "Previous pieces" : "Next pieces"}
+                        <button key={d} type="button" aria-label={d < 0 ? frenchCopy("Previous pieces") : frenchCopy("Next pieces")}
                           onClick={() => { const el = document.getElementById("same-designer-rail"); el?.scrollBy({ left: d * el.clientWidth, behavior: "smooth" }); }}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:border-foreground">
                           {d < 0 ? <ChevronLeft size={16} strokeWidth={1.5} /> : <ChevronRight size={16} strokeWidth={1.5} />}
@@ -3710,7 +3705,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                           onClick={() => setBioExpanded((v) => !v)}
                           className="mt-2 inline-flex items-center gap-1 font-body text-[11px] uppercase tracking-[0.15em] text-foreground hover:text-primary transition-colors"
                         >
-                          {bioExpanded ? "Read less" : "Read more"}
+                          {bioExpanded ? frenchCopy("Read less") : frenchCopy("Read more")}
                           <ChevronDown
                             size={12}
                             className={cn("transition-transform duration-200", bioExpanded && "rotate-180")}
@@ -3781,23 +3776,22 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
       <AlertDialog open={!!quoteConfirm} onOpenChange={(open) => { if (!open) setQuoteConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Add to an existing quote?</AlertDialogTitle>
+            <AlertDialogTitle><FrenchText text={"Add to an existing quote?"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              This product will be added to quote{" "}
+              <FrenchText text={"This product will be added to quote"} />{" "}
               <span className="font-medium text-foreground">
-                QU-{quoteConfirm?.quoteId.slice(0, 6).toUpperCase()}
+                <FrenchText text={"QU-"} />{quoteConfirm?.quoteId.slice(0, 6).toUpperCase()}
               </span>
               {quoteConfirm?.createdAt && (
                 <>
-                  {" "}created on{" "}
+                  {" "}<FrenchText text={"created on"} />{" "}
                   {new Date(quoteConfirm.createdAt).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}
                 </>
               )}
-              . You can add it there or start a new quote instead.
-            </AlertDialogDescription>
+              <FrenchText text={". You can add it there or start a new quote instead."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <Button
               variant="outline"
               onClick={() => {
@@ -3807,16 +3801,14 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 void handleAddToQuote(true, true);
               }}
             >
-              Start a new quote
-            </Button>
+              <FrenchText text={"Start a new quote"} /></Button>
             <AlertDialogAction
               onClick={() => {
                 setQuoteConfirm(null);
                 void handleAddToQuote(true);
               }}
             >
-              Add to this quote
-            </AlertDialogAction>
+              <FrenchText text={"Add to this quote"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

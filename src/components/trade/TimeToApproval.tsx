@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,12 +33,14 @@ export function WaitingClock({ createdAt, open, highIntent }: { createdAt: strin
         urgent ? "border-warning/60 bg-warning/15 text-foreground" : "border-border text-muted-foreground"
       }`}
     >
-      ⏱️ {formatAge(age)} ago{urgent && <span className="ml-1 uppercase tracking-[0.15em]">· Urgent</span>}
+      ⏱️ {formatAge(age)} <FrenchText text={" ago"} />{urgent && <span className="ml-1 uppercase tracking-[0.15em]"><FrenchText text={"· Urgent"} /></span>}
     </span>
   );
 }
 
 export function TimeToApprovalKpi() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { data, isLoading } = useQuery({
     queryKey: ["trade-time-to-approval"],
     refetchInterval: 60_000,
@@ -59,13 +63,13 @@ export function TimeToApprovalKpi() {
 
   return (
     <div className="border border-foreground bg-background px-6 py-5">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground">Average Time-to-Approval</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground"><FrenchText text={"Average Time-to-Approval"} /></p>
       <div className="mt-2 flex items-baseline gap-4">
         <span className="font-serif text-4xl tracking-tight text-foreground tabular-nums">
           {isLoading ? "…" : data?.avg != null ? formatAge(data.avg) : "—"}
         </span>
         <span className="text-xs text-muted-foreground">
-          {data ? `${data.count} approval${data.count === 1 ? "" : "s"} · last 30 days` : "last 30 days"}
+          {data ? frenchTemplate("__MA_VALUE_0__ approval__MA_VALUE_1__ · last 30 days", [data.count, data.count === 1 ? "" : "s"]) : frenchCopy("last 30 days")}
         </span>
       </div>
     </div>

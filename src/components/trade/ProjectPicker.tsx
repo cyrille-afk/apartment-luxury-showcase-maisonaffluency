@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { FolderOpen, Plus, Check, X } from "lucide-react";
 import { useProjects, getRecentProjectIds, pushRecentProject, type Project } from "@/hooks/useProjects";
@@ -21,6 +22,7 @@ interface Props {
  * then full list, with inline "Create project" affordance.
  */
 export function ProjectPicker({ value, onChange, compact, required }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio } = useStudio();
   const { projects, loading, refresh } = useProjects({ activeOnly: false });
@@ -63,10 +65,10 @@ export function ProjectPicker({ value, onChange, compact, required }: Props) {
       .single();
     setCreating(false);
     if (error || !data) {
-      toast.error("Could not create project");
+      toast.error(frenchCopy("Could not create project"));
       return;
     }
-    toast.success("Project created");
+    toast.success(frenchCopy("Project created"));
     setNewName("");
     await refresh();
     window.dispatchEvent(new Event("trade-projects:changed"));
@@ -83,7 +85,7 @@ export function ProjectPicker({ value, onChange, compact, required }: Props) {
         >
           <FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="truncate max-w-[180px]">
-            {selected ? selected.name : required ? "Choose or create project" : "Assign to project"}
+            {selected ? selected.name : required ? frenchCopy("Choose or create project") : frenchCopy("Assign to project")}
           </span>
           {selected && !required && (
             <X
@@ -101,24 +103,22 @@ export function ProjectPicker({ value, onChange, compact, required }: Props) {
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Search projects…"
+            placeholder={frenchCopy("Search projects…")}
             className="h-8 text-xs"
           />
         </div>
         <div className="max-h-64 overflow-y-auto py-1">
           {loading && (
-            <div className="px-3 py-2 text-xs text-muted-foreground">Loading…</div>
+            <div className="px-3 py-2 text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></div>
           )}
           {!loading && recent.length === 0 && others.length === 0 && (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              No projects yet — create one below.
-            </div>
+              <FrenchText text={"No projects yet — create one below."} /></div>
           )}
           {recent.length > 0 && (
             <>
               <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                Recent
-              </div>
+                <FrenchText text={"Recent"} /></div>
               {recent.map((p) => (
                 <ProjectRow key={p.id} project={p} selected={p.id === value} onSelect={handleSelect} />
               ))}
@@ -128,8 +128,7 @@ export function ProjectPicker({ value, onChange, compact, required }: Props) {
             <>
               {recent.length > 0 && (
                 <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                  All projects
-                </div>
+                  <FrenchText text={"All projects"} /></div>
               )}
               {others.map((p) => (
                 <ProjectRow key={p.id} project={p} selected={p.id === value} onSelect={handleSelect} />
@@ -141,7 +140,7 @@ export function ProjectPicker({ value, onChange, compact, required }: Props) {
           <Input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="New project name"
+            placeholder={frenchCopy("New project name")}
             className="h-8 text-xs"
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
           />
@@ -150,7 +149,7 @@ export function ProjectPicker({ value, onChange, compact, required }: Props) {
             variant="default"
             disabled={!newName.trim() || creating}
             onClick={handleCreate}
-            aria-label="Create project"
+            aria-label={frenchCopy("Create project")}
             className="h-8 px-2"
           >
             <Plus className="h-3.5 w-3.5" />

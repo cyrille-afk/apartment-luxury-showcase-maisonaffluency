@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,10 +21,9 @@ export function StudioFocusOverlay({ open, onOpenChange, item, dimensions, child
         className="flex h-[92dvh] w-[calc(100%-2rem)] max-w-[1500px] flex-col gap-0 overflow-hidden rounded-none p-0 sm:rounded-none motion-reduce:animate-none">
         <div data-studio-divider aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 z-10 hidden w-px bg-border lg:block" />
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-3 md:px-8">
-          <DialogTitle className="font-body text-[11px] font-normal uppercase tracking-[0.15em] text-muted-foreground">Visual studio</DialogTitle>
+          <DialogTitle className="font-body text-[11px] font-normal uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Visual studio"} /></DialogTitle>
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="h-auto min-h-10 rounded-none font-body text-[10px] uppercase tracking-[0.15em]">
-            <X aria-hidden="true" /> Close Visual Studio
-          </Button>
+            <X aria-hidden="true" /> <FrenchText text={" Close Visual Studio"} /></Button>
         </div>
         <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
           <figure className="flex min-w-0 flex-col items-center border-b border-border p-6 md:p-10 lg:overflow-y-auto lg:border-b-0">

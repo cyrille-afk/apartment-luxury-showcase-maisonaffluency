@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { Helmet } from "react-helmet-async";
@@ -46,6 +48,8 @@ interface Comment {
 }
 
 const ClientBoardViewer = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { token } = useParams<{ token: string }>();
   const location = useLocation();
   const { toast } = useToast();
@@ -174,8 +178,8 @@ const ClientBoardViewer = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center">
-          <h1 className="font-display text-2xl text-foreground mb-2">Board Not Found</h1>
-          <p className="font-body text-sm text-muted-foreground">This link may have expired or is no longer available.</p>
+          <h1 className="font-display text-2xl text-foreground mb-2"><FrenchText text={"Board Not Found"} /></h1>
+          <p className="font-body text-sm text-muted-foreground"><FrenchText text={"This link may have expired or is no longer available."} /></p>
         </div>
       </div>
     );
@@ -189,7 +193,7 @@ const ClientBoardViewer = () => {
 
   return (
     <>
-      <Helmet><title>{board?.title}{studioName ? ` — ${studioName}` : whiteLabel ? "" : " — Maison Affluency"}</title></Helmet>
+      <Helmet><title>{board?.title}{studioName ? ` — ${studioName}` : whiteLabel ? "" : frenchCopy(" — Maison Affluency")}</title></Helmet>
       <div className="min-h-screen bg-background">
         {/* Branded header — swaps to studio branding when hide_maison_branding is on */}
         <header className="border-b border-border bg-background sticky top-0 z-10 pt-[env(safe-area-inset-top)]">
@@ -198,23 +202,22 @@ const ClientBoardViewer = () => {
               {studioLogo ? (
                 <img
                   src={studioLogo}
-                  alt={studioName || "Studio"}
+                  alt={studioName || frenchCopy("Studio")}
                   className="h-8 w-auto max-w-[160px] object-contain"
                 />
               ) : null}
               <div className="min-w-0">
                 <span className="font-display text-sm text-foreground tracking-wide block truncate">
-                  {whiteLabel ? (studioName || "Curated Selection") : "Maison Affluency"}
+                  {whiteLabel ? (studioName || frenchCopy("Curated Selection")) : frenchCopy("Maison Affluency")}
                 </span>
                 {!whiteLabel && (
                   <span className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
-                    Curated Selection
-                  </span>
+                    <FrenchText text={"Curated Selection"} /></span>
                 )}
               </div>
             </div>
             {board?.client_name && (
-              <span className="font-body text-xs text-muted-foreground shrink-0">Prepared for {board.client_name}</span>
+              <span className="font-body text-xs text-muted-foreground shrink-0"><FrenchText text={"Prepared for "} />{board.client_name}</span>
             )}
           </div>
         </header>
@@ -223,10 +226,10 @@ const ClientBoardViewer = () => {
           {/* Name prompt */}
           {!nameSet && !isReadOnly && (
             <div className="mb-8 p-6 border border-border rounded-lg bg-muted/30 max-w-md mx-auto text-center">
-              <p className="font-body text-sm text-foreground mb-3">Enter your name to leave comments and approvals</p>
+              <p className="font-body text-sm text-foreground mb-3"><FrenchText text={"Enter your name to leave comments and approvals"} /></p>
               <div className="flex gap-2">
-                <Input value={clientName} onChange={e => setClientName(e.target.value)} placeholder="Your name" onKeyDown={e => e.key === "Enter" && saveClientName()} />
-                <Button onClick={saveClientName} disabled={!clientName.trim()}>Continue</Button>
+                <Input value={clientName} onChange={e => setClientName(e.target.value)} placeholder={frenchCopy("Your name")} onKeyDown={e => e.key === "Enter" && saveClientName()} />
+                <Button onClick={saveClientName} disabled={!clientName.trim()}><FrenchText text={"Continue"} /></Button>
               </div>
             </div>
           )}
@@ -234,11 +237,10 @@ const ClientBoardViewer = () => {
           <div className="mb-8">
             <h1 className="font-display text-3xl text-foreground">{board?.title}</h1>
             <p className="font-body text-sm text-muted-foreground mt-2">
-              {items.length} {items.length === 1 ? "piece" : "pieces"} curated for your project
-              {approvedCount > 0 && ` · ${approvedCount} approved`}
+              {items.length} {items.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")} <FrenchText text={" curated for your project"} />{approvedCount > 0 && frenchTemplate(" · __MA_VALUE_0__ approved", [approvedCount])}
             </p>
             {isReadOnly && (
-              <Badge variant="secondary" className="mt-2">This board is {board?.status}</Badge>
+              <Badge variant="secondary" className="mt-2"><FrenchText text={"This board is "} />{board?.status}</Badge>
             )}
           </div>
 
@@ -251,14 +253,14 @@ const ClientBoardViewer = () => {
                     <Folder className="h-4 w-4 text-primary/70" />
                     <h2 className="font-display text-lg text-foreground">{group.name}</h2>
                     <span className="font-body text-[10px] text-muted-foreground uppercase tracking-wider">
-                      {group.items.length} {group.items.length === 1 ? "piece" : "pieces"}
+                      {group.items.length} {group.items.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
                     </span>
                   </div>
                 )}
                 {!group.name && subfolders.length > 0 && (
                   <div className="flex items-center gap-2 mb-4 border-b border-border pb-2">
                     <span className="font-body text-[10px] text-muted-foreground uppercase tracking-wider">
-                      Other pieces · {group.items.length}
+                      <FrenchText text={"Other pieces · "} />{group.items.length}
                     </span>
                   </div>
                 )}
@@ -271,22 +273,20 @@ const ClientBoardViewer = () => {
                             to={`/product/${item.product_id}`}
                             state={{ from: location.pathname + location.search }}
                             className="aspect-square bg-muted relative block focus:outline-hidden focus:ring-2 focus:ring-ring"
-                            aria-label={`Open ${item.product?.product_name ?? "product"} sheet`}
+                            aria-label={frenchTemplate("Open __MA_VALUE_0__ sheet", [item.product?.product_name ?? frenchCopy("product")])}
                           >
                           {item.product?.image_url ? (
                               <img src={item.product.image_url} alt={item.product?.product_name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-muted-foreground font-body text-xs">No image</div>
+                            <div className="w-full h-full flex items-center justify-center text-muted-foreground font-body text-xs"><FrenchText text={"No image"} /></div>
                           )}
                           {item.approval_status === "approved" && (
                             <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-green-500 text-white font-body text-[11px] font-medium flex items-center gap-1">
-                              <Check className="h-3 w-3" /> Approved
-                            </div>
+                              <Check className="h-3 w-3" /> <FrenchText text={" Approved"} /></div>
                           )}
                           {item.approval_status === "rejected" && (
                             <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-destructive text-destructive-foreground font-body text-[11px] font-medium flex items-center gap-1">
-                              <X className="h-3 w-3" /> Declined
-                            </div>
+                              <X className="h-3 w-3" /> <FrenchText text={" Declined"} /></div>
                           )}
                           </Link>
                         <div className="p-4">
@@ -309,11 +309,9 @@ const ClientBoardViewer = () => {
                           {!isReadOnly && nameSet && (
                             <div className="flex gap-2 mt-3">
                               <Button size="sm" variant={item.approval_status === "approved" ? "default" : "outline"} className="flex-1 h-8 text-xs gap-1" onClick={() => updateApproval(item.id, "approved")}>
-                                <Check className="h-3 w-3" /> Approve
-                              </Button>
+                                <Check className="h-3 w-3" /> <FrenchText text={" Approve"} /></Button>
                               <Button size="sm" variant={item.approval_status === "rejected" ? "destructive" : "outline"} className="flex-1 h-8 text-xs gap-1" onClick={() => updateApproval(item.id, "rejected")}>
-                                <X className="h-3 w-3" /> Decline
-                              </Button>
+                                <X className="h-3 w-3" /> <FrenchText text={" Decline"} /></Button>
                             </div>
                           )}
                           {itemComments.length > 0 && (
@@ -329,7 +327,7 @@ const ClientBoardViewer = () => {
                           {!isReadOnly && nameSet && (
                             activeCommentItem === item.id ? (
                               <div className="mt-2 flex gap-1.5">
-                                <Textarea value={commentText} onChange={e => setCommentText(e.target.value)} placeholder="Add a comment…" className="min-h-[60px] text-xs" autoFocus />
+                                <Textarea value={commentText} onChange={e => setCommentText(e.target.value)} placeholder={frenchCopy("Add a comment…")} className="min-h-[60px] text-xs" autoFocus />
                                 <div className="flex flex-col gap-1">
                                   <Button size="sm" className="h-7 w-7 p-0" onClick={() => addComment(item.id)}><Send className="h-3 w-3" /></Button>
                                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => { setActiveCommentItem(null); setCommentText(""); }}><X className="h-3 w-3" /></Button>
@@ -337,8 +335,7 @@ const ClientBoardViewer = () => {
                               </div>
                             ) : (
                               <button className="mt-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" onClick={() => setActiveCommentItem(item.id)}>
-                                <MessageSquare className="h-3 w-3" /> Comment
-                              </button>
+                                <MessageSquare className="h-3 w-3" /> <FrenchText text={" Comment"} /></button>
                             )
                           )}
                         </div>
@@ -353,7 +350,7 @@ const ClientBoardViewer = () => {
           {/* General comments */}
           {comments.filter(c => !c.item_id).length > 0 && (
             <div className="mt-10 border-t border-border pt-6">
-              <h2 className="font-display text-lg text-foreground mb-3">General Comments</h2>
+              <h2 className="font-display text-lg text-foreground mb-3"><FrenchText text={"General Comments"} /></h2>
               <div className="space-y-3">
                 {comments.filter(c => !c.item_id).map(c => (
                   <div key={c.id} className="text-sm">
@@ -372,7 +369,7 @@ const ClientBoardViewer = () => {
                 <Textarea
                   value={activeCommentItem === "general" ? commentText : ""}
                   onChange={e => { setActiveCommentItem("general"); setCommentText(e.target.value); }}
-                  placeholder="Leave a general comment about this selection…"
+                  placeholder={frenchCopy("Leave a general comment about this selection…")}
                   className="min-h-[60px] text-sm"
                   onFocus={() => setActiveCommentItem("general")}
                 />
@@ -387,7 +384,7 @@ const ClientBoardViewer = () => {
         <footer className="border-t border-border mt-16 py-6 text-center">
           <span className="font-display text-xs text-muted-foreground tracking-wide">{headerBrandLabel}</span>
           {!whiteLabel && (
-            <p className="font-body text-[10px] text-muted-foreground/60 mt-1">Curated luxury furnishings for discerning professionals</p>
+            <p className="font-body text-[10px] text-muted-foreground/60 mt-1"><FrenchText text={"Curated luxury furnishings for discerning professionals"} /></p>
           )}
         </footer>
       </div>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +17,7 @@ const ENGINE_OPTIONS = [
 ] as const;
 
 const TradeAxonometricGallery = () => {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -86,10 +88,10 @@ const TradeAxonometricGallery = () => {
         _image_url: item.image_url,
       });
       if (error) throw error;
-      toast({ title: "Render attached to your quote" });
+      toast({ title: frenchCopy("Render attached to your quote") });
       setSelected(null);
     } catch (e: any) {
-      toast({ title: "Failed to attach", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to attach"), description: e.message, variant: "destructive" });
     } finally {
       setAddingToQuote(false);
     }
@@ -103,12 +105,12 @@ const TradeAxonometricGallery = () => {
         .update({ is_published: true })
         .eq("id", item.id);
       if (error) throw error;
-      toast({ title: "Render published to gallery" });
+      toast({ title: frenchCopy("Render published to gallery") });
       queryClient.invalidateQueries({ queryKey: ["axonometric-gallery"] });
       queryClient.invalidateQueries({ queryKey: ["axonometric-gallery-drafts"] });
       if (selected?.id === item.id) setSelected(null);
     } catch (e: any) {
-      toast({ title: "Publish failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Publish failed"), description: e.message, variant: "destructive" });
     } finally {
       setActionLoading(null);
     }
@@ -122,11 +124,11 @@ const TradeAxonometricGallery = () => {
         .delete()
         .eq("id", item.id);
       if (error) throw error;
-      toast({ title: "Draft deleted" });
+      toast({ title: frenchCopy("Draft deleted") });
       queryClient.invalidateQueries({ queryKey: ["axonometric-gallery-drafts"] });
       if (selected?.id === item.id) setSelected(null);
     } catch (e: any) {
-      toast({ title: "Delete failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: e.message, variant: "destructive" });
     } finally {
       setActionLoading(null);
     }
@@ -164,12 +166,12 @@ const TradeAxonometricGallery = () => {
         _requester_name: requesterName,
       });
 
-      toast({ title: "Production render requested", description: `${engineLabel} — added to your quote` });
+      toast({ title: frenchCopy("Production render requested"), description: `${engineLabel} — added to your quote` });
       setProdRenderItem(null);
       setSelected(null);
       queryClient.invalidateQueries({ queryKey: ["draft-quote"] });
     } catch (e: any) {
-      toast({ title: "Request failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Request failed"), description: e.message, variant: "destructive" });
     } finally {
       setSubmittingRender(false);
     }
@@ -183,8 +185,7 @@ const TradeAxonometricGallery = () => {
     >
       {isDraft && (
         <span className="absolute top-2 left-2 z-10 font-body text-[10px] px-1.5 py-0.5 rounded bg-foreground/80 text-background">
-          Draft
-        </span>
+          <FrenchText text={"Draft"} /></span>
       )}
       <div className="aspect-[4/3] overflow-hidden bg-muted">
         <img
@@ -194,7 +195,7 @@ const TradeAxonometricGallery = () => {
         />
       </div>
       <div className="p-3 space-y-1">
-        <p className="font-display text-sm text-foreground line-clamp-1">{item.title || "Untitled"}</p>
+        <p className="font-display text-sm text-foreground line-clamp-1">{item.title || frenchCopy("Untitled")}</p>
         {item.project_name && (
           <p className="font-body text-[10px] text-muted-foreground">{item.project_name}</p>
         )}
@@ -220,10 +221,9 @@ const TradeAxonometricGallery = () => {
 
       <div className="max-w-6xl mx-auto space-y-8">
         <div>
-          <h1 className="font-display text-2xl text-foreground">3D Studio Gallery</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"3D Studio Gallery"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Browse axonometric renders created by our team — attach any to your quotes
-          </p>
+            <FrenchText text={"Browse axonometric renders created by our team — attach any to your quotes"} /></p>
         </div>
 
         {/* My Drafts Section */}
@@ -231,7 +231,7 @@ const TradeAxonometricGallery = () => {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <EyeOff className="w-4 h-4 text-muted-foreground" />
-              <h2 className="font-display text-base text-foreground">My Drafts</h2>
+              <h2 className="font-display text-base text-foreground"><FrenchText text={"My Drafts"} /></h2>
               <span className="font-body text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {drafts.length}
               </span>
@@ -246,14 +246,14 @@ const TradeAxonometricGallery = () => {
         {items && items.length === 0 && (!drafts || drafts.length === 0) && (
           <div className="border border-dashed border-border rounded-lg py-16 flex flex-col items-center justify-center gap-3">
             <Box className="w-8 h-8 text-muted-foreground/40" />
-            <p className="font-body text-sm text-muted-foreground">No renders available yet</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No renders available yet"} /></p>
           </div>
         )}
 
         {items && items.length > 0 && (
           <div className="space-y-3">
             {drafts && drafts.length > 0 && (
-              <h2 className="font-display text-base text-foreground">Published</h2>
+              <h2 className="font-display text-base text-foreground"><FrenchText text={"Published"} /></h2>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {items.map((item: any) => renderCard(item))}
@@ -267,11 +267,10 @@ const TradeAxonometricGallery = () => {
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle className="font-display text-lg">
-              {selected?.title || "Render"}
+              {selected?.title || frenchCopy("Render")}
               {selected?._isDraft && (
                 <span className="ml-2 font-body text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground align-middle">
-                  Draft
-                </span>
+                  <FrenchText text={"Draft"} /></span>
               )}
             </DialogTitle>
           </DialogHeader>
@@ -307,7 +306,7 @@ const TradeAxonometricGallery = () => {
                       size="sm"
                     >
                       <Eye className="w-3.5 h-3.5 mr-1.5" />
-                      {actionLoading === selected.id ? "Publishing…" : "Publish"}
+                      {actionLoading === selected.id ? frenchCopy("Publishing…") : frenchCopy("Publish")}
                     </Button>
                     <Button
                       variant="destructive"
@@ -315,8 +314,7 @@ const TradeAxonometricGallery = () => {
                       onClick={() => deleteDraft(selected)}
                       disabled={actionLoading === selected.id}
                     >
-                      <Trash2 className="w-3.5 h-3.5 mr-1.5" />Delete
-                    </Button>
+                      <Trash2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Delete"} /></Button>
                   </>
                 ) : (
                   <>
@@ -327,7 +325,7 @@ const TradeAxonometricGallery = () => {
                       size="sm"
                     >
                       <Plus className="w-3.5 h-3.5 mr-1.5" />
-                      {addingToQuote ? "Adding…" : "Attach to Quote"}
+                      {addingToQuote ? frenchCopy("Adding…") : frenchCopy("Attach to Quote")}
                     </Button>
                     <Button
                       variant="secondary"
@@ -337,14 +335,12 @@ const TradeAxonometricGallery = () => {
                         setProdRenderItem(selected);
                       }}
                     >
-                      <Sparkles className="w-3.5 h-3.5 mr-1.5" />Production Render
-                    </Button>
+                      <Sparkles className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Production Render"} /></Button>
                   </>
                 )}
                 <Button variant="outline" size="sm" asChild>
                   <a href={selected.image_url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" />Full Size
-                  </a>
+                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Full Size"} /></a>
                 </Button>
               </div>
             </div>
@@ -356,9 +352,9 @@ const TradeAxonometricGallery = () => {
       <Dialog open={!!prodRenderItem} onOpenChange={() => setProdRenderItem(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-display text-base">Choose Render Engine</DialogTitle>
+            <DialogTitle className="font-display text-base"><FrenchText text={"Choose Render Engine"} /></DialogTitle>
             <DialogDescription className="font-body text-xs text-muted-foreground">
-              Select the engine for your production render of "{prodRenderItem?.title || "Untitled"}"
+              <FrenchText text={"Select the engine for your production render of \""} />{prodRenderItem?.title || frenchCopy("Untitled")}"
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 pt-1">
@@ -387,11 +383,10 @@ const TradeAxonometricGallery = () => {
             size="sm"
           >
             <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-            {submittingRender ? "Submitting…" : "Request Production Render"}
+            {submittingRender ? frenchCopy("Submitting…") : frenchCopy("Request Production Render")}
           </Button>
           <p className="font-body text-[9px] text-muted-foreground/60 text-center">
-            Added to your quote as a line item. Rush (+50%) available on request.
-          </p>
+            <FrenchText text={"Added to your quote as a line item. Rush (+50%) available on request."} /></p>
         </DialogContent>
       </Dialog>
     </>

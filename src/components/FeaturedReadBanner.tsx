@@ -1,3 +1,5 @@
+import { useFrenchArticles } from "@/hooks/useFrenchArticles";
+import type { JournalArticle } from "@/lib/journal";
 import { useState, useEffect, useCallback } from "react";
 import { Link, useLocation } from "@/lib/router-compat";
 import { X, ArrowRight } from "lucide-react";
@@ -17,7 +19,8 @@ interface FeaturedArticle {
 const DISMISS_KEY = "featured-read-dismissed";
 
 const FeaturedReadBanner = () => {
-  const [article, setArticle] = useState<FeaturedArticle | null>(null);
+  const [sourceArticle, setArticle] = useState<JournalArticle | null>(null);
+  const article = useFrenchArticles(sourceArticle ? [sourceArticle] : [])[0] ?? null;
   const [visible, setVisible] = useState(false);
   const [navHeight, setNavHeight] = useState(96);
   const location = useLocation();
@@ -37,13 +40,13 @@ const FeaturedReadBanner = () => {
     const load = async () => {
       const { data: featured } = await supabase
         .from("journal_articles")
-        .select("slug, title, category, author")
+        .select("*")
         .eq("is_published", true)
         .eq("is_featured", true)
         .limit(1);
       if (cancelled) return;
       if (featured && featured.length > 0) {
-        setArticle(featured[0] as FeaturedArticle);
+        setArticle(featured[0] as JournalArticle);
         setVisible(true);
       }
     };

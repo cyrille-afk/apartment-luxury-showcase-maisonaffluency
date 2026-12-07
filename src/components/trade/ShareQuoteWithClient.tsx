@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useId, useState } from "react";
 import { Link2, Loader2, Check, Ban, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ const ITEM_SELECT =
 
 /** Creates a retail-only, expiring client link (30 days) for a quote. */
 export default function ShareQuoteWithClient({ quoteId }: { quoteId: string }) {
+  const frenchCopy = useFrenchCopy();
   const [busy, setBusy] = useState<"share" | "revoke" | "save" | null>(null);
   const [email, setEmail] = useState("");
   const [loadedQuoteId, setLoadedQuoteId] = useState<string | null>(null);
@@ -149,26 +151,25 @@ export default function ShareQuoteWithClient({ quoteId }: { quoteId: string }) {
   const cls = "h-auto min-w-0 whitespace-normal justify-start p-0 gap-1 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground";
   return (
     <span className="inline-flex w-full min-w-0 flex-col gap-2 text-left sm:w-auto">
-      <label htmlFor={emailId} className="font-body text-xs text-muted-foreground">Client email</label>
+      <label htmlFor={emailId} className="font-body text-xs text-muted-foreground"><FrenchText text={"Client email"} /></label>
       <span className="flex min-w-0 items-center gap-2">
-        <Input id={emailId} type="email" autoComplete="email" placeholder="client@example.com" value={loadedQuoteId === quoteId ? email : ""}
+        <Input id={emailId} type="email" autoComplete="email" placeholder={frenchCopy("client@example.com")} value={loadedQuoteId === quoteId ? email : ""}
           onChange={event => { setEmail(event.target.value); setFeedback(null); setCopied(false); }}
           disabled={!!busy || loadedQuoteId !== quoteId} aria-invalid={feedback?.error || undefined}
           className="h-9 min-w-0 sm:w-64" />
         <Button variant="ghost" size="icon" type="button" onClick={save} disabled={!!busy || loadedQuoteId !== quoteId}
-          title="Save client email" aria-label="Save client email" className="h-9 w-9 shrink-0">
+          title={frenchCopy("Save client email")} aria-label={frenchCopy("Save client email")} className="h-9 w-9 shrink-0">
           {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         </Button>
       </span>
       <span className="inline-flex flex-wrap items-center gap-3">
-      <Button variant="link" type="button" onClick={share} disabled={!!busy || loadedQuoteId !== quoteId} className={cls} title="Save the recipient and copy a retail-only quote link">
+      <Button variant="link" type="button" onClick={share} disabled={!!busy || loadedQuoteId !== quoteId} className={cls} title={frenchCopy("Save the recipient and copy a retail-only quote link")}>
         {busy === "share" ? <Loader2 className="h-3 w-3 animate-spin" /> : copied ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
-        {busy === "share" ? "Creating link…" : copied ? "Link copied" : "Share with client"}
+        {busy === "share" ? frenchCopy("Creating link…") : copied ? frenchCopy("Link copied") : frenchCopy("Share with client")}
       </Button>
-      <Button variant="link" type="button" onClick={revoke} disabled={!!busy} className={cls} title="Disable every client link for this quote">
+      <Button variant="link" type="button" onClick={revoke} disabled={!!busy} className={cls} title={frenchCopy("Disable every client link for this quote")}>
         {busy === "revoke" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Ban className="h-3 w-3" />}
-        Revoke links
-      </Button>
+        <FrenchText text={"Revoke links"} /></Button>
       </span>
       {feedback && <span role={feedback.error ? "alert" : "status"} className={`font-body text-xs normal-case tracking-normal ${feedback.error ? "text-destructive" : "text-muted-foreground"}`}>{feedback.message}</span>}
     </span>

@@ -1,3 +1,5 @@
+import { useFrenchCopy } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -11,6 +13,7 @@ const currentYear = new Date().getUTCFullYear();
 const yearOptions = Array.from({ length: 6 }, (_, i) => currentYear - i);
 
 const TradePayoutStatement = () => {
+  const frenchCopy = useFrenchCopy();
   const { user, loading } = useAuth();
   const { currentStudio } = useStudio();
   const { toast } = useToast();
@@ -47,9 +50,9 @@ const TradePayoutStatement = () => {
       a.click();
       a.remove();
       URL.revokeObjectURL(blobUrl);
-      toast({ title: "Statement downloaded" });
+      toast({ title: frenchCopy("Statement downloaded") });
     } catch (e: any) {
-      toast({ title: "Download failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: frenchCopy("Download failed"), description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -60,19 +63,16 @@ const TradePayoutStatement = () => {
       <Helmet><title>Year-End Payout Statement — Trade</title></Helmet>
       <div className="max-w-3xl mx-auto p-6 space-y-6">
         <Link to="/trade/settings" className="inline-flex items-center gap-1 font-body text-xs text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-3 w-3" /> Back to settings
-        </Link>
+          <ArrowLeft className="h-3 w-3" /> <FrenchText text={" Back to settings"} /></Link>
 
         <div>
-          <h1 className="font-display text-2xl text-foreground">Year-End Payout Statement</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Year-End Payout Statement"} /></h1>
           <p className="font-body text-xs text-muted-foreground mt-1">
-            Itemised commissions paid to {studioName} during the selected calendar year, with summary totals per currency.
-            For your own records and your accountant — this is a reference statement, not a tax form.
-          </p>
+            <FrenchText text={"Itemised commissions paid to "} />{studioName} <FrenchText text={" during the selected calendar year, with summary totals per currency. For your own records and your accountant — this is a reference statement, not a tax form."} /></p>
         </div>
 
         <div className="flex items-center gap-3">
-          <label className="font-body text-xs uppercase tracking-[0.1em] text-muted-foreground">Tax year</label>
+          <label className="font-body text-xs uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Tax year"} /></label>
           <select
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
@@ -89,20 +89,19 @@ const TradePayoutStatement = () => {
         >
           <FileSpreadsheet className="h-4 w-4 text-muted-foreground" />
           <div className="flex-1">
-            <div className="font-display text-sm text-foreground">Download CSV statement</div>
+            <div className="font-display text-sm text-foreground"><FrenchText text={"Download CSV statement"} /></div>
             <div className="font-body text-[11px] text-muted-foreground mt-0.5">
-              Per-order rows (date issued, delivery date, project, client, currency, amount) plus totals per currency.
-            </div>
+              <FrenchText text={"Per-order rows (date issued, delivery date, project, client, currency, amount) plus totals per currency."} /></div>
           </div>
-          {busy ? <span className="font-body text-[10px] text-muted-foreground">Building…</span> : <Download className="h-4 w-4 text-muted-foreground" />}
+          {busy ? <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Building…"} /></span> : <Download className="h-4 w-4 text-muted-foreground" />}
         </button>
 
         <div className="mt-6 p-4 rounded-lg border border-border bg-muted/20">
-          <h2 className="font-display text-sm text-foreground mb-2">Notes</h2>
+          <h2 className="font-display text-sm text-foreground mb-2"><FrenchText text={"Notes"} /></h2>
           <ul className="font-body text-xs text-muted-foreground space-y-1 list-disc pl-4">
-            <li>Only orders that have had a commission statement issued in the selected year appear here.</li>
-            <li>Net-buy mode orders are excluded — those settle on the white-label invoice, not as a commission payout.</li>
-            <li>Maison Affluency operates from Singapore and does not issue US 1099-NEC or Canadian T4A forms. File using your own jurisdiction's rules; this CSV is the source data.</li>
+            <li><FrenchText text={"Only orders that have had a commission statement issued in the selected year appear here."} /></li>
+            <li><FrenchText text={"Net-buy mode orders are excluded — those settle on the white-label invoice, not as a commission payout."} /></li>
+            <li><FrenchText text={"Maison Affluency operates from Singapore and does not issue US 1099-NEC or Canadian T4A forms. File using your own jurisdiction's rules; this CSV is the source data."} /></li>
           </ul>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Check, X, ExternalLink, Plus, FileText, Minus, FolderOpen, Coins, Repeat, Box } from "lucide-react";
@@ -79,6 +81,8 @@ function computeVariantOptionPrice(row: any, label: string): number | null {
 }
 
 export function QuoteProposalCard({ proposal, onResolved }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const isAppend = proposal.tool === "add_to_quote";
   const [status, setStatus] = useState<Status>("pending");
   const [error, setError] = useState<string | null>(null);
@@ -277,11 +281,11 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
 
   const handleApprove = async () => {
     if (visibleLines.length === 0) {
-      toast.error("Add at least one line to the quote.");
+      toast.error(frenchCopy("Add at least one line to the quote."));
       return;
     }
     if (needsClient && !hasClientForDraft) {
-      toast.error("Pick a client or a project with a client before drafting the quote.");
+      toast.error(frenchCopy("Pick a client or a project with a client before drafting the quote."));
       return;
     }
     setStatus("committing");
@@ -385,7 +389,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
           {displayCurrency && (
             <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
               {displayCurrency}
-              {trade_discount_pct > 0 && ` · trade −${trade_discount_pct}%`}
+              {trade_discount_pct > 0 && frenchTemplate(" · trade −__MA_VALUE_0__%", [trade_discount_pct])}
             </span>
           )}
         </div>
@@ -402,20 +406,18 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
         <div className="mb-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="min-w-0">
             <label className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
-              Client *
-            </label>
+              <FrenchText text={"Client *"} /></label>
             <ClientPicker
               value={client?.id ?? null}
               onChange={setClient}
               size="sm"
-              placeholder="Pick client…"
+              placeholder={frenchCopy("Pick client…")}
               showManageLink={false}
             />
           </div>
           <div className="min-w-0">
             <label className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
-              Project
-            </label>
+              <FrenchText text={"Project"} /></label>
             <div className="relative">
               <FolderOpen className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
               <select
@@ -423,7 +425,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                 onChange={(e) => setProjectId(e.target.value || null)}
                 className="w-full h-9 pl-7 pr-2 rounded-md border border-input bg-background text-xs font-body text-foreground appearance-none"
               >
-                <option value="">No project</option>
+                <option value=""><FrenchText text={"No project"} /></option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -434,8 +436,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
           </div>
           <div className="min-w-0">
             <label className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
-              Currency
-            </label>
+              <FrenchText text={"Currency"} /></label>
             <div className="relative">
               <Coins className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
               <select
@@ -488,7 +489,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                     onChange={(e) => setVariant(l.pick_id, e.target.value)}
                     className="mt-1 w-full h-7 px-1.5 rounded border border-input bg-background text-[10px] font-body text-foreground"
                   >
-                    <option value="">Select option…</option>
+                    <option value=""><FrenchText text={"Select option…"} /></option>
                     {l.variant_options.map((o) => (
                       <option key={o.label} value={o.label}>
                         {o.label}
@@ -507,7 +508,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                       × {l.qty} = {formatPrice(lineTotal, displayCurrency)}
                     </span>
                   )}
-                  {l.lead_weeks != null && <span className="ml-2">· {l.lead_weeks}w lead</span>}
+                  {l.lead_weeks != null && <span className="ml-2">· {l.lead_weeks}<FrenchText text={"w lead"} /></span>}
                 </div>
                 {assetsOpen.has(l.pick_id) && (
                   <PickAssetDrawer pickId={l.pick_id} title={l.title} />
@@ -524,9 +525,9 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                         ? "border-accent/50 bg-accent/10 text-accent"
                         : "border-border text-muted-foreground hover:text-foreground",
                     )}
-                    aria-label={assetsOpen.has(l.pick_id) ? `Hide 3D and finishes for ${l.title || "this line"}` : `Show 3D and finishes for ${l.title || "this line"}`}
+                    aria-label={assetsOpen.has(l.pick_id) ? frenchTemplate("Hide 3D and finishes for __MA_VALUE_0__", [l.title || frenchCopy("this line")]) : frenchTemplate("Show 3D and finishes for __MA_VALUE_0__", [l.title || frenchCopy("this line")])}
                     aria-pressed={assetsOpen.has(l.pick_id)}
-                    title="3D model & fabric swatches"
+                    title={frenchCopy("3D model & fabric swatches")}
                   >
                     <Box className="h-3 w-3" />
                     3D
@@ -535,7 +536,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                     <button
                       onClick={() => setQty(l.pick_id, l.qty - 1)}
                       className="px-1.5 py-0.5 text-muted-foreground hover:text-foreground"
-                      aria-label="Decrease quantity"
+                      aria-label={frenchCopy("Decrease quantity")}
                       disabled={isExcluded || l.qty <= 1}
                     >
                       <Minus className="h-3 w-3" />
@@ -544,7 +545,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                     <button
                       onClick={() => setQty(l.pick_id, l.qty + 1)}
                       className="px-1.5 py-0.5 text-muted-foreground hover:text-foreground"
-                      aria-label="Increase quantity"
+                      aria-label={frenchCopy("Increase quantity")}
                       disabled={isExcluded}
                     >
                       <Plus className="h-3 w-3" />
@@ -566,17 +567,16 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
                       },
                     )}
                     className="inline-flex items-center gap-1 text-muted-foreground hover:text-accent text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-border transition-colors"
-                    aria-label={`Swap ${l.title || "this line"} for a similar piece`}
-                    title="Swap for a similar piece (darker wood / warmer finish)"
+                    aria-label={frenchTemplate("Swap __MA_VALUE_0__ for a similar piece", [l.title || frenchCopy("this line")])}
+                    title={frenchCopy("Swap for a similar piece (darker wood / warmer finish)")}
                   >
                     <Repeat className="h-3 w-3" />
-                    Swap
-                  </button>
+                    <FrenchText text={"Swap"} /></button>
                   <button
                     onClick={() => toggleExclude(l.pick_id)}
                     className="text-muted-foreground hover:text-foreground text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-border"
                   >
-                    {isExcluded ? "Add" : "Skip"}
+                    {isExcluded ? frenchCopy("Add") : frenchCopy("Skip")}
                   </button>
                 </div>
               )}
@@ -589,27 +589,26 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
       {subtotalCents > 0 && (
         <div className="rounded-md border border-border/60 bg-background/40 px-2.5 py-2 mb-3 font-body text-[11px] text-foreground/80 space-y-0.5">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Subtotal (RRP)</span>
+            <span className="text-muted-foreground"><FrenchText text={"Subtotal (RRP)"} /></span>
             <span className="tabular-nums">{formatPrice(subtotalCents, displayCurrency)}</span>
           </div>
           {trade_discount_pct > 0 && (
             <div className="flex justify-between text-accent">
-              <span>Trade discount −{trade_discount_pct}%</span>
+              <span><FrenchText text={"Trade discount −"} />{trade_discount_pct}%</span>
               <span className="tabular-nums">−{formatPrice(discountCents, displayCurrency)}</span>
             </div>
           )}
           <div className="flex justify-between font-display text-foreground">
-            <span>Total</span>
+            <span><FrenchText text={"Total"} /></span>
             <span className="tabular-nums">{formatPrice(totalCents, displayCurrency)}</span>
           </div>
           {hasUnpriced && (
             <div className="pt-1 text-[10px] text-muted-foreground italic">
-              Some items priced on request — final total confirmed at quoting.
-            </div>
+              <FrenchText text={"Some items priced on request — final total confirmed at quoting."} /></div>
           )}
           <div className="pt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent/70" aria-hidden="true" />
-            FX rates via Frankfurter · {relativeTime(ratesFetchedAt)}
+            <FrenchText text={"FX rates via Frankfurter · "} />{relativeTime(ratesFetchedAt)}
           </div>
         </div>
       )}
@@ -620,16 +619,14 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
         <div className="flex items-center justify-between gap-2">
           {needsClient && !hasClientForDraft ? (
             <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-              Pick a client or linked project to continue
-            </span>
+              <FrenchText text={"Pick a client or linked project to continue"} /></span>
           ) : <span />}
           <div className="flex items-center gap-2">
             <button
               onClick={handleDiscard}
               className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground px-2.5 py-1.5 transition-colors"
             >
-              Discard
-            </button>
+              <FrenchText text={"Discard"} /></button>
             <button
               onClick={handleApprove}
               disabled={!canApprove}
@@ -646,7 +643,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
         <div className="flex items-center justify-end gap-2 text-muted-foreground">
           <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
           <span className="font-body text-[11px]">
-            {isAppend ? "Adding to quote…" : "Drafting quote…"}
+            {isAppend ? frenchCopy("Adding to quote…") : frenchCopy("Drafting quote…")}
           </span>
         </div>
       )}
@@ -656,15 +653,14 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
           <span className="font-body text-[11px] text-foreground/80">
             <Check className="inline h-3 w-3 mr-1 text-accent" />
             {isAppend
-              ? `Added ${result.added} ${result.added === 1 ? "line" : "lines"}`
-              : `Drafted QU-${result.quoteId.slice(0, 6).toUpperCase()} with ${result.added} ${result.added === 1 ? "line" : "lines"}`}
+              ? frenchTemplate("Added __MA_VALUE_0__ __MA_VALUE_1__", [result.added, result.added === 1 ? frenchCopy("line") : frenchCopy("lines")])
+              : frenchTemplate("Drafted QU-__MA_VALUE_0__ with __MA_VALUE_1__ __MA_VALUE_2__", [result.quoteId.slice(0, 6).toUpperCase(), result.added, result.added === 1 ? frenchCopy("line") : frenchCopy("lines")])}
           </span>
           <Link
             to={result.url}
             className="flex items-center gap-1 font-body text-[11px] uppercase tracking-widest text-accent hover:underline shrink-0"
           >
-            Open quote
-            <ExternalLink className="h-3 w-3" />
+            <FrenchText text={"Open quote"} /><ExternalLink className="h-3 w-3" />
           </Link>
         </div>
       )}
@@ -672,7 +668,7 @@ export function QuoteProposalCard({ proposal, onResolved }: Props) {
       {status === "discarded" && (
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <X className="h-3.5 w-3.5" />
-          <span className="font-body text-[11px]">Discarded</span>
+          <span className="font-body text-[11px]"><FrenchText text={"Discarded"} /></span>
         </div>
       )}
     </div>

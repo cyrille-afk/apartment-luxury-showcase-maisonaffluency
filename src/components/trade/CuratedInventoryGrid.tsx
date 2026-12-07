@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { Plus, ExternalLink } from "lucide-react";
@@ -70,6 +72,8 @@ export function CuratedInventoryGrid({
   onViewSpec,
   className,
 }: CuratedInventoryGridProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const { discountPct, tierLabel } = useTradeDiscount();
   const { showTradePrice } = useTradePriceMode();
@@ -183,7 +187,7 @@ export function CuratedInventoryGrid({
                 onClick={handleView}
                 disabled={openingSpecId === item.id}
                 className="relative block aspect-[4/3] w-full overflow-hidden rounded-md bg-[hsl(30_8%_94%)] dark:bg-muted/30"
-                aria-label={`Open spec for ${item.title}`}
+                aria-label={frenchTemplate("Open spec for __MA_VALUE_0__", [item.title])}
               >
                 {item.image_url ? (
                   <>
@@ -208,15 +212,14 @@ export function CuratedInventoryGrid({
                   </>
                 ) : (
                   <div className="grid h-full w-full place-items-center text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Image on request
-                  </div>
+                    <FrenchText text={"Image on request"} /></div>
                 )}
               </button>
 
               {/* Body */}
               <div className="relative flex min-h-[140px] w-full min-w-0 flex-1 flex-col pt-2.5">
                 <div className="w-full min-w-0 break-words font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                   {showTradePrice ? brand : "Curated Collection"}
+                   {showTradePrice ? brand : frenchCopy("Curated Collection")}
                 </div>
                 <button
                   type="button"
@@ -246,14 +249,14 @@ export function CuratedInventoryGrid({
                       </span>
                        {showTradePrice && (
                          <span data-trade-sensitive className="block font-body text-[9px] uppercase tracking-[0.12em] text-muted-foreground/0 transition-colors group-hover:text-muted-foreground/70 group-focus-within:text-muted-foreground/70">
-                          {tierLabel} net · RRP {fmtPrice(item.price_cents, item.currency || "EUR")}
+                          {tierLabel} <FrenchText text={" net · RRP "} />{fmtPrice(item.price_cents, item.currency || "EUR")}
                         </span>
                       )}
                      </div>
                       {showTradePrice && <span data-client-placeholder aria-hidden="true" className="h-4 w-24 animate-pulse bg-muted/60" />}
                     </>
                   ) : (
-                    <div className="font-body text-[12px] text-foreground/80">Price upon Request</div>
+                    <div className="font-body text-[12px] text-foreground/80"><FrenchText text={"Price upon Request"} /></div>
                   )}
                   <span className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
                     {status}
@@ -269,8 +272,7 @@ export function CuratedInventoryGrid({
                     className="inline-flex items-center gap-1 font-body text-[11px] uppercase tracking-[0.12em] text-foreground/60 transition-all duration-200 group-hover:font-semibold group-hover:text-foreground group-focus-within:font-semibold group-focus-within:text-foreground hover:text-foreground disabled:opacity-40"
                   >
                     <Plus className="h-3 w-3" />
-                    Add to Board
-                  </button>
+                    <FrenchText text={"Add to Board"} /></button>
                   <button
                     type="button"
                     onClick={handleView}
@@ -278,8 +280,7 @@ export function CuratedInventoryGrid({
                     className="inline-flex items-center gap-1 font-body text-[11px] uppercase tracking-[0.12em] text-foreground/60 transition-colors hover:text-foreground"
                   >
                     <ExternalLink className="h-3 w-3" />
-                    View Spec
-                  </button>
+                    <FrenchText text={"View Spec"} /></button>
                 </div>
               </div>
             </article>
@@ -297,7 +298,7 @@ export function CuratedInventoryGrid({
           {title}
         </div>
         <div className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground/80">
-          {items.length} {items.length === 1 ? "piece" : "pieces"}
+          {items.length} {items.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
         </div>
       </div>
 
@@ -338,7 +339,7 @@ export function CuratedInventoryGrid({
               aria-expanded={expanded}
               className="inline-flex cursor-pointer items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] px-5 py-2.5 font-body text-[11px] font-medium uppercase tracking-[0.16em] text-[#333333] transition-all duration-200 ease-in-out hover:border-[#D8D8D8] hover:bg-[#F0F0F0] hover:text-[#1A1A1A]"
             >
-              {expanded ? "Collapse Revealed Options −" : `+ View More Curated Options (${hidden.length})`}
+              {expanded ? frenchCopy("Collapse Revealed Options −") : frenchTemplate("+ View More Curated Options (__MA_VALUE_0__)", [hidden.length])}
             </button>
           </div>
 

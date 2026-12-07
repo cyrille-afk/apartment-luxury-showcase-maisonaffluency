@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -15,6 +17,8 @@ import type { RequirementsValidation } from "@/lib/tradeConciergeStream";
  * result (e.g. discovery turn with no requirements captured).
  */
 export function RequirementsBadge({ validation }: { validation?: RequirementsValidation | null }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   if (!validation) return null;
   const ok = validation.ok === true;
   const violations = validation.violations ?? [];
@@ -46,10 +50,10 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
       const cur = v.currency || "EUR";
       return (
         <li key={i}>
-          <span className="font-medium">Budget over</span>
+          <span className="font-medium"><FrenchText text={"Budget over"} /></span>
           <span className="text-muted-foreground">
             {" "}
-            — {fmtMoney(v.total_cents, cur)} of {fmtMoney(v.requested_cents, cur)} (
+            — {fmtMoney(v.total_cents, cur)} <FrenchText text={" of "} />{fmtMoney(v.requested_cents, cur)} (
             +{fmtMoney(Math.max(0, v.over_by_cents || 0), cur)})
           </span>
         </li>
@@ -58,9 +62,9 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
     if (v.kind === "budget_currency_mismatch") {
       return (
         <li key={i}>
-          <span className="font-medium">Currency mismatch</span>
+          <span className="font-medium"><FrenchText text={"Currency mismatch"} /></span>
           <span className="text-muted-foreground">
-            {" "}— requested {v.requested}, items priced in {(v.found || []).join(", ")}
+            {" "}<FrenchText text={"— requested "} />{v.requested}<FrenchText text={", items priced in "} />{(v.found || []).join(", ")}
           </span>
         </li>
       );
@@ -70,11 +74,11 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
       const rest = (v.offending_ids?.length || 0) - Math.min(4, v.offending_titles?.length || 0);
       return (
         <li key={i}>
-          <span className="font-medium">Off-palette</span>
+          <span className="font-medium"><FrenchText text={"Off-palette"} /></span>
           <span className="text-muted-foreground">
             {" "}— {titles}
-            {rest > 0 ? ` +${rest} more` : ""}
-            {v.requested?.length ? ` (palette: ${v.requested.join(" / ")})` : ""}
+            {rest > 0 ? frenchTemplate(" +__MA_VALUE_0__ more", [rest]) : ""}
+            {v.requested?.length ? frenchTemplate(" (palette: __MA_VALUE_0__)", [v.requested.join(" / ")]) : ""}
           </span>
         </li>
       );
@@ -82,9 +86,9 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
     if (v.kind === "brand_mismatch") {
       return (
         <li key={i}>
-          <span className="font-medium">Brand mismatch</span>
+          <span className="font-medium"><FrenchText text={"Brand mismatch"} /></span>
           <span className="text-muted-foreground">
-            {" "}— requested {(v.requested || []).join(", ")}, found {(v.found || []).slice(0, 4).join(", ")}
+            {" "}<FrenchText text={"— requested "} />{(v.requested || []).join(", ")}<FrenchText text={", found "} />{(v.found || []).slice(0, 4).join(", ")}
           </span>
         </li>
       );
@@ -128,8 +132,7 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
           <div className="space-y-2 text-xs">
             <div className="flex items-center gap-1.5 font-semibold">
               <ShieldCheck className="h-3 w-3" />
-              Requirements validation
-            </div>
+              <FrenchText text={"Requirements validation"} /></div>
 
             {/* Budget summary — always shown when a budget was declared */}
             {budget ? (
@@ -140,15 +143,15 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
                   : "border-amber-500/30 bg-amber-500/10",
               )}>
                 <div className="flex justify-between gap-2">
-                  <span className="font-medium">Budget</span>
+                  <span className="font-medium"><FrenchText text={"Budget"} /></span>
                   <span>
                     {fmtMoney(budget.total_cents, budget.currency)} / {fmtMoney(budget.requested_cents, budget.currency)}
                   </span>
                 </div>
                 <div className="text-[10px] text-muted-foreground">
-                  {budget.priced_items} priced item{budget.priced_items === 1 ? "" : "s"}
-                  {budget.unpriced_items > 0 ? ` · ${budget.unpriced_items} on request` : ""}
-                  {!budget.ok ? ` · over by ${fmtMoney(budget.over_by_cents, budget.currency)}` : ""}
+                  {budget.priced_items} <FrenchText text={" priced item"} />{budget.priced_items === 1 ? "" : "s"}
+                  {budget.unpriced_items > 0 ? frenchTemplate(" · __MA_VALUE_0__ on request", [budget.unpriced_items]) : ""}
+                  {!budget.ok ? frenchTemplate(" · over by __MA_VALUE_0__", [fmtMoney(budget.over_by_cents, budget.currency)]) : ""}
                 </div>
               </div>
             ) : null}
@@ -162,10 +165,9 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
                   : "border-amber-500/30 bg-amber-500/10",
               )}>
                 <div className="flex justify-between gap-2">
-                  <span className="font-medium">Palette</span>
+                  <span className="font-medium"><FrenchText text={"Palette"} /></span>
                   <span>
-                    {palette.matched_ids.length}/{palette.matched_ids.length + palette.offending_ids.length} on-palette
-                  </span>
+                    {palette.matched_ids.length}/{palette.matched_ids.length + palette.offending_ids.length} <FrenchText text={" on-palette"} /></span>
                 </div>
                 <div className="text-[10px] text-muted-foreground truncate">
                   {palette.requested.join(" · ")}
@@ -175,22 +177,21 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
 
             {ok ? (
               <p className="text-muted-foreground">
-                Every extracted slot is covered, budget respected, palette on-brief.
-                {typeof validation.total_items === "number"
-                  ? ` ${validation.total_items} item${validation.total_items === 1 ? "" : "s"} delivered.`
+                <FrenchText text={"Every extracted slot is covered, budget respected, palette on-brief."} />{typeof validation.total_items === "number"
+                  ? frenchTemplate(" __MA_VALUE_0__ item__MA_VALUE_1__ delivered.", [validation.total_items, validation.total_items === 1 ? "" : "s"])
                   : ""}
               </p>
             ) : (
               <div className="space-y-1.5">
                 <p className="text-muted-foreground">
                   {enforcement === "closed"
-                    ? "The card was blocked because it does not cover the brief:"
-                    : "The card was surfaced but does not fully cover the brief:"}
+                    ? frenchCopy("The card was blocked because it does not cover the brief:")
+                    : frenchCopy("The card was surfaced but does not fully cover the brief:")}
                 </p>
                 <ul className="list-disc pl-4 space-y-0.5">
                   {violations.slice(0, 6).map((v, i) => describeViolation(v, i))}
                   {violations.length > 6 ? (
-                    <li className="text-muted-foreground">…{violations.length - 6} more</li>
+                    <li className="text-muted-foreground">…{violations.length - 6} <FrenchText text={" more"} /></li>
                   ) : null}
                 </ul>
               </div>
@@ -198,7 +199,7 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
 
             {coverage.length > 0 && !ok ? (
               <div className="pt-1 border-t border-border/50">
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">Coverage</div>
+                <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1"><FrenchText text={"Coverage"} /></div>
                 <ul className="space-y-0.5">
                   {coverage.slice(0, 6).map((c, i) => {
                     const req = c.required_qty ?? c.qty_min;
@@ -206,7 +207,7 @@ export function RequirementsBadge({ validation }: { validation?: RequirementsVal
                     return (
                       <li key={i} className="flex justify-between gap-2">
                         <span className="truncate">
-                          {c.slot || c.typology || "slot"}
+                          {c.slot || c.typology || frenchCopy("slot")}
                           {c.slot && c.typology ? (
                             <span className="text-muted-foreground"> · {c.typology}</span>
                           ) : null}

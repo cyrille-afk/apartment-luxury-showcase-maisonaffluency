@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,7 @@ import ScrapeHistory from "./scrape/ScrapeHistory";
 import ScrapeErrorBoundary from "./scrape/ScrapeErrorBoundary";
 
 const ScrapeProducts = () => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [brands, setBrands] = useState<BrandEntry[]>([
     { id: crypto.randomUUID(), brand_name: "", category: "Rugs", urls_text: "", location: "" },
@@ -47,7 +49,7 @@ const ScrapeProducts = () => {
   const updateConfigField = async (configId: string, field: string, value: any) => {
     await supabase.from("scrape_configs").update({ [field]: value, updated_at: new Date().toISOString() } as any).eq("id", configId);
     setSavedConfigs((prev) => prev.map((c) => (c.id === configId ? { ...c, [field]: value } : c)));
-    toast({ title: "Config updated" });
+    toast({ title: frenchCopy("Config updated") });
   };
 
   const runSavedConfig = async (configId: string) => {
@@ -58,12 +60,12 @@ const ScrapeProducts = () => {
       });
       if (error) throw error;
       toast({
-        title: "Re-scrape complete",
+        title: frenchCopy("Re-scrape complete"),
         description: `${data.inserted} inserted, ${data.updated} updated`,
       });
       fetchConfigs();
     } catch (err: any) {
-      toast({ title: "Re-scrape failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Re-scrape failed"), description: err.message, variant: "destructive" });
     } finally {
       setRunningConfigId(null);
     }
@@ -92,7 +94,7 @@ const ScrapeProducts = () => {
           const left = chunks.slice(i);
           setRemainingChunks(left);
           finalStatus = "cancelled";
-          toast({ title: "Scrape cancelled", description: `Stopped after ${urlsDone} of ${totalUrls} URLs. ${left.reduce((s, c) => s + c.urls.length, 0)} remaining.` });
+          toast({ title: frenchCopy("Scrape cancelled"), description: `Stopped after ${urlsDone} of ${totalUrls} URLs. ${left.reduce((s, c) => s + c.urls.length, 0)} remaining.` });
           break;
         }
         const chunk = chunks[i];
@@ -115,14 +117,14 @@ const ScrapeProducts = () => {
       if (!scrapeCancelledRef.current) {
         setResults(allResults.length === 1 ? allResults[0] : { summary: { total_inserted: totalInserted, total_updated: totalUpdated, total_errors: totalErrors }, brands: allResults.flatMap((r) => r.brands || []) });
         fetchConfigs();
-        toast({ title: "Scrape complete", description: `${totalInserted} inserted, ${totalUpdated} updated` });
+        toast({ title: frenchCopy("Scrape complete"), description: `${totalInserted} inserted, ${totalUpdated} updated` });
       }
     } catch (err: any) {
       const left = chunks.slice(Math.max(0, Math.floor(urlsDone / 10)));
       if (left.length > 0) setRemainingChunks(left);
       finalStatus = "failed";
       errorMsg = err.message;
-      toast({ title: "Scrape failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Scrape failed"), description: err.message, variant: "destructive" });
       setResults({ error: err.message });
     } finally {
       const durationSeconds = Math.round((Date.now() - scrapeStartTimeRef.current) / 1000);
@@ -149,7 +151,7 @@ const ScrapeProducts = () => {
       .filter((b) => b.urls.length > 0);
 
     if (!brandsPayload.length) {
-      toast({ title: "Add at least one brand with valid URLs", variant: "destructive" });
+      toast({ title: frenchCopy("Add at least one brand with valid URLs"), variant: "destructive" });
       return;
     }
 
@@ -171,19 +173,17 @@ const ScrapeProducts = () => {
     <Collapsible>
       <CollapsibleTrigger className="flex items-center gap-2 group cursor-pointer">
         <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
-        <h2 className="font-display text-lg text-foreground">Scrape Products</h2>
+        <h2 className="font-display text-lg text-foreground"><FrenchText text={"Scrape Products"} /></h2>
       </CollapsibleTrigger>
       <p className="font-body text-xs text-muted-foreground ml-6">
-        Scrape product pages via Firecrawl. Supports multiple brands and saved configurations.
-      </p>
+        <FrenchText text={"Scrape product pages via Firecrawl. Supports multiple brands and saved configurations."} /></p>
       <CollapsibleContent className="mt-3 ml-6 space-y-6">
         {/* Saved Configs */}
         <ScrapeErrorBoundary section="Saved Configurations">
         {savedConfigs.length > 0 && (
           <div className="space-y-2">
             <h3 className="font-display text-sm text-foreground flex items-center gap-2">
-              <Save className="h-3.5 w-3.5" /> Saved Configurations
-            </h3>
+              <Save className="h-3.5 w-3.5" /> <FrenchText text={" Saved Configurations"} /></h3>
             <div className="space-y-2">
               {savedConfigs.map((config) => (
                 <ScrapeConfigCard
@@ -207,7 +207,7 @@ const ScrapeProducts = () => {
 
         <ScrapeErrorBoundary section="New Scrape Form">
         <div className="space-y-4">
-          <h3 className="font-display text-sm text-foreground">New Scrape</h3>
+          <h3 className="font-display text-sm text-foreground"><FrenchText text={"New Scrape"} /></h3>
           {brands.map((brand, idx) => (
             <ScrapeBrandForm
               key={brand.id}
@@ -223,8 +223,7 @@ const ScrapeProducts = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-dashed border-border text-muted-foreground font-body text-xs hover:border-foreground/30 hover:text-foreground transition-colors"
           >
             <Plus className="h-3 w-3" />
-            Add another brand
-          </button>
+            <FrenchText text={"Add another brand"} /></button>
         </div>
         </ScrapeErrorBoundary>
 
@@ -232,10 +231,9 @@ const ScrapeProducts = () => {
         <div className="flex items-center gap-4 flex-wrap">
           <label className="flex items-center gap-2 font-body text-xs text-muted-foreground cursor-pointer">
             <input type="checkbox" checked={saveConfigs} onChange={(e) => setSaveConfigs(e.target.checked)} className="rounded border-border" />
-            Save configuration for re-scraping
-          </label>
+            <FrenchText text={"Save configuration for re-scraping"} /></label>
           <label className="flex items-center gap-2 font-body text-xs text-muted-foreground">
-            <span>Mode</span>
+            <span><FrenchText text={"Mode"} /></span>
             <select
               value={
                 chunkSize === 20 && chunkDelay === 0 ? "quick" :
@@ -252,26 +250,26 @@ const ScrapeProducts = () => {
               }}
               className="px-2 py-1 rounded border border-border bg-background font-body text-xs text-foreground"
             >
-              <option value="quick">⚡ Quick (20 / no delay)</option>
-              <option value="normal">● Normal (10 / no delay)</option>
-              <option value="cautious">🛡 Cautious (5 / 5s delay)</option>
-              <option value="stealth">🥷 Stealth (3 / 15s delay)</option>
+              <option value="quick"><FrenchText text={"⚡ Quick (20 / no delay)"} /></option>
+              <option value="normal"><FrenchText text={"● Normal (10 / no delay)"} /></option>
+              <option value="cautious"><FrenchText text={"🛡 Cautious (5 / 5s delay)"} /></option>
+              <option value="stealth"><FrenchText text={"🥷 Stealth (3 / 15s delay)"} /></option>
               {chunkSize !== 20 && chunkSize !== 10 && chunkSize !== 5 && chunkSize !== 3 ||
                chunkDelay !== 0 && chunkDelay !== 5 && chunkDelay !== 15 ? (
-                <option value="custom">Custom</option>
+                <option value="custom"><FrenchText text={"Custom"} /></option>
               ) : null}
             </select>
           </label>
           <label className="flex items-center gap-2 font-body text-xs text-muted-foreground">
-            <span>Chunk size</span>
+            <span><FrenchText text={"Chunk size"} /></span>
             <select value={chunkSize} onChange={(e) => setChunkSize(Number(e.target.value))} className="px-2 py-1 rounded border border-border bg-background font-body text-xs text-foreground">
               {[3, 5, 10, 15, 20].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
           <label className="flex items-center gap-2 font-body text-xs text-muted-foreground">
-            <span>Delay</span>
+            <span><FrenchText text={"Delay"} /></span>
             <select value={chunkDelay} onChange={(e) => setChunkDelay(Number(e.target.value))} className="px-2 py-1 rounded border border-border bg-background font-body text-xs text-foreground">
-              {[0, 2, 5, 10, 15, 30, 60].map((n) => <option key={n} value={n}>{n === 0 ? "None" : `${n}s`}</option>)}
+              {[0, 2, 5, 10, 15, 30, 60].map((n) => <option key={n} value={n}>{n === 0 ? frenchCopy("None") : `${n}s`}</option>)}
             </select>
           </label>
         </div>
@@ -286,27 +284,25 @@ const ScrapeProducts = () => {
             {scraping ? (
               <>
                 <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
-                Scraping {brands.filter((b) => b.brand_name.trim()).length} brand(s)…
-              </>
+                <FrenchText text={"Scraping "} />{brands.filter((b) => b.brand_name.trim()).length} <FrenchText text={" brand(s)…"} /></>
             ) : (
               <>
                 <Globe className="h-3.5 w-3.5" />
-                Scrape &amp; Import ({totalUrls} URLs)
-              </>
+                <FrenchText text={"Scrape & Import ("} />{totalUrls} <FrenchText text={" URLs)"} /></>
             )}
           </button>
           {scraping && scrapeProgress && (
             <>
               <div className="flex-1 space-y-1.5 max-w-md">
                 <div className="flex items-center justify-between font-body text-[10px] text-muted-foreground">
-                  <span>{scrapeProgress.done} / {scrapeProgress.total} URLs</span>
+                  <span>{scrapeProgress.done} / {scrapeProgress.total} <FrenchText text={" URLs"} /></span>
                   <span className="flex items-center gap-2">
                     {scrapeProgress.done > 0 && (() => {
                       const elapsed = (Date.now() - scrapeStartTimeRef.current) / 1000;
                       const rate = scrapeProgress.done / elapsed;
                       const remaining = (scrapeProgress.total - scrapeProgress.done) / rate;
-                      if (remaining < 60) return <span>~{Math.ceil(remaining)}s left</span>;
-                      return <span>~{Math.ceil(remaining / 60)}m left</span>;
+                      if (remaining < 60) return <span>~{Math.ceil(remaining)}<FrenchText text={"s left"} /></span>;
+                      return <span>~{Math.ceil(remaining / 60)}<FrenchText text={"m left"} /></span>;
                     })()}
                     <span>{Math.round((scrapeProgress.done / scrapeProgress.total) * 100)}%</span>
                   </span>
@@ -315,9 +311,9 @@ const ScrapeProducts = () => {
                   <div className="h-full rounded-full bg-primary transition-all duration-500 ease-out" style={{ width: `${(scrapeProgress.done / scrapeProgress.total) * 100}%` }} />
                 </div>
                 <div className="flex gap-3 font-body text-[10px] text-muted-foreground">
-                  <span className="text-green-600">{scrapeProgress.inserted} inserted</span>
-                  <span className="text-blue-600">{scrapeProgress.updated} updated</span>
-                  {scrapeProgress.errors > 0 && <span className="text-destructive">{scrapeProgress.errors} errors</span>}
+                  <span className="text-green-600">{scrapeProgress.inserted} <FrenchText text={" inserted"} /></span>
+                  <span className="text-blue-600">{scrapeProgress.updated} <FrenchText text={" updated"} /></span>
+                  {scrapeProgress.errors > 0 && <span className="text-destructive">{scrapeProgress.errors} <FrenchText text={" errors"} /></span>}
                 </div>
               </div>
               <button
@@ -325,8 +321,7 @@ const ScrapeProducts = () => {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-destructive/30 text-destructive font-body text-[10px] uppercase tracking-[0.08em] hover:bg-destructive/10 transition-colors"
               >
                 <XCircle className="h-3 w-3" />
-                Cancel
-              </button>
+                <FrenchText text={"Cancel"} /></button>
             </>
           )}
         </div>
@@ -335,21 +330,18 @@ const ScrapeProducts = () => {
         {!scraping && remainingChunks && remainingChunks.length > 0 && (
           <div className="flex items-center gap-3 p-3 rounded-md border border-primary/20 bg-primary/[0.03]">
             <span className="font-body text-xs text-foreground">
-              {remainingChunks.reduce((s, c) => s + c.urls.length, 0)} URLs remaining
-            </span>
+              {remainingChunks.reduce((s, c) => s + c.urls.length, 0)} <FrenchText text={" URLs remaining"} /></span>
             <button
               onClick={() => runChunks(remainingChunks)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-foreground text-background font-body text-[10px] uppercase tracking-[0.08em] hover:bg-foreground/90 transition-colors"
             >
               <RefreshCw className="h-3 w-3" />
-              Resume scrape
-            </button>
+              <FrenchText text={"Resume scrape"} /></button>
             <button
               onClick={() => setRemainingChunks(null)}
               className="font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              Dismiss
-            </button>
+              <FrenchText text={"Dismiss"} /></button>
           </div>
         )}
 
@@ -357,32 +349,32 @@ const ScrapeProducts = () => {
         {results && (
           <div className="rounded-md border border-border p-4 bg-muted/30 space-y-3">
             <h4 className="font-display text-sm text-foreground">
-              {results.error ? "Error" : "Results"}
+              {results.error ? frenchCopy("Error") : frenchCopy("Results")}
             </h4>
             {results.error ? (
               <p className="font-body text-xs text-destructive">{results.error}</p>
             ) : results.results ? (
               <>
                 <div className="grid grid-cols-4 gap-3 font-body text-xs text-center">
-                  <div><div className="text-lg font-display text-foreground">{results.summary.brands}</div><div className="text-muted-foreground">Brands</div></div>
-                  <div><div className="text-lg font-display text-success">{results.summary.total_inserted}</div><div className="text-muted-foreground">Inserted</div></div>
-                  <div><div className="text-lg font-display text-warning">{results.summary.total_updated}</div><div className="text-muted-foreground">Updated</div></div>
-                  <div><div className="text-lg font-display text-muted-foreground">{results.summary.total_skipped}</div><div className="text-muted-foreground">Skipped</div></div>
+                  <div><div className="text-lg font-display text-foreground">{results.summary.brands}</div><div className="text-muted-foreground"><FrenchText text={"Brands"} /></div></div>
+                  <div><div className="text-lg font-display text-success">{results.summary.total_inserted}</div><div className="text-muted-foreground"><FrenchText text={"Inserted"} /></div></div>
+                  <div><div className="text-lg font-display text-warning">{results.summary.total_updated}</div><div className="text-muted-foreground"><FrenchText text={"Updated"} /></div></div>
+                  <div><div className="text-lg font-display text-muted-foreground">{results.summary.total_skipped}</div><div className="text-muted-foreground"><FrenchText text={"Skipped"} /></div></div>
                 </div>
                 {results.results.map((r: any, i: number) => (
                   <div key={i} className="border-t border-border pt-2 font-body text-xs">
                     <span className="font-medium text-foreground">{r.brand_name}</span>
-                    <span className="text-muted-foreground ml-2">{r.total_scraped} scraped · {r.inserted}i / {r.updated}u / {r.skipped}s</span>
-                    {r.errors?.length > 0 && <span className="text-destructive/70 ml-2">({r.errors.length} errors)</span>}
+                    <span className="text-muted-foreground ml-2">{r.total_scraped} <FrenchText text={" scraped · "} />{r.inserted}i / {r.updated}u / {r.skipped}s</span>
+                    {r.errors?.length > 0 && <span className="text-destructive/70 ml-2">({r.errors.length} <FrenchText text={" errors)"} /></span>}
                   </div>
                 ))}
               </>
             ) : (
               <div className="grid grid-cols-4 gap-3 font-body text-xs text-center">
-                <div><div className="text-lg font-display text-foreground">{results.total_scraped}</div><div className="text-muted-foreground">Scraped</div></div>
-                <div><div className="text-lg font-display text-success">{results.inserted}</div><div className="text-muted-foreground">Inserted</div></div>
-                <div><div className="text-lg font-display text-warning">{results.updated}</div><div className="text-muted-foreground">Updated</div></div>
-                <div><div className="text-lg font-display text-muted-foreground">{results.skipped}</div><div className="text-muted-foreground">Skipped</div></div>
+                <div><div className="text-lg font-display text-foreground">{results.total_scraped}</div><div className="text-muted-foreground"><FrenchText text={"Scraped"} /></div></div>
+                <div><div className="text-lg font-display text-success">{results.inserted}</div><div className="text-muted-foreground"><FrenchText text={"Inserted"} /></div></div>
+                <div><div className="text-lg font-display text-warning">{results.updated}</div><div className="text-muted-foreground"><FrenchText text={"Updated"} /></div></div>
+                <div><div className="text-lg font-display text-muted-foreground">{results.skipped}</div><div className="text-muted-foreground"><FrenchText text={"Skipped"} /></div></div>
               </div>
             )}
           </div>

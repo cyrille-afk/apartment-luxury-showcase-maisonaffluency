@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export function ViewingRoomAccessGate({
   magicFailed: boolean;
   onUnlocked: (enteredCode: string | null) => Promise<void>;
 }) {
+  const frenchCopy = useFrenchCopy();
   const [step, setStep] = useState<GateStep>("code");
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
@@ -118,36 +120,33 @@ export function ViewingRoomAccessGate({
 
   return (
     <main className="viewing-room min-h-[100dvh] bg-background px-6 py-16 text-center text-foreground sm:py-20">
-      <img src={affluencyLogo} alt="Affluency" className="mx-auto mb-10 h-9 w-auto mix-blend-multiply" />
+      <img src={affluencyLogo} alt={frenchCopy("Affluency")} className="mx-auto mb-10 h-9 w-auto mix-blend-multiply" />
       {returnTo && (
         <a href={returnTo} className="mb-8 inline-flex items-center gap-2 text-xs text-muted-foreground underline-offset-4 hover:underline">
           <ArrowLeft className="size-3" />
-          Back to admin
-        </a>
+          <FrenchText text={"Back to admin"} /></a>
       )}
-      <h1 className="font-display text-3xl">Private Viewing Room</h1>
+      <h1 className="font-display text-3xl"><FrenchText text={"Private Viewing Room"} /></h1>
 
       {magicFailed && (
         <p role="alert" className="mx-auto mt-4 max-w-sm text-sm text-destructive">
-          This invitation link is no longer valid. Enter your private access code below or request a new code by email.
-        </p>
+          <FrenchText text={"This invitation link is no longer valid. Enter your private access code below or request a new code by email."} /></p>
       )}
 
       {step === "code" && (
         <div className="mx-auto mt-4 max-w-sm">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Enter the private access code from your invitation email, or generate and receive a new one-time code below.
-          </p>
+            <FrenchText text={"Enter the private access code from your invitation email, or generate and receive a new one-time code below."} /></p>
           <form className="mt-7 space-y-4 text-left" onSubmit={submitInvitationCode}>
             <div className="space-y-2">
-              <Label htmlFor="viewing-room-access">Private access code</Label>
+              <Label htmlFor="viewing-room-access"><FrenchText text={"Private access code"} /></Label>
               <Input
                 id="viewing-room-access"
                 type="text"
                 autoComplete="one-time-code"
                 autoCapitalize="characters"
                 spellCheck={false}
-                placeholder="XXX-XXXX"
+                placeholder={frenchCopy("XXX-XXXX")}
                 className="tracking-widest uppercase"
                 value={code}
                 onChange={event => { setCode(event.target.value); setError(""); }}
@@ -157,15 +156,14 @@ export function ViewingRoomAccessGate({
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full cursor-pointer" disabled={busy || !code.trim()}>
-              {busy ? "Opening…" : "Enter viewing room"}
+              {busy ? frenchCopy("Opening…") : frenchCopy("Enter viewing room")}
             </Button>
           </form>
           <div className="mt-6 border-t border-border pt-6">
-            <p className="mb-3 text-xs text-muted-foreground">Need a fresh code?</p>
+            <p className="mb-3 text-xs text-muted-foreground"><FrenchText text={"Need a fresh code?"} /></p>
             <Button type="button" variant="outline" className="w-full cursor-pointer" disabled={busy} onClick={() => switchStep("request")}>
               <Mail className="size-4" />
-              Generate &amp; email me a new access code
-            </Button>
+              <FrenchText text={"Generate & email me a new access code"} /></Button>
           </div>
         </div>
       )}
@@ -173,16 +171,15 @@ export function ViewingRoomAccessGate({
       {step === "request" && (
         <div className="mx-auto mt-4 max-w-sm">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Enter your invited email address and we will generate and send a fresh 6-digit access code.
-          </p>
+            <FrenchText text={"Enter your invited email address and we will generate and send a fresh 6-digit access code."} /></p>
           <form className="mt-7 space-y-4 text-left" onSubmit={event => { event.preventDefault(); void sendEmailCode(email); }}>
             <div className="space-y-2">
-              <Label htmlFor="viewing-room-email">Invited email address</Label>
+              <Label htmlFor="viewing-room-email"><FrenchText text={"Invited email address"} /></Label>
               <Input
                 id="viewing-room-email"
                 type="email"
                 autoComplete="email"
-                placeholder="name@example.com"
+                placeholder={frenchCopy("name@example.com")}
                 value={email}
                 onChange={event => { setEmail(event.target.value); setError(""); }}
                 required
@@ -191,12 +188,11 @@ export function ViewingRoomAccessGate({
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full cursor-pointer" disabled={busy || !email.trim()}>
-              {busy ? "Sending code…" : "Send access code"}
+              {busy ? frenchCopy("Sending code…") : frenchCopy("Send access code")}
             </Button>
           </form>
           <button type="button" disabled={busy} onClick={() => switchStep("code")} className="mt-5 cursor-pointer text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
-            I already have an access code
-          </button>
+            <FrenchText text={"I already have an access code"} /></button>
         </div>
       )}
 
@@ -209,7 +205,7 @@ export function ViewingRoomAccessGate({
           )}
           <form className="mt-6 space-y-4 text-left" onSubmit={submitEmailCode}>
             <div className="space-y-2">
-              <Label htmlFor="viewing-room-email-code">6-digit access code</Label>
+              <Label htmlFor="viewing-room-email-code"><FrenchText text={"6-digit access code"} /></Label>
               <Input
                 id="viewing-room-email-code"
                 type="text"
@@ -226,16 +222,14 @@ export function ViewingRoomAccessGate({
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full cursor-pointer" disabled={busy || otp.length !== 6}>
-              {busy ? "Opening…" : "Enter viewing room"}
+              {busy ? frenchCopy("Opening…") : frenchCopy("Enter viewing room")}
             </Button>
           </form>
           <div className="mt-5 flex flex-col items-center gap-2.5 text-xs text-muted-foreground">
             <button type="button" disabled={busy} onClick={() => void sendEmailCode(email, true)} className="cursor-pointer underline underline-offset-4 hover:text-foreground">
-              Resend code
-            </button>
+              <FrenchText text={"Resend code"} /></button>
             <button type="button" disabled={busy} onClick={() => switchStep("code")} className="cursor-pointer underline underline-offset-4 hover:text-foreground">
-              Use a different email or invitation code
-            </button>
+              <FrenchText text={"Use a different email or invitation code"} /></button>
           </div>
         </div>
       )}

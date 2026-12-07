@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { useFrenchCopy } from "@/components/FrenchText";
 import { useLocation, useNavigate } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { LayoutDashboard, MapPin, Heart, FileText, FolderOpen, Scan } from "lucide-react";
@@ -18,6 +20,8 @@ const navItems = TRADE_SANDBOX_ONLY
   : fullNavItems;
 
 const TradeBottomNav = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -33,7 +37,7 @@ const TradeBottomNav = () => {
           exit={{ y: 80, opacity: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="fixed bottom-0 left-0 right-0 z-40 md:hidden print:hidden"
-          aria-label="Trade navigation"
+          aria-label={frenchCopy("Trade navigation")}
         >
           <div className="bg-card border-t border-border">
             <div className={`grid ${TRADE_SANDBOX_ONLY ? "grid-cols-1" : "grid-cols-5"} px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}>
@@ -51,12 +55,12 @@ const TradeBottomNav = () => {
                         ? "text-primary"
                         : "text-muted-foreground active:text-foreground"
                     )}
-                    aria-label={`Go to ${label}`}
+                    aria-label={frenchTemplate("Go to __MA_VALUE_0__", [frenchCopy(label)])}
                     aria-current={active ? "page" : undefined}
                   >
                     <Icon className="h-4 w-4" strokeWidth={active ? 2.5 : 1.5} />
                     <span className={cn("text-[11px] leading-tight font-body", active && "font-medium")}>
-                      {label}
+                      {frenchCopy(label)}
                     </span>
                     {active && (
                       <motion.div

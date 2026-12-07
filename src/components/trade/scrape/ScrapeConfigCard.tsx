@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,7 @@ const ScrapeConfigCard = ({
   onRefresh,
   onUpdateConfig,
 }: ScrapeConfigCardProps) => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
 
   // URL editing
@@ -44,18 +46,18 @@ const ScrapeConfigCard = ({
       updated_at: new Date().toISOString(),
     }).eq("id", config.id);
     onRefresh();
-    toast({ title: "Schedule updated" });
+    toast({ title: frenchCopy("Schedule updated") });
   };
 
   const deleteConfig = async () => {
     await supabase.from("scrape_configs").delete().eq("id", config.id);
     onRefresh();
-    toast({ title: "Config deleted" });
+    toast({ title: frenchCopy("Config deleted") });
   };
 
   const discoverNewUrls = async () => {
     if (!config.urls.length) {
-      toast({ title: "No existing URLs to derive site from", variant: "destructive" });
+      toast({ title: frenchCopy("No existing URLs to derive site from"), variant: "destructive" });
       return;
     }
     const baseUrl = new URL(config.urls[0]).origin;
@@ -78,10 +80,10 @@ const ScrapeConfigCard = ({
           description: `${allUrls.length} total, ${allUrls.length - newUrls.length} already in config`,
         });
       } else {
-        toast({ title: "No new URLs found", variant: "destructive" });
+        toast({ title: frenchCopy("No new URLs found"), variant: "destructive" });
       }
     } catch (err: any) {
-      toast({ title: "Discovery failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Discovery failed"), description: err.message, variant: "destructive" });
     } finally {
       setMappingConfig(false);
     }
@@ -113,26 +115,25 @@ const ScrapeConfigCard = ({
               }
             }}
             className="font-body text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-            title="Edit URLs"
+            title={frenchCopy("Edit URLs")}
           >
-            {config.urls.length} URLs
-            <Pencil className="h-2.5 w-2.5" />
+            {config.urls.length} <FrenchText text={" URLs"} /><Pencil className="h-2.5 w-2.5" />
           </button>
           <select
             value={config.location || ""}
             onChange={(e) => onUpdateConfig(config.id, "location", e.target.value)}
             className="px-1.5 py-0.5 rounded border border-border bg-background font-body text-[10px] text-foreground"
-            title="Country"
+            title={frenchCopy("Country")}
           >
             {COUNTRY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.value ? `📍 ${o.value}` : "🌐 Auto"}</option>
+              <option key={o.value} value={o.value}>{o.value ? `📍 ${o.value}` : frenchCopy("🌐 Auto")}</option>
             ))}
           </select>
           <select
             value={config.chunk_size || 10}
             onChange={(e) => onUpdateConfig(config.id, "chunk_size", Number(e.target.value))}
             className="px-1.5 py-0.5 rounded border border-border bg-background font-body text-[10px] text-foreground w-14"
-            title="Chunk size"
+            title={frenchCopy("Chunk size")}
           >
             {[3, 5, 10, 15, 20].map((n) => (
               <option key={n} value={n}>{n}</option>
@@ -142,7 +143,7 @@ const ScrapeConfigCard = ({
             value={config.chunk_delay || 0}
             onChange={(e) => onUpdateConfig(config.id, "chunk_delay", Number(e.target.value))}
             className="px-1.5 py-0.5 rounded border border-border bg-background font-body text-[10px] text-foreground w-14"
-            title="Delay (s)"
+            title={frenchCopy("Delay (s)")}
           >
             {[0, 2, 5, 10, 15, 30].map((n) => (
               <option key={n} value={n}>{n}s</option>
@@ -150,8 +151,7 @@ const ScrapeConfigCard = ({
           </select>
           {!config.is_active && (
             <span className="font-body text-[10px] text-destructive/70 px-1.5 py-0.5 rounded bg-destructive/10">
-              paused
-            </span>
+              <FrenchText text={"paused"} /></span>
           )}
         </div>
 
@@ -163,28 +163,27 @@ const ScrapeConfigCard = ({
               onChange={(e) => setEditingUrlsText(e.target.value)}
               rows={6}
               className="w-full px-2 py-1.5 rounded border border-border bg-background font-body text-[10px] text-foreground resize-y"
-              placeholder="One URL per line"
+              placeholder={frenchCopy("One URL per line")}
             />
             <div className="flex items-center gap-2">
               <span className="font-body text-[10px] text-muted-foreground">
-                {editingUrlsText.split(/[\n,]+/).filter((u) => u.trim().startsWith("http")).length} valid URLs
-              </span>
+                {editingUrlsText.split(/[\n,]+/).filter((u) => u.trim().startsWith("http")).length} <FrenchText text={" valid URLs"} /></span>
               <button
                 onClick={async () => {
                   const newUrls = editingUrlsText.split(/[\n,]+/).map((u) => u.trim()).filter((u) => u.startsWith("http"));
-                  if (!newUrls.length) { toast({ title: "No valid URLs", variant: "destructive" }); return; }
+                  if (!newUrls.length) { toast({ title: frenchCopy("No valid URLs"), variant: "destructive" }); return; }
                   await onUpdateConfig(config.id, "urls", newUrls);
                   setEditingUrls(false);
                 }}
                 className="p-1 rounded border border-success/30 text-success hover:bg-success/10 transition-colors"
-                title="Save URLs"
+                title={frenchCopy("Save URLs")}
               >
                 <Check className="h-3 w-3" />
               </button>
               <button
                 onClick={() => setEditingUrls(false)}
                 className="p-1 rounded border border-border text-muted-foreground hover:bg-muted transition-colors"
-                title="Cancel"
+                title={frenchCopy("Cancel")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -195,7 +194,7 @@ const ScrapeConfigCard = ({
         {/* Last run info */}
         <div className="flex items-center gap-3 mt-1 font-body text-[10px] text-muted-foreground/60">
           {config.last_run_at && (
-            <span>Last run: {new Date(config.last_run_at).toLocaleDateString()}</span>
+            <span><FrenchText text={"Last run: "} />{new Date(config.last_run_at).toLocaleDateString()}</span>
           )}
           {config.last_run_result && !config.last_run_result.error && (
             <span>
@@ -224,7 +223,7 @@ const ScrapeConfigCard = ({
                     setSelectedUrls((prev) => new Set([...prev, ...toAdd]));
                   }}
                   className="font-body text-[10px] text-primary hover:underline"
-                >All</button>
+                ><FrenchText text={"All"} /></button>
                 <button
                   onClick={() => {
                     if (!filter) {
@@ -239,7 +238,7 @@ const ScrapeConfigCard = ({
                     }
                   }}
                   className="font-body text-[10px] text-muted-foreground hover:underline"
-                >None</button>
+                ><FrenchText text={"None"} /></button>
               </div>
             </div>
             <div className="relative">
@@ -247,13 +246,13 @@ const ScrapeConfigCard = ({
               <input
                 value={discoverFilter}
                 onChange={(e) => { setDiscoverFilter(e.target.value); setDiscoverPage(0); }}
-                placeholder="Filter URLs…"
+                placeholder={frenchCopy("Filter URLs…")}
                 className="w-full pl-7 pr-2 py-1 rounded border border-border bg-background font-body text-[10px] text-foreground placeholder:text-muted-foreground/40"
               />
             </div>
             {filter && (
               <span className="font-body text-[10px] text-muted-foreground/50">
-                Showing {filteredDiscovered.length} of {discoveredUrls.length}
+                <FrenchText text={"Showing "} />{filteredDiscovered.length} <FrenchText text={" of "} />{discoveredUrls.length}
               </span>
             )}
             <div className="max-h-40 overflow-y-auto space-y-0.5">
@@ -296,7 +295,7 @@ const ScrapeConfigCard = ({
               <button
                 onClick={async () => {
                   const selected = Array.from(selectedUrls);
-                  if (!selected.length) { toast({ title: "No URLs selected", variant: "destructive" }); return; }
+                  if (!selected.length) { toast({ title: frenchCopy("No URLs selected"), variant: "destructive" }); return; }
                   const merged = [...new Set([...config.urls, ...selected])];
                   await onUpdateConfig(config.id, "urls", merged);
                   setDiscoveredUrls([]);
@@ -305,14 +304,12 @@ const ScrapeConfigCard = ({
                 }}
                 className="px-2 py-1 rounded border border-success/30 text-success font-body text-[10px] hover:bg-success/10 transition-colors"
               >
-                <Check className="h-3 w-3 inline mr-1" />Add selected
-              </button>
+                <Check className="h-3 w-3 inline mr-1" /><FrenchText text={"Add selected"} /></button>
               <button
                 onClick={() => setDiscoveredUrls([])}
                 className="px-2 py-1 rounded border border-border text-muted-foreground font-body text-[10px] hover:bg-muted transition-colors"
               >
-                Dismiss
-              </button>
+                <FrenchText text={"Dismiss"} /></button>
             </div>
           </div>
         )}
@@ -323,7 +320,7 @@ const ScrapeConfigCard = ({
         onClick={discoverNewUrls}
         disabled={mappingConfig}
         className="p-1.5 rounded border border-primary/20 text-primary hover:bg-primary/5 transition-colors disabled:opacity-40"
-        title="Discover new URLs"
+        title={frenchCopy("Discover new URLs")}
       >
         {mappingConfig ? (
           <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
@@ -350,14 +347,14 @@ const ScrapeConfigCard = ({
             : "border-muted text-muted-foreground hover:bg-muted"
         }`}
       >
-        {config.is_active ? "Active" : "Paused"}
+        {config.is_active ? frenchCopy("Active") : frenchCopy("Paused")}
       </button>
 
       <button
         onClick={() => onRunConfig(config.id)}
         disabled={runningConfigId === config.id}
         className="p-1.5 rounded border border-border text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-        title="Run now"
+        title={frenchCopy("Run now")}
       >
         {runningConfigId === config.id ? (
           <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
@@ -369,7 +366,7 @@ const ScrapeConfigCard = ({
       <button
         onClick={deleteConfig}
         className="p-1.5 rounded border border-destructive/20 text-destructive/60 hover:bg-destructive/10 transition-colors"
-        title="Delete config"
+        title={frenchCopy("Delete config")}
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>

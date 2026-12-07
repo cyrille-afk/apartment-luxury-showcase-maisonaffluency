@@ -3712,6 +3712,45 @@ export type Database = {
         }
         Relationships: []
       }
+      designer_content_fr: {
+        Row: {
+          biography: string
+          designer_id: string
+          notable_works: string
+          philosophy: string
+          source_hash: string
+          specialty: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          biography?: string
+          designer_id: string
+          notable_works?: string
+          philosophy?: string
+          source_hash: string
+          specialty?: string
+          updated_at?: string
+        }
+        Update: {
+          biography?: string
+          designer_id?: string
+          notable_works?: string
+          philosophy?: string
+          source_hash?: string
+          specialty?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "designer_content_fr_designer_id_fkey"
+            columns: ["designer_id"]
+            isOneToOne: true
+            referencedRelation: "designers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       designer_content_translations: {
         Row: {
           biography: string | null
@@ -6021,6 +6060,42 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      journal_content_fr: {
+        Row: {
+          article_id: string
+          content: string
+          excerpt: string
+          source_hash: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_id: string
+          content?: string
+          excerpt?: string
+          source_hash: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          article_id?: string
+          content?: string
+          excerpt?: string
+          source_hash?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_content_fr_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: true
+            referencedRelation: "journal_articles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       journal_pipeline: {
         Row: {

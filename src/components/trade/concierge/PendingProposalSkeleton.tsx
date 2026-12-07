@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ interface Props {
 }
 
 export function PendingProposalSkeleton({ tool }: Props) {
+  const frenchCopy = useFrenchCopy();
   const meta = LABELS[tool];
   return (
     <div
@@ -76,7 +78,7 @@ export function PendingProposalSkeleton({ tool }: Props) {
         </div>
       )}
 
-      <span className="sr-only">The concierge is composing this proposal.</span>
+      <span className="sr-only"><FrenchText text={"The concierge is composing this proposal."} /></span>
     </div>
   );
 }

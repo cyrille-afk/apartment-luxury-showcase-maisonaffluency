@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import SectionHero from "@/components/trade/SectionHero";
@@ -75,8 +76,8 @@ const PipelineInfo = () => {
             <Info className="w-4 h-4 text-muted-foreground" />
           </div>
           <div>
-            <p className="font-display text-sm text-foreground">Our Visualization Studio</p>
-            <p className="font-body text-[10px] text-muted-foreground">AI-assisted rendering · guided by archviz standards</p>
+            <p className="font-display text-sm text-foreground"><FrenchText text={"Our Visualization Studio"} /></p>
+            <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"AI-assisted rendering · guided by archviz standards"} /></p>
           </div>
         </div>
         {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -86,18 +87,14 @@ const PipelineInfo = () => {
         <div className="border-t border-border p-5 space-y-5">
           {/* How It Works */}
           <div className="space-y-2">
-            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground">How It Works</h3>
+            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"How It Works"} /></h3>
             <p className="font-body text-[10px] text-muted-foreground leading-relaxed max-w-2xl">
-              Our visualization studio combines AI-powered rendering with professional archviz quality standards. 
-              Instant AI previews let you explore layouts, lighting and material palettes in real time. 
-              For production-grade deliverables, our team refines select renders using industry-standard tools 
-              to ensure photorealistic fidelity.
-            </p>
+              <FrenchText text={"Our visualization studio combines AI-powered rendering with professional archviz quality standards. Instant AI previews let you explore layouts, lighting and material palettes in real time. For production-grade deliverables, our team refines select renders using industry-standard tools to ensure photorealistic fidelity."} /></p>
           </div>
 
           {/* Workflow */}
           <div className="space-y-2">
-            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground">Workflow</h3>
+            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Workflow"} /></h3>
             <ol className="space-y-2">
               {[
                 { step: "1", title: "Creative Brief", desc: "You submit drawings, room dimensions, style direction, and lighting preferences using the form below." },
@@ -121,7 +118,7 @@ const PipelineInfo = () => {
 
           {/* Accepted Formats */}
           <div className="space-y-2">
-            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground">Accepted File Formats</h3>
+            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Accepted File Formats"} /></h3>
             <div className="flex flex-wrap gap-1.5">
               {[".dwg", ".dxf", ".pdf", ".max", ".fbx", ".obj", ".skp", ".3dm", ".jpg", ".png", ".tiff"].map((fmt) => (
                 <span key={fmt} className="font-mono text-[10px] px-2 py-0.5 rounded bg-muted text-muted-foreground">{fmt}</span>
@@ -131,7 +128,7 @@ const PipelineInfo = () => {
 
           {/* Turnaround */}
           <div className="space-y-2">
-            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground">Turnaround</h3>
+            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Turnaround"} /></h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { label: "AI Preview", time: "Instant" },
@@ -149,7 +146,7 @@ const PipelineInfo = () => {
 
           {/* Production Render Pricing */}
           <div className="space-y-2">
-            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground">Production Render Pricing</h3>
+            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Production Render Pricing"} /></h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 {
@@ -181,7 +178,7 @@ const PipelineInfo = () => {
                     {tier.perViewSgd && (
                       <span className="text-sm text-muted-foreground font-body ml-1.5">({tier.perViewSgd})</span>
                     )}
-                    <span className="text-[10px] text-muted-foreground font-body ml-1">/ view</span>
+                    <span className="text-[10px] text-muted-foreground font-body ml-1"><FrenchText text={"/ view"} /></span>
                   </p>
                   <p className="font-body text-[10px] text-muted-foreground leading-relaxed">{tier.desc}</p>
                   <p className="font-body text-[10px] text-foreground/60 italic">{tier.includes}</p>
@@ -189,16 +186,12 @@ const PipelineInfo = () => {
               ))}
             </div>
             <p className="font-body text-[9px] text-muted-foreground/60">
-              SGD prices are indicative (≈1.46 EUR/SGD). Volume discounts available for 5+ views.
-            </p>
+              <FrenchText text={"SGD prices are indicative (≈1.46 EUR/SGD). Volume discounts available for 5+ views."} /></p>
           </div>
 
           {/* Disclaimer */}
           <p className="font-body text-[9px] text-muted-foreground/70 italic leading-relaxed border-t border-border pt-3">
-            AI-generated visualizations are conceptual previews intended to communicate spatial layouts, material direction, and lighting mood. 
-            They are not photographic representations of final products. Colours, textures, and proportions may vary from actual specifications. 
-            Production renders, where commissioned, are prepared in 3ds Max using V-Ray or Corona Renderer for photorealistic fidelity.
-          </p>
+            <FrenchText text={"AI-generated visualizations are conceptual previews intended to communicate spatial layouts, material direction, and lighting mood. They are not photographic representations of final products. Colours, textures, and proportions may vary from actual specifications. Production renders, where commissioned, are prepared in 3ds Max using V-Ray or Corona Renderer for photorealistic fidelity."} /></p>
         </div>
       )}
     </div>
@@ -241,6 +234,7 @@ const ChipPicker = ({
 /* ── Main Component ────────────────────────────────────────── */
 
 const TradeAxonometricRequests = () => {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
@@ -309,7 +303,7 @@ const TradeAxonometricRequests = () => {
         setImageUrl(brief.source_image_url);
       }
       setShowForm(true);
-      toast({ title: "Concierge brief loaded", description: "Review the prefilled brief, add a drawing and room dimensions, then submit." });
+      toast({ title: frenchCopy("Concierge brief loaded"), description: frenchCopy("Review the prefilled brief, add a drawing and room dimensions, then submit.") });
     };
     consume();
     window.addEventListener("maf:axonometric:brief-ready", consume);
@@ -349,15 +343,15 @@ const TradeAxonometricRequests = () => {
 
   const handleSubmit = async () => {
     if (!imageUrl || !user) {
-      toast({ title: "Please upload a drawing or reference file", variant: "destructive" });
+      toast({ title: frenchCopy("Please upload a drawing or reference file"), variant: "destructive" });
       return;
     }
     if (!projectName.trim()) {
-      toast({ title: "Please enter a project name", variant: "destructive" });
+      toast({ title: frenchCopy("Please enter a project name"), variant: "destructive" });
       return;
     }
     if (!ceilingHeight.trim() || !roomWidth.trim() || !roomDepth.trim()) {
-      toast({ title: "Room dimensions are required", description: "Provide width, depth and ceiling height for accurate modelling.", variant: "destructive" });
+      toast({ title: frenchCopy("Room dimensions are required"), description: frenchCopy("Provide width, depth and ceiling height for accurate modelling."), variant: "destructive" });
       return;
     }
 
@@ -379,12 +373,12 @@ const TradeAxonometricRequests = () => {
       });
       if (error) throw error;
 
-      toast({ title: "Creative brief submitted — we'll be in touch" });
+      toast({ title: frenchCopy("Creative brief submitted — we'll be in touch") });
       setShowForm(false);
       resetForm();
       refetch();
     } catch (e: any) {
-      toast({ title: "Submission failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Submission failed"), description: e.message, variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -413,14 +407,14 @@ const TradeAxonometricRequests = () => {
         .eq("id", editingRequest.id)
         .eq("user_id", user.id);
       if (error) throw error;
-      toast({ title: "Request updated" });
+      toast({ title: frenchCopy("Request updated") });
       setEditingRequest(null);
       setProjectName("");
       setNotes("");
       setImageUrl(null);
       refetch();
     } catch (e: any) {
-      toast({ title: "Update failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Update failed"), description: e.message, variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -436,10 +430,10 @@ const TradeAxonometricRequests = () => {
         .eq("id", reqId)
         .eq("user_id", user.id);
       if (error) throw error;
-      toast({ title: "Request deleted" });
+      toast({ title: frenchCopy("Request deleted") });
       refetch();
     } catch (e: any) {
-      toast({ title: "Delete failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: e.message, variant: "destructive" });
     } finally {
       setDeleting(null);
     }
@@ -464,14 +458,13 @@ const TradeAxonometricRequests = () => {
       <div className="max-w-4xl mx-auto space-y-6">
         <SectionHero
           section="3d-studio"
-          title="3D Studio"
+          title={frenchCopy("3D Studio")}
           subtitle="AI-assisted architectural visualization with professional-grade refinement"
         >
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild>
               <Link to="/trade/axonometric-gallery">
-                <GalleryHorizontalEnd className="w-4 h-4 mr-1.5" />View Gallery
-              </Link>
+                <GalleryHorizontalEnd className="w-4 h-4 mr-1.5" /><FrenchText text={"View Gallery"} /></Link>
             </Button>
             <Button
               onClick={() => { setShowForm(!showForm); if (showForm) resetForm(); }}
@@ -479,7 +472,7 @@ const TradeAxonometricRequests = () => {
               size="sm"
             >
               {showForm ? <X className="w-4 h-4 mr-1.5" /> : <Plus className="w-4 h-4 mr-1.5" />}
-              {showForm ? "Cancel" : "New Brief"}
+              {showForm ? frenchCopy("Cancel") : frenchCopy("New Brief")}
             </Button>
           </div>
         </SectionHero>
@@ -491,36 +484,35 @@ const TradeAxonometricRequests = () => {
         {showForm && (
           <div className="border border-border rounded-lg p-6 space-y-6">
             <div>
-              <h2 className="font-display text-sm text-foreground">Creative Brief</h2>
+              <h2 className="font-display text-sm text-foreground"><FrenchText text={"Creative Brief"} /></h2>
               <p className="font-body text-[10px] text-muted-foreground mt-0.5">
-                Fill in the details below so we can model, texture and render your space accurately.
-              </p>
+                <FrenchText text={"Fill in the details below so we can model, texture and render your space accurately."} /></p>
             </div>
 
             {/* Section 1: Project Identity */}
             <div className="space-y-4">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Project</h3>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Project"} /></h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="font-body text-xs text-muted-foreground">Project Name *</label>
+                  <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Project Name *"} /></label>
                   <Input
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
-                    placeholder="e.g. Marina Bay Residence"
+                    placeholder={frenchCopy("e.g. Marina Bay Residence")}
                     maxLength={200}
                     className="font-body text-sm"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="font-body text-xs text-muted-foreground">Drawing Type *</label>
+                  <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Drawing Type *"} /></label>
                   <Select value={requestType} onValueChange={(v: any) => setRequestType(v)}>
                     <SelectTrigger className="font-body text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="elevation" className="font-body text-sm">Room Elevation</SelectItem>
-                      <SelectItem value="section" className="font-body text-sm">Building Section</SelectItem>
-                      <SelectItem value="section_plan" className="font-body text-sm">Section Plan</SelectItem>
+                      <SelectItem value="elevation" className="font-body text-sm"><FrenchText text={"Room Elevation"} /></SelectItem>
+                      <SelectItem value="section" className="font-body text-sm"><FrenchText text={"Building Section"} /></SelectItem>
+                      <SelectItem value="section_plan" className="font-body text-sm"><FrenchText text={"Section Plan"} /></SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -529,26 +521,26 @@ const TradeAxonometricRequests = () => {
 
             {/* Section 2: Room & Dimensions */}
             <div className="space-y-4">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Room & Dimensions</h3>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Room & Dimensions"} /></h3>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-muted-foreground">Room Type</label>
+                <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Room Type"} /></label>
                 <ChipPicker options={ROOM_TYPES} selected={roomType} onToggle={(v) => setRoomType(v === roomType ? "" : v)} />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-muted-foreground">Room Dimensions (meters) *</label>
+                <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Room Dimensions (meters) *"} /></label>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="font-body text-[10px] text-muted-foreground">Width (X)</label>
+                    <label className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Width (X)"} /></label>
                     <Input value={roomWidth} onChange={(e) => setRoomWidth(e.target.value)} placeholder="e.g. 5.2" maxLength={10} className="font-body text-sm" />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-body text-[10px] text-muted-foreground">Depth (Y)</label>
+                    <label className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Depth (Y)"} /></label>
                     <Input value={roomDepth} onChange={(e) => setRoomDepth(e.target.value)} placeholder="e.g. 4.0" maxLength={10} className="font-body text-sm" />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-body text-[10px] text-muted-foreground">Ceiling Height (Z)</label>
+                    <label className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Ceiling Height (Z)"} /></label>
                     <Input value={ceilingHeight} onChange={(e) => setCeilingHeight(e.target.value)} placeholder="e.g. 3.0" maxLength={10} className="font-body text-sm" />
                   </div>
                 </div>
@@ -557,43 +549,41 @@ const TradeAxonometricRequests = () => {
 
             {/* Section 3: Style & Mood */}
             <div className="space-y-4">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Style & Mood</h3>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Style & Mood"} /></h3>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-muted-foreground">Style Direction</label>
+                <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Style Direction"} /></label>
                 <ChipPicker options={STYLE_DIRECTIONS} selected={styleDirection} onToggle={(v) => setStyleDirection(v === styleDirection ? "" : v)} />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-muted-foreground">Lighting Mood</label>
+                <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Lighting Mood"} /></label>
                 <ChipPicker options={LIGHTING_MOODS} selected={lightingMood} onToggle={(v) => setLightingMood(v === lightingMood ? "" : v)} />
               </div>
             </div>
 
             {/* Section 4: Technical Preferences */}
             <div className="space-y-4">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Technical Preferences</h3>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Technical Preferences"} /></h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="font-body text-xs text-muted-foreground flex items-center gap-1.5">
-                    <Monitor className="w-3 h-3" />Render Engine
-                  </label>
+                    <Monitor className="w-3 h-3" /><FrenchText text={"Render Engine"} /></label>
                   <Select value={renderEngine} onValueChange={setRenderEngine}>
                     <SelectTrigger className="font-body text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="no_preference" className="font-body text-sm">No Preference</SelectItem>
-                      <SelectItem value="corona" className="font-body text-sm">Corona</SelectItem>
-                      <SelectItem value="vray" className="font-body text-sm">V-Ray</SelectItem>
+                      <SelectItem value="no_preference" className="font-body text-sm"><FrenchText text={"No Preference"} /></SelectItem>
+                      <SelectItem value="corona" className="font-body text-sm"><FrenchText text={"Corona"} /></SelectItem>
+                      <SelectItem value="vray" className="font-body text-sm"><FrenchText text={"V-Ray"} /></SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="font-body text-xs text-muted-foreground flex items-center gap-1.5">
-                    <FileType className="w-3 h-3" />Output Resolution
-                  </label>
+                    <FileType className="w-3 h-3" /><FrenchText text={"Output Resolution"} /></label>
                   <Select value={resolution} onValueChange={setResolution}>
                     <SelectTrigger className="font-body text-sm">
                       <SelectValue />
@@ -609,24 +599,22 @@ const TradeAxonometricRequests = () => {
 
               <div className="space-y-1.5">
                 <label className="font-body text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Camera className="w-3 h-3" />Camera Angles (select all that apply)
-                </label>
+                  <Camera className="w-3 h-3" /><FrenchText text={"Camera Angles (select all that apply)"} /></label>
                 <ChipPicker options={CAMERA_ANGLES} selected={cameraAngles} onToggle={toggleCameraAngle} multi />
               </div>
             </div>
 
             {/* Section 5: Files & References */}
             <div className="space-y-4">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Files & References</h3>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Files & References"} /></h3>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-muted-foreground">Upload Drawing / Reference *</label>
+                <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Upload Drawing / Reference *"} /></label>
                 <p className="font-body text-[10px] text-muted-foreground/70">
-                  Accepted: .dwg, .dxf, .pdf, .max, .fbx, .obj, .skp, .jpg, .png
-                </p>
+                  <FrenchText text={"Accepted: .dwg, .dxf, .pdf, .max, .fbx, .obj, .skp, .jpg, .png"} /></p>
                 {imageUrl ? (
                   <div className="relative group">
-                    <img src={imageUrl} alt="Uploaded drawing" className="w-full max-h-64 object-contain rounded-md border border-border" />
+                    <img src={imageUrl} alt={frenchCopy("Uploaded drawing")} className="w-full max-h-64 object-contain rounded-md border border-border" />
                     <button
                       onClick={() => setImageUrl(null)}
                       className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -645,28 +633,25 @@ const TradeAxonometricRequests = () => {
 
               <div className="space-y-1.5">
                 <label className="font-body text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Heart className="w-3 h-3" />Attach Favourites (optional)
-                </label>
+                  <Heart className="w-3 h-3" /><FrenchText text={"Attach Favourites (optional)"} /></label>
                 <p className="font-body text-[10px] text-muted-foreground/70">
-                  Select products from your favourites to include in the 3D scene
-                </p>
+                  <FrenchText text={"Select products from your favourites to include in the 3D scene"} /></p>
                 <FavoritesPicker
                   selectedIds={selectedFavoriteIds}
                   onSelectionChange={setSelectedFavoriteIds}
                 />
                 {selectedFavoriteIds.length > 0 && (
                   <p className="font-body text-[10px] text-[hsl(var(--gold))]">
-                    {selectedFavoriteIds.length} product{selectedFavoriteIds.length !== 1 ? "s" : ""} selected
-                  </p>
+                    {selectedFavoriteIds.length} <FrenchText text={" product"} />{selectedFavoriteIds.length !== 1 ? "s" : ""} <FrenchText text={" selected"} /></p>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-muted-foreground">Additional Notes</label>
+                <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Additional Notes"} /></label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Key pieces to feature, specific finishes, material references, or anything else we should know…"
+                  placeholder={frenchCopy("Key pieces to feature, specific finishes, material references, or anything else we should know…")}
                   maxLength={1000}
                   rows={3}
                   className="font-body text-sm"
@@ -680,9 +665,9 @@ const TradeAxonometricRequests = () => {
               className="w-full"
             >
               {submitting ? (
-                <><DotCircleLoader size="sm" className="mr-2" />Submitting…</>
+                <><DotCircleLoader size="sm" className="mr-2" /><FrenchText text={"Submitting…"} /></>
               ) : (
-                "Submit Creative Brief"
+                frenchCopy("Submit Creative Brief")
               )}
             </Button>
           </div>
@@ -693,10 +678,9 @@ const TradeAxonometricRequests = () => {
           {requests && requests.length === 0 && !showForm && (
             <div className="border border-dashed border-border rounded-lg py-16 flex flex-col items-center justify-center gap-3">
               <Box className="w-8 h-8 text-muted-foreground/40" />
-              <p className="font-body text-sm text-muted-foreground">No briefs submitted yet</p>
+              <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No briefs submitted yet"} /></p>
               <Button variant="outline" size="sm" onClick={() => setShowForm(true)}>
-                <Plus className="w-4 h-4 mr-1.5" />Submit your first brief
-              </Button>
+                <Plus className="w-4 h-4 mr-1.5" /><FrenchText text={"Submit your first brief"} /></Button>
             </div>
           )}
 
@@ -712,20 +696,20 @@ const TradeAxonometricRequests = () => {
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-display text-sm text-foreground">{req.project_name || "Untitled"}</p>
-                      <p className="font-body text-xs text-muted-foreground capitalize">{req.request_type?.replace("_", " ")} drawing</p>
+                      <p className="font-display text-sm text-foreground">{req.project_name || frenchCopy("Untitled")}</p>
+                      <p className="font-body text-xs text-muted-foreground capitalize">{req.request_type?.replace("_", " ")} <FrenchText text={" drawing"} /></p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium ${status.color}`}>
                         {status.label}
                       </span>
                       {canEdit(req.status) && (
-                        <button onClick={() => startEdit(req)} className="p-1 rounded hover:bg-muted transition-colors" title="Edit">
+                        <button onClick={() => startEdit(req)} className="p-1 rounded hover:bg-muted transition-colors" title={frenchCopy("Edit")}>
                           <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
                         </button>
                       )}
                       {canDelete(req.status) && (
-                        <button onClick={() => handleDelete(req.id)} disabled={deleting === req.id} className="p-1 rounded hover:bg-destructive/10 transition-colors" title="Delete">
+                        <button onClick={() => handleDelete(req.id)} disabled={deleting === req.id} className="p-1 rounded hover:bg-destructive/10 transition-colors" title={frenchCopy("Delete")}>
                           <Trash2 className={`w-3.5 h-3.5 ${deleting === req.id ? "text-muted-foreground animate-pulse" : "text-destructive/70"}`} />
                         </button>
                       )}
@@ -749,17 +733,17 @@ const TradeAxonometricRequests = () => {
                   )}
                   <div className="flex items-center gap-2">
                     <p className="font-body text-[10px] text-muted-foreground">
-                      Submitted {format(new Date(req.created_at), "d MMM yyyy")}
+                      <FrenchText text={"Submitted "} />{format(new Date(req.created_at), "d MMM yyyy")}
                     </p>
                     {Array.isArray(req.linked_favorite_product_ids) && req.linked_favorite_product_ids.length > 0 && (
                       <span className="font-body text-[10px] text-[hsl(var(--gold))]">
-                        ♥ {req.linked_favorite_product_ids.length} favourite{req.linked_favorite_product_ids.length !== 1 ? "s" : ""}
+                        ♥ {req.linked_favorite_product_ids.length} <FrenchText text={" favourite"} />{req.linked_favorite_product_ids.length !== 1 ? "s" : ""}
                       </span>
                     )}
                   </div>
                   {req.admin_notes && (
                     <p className="font-body text-xs text-muted-foreground/80 italic border-t border-border pt-1.5 mt-1.5">
-                      Studio: {req.admin_notes}
+                      <FrenchText text={"Studio: "} />{req.admin_notes}
                     </p>
                   )}
                 </div>
@@ -768,17 +752,16 @@ const TradeAxonometricRequests = () => {
                     <a href={req.result_image_url} target="_blank" rel="noopener noreferrer">
                       <img
                         src={req.result_image_url}
-                        alt="Result"
+                        alt={frenchCopy("Result")}
                         className="w-24 h-24 object-cover rounded-md border border-foreground/20"
                       />
                     </a>
                     <Link
                       to={`/trade/visualiser?fromAxo=${req.id}`}
                       className="inline-flex items-center gap-1 font-body text-[10px] uppercase tracking-wider text-foreground hover:underline"
-                      title="Open this render in the Visualiser to swap fabrics and finishes"
+                      title={frenchCopy("Open this render in the Visualiser to swap fabrics and finishes")}
                     >
-                      <Wand2 className="w-3 h-3" /> Open in Visualiser
-                    </Link>
+                      <Wand2 className="w-3 h-3" /> <FrenchText text={" Open in Visualiser"} /></Link>
                   </div>
                 )}
               </div>
@@ -791,29 +774,29 @@ const TradeAxonometricRequests = () => {
       <Dialog open={!!editingRequest} onOpenChange={(open) => { if (!open) { setEditingRequest(null); setImageUrl(null); setProjectName(""); setNotes(""); } }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-display text-base">Edit Brief</DialogTitle>
+            <DialogTitle className="font-display text-base"><FrenchText text={"Edit Brief"} /></DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="font-body text-xs text-muted-foreground">Project Name *</label>
+              <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Project Name *"} /></label>
               <Input value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={200} className="font-body text-sm" />
             </div>
             <div className="space-y-1.5">
-              <label className="font-body text-xs text-muted-foreground">Drawing Type *</label>
+              <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Drawing Type *"} /></label>
               <Select value={requestType} onValueChange={(v: any) => setRequestType(v)}>
                 <SelectTrigger className="font-body text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="elevation" className="font-body text-sm">Room Elevation</SelectItem>
-                  <SelectItem value="section" className="font-body text-sm">Building Section</SelectItem>
-                  <SelectItem value="section_plan" className="font-body text-sm">Section Plan</SelectItem>
+                  <SelectItem value="elevation" className="font-body text-sm"><FrenchText text={"Room Elevation"} /></SelectItem>
+                  <SelectItem value="section" className="font-body text-sm"><FrenchText text={"Building Section"} /></SelectItem>
+                  <SelectItem value="section_plan" className="font-body text-sm"><FrenchText text={"Section Plan"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <label className="font-body text-xs text-muted-foreground">Drawing</label>
+              <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Drawing"} /></label>
               {imageUrl ? (
                 <div className="relative group">
-                  <img src={imageUrl} alt="Drawing" className="w-full max-h-48 object-contain rounded-md border border-border" />
+                  <img src={imageUrl} alt={frenchCopy("Drawing")} className="w-full max-h-48 object-contain rounded-md border border-border" />
                   <button onClick={() => setImageUrl(null)} className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <X className="w-3.5 h-3.5 text-foreground" />
                   </button>
@@ -823,11 +806,11 @@ const TradeAxonometricRequests = () => {
               )}
             </div>
             <div className="space-y-1.5">
-              <label className="font-body text-xs text-muted-foreground">Notes</label>
+              <label className="font-body text-xs text-muted-foreground"><FrenchText text={"Notes"} /></label>
               <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} rows={3} className="font-body text-sm" />
             </div>
             <Button onClick={handleEditSave} disabled={submitting || !imageUrl || !projectName.trim()} className="w-full">
-              {submitting ? <><DotCircleLoader size="sm" className="mr-2" />Saving…</> : "Save Changes"}
+              {submitting ? <><DotCircleLoader size="sm" className="mr-2" /><FrenchText text={"Saving…"} /></> : frenchCopy("Save Changes")}
             </Button>
           </div>
         </DialogContent>

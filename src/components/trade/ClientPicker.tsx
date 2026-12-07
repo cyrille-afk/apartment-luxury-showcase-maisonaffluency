@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronsUpDown, Loader2, Plus, User as UserIcon, X, ExternalLink } from "lucide-react";
 import { Link } from "@/lib/router-compat";
@@ -59,6 +60,7 @@ export default function ClientPicker({
   value, onChange, size = "md", placeholder = "Select a client…",
   disabled, showManageLink = true, showContactDetails = true, readableNames = false, onResolved, className,
 }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, canEdit } = useStudio();
   const { toast } = useToast();
@@ -175,7 +177,7 @@ export default function ClientPicker({
   const handleCreate = async () => {
     if (!user || !currentStudio || !search.trim()) return;
     if (!canEdit) {
-      toast({ title: "You can't create clients in this studio", variant: "destructive" });
+      toast({ title: frenchCopy("You can't create clients in this studio"), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -191,13 +193,13 @@ export default function ClientPicker({
       .single();
     setCreating(false);
     if (error || !data) {
-      toast({ title: "Could not create client", description: error?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not create client"), description: error?.message, variant: "destructive" });
       return;
     }
     const row = data as unknown as ClientRow;
     setClients((arr) => [...arr, row].sort((a, b) => a.name.localeCompare(b.name)));
     select(row);
-    toast({ title: "Client created", description: "Add contacts in /trade/clients to enrich it." });
+    toast({ title: frenchCopy("Client created"), description: frenchCopy("Add contacts in /trade/clients to enrich it.") });
   };
 
   const clear = () => { setPicked(null); onChange(null); };
@@ -234,27 +236,24 @@ export default function ClientPicker({
                 ref={inputRef}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search or type a new client name…"
+                placeholder={frenchCopy("Search or type a new client name…")}
                 className="h-9"
               />
             </div>
             <div className="max-h-72 overflow-y-auto">
               {!currentStudio ? (
                 <p className="px-3 py-4 text-sm font-body text-muted-foreground">
-                  Join or create a studio first to manage clients.
-                </p>
+                  <FrenchText text={"Join or create a studio first to manage clients."} /></p>
               ) : loading ? (
                 <div className="flex items-center justify-center py-6">
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                 </div>
               ) : clients.length === 0 ? (
                 <p className="px-3 py-4 text-sm font-body text-muted-foreground">
-                  No clients yet — type a name above to create your first one.
-                </p>
+                  <FrenchText text={"No clients yet — type a name above to create your first one."} /></p>
               ) : filtered.length === 0 ? (
                 <p className="px-3 py-4 text-sm font-body text-muted-foreground">
-                  No clients match — type a new name to create one.
-                </p>
+                  <FrenchText text={"No clients match — type a new name to create one."} /></p>
               ) : (
                 filtered.map((c) => {
                   const p = primaries[c.id];
@@ -295,14 +294,14 @@ export default function ClientPicker({
                   onClick={handleCreate} disabled={creating}
                 >
                   {creating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
-                  Create "{search.trim()}"
+                  <FrenchText text={"Create \""} />{search.trim()}"
                 </Button>
               </div>
             )}
           </PopoverContent>
         </Popover>
         {picked && !disabled && (
-          <Button type="button" variant="ghost" size="icon" className="h-9 w-9" onClick={clear} aria-label="Clear client">
+          <Button type="button" variant="ghost" size="icon" className="h-9 w-9" onClick={clear} aria-label={frenchCopy("Clear client")}>
             <X className="h-4 w-4" />
           </Button>
         )}
@@ -325,7 +324,7 @@ export default function ClientPicker({
           to="/trade/clients"
           className="inline-flex items-center gap-1 text-[11px] font-body text-muted-foreground hover:text-foreground"
         >
-          Manage clients <ExternalLink className="h-3 w-3" />
+          <FrenchText text={"Manage clients "} /><ExternalLink className="h-3 w-3" />
         </Link>
       )}
     </div>

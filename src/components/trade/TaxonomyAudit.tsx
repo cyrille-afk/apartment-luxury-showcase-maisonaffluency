@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { getAllTradeProducts } from "@/lib/tradeProducts";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP, normalizeCategory, normalizeSubcategory } from "@/lib/productTaxonomy";
@@ -82,10 +83,9 @@ const TaxonomyAudit = () => {
             <AlertTriangle size={16} className="text-destructive" />
           )}
           <span className="font-body text-sm font-medium text-foreground">
-            Taxonomy Audit
-          </span>
+            <FrenchText text={"Taxonomy Audit"} /></span>
           <span className="font-body text-xs text-muted-foreground">
-            {totalProducts} products · {mismatches.length} issue{mismatches.length !== 1 ? "s" : ""}
+            {totalProducts} <FrenchText text={" products · "} />{mismatches.length} <FrenchText text={" issue"} />{mismatches.length !== 1 ? "s" : ""}
           </span>
         </div>
         {open ? <ChevronUp size={16} className="text-muted-foreground" /> : <ChevronDown size={16} className="text-muted-foreground" />}
@@ -95,14 +95,13 @@ const TaxonomyAudit = () => {
         <div className="p-4 space-y-4 max-h-[60vh] overflow-y-auto">
           {isClean ? (
             <p className="font-body text-sm text-muted-foreground">
-              All products use canonical category and subcategory labels. No issues found.
-            </p>
+              <FrenchText text={"All products use canonical category and subcategory labels. No issues found."} /></p>
           ) : (
             <>
               {mismatches.length > 0 && (
                 <div>
                   <h4 className="font-body text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                    Non-Canonical Labels ({mismatches.length})
+                    <FrenchText text={"Non-Canonical Labels ("} />{mismatches.length})
                   </h4>
                   <div className="space-y-1">
                     {mismatches.map((m, i) => (
@@ -132,7 +131,7 @@ const TaxonomyAudit = () => {
               {orphanedSubcategories.length > 0 && (
                 <div>
                   <h4 className="font-body text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                    Mismatched Parent Categories ({orphanedSubcategories.length})
+                    <FrenchText text={"Mismatched Parent Categories ("} />{orphanedSubcategories.length})
                   </h4>
                   <div className="space-y-1">
                     {orphanedSubcategories.map((o, i) => (
@@ -149,8 +148,7 @@ const TaxonomyAudit = () => {
           {/* Canonical reference */}
           <details className="pt-2">
             <summary className="font-body text-xs text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
-              View canonical taxonomy
-            </summary>
+              <FrenchText text={"View canonical taxonomy"} /></summary>
             <div className="mt-2 space-y-2">
               {CATEGORY_ORDER.map((cat) => (
                 <div key={cat} className="text-xs font-body">

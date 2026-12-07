@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Manual Curatorial Assignment cell.
  *
@@ -45,6 +47,8 @@ export const useDesignerRegistry = () =>
   });
 
 const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { data: registry = [], isLoading } = useDesignerRegistry();
   const [open, setOpen] = useState(false);
   const [assigned, setAssigned] = useState(false);
@@ -140,7 +144,7 @@ const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) =>
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
         {value.length === 0 && (
-          <span className="text-sm text-muted-foreground">Unassigned</span>
+          <span className="text-sm text-muted-foreground"><FrenchText text={"Unassigned"} /></span>
         )}
         {value.map((name) => (
           <Badge
@@ -151,7 +155,7 @@ const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) =>
             {name}
             <button
               type="button"
-              aria-label={`Remove ${name}`}
+              aria-label={frenchTemplate("Remove __MA_VALUE_0__", [name])}
               onClick={(e) => removeBadge(e, name)}
               className="ml-1.5 text-muted-foreground transition-colors hover:text-destructive"
             >
@@ -169,8 +173,7 @@ const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) =>
               disabled={saving}
               className="inline-flex items-center gap-1.5 border border-border bg-transparent px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
             >
-              Assign
-              <ChevronDown className="h-3 w-3" />
+              <FrenchText text={"Assign"} /><ChevronDown className="h-3 w-3" />
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-64 rounded-none border-border p-0">
@@ -181,7 +184,7 @@ const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) =>
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search designers…"
+                  placeholder={frenchCopy("Search designers…")}
                   className="w-full rounded-none border border-border bg-background px-2.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-hidden"
                 />
               </div>
@@ -190,13 +193,11 @@ const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) =>
               <div className="max-h-64 overflow-y-auto px-1 py-1">
                 {isLoading && (
                   <div className="py-6 text-center text-xs text-muted-foreground">
-                    Loading registry…
-                  </div>
+                    <FrenchText text={"Loading registry…"} /></div>
                 )}
                 {!isLoading && filteredGroups.length === 0 && (
                   <div className="py-6 text-center text-xs text-muted-foreground">
-                    No designer found.
-                  </div>
+                    <FrenchText text={"No designer found."} /></div>
                 )}
                 {filteredGroups.map(([letter, names]) => {
                   const isExpanded = expanded.has(letter);
@@ -250,8 +251,7 @@ const DesignerAssignSelect = ({ leadId, studioName, value, onChange }: Props) =>
             assigned ? "opacity-100" : "opacity-0"
           }`}
         >
-          ✓ Assigned
-        </span>
+          <FrenchText text={"✓ Assigned"} /></span>
       </div>
     </div>
   );

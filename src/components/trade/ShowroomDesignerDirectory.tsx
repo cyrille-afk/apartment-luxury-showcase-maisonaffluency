@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { usePublishedMakerCount } from "@/hooks/usePublishedMakerCount";
 /**
  * Showroom → Designers & Makers.
@@ -128,8 +129,7 @@ const ShowroomDesignerDirectory = ({
               : "text-muted-foreground/60 hover:text-foreground",
           )}
         >
-          All
-        </button>
+          <FrenchText text={"All"} /></button>
         {LETTERS.map((l) => {
           const enabled = activeLetters.has(l);
           return (
@@ -151,8 +151,7 @@ const ShowroomDesignerDirectory = ({
           );
         })}
         <span className="ml-auto pl-4 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground/60">
-          {designers.length || liveMakerCount || "…"} Makers
-        </span>
+          {designers.length || liveMakerCount || "…"} <FrenchText text={" Makers"} /></span>
       </div>
 
       {isLoading ? (
@@ -166,8 +165,8 @@ const ShowroomDesignerDirectory = ({
         </div>
       ) : isError && designers.length === 0 ? (
         <div role="alert" className="flex flex-col items-center gap-4 py-20">
-          <p className="font-body text-sm text-muted-foreground">Designers could not be loaded. Your catalogue has not been removed.</p>
-          <Button variant="outline" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" />Retry</Button>
+          <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Designers could not be loaded. Your catalogue has not been removed."} /></p>
+          <Button variant="outline" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /><FrenchText text={"Retry"} /></Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-14 pt-10">
@@ -207,8 +206,7 @@ const ShowroomDesignerDirectory = ({
 
       {!isLoading && !isError && visible.length === 0 && (
         <p className="py-20 text-center font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground/60">
-          No makers under this letter
-        </p>
+          <FrenchText text={"No makers under this letter"} /></p>
       )}
     </div>
   );

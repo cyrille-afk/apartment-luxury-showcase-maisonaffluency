@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,8 +34,7 @@ export default function PaymentSummaryDownload({ input }: { input: PaymentSummar
   return <div>
     <Button variant="outline" size="sm" onClick={download} disabled={!ready} className="gap-2">
       {ready || error ? <Download className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
-      Download payment summary
-    </Button>
+      <FrenchText text={"Download payment summary"} /></Button>
     {error && <p role="alert" className="font-body text-xs text-destructive mt-2">{error}</p>}
   </div>;
 }

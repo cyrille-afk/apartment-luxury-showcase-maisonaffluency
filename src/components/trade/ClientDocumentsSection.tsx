@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useCallback } from "react";
 import { Plus, Trash2, ExternalLink, Download, Link as LinkIcon, FileUp, ShieldCheck, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,6 +57,7 @@ interface Props {
 const MAX_FILE_MB = 25;
 
 export default function ClientDocumentsSection({ clientId, studioId, userId, canEdit }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [docs, setDocs] = useState<ClientDocument[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,7 +79,7 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
       .eq("client_id", clientId)
       .order("created_at", { ascending: false });
     if (error) {
-      toast({ title: "Failed to load documents", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to load documents"), description: error.message, variant: "destructive" });
     } else {
       setDocs((data || []) as any);
     }
@@ -107,13 +109,13 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
     const label = newLabel.trim() || DOC_TYPE_LABELS[newType];
     const url = newUrl.trim();
     if (!url) {
-      toast({ title: "URL required", description: "Paste the link to the document.", variant: "destructive" });
+      toast({ title: frenchCopy("URL required"), description: frenchCopy("Paste the link to the document."), variant: "destructive" });
       return;
     }
     try {
       new URL(url);
     } catch {
-      toast({ title: "Invalid URL", description: "Enter a full URL starting with https://", variant: "destructive" });
+      toast({ title: frenchCopy("Invalid URL"), description: frenchCopy("Enter a full URL starting with https://"), variant: "destructive" });
       return;
     }
     const { error } = await supabase.from("client_documents" as any).insert({
@@ -128,17 +130,17 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
       expires_at: newExpiresAt || null,
     });
     if (error) {
-      toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to save"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Document linked" });
+    toast({ title: frenchCopy("Document linked") });
     resetForm();
     load();
   };
 
   const handleUpload = async (file: File) => {
     if (file.size > MAX_FILE_MB * 1024 * 1024) {
-      toast({ title: "File too large", description: `Max ${MAX_FILE_MB} MB`, variant: "destructive" });
+      toast({ title: frenchCopy("File too large"), description: `Max ${MAX_FILE_MB} MB`, variant: "destructive" });
       return;
     }
     const label = newLabel.trim() || file.name;
@@ -153,7 +155,7 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
 
     if (upErr) {
       setUploading(false);
-      toast({ title: "Upload failed", description: upErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: upErr.message, variant: "destructive" });
       return;
     }
 
@@ -176,10 +178,10 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
     if (dbErr) {
       // Roll back the orphaned file
       await supabase.storage.from("client-documents").remove([path]);
-      toast({ title: "Failed to save", description: dbErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to save"), description: dbErr.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Document uploaded" });
+    toast({ title: frenchCopy("Document uploaded") });
     resetForm();
     load();
   };
@@ -194,7 +196,7 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
         .from("client-documents")
         .createSignedUrl(doc.storage_path, 60); // 60-second window
       if (error || !data?.signedUrl) {
-        toast({ title: "Cannot open file", description: error?.message || "Unknown error", variant: "destructive" });
+        toast({ title: frenchCopy("Cannot open file"), description: error?.message || "Unknown error", variant: "destructive" });
         return;
       }
       window.open(data.signedUrl, "_blank", "noopener,noreferrer");
@@ -209,9 +211,9 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
     }
     const { error } = await supabase.from("client_documents" as any).delete().eq("id", doc.id);
     if (error) {
-      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Document removed" });
+      toast({ title: frenchCopy("Document removed") });
       setDocs((prev) => prev.filter((d) => d.id !== doc.id));
     }
     setConfirmDelete(null);
@@ -224,24 +226,21 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
       <div className="flex items-center justify-between">
         <div>
           <h4 className="font-body text-sm uppercase tracking-wider text-muted-foreground">
-            Documents
-          </h4>
+            <FrenchText text={"Documents"} /></h4>
           <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
             <ShieldCheck className="h-3 w-3" />
-            Sensitive originals (NDA, contracts, KYC) — link from your vault. Internal forms — upload privately.
-          </p>
+            <FrenchText text={"Sensitive originals (NDA, contracts, KYC) — link from your vault. Internal forms — upload privately."} /></p>
         </div>
         {canEdit && !adding && (
           <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)}>
-            <Plus className="h-3 w-3 mr-1" /> Add document
-          </Button>
+            <Plus className="h-3 w-3 mr-1" /> <FrenchText text={" Add document"} /></Button>
         )}
       </div>
 
       {loading ? (
-        <p className="text-sm font-body text-muted-foreground">Loading…</p>
+        <p className="text-sm font-body text-muted-foreground"><FrenchText text={"Loading…"} /></p>
       ) : docs.length === 0 && !adding ? (
-        <p className="text-sm font-body text-muted-foreground">No documents attached yet.</p>
+        <p className="text-sm font-body text-muted-foreground"><FrenchText text={"No documents attached yet."} /></p>
       ) : (
         <div className="space-y-2">
           {docs.map((doc) => (
@@ -260,27 +259,27 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
                     <span className="font-body text-sm truncate">{doc.label}</span>
                     <Badge variant="secondary" className="text-[10px]">{DOC_TYPE_LABELS[doc.doc_type]}</Badge>
                     <Badge variant="outline" className="text-[10px]">
-                      {doc.storage_kind === "link" ? "Linked" : "Hosted"}
+                      {doc.storage_kind === "link" ? frenchCopy("Linked") : frenchCopy("Hosted")}
                     </Badge>
                     {doc.expires_at && new Date(doc.expires_at) < new Date() && (
-                      <Badge variant="destructive" className="text-[10px]">Expired</Badge>
+                      <Badge variant="destructive" className="text-[10px]"><FrenchText text={"Expired"} /></Badge>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    {doc.signed_at && <>Signed {new Date(doc.signed_at).toLocaleDateString()}</>}
+                    {doc.signed_at && <><FrenchText text={"Signed "} />{new Date(doc.signed_at).toLocaleDateString()}</>}
                     {doc.signed_at && doc.expires_at && <> · </>}
-                    {doc.expires_at && <>Expires {new Date(doc.expires_at).toLocaleDateString()}</>}
+                    {doc.expires_at && <><FrenchText text={"Expires "} />{new Date(doc.expires_at).toLocaleDateString()}</>}
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                <Button type="button" size="icon" variant="ghost" onClick={() => openDoc(doc)} aria-label="Open">
+                <Button type="button" size="icon" variant="ghost" onClick={() => openDoc(doc)} aria-label={frenchCopy("Open")}>
                   {doc.storage_kind === "link"
                     ? <ExternalLink className="h-4 w-4" />
                     : <Download className="h-4 w-4" />}
                 </Button>
                 {canEdit && (
-                  <Button type="button" size="icon" variant="ghost" onClick={() => setConfirmDelete(doc)} aria-label="Remove">
+                  <Button type="button" size="icon" variant="ghost" onClick={() => setConfirmDelete(doc)} aria-label={frenchCopy("Remove")}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 )}
@@ -294,7 +293,7 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
         <div className="border border-dashed border-border rounded-lg p-3 space-y-3 bg-muted/30">
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <Label className="text-xs">Type</Label>
+              <Label className="text-xs"><FrenchText text={"Type"} /></Label>
               <Select value={newType} onValueChange={(v) => setNewType(v as DocType)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -305,19 +304,19 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Storage</Label>
+              <Label className="text-xs"><FrenchText text={"Storage"} /></Label>
               <Select value={newKind} onValueChange={(v) => setNewKind(v as StorageKind)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="link">Link to external file (recommended)</SelectItem>
+                  <SelectItem value="link"><FrenchText text={"Link to external file (recommended)"} /></SelectItem>
                   <SelectItem value="upload" disabled={isSensitive}>
-                    Upload to private storage{isSensitive ? " (not advised for this type)" : ""}
+                    <FrenchText text={"Upload to private storage"} />{isSensitive ? frenchCopy(" (not advised for this type)") : ""}
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="md:col-span-2">
-              <Label className="text-xs">Label</Label>
+              <Label className="text-xs"><FrenchText text={"Label"} /></Label>
               <Input
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
@@ -326,7 +325,7 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
             </div>
             {newKind === "link" && (
               <div className="md:col-span-2">
-                <Label className="text-xs">URL (Drive, Dropbox, vault…)</Label>
+                <Label className="text-xs"><FrenchText text={"URL (Drive, Dropbox, vault…)"} /></Label>
                 <Input
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
@@ -335,11 +334,11 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
               </div>
             )}
             <div>
-              <Label className="text-xs">Signed on</Label>
+              <Label className="text-xs"><FrenchText text={"Signed on"} /></Label>
               <Input type="date" value={newSignedAt} onChange={(e) => setNewSignedAt(e.target.value)} />
             </div>
             <div>
-              <Label className="text-xs">Expires on</Label>
+              <Label className="text-xs"><FrenchText text={"Expires on"} /></Label>
               <Input type="date" value={newExpiresAt} onChange={(e) => setNewExpiresAt(e.target.value)} />
             </div>
           </div>
@@ -347,22 +346,19 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
           {isSensitive && (
             <p className="text-xs text-muted-foreground flex items-start gap-1.5">
               <ShieldCheck className="h-3 w-3 mt-0.5 shrink-0" />
-              For NDAs, contracts and KYC, we recommend keeping the original in your own document vault and pasting only the link here.
-            </p>
+              <FrenchText text={"For NDAs, contracts and KYC, we recommend keeping the original in your own document vault and pasting only the link here."} /></p>
           )}
 
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={resetForm} disabled={uploading}>
-              Cancel
-            </Button>
+              <FrenchText text={"Cancel"} /></Button>
             {newKind === "link" ? (
               <Button type="button" size="sm" onClick={addLinkDoc}>
-                Save link
-              </Button>
+                <FrenchText text={"Save link"} /></Button>
             ) : (
               <label className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-body rounded-md border border-border bg-background cursor-pointer hover:bg-muted ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
                 {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileUp className="h-3.5 w-3.5" />}
-                {uploading ? "Uploading…" : "Choose file & upload"}
+                {uploading ? frenchCopy("Uploading…") : frenchCopy("Choose file & upload")}
                 <input
                   type="file"
                   className="hidden"
@@ -382,18 +378,17 @@ export default function ClientDocumentsSection({ clientId, studioId, userId, can
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove this document?</AlertDialogTitle>
+            <AlertDialogTitle><FrenchText text={"Remove this document?"} /></AlertDialogTitle>
             <AlertDialogDescription>
               {confirmDelete?.storage_kind === "upload"
-                ? "The file will be permanently deleted from private storage."
-                : "The link will be removed from this client. The original file at the URL is not affected."}
+                ? frenchCopy("The file will be permanently deleted from private storage.")
+                : frenchCopy("The link will be removed from this client. The original file at the URL is not affected.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Remove
-            </AlertDialogAction>
+              <FrenchText text={"Remove"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

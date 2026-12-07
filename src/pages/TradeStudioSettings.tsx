@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { contrastRatio, DEFAULT_COVER_THEME, normalizeCoverTheme, type CoverTheme } from "@/lib/pdfCoverTheme";
 import { useEffect, useRef, useState } from "react";
 import { toast as felixToast } from "sonner";
@@ -51,19 +52,21 @@ const ROLE_DESC: Record<StudioRole, string> = {
 };
 
 function CoverPreview({ theme, typeface, logoUrl, studioName }: { theme: CoverTheme; typeface: string; logoUrl: string; studioName: string }) {
+  const frenchCopy = useFrenchCopy();
   const heading = typeface === "modern" ? "font-body" : typeface === "classic" ? "font-serif" : "font-display";
   // Inline styles carry the studio's own chosen colours — this previews the PDF, not app theming.
-  return <div aria-label="Cover preview" className="relative aspect-[297/210] w-full max-w-md overflow-hidden rounded-sm" style={{ background: theme.background }}>
+  return <div aria-label={frenchCopy("Cover preview")} className="relative aspect-[297/210] w-full max-w-md overflow-hidden rounded-sm" style={{ background: theme.background }}>
     <div className="absolute inset-[3.5%] border" style={{ borderColor: theme.accent }} />
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-8 text-center">
-      {logoUrl ? <img src={logoUrl} alt="" className="h-6 max-w-[40%] object-contain" /> : <span className="text-[8px] uppercase tracking-[0.3em]" style={{ color: theme.accent }}>{studioName || "Your studio"}</span>}
-      <span className={`${heading} text-xl`} style={{ color: theme.text }}>Apartment name</span>
-      <span className="text-[7px] uppercase tracking-[0.3em]" style={{ color: theme.accent }}>Project snapshot comparison</span>
+      {logoUrl ? <img src={logoUrl} alt="" className="h-6 max-w-[40%] object-contain" /> : <span className="text-[8px] uppercase tracking-[0.3em]" style={{ color: theme.accent }}>{studioName || frenchCopy("Your studio")}</span>}
+      <span className={`${heading} text-xl`} style={{ color: theme.text }}><FrenchText text={"Apartment name"} /></span>
+      <span className="text-[7px] uppercase tracking-[0.3em]" style={{ color: theme.accent }}><FrenchText text={"Project snapshot comparison"} /></span>
     </div>
   </div>;
 }
 
 export default function TradeStudioSettings() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, refresh: refreshStudios, isAdmin, isOwner, isStudioSetupComplete, projectFolderCount, refreshStudioSetup } = useStudio();
   const { toast } = useToast();
@@ -99,14 +102,14 @@ export default function TradeStudioSettings() {
   useEffect(() => { savedSetupProject.current = null; setFirstProjectName(""); }, [currentStudio?.id]);
   const uploadLogo = async (file: File) => {
     if (!currentStudio) return;
-    if (!/^image\/(png|jpeg)$/.test(file.type) || file.size > 2 * 1024 * 1024) { toast({ title: "Use a PNG or JPEG logo under 2 MB", variant: "destructive" }); return; }
+    if (!/^image\/(png|jpeg)$/.test(file.type) || file.size > 2 * 1024 * 1024) { toast({ title: frenchCopy("Use a PNG or JPEG logo under 2 MB"), variant: "destructive" }); return; }
     setUploadingLogo(true);
     const path = `studio-logos/${currentStudio.id}/${Date.now()}.${file.type === "image/png" ? "png" : "jpg"}`;
     const { error } = await supabase.storage.from("assets").upload(path, file, { contentType: file.type, upsert: false });
     setUploadingLogo(false);
-    if (error) { toast({ title: "Logo could not be uploaded", description: error.message, variant: "destructive" }); return; }
+    if (error) { toast({ title: frenchCopy("Logo could not be uploaded"), description: error.message, variant: "destructive" }); return; }
     setLogoUrl(supabase.storage.from("assets").getPublicUrl(path).data.publicUrl);
-    toast({ title: "Logo uploaded — save branding to apply it" });
+    toast({ title: frenchCopy("Logo uploaded — save branding to apply it") });
   };
 
   useEffect(() => {
@@ -167,7 +170,7 @@ export default function TradeStudioSettings() {
     if (!currentStudio || !inviteEmail.trim() || !user) return;
     const email = inviteEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast({ title: "Enter a valid email address", variant: "destructive" });
+      toast({ title: frenchCopy("Enter a valid email address"), variant: "destructive" });
       return;
     }
     setInviting(true);
@@ -185,7 +188,7 @@ export default function TradeStudioSettings() {
       setInviteEmail("");
       setInviteRole("editor");
     } catch (error) {
-      toast({ title: "Invite failed", description: error instanceof Error ? error.message : "Please try again", variant: "destructive" });
+      toast({ title: frenchCopy("Invite failed"), description: error instanceof Error ? error.message : "Please try again", variant: "destructive" });
     } finally {
       setInviting(false);
       await fetchData();
@@ -200,14 +203,14 @@ export default function TradeStudioSettings() {
     });
     if (error || data?.success !== true) throw new Error("Invitation saved, but its email could not be queued. Use Resend invite to retry.");
     inviteAttempts.current.delete(inviteId);
-    toast({ title: "Invitation email queued", description: `Your studio invitation is on its way to ${email}.` });
+    toast({ title: frenchCopy("Invitation email queued"), description: `Your studio invitation is on its way to ${email}.` });
   };
 
   const handleResendInvite = async (invite: Invite) => {
     if (!isAdmin || !canResendInvitation(invite) || sendingInviteId) return;
     setSendingInviteId(invite.id);
     try { await sendInviteEmail(invite.id, invite.email); }
-    catch (error) { toast({ title: "Email not sent", description: error instanceof Error ? error.message : "Please retry", variant: "destructive" }); }
+    catch (error) { toast({ title: frenchCopy("Email not sent"), description: error instanceof Error ? error.message : "Please retry", variant: "destructive" }); }
     finally { setSendingInviteId(null); await fetchData(); }
   };
 
@@ -224,7 +227,7 @@ export default function TradeStudioSettings() {
       .update({ role: newRole })
       .eq("id", memberId);
     if (error) {
-      toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Update failed"), description: error.message, variant: "destructive" });
       return;
     }
     fetchData();
@@ -234,7 +237,7 @@ export default function TradeStudioSettings() {
     if (!confirm("Remove this member from the studio?")) return;
     const { error } = await supabase.from("studio_members").delete().eq("id", memberId);
     if (error) {
-      toast({ title: "Remove failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Remove failed"), description: error.message, variant: "destructive" });
       return;
     }
     fetchData();
@@ -243,7 +246,7 @@ export default function TradeStudioSettings() {
   const handleRevokeInvite = async (inviteId: string) => {
     const { error } = await supabase.from("studio_invites").delete().eq("id", inviteId);
     if (error) {
-      toast({ title: "Revoke failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Revoke failed"), description: error.message, variant: "destructive" });
       return;
     }
     fetchData();
@@ -254,18 +257,18 @@ export default function TradeStudioSettings() {
   const handleSaveBrand = async () => {
     if (!currentStudio || !isAdmin || savingBrand || uploadingLogo) return;
     if (!isStudioSetupComplete && (!hasRealStudioName(studioName) || !displayName.trim() || (projectFolderCount === 0 && !firstProjectName.trim() && !savedSetupProject.current))) {
-      toast({ title: "Finish your studio identity", description: "Add your studio name, display name and first project folder before saving. Your logo is optional.", variant: "destructive" });
+      toast({ title: frenchCopy("Finish your studio identity"), description: frenchCopy("Add your studio name, display name and first project folder before saving. Your logo is optional."), variant: "destructive" });
       return;
     }
     const value = Number(markup);
     if (!Number.isFinite(value) || value < 0 || value > 1000 || (logoUrl.trim() && !/^https:\/\//i.test(logoUrl.trim()))) {
-      toast({ title: "Enter a markup between 0 and 1000% and an HTTPS logo URL", variant: "destructive" });
+      toast({ title: frenchCopy("Enter a markup between 0 and 1000% and an HTTPS logo URL"), variant: "destructive" });
       return;
     }
     setSavingBrand(true);
     if (projectFolderCount === 0 && !savedSetupProject.current && user && firstProjectName.trim()) {
       const { data, error } = await supabase.from("projects").insert({ name: firstProjectName.trim(), studio_id: currentStudio.id, user_id: user.id, client_name: "", location: "" }).select("id").single();
-      if (error || !data) { setSavingBrand(false); toast({ title: "Project folder could not be saved", variant: "destructive" }); return; }
+      if (error || !data) { setSavingBrand(false); toast({ title: frenchCopy("Project folder could not be saved"), variant: "destructive" }); return; }
       savedSetupProject.current = data.id;
       window.dispatchEvent(new Event("trade-projects:changed"));
     }
@@ -280,11 +283,11 @@ export default function TradeStudioSettings() {
     };
     const { data: saved, error } = await supabase.from("studios").update(branding).eq("id", currentStudio.id).select("id").single();
     setSavingBrand(false);
-    if (error || !saved) { toast({ title: "Branding could not be saved", description: error?.message, variant: "destructive" }); return; }
+    if (error || !saved) { toast({ title: frenchCopy("Branding could not be saved"), description: error?.message, variant: "destructive" }); return; }
     await Promise.all([refreshStudios(), refreshStudioSetup()]);
     if (!isStudioSetupComplete && studioSetupComplete(branding, projectFolderCount || (savedSetupProject.current ? 1 : 0))) {
       felixToast.success("Your branded trade studio is officially unlocked!", { description: loadName() || DEFAULT_NAME, duration: 6000 });
-    } else toast({ title: "Studio branding saved" });
+    } else toast({ title: frenchCopy("Studio branding saved") });
   };
 
   const handleCreateStudio = async () => {
@@ -306,21 +309,19 @@ export default function TradeStudioSettings() {
     setNewStudioName("");
     setParams({});
     refreshStudios();
-    toast({ title: "Studio saved", description: `“${data.name}” was created and you are its owner.` });
+    toast({ title: frenchCopy("Studio saved"), description: `“${data.name}” was created and you are its owner.` });
   };
 
   if (!currentStudio) {
     return (
       <div className="max-w-3xl mx-auto py-12 text-center">
         <Building2 className="h-10 w-10 mx-auto text-muted-foreground mb-4" />
-        <h1 className="text-2xl font-display mb-2">No studio yet</h1>
+        <h1 className="text-2xl font-display mb-2"><FrenchText text={"No studio yet"} /></h1>
         <p className="text-muted-foreground mb-6">
-          Create your first studio to start collaborating with your team.
-        </p>
+          <FrenchText text={"Create your first studio to start collaborating with your team."} /></p>
         <div className="mb-6 text-left"><PendingInvitesBanner /></div>
         <Button onClick={() => setNewStudioOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Create studio
-        </Button>
+          <Plus className="h-4 w-4 mr-2" /> <FrenchText text={" Create studio"} /></Button>
         <CreateStudioDialog
           open={newStudioOpen}
           onOpenChange={setNewStudioOpen}
@@ -336,8 +337,8 @@ export default function TradeStudioSettings() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-display tracking-tight">Studio Settings</h1>
-        <p className="text-muted-foreground">Manage your studio, members, and invitations.</p>
+        <h1 className="text-3xl font-display tracking-tight"><FrenchText text={"Studio Settings"} /></h1>
+        <p className="text-muted-foreground"><FrenchText text={"Manage your studio, members, and invitations."} /></p>
       </div>
 
       <PendingInvitesBanner />
@@ -346,12 +347,11 @@ export default function TradeStudioSettings() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Building2 className="h-5 w-5" /> Studio details
-          </CardTitle>
+            <Building2 className="h-5 w-5" /> <FrenchText text={" Studio details"} /></CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="studio-name">Studio name</Label>
+            <Label htmlFor="studio-name"><FrenchText text={"Studio name"} /></Label>
             <div className="flex gap-2 mt-1.5">
               <Input
                 id="studio-name"
@@ -360,44 +360,44 @@ export default function TradeStudioSettings() {
                 disabled={!isAdmin}
               />
               <Button onClick={handleSaveName} disabled={!isAdmin || savingBrand || uploadingLogo}>
-                {savingBrand ? "Saving…" : "Save"}
+                {savingBrand ? frenchCopy("Saving…") : frenchCopy("Save")}
               </Button>
             </div>
           </div>
           <div className="text-xs text-muted-foreground">
-            Your role: <Badge variant="secondary" className="ml-1">{currentStudio.role}</Badge>
+            <FrenchText text={"Your role: "} /><Badge variant="secondary" className="ml-1">{currentStudio.role}</Badge>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg">Client-facing identity</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg"><FrenchText text={"Client-facing identity"} /></CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="border-b border-border pb-4"><StudioBrand studio={{ name: studioName, display_name: displayName, logo_url: logoUrl, primary_brand_font: brandFont }} /></div>
-          <div><Label htmlFor="display-name">Display name</Label><Input id="display-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={studioName} disabled={!isAdmin} /></div>
-          <div><Label htmlFor="brand-logo">Logo URL</Label><Input id="brand-logo" type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://…" disabled={!isAdmin} /></div>
-          <div className="flex flex-wrap items-center gap-3"><Label htmlFor="brand-logo-file" className="cursor-pointer"><span className="inline-flex h-9 items-center rounded-md border border-input px-3 text-sm">{uploadingLogo ? "Uploading…" : "Upload logo (PNG or JPEG)"}</span></Label><input id="brand-logo-file" type="file" accept="image/png,image/jpeg" className="sr-only" disabled={!isAdmin || uploadingLogo} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void uploadLogo(f); }} />{logoUrl && isAdmin && <Button type="button" variant="ghost" size="sm" onClick={() => setLogoUrl("")}>Remove logo</Button>}</div>
-          <div><Label htmlFor="brand-font">Brand typeface</Label><Select value={brandFont} onValueChange={setBrandFont} disabled={!isAdmin}><SelectTrigger id="brand-font"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="editorial">Editorial</SelectItem><SelectItem value="modern">Modern</SelectItem><SelectItem value="classic">Classic</SelectItem></SelectContent></Select></div>
+          <div><Label htmlFor="display-name"><FrenchText text={"Display name"} /></Label><Input id="display-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={studioName} disabled={!isAdmin} /></div>
+          <div><Label htmlFor="brand-logo"><FrenchText text={"Logo URL"} /></Label><Input id="brand-logo" type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://…" disabled={!isAdmin} /></div>
+          <div className="flex flex-wrap items-center gap-3"><Label htmlFor="brand-logo-file" className="cursor-pointer"><span className="inline-flex h-9 items-center rounded-md border border-input px-3 text-sm">{uploadingLogo ? frenchCopy("Uploading…") : frenchCopy("Upload logo (PNG or JPEG)")}</span></Label><input id="brand-logo-file" type="file" accept="image/png,image/jpeg" className="sr-only" disabled={!isAdmin || uploadingLogo} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void uploadLogo(f); }} />{logoUrl && isAdmin && <Button type="button" variant="ghost" size="sm" onClick={() => setLogoUrl("")}><FrenchText text={"Remove logo"} /></Button>}</div>
+          <div><Label htmlFor="brand-font"><FrenchText text={"Brand typeface"} /></Label><Select value={brandFont} onValueChange={setBrandFont} disabled={!isAdmin}><SelectTrigger id="brand-font"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="editorial"><FrenchText text={"Editorial"} /></SelectItem><SelectItem value="modern"><FrenchText text={"Modern"} /></SelectItem><SelectItem value="classic"><FrenchText text={"Classic"} /></SelectItem></SelectContent></Select></div>
           <fieldset className="space-y-3 border-t border-border pt-4">
-            <legend className="text-sm font-medium">Client PDF cover</legend>
-            <div className="flex flex-wrap gap-4">{([["background", "Background"], ["accent", "Accent"], ["text", "Title text"]] as const).map(([k, label]) => <div key={k} className="space-y-1"><Label htmlFor={`cover-${k}`}>{label}</Label><div className="flex items-center gap-2"><input id={`cover-${k}`} type="color" value={coverTheme[k]} disabled={!isAdmin} onChange={e => setCoverTheme(t => ({ ...t, [k]: e.target.value.toUpperCase() }))} className="h-9 w-12 cursor-pointer rounded border border-input bg-background" /><span className="font-mono text-xs text-muted-foreground">{coverTheme[k]}</span></div></div>)}<Button type="button" variant="ghost" size="sm" className="self-end" disabled={!isAdmin} onClick={() => setCoverTheme(DEFAULT_COVER_THEME)}>Reset</Button></div>
-            {contrastRatio(coverTheme.background, coverTheme.text) < 4.5 && <p role="alert" className="text-xs text-destructive">Title text may be hard to read on this background.</p>}
+            <legend className="text-sm font-medium"><FrenchText text={"Client PDF cover"} /></legend>
+            <div className="flex flex-wrap gap-4">{([["background", "Background"], ["accent", "Accent"], ["text", "Title text"]] as const).map(([k, label]) => <div key={k} className="space-y-1"><Label htmlFor={`cover-${k}`}>{label}</Label><div className="flex items-center gap-2"><input id={`cover-${k}`} type="color" value={coverTheme[k]} disabled={!isAdmin} onChange={e => setCoverTheme(t => ({ ...t, [k]: e.target.value.toUpperCase() }))} className="h-9 w-12 cursor-pointer rounded border border-input bg-background" /><span className="font-mono text-xs text-muted-foreground">{coverTheme[k]}</span></div></div>)}<Button type="button" variant="ghost" size="sm" className="self-end" disabled={!isAdmin} onClick={() => setCoverTheme(DEFAULT_COVER_THEME)}><FrenchText text={"Reset"} /></Button></div>
+            {contrastRatio(coverTheme.background, coverTheme.text) < 4.5 && <p role="alert" className="text-xs text-destructive"><FrenchText text={"Title text may be hard to read on this background."} /></p>}
             <CoverPreview theme={coverTheme} typeface={brandFont} logoUrl={logoUrl} studioName={displayName || studioName} />
             <BrandedPdfPreview theme={coverTheme} typeface={brandFont} logoUrl={logoUrl} studioName={displayName || studioName} />
           </fieldset>
-          <div><Label htmlFor="default-markup">Default project markup (%)</Label><Input id="default-markup" type="number" min="0" max="1000" step="0.01" value={markup} onChange={(e) => setMarkup(e.target.value)} disabled={!isAdmin} /></div>
+          <div><Label htmlFor="default-markup"><FrenchText text={"Default project markup (%)"} /></Label><Input id="default-markup" type="number" min="0" max="1000" step="0.01" value={markup} onChange={(e) => setMarkup(e.target.value)} disabled={!isAdmin} /></div>
           <div>
-            <Label htmlFor="pdf-locale">Proforma date &amp; number locale</Label>
+            <Label htmlFor="pdf-locale"><FrenchText text={"Proforma date & number locale"} /></Label>
             <Select value={pdfLocale} onValueChange={(value) => setPdfLocale(value as PdfLocalePreset)} disabled={!isAdmin}>
               <SelectTrigger id="pdf-locale"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {PDF_LOCALE_PRESETS.map((preset) => <SelectItem key={preset} value={preset}>{PDF_LOCALE_LABELS[preset]}</SelectItem>)}
               </SelectContent>
             </Select>
-            <p className="mt-1 text-xs text-muted-foreground">All PDF currency values retain two decimal places.</p>
+            <p className="mt-1 text-xs text-muted-foreground"><FrenchText text={"All PDF currency values retain two decimal places."} /></p>
           </div>
-          {!isStudioSetupComplete && projectFolderCount === 0 && <div><Label htmlFor="setup-first-project">Name your first project folder</Label><Input id="setup-first-project" value={firstProjectName} onChange={e => setFirstProjectName(e.target.value)} disabled={!isAdmin || savingBrand} /></div>}
-          {isAdmin && <Button onClick={handleSaveBrand} disabled={savingBrand || uploadingLogo}>{savingBrand ? "Saving…" : "Save branding"}</Button>}
+          {!isStudioSetupComplete && projectFolderCount === 0 && <div><Label htmlFor="setup-first-project"><FrenchText text={"Name your first project folder"} /></Label><Input id="setup-first-project" value={firstProjectName} onChange={e => setFirstProjectName(e.target.value)} disabled={!isAdmin || savingBrand} /></div>}
+          {isAdmin && <Button onClick={handleSaveBrand} disabled={savingBrand || uploadingLogo}>{savingBrand ? frenchCopy("Saving…") : frenchCopy("Save branding")}</Button>}
         </CardContent>
       </Card>
 
@@ -405,12 +405,12 @@ export default function TradeStudioSettings() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Users className="h-5 w-5" /> Members ({members.length})
+            <Users className="h-5 w-5" /> <FrenchText text={" Members ("} />{members.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
           ) : (
             <div className="divide-y">
               {members.map((m) => {
@@ -424,7 +424,7 @@ export default function TradeStudioSettings() {
                   <div key={m.id} className="py-3 flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <div className="font-medium truncate">
-                        {displayName} {isCurrentUser && <span className="text-xs text-muted-foreground">(you)</span>}
+                        {displayName} {isCurrentUser && <span className="text-xs text-muted-foreground"><FrenchText text={"(you)"} /></span>}
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{m.profile?.email}</div>
                     </div>
@@ -435,9 +435,9 @@ export default function TradeStudioSettings() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="admin">Admin</SelectItem>
-                            <SelectItem value="editor">Editor</SelectItem>
-                            <SelectItem value="viewer">Viewer</SelectItem>
+                            <SelectItem value="admin"><FrenchText text={"Admin"} /></SelectItem>
+                            <SelectItem value="editor"><FrenchText text={"Editor"} /></SelectItem>
+                            <SelectItem value="viewer"><FrenchText text={"Viewer"} /></SelectItem>
                           </SelectContent>
                         </Select>
                       ) : (
@@ -462,14 +462,13 @@ export default function TradeStudioSettings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <UserPlus className="h-5 w-5" /> Invite a teammate
-            </CardTitle>
+              <UserPlus className="h-5 w-5" /> <FrenchText text={" Invite a teammate"} /></CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-col sm:flex-row gap-2">
               <Input
                 type="email"
-                placeholder="teammate@studio.com"
+                placeholder={frenchCopy("teammate@studio.com")}
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 className="flex-1"
@@ -479,19 +478,17 @@ export default function TradeStudioSettings() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="editor">Editor</SelectItem>
-                  <SelectItem value="viewer">Viewer</SelectItem>
+                  <SelectItem value="admin"><FrenchText text={"Admin"} /></SelectItem>
+                  <SelectItem value="editor"><FrenchText text={"Editor"} /></SelectItem>
+                  <SelectItem value="viewer"><FrenchText text={"Viewer"} /></SelectItem>
                 </SelectContent>
               </Select>
               <Button onClick={handleInvite} disabled={inviting || !inviteEmail.trim()}>
                 <Mail className="h-4 w-4 mr-2" />
-                Send invite
-              </Button>
+                <FrenchText text={"Send invite"} /></Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              {ROLE_DESC[inviteRole]}. They'll receive an email and can accept the invitation after signing in.
-            </p>
+              {ROLE_DESC[inviteRole]}<FrenchText text={". They'll receive an email and can accept the invitation after signing in."} /></p>
 
             <StudioInvitationList invites={invites} loading={loading} failed={invitesFailed} sendingId={sendingInviteId} disabled={inviting} onRefresh={() => void fetchData()} onResend={invite => void handleResendInvite(invite)} onCopy={invite => void handleCopyInvite(invite)} onRevoke={id => void handleRevokeInvite(id)} />
           </CardContent>
@@ -507,12 +504,11 @@ export default function TradeStudioSettings() {
       {/* Create new studio */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Need another studio?</CardTitle>
+          <CardTitle className="text-lg"><FrenchText text={"Need another studio?"} /></CardTitle>
         </CardHeader>
         <CardContent>
           <Button variant="outline" onClick={() => setNewStudioOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Create new studio
-          </Button>
+            <Plus className="h-4 w-4 mr-2" /> <FrenchText text={" Create new studio"} /></Button>
         </CardContent>
       </Card>
 
@@ -543,29 +539,29 @@ function CreateStudioDialog({
   onSubmit: () => void;
   creating: boolean;
 }) {
+  const frenchCopy = useFrenchCopy();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create a studio</DialogTitle>
+          <DialogTitle><FrenchText text={"Create a studio"} /></DialogTitle>
         </DialogHeader>
         <div className="space-y-2">
-          <Label htmlFor="new-studio-name">Studio name</Label>
+          <Label htmlFor="new-studio-name"><FrenchText text={"Studio name"} /></Label>
           <Input
             id="new-studio-name"
-            placeholder="e.g. Atelier Lumière"
+            placeholder={frenchCopy("e.g. Atelier Lumière")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoFocus
           />
           <p className="text-xs text-muted-foreground">
-            You'll be the Owner. You can rename, invite teammates, and assign per-project roles later.
-          </p>
+            <FrenchText text={"You'll be the Owner. You can rename, invite teammates, and assign per-project roles later."} /></p>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}><FrenchText text={"Cancel"} /></Button>
           <Button onClick={onSubmit} disabled={!name.trim() || creating}>
-            {creating ? "Creating…" : "Create studio"}
+            {creating ? frenchCopy("Creating…") : frenchCopy("Create studio")}
           </Button>
         </DialogFooter>
       </DialogContent>

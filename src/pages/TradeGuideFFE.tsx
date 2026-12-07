@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Link, useParams, Navigate } from "@/lib/router-compat";
 import {
   ArrowLeft,
@@ -14,6 +15,7 @@ const PDF_URL = "/guides/studio-ffe-schedule.pdf";
 const SLUG = "ffe-schedule";
 
 export default function TradeGuideFFE() {
+  const frenchCopy = useFrenchCopy();
   const { slug } = useParams();
   if (slug && slug !== SLUG) return <Navigate to="/trade/guides" replace />;
 
@@ -31,19 +33,13 @@ export default function TradeGuideFFE() {
           }
           className="inline-flex items-center gap-1 font-body text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-3 w-3" aria-hidden="true" /> All guides
-        </Link>
+          <ArrowLeft className="h-3 w-3" aria-hidden="true" /> <FrenchText text={" All guides"} /></Link>
         <p className="font-body text-[10px] uppercase tracking-[0.2em] text-primary">
-          Specification essentials · v1.0
-        </p>
+          <FrenchText text={"Specification essentials · v1.0"} /></p>
         <h1 className="font-display text-3xl md:text-4xl text-foreground tracking-wide leading-tight">
-          Building an FF&amp;E Schedule
-        </h1>
+          <FrenchText text={"Building an FF&E Schedule"} /></h1>
         <p className="font-body text-base text-muted-foreground">
-          How project picks, quotes and tearsheets aggregate into a single
-          procurement-ready Furniture, Fixtures &amp; Equipment schedule — and how to
-          export, share and revise it across your studio.
-        </p>
+          <FrenchText text={"How project picks, quotes and tearsheets aggregate into a single procurement-ready Furniture, Fixtures & Equipment schedule — and how to export, share and revise it across your studio."} /></p>
         <a
           href={PDF_URL}
           download
@@ -51,17 +47,12 @@ export default function TradeGuideFFE() {
           className="inline-flex items-center gap-2 rounded-md border border-border bg-foreground px-4 py-2 font-body text-xs uppercase tracking-wider text-background hover:bg-foreground/90 transition-colors"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          Download PDF
-        </a>
+          <FrenchText text={"Download PDF"} /></a>
       </header>
 
-      <Section eyebrow="01" title="What an FF&E Schedule is" icon={FileSpreadsheet}>
+      <Section eyebrow="01" title={frenchCopy("What an FF&E Schedule is")} icon={FileSpreadsheet}>
         <p>
-          The FF&amp;E Schedule (<Link to="/trade/ffe-schedule" className="underline underline-offset-2 hover:text-primary">/trade/ffe-schedule</Link>)
-          is your project's single procurement source of truth. It auto-aggregates every
-          item that has been added to a quote, a project folder, or a tearsheet under the
-          active project — grouped by room and brand, costed at trade prices.
-        </p>
+          <FrenchText text={"The FF&E Schedule ("} /><Link to="/trade/ffe-schedule" className="underline underline-offset-2 hover:text-primary"><FrenchText text={"/trade/ffe-schedule"} /></Link><FrenchText text={") is your project's single procurement source of truth. It auto-aggregates every item that has been added to a quote, a project folder, or a tearsheet under the active project — grouped by room and brand, costed at trade prices."} /></p>
         <DefList
           items={[
             ["Source of truth", "Pulls live from quote line items and project folder items. Edit upstream and the schedule reflects it on next load."],
@@ -70,39 +61,25 @@ export default function TradeGuideFFE() {
             ["Status", "Each line carries an order status (Spec'd, Quoted, Approved, Ordered, Delivered) inherited from the related quote/order timeline."],
           ]}
         />
-        <Callout title="Why this matters">
-          A single, always-current schedule replaces ad-hoc spreadsheets. Procurement,
-          designers, and accounts work from the same numbers without copy-paste drift.
-        </Callout>
+        <Callout title={frenchCopy("Why this matters")}>
+          <FrenchText text={"A single, always-current schedule replaces ad-hoc spreadsheets. Procurement, designers, and accounts work from the same numbers without copy-paste drift."} /></Callout>
       </Section>
 
-      <Section eyebrow="02" title="How items get onto the schedule" icon={Workflow}>
-        <Subsection title="A. From a Quote">
-          Any item added to a draft or submitted quote attached to the active project
-          appears in the schedule under its assigned room. Change the quantity in the
-          quote and the schedule total updates.
-        </Subsection>
-        <Subsection title="B. From a Project Folder">
-          Items in a project folder (Boards) are listed even before they are quoted, so
-          you can plan procurement scope. Once the same item is added to a quote, the
-          schedule line is consolidated rather than duplicated.
-        </Subsection>
-        <Subsection title="C. From a Tearsheet">
-          Tearsheet picks are surfaced as candidates. Promote them to a quote in one
-          click to convert them into priced schedule lines.
-        </Subsection>
-        <Callout title="Avoiding double-counting">
-          The same product appearing in multiple sources for the same project is shown
-          once. Quantity defaults to the maximum across sources; override per-room as
-          needed before issuing the schedule.
-        </Callout>
+      <Section eyebrow="02" title={frenchCopy("How items get onto the schedule")} icon={Workflow}>
+        <Subsection title={frenchCopy("A. From a Quote")}>
+          <FrenchText text={"Any item added to a draft or submitted quote attached to the active project appears in the schedule under its assigned room. Change the quantity in the quote and the schedule total updates."} /></Subsection>
+        <Subsection title={frenchCopy("B. From a Project Folder")}>
+          <FrenchText text={"Items in a project folder (Boards) are listed even before they are quoted, so you can plan procurement scope. Once the same item is added to a quote, the schedule line is consolidated rather than duplicated."} /></Subsection>
+        <Subsection title={frenchCopy("C. From a Tearsheet")}>
+          <FrenchText text={"Tearsheet picks are surfaced as candidates. Promote them to a quote in one click to convert them into priced schedule lines."} /></Subsection>
+        <Callout title={frenchCopy("Avoiding double-counting")}>
+          <FrenchText text={"The same product appearing in multiple sources for the same project is shown once. Quantity defaults to the maximum across sources; override per-room as needed before issuing the schedule."} /></Callout>
       </Section>
 
-      <Section eyebrow="03" title="Rooms, codes and tags" icon={Tags}>
+      <Section eyebrow="03" title={frenchCopy("Rooms, codes and tags")} icon={Tags}>
         <p>
-          Specifiers think in <strong>rooms</strong>; procurement thinks in{" "}
-          <strong>codes</strong>. The schedule supports both.
-        </p>
+          <FrenchText text={"Specifiers think in "} /><strong><FrenchText text={"rooms"} /></strong><FrenchText text={"; procurement thinks in"} />{" "}
+          <strong><FrenchText text={"codes"} /></strong><FrenchText text={". The schedule supports both."} /></p>
         <DefList
           items={[
             ["Room", "Free-text label set on the quote/board item (e.g. \"Master Bedroom\", \"Lobby\")."],
@@ -113,28 +90,19 @@ export default function TradeGuideFFE() {
         />
       </Section>
 
-      <Section eyebrow="04" title="Reviewing & exporting" icon={ListChecks}>
-        <Subsection title="A. Review checklist">
-          Before sending to a client or supplier, walk the four columns:
-          <span className="block mt-2"><em>Quantities</em> · <em>Lead times</em> · <em>Trade price</em> · <em>Status</em>.</span>
-          Anything missing is highlighted in muted red — fix upstream in the quote or
-          board item.
-        </Subsection>
-        <Subsection title="B. PDF export">
-          The PDF mirrors the on-screen grouping with a cover sheet (project, designer,
-          revision date) and per-room subtotals. Use this for client sign-off.
-        </Subsection>
-        <Subsection title="C. CSV export">
-          For procurement systems / accounts, the CSV preserves codes, tags, supplier
-          contact, and unit/extended trade price.
-        </Subsection>
-        <Subsection title="D. Revisions">
-          Each export stamps a revision letter (Rev A, Rev B…) into the filename. Keep
-          the previous PDF on file when re-issuing — the schedule itself is always live.
-        </Subsection>
+      <Section eyebrow="04" title={frenchCopy("Reviewing & exporting")} icon={ListChecks}>
+        <Subsection title={frenchCopy("A. Review checklist")}>
+          <FrenchText text={"Before sending to a client or supplier, walk the four columns:"} /><span className="block mt-2"><em><FrenchText text={"Quantities"} /></em> · <em><FrenchText text={"Lead times"} /></em> · <em><FrenchText text={"Trade price"} /></em> · <em><FrenchText text={"Status"} /></em>.</span>
+          <FrenchText text={"Anything missing is highlighted in muted red — fix upstream in the quote or board item."} /></Subsection>
+        <Subsection title={frenchCopy("B. PDF export")}>
+          <FrenchText text={"The PDF mirrors the on-screen grouping with a cover sheet (project, designer, revision date) and per-room subtotals. Use this for client sign-off."} /></Subsection>
+        <Subsection title={frenchCopy("C. CSV export")}>
+          <FrenchText text={"For procurement systems / accounts, the CSV preserves codes, tags, supplier contact, and unit/extended trade price."} /></Subsection>
+        <Subsection title={frenchCopy("D. Revisions")}>
+          <FrenchText text={"Each export stamps a revision letter (Rev A, Rev B…) into the filename. Keep the previous PDF on file when re-issuing — the schedule itself is always live."} /></Subsection>
       </Section>
 
-      <Section eyebrow="05" title="Studio workflow patterns" icon={Layers}>
+      <Section eyebrow="05" title={frenchCopy("Studio workflow patterns")} icon={Layers}>
         <DefList
           items={[
             ["Specifier → Procurement hand-off", "Set the project filter, open /trade/ffe-schedule, export PDF Rev A. Procurement works from the same URL — no file emailing."],
@@ -143,17 +111,14 @@ export default function TradeGuideFFE() {
             ["Multi-designer projects", "Layer the designer filter for atelier-by-atelier reviews; clear it before exporting the master schedule."],
           ]}
         />
-        <Callout title="Tip">
-          Bookmark the filtered URL{" "}
-          <code className="text-xs">/trade/ffe-schedule?project=&lt;id&gt;</code>{" "}
-          per project — every team member opens the right schedule on first click.
-        </Callout>
+        <Callout title={frenchCopy("Tip")}>
+          <FrenchText text={"Bookmark the filtered URL"} />{" "}
+          <code className="text-xs"><FrenchText text={"/trade/ffe-schedule?project=<id>"} /></code>{" "}
+          <FrenchText text={"per project — every team member opens the right schedule on first click."} /></Callout>
       </Section>
 
       <p className="font-body text-xs italic text-muted-foreground border-t border-border pt-6">
-        Want a tailored FF&amp;E template for your studio's procurement system? Reach
-        out to your Maison Affluency contact — we'll align the export to your headers.
-      </p>
+        <FrenchText text={"Want a tailored FF&E template for your studio's procurement system? Reach out to your Maison Affluency contact — we'll align the export to your headers."} /></p>
     </article>
   );
 }

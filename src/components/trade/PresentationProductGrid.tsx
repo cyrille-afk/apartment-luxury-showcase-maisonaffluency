@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Package, FileDown } from "lucide-react";
 import { buildSpecSheetUrl } from "@/lib/specSheetUrl";
 
@@ -20,11 +21,12 @@ interface Props {
 
 /** Trade Gallery–style grid card for use inside the presentation viewer (max 2 per page) */
 export default function PresentationProductGrid({ products, roomSection }: Props) {
+  const frenchCopy = useFrenchCopy();
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-8">
       {roomSection && (
         <div className="text-center mb-6">
-          <span className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground/60">Room Section</span>
+          <span className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground/60"><FrenchText text={"Room Section"} /></span>
           <h3 className="font-display text-lg text-foreground mt-1">{roomSection}</h3>
         </div>
       )}
@@ -45,7 +47,7 @@ export default function PresentationProductGrid({ products, roomSection }: Props
                   target="_blank"
                   rel="noopener noreferrer"
                   className="absolute bottom-2 right-2 p-2 bg-[hsl(var(--pdf-red))]/80 rounded-md text-white hover:bg-[hsl(var(--pdf-red))] transition-colors opacity-0 group-hover:opacity-100"
-                  title="Download spec sheet"
+                  title={frenchCopy("Download spec sheet")}
                 >
                   <FileDown className="h-3.5 w-3.5" />
                 </a>

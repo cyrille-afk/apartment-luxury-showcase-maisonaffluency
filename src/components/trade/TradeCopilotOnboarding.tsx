@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "@/lib/router-compat";
 import { Sparkles, Loader2, AlertCircle, Upload, ArrowLeft, ArrowRight, Check, FolderOpen } from "lucide-react";
@@ -39,6 +40,7 @@ function useOnboardingOpen() {
 }
 
 export default function TradeCopilotOnboarding() {
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const navigate = useNavigate();
   const { profile, user, refreshRoles } = useAuth();
@@ -149,13 +151,13 @@ export default function TradeCopilotOnboarding() {
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-background/70 backdrop-blur-lg px-6 py-6" role="dialog" aria-modal="true" aria-labelledby="onboarding-confirmation-title">
       <div className="w-full max-w-md max-h-full overflow-y-auto text-center">
         <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent"><Check className="h-6 w-6" /></div>
-        <p className="mb-4 font-body text-[10px] uppercase text-accent">Maison Affluency · {guideName}</p>
-        <h2 id="onboarding-confirmation-title" className="mb-5 font-display text-3xl text-foreground">Your studio is taking shape.</h2>
-        <p className="mb-6 font-body text-sm text-muted-foreground">Your first project folder has been created.</p>
+        <p className="mb-4 font-body text-[10px] uppercase text-accent"><FrenchText text={"Maison Affluency · "} />{guideName}</p>
+        <h2 id="onboarding-confirmation-title" className="mb-5 font-display text-3xl text-foreground"><FrenchText text={"Your studio is taking shape."} /></h2>
+        <p className="mb-6 font-body text-sm text-muted-foreground"><FrenchText text={"Your first project folder has been created."} /></p>
         <div className="mb-6 flex items-center gap-3 border-y border-border py-5 text-left"><FolderOpen className="h-6 w-6 shrink-0 text-accent" /><span className="break-words font-display text-xl text-foreground">{confirmation.name}</span></div>
         <div className="space-y-3">
-          <Button className="w-full" disabled={studioSetupLoading || !isStudioSetupComplete} onClick={() => { const projectId = confirmation.id; dismissConfirmation(); navigate(`/trade/projects/${encodeURIComponent(projectId)}`); }}><FolderOpen className="mr-2 h-4 w-4" />Open project folder<ArrowRight className="ml-2 h-4 w-4" /></Button>
-          {!isStudioSetupComplete && <p className="font-body text-xs text-muted-foreground">Save your studio identity to unlock your project.</p>}
+          <Button className="w-full" disabled={studioSetupLoading || !isStudioSetupComplete} onClick={() => { const projectId = confirmation.id; dismissConfirmation(); navigate(`/trade/projects/${encodeURIComponent(projectId)}`); }}><FolderOpen className="mr-2 h-4 w-4" /><FrenchText text={"Open project folder"} /><ArrowRight className="ml-2 h-4 w-4" /></Button>
+          {!isStudioSetupComplete && <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Save your studio identity to unlock your project."} /></p>}
           <Button className="w-full" variant="outline" onClick={() => {
             if (isStudioSetupComplete) dismissConfirmation();
             else {
@@ -163,7 +165,7 @@ export default function TradeCopilotOnboarding() {
               if (confirmationKey) sessionStorage.setItem(confirmationKey, JSON.stringify({ ...confirmation, finishingStudio: true }));
             }
             navigate(STUDIO_SETUP_PATH, { replace: true });
-          }}>{isStudioSetupComplete ? "Stay in Studio Settings" : "Complete Studio Setup"}</Button>
+          }}>{isStudioSetupComplete ? frenchCopy("Stay in Studio Settings") : frenchCopy("Complete Studio Setup")}</Button>
         </div>
       </div>
     </div>
@@ -174,32 +176,32 @@ export default function TradeCopilotOnboarding() {
     <div id={OVERLAY_ID} className="fixed inset-0 z-[140] flex items-center justify-center bg-background/70 backdrop-blur-lg px-6 py-6" role="dialog" aria-modal="true" aria-labelledby="copilot-welcome-title">
       <div className="w-full max-w-md max-h-full overflow-y-auto text-center">
         <div className="mb-5 inline-flex items-center justify-center w-12 h-12 rounded-full bg-accent/10 text-accent"><Sparkles className="w-6 h-6" /></div>
-        <p className="font-body text-[10px] uppercase tracking-[0.25em] text-accent mb-4">Maison Affluency Trade Portal · {step} / 4</p>
+        <p className="font-body text-[10px] uppercase tracking-[0.25em] text-accent mb-4"><FrenchText text={"Maison Affluency Trade Portal · "} />{step} / 4</p>
         <h2 id="copilot-welcome-title" className="font-display text-2xl md:text-3xl text-foreground leading-snug mb-5 break-words">{titles[step - 1]}</h2>
         {step === 1 && <>
-          <p className="font-body text-sm text-muted-foreground leading-relaxed mb-6">I’m {DEFAULT_NAME}, your digital studio assistant. Welcome to your workspace.</p>
-          <div className="text-left mb-6"><Label htmlFor="copilot-nickname">Copilot name</Label><Input id="copilot-nickname" className="mt-2" value={nickname} onChange={e => setNickname(sanitizeName(e.target.value))} maxLength={32} placeholder={DEFAULT_NAME} /></div>
+          <p className="font-body text-sm text-muted-foreground leading-relaxed mb-6">I’m {DEFAULT_NAME}<FrenchText text={", your digital studio assistant. Welcome to your workspace."} /></p>
+          <div className="text-left mb-6"><Label htmlFor="copilot-nickname"><FrenchText text={"Copilot name"} /></Label><Input id="copilot-nickname" className="mt-2" value={nickname} onChange={e => setNickname(sanitizeName(e.target.value))} maxLength={32} placeholder={DEFAULT_NAME} /></div>
         </>}
-        {step === 2 && <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">Here is your tier progress. As a Silver Partner, you get a 10% discount, but you can track your journey to a 12% Gold tier right here on your dashboard.</p>}
+        {step === 2 && <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8"><FrenchText text={"Here is your tier progress. As a Silver Partner, you get a 10% discount, but you can track your journey to a 12% Gold tier right here on your dashboard."} /></p>}
         {step === 3 && <div className="text-left space-y-5 mb-8">
-          <div><Label htmlFor="onboarding-studio-name">Studio Name</Label><Input id="onboarding-studio-name" className="mt-2" value={studioName} onChange={e => { studioDirty.current = true; setStudioName(e.target.value); setSaveError(null); }} maxLength={200} required /></div>
-          <div><Label>Studio logo</Label><div className="mt-2 flex flex-wrap items-center gap-3">
-            {(logoPreview || currentStudio?.logo_url) && <img src={logoPreview || currentStudio?.logo_url || ""} alt="Studio logo preview" className="h-14 max-w-40 object-contain" />}
-            <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}><Upload className="h-4 w-4 mr-2" />Upload Logo</Button>
-            {logo && <Button type="button" variant="ghost" onClick={() => setLogo(null)}>Remove</Button>}
-          </div><input ref={fileInput} aria-label="Upload Logo" type="file" accept="image/png,image/jpeg" className="sr-only" onChange={e => {
+          <div><Label htmlFor="onboarding-studio-name"><FrenchText text={"Studio Name"} /></Label><Input id="onboarding-studio-name" className="mt-2" value={studioName} onChange={e => { studioDirty.current = true; setStudioName(e.target.value); setSaveError(null); }} maxLength={200} required /></div>
+          <div><Label><FrenchText text={"Studio logo"} /></Label><div className="mt-2 flex flex-wrap items-center gap-3">
+            {(logoPreview || currentStudio?.logo_url) && <img src={logoPreview || currentStudio?.logo_url || ""} alt={frenchCopy("Studio logo preview")} className="h-14 max-w-40 object-contain" />}
+            <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}><Upload className="h-4 w-4 mr-2" /><FrenchText text={"Upload Logo"} /></Button>
+            {logo && <Button type="button" variant="ghost" onClick={() => setLogo(null)}><FrenchText text={"Remove"} /></Button>}
+          </div><input ref={fileInput} aria-label={frenchCopy("Upload Logo")} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={e => {
             const file = e.target.files?.[0]; e.target.value = "";
             if (!file) return;
             if (!/^image\/(png|jpeg)$/.test(file.type) || file.size > 2 * 1024 * 1024) { setSaveError("Use a PNG or JPEG logo under 2 MB."); return; }
             setSaveError(null); setLogo(file);
           }} /></div>
         </div>}
-        {step === 4 && <div className="text-left mb-8"><Label htmlFor="onboarding-project-name">Name your first project folder (e.g., Hamptons Project or Singapore GCB Workflow)</Label><Input id="onboarding-project-name" className="mt-3" value={projectName} onChange={e => { setProjectName(e.target.value); setSaveError(null); }} maxLength={200} disabled={busy} required /></div>}
+        {step === 4 && <div className="text-left mb-8"><Label htmlFor="onboarding-project-name"><FrenchText text={"Name your first project folder (e.g., Hamptons Project or Singapore GCB Workflow)"} /></Label><Input id="onboarding-project-name" className="mt-3" value={projectName} onChange={e => { setProjectName(e.target.value); setSaveError(null); }} maxLength={200} disabled={busy} required /></div>}
         {saveError && <div role="alert" className="mb-5 flex items-start gap-2 text-left border border-destructive/30 bg-destructive/5 px-4 py-3 rounded-sm text-xs text-destructive"><AlertCircle className="w-4 h-4 shrink-0" />{saveError}</div>}
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" disabled={busy || step === 1} onClick={() => { setSaveError(null); setStep(step - 1); }}><ArrowLeft className="w-4 h-4 mr-2" />Back</Button>
+          <Button variant="ghost" disabled={busy || step === 1} onClick={() => { setSaveError(null); setStep(step - 1); }}><ArrowLeft className="w-4 h-4 mr-2" /><FrenchText text={"Back"} /></Button>
           <Button disabled={busy || studioLoading || !canAdvanceOnboarding(step, studioName, projectName)} onClick={() => step === 4 ? void complete() : (setSaveError(null), setStep(step + 1))}>
-            {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving…</> : <>{step === 4 ? "Let’s Go" : "Next"}<ArrowRight className="w-4 h-4 ml-2" /></>}
+            {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /><FrenchText text={"Saving…"} /></> : <>{step === 4 ? frenchCopy("Let’s Go") : frenchCopy("Next")}<ArrowRight className="w-4 h-4 ml-2" /></>}
           </Button>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Upload, Loader2, CheckCircle2, FileSpreadsheet, Download } from "lucide-react";
@@ -158,6 +160,8 @@ async function exportCurrentProducts() {
 }
 
 export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: () => void; minimal?: boolean }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -176,7 +180,7 @@ export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: (
     reader.onload = () => {
       const parsed = parseCsv(reader.result as string);
       if (parsed.length === 0) {
-        toast({ title: "Invalid CSV", description: "Need product_name and at least one price column (trade_price or rrp_price).", variant: "destructive" });
+        toast({ title: frenchCopy("Invalid CSV"), description: frenchCopy("Need product_name and at least one price column (trade_price or rrp_price)."), variant: "destructive" });
         return;
       }
       setRows(parsed);
@@ -229,7 +233,7 @@ export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: (
 
     setResult({ matched, created, skipped });
     setImporting(false);
-    toast({ title: "Import complete", description: `${matched} updated, ${created} created, ${skipped.length} skipped` });
+    toast({ title: frenchCopy("Import complete"), description: `${matched} updated, ${created} created, ${skipped.length} skipped` });
     onComplete?.();
   };
 
@@ -242,30 +246,25 @@ export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: (
             onClick={() => fileRef.current?.click()}
             className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors"
           >
-            [↑] CSV IMPORT
-          </button>
+            <FrenchText text={"[↑] CSV IMPORT"} /></button>
           <button
             type="button"
             onClick={exportCurrentProducts}
             className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors"
           >
-            [↓] EXPORT SHEETS
-          </button>
+            <FrenchText text={"[↓] EXPORT SHEETS"} /></button>
         </div>
       ) : (
         <div className="flex items-center gap-1.5">
           <Button variant="outline" size="sm" className="gap-1.5 bg-white text-foreground border-white/60 hover:bg-white/90" onClick={() => fileRef.current?.click()}>
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            Import Prices (CSV)
-          </Button>
+            <FrenchText text={"Import Prices (CSV)"} /></Button>
           <Button variant="outline" size="sm" className="gap-1 bg-white/80 text-foreground border-white/60 hover:bg-white/90" onClick={exportCurrentProducts}>
             <Download className="h-3 w-3" />
-            Export Products
-          </Button>
+            <FrenchText text={"Export Products"} /></Button>
           <Button variant="outline" size="sm" className="gap-1 bg-white/80 text-foreground border-white/60 hover:bg-white/90" onClick={downloadTemplate}>
             <Download className="h-3 w-3" />
-            Template
-          </Button>
+            <FrenchText text={"Template"} /></Button>
         </div>
       )}
 
@@ -274,12 +273,11 @@ export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Import Prices</DialogTitle>
+            <DialogTitle><FrenchText text={"Import Prices"} /></DialogTitle>
             <DialogDescription>
-              {rows.length} product{rows.length !== 1 ? "s" : ""} found.
-              {hasTradeCol && hasRrpCol && " Both trade & RRP prices detected."}
-              {hasTradeCol && !hasRrpCol && " Trade prices detected (no RRP column)."}
-              {!hasTradeCol && hasRrpCol && " RRP prices detected (no trade price column)."}
+              {rows.length} <FrenchText text={" product"} />{rows.length !== 1 ? "s" : ""} <FrenchText text={" found."} />{hasTradeCol && hasRrpCol && frenchCopy(" Both trade & RRP prices detected.")}
+              {hasTradeCol && !hasRrpCol && frenchCopy(" Trade prices detected (no RRP column).")}
+              {!hasTradeCol && hasRrpCol && frenchCopy(" RRP prices detected (no trade price column).")}
             </DialogDescription>
           </DialogHeader>
 
@@ -287,10 +285,10 @@ export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: (
             <table className="w-full text-xs">
               <thead className="bg-muted/50 sticky top-0">
                 <tr>
-                  <th className="text-left p-2 font-body">Product</th>
-                  {hasTradeCol && <th className="text-right p-2 font-body">Trade</th>}
-                  {hasRrpCol && <th className="text-right p-2 font-body">RRP</th>}
-                  <th className="text-right p-2 font-body">Curr</th>
+                  <th className="text-left p-2 font-body"><FrenchText text={"Product"} /></th>
+                  {hasTradeCol && <th className="text-right p-2 font-body"><FrenchText text={"Trade"} /></th>}
+                  {hasRrpCol && <th className="text-right p-2 font-body"><FrenchText text={"RRP"} /></th>}
+                  <th className="text-right p-2 font-body"><FrenchText text={"Curr"} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -314,19 +312,19 @@ export default function CsvPriceImport({ onComplete, minimal }: { onComplete?: (
             <div className="flex items-start gap-2 p-3 rounded-md bg-muted/30 text-xs font-body">
               <CheckCircle2 className="h-4 w-4 text-accent shrink-0 mt-0.5" />
               <div>
-                <p><strong>{result.matched}</strong> updated, <strong>{result.created}</strong> created</p>
+                <p><strong>{result.matched}</strong> <FrenchText text={" updated, "} /><strong>{result.created}</strong> <FrenchText text={" created"} /></p>
                 {result.skipped.length > 0 && (
-                  <p className="text-muted-foreground mt-1">Skipped: {result.skipped.join(", ")}</p>
+                  <p className="text-muted-foreground mt-1"><FrenchText text={"Skipped: "} />{result.skipped.join(", ")}</p>
                 )}
               </div>
             </div>
           )}
 
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}><FrenchText text={"Cancel"} /></Button>
             <Button onClick={handleImport} disabled={importing || !!result}>
               {importing ? <DotCircleLoader size="sm" className="mr-1.5" /> : <Upload className="h-4 w-4 mr-1.5" />}
-              {importing ? "Importing…" : result ? "Done" : `Import ${rows.length} prices`}
+              {importing ? frenchCopy("Importing…") : result ? frenchCopy("Done") : frenchTemplate("Import __MA_VALUE_0__ prices", [rows.length])}
             </Button>
           </DialogFooter>
         </DialogContent>

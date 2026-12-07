@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { invokeWithAuthRetry } from "@/lib/invokeWithAuthRetry";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -145,7 +146,7 @@ export function BoardRecommendations() {
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-display text-2xl text-foreground flex items-center gap-3">
           <Sparkles className="h-4 w-4 text-primary" />
-          Suggested complements for{" "}
+          <FrenchText text={"Suggested complements for"} />{" "}
           <Link
             to={`/trade/projects/${projectId}`}
             className="not-italic text-primary hover:underline underline-offset-4"
@@ -158,14 +159,12 @@ export function BoardRecommendations() {
             to={`/trade/projects/${projectId}`}
             className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
           >
-            Open project
-          </Link>
+            <FrenchText text={"Open project"} /></Link>
           <Link
             to={`/trade/mood-boards?project=${projectId}`}
             className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
           >
-            Mood board
-          </Link>
+            <FrenchText text={"Mood board"} /></Link>
           <Button
             variant="ghost"
             size="sm"
@@ -174,8 +173,7 @@ export function BoardRecommendations() {
             className="text-xs text-muted-foreground"
           >
             <RefreshCw className={`h-3 w-3 mr-1 ${refreshing ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+            <FrenchText text={"Refresh"} /></Button>
         </div>
       </div>
 
@@ -196,8 +194,7 @@ export function BoardRecommendations() {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
-                  No image
-                </div>
+                  <FrenchText text={"No image"} /></div>
               )}
             </div>
             <div className="flex-1 min-w-0">
@@ -208,7 +205,7 @@ export function BoardRecommendations() {
               </p>
               {rec.anchors && rec.anchors.length > 0 && (
                 <p className="text-[10px] text-muted-foreground/80 mt-1.5 leading-tight">
-                  <span className="uppercase tracking-wider text-[9px] text-muted-foreground/60 mr-1">Why</span>
+                  <span className="uppercase tracking-wider text-[9px] text-muted-foreground/60 mr-1"><FrenchText text={"Why"} /></span>
                   {rec.anchors.slice(0, 3).map((a) => a.name).join(" · ")}
                 </p>
               )}

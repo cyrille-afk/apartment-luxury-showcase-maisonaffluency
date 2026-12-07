@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useLocation, useNavigate } from "@/lib/router-compat";
@@ -53,12 +55,14 @@ const SidebarCardSkeleton = () => (
 const SidebarFeedSkeleton = ({ count = 5 }: { count?: number }) => (
   <div className="flex flex-col gap-5" role="status" aria-busy="true" aria-live="polite" aria-label="Loading the collection">
     {Array.from({ length: count }).map((_, i) => <SidebarCardSkeleton key={i} />)}
-    <span className="sr-only">Loading the collection…</span>
+    <span className="sr-only"><FrenchText text={"Loading the collection…"} /></span>
   </div>
 );
 
 /** A catalogue view for a narrow, self-contained trade-concierge frame. */
 function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, profile } = useAuth();
   const { currentStudio, canEdit, loading: studioLoading } = useStudio();
   const { projects, loading: projectsLoading, refresh: refreshProjects } = useProjects({ activeOnly: true });
@@ -290,28 +294,28 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
   };
 
   return (
-    <div className="h-screen h-[100dvh] w-full max-w-[400px] min-w-0 flex flex-col overflow-hidden bg-[hsl(var(--trade-gallery-bg))] text-foreground" aria-label="Trade product sidebar">
+    <div className="h-screen h-[100dvh] w-full max-w-[400px] min-w-0 flex flex-col overflow-hidden bg-[hsl(var(--trade-gallery-bg))] text-foreground" aria-label={frenchCopy("Trade product sidebar")}>
       <Helmet><title>Trade Concierge Collection | Maison Affluency</title></Helmet>
       <header className="sticky top-0 z-10 shrink-0 border-t border-b border-border bg-[hsl(var(--trade-gallery-bg))] px-5 pt-5 pb-4">
-        <div className="font-display text-[21px] leading-none text-foreground">Maison Affluency</div>
-        <div className="mt-2 font-body text-[9px] uppercase text-muted-foreground">Trade Concierge</div>
+        <div className="font-display text-[21px] leading-none text-foreground"><FrenchText text={"Maison Affluency"} /></div>
+        <div className="mt-2 font-body text-[9px] uppercase text-muted-foreground"><FrenchText text={"Trade Concierge"} /></div>
         <div className="mt-6 flex items-center gap-3 border-b border-border pb-2.5">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
-            aria-label="Search trade products"
+            aria-label={frenchCopy("Search trade products")}
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search the collection"
+            placeholder={frenchCopy("Search the collection")}
             className="min-w-0 flex-1 border-0 bg-transparent p-0 font-body text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-0"
           />
           <Button
             variant="ghost"
             size="icon-sm"
             type="button"
-            aria-label="Filter by Category"
+            aria-label={frenchCopy("Filter by Category")}
             aria-expanded={filtersOpen}
-            title="Filter by Category"
+            title={frenchCopy("Filter by Category")}
             onClick={() => setFiltersOpen((open) => !open)}
             className="shrink-0 text-muted-foreground hover:text-foreground"
           >
@@ -320,14 +324,14 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
         </div>
         {filtersOpen && (
           <div className="pt-3">
-            <label htmlFor="chatgpt-trade-category" className="font-body text-[10px] uppercase text-muted-foreground">Filter by Category</label>
+            <label htmlFor="chatgpt-trade-category" className="font-body text-[10px] uppercase text-muted-foreground"><FrenchText text={"Filter by Category"} /></label>
             <select
               id="chatgpt-trade-category"
               value={category}
               onChange={(event) => { setCategory(event.target.value); setFiltersOpen(false); }}
               className="mt-1.5 w-full border-b border-border bg-transparent py-2 font-body text-sm text-foreground focus:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <option value="all">All Categories</option>
+              <option value="all"><FrenchText text={"All Categories"} /></option>
               {categories.map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
           </div>
@@ -343,12 +347,12 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
             collection) is available synchronously, so only show the skeleton when
             there is literally nothing to display yet. */}
         {showSkeleton ? <SidebarFeedSkeleton /> : products.length === 0 ? (
-          <p className="py-12 text-center font-body text-sm text-muted-foreground">No pieces found.</p>
+          <p className="py-12 text-center font-body text-sm text-muted-foreground"><FrenchText text={"No pieces found."} /></p>
         ) : (
           <div className="flex flex-col gap-5">
             {products.map((product) => (
               <article key={`${product.brand_name}-${product.product_name}-${product.id}`} className="group min-w-0 bg-card p-2.5">
-                <Link to={productUrl(product)} state={{ from: location.pathname }} className="block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label={`View ${product.product_name}`}>
+                <Link to={productUrl(product)} state={{ from: location.pathname }} className="block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label={frenchTemplate("View __MA_VALUE_0__", [product.product_name])}>
                 <div className="flex aspect-[5/4] w-full items-center justify-center overflow-hidden bg-[hsl(var(--product-canvas))]">
                   {product.image_url ? <img src={optimizeImageUrl(product.image_url, "f_auto,q_auto,w_400,dpr_auto,c_limit")} alt={product.product_name} loading="lazy" decoding="async" width={400} height={320} sizes="400px" className="h-full w-full object-contain object-center p-3 transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /> : <Package className="size-6 text-muted-foreground/50" aria-hidden="true" />}
                 </div>
@@ -362,8 +366,7 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
                 </div>
                 </Link>
                 <Button variant="ghost" size="sm" type="button" onClick={() => setSelectedProduct(product)} className="mt-1 w-full justify-start px-1 font-body text-[10px] uppercase text-muted-foreground hover:text-foreground">
-                  <Plus className="mr-1.5 size-3.5" aria-hidden="true" /> Stage to Project
-                </Button>
+                  <Plus className="mr-1.5 size-3.5" aria-hidden="true" /> <FrenchText text={" Stage to Project"} /></Button>
               </article>
             ))}
           </div>
@@ -371,14 +374,14 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
       </main>
       {staged.length > 0 && (
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border bg-card px-4 py-3 font-body text-[10px] uppercase text-muted-foreground">
-          <span>{staged.length} Items Staged in Session</span>
-          <Button type="button" variant="link" size="sm" onClick={() => setReviewOpen(true)} className="h-auto shrink-0 px-0 text-[10px] uppercase text-foreground">Review Quote Proforma</Button>
+          <span>{staged.length} <FrenchText text={" Items Staged in Session"} /></span>
+          <Button type="button" variant="link" size="sm" onClick={() => setReviewOpen(true)} className="h-auto shrink-0 px-0 text-[10px] uppercase text-foreground"><FrenchText text={"Review Quote Proforma"} /></Button>
         </footer>
       )}
       <Drawer open={Boolean(selectedProduct)} onOpenChange={(open) => { if (!open && !saving) { setSelectedProduct(null); setCreating(false); setNewProjectName(""); } }} shouldScaleBackground={false}>
         <DrawerContent className="mx-auto max-h-[85dvh] max-w-[400px] overflow-y-auto rounded-t-xl border-border bg-card shadow-2xl">
           <DrawerHeader className="px-4 pb-2 text-left">
-            <DrawerTitle className="font-display text-lg font-normal">Stage to Project</DrawerTitle>
+            <DrawerTitle className="font-display text-lg font-normal"><FrenchText text={"Stage to Project"} /></DrawerTitle>
           </DrawerHeader>
           {selectedProduct && <div className="flex items-center gap-3 border-b border-border px-4 pb-4">
             <div className="flex size-16 shrink-0 items-center justify-center bg-[hsl(var(--product-canvas))]">
@@ -387,7 +390,7 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
             <div className="min-w-0"><p className="font-body text-[10px] uppercase text-muted-foreground">{selectedProduct.brand_name}</p><p className="font-display text-base text-foreground">{selectedProduct.product_name}</p></div>
           </div>}
           <div className="px-4 pb-7 pt-4">
-            <p className="mb-3 font-body text-[10px] uppercase text-muted-foreground">Select active workspace workflow:</p>
+            <p className="mb-3 font-body text-[10px] uppercase text-muted-foreground"><FrenchText text={"Select active workspace workflow:"} /></p>
             {projects.length ? (
               <div className="max-h-[38dvh] overflow-y-auto">
                 {projects.map((project) => <Button key={project.id} variant="ghost" type="button" disabled={saving || (!canEdit && !optimistic)} onClick={() => stageToProject(project)} className="h-auto min-h-12 w-full justify-start rounded-none border-b border-border px-0 py-3 text-left font-body text-sm font-normal text-foreground hover:bg-muted/30">
@@ -400,33 +403,33 @@ function TradeSidebarFeed({ optimistic = false }: { optimistic?: boolean }) {
                 {LOCAL_WORKFLOW_FOLDERS.map((name) => <Button key={name} variant="ghost" type="button" disabled={saving || (!canEdit && !optimistic)} onClick={() => {
                   const resolved = projects.find((p) => normalizeFolderName(p.name) === normalizeFolderName(name));
                   if (resolved) { void stageToProject(resolved); return; }
-                  toast.info("Workspace is still syncing — please retry in a moment.");
+                  toast.info(frenchCopy("Workspace is still syncing — please retry in a moment."));
                 }} className="h-auto min-h-12 w-full justify-start rounded-none border-b border-border px-0 py-3 text-left font-body text-sm font-normal text-foreground hover:bg-muted/30">
                   <span className="min-w-0 whitespace-normal break-words">{name}</span>
-                  {(studioLoading || projectsLoading) && <span className="ml-auto shrink-0 pl-3 text-[9px] uppercase text-muted-foreground">Syncing…</span>}
+                  {(studioLoading || projectsLoading) && <span className="ml-auto shrink-0 pl-3 text-[9px] uppercase text-muted-foreground"><FrenchText text={"Syncing…"} /></span>}
                 </Button>)}
-                {!studioLoading && !projectsLoading && <p className="py-3 font-body text-xs text-muted-foreground">No active projects yet.</p>}
+                {!studioLoading && !projectsLoading && <p className="py-3 font-body text-xs text-muted-foreground"><FrenchText text={"No active projects yet."} /></p>}
               </div>
             )}
-            {!creating ? <Button variant="ghost" type="button" disabled={!canEdit || studioLoading || saving} onClick={() => setCreating(true)} className="mt-2 h-11 w-full justify-start gap-2 px-0 font-body text-xs text-foreground"><FolderPlus className="size-4" /> Create New Project Workflow</Button> : (
+            {!creating ? <Button variant="ghost" type="button" disabled={!canEdit || studioLoading || saving} onClick={() => setCreating(true)} className="mt-2 h-11 w-full justify-start gap-2 px-0 font-body text-xs text-foreground"><FolderPlus className="size-4" /> <FrenchText text={" Create New Project Workflow"} /></Button> : (
               <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); void createAndStage(); }}>
-                <input autoFocus aria-label="New project name" value={newProjectName} onChange={(event) => setNewProjectName(event.target.value)} placeholder="Project name" className="min-w-0 flex-1 border-b border-border bg-transparent px-1 py-2 font-body text-sm text-foreground focus:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
-                <Button size="sm" type="submit" disabled={saving || !newProjectName.trim()}>Create</Button>
-                <Button size="icon-sm" variant="ghost" type="button" aria-label="Cancel new project" onClick={() => setCreating(false)}><X className="size-4" /></Button>
+                <input autoFocus aria-label={frenchCopy("New project name")} value={newProjectName} onChange={(event) => setNewProjectName(event.target.value)} placeholder={frenchCopy("Project name")} className="min-w-0 flex-1 border-b border-border bg-transparent px-1 py-2 font-body text-sm text-foreground focus:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" />
+                <Button size="sm" type="submit" disabled={saving || !newProjectName.trim()}><FrenchText text={"Create"} /></Button>
+                <Button size="icon-sm" variant="ghost" type="button" aria-label={frenchCopy("Cancel new project")} onClick={() => setCreating(false)}><X className="size-4" /></Button>
               </form>
             )}
-            {!canEdit && !studioLoading && <p className="mt-2 font-body text-xs text-muted-foreground">Your workspace is read-only.</p>}
+            {!canEdit && !studioLoading && <p className="mt-2 font-body text-xs text-muted-foreground"><FrenchText text={"Your workspace is read-only."} /></p>}
           </div>
         </DrawerContent>
       </Drawer>
       <Drawer open={reviewOpen} onOpenChange={setReviewOpen} shouldScaleBackground={false}>
         <DrawerContent className="mx-auto max-h-[85dvh] max-w-[400px] overflow-y-auto rounded-t-xl border-border bg-card shadow-2xl">
-          <DrawerHeader className="text-left"><DrawerTitle className="font-display text-lg font-normal">Review Quote Proforma</DrawerTitle></DrawerHeader>
-          <div className="px-4 pb-7"><p className="pb-3 font-body text-[10px] uppercase text-muted-foreground">Select a project to prepare its draft quote</p>
+          <DrawerHeader className="text-left"><DrawerTitle className="font-display text-lg font-normal"><FrenchText text={"Review Quote Proforma"} /></DrawerTitle></DrawerHeader>
+          <div className="px-4 pb-7"><p className="pb-3 font-body text-[10px] uppercase text-muted-foreground"><FrenchText text={"Select a project to prepare its draft quote"} /></p>
             {Array.from(new Set(staged.map((item) => item.projectId))).map((id) => {
               const items = staged.filter((item) => item.projectId === id);
               return <Button key={id} type="button" variant="ghost" disabled={saving || !canEdit} onClick={() => void reviewProject(id)} className="h-auto min-h-14 w-full justify-between gap-3 rounded-none border-b border-border px-0 py-3 text-left font-body text-sm font-normal text-foreground hover:bg-muted/30">
-                <span className="min-w-0 whitespace-normal break-words">{items[0]?.projectName}</span><span className="shrink-0 text-xs text-muted-foreground">{items.length} {items.length === 1 ? "piece" : "pieces"}</span>
+                <span className="min-w-0 whitespace-normal break-words">{items[0]?.projectName}</span><span className="shrink-0 text-xs text-muted-foreground">{items.length} {items.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")}</span>
               </Button>;
             })}
           </div>

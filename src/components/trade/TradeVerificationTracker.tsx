@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useState } from "react";
 import { Clock, AlertTriangle } from "lucide-react";
 import { Link } from "@/lib/router-compat";
@@ -15,6 +17,8 @@ interface AccountRow {
  * (`trade_accounts`). Approved accounts show nothing.
  */
 export default function TradeVerificationTracker() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const [row, setRow] = useState<AccountRow | null>(null);
 
@@ -42,12 +46,12 @@ export default function TradeVerificationTracker() {
       <div className="flex items-start gap-3">
         {rejected ? <AlertTriangle className="h-4 w-4 mt-0.5 text-destructive" /> : <Clock className="h-4 w-4 mt-0.5 text-muted-foreground" />}
         <div className="min-w-0 flex-1">
-          <p className="font-body text-sm text-foreground">{rejected ? "Application not approved" : "Application under review"}</p>
+          <p className="font-body text-sm text-foreground">{rejected ? frenchCopy("Application not approved") : frenchCopy("Application under review")}</p>
           <p className="font-body text-xs text-muted-foreground mt-1 leading-relaxed">
             {rejected ? (
-              <>Please <Link to="/contact" className="underline underline-offset-2">contact us</Link> if you believe this is an error.</>
+              <><FrenchText text={"Please "} /><Link to="/contact" className="underline underline-offset-2"><FrenchText text={"contact us"} /></Link> <FrenchText text={" if you believe this is an error."} /></>
             ) : (
-              `Our team is reviewing ${row.studio_name || "your studio"}. We typically confirm within 1–2 business days.`
+              frenchTemplate("Our team is reviewing __MA_VALUE_0__. We typically confirm within 1–2 business days.", [row.studio_name || frenchCopy("your studio")])
             )}
           </p>
         </div>

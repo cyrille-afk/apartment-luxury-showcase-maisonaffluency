@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Eye } from "lucide-react";
 import { PdfViewerDialog } from "@/components/trade/PdfViewerDialog";
@@ -27,6 +28,7 @@ type Props = { theme: CoverTheme; typeface: string; logoUrl: string; studioName:
 
 /** Full multi-page preview of a saved-comparison PDF using the unsaved settings on screen. */
 export function BrandedPdfPreview({ theme, typeface, logoUrl, studioName }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
   const build = async () => {
     const pdf = await import("@/lib/snapshotComparisonPdf");
@@ -40,8 +42,8 @@ export function BrandedPdfPreview({ theme, typeface, logoUrl, studioName }: Prop
     });
   };
   return <>
-    <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}><Eye className="mr-2 h-4 w-4" />Preview full PDF</Button>
-    <PdfViewerDialog open={open} onOpenChange={setOpen} title="Comparison PDF preview"
+    <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}><Eye className="mr-2 h-4 w-4" /><FrenchText text={"Preview full PDF"} /></Button>
+    <PdfViewerDialog open={open} onOpenChange={setOpen} title={frenchCopy("Comparison PDF preview")}
       description="Sample content with your current cover settings — unsaved changes included. Prices never appear."
       build={build} buildKey={JSON.stringify([theme, typeface, logoUrl, studioName])} fileName="comparison-preview.pdf" />
   </>;

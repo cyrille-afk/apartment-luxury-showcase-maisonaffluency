@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
@@ -23,6 +24,7 @@ function expectedExportFilename(date = new Date()) {
 }
 
 export default function TradeAiUsagePrintCheck() {
+  const frenchCopy = useFrenchCopy();
   const [checks, setChecks] = useState<CheckRow[]>([]);
   const [ranAt, setRanAt] = useState<string>("");
 
@@ -81,19 +83,15 @@ export default function TradeAiUsagePrintCheck() {
         <header className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl font-light tracking-tight">
-              PDF Export — Automated Check
-            </h1>
+              <FrenchText text={"PDF Export — Automated Check"} /></h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Verifies the explicit PDF download filename and logs the expected
-              Chrome and Safari behavior.
-            </p>
+              <FrenchText text={"Verifies the explicit PDF download filename and logs the expected Chrome and Safari behavior."} /></p>
           </div>
           <Link
             to="/trade/admin/ai-usage"
             className="text-xs text-muted-foreground underline hover:text-foreground"
           >
-            ← Back to dashboard
-          </Link>
+            <FrenchText text={"← Back to dashboard"} /></Link>
         </header>
 
         <section className="bg-card border border-border rounded-lg overflow-hidden">
@@ -105,7 +103,7 @@ export default function TradeAiUsagePrintCheck() {
                 <XCircle className="h-4 w-4 text-red-500" />
               )}
               <span className={allPass ? "text-emerald-600" : "text-red-600"}>
-                {allPass ? "All checks passed" : "One or more checks failed"}
+                {allPass ? frenchCopy("All checks passed") : frenchCopy("One or more checks failed")}
               </span>
             </div>
             <div className="flex gap-2">
@@ -113,27 +111,25 @@ export default function TradeAiUsagePrintCheck() {
                 onClick={runChecks}
                 className="px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground"
               >
-                Re-run
-              </button>
+                <FrenchText text={"Re-run"} /></button>
               <button
                 onClick={runChecks}
                 disabled={!allPass}
                 className="px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 disabled:opacity-50"
-                title={allPass ? "Verify direct download filename" : "Resolve failures first"}
+                title={allPass ? frenchCopy("Verify direct download filename") : frenchCopy("Resolve failures first")}
               >
                 <Download className="h-3.5 w-3.5" />
-                Verify filename
-              </button>
+                <FrenchText text={"Verify filename"} /></button>
             </div>
           </div>
 
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-xs text-muted-foreground">
               <tr>
-                <th className="text-left px-4 py-2 font-medium">Check</th>
-                <th className="text-left px-4 py-2 font-medium">Expected</th>
-                <th className="text-left px-4 py-2 font-medium">Actual</th>
-                <th className="text-right px-4 py-2 font-medium">Status</th>
+                <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Check"} /></th>
+                <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Expected"} /></th>
+                <th className="text-left px-4 py-2 font-medium"><FrenchText text={"Actual"} /></th>
+                <th className="text-right px-4 py-2 font-medium"><FrenchText text={"Status"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -144,9 +140,9 @@ export default function TradeAiUsagePrintCheck() {
                   <td className="px-4 py-2 font-mono text-xs">{c.actual}</td>
                   <td className="px-4 py-2 text-right">
                     {c.pass ? (
-                      <span className="text-emerald-600 text-xs">PASS</span>
+                      <span className="text-emerald-600 text-xs"><FrenchText text={"PASS"} /></span>
                     ) : (
-                      <span className="text-red-600 text-xs">FAIL</span>
+                      <span className="text-red-600 text-xs"><FrenchText text={"FAIL"} /></span>
                     )}
                   </td>
                 </tr>
@@ -157,16 +153,10 @@ export default function TradeAiUsagePrintCheck() {
 
         <section className="bg-card border border-border rounded-lg p-4 text-xs text-muted-foreground space-y-2">
           <p>
-            <strong>Notes.</strong> The dashboard now uses a direct PDF download
-            with an explicit <code>download</code> filename, so Chrome and Safari
-            do not derive the name from the browser print dialog.
-          </p>
-          <p>Last run: {ranAt || "—"}</p>
+            <strong><FrenchText text={"Notes."} /></strong> <FrenchText text={" The dashboard now uses a direct PDF download with an explicit "} /><code><FrenchText text={"download"} /></code> <FrenchText text={" filename, so Chrome and Safari do not derive the name from the browser print dialog."} /></p>
+          <p><FrenchText text={"Last run: "} />{ranAt || "—"}</p>
           <p>
-            <strong>Open DevTools → Console</strong> to see machine-readable
-            PASS/FAIL lines (prefixed <code>[pdf-export-check]</code>) suitable for
-            log scraping in headless runs.
-          </p>
+            <strong><FrenchText text={"Open DevTools → Console"} /></strong> <FrenchText text={" to see machine-readable PASS/FAIL lines (prefixed "} /><code><FrenchText text={"[pdf-export-check]"} /></code><FrenchText text={") suitable for log scraping in headless runs."} /></p>
         </section>
       </div>
     </div>

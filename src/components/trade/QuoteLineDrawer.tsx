@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, CalendarDays, ClipboardList, FileText, Package, Paperclip, ReceiptText } from "lucide-react";
@@ -48,6 +49,7 @@ const stageLabel = (stage?: string | null) =>
   stage ? stage.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase()) : "Not started";
 
 export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerProps) {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [poNumber, setPoNumber] = useState("");
@@ -78,7 +80,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
       .order("created_at", { ascending: true });
     if (fetchError) {
       setGeneratingPo(false);
-      toast({ title: "Could not generate PO", description: fetchError.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not generate PO"), description: fetchError.message, variant: "destructive" });
       return;
     }
     const rows = siblings ?? [];
@@ -93,7 +95,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
       .eq("id", item.item_id);
     setGeneratingPo(false);
     if (error) {
-      toast({ title: "Could not generate PO", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not generate PO"), description: error.message, variant: "destructive" });
       return;
     }
     setPoNumber(po);
@@ -101,7 +103,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
       queryClient.invalidateQueries({ queryKey: ["delivery-tracker"] }),
       queryClient.invalidateQueries({ queryKey: ["ffe-schedule"] }),
     ]);
-    toast({ title: "Purchase order generated", description: `${po} is now linked to this line.` });
+    toast({ title: frenchCopy("Purchase order generated"), description: `${po} is now linked to this line.` });
   };
 
   useEffect(() => {
@@ -132,7 +134,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
       .eq("id", item.item_id);
     setSaving(false);
     if (error) {
-      toast({ title: "Could not save", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not save"), description: error.message, variant: "destructive" });
       return;
     }
     await Promise.all([
@@ -153,7 +155,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
         })
         .catch((err) => console.warn("delivery escalation hook failed", err));
     }
-    toast({ title: "FF&E line updated", description: `${item.quote_ref} configuration saved.` });
+    toast({ title: frenchCopy("FF&E line updated"), description: `${item.quote_ref} configuration saved.` });
     onOpenChange(false);
   };
 
@@ -167,24 +169,24 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
         {item && (
           <div className="px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-10">
             <SheetHeader className="border-b border-border pb-6 pr-10">
-              <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground">Quote line workspace</p>
+              <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Quote line workspace"} /></p>
               <SheetTitle className="font-display text-2xl font-normal sm:text-3xl">{item.quote_ref}</SheetTitle>
               <SheetDescription className="font-body text-xs">
-                {[item.project_name, item.client_name].filter(Boolean).join(" · ") || "Unassigned project"}
+                {[item.project_name, item.client_name].filter(Boolean).join(" · ") || frenchCopy("Unassigned project")}
               </SheetDescription>
             </SheetHeader>
 
             <section className="grid grid-cols-2 gap-px border border-border bg-border mt-6">
               <div className="bg-background p-4">
                 <Package className="h-4 w-4 text-muted-foreground mb-3" />
-                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Item</p>
+                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Item"} /></p>
                 <p className="font-display text-base text-foreground mt-1">{item.product_name}</p>
                 <p className="font-body text-xs text-muted-foreground mt-1">{item.brand_name}</p>
               </div>
               <div className="bg-background p-4">
                 <ClipboardList className="h-4 w-4 text-muted-foreground mb-3" />
-                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Order</p>
-                <p className="font-display text-base text-foreground mt-1">{item.quantity} unit{item.quantity === 1 ? "" : "s"}</p>
+                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Order"} /></p>
+                <p className="font-display text-base text-foreground mt-1">{item.quantity} <FrenchText text={" unit"} />{item.quantity === 1 ? "" : "s"}</p>
                 <p className="font-body text-xs text-muted-foreground mt-1">{stageLabel(item.stage)}</p>
               </div>
             </section>
@@ -192,7 +194,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
             <section className="mt-6 border border-border">
               <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3">
                 <FileText className="h-4 w-4 text-muted-foreground" />
-                <h3 className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground">Associated purchase order</h3>
+                <h3 className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground"><FrenchText text={"Associated purchase order"} /></h3>
               </div>
               <div className="p-4">
                 {(item.po_number || poNumber.trim()) ? (
@@ -206,8 +208,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
                       {item.po_number || poNumber.trim()}
                     </span>
                     <span className="font-body text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                      View PO document
-                    </span>
+                      <FrenchText text={"View PO document"} /></span>
                   </button>
                 ) : null}
                 {(item.po_number || poNumber.trim()) ? (
@@ -215,18 +216,18 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
                     {approval.po_status === "approved" ? (
                       <span className="inline-flex items-center gap-1.5 text-emerald-700">
                         <BadgeCheck className="h-3.5 w-3.5" />
-                        Approved{approval.po_approved_by_name ? ` · ${approval.po_approved_by_name}` : ""}
+                        <FrenchText text={"Approved"} />{approval.po_approved_by_name ? ` · ${approval.po_approved_by_name}` : ""}
                       </span>
                     ) : approval.po_status === "changes_requested" ? (
-                      <span className="text-amber-700">Status: Changes requested</span>
+                      <span className="text-amber-700"><FrenchText text={"Status: Changes requested"} /></span>
                     ) : (
-                      <span className="text-muted-foreground">Status: Pending review</span>
+                      <span className="text-muted-foreground"><FrenchText text={"Status: Pending review"} /></span>
                     )}
                   </p>
                 ) : null}
                 {!(item.po_number || poNumber.trim()) && (
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="font-body text-xs italic text-muted-foreground">PO Status: Pending Generation</p>
+                    <p className="font-body text-xs italic text-muted-foreground"><FrenchText text={"PO Status: Pending Generation"} /></p>
                     <Button
                       variant="outline"
                       size="sm"
@@ -234,7 +235,7 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
                       onClick={generatePoReference}
                       disabled={generatingPo}
                     >
-                      {generatingPo ? "Generating…" : "Generate PO reference"}
+                      {generatingPo ? frenchCopy("Generating…") : frenchCopy("Generate PO reference")}
                     </Button>
                   </div>
                 )}
@@ -244,16 +245,16 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
             <section className="mt-8 space-y-5">
               <div className="flex items-center gap-2 border-b border-border pb-3">
                 <ReceiptText className="h-4 w-4 text-muted-foreground" />
-                <h3 className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground">PO information</h3>
+                <h3 className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground"><FrenchText text={"PO information"} /></h3>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="drawer-po" className="font-body text-xs text-muted-foreground">PO number</Label>
-                  <Input id="drawer-po" value={poNumber} onChange={(event) => setPoNumber(event.target.value)} placeholder="Auto-generated if empty" />
+                  <Label htmlFor="drawer-po" className="font-body text-xs text-muted-foreground"><FrenchText text={"PO number"} /></Label>
+                  <Input id="drawer-po" value={poNumber} onChange={(event) => setPoNumber(event.target.value)} placeholder={frenchCopy("Auto-generated if empty")} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="drawer-cost" className="font-body text-xs text-muted-foreground">Cost code</Label>
-                  <Input id="drawer-cost" value={costCode} onChange={(event) => setCostCode(event.target.value)} placeholder="Optional" />
+                  <Label htmlFor="drawer-cost" className="font-body text-xs text-muted-foreground"><FrenchText text={"Cost code"} /></Label>
+                  <Input id="drawer-cost" value={costCode} onChange={(event) => setCostCode(event.target.value)} placeholder={frenchCopy("Optional")} />
                 </div>
               </div>
             </section>
@@ -261,29 +262,29 @@ export default function QuoteLineDrawer({ item, onOpenChange }: QuoteLineDrawerP
             <section className="mt-8 space-y-5">
               <div className="flex items-center gap-2 border-b border-border pb-3">
                 <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                <h3 className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground">Delivery configuration</h3>
+                <h3 className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground"><FrenchText text={"Delivery configuration"} /></h3>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="drawer-required" className="font-body text-xs text-muted-foreground">Required by</Label>
+                  <Label htmlFor="drawer-required" className="font-body text-xs text-muted-foreground"><FrenchText text={"Required by"} /></Label>
                   <Input id="drawer-required" type="date" value={requiredBy} onChange={(event) => setRequiredBy(event.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="drawer-lead" className="font-body text-xs text-muted-foreground">Lead time override (weeks)</Label>
-                  <Input id="drawer-lead" type="number" min="0" value={leadWeeks} onChange={(event) => setLeadWeeks(event.target.value)} placeholder={item.lead_time || "Supplier lead time"} />
+                  <Label htmlFor="drawer-lead" className="font-body text-xs text-muted-foreground"><FrenchText text={"Lead time override (weeks)"} /></Label>
+                  <Input id="drawer-lead" type="number" min="0" value={leadWeeks} onChange={(event) => setLeadWeeks(event.target.value)} placeholder={item.lead_time || frenchCopy("Supplier lead time")} />
                 </div>
               </div>
               {(item.sku || item.dimensions || item.materials) && (
                 <dl className="grid gap-3 border-t border-border pt-4 font-body text-xs sm:grid-cols-2">
-                  {item.sku && <div><dt className="text-muted-foreground">SKU</dt><dd className="mt-1 text-foreground">{item.sku}</dd></div>}
-                  {item.dimensions && <div><dt className="text-muted-foreground">Dimensions</dt><dd className="mt-1 text-foreground">{item.dimensions}</dd></div>}
-                  {item.materials && <div className="sm:col-span-2"><dt className="text-muted-foreground">Configuration</dt><dd className="mt-1 text-foreground">{item.materials}</dd></div>}
+                  {item.sku && <div><dt className="text-muted-foreground"><FrenchText text={"SKU"} /></dt><dd className="mt-1 text-foreground">{item.sku}</dd></div>}
+                  {item.dimensions && <div><dt className="text-muted-foreground"><FrenchText text={"Dimensions"} /></dt><dd className="mt-1 text-foreground">{item.dimensions}</dd></div>}
+                  {item.materials && <div className="sm:col-span-2"><dt className="text-muted-foreground"><FrenchText text={"Configuration"} /></dt><dd className="mt-1 text-foreground">{item.materials}</dd></div>}
                 </dl>
               )}
             </section>
 
             <div className="sticky bottom-0 mt-10 border-t border-border bg-background/95 py-4 backdrop-blur-sm">
-              <Button className="w-full" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save FF&E configuration"}</Button>
+              <Button className="w-full" onClick={save} disabled={saving}>{saving ? frenchCopy("Saving…") : frenchCopy("Save FF&E configuration")}</Button>
             </div>
           </div>
         )}

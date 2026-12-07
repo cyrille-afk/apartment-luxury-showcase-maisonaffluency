@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Smartphone, FileText, Box, ExternalLink, BellRing, Check, Loader2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -40,6 +41,7 @@ export function StudioBridgeSidebar({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { items, loading, markAllSeen } = useStudioBridge();
@@ -62,10 +64,10 @@ export function StudioBridgeSidebar({
       } else {
         const res = await enablePush(user.id);
         setPermission(pushPermission());
-        if (res.ok) toast.success("Lead-time alerts enabled on this device");
-        else if (res.reason === "denied") toast.error("Notifications are blocked in your browser settings");
-        else if (res.reason === "unsupported") toast.error("This browser can't receive push updates");
-        else toast.error("Couldn't enable alerts", { description: res.reason });
+        if (res.ok) toast.success(frenchCopy("Lead-time alerts enabled on this device"));
+        else if (res.reason === "denied") toast.error(frenchCopy("Notifications are blocked in your browser settings"));
+        else if (res.reason === "unsupported") toast.error(frenchCopy("This browser can't receive push updates"));
+        else toast.error(frenchCopy("Couldn't enable alerts"), { description: res.reason });
       }
     } finally {
       setBusy(false);
@@ -78,19 +80,16 @@ export function StudioBridgeSidebar({
         <SheetHeader className="px-6 pt-6 pb-4 border-b border-border text-left">
           <SheetTitle className="font-display text-lg tracking-wide flex items-center gap-2">
             <Smartphone className="h-4 w-4 text-amber-600" />
-            Flagged from mobile
-          </SheetTitle>
+            <FrenchText text={"Flagged from mobile"} /></SheetTitle>
           <SheetDescription className="font-body text-xs text-muted-foreground">
-            Pieces you saved on the move, with their technical documentation ready to download.
-          </SheetDescription>
+            <FrenchText text={"Pieces you saved on the move, with their technical documentation ready to download."} /></SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {alerts.length > 0 && (
             <section className="space-y-0">
               <h3 className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-4">
-                Supply updates
-              </h3>
+                <FrenchText text={"Supply updates"} /></h3>
               {alerts.map((a) => {
                 const parsed = parseAlert(a);
                 return (
@@ -102,7 +101,7 @@ export function StudioBridgeSidebar({
                       {parsed.object ? (
                         <>
                           <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/80">
-                            Object:{" "}
+                            <FrenchText text={"Object:"} />{" "}
                           </span>
                           <span className="text-foreground">{parsed.object}</span>
                         </>
@@ -112,7 +111,7 @@ export function StudioBridgeSidebar({
                     </p>
                     <p className="font-body text-[11px] text-foreground leading-relaxed mt-3">
                       <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/80">
-                        Alert:{" "}
+                        <FrenchText text={"Alert:"} />{" "}
                       </span>
                       {parsed.alert || parsed.fallbackBody}
                     </p>
@@ -125,15 +124,13 @@ export function StudioBridgeSidebar({
                           }}
                           className="font-body text-[10px] tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
                         >
-                          [ review ]
-                        </button>
+                          <FrenchText text={"[ review ]"} /></button>
                       )}
                       <button
                         onClick={() => dismiss(a.id)}
                         className="font-body text-[10px] tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        [ dismiss ]
-                      </button>
+                        <FrenchText text={"[ dismiss ]"} /></button>
                     </div>
                   </div>
                 );
@@ -143,14 +140,12 @@ export function StudioBridgeSidebar({
 
           {loading && items.length === 0 && (
             <div className="flex items-center gap-2 text-muted-foreground font-body text-xs">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading
-            </div>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> <FrenchText text={" Loading"} /></div>
           )}
 
           {!loading && items.length === 0 && (
             <p className="font-body text-xs text-muted-foreground">
-              Nothing new from mobile. Items you save from the PWA appear here.
-            </p>
+              <FrenchText text={"Nothing new from mobile. Items you save from the PWA appear here."} /></p>
           )}
 
           {items.map((item) => {
@@ -185,8 +180,7 @@ export function StudioBridgeSidebar({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-body text-[11px] uppercase tracking-wider text-foreground underline underline-offset-4"
                       >
-                        <FileText className="h-3 w-3" /> Spec sheet
-                      </a>
+                        <FileText className="h-3 w-3" /> <FrenchText text={" Spec sheet"} /></a>
                     )}
                     {cad.map((a) => (
                       <a
@@ -226,11 +220,10 @@ export function StudioBridgeSidebar({
             >
               <span className="inline-flex items-center gap-2">
                 <BellRing className="h-3.5 w-3.5" />
-                Lead-time & availability alerts
-              </span>
+                <FrenchText text={"Lead-time & availability alerts"} /></span>
               <span className="inline-flex items-center gap-1 uppercase tracking-wider text-[10px]">
                 {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : permission === "granted" ? <Check className="h-3 w-3" /> : null}
-                {permission === "granted" ? "On" : "Enable"}
+                {permission === "granted" ? frenchCopy("On") : frenchCopy("Enable")}
               </span>
             </button>
           )}
@@ -243,8 +236,7 @@ export function StudioBridgeSidebar({
                 navigate("/trade/boards");
               }}
             >
-              Open project folders
-            </Button>
+              <FrenchText text={"Open project folders"} /></Button>
             <Button
               className="flex-1 rounded-control font-body text-xs uppercase tracking-wider"
               disabled={items.length === 0}
@@ -253,8 +245,7 @@ export function StudioBridgeSidebar({
                 toast("Marked as reviewed");
               }}
             >
-              Mark reviewed
-            </Button>
+              <FrenchText text={"Mark reviewed"} /></Button>
           </div>
         </div>
       </SheetContent>

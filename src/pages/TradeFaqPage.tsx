@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { ChevronDown } from "lucide-react";
@@ -25,8 +26,7 @@ const TradeFaqPage = () => {
       <main className="flex-1 w-full">
         <div className="max-w-4xl mx-auto px-4 pt-[calc(var(--header-h)+2rem)] pb-16 md:pb-24">
           <h1 className="font-display text-xl md:text-2xl text-foreground tracking-[0.12em] uppercase text-center mb-12">
-            Trade FAQ
-          </h1>
+            <FrenchText text={"Trade FAQ"} /></h1>
           <div className="border-t border-border">
             {TRADE_FAQ_ITEMS.map((faq, i) => (
               <div key={i} className="border-b border-border">

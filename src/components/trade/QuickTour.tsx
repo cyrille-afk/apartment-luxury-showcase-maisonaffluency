@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { beginTourActivity } from '@/lib/onboardingTourActivity';
 import { useNavigate, useLocation } from "@/lib/router-compat";
@@ -46,6 +48,8 @@ export function QuickTour() {
 }
 
 function DesktopQuickTour() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const location = useLocation();
   const [active, setActive] = useState(false);
@@ -250,7 +254,7 @@ function DesktopQuickTour() {
                   <button
                     onClick={() => finish()}
                     className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted -mr-1 -mt-1 shrink-0"
-                    aria-label="Skip tour"
+                    aria-label={frenchCopy("Skip tour")}
                     title={chrome.skipTour}
                   >
                     <X className="h-3.5 w-3.5" />
@@ -304,7 +308,7 @@ function DesktopQuickTour() {
                       onClick={next}
                       className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3 py-1.5 font-body text-[11px] uppercase tracking-widest hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
-                      {isLastStep ? `${chrome.finish} Tour & Open Workspace` : chrome.next}
+                      {isLastStep ? frenchTemplate("__MA_VALUE_0__ Tour & Open Workspace", [chrome.finish]) : chrome.next}
                       {isLastStep ? <Check className="h-3 w-3" /> : <ArrowRight className="h-3 w-3" />}
                     </button>
                   </div>

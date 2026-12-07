@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -22,6 +23,7 @@ interface Props {
  * database rows — never model output — so there is no hallucination risk.
  */
 export function SpecScheduleBlock({ zone, markdown }: Props) {
+  const frenchCopy = useFrenchCopy();
   const STORAGE_KEY = "maison:spec-schedule:cover-prefs:v1";
   type CoverPrefs = {
     projectName?: string;
@@ -376,8 +378,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
     <div className="rounded-2xl border border-border/70 bg-muted/60 p-4 space-y-3 max-w-[92%]">
       <div className="flex items-center justify-between gap-2">
         <div className="text-[10px] font-body uppercase tracking-[0.14em] text-muted-foreground">
-          Specification schedule · local export
-        </div>
+          <FrenchText text={"Specification schedule · local export"} /></div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -385,29 +386,28 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/40 px-2.5 py-1 text-[11px] font-body text-foreground transition",
             )}
-            aria-label="Copy schedule"
+            aria-label={frenchCopy("Copy schedule")}
           >
             {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? frenchCopy("Copied") : frenchCopy("Copy")}
           </button>
           <button
             type="button"
             onClick={onDownloadMd}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/40 px-2.5 py-1 text-[11px] font-body text-foreground transition"
-            aria-label="Download schedule as markdown"
+            aria-label={frenchCopy("Download schedule as markdown")}
           >
             <Download className="h-3 w-3" />
-            .md
-          </button>
+            <FrenchText text={".md"} /></button>
           <button
             type="button"
             onClick={() => setCoverOpen(true)}
             disabled={building}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/40 px-2.5 py-1 text-[11px] font-body text-foreground transition disabled:opacity-60"
-            aria-label="Preview PDF before download"
+            aria-label={frenchCopy("Preview PDF before download")}
           >
             <Eye className="h-3 w-3" />
-            {building ? "Building…" : "Preview PDF"}
+            {building ? frenchCopy("Building…") : frenchCopy("Preview PDF")}
           </button>
 
         </div>
@@ -456,8 +456,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
         <DialogContent className="max-w-md p-0 gap-0 overflow-hidden">
           <DialogHeader className="px-4 py-3 border-b border-border/60 space-y-0">
             <DialogTitle className="font-display text-sm uppercase tracking-[0.14em]">
-              Cover page
-            </DialogTitle>
+              <FrenchText text={"Cover page"} /></DialogTitle>
           </DialogHeader>
           <form
             className="p-4 space-y-3"
@@ -474,46 +473,42 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
                 onChange={(e) => setIncludeCover(e.target.checked)}
                 className="h-3.5 w-3.5 accent-current"
               />
-              Include cover page
-            </label>
+              <FrenchText text={"Include cover page"} /></label>
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-[0.14em] font-body text-muted-foreground">
-                Project name
-              </label>
+                <FrenchText text={"Project name"} /></label>
               <input
                 type="text"
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 disabled={!includeCover}
-                placeholder={zone || "Untitled Project"}
+                placeholder={zone || frenchCopy("Untitled Project")}
                 className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-[13px] font-body text-foreground focus:outline-hidden focus:border-accent/60 disabled:opacity-50"
               />
             </div>
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-[0.14em] font-body text-muted-foreground">
-                Designer / studio
-              </label>
+                <FrenchText text={"Designer / studio"} /></label>
               <input
                 type="text"
                 value={designerName}
                 onChange={(e) => setDesignerName(e.target.value)}
                 disabled={!includeCover}
-                placeholder="e.g. Maison Affluency"
+                placeholder={frenchCopy("e.g. Maison Affluency")}
                 className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-[13px] font-body text-foreground focus:outline-hidden focus:border-accent/60 disabled:opacity-50"
               />
             </div>
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-[0.14em] font-body text-muted-foreground">
-                Designer logo (optional)
-              </label>
+                <FrenchText text={"Designer logo (optional)"} /></label>
               <div className="flex items-center gap-2">
                 {designerLogo ? (
                   <img
                     src={designerLogo}
-                    alt="Designer logo preview"
+                    alt={frenchCopy("Designer logo preview")}
                     className="h-10 w-auto max-w-[96px] rounded border border-border bg-background object-contain p-1"
                   />
                 ) : (
@@ -525,7 +520,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
                     !includeCover && "opacity-50 pointer-events-none",
                   )}
                 >
-                  {designerLogo ? "Replace" : "Upload"}
+                  {designerLogo ? frenchCopy("Replace") : frenchCopy("Upload")}
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/svg+xml"
@@ -548,16 +543,14 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
                     disabled={!includeCover}
                     className="inline-flex items-center rounded-full border border-border bg-background hover:bg-destructive/10 hover:border-destructive/40 px-3 py-1 text-[11px] font-body text-muted-foreground hover:text-destructive transition disabled:opacity-50"
                   >
-                    Remove
-                  </button>
+                    <FrenchText text={"Remove"} /></button>
                 )}
               </div>
               {logoError ? (
                 <p className="text-[11px] font-body text-destructive">{logoError}</p>
               ) : (
                 <p className="text-[10px] font-body text-muted-foreground">
-                  PNG, JPG, WEBP or SVG · max 500 KB · shown centered above the cover title.
-                </p>
+                  <FrenchText text={"PNG, JPG, WEBP or SVG · max 500 KB · shown centered above the cover title."} /></p>
               )}
             </div>
 
@@ -565,8 +558,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-[0.14em] font-body text-muted-foreground">
-                Date
-              </label>
+                <FrenchText text={"Date"} /></label>
               <input
                 type="date"
                 value={coverDate}
@@ -577,8 +569,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
             </div>
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-[0.14em] font-body text-muted-foreground">
-                Page size
-              </label>
+                <FrenchText text={"Page size"} /></label>
               <div className="flex items-center gap-1.5">
                 {(["a4", "letter"] as const).map((size) => (
                   <button
@@ -593,7 +584,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
                         : "border-border bg-background text-foreground hover:bg-accent/10 hover:border-accent/40",
                     )}
                   >
-                    {size === "a4" ? "A4 (210 × 297 mm)" : "Letter (8.5 × 11 in)"}
+                    {size === "a4" ? frenchCopy("A4 (210 × 297 mm)") : frenchCopy("Letter (8.5 × 11 in)")}
                   </button>
                 ))}
               </div>
@@ -606,24 +597,21 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
                 onClick={resetCoverPrefs}
                 className="inline-flex items-center rounded-full border border-border bg-background hover:bg-destructive/10 hover:border-destructive/40 px-3 py-1.5 text-[11px] font-body text-muted-foreground hover:text-destructive transition"
               >
-                Reset
-              </button>
+                <FrenchText text={"Reset"} /></button>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setCoverOpen(false)}
                   className="inline-flex items-center rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/40 px-3 py-1.5 text-[11px] font-body text-foreground transition"
                 >
-                  Cancel
-                </button>
+                  <FrenchText text={"Cancel"} /></button>
                 <button
                   type="submit"
                   disabled={building}
                   className="inline-flex items-center gap-1.5 rounded-full border border-accent/60 bg-accent/10 hover:bg-accent/20 px-3 py-1.5 text-[11px] font-body text-foreground transition disabled:opacity-60"
                 >
                   <Eye className="h-3 w-3" />
-                  Build preview
-                </button>
+                  <FrenchText text={"Build preview"} /></button>
               </div>
             </div>
           </form>
@@ -636,7 +624,7 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
         <DialogContent className="max-w-5xl w-[92vw] h-[88vh] p-0 gap-0 overflow-hidden">
           <DialogHeader className="px-4 py-3 border-b border-border/60 flex-row items-center justify-between space-y-0">
             <DialogTitle className="font-display text-sm uppercase tracking-[0.14em]">
-              PDF preview · {zone} · {pageSize === "a4" ? "A4" : "Letter"}
+              <FrenchText text={"PDF preview · "} />{zone} · {pageSize === "a4" ? "A4" : frenchCopy("Letter")}
             </DialogTitle>
             <div className="flex items-center gap-1.5">
               <button
@@ -645,13 +633,12 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
                 className="inline-flex items-center gap-1.5 rounded-full border border-accent/60 bg-accent/10 hover:bg-accent/20 px-2.5 py-1 text-[11px] font-body text-foreground transition"
               >
                 <Download className="h-3 w-3" />
-                Download PDF
-              </button>
+                <FrenchText text={"Download PDF"} /></button>
               <button
                 type="button"
                 onClick={() => setPreviewOpen(false)}
                 className="inline-flex items-center justify-center rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/40 h-6 w-6 text-foreground transition"
-                aria-label="Close preview"
+                aria-label={frenchCopy("Close preview")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -660,14 +647,13 @@ export function SpecScheduleBlock({ zone, markdown }: Props) {
           <div className="w-full h-full bg-muted/30">
             {previewUrl ? (
               <iframe
-                title="Specification schedule preview"
+                title={frenchCopy("Specification schedule preview")}
                 src={previewUrl}
                 className="w-full h-full border-0"
               />
             ) : (
               <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
-                Building preview…
-              </div>
+                <FrenchText text={"Building preview…"} /></div>
             )}
           </div>
         </DialogContent>

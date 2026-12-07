@@ -18,7 +18,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (table: str
   { id: "280", product, quantity: 1, variant_label: "Selected Pierre Frey fabric · Saint Honoré 280", fabric_id: "teddy", fabric: { name: "Teddy Mohair", price_per_lm_cents: null }, unit_price_cents: 2034000, unit_price_currency: "EUR", created_at: "2026-10-29T10:00:00Z" },
 ] }) } }) }) } }));
 vi.mock("@/lib/hydrateQuotePricesFromPicks", () => ({ hydrateQuotePricesFromPicks: async (items: unknown[]) => items }));
-vi.mock("@tanstack/react-router", () => ({ Link: ({ children, params, onClick }: { children: React.ReactNode; params: { quoteId: string }; onClick: () => void }) => <a href={`/trade/quotes/${encodeURIComponent(params.quoteId)}`} onClick={onClick}>{children}</a> }));
+vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...await importOriginal<typeof import("@tanstack/react-router")>(), Link: ({ children, params, onClick }: { children: React.ReactNode; params: { quoteId: string }; onClick: () => void }) => <a href={`/trade/quotes/${encodeURIComponent(params.quoteId)}`} onClick={onClick}>{children}</a> }));
 afterEach(() => { cleanup(); setClientSafeMode(false); });
 
 it("opens the exact active quote without treating unit quantity as separate lines", async () => {
@@ -73,4 +73,18 @@ it("keeps the live active-line retail snapshot ahead of catalogue retail", async
   await waitFor(() => expect(screen.getByText("€23,000")).toBeTruthy());
   expect(screen.queryByText("€20,700")).toBeNull();
   expect(screen.getAllByText("€20,500").length).toBeGreaterThan(0);
+});
+it("preserves exact product names and retail totals in French Client View", async () => {
+  setClientSafeMode(true);
+  const { PublicLanguageContext } = await import("@/contexts/PublicLanguageValue");
+  const { translatePublicText } = await import("@/lib/publicLanguage");
+  render(<PublicLanguageContext.Provider value={{ language: "fr", homePath: "/", setLanguage: () => undefined, t: (text) => translatePublicText("fr", text) }}>
+    <QuoteDrawer open onOpenChange={vi.fn()} quoteId="quote" />
+  </PublicLanguageContext.Provider>);
+  await waitFor(() => expect(screen.getByTestId("quote-summary")).toBeTruthy());
+  expect(screen.getAllByText("Saint Honoré Sofa")).toHaveLength(2);
+  expect(screen.getAllByText("Pierre Augustin Rose")).toHaveLength(2);
+  expect(screen.getByText("€166,100")).toBeTruthy();
+  expect(screen.queryByText("€149,490")).toBeNull();
+  expect(screen.queryByText("€18,450")).toBeNull();
 });

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * /trade/custom-requests — designer's inbox of bespoke / customisation requests
  * sent to the Maison Affluency concierge. Trade users see their own submissions;
@@ -58,6 +59,7 @@ const STATUS_OPTIONS = ["new", "in_review", "quoted", "declined", "completed"] a
 const ADMIN_NOTES_MAX = 4000;
 
 export default function TradeCustomRequests() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading: authLoading } = useAuth();
   const [requests, setRequests] = useState<CustomRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -134,7 +136,7 @@ export default function TradeCustomRequests() {
     const d = getDraft(r);
     const trimmed = d.admin_notes.trim();
     if (trimmed.length > ADMIN_NOTES_MAX) {
-      toast({ title: "Note too long", description: `Maximum ${ADMIN_NOTES_MAX} characters.`, variant: "destructive" });
+      toast({ title: frenchCopy("Note too long"), description: `Maximum ${ADMIN_NOTES_MAX} characters.`, variant: "destructive" });
       return;
     }
     setSavingId(r.id);
@@ -144,7 +146,7 @@ export default function TradeCustomRequests() {
       .eq("id", r.id);
     setSavingId(null);
     if (error) {
-      toast({ title: "Couldn't save reply", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Couldn't save reply"), description: error.message, variant: "destructive" });
       return;
     }
     setRequests((prev) =>
@@ -155,7 +157,7 @@ export default function TradeCustomRequests() {
       delete next[r.id];
       return next;
     });
-    toast({ title: "Reply sent", description: "The trade user will see your concierge note." });
+    toast({ title: frenchCopy("Reply sent"), description: frenchCopy("The trade user will see your concierge note.") });
     if (openActivity[r.id]) loadActivity(r.id);
   };
 
@@ -176,17 +178,15 @@ export default function TradeCustomRequests() {
             <div className="flex items-center gap-2 mb-1.5">
               <Wand2 className="h-4 w-4 text-foreground" />
               <span className="font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
-                {isAdmin ? "Concierge Inbox" : "Bespoke"}
+                {isAdmin ? frenchCopy("Concierge Inbox") : frenchCopy("Bespoke")}
               </span>
               {isAdmin && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-foreground/20 px-2 py-0.5 font-body text-[10px] uppercase tracking-[0.12em] text-foreground">
-                  <ShieldCheck className="h-3 w-3" /> Admin
-                </span>
+                  <ShieldCheck className="h-3 w-3" /> <FrenchText text={" Admin"} /></span>
               )}
             </div>
             <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide">
-              Custom Requests
-            </h1>
+              <FrenchText text={"Custom Requests"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1.5 max-w-2xl">
               {headline}
             </p>
@@ -197,15 +197,14 @@ export default function TradeCustomRequests() {
           <PageLoader />
         ) : !user ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
-            <p className="font-body text-sm text-muted-foreground">Sign in to view your custom requests.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Sign in to view your custom requests."} /></p>
           </div>
         ) : requests.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <Inbox className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No custom requests yet.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No custom requests yet."} /></p>
             <p className="font-body text-xs text-muted-foreground/70 mt-1">
-              Open any product and select <span className="text-foreground">Request Customisation</span> to start.
-            </p>
+              <FrenchText text={"Open any product and select "} /><span className="text-foreground"><FrenchText text={"Request Customisation"} /></span> <FrenchText text={" to start."} /></p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -246,7 +245,7 @@ export default function TradeCustomRequests() {
 
                   {r.notes && (
                     <p className="mt-3 pt-3 border-t border-border font-body text-xs text-muted-foreground">
-                      <span className="text-foreground/70 uppercase tracking-wider text-[10px] mr-2">Notes</span>
+                      <span className="text-foreground/70 uppercase tracking-wider text-[10px] mr-2"><FrenchText text={"Notes"} /></span>
                       {r.notes}
                     </p>
                   )}
@@ -255,12 +254,10 @@ export default function TradeCustomRequests() {
                     <div className="mt-4 pt-4 border-t border-border space-y-3">
                       <div className="flex items-center justify-between gap-3 flex-wrap">
                         <p className="font-body text-[10px] uppercase tracking-[0.12em] text-foreground/70">
-                          Concierge Reply
-                        </p>
+                          <FrenchText text={"Concierge Reply"} /></p>
                         <div className="flex items-center gap-2">
                           <label className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                            Status
-                          </label>
+                            <FrenchText text={"Status"} /></label>
                           <select
                             value={draft.status}
                             onChange={(e) =>
@@ -286,7 +283,7 @@ export default function TradeCustomRequests() {
                           }))
                         }
                         rows={4}
-                        placeholder="Write your concierge response — pricing guidance, lead time, fabric availability, etc."
+                        placeholder={frenchCopy("Write your concierge response — pricing guidance, lead time, fabric availability, etc.")}
                         className="w-full bg-background border border-border rounded-md px-3 py-2 font-body text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden focus:border-foreground/40 resize-y"
                       />
                       <div className="flex items-center justify-between gap-3">
@@ -305,8 +302,7 @@ export default function TradeCustomRequests() {
                               }
                               className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground px-3 py-2 transition-colors"
                             >
-                              Discard
-                            </button>
+                              <FrenchText text={"Discard"} /></button>
                           )}
                           <button
                             onClick={() => saveReply(r)}
@@ -318,8 +314,7 @@ export default function TradeCustomRequests() {
                             ) : (
                               <Save className="h-3.5 w-3.5" />
                             )}
-                            Save reply
-                          </button>
+                            <FrenchText text={"Save reply"} /></button>
                         </div>
                       </div>
                     </div>
@@ -327,8 +322,7 @@ export default function TradeCustomRequests() {
                     r.admin_notes && (
                       <div className="mt-3 pt-3 border-t border-border bg-muted/30 -mx-4 -mb-4 md:-mx-5 md:-mb-5 px-4 md:px-5 py-3 rounded-b-lg">
                         <p className="font-body text-[10px] uppercase tracking-[0.12em] text-foreground/70 mb-1">
-                          Concierge response
-                        </p>
+                          <FrenchText text={"Concierge response"} /></p>
                         <p className="font-body text-sm text-foreground whitespace-pre-wrap">{r.admin_notes}</p>
                       </div>
                     )
@@ -340,9 +334,8 @@ export default function TradeCustomRequests() {
                       className="inline-flex items-center gap-1.5 font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <History className="h-3 w-3" />
-                      Activity log
-                      <span className="ml-1 rounded-full border border-border px-1.5 py-[1px] text-[9px] tracking-[0.08em] text-muted-foreground/80">
-                        {isAdmin ? "Admin · all activity" : "You · own requests"}
+                      <FrenchText text={"Activity log"} /><span className="ml-1 rounded-full border border-border px-1.5 py-[1px] text-[9px] tracking-[0.08em] text-muted-foreground/80">
+                        {isAdmin ? frenchCopy("Admin · all activity") : frenchCopy("You · own requests")}
                       </span>
                       {openActivity[r.id] ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                     </button>
@@ -351,17 +344,16 @@ export default function TradeCustomRequests() {
                         {loadingActivity[r.id] ? (
                           <div className="flex items-center gap-2 text-muted-foreground">
                             <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
-                            <span className="font-body text-xs">Loading…</span>
+                            <span className="font-body text-xs"><FrenchText text={"Loading…"} /></span>
                           </div>
                         ) : activityError[r.id] ? (
                           <div className="rounded border border-destructive/30 bg-destructive/5 px-3 py-2">
                             <p className="font-body text-xs text-destructive">{activityError[r.id]}</p>
                             <p className="mt-1 font-body text-[10px] text-muted-foreground">
-                              Activity is restricted by access rules: trade users see only their own request history; admins see everything.
-                            </p>
+                              <FrenchText text={"Activity is restricted by access rules: trade users see only their own request history; admins see everything."} /></p>
                           </div>
                         ) : (activity[r.id] || []).length === 0 ? (
-                          <p className="font-body text-xs text-muted-foreground/70">No activity recorded.</p>
+                          <p className="font-body text-xs text-muted-foreground/70"><FrenchText text={"No activity recorded."} /></p>
                         ) : (
                           <ol className="space-y-2 border-l border-border pl-3">
                             {(activity[r.id] || []).map((a) => (
@@ -410,6 +402,7 @@ function fmtVal(v: any): string {
 }
 
 function ActivityItem({ entry }: { entry: ActivityEntry }) {
+  const frenchCopy = useFrenchCopy();
   const when = new Date(entry.created_at).toLocaleString();
   const who =
     entry.actor_role === "admin"
@@ -424,7 +417,7 @@ function ActivityItem({ entry }: { entry: ActivityEntry }) {
       <span className="absolute -left-[14px] top-1.5 h-2 w-2 rounded-full bg-foreground/40" />
       <div className="flex items-center gap-2 flex-wrap">
         <span className="font-body text-[10px] uppercase tracking-[0.12em] text-foreground">
-          {who} {isCreate ? "created request" : "updated request"}
+          {who} {isCreate ? frenchCopy("created request") : frenchCopy("updated request")}
         </span>
         <span className="font-body text-[10px] text-muted-foreground/70">{when}</span>
       </div>
@@ -444,7 +437,7 @@ function ActivityItem({ entry }: { entry: ActivityEntry }) {
         <p className="mt-1 font-body text-xs text-muted-foreground">
           {fmtVal(entry.changes?.product_name)}
           {entry.changes?.brand_name ? ` · ${fmtVal(entry.changes.brand_name)}` : ""}
-          {" · qty "}{fmtVal(entry.changes?.quantity)}
+          {frenchCopy(" · qty ")}{fmtVal(entry.changes?.quantity)}
         </p>
       )}
     </li>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -14,6 +16,8 @@ import { studioSaveErrorMessage } from "@/lib/studioCreationMessage";
 import { toast } from "sonner";
 
 export function StudioInitialization({ onComplete, onSkip }: { onComplete: (projectId: string) => void; onSkip: () => void }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, profile } = useAuth();
   const { currentStudio, refresh, setCurrentStudioId } = useStudio();
   const [step, setStep] = useState(1);
@@ -63,7 +67,7 @@ export function StudioInitialization({ onComplete, onSkip }: { onComplete: (proj
           if (error) { const m = studioSaveErrorMessage(error); throw new Error(`${m.title}. ${m.description}`); }
         }
         setCurrentStudioId(studioId.current); await refresh();
-        toast.success("Studio saved", { description: `“${name.trim()}” is ready.` });
+        toast.success(frenchCopy("Studio saved"), { description: `“${name.trim()}” is ready.` });
         setStep(2);
       } else if (step === 2) {
         if (!studioId.current) throw new Error("Return to Studio identity and save your studio first.");
@@ -105,23 +109,23 @@ export function StudioInitialization({ onComplete, onSkip }: { onComplete: (proj
 
   return <Dialog open onOpenChange={open => { if (!open && !busy) onSkip(); }}>
     <DialogContent hideClose overlayClassName="z-[150] bg-background/60 backdrop-blur-md" className="z-[151] w-[calc(100%-2rem)] max-w-xl max-h-[90dvh] overflow-y-auto rounded-none border-border bg-background p-8 shadow-none sm:rounded-none sm:p-10" onInteractOutside={event => event.preventDefault()}>
-      <p className="font-body text-[10px] uppercase text-accent">Maison Affluency · Studio Initialization · {step} / 3</p>
+      <p className="font-body text-[10px] uppercase text-accent"><FrenchText text={"Maison Affluency · Studio Initialization · "} />{step} / 3</p>
       <div className="flex gap-2" aria-hidden="true">{[1, 2, 3].map(value => <span key={value} className={`h-px flex-1 ${value <= step ? "bg-accent" : "bg-border"}`} />)}</div>
       <DialogTitle className="font-display text-3xl font-normal">{["Your studio identity", "Invite your team", "Your first project"][step - 1]}</DialogTitle>
       <DialogDescription className="font-body text-sm">{["A name of your own. A signature, if you wish.", "Invite colleagues to collaborate as editors. You can also do this later.", "Give your first engagement a place in your studio."][step - 1]}</DialogDescription>
       <form onSubmit={event => { event.preventDefault(); void run(); }} className="space-y-6 pt-3">
         {step === 1 && <>
-          <div className="space-y-2"><Label htmlFor="initialize-studio-name">Studio Name</Label><Input id="initialize-studio-name" value={name} disabled={busy || !canManage} onChange={event => setName(event.target.value)} maxLength={200} required /></div>
-          <div className="space-y-3"><Label>Brand logo <span className="text-muted-foreground">— optional</span></Label><div className="flex items-center gap-4">{(preview || currentStudio?.logo_url) && <img src={preview || currentStudio?.logo_url || ""} alt="Studio logo preview" className="h-14 max-w-40 object-contain" />}<Button type="button" variant="ghost" disabled={busy || !canManage} onClick={() => fileInput.current?.click()}><Upload className="mr-2 h-4 w-4" />Upload logo</Button>{logo && <Button type="button" variant="ghost" size="icon" aria-label="Remove logo" disabled={busy} onClick={() => setLogo(null)}><Trash2 className="h-4 w-4" /></Button>}</div>
-            <input ref={fileInput} type="file" accept="image/png,image/jpeg" aria-label="Upload studio logo" className="sr-only" onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; if (!/^image\/(png|jpeg)$/.test(file.type) || file.size > 2 * 1024 * 1024) { setError("Use a PNG or JPEG logo under 2 MB."); return; } setError(null); setLogo(file); }} />
+          <div className="space-y-2"><Label htmlFor="initialize-studio-name"><FrenchText text={"Studio Name"} /></Label><Input id="initialize-studio-name" value={name} disabled={busy || !canManage} onChange={event => setName(event.target.value)} maxLength={200} required /></div>
+          <div className="space-y-3"><Label><FrenchText text={"Brand logo "} /><span className="text-muted-foreground"><FrenchText text={"— optional"} /></span></Label><div className="flex items-center gap-4">{(preview || currentStudio?.logo_url) && <img src={preview || currentStudio?.logo_url || ""} alt={frenchCopy("Studio logo preview")} className="h-14 max-w-40 object-contain" />}<Button type="button" variant="ghost" disabled={busy || !canManage} onClick={() => fileInput.current?.click()}><Upload className="mr-2 h-4 w-4" /><FrenchText text={"Upload logo"} /></Button>{logo && <Button type="button" variant="ghost" size="icon" aria-label={frenchCopy("Remove logo")} disabled={busy} onClick={() => setLogo(null)}><Trash2 className="h-4 w-4" /></Button>}</div>
+            <input ref={fileInput} type="file" accept="image/png,image/jpeg" aria-label={frenchCopy("Upload studio logo")} className="sr-only" onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; if (!/^image\/(png|jpeg)$/.test(file.type) || file.size > 2 * 1024 * 1024) { setError("Use a PNG or JPEG logo under 2 MB."); return; } setError(null); setLogo(file); }} />
           </div>
         </>}
-        {step === 2 && <div className="space-y-3">{canManage ? <>{emails.map((email, index) => <div key={index} className="flex items-center gap-2"><Label htmlFor={`initialize-email-${index}`} className="sr-only">Teammate email {index + 1}</Label><Input id={`initialize-email-${index}`} type="email" placeholder="colleague@studio.com" value={email} disabled={busy} onChange={event => setEmails(rows => rows.map((row, position) => position === index ? event.target.value : row))} /><Button type="button" variant="ghost" size="icon" aria-label={`Remove teammate ${index + 1}`} disabled={busy} onClick={() => setEmails(rows => rows.filter((_, position) => position !== index))}><Trash2 className="h-4 w-4" /></Button></div>)}<Button type="button" variant="ghost" disabled={busy} onClick={() => setEmails(rows => [...rows, ""])}><Plus className="mr-2 h-4 w-4" />Add teammate</Button></> : <p className="text-sm text-muted-foreground">Your studio owner or administrator can invite teammates from Studio Settings.</p>}</div>}
-        {step === 3 && <div className="space-y-2"><Label htmlFor="initialize-project-name">Project folder name</Label><Input id="initialize-project-name" placeholder="New Residential Project" value={projectName} disabled={busy} onChange={event => setProjectName(event.target.value)} maxLength={200} required /></div>}
+        {step === 2 && <div className="space-y-3">{canManage ? <>{emails.map((email, index) => <div key={index} className="flex items-center gap-2"><Label htmlFor={`initialize-email-${index}`} className="sr-only"><FrenchText text={"Teammate email "} />{index + 1}</Label><Input id={`initialize-email-${index}`} type="email" placeholder={frenchCopy("colleague@studio.com")} value={email} disabled={busy} onChange={event => setEmails(rows => rows.map((row, position) => position === index ? event.target.value : row))} /><Button type="button" variant="ghost" size="icon" aria-label={frenchTemplate("Remove teammate __MA_VALUE_0__", [index + 1])} disabled={busy} onClick={() => setEmails(rows => rows.filter((_, position) => position !== index))}><Trash2 className="h-4 w-4" /></Button></div>)}<Button type="button" variant="ghost" disabled={busy} onClick={() => setEmails(rows => [...rows, ""])}><Plus className="mr-2 h-4 w-4" /><FrenchText text={"Add teammate"} /></Button></> : <p className="text-sm text-muted-foreground"><FrenchText text={"Your studio owner or administrator can invite teammates from Studio Settings."} /></p>}</div>}
+        {step === 3 && <div className="space-y-2"><Label htmlFor="initialize-project-name"><FrenchText text={"Project folder name"} /></Label><Input id="initialize-project-name" placeholder={frenchCopy("New Residential Project")} value={projectName} disabled={busy} onChange={event => setProjectName(event.target.value)} maxLength={200} required /></div>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"><Button type="button" variant="ghost" disabled={busy || step === 1} onClick={() => { setError(null); setStep(value => value - 1); }}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button><Button type="submit" variant="outline" className="rounded-none" disabled={busy || !canInitializeStep(step, name, projectName)}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{busy ? "Saving…" : step === 3 ? "Open Studio Dashboard" : step === 2 && emails.some(email => email.trim()) && canManage ? "Send invitations & Continue" : "Continue"}{step === 3 ? <Check className="ml-2 h-4 w-4" /> : <ArrowRight className="ml-2 h-4 w-4" />}</Button></div>
-        {step === 2 && <Button type="button" variant="link" className="h-auto p-0 text-muted-foreground" disabled={busy} onClick={() => void run(true)}>Skip invitations</Button>}
-        <Button type="button" variant="link" className="block h-auto p-0 text-muted-foreground" disabled={busy} onClick={onSkip}>Skip to Dashboard</Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"><Button type="button" variant="ghost" disabled={busy || step === 1} onClick={() => { setError(null); setStep(value => value - 1); }}><ArrowLeft className="mr-2 h-4 w-4" /><FrenchText text={"Back"} /></Button><Button type="submit" variant="outline" className="rounded-none" disabled={busy || !canInitializeStep(step, name, projectName)}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{busy ? frenchCopy("Saving…") : step === 3 ? frenchCopy("Open Studio Dashboard") : step === 2 && emails.some(email => email.trim()) && canManage ? frenchCopy("Send invitations & Continue") : frenchCopy("Continue")}{step === 3 ? <Check className="ml-2 h-4 w-4" /> : <ArrowRight className="ml-2 h-4 w-4" />}</Button></div>
+        {step === 2 && <Button type="button" variant="link" className="h-auto p-0 text-muted-foreground" disabled={busy} onClick={() => void run(true)}><FrenchText text={"Skip invitations"} /></Button>}
+        <Button type="button" variant="link" className="block h-auto p-0 text-muted-foreground" disabled={busy} onClick={onSkip}><FrenchText text={"Skip to Dashboard"} /></Button>
       </form>
     </DialogContent>
   </Dialog>;

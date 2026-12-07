@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { downloadDocumentPdf } from "@/lib/appPdfDownload";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
@@ -105,6 +107,8 @@ function resolveSnapshotVariantPrice(
 }
 
 export default function TradeTearsheets() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { session: conciergeSession, reset: resetConcierge } = useConciergeSession();
@@ -695,8 +699,8 @@ export default function TradeTearsheets() {
       }
       if (!tradeProductId) {
         toast({
-          title: "Not on the trade catalog yet",
-          description: "This product hasn't been mirrored into trade_products, so it can't be pinned to a board.",
+          title: frenchCopy("Not on the trade catalog yet"),
+          description: frenchCopy("This product hasn't been mirrored into trade_products, so it can't be pinned to a board."),
           variant: "destructive",
         });
         return false;
@@ -729,14 +733,14 @@ export default function TradeTearsheets() {
         .insert(insertPayload);
 
       if (error) {
-        toast({ title: "Couldn't add to board", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Couldn't add to board"), description: error.message, variant: "destructive" });
         return false;
       }
       setPushedBoardIds((prev) => new Set(prev).add(boardId));
-      toast({ title: "Added to board", description: `${selectedProduct.product_name} pinned with the chosen finishes.` });
+      toast({ title: frenchCopy("Added to board"), description: `${selectedProduct.product_name} pinned with the chosen finishes.` });
       return true;
     } catch {
-      toast({ title: "Couldn't add to project board", description: "Check the selected project and try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Couldn't add to project board"), description: frenchCopy("Check the selected project and try again."), variant: "destructive" });
       return false;
     } finally {
       setPushingBoardId(null);
@@ -746,7 +750,7 @@ export default function TradeTearsheets() {
   const createBoardAndPush = async () => {
     if (!user || !newBoardTitle.trim() || !selectedProduct || !selectedProject || creatingBoard) return;
     if (currentStudio && !canEdit) {
-      toast({ title: "Read-only role", description: "Your role in this studio doesn't allow creating boards.", variant: "destructive" });
+      toast({ title: frenchCopy("Read-only role"), description: frenchCopy("Your role in this studio doesn't allow creating boards."), variant: "destructive" });
       return;
     }
     setCreatingBoard(true);
@@ -768,7 +772,7 @@ export default function TradeTearsheets() {
         .select()
         .single();
       if (error || !data) {
-        toast({ title: "Couldn't create board", description: error?.message || "Unknown error", variant: "destructive" });
+        toast({ title: frenchCopy("Couldn't create board"), description: error?.message || "Unknown error", variant: "destructive" });
         return;
       }
       boardId = data.id;
@@ -823,35 +827,35 @@ export default function TradeTearsheets() {
 
 
         <div>
-          <h1 className="font-display text-2xl text-foreground">Tearsheet Builder</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Tearsheet Builder"} /></h1>
         </div>
 
-        <section className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-4" aria-label="Tearsheet project">
-          <h2 className="font-display text-lg">{selectedProject ? (activeFolder ? <>{activeFolder.title}<span className="block font-body text-[11px] uppercase tracking-widest text-muted-foreground">{selectedProject.name}</span></> : selectedProject.name) : "Choose a project"}</h2>
+        <section className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-4" aria-label={frenchCopy("Tearsheet project")}>
+          <h2 className="font-display text-lg">{selectedProject ? (activeFolder ? <>{activeFolder.title}<span className="block font-body text-[11px] uppercase tracking-widest text-muted-foreground">{selectedProject.name}</span></> : selectedProject.name) : frenchCopy("Choose a project")}</h2>
           <div className="flex flex-wrap items-center gap-3">
             <ProjectPicker value={filterProjectId} onChange={(id) => { const next = new URLSearchParams(searchParams); next.delete("folder"); if (id) next.set("project", id); else next.delete("project"); try { if (id) sessionStorage.setItem("trade:lastProjectFilter", id); } catch {} setSearchParams(next); }} required />
             {selectedProject && projectFolders.length > 0 && (
-              <select aria-label="Project folder" value={activeFolderId ?? ""} onChange={(e) => setActiveFolderId(e.target.value || null)} className="h-9 rounded-md border border-input bg-background px-3 font-body text-sm text-foreground">
-                <option value="">Whole project</option>
+              <select aria-label={frenchCopy("Project folder")} value={activeFolderId ?? ""} onChange={(e) => setActiveFolderId(e.target.value || null)} className="h-9 rounded-md border border-input bg-background px-3 font-body text-sm text-foreground">
+                <option value=""><FrenchText text={"Whole project"} /></option>
                 {projectFolders.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
               </select>
             )}
             {selectedProject && <TearsheetBoardPdfExport key={`pdf-${selectedProject.id}`} projectId={selectedProject.id} projectName={selectedProject.name} />}
             {selectedProject && <TearsheetBoardSharing key={selectedProject.id} projectId={selectedProject.id} projectName={selectedProject.name} />}
-            {selectedProject && <Button variant="ghost" size="sm" onClick={() => navigate(`/trade/projects/${selectedProject.id}`)}>Open project →</Button>}
+            {selectedProject && <Button variant="ghost" size="sm" onClick={() => navigate(`/trade/projects/${selectedProject.id}`)}><FrenchText text={"Open project →"} /></Button>}
           </div>
         </section>
 
         {!selectedProject ? (
-          <div className="py-12 font-body text-sm text-muted-foreground" role="status">{projectsLoading ? "Loading projects…" : filterProjectId ? "This project is unavailable. Choose another project." : "No project selected."}</div>
+          <div className="py-12 font-body text-sm text-muted-foreground" role="status">{projectsLoading ? frenchCopy("Loading projects…") : filterProjectId ? frenchCopy("This project is unavailable. Choose another project.") : frenchCopy("No project selected.")}</div>
         ) : <>
 
         <TearsheetBoardInvitationStatus key={`access-${selectedProject.id}`} projectId={selectedProject.id} boardId={activeFolderId} refreshKey={boardAccessRefresh} />
 
         {activeFolder && (
-          <section aria-label="Folder pieces" className="space-y-3 border-b border-border pb-5">
-            <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{activeFolder.title} · {folderItems.length} pieces</p>
-            {folderItemsLoading ? <p className="font-body text-sm text-muted-foreground">Loading folder pieces…</p> : folderItems.length === 0 ? <p className="font-body text-sm text-muted-foreground">No pieces in this folder yet.</p> : (
+          <section aria-label={frenchCopy("Folder pieces")} className="space-y-3 border-b border-border pb-5">
+            <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{activeFolder.title} · {folderItems.length} <FrenchText text={" pieces"} /></p>
+            {folderItemsLoading ? <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Loading folder pieces…"} /></p> : folderItems.length === 0 ? <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No pieces in this folder yet."} /></p> : (
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {folderItems.map((it) => (
                   <div key={it.id} className="flex gap-3 rounded-md border border-border p-3">
@@ -860,7 +864,7 @@ export default function TradeTearsheets() {
                       <p className="font-display text-sm text-foreground">{it.name}</p>
                       {it.brand && <p className="font-body text-[11px] text-muted-foreground">{it.brand}</p>}
                       {it.finishes && <p className="font-body text-[11px] text-foreground mt-1">{it.finishes}</p>}
-                      <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mt-1">Qty {it.quantity}{it.status ? ` · ${it.status}` : ""}</p>
+                      <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mt-1"><FrenchText text={"Qty "} />{it.quantity}{it.status ? ` · ${it.status}` : ""}</p>
                     </div>
                   </div>
                 ))}
@@ -873,8 +877,7 @@ export default function TradeTearsheets() {
           <div className="rounded-lg border border-accent/40 bg-accent/5 p-3 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="font-body text-[10px] uppercase tracking-[0.14em] text-accent mb-1">
-                Concierge session active
-              </div>
+                <FrenchText text={"Concierge session active"} /></div>
               <div className="font-body text-xs text-foreground truncate">
                 {conciergeSession.product?.title ? (
                   <>
@@ -882,10 +885,10 @@ export default function TradeTearsheets() {
                     {conciergeSession.product.designer_name && (
                       <span className="text-muted-foreground"> · {conciergeSession.product.designer_name}</span>
                     )}
-                    {conciergeSession.locked && <span className="text-accent"> · Finishes locked</span>}
+                    {conciergeSession.locked && <span className="text-accent"> <FrenchText text={" · Finishes locked"} /></span>}
                   </>
                 ) : (
-                  <span className="text-muted-foreground">Brief captured — pick a product to continue</span>
+                  <span className="text-muted-foreground"><FrenchText text={"Brief captured — pick a product to continue"} /></span>
                 )}
               </div>
               {(conciergeSession.finishes.fabric || conciergeSession.finishes.wood || conciergeSession.finishes.variant) && (
@@ -899,8 +902,7 @@ export default function TradeTearsheets() {
               )}
               {conciergeSession.briefText && (
                 <div className="font-body text-[11px] text-muted-foreground mt-0.5">
-                  Brief attached ({conciergeSession.briefText.length.toLocaleString()} chars) — carried into quote.
-                </div>
+                  <FrenchText text={"Brief attached ("} />{conciergeSession.briefText.length.toLocaleString()} <FrenchText text={" chars) — carried into quote."} /></div>
               )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -913,10 +915,9 @@ export default function TradeTearsheets() {
                     navigate(`/trade/quotes?${params.toString()}`);
                   }}
                 >
-                  Continue to Quote →
-                </Button>
+                  <FrenchText text={"Continue to Quote →"} /></Button>
               )}
-              <Button variant="ghost" size="sm" onClick={() => resetConcierge()}>Clear</Button>
+              <Button variant="ghost" size="sm" onClick={() => resetConcierge()}><FrenchText text={"Clear"} /></Button>
             </div>
           </div>
         )}
@@ -928,18 +929,17 @@ export default function TradeTearsheets() {
                 const fromBoard = searchParams.get("fromBoard");
                 if (fromBoard) {
                   return (
-                    <Button variant="ghost" size="sm" onClick={() => navigate(`/trade/boards/${fromBoard}`)}>← Back to board</Button>
+                    <Button variant="ghost" size="sm" onClick={() => navigate(`/trade/boards/${fromBoard}`)}><FrenchText text={"← Back to board"} /></Button>
                   );
                 }
                 return (
-                  <Button variant="ghost" size="sm" onClick={backToProducts}>← Back to products</Button>
+                  <Button variant="ghost" size="sm" onClick={backToProducts}><FrenchText text={"← Back to products"} /></Button>
                 );
               })()}
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => { setPushedBoardIds(new Set()); setBoardPickerOpen(true); }}>
-                  <LayoutGrid className="h-4 w-4 mr-2" />Add to project board
-                </Button>
-                <Button variant="outline" size="sm" onClick={handlePrint}><Download className="h-4 w-4 mr-2" />Download Tearsheet</Button>
+                  <LayoutGrid className="h-4 w-4 mr-2" /><FrenchText text={"Add to project board"} /></Button>
+                <Button variant="outline" size="sm" onClick={handlePrint}><Download className="h-4 w-4 mr-2" /><FrenchText text={"Download Tearsheet"} /></Button>
               </div>
             </div>
 
@@ -948,7 +948,7 @@ export default function TradeTearsheets() {
                 <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{selectedProduct.brand_name}</p>
                 <h2 className="font-display text-xl text-foreground mt-1">{selectedProduct.product_name}</h2>
                 {chosenFinishes.variant && (
-                  <p className="font-body text-[11px] text-muted-foreground mt-1">Variant · {chosenFinishes.variant}</p>
+                  <p className="font-body text-[11px] text-muted-foreground mt-1"><FrenchText text={"Variant · "} />{chosenFinishes.variant}</p>
                 )}
               </div>
               {selectedProduct.image_url && (
@@ -957,14 +957,13 @@ export default function TradeTearsheets() {
               {(chosenFinishes.fabric || chosenFinishes.wood) && (
                 <div className="border border-border rounded-lg p-4 bg-muted/30">
                   <div className="flex items-center justify-between mb-3">
-                    <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Selected Finishes</p>
+                    <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Selected Finishes"} /></p>
                     <button
                       type="button"
                       onClick={() => setChosenFinishes({ fabric: null, fabricImg: null, wood: null, woodImg: null, variant: null })}
                       className="font-body text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      Clear
-                    </button>
+                      <FrenchText text={"Clear"} /></button>
                   </div>
                   <div className="grid gap-6 sm:grid-cols-2 [@media(min-width:1440px)]:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
                     {chosenFinishes.wood && (
@@ -973,7 +972,7 @@ export default function TradeTearsheets() {
                           <img src={chosenFinishes.woodImg} alt={chosenFinishes.wood} className="w-14 h-14 object-cover rounded border border-border" />
                         )}
                         <div>
-                          <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Base / Wood</p>
+                          <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Base / Wood"} /></p>
                           <p className="font-body text-sm text-foreground">{chosenFinishes.wood}</p>
                         </div>
                       </div>
@@ -984,7 +983,7 @@ export default function TradeTearsheets() {
                           <img src={chosenFinishes.fabricImg} alt={chosenFinishes.fabric} className="w-14 h-14 object-cover rounded border border-border" />
                         )}
                         <div>
-                          <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Fabric</p>
+                          <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Fabric"} /></p>
                           <p className="font-body text-sm text-foreground">{chosenFinishes.fabric}</p>
                         </div>
                       </div>
@@ -1012,12 +1011,12 @@ export default function TradeTearsheets() {
 
               {selectedProduct.description && (
                 <div>
-                  <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Description</p>
+                  <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Description"} /></p>
                   <p className="font-body text-sm text-muted-foreground mt-1">{selectedProduct.description}</p>
                 </div>
               )}
               <div className="border-t border-border pt-4">
-                <p className="font-body text-[10px] text-muted-foreground">Generated by Maison Affluency Trade Portal · {new Date().toLocaleDateString()}</p>
+                <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Generated by Maison Affluency Trade Portal · "} />{new Date().toLocaleDateString()}</p>
               </div>
             </div>
           </div>
@@ -1026,14 +1025,14 @@ export default function TradeTearsheets() {
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[200px] max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products..." className="pl-10 font-body text-sm" />
+                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={frenchCopy("Search products...")} className="pl-10 font-body text-sm" />
               </div>
               <select
                 value={filterDesigner}
                 onChange={(e) => setFilterDesigner(e.target.value)}
                 className="h-9 rounded-md border border-input bg-background px-3 font-body text-sm text-foreground"
               >
-                <option value="">All Designers</option>
+                <option value=""><FrenchText text={"All Designers"} /></option>
                 {designers.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
               <select
@@ -1041,7 +1040,7 @@ export default function TradeTearsheets() {
                 onChange={(e) => { setFilterCategory(e.target.value); setFilterSubcategory(""); }}
                 className="h-9 rounded-md border border-input bg-background px-3 font-body text-sm text-foreground"
               >
-                <option value="">All Categories</option>
+                <option value=""><FrenchText text={"All Categories"} /></option>
                 {categories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               {subcategories.length > 0 && (
@@ -1050,23 +1049,22 @@ export default function TradeTearsheets() {
                   onChange={(e) => setFilterSubcategory(e.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-3 font-body text-sm text-foreground"
                 >
-                  <option value="">All Subcategories</option>
+                  <option value=""><FrenchText text={"All Subcategories"} /></option>
                   {subcategories.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               )}
-              <label className="flex items-center gap-2 font-body text-xs text-muted-foreground"><input type="checkbox" checked={projectPiecesOnly} onChange={(event) => setProjectPiecesOnly(event.target.checked)} />Project pieces only</label>
+              <label className="flex items-center gap-2 font-body text-xs text-muted-foreground"><input type="checkbox" checked={projectPiecesOnly} onChange={(event) => setProjectPiecesOnly(event.target.checked)} /><FrenchText text={"Project pieces only"} /></label>
               {(filterDesigner || filterCategory || filterSubcategory || projectPiecesOnly) && (
                 <button
                   onClick={() => { setFilterDesigner(""); setFilterCategory(""); setFilterSubcategory(""); setProjectPiecesOnly(false); }}
                   className="font-body text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Clear filters
-                </button>
+                  <FrenchText text={"Clear filters"} /></button>
               )}
             </div>
             {projectPiecesOnly && (
               <p className="font-body text-[11px] text-muted-foreground -mt-1">
-                {activeFolder ? `Showing only pieces from ${activeFolder.title}.` : "Showing only products from this project's quotes and boards."}
+                {activeFolder ? frenchTemplate("Showing only pieces from __MA_VALUE_0__.", [activeFolder.title]) : frenchCopy("Showing only products from this project's quotes and boards.")}
               </p>
             )}
             {isLoading ? (
@@ -1074,7 +1072,7 @@ export default function TradeTearsheets() {
             ) : filtered.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border rounded-lg">
                 <FileText className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-                <p className="font-body text-sm text-muted-foreground">No products found.</p>
+                <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No products found."} /></p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 [@media(min-width:1440px)]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
@@ -1115,13 +1113,12 @@ export default function TradeTearsheets() {
       }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">Add to project board</DialogTitle>
+            <DialogTitle className="font-display text-lg"><FrenchText text={"Add to project board"} /></DialogTitle>
             <DialogDescription className="font-body text-xs">
               {selectedProject?.name} · {selectedProduct?.product_name}
               {(chosenFinishes.fabric || chosenFinishes.wood || chosenFinishes.variant) && (
                 <span className="block mt-1 text-muted-foreground">
-                  Finishes will be saved as a note on the board item:
-                  {chosenFinishes.variant ? ` ${chosenFinishes.variant}` : ""}
+                  <FrenchText text={"Finishes will be saved as a note on the board item:"} />{chosenFinishes.variant ? ` ${chosenFinishes.variant}` : ""}
                   {chosenFinishes.wood ? ` · ${chosenFinishes.wood}` : ""}
                   {chosenFinishes.fabric ? ` · ${chosenFinishes.fabric}` : ""}
                 </span>
@@ -1136,21 +1133,21 @@ export default function TradeTearsheets() {
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-md border border-dashed border-border hover:border-foreground/30 bg-background text-left transition-all text-muted-foreground hover:text-foreground"
               >
                 <Plus className="h-4 w-4" />
-                <span className="font-body text-xs uppercase tracking-widest">Create project board</span>
+                <span className="font-body text-xs uppercase tracking-widest"><FrenchText text={"Create project board"} /></span>
               </Button>
             ) : (
               <div className="rounded-md border border-border bg-card p-3 space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="font-body text-xs uppercase tracking-wider">Board Title</Label>
+                  <Label className="font-body text-xs uppercase tracking-wider"><FrenchText text={"Board Title"} /></Label>
                   <Input
                     value={newBoardTitle}
                     onChange={(e) => setNewBoardTitle(e.target.value)}
-                    placeholder="e.g. Smith Residence"
+                    placeholder={frenchCopy("e.g. Smith Residence")}
                     className="font-body text-sm"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="font-body text-xs uppercase tracking-wider">Client (optional)</Label>
+                  <Label className="font-body text-xs uppercase tracking-wider"><FrenchText text={"Client (optional)"} /></Label>
                   <ClientPicker value={newBoardClient?.id} onChange={setNewBoardClient} size="sm" disabled={creatingBoard || !!createdBoardId} showManageLink={false} />
                 </div>
                 <div className="flex items-center gap-2 pt-1">
@@ -1161,7 +1158,7 @@ export default function TradeTearsheets() {
                     className="flex-1 font-body text-xs uppercase tracking-widest"
                   >
                     {creatingBoard && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-                    {createdBoardId ? "Retry adding piece" : "Create board & add piece"}
+                    {createdBoardId ? frenchCopy("Retry adding piece") : frenchCopy("Create board & add piece")}
                   </Button>
                   <Button
                     type="button"
@@ -1175,8 +1172,7 @@ export default function TradeTearsheets() {
                     disabled={creatingBoard}
                     className="font-body text-xs uppercase tracking-widest"
                   >
-                    Cancel
-                  </Button>
+                    <FrenchText text={"Cancel"} /></Button>
                 </div>
               </div>
             )}
@@ -1185,13 +1181,12 @@ export default function TradeTearsheets() {
               <div className="flex justify-center py-8">
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
-            ) : boardsError ? <p role="alert" className="font-body text-sm text-destructive">Project boards could not be loaded. Close and try again.</p> : projectBoards.length === 0 ? (
+            ) : boardsError ? <p role="alert" className="font-body text-sm text-destructive"><FrenchText text={"Project boards could not be loaded. Close and try again."} /></p> : projectBoards.length === 0 ? (
               <p className="font-body text-sm text-muted-foreground py-6 text-center">
-                No boards in this project yet.
-              </p>
+                <FrenchText text={"No boards in this project yet."} /></p>
             ) : (
               <div className="space-y-2">
-                <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Existing boards</p>
+                <p className="font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Existing boards"} /></p>
                 {projectBoards.map((b) => {
                   const pushed = pushedBoardIds.has(b.id);
                   const busy = pushingBoardId === b.id;
@@ -1206,17 +1201,16 @@ export default function TradeTearsheets() {
                       <div className="min-w-0">
                         <p className="font-display text-sm text-foreground truncate">{b.title}</p>
                         <p className="font-body text-[11px] text-muted-foreground truncate">
-                          {b.client_name || "—"} · {b.item_count} item{b.item_count === 1 ? "" : "s"} · {b.status}
+                          {b.client_name || "—"} · {b.item_count} <FrenchText text={" item"} />{b.item_count === 1 ? "" : "s"} · {b.status}
                         </p>
                       </div>
                       {pushed ? (
                         <span className="flex items-center gap-1 font-body text-[10px] uppercase tracking-widest text-emerald-600">
-                          <Check className="h-3 w-3" /> Added
-                        </span>
+                          <Check className="h-3 w-3" /> <FrenchText text={" Added"} /></span>
                       ) : busy ? (
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       ) : (
-                        <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Add →</span>
+                        <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Add →"} /></span>
                       )}
                     </button>
                   );

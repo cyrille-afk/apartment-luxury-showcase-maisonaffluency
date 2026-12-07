@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Box, Camera, Lock, LockOpen, Move, QrCode, Smartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -224,6 +225,7 @@ const Product3DViewer: React.FC<Props> = ({
   onOpenedChange,
   arHandoff,
 }) => {
+  const frenchCopy = useFrenchCopy();
   const hasExplicitRoles = !!materialRoles && Object.keys(materialRoles).length > 0;
   const modelTransform = arModelTransform(url, scale);
 
@@ -653,13 +655,13 @@ const Product3DViewer: React.FC<Props> = ({
   const renderLayer = (label: string, info: LayerDebug, active: boolean) => (
     <div>
       <div className="text-muted-foreground uppercase tracking-[0.12em] text-[9px] mb-0.5">
-        {label} · {info.matched.length} matched{info.fellBackToAll ? " · fallback" : ""}{active ? " · active" : ""}
+        {label} · {info.matched.length} <FrenchText text={" matched"} />{info.fellBackToAll ? frenchCopy(" · fallback") : ""}{active ? frenchCopy(" · active") : ""}
       </div>
       <div className="text-emerald-600 break-words">
-        {info.matched.length > 0 ? info.matched.join(", ") : "— none —"}
+        {info.matched.length > 0 ? info.matched.join(", ") : frenchCopy("— none —")}
       </div>
       <div className="text-muted-foreground/70 text-[9px] mt-0.5">
-        keywords: {info.keywords.join(", ")}
+        <FrenchText text={"keywords: "} />{info.keywords.join(", ")}
       </div>
     </div>
   );
@@ -669,14 +671,13 @@ const Product3DViewer: React.FC<Props> = ({
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-background/50">
         <Box size={13} className="text-muted-foreground" />
         <span className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-          Interactive 3D Model
-        </span>
+          <FrenchText text={"Interactive 3D Model"} /></span>
         {opened && ready && (
           <button
             type="button"
             onClick={() => setLocked((s) => !s)}
             aria-pressed={locked}
-            title={locked ? "Unlock camera controls" : "Lock camera controls"}
+            title={locked ? frenchCopy("Unlock camera controls") : frenchCopy("Lock camera controls")}
             className={`ml-auto flex items-center gap-1 rounded-sm border px-2 py-1 font-body text-[10px] uppercase tracking-[0.12em] transition-colors ${
               locked
                 ? "border-foreground bg-foreground text-background"
@@ -684,7 +685,7 @@ const Product3DViewer: React.FC<Props> = ({
             }`}
           >
             {locked ? <Lock size={11} /> : <LockOpen size={11} />}
-            {locked ? "Locked" : "Lock"}
+            {locked ? frenchCopy("Locked") : frenchCopy("Lock")}
           </button>
         )}
       </div>
@@ -694,7 +695,7 @@ const Product3DViewer: React.FC<Props> = ({
             type="button"
             onClick={() => setOpened(true)}
             className="absolute inset-0 flex flex-col items-center justify-center gap-2 group focus:outline-hidden focus:ring-2 focus:ring-primary/40"
-            aria-label="Load interactive 3D model"
+            aria-label={frenchCopy("Load interactive 3D model")}
           >
             {poster ? (
               <img
@@ -709,8 +710,7 @@ const Product3DViewer: React.FC<Props> = ({
             )}
             <span className="relative z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 border border-border shadow-sm font-body text-[11px] uppercase tracking-[0.12em] text-foreground group-hover:bg-background transition-colors">
               <Box size={13} />
-              View in 3D
-            </span>
+              <FrenchText text={"View in 3D"} /></span>
           </button>
         ) : ready ? (
           <model-viewer
@@ -743,7 +743,7 @@ const Product3DViewer: React.FC<Props> = ({
             style={{ width: "100%", height: "100%", backgroundColor: "transparent" }}
           >
             {arAvailable && (
-              <Button slot="ar-button" type="button" variant="space-preview" disabled={!appearanceReady} title={appearanceReady ? "View your selected finishes in AR" : "Preparing selected finishes…"} className="absolute bottom-4 right-4 max-w-[calc(100%-2rem)] rounded-full px-4 font-display text-sm md:hidden" onClick={event => {
+              <Button slot="ar-button" type="button" variant="space-preview" disabled={!appearanceReady} title={appearanceReady ? frenchCopy("View your selected finishes in AR") : frenchCopy("Preparing selected finishes…")} className="absolute bottom-4 right-4 max-w-[calc(100%-2rem)] rounded-full px-4 font-display text-sm md:hidden" onClick={event => {
                 event.preventDefault(); event.stopPropagation();
                 if (!appearanceReady || !mvRef.current?.activateAR) return;
                 setArError("");
@@ -770,13 +770,12 @@ const Product3DViewer: React.FC<Props> = ({
                 }
               }}>
                 <Box strokeWidth={1.25} aria-hidden="true" />
-                View in Your Space
-              </Button>
+                <FrenchText text={"View in Your Space"} /></Button>
             )}
           </model-viewer>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-            <span className="font-body text-[11px] uppercase tracking-[0.12em]">Loading 3D…</span>
+            <span className="font-body text-[11px] uppercase tracking-[0.12em]"><FrenchText text={"Loading 3D…"} /></span>
           </div>
         )}
         {opened && ready && (
@@ -784,58 +783,56 @@ const Product3DViewer: React.FC<Props> = ({
             setQrUrl(arViewerUrl(window.location.href, arHandoff));
           }}>
             <QrCode strokeWidth={1.25} aria-hidden="true" />
-            View in Your Room (AR)
-          </Button>
+            <FrenchText text={"View in Your Room (AR)"} /></Button>
         )}
       </div>
       <Dialog open={!!qrUrl} onOpenChange={open => { if (!open) setQrUrl(""); }}>
         <DialogContent className="space-preview-dialog w-[calc(100%-2rem)] max-w-md gap-5 px-8 py-10 text-center" overlayClassName="bg-foreground/40 backdrop-blur-sm">
-          <DialogTitle className="font-display text-3xl font-normal leading-tight tracking-normal">Experience in Your Space</DialogTitle>
-          <DialogDescription className="font-display text-base leading-relaxed">Scan with your iPhone camera to place this piece to scale in your room.</DialogDescription>
+          <DialogTitle className="font-display text-3xl font-normal leading-tight tracking-normal"><FrenchText text={"Experience in Your Space"} /></DialogTitle>
+          <DialogDescription className="font-display text-base leading-relaxed"><FrenchText text={"Scan with your iPhone camera to place this piece to scale in your room."} /></DialogDescription>
           <div className="flex min-w-0 items-center gap-4 border-y border-border/60 py-4 text-left">
             {poster && <img src={poster} alt={alt} className="size-20 shrink-0 object-contain" />}
             <div className="min-w-0 flex-1 space-y-2">
               <p className="break-words font-display text-xl leading-snug">{alt}</p>
               {(fabricLabel || fabricTextureUrl) && <div className="flex items-center gap-2.5">
-                {fabricTextureUrl && <img src={fabricTextureUrl} alt={fabricLabel ?? "Selected upholstery"} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" />}
-                <div className="min-w-0"><p className="font-body text-[10px] uppercase text-muted-foreground">{backrestTextureUrl ? "Seat upholstery" : "Selected upholstery"}</p><p className="break-words font-body text-xs leading-relaxed">{fabricLabel ?? "Selected fabric"}</p></div>
+                {fabricTextureUrl && <img src={fabricTextureUrl} alt={fabricLabel ?? frenchCopy("Selected upholstery")} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" />}
+                <div className="min-w-0"><p className="font-body text-[10px] uppercase text-muted-foreground">{backrestTextureUrl ? frenchCopy("Seat upholstery") : frenchCopy("Selected upholstery")}</p><p className="break-words font-body text-xs leading-relaxed">{fabricLabel ?? frenchCopy("Selected fabric")}</p></div>
               </div>}
-              {backrestTextureUrl && <div className="flex items-center gap-2.5"><img src={backrestTextureUrl} alt={backrestFabricLabel ?? "Selected backrest upholstery"} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" /><div className="min-w-0"><p className="font-body text-[10px] uppercase text-muted-foreground">Backrest upholstery</p><p className="break-words font-body text-xs leading-relaxed">{backrestFabricLabel ?? "Selected backrest finish"}</p></div></div>}
+              {backrestTextureUrl && <div className="flex items-center gap-2.5"><img src={backrestTextureUrl} alt={backrestFabricLabel ?? frenchCopy("Selected backrest upholstery")} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" /><div className="min-w-0"><p className="font-body text-[10px] uppercase text-muted-foreground"><FrenchText text={"Backrest upholstery"} /></p><p className="break-words font-body text-xs leading-relaxed">{backrestFabricLabel ?? frenchCopy("Selected backrest finish")}</p></div></div>}
             </div>
           </div>
-          {qrUrl && <QRCodeSVG value={qrUrl} size={232} level="M" marginSize={4} fgColor="var(--space-qr-ink)" bgColor="var(--space-qr-paper)" title="Scan to open this piece on your iPhone" className="mx-auto h-auto w-full max-w-60" />}
-          <p className="font-display text-sm leading-relaxed text-muted-foreground">No app download required · Works with iOS Safari &amp; Chrome</p>
+          {qrUrl && <QRCodeSVG value={qrUrl} size={232} level="M" marginSize={4} fgColor="var(--space-qr-ink)" bgColor="var(--space-qr-paper)" title={frenchCopy("Scan to open this piece on your iPhone")} className="mx-auto h-auto w-full max-w-60" />}
+          <p className="font-display text-sm leading-relaxed text-muted-foreground"><FrenchText text={"No app download required · Works with iOS Safari & Chrome"} /></p>
         </DialogContent>
       </Dialog>
       <p className="px-3 py-2 font-display text-[10px] leading-snug text-muted-foreground/70 border-t border-border">
         {opened
           ? (locked
-              ? "Camera locked — unlock above to rotate or zoom"
+              ? frenchCopy("Camera locked — unlock above to rotate or zoom")
               : (<>
-                  <span className="hidden md:inline">Drag to rotate · scroll to zoom (bounded)</span>
-                  <span className="md:hidden">{arAvailable ? "Tap View in Your Space to view this piece to scale in your room." : "Drag to rotate · pinch to zoom"}</span>
+                  <span className="hidden md:inline"><FrenchText text={"Drag to rotate · scroll to zoom (bounded)"} /></span>
+                  <span className="md:hidden">{arAvailable ? frenchCopy("Tap View in Your Space to view this piece to scale in your room.") : frenchCopy("Drag to rotate · pinch to zoom")}</span>
                 </>))
           : (<>
-              <span className="block">Tap to load the interactive 3D model (downloads on demand)</span>
-              <span className="block">Pick a fabric or wood finish on the right — the 3D preview updates live.</span>
+              <span className="block"><FrenchText text={"Tap to load the interactive 3D model (downloads on demand)"} /></span>
+              <span className="block"><FrenchText text={"Pick a fabric or wood finish on the right — the 3D preview updates live."} /></span>
             </>)}
       </p>
       {opened && ((mobileAr && arChecked && !arAvailable) || arError) && <div role="status" className="space-y-3 border-t border-border bg-background px-3 py-3">
-        <p className="font-display text-sm leading-relaxed text-muted-foreground">{arError || "AR isn’t available on this device or browser. Your selected finishes remain visible in 3D. For a room preview, open this page in Safari on a compatible iPhone."}</p>
-        {(fabricTextureUrl || fabricLabel) && <div className="flex items-center gap-2.5">{fabricTextureUrl && <img src={fabricTextureUrl} alt={fabricLabel ?? "Selected upholstery"} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" />}<p className="min-w-0 break-words font-body text-xs text-muted-foreground">{fabricLabel ?? "Selected upholstery"}</p></div>}
-        {backrestTextureUrl && <div className="flex items-center gap-2.5"><img src={backrestTextureUrl} alt={backrestFabricLabel ?? "Selected backrest upholstery"} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" /><p className="min-w-0 break-words font-body text-xs text-muted-foreground">{backrestFabricLabel ?? "Selected backrest upholstery"}</p></div>}
+        <p className="font-display text-sm leading-relaxed text-muted-foreground">{arError || frenchCopy("AR isn’t available on this device or browser. Your selected finishes remain visible in 3D. For a room preview, open this page in Safari on a compatible iPhone.")}</p>
+        {(fabricTextureUrl || fabricLabel) && <div className="flex items-center gap-2.5">{fabricTextureUrl && <img src={fabricTextureUrl} alt={fabricLabel ?? frenchCopy("Selected upholstery")} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" />}<p className="min-w-0 break-words font-body text-xs text-muted-foreground">{fabricLabel ?? frenchCopy("Selected upholstery")}</p></div>}
+        {backrestTextureUrl && <div className="flex items-center gap-2.5"><img src={backrestTextureUrl} alt={backrestFabricLabel ?? frenchCopy("Selected backrest upholstery")} className="size-9 shrink-0 rounded-full border border-border/60 object-cover" /><p className="min-w-0 break-words font-body text-xs text-muted-foreground">{backrestFabricLabel ?? frenchCopy("Selected backrest upholstery")}</p></div>}
       </div>}
 
       {arAvailable && (
         <Accordion type="single" collapsible className="md:hidden border-t border-border bg-background px-3">
           <AccordionItem value="ar-guide" className="border-b-0">
             <AccordionTrigger className="gap-3 py-3 text-left font-display text-sm text-muted-foreground hover:no-underline [&>svg]:size-4">
-              First time using AR? View quick guide
-            </AccordionTrigger>
+              <FrenchText text={"First time using AR? View quick guide"} /></AccordionTrigger>
             <AccordionContent className="space-y-4 font-body text-xs leading-relaxed text-muted-foreground">
-              <div className="flex gap-3"><Smartphone className="mt-0.5 size-4 shrink-0" strokeWidth={1.25} /><div><h4 className="font-display text-sm text-foreground">1. Scan Your Floor</h4><p>Tap View in Your Space and slowly pan your phone over an open floor area.</p></div></div>
-              <div className="flex gap-3"><Move className="mt-0.5 size-4 shrink-0" strokeWidth={1.25} /><div><h4 className="font-display text-sm text-foreground">2. Place & Rotate</h4><p>Drag with one finger to position the piece, or twist with two fingers to turn it.</p></div></div>
-              <div className="flex gap-3"><Camera className="mt-0.5 size-4 shrink-0" strokeWidth={1.25} /><div><h4 className="font-display text-sm text-foreground">3. Capture & Share</h4><p>Tap the shutter button to save a true-to-scale photo to share with your partner or designer.</p></div></div>
+              <div className="flex gap-3"><Smartphone className="mt-0.5 size-4 shrink-0" strokeWidth={1.25} /><div><h4 className="font-display text-sm text-foreground"><FrenchText text={"1. Scan Your Floor"} /></h4><p><FrenchText text={"Tap View in Your Space and slowly pan your phone over an open floor area."} /></p></div></div>
+              <div className="flex gap-3"><Move className="mt-0.5 size-4 shrink-0" strokeWidth={1.25} /><div><h4 className="font-display text-sm text-foreground"><FrenchText text={"2. Place & Rotate"} /></h4><p><FrenchText text={"Drag with one finger to position the piece, or twist with two fingers to turn it."} /></p></div></div>
+              <div className="flex gap-3"><Camera className="mt-0.5 size-4 shrink-0" strokeWidth={1.25} /><div><h4 className="font-display text-sm text-foreground"><FrenchText text={"3. Capture & Share"} /></h4><p><FrenchText text={"Tap the shutter button to save a true-to-scale photo to share with your partner or designer."} /></p></div></div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -846,20 +843,14 @@ const Product3DViewer: React.FC<Props> = ({
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--warning))]" />
             <p className="font-body text-[10px] leading-snug text-[hsl(var(--warning))]">
-              This GLB uses opaque material names and no fabric/wood roles could
-              be auto-detected. Finish swatches will not update the 3D model
-              until an admin tags material roles in the GLB manager.
-            </p>
+              <FrenchText text={"This GLB uses opaque material names and no fabric/wood roles could be auto-detected. Finish swatches will not update the 3D model until an admin tags material roles in the GLB manager."} /></p>
           </div>
         </div>
       )}
       {opened && !clientEditorial && !hasExplicitRoles && autoTagged && (
         <div className="px-3 py-2 border-t border-border bg-muted/40">
           <p className="font-body text-[10px] leading-snug text-muted-foreground">
-            Material roles auto-detected from texture names / base colours.
-            For a permanent mapping, ask an admin to tag roles in the GLB
-            manager.
-          </p>
+            <FrenchText text={"Material roles auto-detected from texture names / base colours. For a permanent mapping, ask an admin to tag roles in the GLB manager."} /></p>
         </div>
       )}
 
@@ -871,7 +862,7 @@ const Product3DViewer: React.FC<Props> = ({
             className="w-full flex items-center justify-between px-3 py-2 font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
           >
             <span>
-              Materials · fabric {debugInfo.fabric.matched.length} · base {debugInfo.base.matched.length} · top {debugInfo.top.matched.length} / {debugInfo.all.length}
+              <FrenchText text={"Materials · fabric "} />{debugInfo.fabric.matched.length} <FrenchText text={" · base "} />{debugInfo.base.matched.length} <FrenchText text={" · top "} />{debugInfo.top.matched.length} / {debugInfo.all.length}
             </span>
             <span>{debugOpen ? "−" : "+"}</span>
           </button>
@@ -882,7 +873,7 @@ const Product3DViewer: React.FC<Props> = ({
               {renderLayer("Top layer", debugInfo.top, !!topTextureUrl)}
               <div>
                 <div className="text-muted-foreground uppercase tracking-[0.12em] text-[9px] mb-0.5">
-                  All materials ({debugInfo.all.length})
+                  <FrenchText text={"All materials ("} />{debugInfo.all.length})
                 </div>
                 <div className="text-foreground/70 break-words">
                   {debugInfo.all.join(", ")}

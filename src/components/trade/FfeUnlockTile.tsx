@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Lock, Unlock, Layout, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "@/lib/router-compat";
 
 export function FfeUnlockTile({ userId, readOnly = false }: { userId?: string; readOnly?: boolean } = {}) {
+  const frenchCopy = useFrenchCopy();
   const {
     favoritesCount, favoritesRequired, meetsFavoritesThreshold,
     hasPaidEntitlement, hasPendingEntitlement, unlocked, loading,
@@ -29,7 +31,7 @@ export function FfeUnlockTile({ userId, readOnly = false }: { userId?: string; r
         throw new Error("No checkout URL returned");
       }
     } catch (err: any) {
-      toast({ title: "Could not start checkout", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not start checkout"), description: err.message, variant: "destructive" });
       setCheckoutLoading(false);
     }
   };
@@ -48,12 +50,10 @@ export function FfeUnlockTile({ userId, readOnly = false }: { userId?: string; r
           </div>
           <div className="flex-1">
             <h3 className="font-display text-base text-foreground flex items-center gap-2">
-              Floor Plan → FF&E Tool
-              <Sparkles className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
+              <FrenchText text={"Floor Plan → FF&E Tool"} /><Sparkles className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
             </h3>
             <p className="font-body text-xs text-muted-foreground mt-0.5">
-              Auto-place your favorites into a scaled floor plan
-            </p>
+              <FrenchText text={"Auto-place your favorites into a scaled floor plan"} /></p>
           </div>
         </div>
 
@@ -61,17 +61,14 @@ export function FfeUnlockTile({ userId, readOnly = false }: { userId?: string; r
           <>
             <div className="flex items-center justify-between mb-2">
               <span className="font-body text-xs text-muted-foreground">
-                {favoritesCount} / {favoritesRequired} favorites
-              </span>
+                {favoritesCount} / {favoritesRequired} <FrenchText text={" favorites"} /></span>
               <span className="font-body text-[11px] text-muted-foreground">
-                {favoritesRequired - favoritesCount} more to unlock
-              </span>
+                {favoritesRequired - favoritesCount} <FrenchText text={" more to unlock"} /></span>
             </div>
             <Progress value={progress} className="h-1.5 mb-4" />
             {!readOnly && (
               <Button variant="outline" size="sm" className="w-full" onClick={() => navigate("/trade/favorites")}>
-                Browse the catalogue
-              </Button>
+                <FrenchText text={"Browse the catalogue"} /></Button>
             )}
           </>
         ) : unlocked ? (
@@ -80,23 +77,21 @@ export function FfeUnlockTile({ userId, readOnly = false }: { userId?: string; r
             onClick={() => navigate("/trade/tools/ffe")}
             disabled={readOnly}
           >
-            <Layout className="h-4 w-4 mr-2" /> {readOnly ? "Unlocked" : "Open Floor Plan tool"}
+            <Layout className="h-4 w-4 mr-2" /> {readOnly ? frenchCopy("Unlocked") : frenchCopy("Open Floor Plan tool")}
           </Button>
         ) : hasPendingEntitlement ? (
           <div className="text-center py-2">
-            <p className="font-body text-xs text-muted-foreground mb-2">Payment processing…</p>
+            <p className="font-body text-xs text-muted-foreground mb-2"><FrenchText text={"Payment processing…"} /></p>
             {!readOnly && (
               <Button variant="outline" size="sm" className="w-full" onClick={() => window.location.reload()}>
-                Refresh
-              </Button>
+                <FrenchText text={"Refresh"} /></Button>
             )}
           </div>
         ) : (
           <>
             <div className="mb-3 p-3 rounded bg-[hsl(var(--gold))]/10 border border-[hsl(var(--gold))]/20">
               <p className="font-body text-[11px] text-foreground/80 leading-relaxed">
-                <span className="font-medium">$100 unlock</span> — fully credited to your next trade quote.
-              </p>
+                <span className="font-medium"><FrenchText text={"$100 unlock"} /></span> <FrenchText text={" — fully credited to your next trade quote."} /></p>
             </div>
             {!readOnly && (
               <Button
@@ -104,7 +99,7 @@ export function FfeUnlockTile({ userId, readOnly = false }: { userId?: string; r
                 onClick={handleUnlock}
                 disabled={checkoutLoading || !hasPaidEntitlement && hasPendingEntitlement}
               >
-                {checkoutLoading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirecting…</> : "Unlock for $100"}
+                {checkoutLoading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> <FrenchText text={" Redirecting…"} /></> : frenchCopy("Unlock for $100")}
               </Button>
             )}
           </>

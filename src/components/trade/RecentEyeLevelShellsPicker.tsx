@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronUp, History, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,8 @@ type Props = {
 };
 
 export default function RecentEyeLevelShellsPicker({ localShells, activeShellUrl, canListStored, disabled, onSelect }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [storedShells, setStoredShells] = useState<RecentEyeLevelShell[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(true);
@@ -73,13 +77,12 @@ export default function RecentEyeLevelShellsPicker({ localShells, activeShellUrl
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={() => setOpen(v => !v)} className="flex min-w-0 items-center gap-1.5 text-left text-xs font-medium text-foreground">
           <History className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate">Recent generated shells ({shells.length})</span>
+          <span className="truncate"><FrenchText text={"Recent generated shells ("} />{shells.length})</span>
           {open ? <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" /> : <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />}
         </button>
         {canListStored && (
           <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={loading || disabled} onClick={() => void loadStoredShells()}>
-            <RefreshCw className={`size-3 ${loading ? "animate-spin" : ""}`} />Refresh
-          </Button>
+            <RefreshCw className={`size-3 ${loading ? "animate-spin" : ""}`} /><FrenchText text={"Refresh"} /></Button>
         )}
       </div>
 
@@ -96,16 +99,16 @@ export default function RecentEyeLevelShellsPicker({ localShells, activeShellUrl
                 className={`group relative overflow-hidden rounded-md border text-left transition ${isActive ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/60"} disabled:cursor-default`}
               >
                 <div className="aspect-[4/3] w-full bg-muted/20">
-                  <img src={shell.url} alt={`Generated shell from ${formatShellTimestamp(shell.createdAt)}`} loading="lazy" className="h-full w-full object-cover" />
+                  <img src={shell.url} alt={frenchTemplate("Generated shell from __MA_VALUE_0__", [formatShellTimestamp(shell.createdAt)])} loading="lazy" className="h-full w-full object-cover" />
                 </div>
                 <div className="flex items-center justify-between gap-1 bg-background/95 px-2 py-1 text-[10px] text-muted-foreground">
                   <span className="truncate">{formatShellTimestamp(shell.createdAt)}</span>
                   {isActive ? (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-foreground"><Check className="size-2.5" />Active</span>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-foreground"><Check className="size-2.5" /><FrenchText text={"Active"} /></span>
                   ) : shell.direction === "reverse" ? (
                     <span className="shrink-0 font-medium text-foreground">180°</span>
                   ) : (
-                    <span className="shrink-0 font-medium text-foreground opacity-0 transition-opacity group-hover:opacity-100">Use</span>
+                    <span className="shrink-0 font-medium text-foreground opacity-0 transition-opacity group-hover:opacity-100"><FrenchText text={"Use"} /></span>
                   )}
                 </div>
               </button>

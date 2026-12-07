@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useTradeCopilot } from "@/contexts/TradeCopilotContext";
@@ -29,6 +30,7 @@ const toCleanCase = (raw: string) =>
 const instrumentSerif = { fontFamily: "'Instrument Serif', serif" };
 
 export default function TradeOnboarding() {
+  const frenchCopy = useFrenchCopy();
   const [step, setStep] = useState<1 | 2>(1);
   const [inputValue, setInputValue] = useState("");
   const [initialized, setInitialized] = useState(false);
@@ -67,14 +69,11 @@ export default function TradeOnboarding() {
         >
           <div className="space-y-4 mb-16">
             <p className="text-4xl md:text-6xl lg:text-7xl text-black leading-tight">
-              Welcome to the Maison.
-            </p>
+              <FrenchText text={"Welcome to the Maison."} /></p>
             <p className="text-lg md:text-2xl text-black/70 leading-relaxed">
-              To help you manage your architectural projects,
-            </p>
+              <FrenchText text={"To help you manage your architectural projects,"} /></p>
             <p className="text-lg md:text-2xl text-black/70 leading-relaxed">
-              your digital curation concierge is ready.
-            </p>
+              <FrenchText text={"your digital curation concierge is ready."} /></p>
           </div>
 
           <button
@@ -82,8 +81,7 @@ export default function TradeOnboarding() {
             onClick={() => setStep(2)}
             className="rounded-none bg-black text-white px-10 py-4 text-xs md:text-sm uppercase tracking-[0.25em] font-sans hover:bg-neutral-800 transition-colors duration-300"
           >
-            Meet Your Concierge
-          </button>
+            <FrenchText text={"Meet Your Concierge"} /></button>
         </section>
 
         {/* Step 2 — Copilot Personalization Engine */}
@@ -100,9 +98,7 @@ export default function TradeOnboarding() {
                 className="text-2xl md:text-4xl text-black leading-snug mb-10"
                 style={instrumentSerif}
               >
-                Every great design studio operates differently. What would you like to call your AI
-                curation copilot?
-              </h1>
+                <FrenchText text={"Every great design studio operates differently. What would you like to call your AI curation copilot?"} /></h1>
             )}
 
             {!initialized ? (
@@ -124,7 +120,7 @@ export default function TradeOnboarding() {
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Or enter a custom name... (e.g., Felix, Pierre)"
+                  placeholder={frenchCopy("Or enter a custom name... (e.g., Felix, Pierre)")}
                   className="w-full max-w-md rounded-none border border-black bg-transparent px-4 py-3 text-black placeholder:text-black/40 focus:outline-hidden focus:ring-1 focus:ring-black font-sans text-sm mb-8"
                 />
 
@@ -133,29 +129,26 @@ export default function TradeOnboarding() {
                   onClick={handleInitialize}
                   className="rounded-none bg-[#C5A86E] text-black px-10 py-4 text-xs md:text-sm uppercase tracking-[0.25em] font-sans hover:bg-[#B49A63] transition-colors duration-300"
                 >
-                  Initialize Portal
-                </button>
+                  <FrenchText text={"Initialize Portal"} /></button>
               </>
             ) : (
               <div className="w-full max-w-md">
                 <div style={instrumentSerif}>
-                  <p className="text-2xl md:text-3xl text-black mb-3">Portal initialized.</p>
+                  <p className="text-2xl md:text-3xl text-black mb-3"><FrenchText text={"Portal initialized."} /></p>
                   <p className="text-lg text-black/70 mb-12">
-                    Welcome, <span className="text-black">{copilotName}</span>.
+                    <FrenchText text={"Welcome, "} /><span className="text-black">{copilotName}</span>.
                   </p>
                 </div>
 
                 {/* Procurement configuration — single-field currency lock */}
                 <div className="text-left border-t border-black/15 pt-6 mb-12">
                   <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-black/50 mb-6">
-                    Procurement Configuration
-                  </p>
+                    <FrenchText text={"Procurement Configuration"} /></p>
                   <label
                     htmlFor="base-currency"
                     className="block font-mono text-[10px] uppercase tracking-[0.22em] text-black/60 mb-2"
                   >
-                    Default Base Preference Currency
-                  </label>
+                    <FrenchText text={"Default Base Preference Currency"} /></label>
                   <select
                     id="base-currency"
                     value={baseCurrency}
@@ -169,8 +162,7 @@ export default function TradeOnboarding() {
                     ))}
                   </select>
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35 mt-3">
-                    All trade pricing renders in this currency
-                  </p>
+                    <FrenchText text={"All trade pricing renders in this currency"} /></p>
                 </div>
 
                 <Link
@@ -178,8 +170,7 @@ export default function TradeOnboarding() {
                   onClick={() => setCurrency(baseCurrency)}
                   className="inline-block rounded-none bg-black text-white px-10 py-4 text-xs md:text-sm uppercase tracking-[0.25em] font-sans hover:bg-neutral-800 transition-colors duration-300"
                 >
-                  Enter Workspace
-                </Link>
+                  <FrenchText text={"Enter Workspace"} /></Link>
               </div>
             )}
           </div>

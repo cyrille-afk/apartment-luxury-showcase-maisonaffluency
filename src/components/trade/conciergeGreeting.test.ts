@@ -196,6 +196,6 @@ describe("language selector", () => {
   });
 
   it("ships the supported concierge languages", () => {
-    expect(LANGUAGES.map((l) => l.id).sort()).toEqual(["en", "id", "th", "zh"]);
+    expect(LANGUAGES.map((l) => l.id).sort()).toEqual(["en", "fr", "id", "th", "zh"]);
   });
 });

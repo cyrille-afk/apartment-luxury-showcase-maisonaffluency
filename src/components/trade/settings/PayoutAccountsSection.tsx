@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Banknote, CheckCircle2, AlertTriangle, Plus, Trash2, ExternalLink, Loader2, Star, FileText, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -152,6 +153,7 @@ function clearDraft(studioId: string): void {
 }
 
 export default function PayoutAccountsSection() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, isAdmin } = useStudio();
   const { toast } = useToast();
@@ -216,7 +218,7 @@ export default function PayoutAccountsSection() {
     (async () => {
       try {
         await supabase.functions.invoke("stripe-connect-status", { body: { account_id: acct } });
-        toast({ title: "Status refreshed", description: "Stripe Connect status updated." });
+        toast({ title: frenchCopy("Status refreshed"), description: frenchCopy("Stripe Connect status updated.") });
       } catch (e) {
         // swallow
       } finally {
@@ -273,7 +275,7 @@ export default function PayoutAccountsSection() {
       fetchAccounts();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Could not save", description: msg, variant: "destructive" });
+      toast({ title: frenchCopy("Could not save"), description: msg, variant: "destructive" });
     } finally {
       setCreating(false);
     }
@@ -290,7 +292,7 @@ export default function PayoutAccountsSection() {
       window.open(data.signedUrl, "_blank", "noopener,noreferrer");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Could not open document", description: msg, variant: "destructive" });
+      toast({ title: frenchCopy("Could not open document"), description: msg, variant: "destructive" });
     } finally {
       setTaxDocBusyId(null);
     }
@@ -308,7 +310,7 @@ export default function PayoutAccountsSection() {
       window.location.href = url;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Stripe connect failed", description: msg, variant: "destructive" });
+      toast({ title: frenchCopy("Stripe connect failed"), description: msg, variant: "destructive" });
       setBusyId(null);
     }
   };
@@ -318,7 +320,7 @@ export default function PayoutAccountsSection() {
     await supabase.from("studio_payout_accounts").update({ is_default: false }).eq("studio_id", currentStudio.id);
     const { error } = await supabase.from("studio_payout_accounts").update({ is_default: true }).eq("id", id);
     if (error) {
-      toast({ title: "Could not set default", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not set default"), description: error.message, variant: "destructive" });
       return;
     }
     fetchAccounts();
@@ -328,7 +330,7 @@ export default function PayoutAccountsSection() {
     if (!confirm("Delete this payout account? Any pending payouts will need to be re-routed.")) return;
     const { error } = await supabase.from("studio_payout_accounts").delete().eq("id", id);
     if (error) {
-      toast({ title: "Could not delete", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not delete"), description: error.message, variant: "destructive" });
       return;
     }
     fetchAccounts();
@@ -341,28 +343,23 @@ export default function PayoutAccountsSection() {
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Banknote className="h-5 w-5" /> Payout accounts
-          </CardTitle>
+            <Banknote className="h-5 w-5" /> <FrenchText text={" Payout accounts"} /></CardTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Where agent-mode commissions are wired after delivery. Stripe Connect handles bank verification and KYC. Commissions in a different currency are auto-converted at the platform rate (synced twice daily) and locked on the delivery date — the wired amount is final.
-          </p>
+            <FrenchText text={"Where agent-mode commissions are wired after delivery. Stripe Connect handles bank verification and KYC. Commissions in a different currency are auto-converted at the platform rate (synced twice daily) and locked on the delivery date — the wired amount is final."} /></p>
           <a href="/trade/payouts" className="inline-flex items-center gap-1 text-xs text-foreground/80 hover:text-foreground underline-offset-4 hover:underline mt-2">
-            <FileText className="h-3 w-3" /> Year-end payout statement (CSV)
-          </a>
+            <FileText className="h-3 w-3" /> <FrenchText text={" Year-end payout statement (CSV)"} /></a>
         </div>
         {isAdmin && (
           <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Add account
-          </Button>
+            <Plus className="h-4 w-4 mr-2" /> <FrenchText text={" Add account"} /></Button>
         )}
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
         ) : accounts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No payout accounts yet. Add one to receive commissions from end-client-billed orders.
-          </p>
+            <FrenchText text={"No payout accounts yet. Add one to receive commissions from end-client-billed orders."} /></p>
         ) : (
           <div className="divide-y">
             {accounts.map((a) => {
@@ -372,7 +369,7 @@ export default function PayoutAccountsSection() {
                   <div className="min-w-0">
                     <div className="font-medium flex items-center gap-2 flex-wrap">
                       {a.label}
-                      {a.is_default && <Badge variant="secondary" className="gap-1"><Star className="h-3 w-3" /> Default</Badge>}
+                      {a.is_default && <Badge variant="secondary" className="gap-1"><Star className="h-3 w-3" /> <FrenchText text={" Default"} /></Badge>}
                       <Badge variant={meta.variant} className="capitalize">{meta.label}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -381,7 +378,7 @@ export default function PayoutAccountsSection() {
                     </div>
                     <div className="mt-1 flex items-center gap-2 flex-wrap text-xs">
                       <Badge variant="outline" className="gap-1 font-normal">
-                        Wires received in {a.currency}
+                        <FrenchText text={"Wires received in "} />{a.currency}
                       </Badge>
                     </div>
                     <div className="mt-1.5 flex items-center gap-2 flex-wrap text-xs">
@@ -393,8 +390,7 @@ export default function PayoutAccountsSection() {
                         </Badge>
                       ) : (
                         <Badge variant="secondary" className="gap-1 font-normal text-amber-700">
-                          <AlertTriangle className="h-3 w-3" /> Tax form missing
-                        </Badge>
+                          <AlertTriangle className="h-3 w-3" /> <FrenchText text={" Tax form missing"} /></Badge>
                       )}
                       {a.tax_form_document_path && (
                         <button
@@ -402,7 +398,7 @@ export default function PayoutAccountsSection() {
                           disabled={taxDocBusyId === a.id}
                           className="text-muted-foreground hover:text-foreground underline underline-offset-2"
                         >
-                          {taxDocBusyId === a.id ? "Opening…" : "View document"}
+                          {taxDocBusyId === a.id ? frenchCopy("Opening…") : frenchCopy("View document")}
                         </button>
                       )}
                     </div>
@@ -423,16 +419,15 @@ export default function PayoutAccountsSection() {
                           ) : (
                             <ExternalLink className="h-4 w-4 mr-2" />
                           )}
-                          {a.stripe_connect_account_id ? "Resume Stripe" : "Connect Stripe"}
+                          {a.stripe_connect_account_id ? frenchCopy("Resume Stripe") : frenchCopy("Connect Stripe")}
                         </Button>
                       )}
                       {a.stripe_connect_status === "active" && (
-                        <CheckCircle2 className="h-5 w-5 text-emerald-600 mr-2" aria-label="Active" />
+                        <CheckCircle2 className="h-5 w-5 text-emerald-600 mr-2" aria-label={frenchCopy("Active")} />
                       )}
                       {!a.is_default && (
                         <Button size="sm" variant="ghost" onClick={() => handleSetDefault(a.id)}>
-                          Set default
-                        </Button>
+                          <FrenchText text={"Set default"} /></Button>
                       )}
                       <Button size="icon" variant="ghost" onClick={() => handleDelete(a.id)}>
                         <Trash2 className="h-4 w-4" />
@@ -449,20 +444,20 @@ export default function PayoutAccountsSection() {
       <Dialog open={createOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add payout account</DialogTitle>
+            <DialogTitle><FrenchText text={"Add payout account"} /></DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label htmlFor="po-label">Label</Label>
+              <Label htmlFor="po-label"><FrenchText text={"Label"} /></Label>
               <Input id="po-label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="po-holder">Account holder (legal name)</Label>
+              <Label htmlFor="po-holder"><FrenchText text={"Account holder (legal name)"} /></Label>
               <Input id="po-holder" value={form.account_holder_name} onChange={(e) => setForm({ ...form, account_holder_name: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Country</Label>
+                <Label><FrenchText text={"Country"} /></Label>
                 <Select
                   value={form.country_code}
                   onValueChange={(v) => {
@@ -484,32 +479,31 @@ export default function PayoutAccountsSection() {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="po-currency">Currency</Label>
+                <Label htmlFor="po-currency"><FrenchText text={"Currency"} /></Label>
                 <Input id="po-currency" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} />
               </div>
             </div>
             <div>
-              <Label htmlFor="po-bank">Bank name (optional)</Label>
+              <Label htmlFor="po-bank"><FrenchText text={"Bank name (optional)"} /></Label>
               <Input id="po-bank" value={form.bank_name} onChange={(e) => setForm({ ...form, bank_name: e.target.value })} />
             </div>
             <p className="text-xs text-muted-foreground">
-              Bank details are collected by Stripe directly during the next step — leave the fields below blank unless you want a backup reference.
-            </p>
+              <FrenchText text={"Bank details are collected by Stripe directly during the next step — leave the fields below blank unless you want a backup reference."} /></p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="po-iban">IBAN</Label>
+                <Label htmlFor="po-iban"><FrenchText text={"IBAN"} /></Label>
                 <Input id="po-iban" value={form.iban} onChange={(e) => setForm({ ...form, iban: e.target.value })} />
               </div>
               <div>
-                <Label htmlFor="po-swift">SWIFT / BIC</Label>
+                <Label htmlFor="po-swift"><FrenchText text={"SWIFT / BIC"} /></Label>
                 <Input id="po-swift" value={form.swift_bic} onChange={(e) => setForm({ ...form, swift_bic: e.target.value })} />
               </div>
               <div>
-                <Label htmlFor="po-routing">ACH routing</Label>
+                <Label htmlFor="po-routing"><FrenchText text={"ACH routing"} /></Label>
                 <Input id="po-routing" value={form.ach_routing_number} onChange={(e) => setForm({ ...form, ach_routing_number: e.target.value })} />
               </div>
               <div>
-                <Label htmlFor="po-account">ACH account</Label>
+                <Label htmlFor="po-account"><FrenchText text={"ACH account"} /></Label>
                 <Input id="po-account" value={form.ach_account_number} onChange={(e) => setForm({ ...form, ach_account_number: e.target.value })} />
               </div>
             </div>
@@ -517,15 +511,13 @@ export default function PayoutAccountsSection() {
             <div className="pt-4 mt-2 border-t space-y-3">
               <div>
                 <Label className="flex items-center gap-2 text-sm font-medium">
-                  <FileText className="h-4 w-4" /> Tax form / VAT registration
-                </Label>
+                  <FileText className="h-4 w-4" /> <FrenchText text={" Tax form / VAT registration"} /></Label>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Required for US 1099 reporting and to display a correct VAT line on agent invoices. Stored privately and only accessible to your studio.
-                </p>
+                  <FrenchText text={"Required for US 1099 reporting and to display a correct VAT line on agent invoices. Stored privately and only accessible to your studio."} /></p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Form type</Label>
+                  <Label><FrenchText text={"Form type"} /></Label>
                   <Select
                     value={form.tax_form_kind}
                     onValueChange={(v) => setForm({ ...form, tax_form_kind: v })}
@@ -551,8 +543,7 @@ export default function PayoutAccountsSection() {
               {form.tax_form_kind !== "NONE" && (
                 <div>
                   <Label htmlFor="po-taxfile" className="flex items-center gap-2 cursor-pointer">
-                    <Upload className="h-4 w-4" /> Upload signed form (PDF, optional)
-                  </Label>
+                    <Upload className="h-4 w-4" /> <FrenchText text={" Upload signed form (PDF, optional)"} /></Label>
                   <Input
                     id="po-taxfile"
                     type="file"
@@ -567,9 +558,9 @@ export default function PayoutAccountsSection() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => handleDialogOpenChange(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => handleDialogOpenChange(false)}><FrenchText text={"Cancel"} /></Button>
             <Button onClick={handleCreate} disabled={creating || !form.account_holder_name.trim()}>
-              {creating ? "Saving…" : "Save & continue"}
+              {creating ? frenchCopy("Saving…") : frenchCopy("Save & continue")}
             </Button>
           </DialogFooter>
         </DialogContent>

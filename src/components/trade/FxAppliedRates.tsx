@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 /**
  * FxAppliedRates
  *
@@ -43,6 +45,7 @@ export function FxAppliedRates({
   pairs: FxAppliedPair[];
   className?: string;
 }) {
+  const frenchTemplate = useFrenchTemplate();
   if (!pairs.length) return null;
   const latestFetch = Math.max(...pairs.map((p) => p.fetchedAt ?? 0));
   const ttlMs = pairs.find((p) => p.cacheTtlMs)?.cacheTtlMs;
@@ -61,7 +64,7 @@ export function FxAppliedRates({
             <TooltipTrigger asChild>
               <span
                 className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono leading-none ${toneClass[tone]}`}
-                aria-label={`Applied rate: 1 ${p.src} = ${rateStr} ${p.tgt}, source ${label}${p.fetchedAt ? `, fetched ${formatFetchedAt(p.fetchedAt)}` : ""}`}
+                aria-label={frenchTemplate("Applied rate: 1 __MA_VALUE_0__ = __MA_VALUE_1__ __MA_VALUE_2__, source __MA_VALUE_3____MA_VALUE_4__", [p.src, rateStr, p.tgt, label, p.fetchedAt ? `, fetched ${formatFetchedAt(p.fetchedAt)}` : ""])}
               >
                 {p.src} → {p.tgt} @ {rateStr}
               </span>
@@ -69,11 +72,11 @@ export function FxAppliedRates({
             <TooltipContent side="bottom" className="max-w-xs text-xs">
               1 {p.src} = {rateStr} {p.tgt}
               <br />
-              Source: {label} — {detail}
+              <FrenchText text={"Source: "} />{label} — {detail}
               {p.fetchedAt ? (
                 <>
                   <br />
-                  Fetched: {new Date(p.fetchedAt).toLocaleString()}
+                  <FrenchText text={"Fetched: "} />{new Date(p.fetchedAt).toLocaleString()}
                   {p.cacheTtlMs ? ` · ${formatTtl(p.cacheTtlMs)}` : ""}
                 </>
               ) : null}
@@ -84,9 +87,9 @@ export function FxAppliedRates({
       {latestFetch > 0 && (
         <span
           className="text-[9px] font-body text-muted-foreground uppercase tracking-widest"
-          aria-label={`FX rates last fetched at ${new Date(latestFetch).toLocaleString()}${ttlMs ? `, reused for up to ${formatTtl(ttlMs)} before refresh` : ""}`}
+          aria-label={frenchTemplate("FX rates last fetched at __MA_VALUE_0____MA_VALUE_1__", [new Date(latestFetch).toLocaleString(), ttlMs ? `, reused for up to ${formatTtl(ttlMs)} before refresh` : ""])}
         >
-          · fetched {formatFetchedAt(latestFetch)}{ttlMs ? ` · ${formatTtl(ttlMs)}` : ""}
+          <FrenchText text={"· fetched "} />{formatFetchedAt(latestFetch)}{ttlMs ? ` · ${formatTtl(ttlMs)}` : ""}
         </span>
       )}
     </div>

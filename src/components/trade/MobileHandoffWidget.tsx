@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 import { Smartphone, ArrowRight } from "lucide-react";
@@ -47,17 +48,13 @@ export function MobileHandoffWidget() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Continuity
-            </p>
+              <FrenchText text={"Continuity"} /></p>
             <h3 className="font-display text-base text-foreground mt-0.5 leading-snug">
-              Take it on the go
-            </h3>
+              <FrenchText text={"Take it on the go"} /></h3>
             <p className="font-body text-xs text-muted-foreground mt-1 leading-snug">
-              Leaving the desk? Scan to launch the mobile workspace on your phone for on-site
-              client presentations.
-            </p>
+              <FrenchText text={"Leaving the desk? Scan to launch the mobile workspace on your phone for on-site client presentations."} /></p>
             <span className="inline-flex items-center gap-1 mt-2 font-body text-[11px] text-foreground/70 group-hover:text-foreground transition-colors">
-              Reveal signed QR <ArrowRight className="h-3 w-3" />
+              <FrenchText text={"Reveal signed QR "} /><ArrowRight className="h-3 w-3" />
             </span>
           </div>
         </div>

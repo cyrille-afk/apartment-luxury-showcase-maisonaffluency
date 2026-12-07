@@ -1,11 +1,13 @@
+import { translatePublicText } from "@/lib/publicLanguage";
 export type Stage = "Discover" | "Tearsheet" | "Quote" | "Order" | "Project";
 
 export type Tone = "formal" | "luxury" | "concise" | "designer";
 
-export type Lang = "en" | "id" | "th" | "zh";
+export type Lang = "en" | "id" | "th" | "zh" | "fr";
 
 export const LANGUAGES: { id: Lang; label: string; native: string }[] = [
   { id: "en", label: "English", native: "English" },
+  { id: "fr", label: "French", native: "Français" },
   { id: "id", label: "Indonesian", native: "Bahasa Indonesia" },
   { id: "th", label: "Thai", native: "ไทย" },
   { id: "zh", label: "Chinese (Simplified)", native: "简体中文" },
@@ -21,7 +23,7 @@ const LANG_STORAGE_KEY = "concierge:lang";
 // locales — get a sensible, supported language instead of a silent fallback.
 const LEGACY_LANG_MAP: Record<string, Lang> = {
   // Removed European locales → English (no closer SEA match).
-  fr: "en", it: "en", es: "en", de: "en",
+  it: "en", es: "en", de: "en",
   // Common SEA browser variants → their canonical code.
   in: "id", // legacy ISO 639-1 alias for Indonesian
   ms: "id", // Malay → Bahasa Indonesia (closest in our set)
@@ -44,6 +46,7 @@ export const normalizeLang = (raw: string | null | undefined): Lang | null => {
 
 export const loadLang = (): Lang => {
   try {
+    if (localStorage.getItem("ma-public-language-v1") === "fr") return "fr";
     const raw = localStorage.getItem(LANG_STORAGE_KEY);
     const mapped = normalizeLang(raw);
     if (mapped) {
@@ -69,7 +72,7 @@ export const saveLang = (lang: Lang | string) => {
 };
 
 // Tone label translations for the picker UI
-const TONE_LABELS: Record<Lang, Record<Tone, { label: string; description: string }>> = {
+const TONE_LABELS: Record<Lang, Record<Tone, { label: string; description: string }>> = {fr: {formal:{label:"Formel",description:"Un style soigné et professionnel, avec des phrases complètes."},luxury:{label:"Luxe",description:"Une voix éditoriale et évocatrice, dans l’esprit d’un atelier."},concise:{label:"Concis",description:"Bref, facile à parcourir, sans fioritures."},designer:{label:"Adapté aux designers",description:"Le langage du studio, entre pairs."}},
   en: {
     formal: { label: "Formal", description: "Polished, professional, full sentences." },
     luxury: { label: "Luxury", description: "Editorial, evocative, atelier voice." },
@@ -219,7 +222,7 @@ const ZH: LangPack = {
   },
 };
 
-const PACKS: Record<Lang, LangPack> = { en: EN as LangPack, id: ID, th: TH, zh: ZH };
+const PACKS: Record<Lang, LangPack> = { fr: EN as LangPack, en: EN as LangPack, id: ID, th: TH, zh: ZH };
 
 export type GreetingMeta = {
   conciergeName?: string;
@@ -242,6 +245,7 @@ export const greetingForContext = (
     ?? EN[tone][intent]
     ?? EN[DEFAULT_TONE][intent]
   );
+  if (lang === "fr") text = translatePublicText("fr", text);
   if (meta) {
     text = text
       .replace(/{concierge_name}/g, meta.conciergeName || "Felix")
@@ -540,7 +544,7 @@ export const quickClientProfile = (text: string): QuickProfile | null => {
   return { city, country, intent, signals: Array.from(new Set(signals)), qualified_score: score };
 };
 
-const LANG_NAMES: Record<Lang, string> = {
+const LANG_NAMES: Record<Lang, string> = {fr: "French",
   en: "English",
   id: "Bahasa Indonesia",
   th: "Thai",

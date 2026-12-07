@@ -16,7 +16,7 @@ const PublicConciergeMount: React.FC<{ initialGreeting?: string }> = ({ initialG
 const AutoOpenConcierge: React.FC = () => {
   useEffect(() => {
     const t = setTimeout(() => {
-      const btn = document.querySelector<HTMLButtonElement>('[aria-label="Open AI Concierge"]');
+      const btn = document.querySelector<HTMLButtonElement>('[data-concierge-open]');
       btn?.click();
     }, 600);
     return () => clearTimeout(t);
@@ -244,7 +244,7 @@ const ConciergePage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                const btn = document.querySelector<HTMLButtonElement>('[aria-label="Open AI Concierge"]');
+                const btn = document.querySelector<HTMLButtonElement>('[data-concierge-open]');
                 btn?.click();
               }}
               className="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-5 py-2.5 shadow-sm hover:opacity-90 transition-all font-body text-[11px] uppercase tracking-[0.2em]"

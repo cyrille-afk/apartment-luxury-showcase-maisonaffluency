@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,6 +27,8 @@ async function call(method: "GET" | "POST") {
 }
 
 export function WebhookDeliveryStatus() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState<"check" | "send" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,37 +56,36 @@ export function WebhookDeliveryStatus() {
 
   return (
     <section className="mt-6 rounded-sm border border-border bg-card p-6">
-      <h2 className="font-display text-xl">Webhook delivery status (Test mode)</h2>
+      <h2 className="font-display text-xl"><FrenchText text={"Webhook delivery status (Test mode)"} /></h2>
       <p className="mt-2 font-body text-sm text-muted-foreground">
-        Compares Stripe's recent test events with what this app has received.
-      </p>
+        <FrenchText text={"Compares Stripe's recent test events with what this app has received."} /></p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="outline" className="font-body text-xs" onClick={check} disabled={!!busy}>
-          {busy === "check" ? "Checking…" : "Check delivery"}
+          {busy === "check" ? frenchCopy("Checking…") : frenchCopy("Check delivery")}
         </Button>
         <Button variant="outline" className="font-body text-xs" onClick={sendTest} disabled={!!busy}>
-          {busy === "send" ? "Sending…" : "Send €1 test payment"}
+          {busy === "send" ? frenchCopy("Sending…") : frenchCopy("Send €1 test payment")}
         </Button>
       </div>
       {note && <p className="mt-3 font-body text-xs text-muted-foreground">{note}</p>}
-      {error && <p className="mt-3 font-body text-xs text-destructive">Check failed: {error}</p>}
+      {error && <p className="mt-3 font-body text-xs text-destructive"><FrenchText text={"Check failed: "} />{error}</p>}
       {report && (
         <div className="mt-4 space-y-3 font-body text-sm">
           <p>
-            Stripe destination for this app:{" "}
+            <FrenchText text={"Stripe destination for this app:"} />{" "}
             {appEndpoint ? (
-              <span className="text-foreground">found ({appEndpoint.status}, {appEndpoint.events.length} events)</span>
+              <span className="text-foreground"><FrenchText text={"found ("} />{appEndpoint.status}, {appEndpoint.events.length} <FrenchText text={" events)"} /></span>
             ) : (
               <span className="text-destructive">
-                not found in Test mode{report.endpoints.length ? ` (${report.endpoints.length} other destination(s))` : ""}
+                <FrenchText text={"not found in Test mode"} />{report.endpoints.length ? frenchTemplate(" (__MA_VALUE_0__ other destination(s))", [report.endpoints.length]) : ""}
               </span>
             )}
           </p>
           <p className="text-muted-foreground">
-            Last event received by app:{" "}
+            <FrenchText text={"Last event received by app:"} />{" "}
             {report.lastReceived
               ? `${report.lastReceived.event_type} · ${new Date(report.lastReceived.created_at).toLocaleString()}`
-              : "none"}
+              : frenchCopy("none")}
           </p>
           <ul className="divide-y divide-border rounded-sm border border-border">
             {report.events.map((e) => (
@@ -90,7 +93,7 @@ export function WebhookDeliveryStatus() {
                 <span className="font-mono">{e.type}</span>
                 <span className="text-muted-foreground">{new Date(e.created * 1000).toLocaleString()}</span>
                 <span className={e.received ? "text-foreground" : "text-destructive"}>
-                  {e.received ? "Received" : e.pending > 0 ? "Pending delivery" : "Not delivered"}
+                  {e.received ? frenchCopy("Received") : e.pending > 0 ? frenchCopy("Pending delivery") : frenchCopy("Not delivered")}
                 </span>
               </li>
             ))}

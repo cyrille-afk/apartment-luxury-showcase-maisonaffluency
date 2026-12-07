@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { useState } from "react";
@@ -190,6 +191,7 @@ async function runAssertions(blob: Blob): Promise<Assertion[]> {
 }
 
 export default function TradeFFEExportTest() {
+  const frenchCopy = useFrenchCopy();
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<Assertion[] | null>(null);
   const [lastBlob, setLastBlob] = useState<Blob | null>(null);
@@ -233,23 +235,18 @@ export default function TradeFFEExportTest() {
       <Helmet><title>FF&E Export — QA Test</title></Helmet>
       <div className="max-w-3xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">FF&E Export — QA Test</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"FF&E Export — QA Test"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Builds a sample procurement workbook in-memory and verifies PO #, Cost Code, Lead weeks,
-            Deposit % and live formulas (Ext Trade, ETA, Deposit Due, Balance, SUM totals,
-            supplier SUMIF / MINIFS / MAXIFS) are exported correctly.
-          </p>
+            <FrenchText text={"Builds a sample procurement workbook in-memory and verifies PO #, Cost Code, Lead weeks, Deposit % and live formulas (Ext Trade, ETA, Deposit Due, Balance, SUM totals, supplier SUMIF / MINIFS / MAXIFS) are exported correctly."} /></p>
         </div>
 
         <div className="flex gap-2">
           <Button onClick={run} disabled={running} size="sm">
             {running ? <DotCircleLoader size="sm" className="mr-2" /> : <Play className="h-4 w-4 mr-2" />}
-            Run test
-          </Button>
+            <FrenchText text={"Run test"} /></Button>
           <Button onClick={download} disabled={!lastBlob} variant="outline" size="sm">
             <Download className="h-4 w-4 mr-2" />
-            Download sample .xlsx
-          </Button>
+            <FrenchText text={"Download sample .xlsx"} /></Button>
         </div>
 
         {error && (
@@ -267,8 +264,7 @@ export default function TradeFFEExportTest() {
                   : "border-amber-600/40 bg-amber-600/10 text-amber-700"
               }`}
             >
-              {passCount} / {total} assertions passed
-              {allPass ? " — ✅ procurement export is healthy." : " — ⚠️ failures below."}
+              {passCount} / {total} <FrenchText text={" assertions passed"} />{allPass ? frenchCopy(" — ✅ procurement export is healthy.") : frenchCopy(" — ⚠️ failures below.")}
             </div>
 
             <ul className="border border-border rounded-md divide-y divide-border">

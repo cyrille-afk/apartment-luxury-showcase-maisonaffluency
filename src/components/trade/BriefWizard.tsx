@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { useNavigate } from "@/lib/router-compat";
@@ -150,8 +152,7 @@ function showResumedBriefToast() {
           aria-hidden="true"
         />
         <span className="text-[10px] font-body uppercase tracking-[0.15em] text-muted-foreground/80">
-          Resumed your brief from another device.
-        </span>
+          <FrenchText text={"Resumed your brief from another device."} /></span>
       </div>
     ),
     {
@@ -212,6 +213,8 @@ async function buildPrefill(userId: string): Promise<Partial<Answers>> {
 }
 
 export function BriefWizard() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -309,7 +312,7 @@ export function BriefWizard() {
             retryTimer = setTimeout(() => attempt(attemptNum + 1), delay);
           } else {
             setCloudStatus("error");
-            toast.error("Cloud sync failed after retries. Click Try again.");
+            toast.error(frenchCopy("Cloud sync failed after retries. Click Try again."));
           }
         }
       }
@@ -332,11 +335,11 @@ export function BriefWizard() {
     if (!user) return;
     if (next) {
       setCloudHydrated(false); // re-hydrate / push current state
-      toast.success("Cloud sync on — your brief will follow you across devices.");
+      toast.success(frenchCopy("Cloud sync on — your brief will follow you across devices."));
     } else {
       try { await (supabase as any).from("brief_drafts").delete().eq("user_id", user.id); } catch {}
       setCloudStatus("idle");
-      toast.success("Cloud sync off — draft kept only on this device.");
+      toast.success(frenchCopy("Cloud sync off — draft kept only on this device."));
     }
   }, [user]);
 
@@ -374,12 +377,12 @@ export function BriefWizard() {
           if (typeof p.stepIdx === "number") setStepIdx(p.stepIdx);
           if (typeof p.lastCompletedStep === "number") setLastCompletedStep(p.lastCompletedStep);
           setSavedAt(cloudTs);
-          toast.success("Merged newer cloud draft.");
+          toast.success(frenchCopy("Merged newer cloud draft."));
         } else {
-          toast.success("Synced to cloud.");
+          toast.success(frenchCopy("Synced to cloud."));
         }
       } else {
-        toast.success("Synced to cloud.");
+        toast.success(frenchCopy("Synced to cloud."));
       }
       setCloudStatus("synced");
       setSyncRetries(0);
@@ -428,7 +431,7 @@ export function BriefWizard() {
           }
           setAnswers(base);
           if (Object.keys(base).some((k) => (base as any)[k] !== (initialAnswers as any)[k])) {
-            toast.success("Pre-filled a few fields from your last project — tweak as needed.");
+            toast.success(frenchCopy("Pre-filled a few fields from your last project — tweak as needed."));
           }
         }
       } catch {
@@ -490,7 +493,7 @@ export function BriefWizard() {
 
   const finish = useCallback(async () => {
     if (!user) {
-      toast.error("Please sign in to save your brief.");
+      toast.error(frenchCopy("Please sign in to save your brief."));
       return;
     }
     if (Object.keys(allErrors).length > 0) {
@@ -517,7 +520,7 @@ export function BriefWizard() {
       if (cloudSync) {
         try { await (supabase as any).from("brief_drafts").delete().eq("user_id", user.id); } catch {}
       }
-      toast.success("Brief saved as a new project.");
+      toast.success(frenchCopy("Brief saved as a new project."));
       setOpen(false);
       window.dispatchEvent(new CustomEvent("concierge:stage", {
         detail: {
@@ -556,7 +559,7 @@ export function BriefWizard() {
     if (user && cloudSync) {
       (supabase as any).from("brief_drafts").delete().eq("user_id", user.id).then(() => {});
     }
-    toast.success("Draft cleared — sensible defaults restored.");
+    toast.success(frenchCopy("Draft cleared — sensible defaults restored."));
   };
 
   const savedLabel = useMemo(() => {
@@ -574,7 +577,7 @@ export function BriefWizard() {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, stepIdx, savedAt: Date.now() }));
     } catch {}
     setOpen(false);
-    toast.success("Draft saved — pick up where you left off anytime.");
+    toast.success(frenchCopy("Draft saved — pick up where you left off anytime."));
     window.dispatchEvent(new CustomEvent("concierge:stage", {
       detail: {
         openPanel: true,
@@ -597,7 +600,7 @@ export function BriefWizard() {
           <DialogTitle className="font-display text-xl flex items-center justify-between gap-2">
             <span>
               {step.title}
-              <span className="font-body text-xs text-muted-foreground ml-2">Step {stepIdx + 1} of {STEPS.length}</span>
+              <span className="font-body text-xs text-muted-foreground ml-2"><FrenchText text={"Step "} />{stepIdx + 1} <FrenchText text={" of "} />{STEPS.length}</span>
             </span>
             <span className="flex items-center gap-2 font-body text-[10px] font-normal text-muted-foreground">
               {savedLabel && (
@@ -618,8 +621,7 @@ export function BriefWizard() {
                     checked={cloudSync}
                     onChange={(e) => toggleCloudSync(e.target.checked)}
                   />
-                  Sync across devices
-                </label>
+                  <FrenchText text={"Sync across devices"} /></label>
                 {cloudSync && (
                   <button
                     type="button"
@@ -631,7 +633,7 @@ export function BriefWizard() {
                         ? "text-destructive hover:text-destructive/80"
                         : "text-muted-foreground hover:text-foreground"
                     )}
-                    title="Push local draft / pull latest cloud draft"
+                    title={frenchCopy("Push local draft / pull latest cloud draft")}
                   >
                     {cloudStatus === "syncing" ? (
                       <Loader2 className="h-2.5 w-2.5 animate-spin" />
@@ -640,7 +642,7 @@ export function BriefWizard() {
                     ) : (
                       <RefreshCw className="h-2.5 w-2.5" />
                     )}
-                    {cloudStatus === "error" ? "Try again" : "Sync now"}
+                    {cloudStatus === "error" ? frenchCopy("Try again") : frenchCopy("Sync now")}
                   </button>
                 )}
                 {cloudSync && cloudStatus === "synced" && <Check className="h-2.5 w-2.5 text-accent" />}
@@ -662,7 +664,7 @@ export function BriefWizard() {
                 <button
                   type="button"
                   onClick={() => { setShowStepErrors(false); setStepIdx(i); }}
-                  aria-label={`Go to step ${i + 1}: ${s.title}`}
+                  aria-label={frenchTemplate("Go to step __MA_VALUE_0__: __MA_VALUE_1__", [i + 1, s.title])}
                   className={cn(
                     "flex flex-col items-center gap-1 group min-w-0 flex-1",
                     isFuture && "cursor-not-allowed opacity-60"
@@ -703,24 +705,24 @@ export function BriefWizard() {
           {step.id === "basics" && (
             <>
               <div className="space-y-1.5">
-                <Label htmlFor="bw-name">Project name *</Label>
+                <Label htmlFor="bw-name"><FrenchText text={"Project name *"} /></Label>
                 <Input id="bw-name" value={answers.projectName} maxLength={100}
                   onChange={(e) => set("projectName", e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, projectName: true }))}
-                  placeholder="e.g. Soho Loft Refresh"
+                  placeholder={frenchCopy("e.g. Soho Loft Refresh")}
                   aria-invalid={!!fieldError("projectName")} />
                 <ErrorMsg msg={fieldError("projectName")} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bw-client">Client (optional)</Label>
+                <Label htmlFor="bw-client"><FrenchText text={"Client (optional)"} /></Label>
                 <Input id="bw-client" value={answers.clientName} maxLength={100}
-                  onChange={(e) => set("clientName", e.target.value)} placeholder="e.g. The Tan Family" />
+                  onChange={(e) => set("clientName", e.target.value)} placeholder={frenchCopy("e.g. The Tan Family")} />
                 <ErrorMsg msg={fieldError("clientName")} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bw-loc">Location (optional)</Label>
+                <Label htmlFor="bw-loc"><FrenchText text={"Location (optional)"} /></Label>
                 <Input id="bw-loc" value={answers.location} maxLength={100}
-                  onChange={(e) => set("location", e.target.value)} placeholder="e.g. Singapore" />
+                  onChange={(e) => set("location", e.target.value)} placeholder={frenchCopy("e.g. Singapore")} />
                 <ErrorMsg msg={fieldError("location")} />
               </div>
             </>
@@ -729,12 +731,12 @@ export function BriefWizard() {
           {step.id === "scope" && (
             <>
               <div className="space-y-1.5">
-                <Label>Project type *</Label>
+                <Label><FrenchText text={"Project type *"} /></Label>
                 <Chips options={PROJECT_TYPES} value={answers.projectType} onChange={(v) => set("projectType", v)} />
                 <ErrorMsg msg={fieldError("projectType")} />
               </div>
               <div className="space-y-1.5">
-                <Label>Rooms involved *</Label>
+                <Label><FrenchText text={"Rooms involved *"} /></Label>
                 <Chips options={ROOMS} value={answers.rooms} onChange={(v) => set("rooms", v)} multi />
                 <ErrorMsg msg={fieldError("rooms")} />
               </div>
@@ -743,7 +745,7 @@ export function BriefWizard() {
 
           {step.id === "direction" && (
             <div className="space-y-1.5">
-              <Label>Pick one or more styles *</Label>
+              <Label><FrenchText text={"Pick one or more styles *"} /></Label>
               <Chips options={STYLES} value={answers.styles} onChange={(v) => set("styles", v)} multi />
               <ErrorMsg msg={fieldError("styles")} />
             </div>
@@ -752,12 +754,12 @@ export function BriefWizard() {
           {step.id === "constraints" && (
             <>
               <div className="space-y-1.5">
-                <Label>Budget *</Label>
+                <Label><FrenchText text={"Budget *"} /></Label>
                 <Chips options={BUDGETS} value={answers.budget} onChange={(v) => set("budget", v)} />
                 <ErrorMsg msg={fieldError("budget")} />
               </div>
               <div className="space-y-1.5">
-                <Label>Timeline *</Label>
+                <Label><FrenchText text={"Timeline *"} /></Label>
                 <Chips options={TIMELINES} value={answers.timeline} onChange={(v) => set("timeline", v)} />
                 <ErrorMsg msg={fieldError("timeline")} />
               </div>
@@ -766,10 +768,10 @@ export function BriefWizard() {
 
           {step.id === "notes" && (
             <div className="space-y-1.5">
-              <Label htmlFor="bw-notes">Notes (optional)</Label>
+              <Label htmlFor="bw-notes"><FrenchText text={"Notes (optional)"} /></Label>
               <Textarea id="bw-notes" value={answers.notes} maxLength={1500} rows={5}
                 onChange={(e) => set("notes", e.target.value)}
-                placeholder="Mood, materials, must-haves, things to avoid…" />
+                placeholder={frenchCopy("Mood, materials, must-haves, things to avoid…")} />
               <p className="text-[11px] text-muted-foreground text-right">{answers.notes.length}/1500</p>
               <ErrorMsg msg={fieldError("notes")} />
             </div>
@@ -779,30 +781,25 @@ export function BriefWizard() {
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" disabled={stepIdx === 0 || saving} onClick={() => { setShowStepErrors(false); setStepIdx((i) => Math.max(0, i - 1)); }}>
-              <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Back
-            </Button>
+              <ArrowLeft className="h-3.5 w-3.5 mr-1" /> <FrenchText text={" Back"} /></Button>
             <Button variant="ghost" size="sm" type="button" onClick={resetDraft} disabled={saving}
               className="text-xs text-muted-foreground hover:text-foreground">
-              Reset
-            </Button>
+              <FrenchText text={"Reset"} /></Button>
           </div>
           {isLast ? (
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={saveAndExit} disabled={saving}>
-                <Save className="h-3.5 w-3.5 mr-1" /> Save & exit
-              </Button>
+                <Save className="h-3.5 w-3.5 mr-1" /> <FrenchText text={" Save & exit"} /></Button>
               <Button onClick={finish} disabled={saving}>
                 {saving ? <DotCircleLoader size="sm" className="h-3.5 w-3.5 mr-1" /> : <Check className="h-3.5 w-3.5 mr-1" />}
-                Save brief
-              </Button>
+                <FrenchText text={"Save brief"} /></Button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={saveAndExit} disabled={saving}>
-                <Save className="h-3.5 w-3.5 mr-1" /> Save & exit
-              </Button>
+                <Save className="h-3.5 w-3.5 mr-1" /> <FrenchText text={" Save & exit"} /></Button>
               <Button onClick={tryAdvance} disabled={saving}>
-                Next <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                <FrenchText text={"Next "} /><ArrowRight className="h-3.5 w-3.5 ml-1" />
               </Button>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +20,7 @@ export function SavedMoodBoardBudget({ boardId, projectId, items, finishes, edit
   finishes: Record<string, { label: string; price_cents: number | null }>;
   editable: boolean;
 }) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<MoodBudgetSettings>(emptyMoodBudget);
@@ -76,13 +78,13 @@ export function SavedMoodBoardBudget({ boardId, projectId, items, finishes, edit
     try { change(convertMoodBudget(settings, next, await getFxRate(currency, next))); }
     catch { setNotice("Currency conversion is unavailable. Please try again."); }
   };
-  return <section aria-label="Saved mood board budget" className="mb-8 space-y-4">
+  return <section aria-label={frenchCopy("Saved mood board budget")} className="mb-8 space-y-4">
     {editable && readyKey === key && <MoodBoardBudgetControls settings={settings} onChange={change} onCurrencyChange={next => void changeCurrency(next)} />}
     <MoodBoardBudgetBar ledger={ledger} pending={pending} currency={currency} />
-    {(notice || isError || finishError || rateError) && <p role="status" className="text-xs text-destructive">{notice ?? "Budget prices couldn’t be confirmed. Please reload to try again."}</p>}
+    {(notice || isError || finishError || rateError) && <p role="status" className="text-xs text-destructive">{notice ?? frenchCopy("Budget prices couldn’t be confirmed. Please reload to try again.")}</p>}
     {projectId && editable && <div className="flex justify-end"><Button size="sm" className="gap-2" onClick={() => {
       if (user && readyKey === key) saveStudioRoomContext(user.id, projectId, { roomType: settings.roomType, currency, targetCents: ledger.total, anchorId: readStudioRoomContext(user.id, projectId, items.flatMap(item => [item.product_id, item.product?.source_pick_id ?? ""]))?.anchorId ?? null });
       navigate(`/trade/projects/${projectId}/studio?board=${encodeURIComponent(boardId)}`);
-    }}>Project Studio <ArrowRight className="h-3.5 w-3.5" /></Button></div>}
+    }}><FrenchText text={"Project Studio "} /><ArrowRight className="h-3.5 w-3.5" /></Button></div>}
   </section>;
 }

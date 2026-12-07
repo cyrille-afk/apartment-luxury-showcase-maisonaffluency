@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { Link, useParams, useNavigate, useSearchParams, useLocation } from "@/lib/router-compat";
@@ -49,6 +51,8 @@ type ProjectQuoteItem = {
 };
 
 export default function TradeProjectDetail() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -207,8 +211,8 @@ export default function TradeProjectDetail() {
       target_completion_date: form.target_completion_date || null,
     } as any).eq("id", id);
     setSaving(false);
-    if (error) { toast.error("Could not save"); return; }
-    toast.success("Project saved");
+    if (error) { toast.error(frenchCopy("Could not save")); return; }
+    toast.success(frenchCopy("Project saved"));
     setEditing(false);
     refresh();
   };
@@ -216,7 +220,7 @@ export default function TradeProjectDetail() {
   const setStatus = async (status: "active" | "completed" | "archived") => {
     if (!id) return;
     const { error } = await supabase.from("projects" as any).update({ status } as any).eq("id", id);
-    if (error) { toast.error("Could not update"); return; }
+    if (error) { toast.error(frenchCopy("Could not update")); return; }
     toast.success(`Marked as ${status}`);
     refresh();
   };
@@ -224,8 +228,8 @@ export default function TradeProjectDetail() {
   const handleDelete = async () => {
     if (!id) return;
     const { error } = await supabase.from("projects" as any).delete().eq("id", id);
-    if (error) { toast.error("Could not delete"); return; }
-    toast.success("Project deleted");
+    if (error) { toast.error(frenchCopy("Could not delete")); return; }
+    toast.success(frenchCopy("Project deleted"));
     navigate("/trade/projects");
   };
 
@@ -236,8 +240,8 @@ export default function TradeProjectDetail() {
   if (!project) {
     return (
       <div className="text-center py-20">
-        <p className="font-body text-sm text-muted-foreground mb-4">Project not found.</p>
-        <Link to="/trade/projects" className="font-body text-xs underline">Back to projects</Link>
+        <p className="font-body text-sm text-muted-foreground mb-4"><FrenchText text={"Project not found."} /></p>
+        <Link to="/trade/projects" className="font-body text-xs underline"><FrenchText text={"Back to projects"} /></Link>
       </div>
     );
   }
@@ -248,16 +252,14 @@ export default function TradeProjectDetail() {
         <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-muted mb-4">
           <Lock className="h-5 w-5 text-muted-foreground" />
         </div>
-        <h1 className="font-display text-xl text-foreground mb-2">Access denied</h1>
+        <h1 className="font-display text-xl text-foreground mb-2"><FrenchText text={"Access denied"} /></h1>
         <p className="font-body text-sm text-muted-foreground mb-6">
-          You don't have permission to view this project. Only the project owner or an administrator can open it.
-        </p>
+          <FrenchText text={"You don't have permission to view this project. Only the project owner or an administrator can open it."} /></p>
         <Link
           to="/trade/projects"
           className="inline-flex items-center gap-1.5 font-body text-xs text-foreground underline hover:no-underline"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to your projects
-        </Link>
+          <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={" Back to your projects"} /></Link>
       </div>
     );
   }
@@ -268,52 +270,44 @@ export default function TradeProjectDetail() {
       {/* Top bar */}
       <div className="flex items-center justify-between mb-6">
         <Link to="/trade/projects" className="inline-flex items-center gap-1.5 font-body text-xs text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5" /> All projects
-        </Link>
+          <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={" All projects"} /></Link>
         <div className="flex items-center gap-2">
           <Link
             to={`/trade/visualiser?project=${project.id}${(project as any).client_id ? `&client=${(project as any).client_id}` : ""}`}
             className="inline-flex items-center gap-2 border border-foreground/25 px-4 py-2 font-body text-[10px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground hover:bg-foreground/[0.04]"
           >
-            <Scan className="h-3.5 w-3.5" /> Launch Visualiser
-          </Link>
+            <Scan className="h-3.5 w-3.5" /> <FrenchText text={" Launch Visualiser"} /></Link>
           <Link
             to={`/trade/projects/${project.id}/studio`}
             className="mr-1 font-body text-[10px] uppercase tracking-[0.15em] text-foreground underline underline-offset-4 hover:no-underline"
           >
-            Project Studio
-          </Link>
+            <FrenchText text={"Project Studio"} /></Link>
           {project.status !== "active" && (
             <Button size="sm" variant="ghost" onClick={() => setStatus("active")} className="gap-1.5">
-              Reactivate
-            </Button>
+              <FrenchText text={"Reactivate"} /></Button>
           )}
           {project.status !== "completed" && (
             <Button size="sm" variant="ghost" onClick={() => setStatus("completed")} className="gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Mark complete
-            </Button>
+              <CheckCircle2 className="h-3.5 w-3.5" /> <FrenchText text={" Mark complete"} /></Button>
           )}
           {project.status !== "archived" && (
             <Button size="sm" variant="ghost" onClick={() => setStatus("archived")} className="gap-1.5">
-              <Archive className="h-3.5 w-3.5" /> Archive
-            </Button>
+              <Archive className="h-3.5 w-3.5" /> <FrenchText text={" Archive"} /></Button>
           )}
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive gap-1.5">
-                <Trash2 className="h-3.5 w-3.5" /> Delete
-              </Button>
+                <Trash2 className="h-3.5 w-3.5" /> <FrenchText text={" Delete"} /></Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete project?</AlertDialogTitle>
+                <AlertDialogTitle><FrenchText text={"Delete project?"} /></AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete the project. Linked quotes, mood boards, and timelines will be detached but not deleted.
-                </AlertDialogDescription>
+                  <FrenchText text={"This will permanently delete the project. Linked quotes, mood boards, and timelines will be detached but not deleted."} /></AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className="bg-destructive">Delete</AlertDialogAction>
+                <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className="bg-destructive"><FrenchText text={"Delete"} /></AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -325,12 +319,12 @@ export default function TradeProjectDetail() {
         {editing ? (
           <div className="space-y-3">
             <div>
-              <Label className="text-xs">Project name</Label>
+              <Label className="text-xs"><FrenchText text={"Project name"} /></Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="font-display text-lg" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">Client</Label>
+                <Label className="text-xs"><FrenchText text={"Client"} /></Label>
                 <ClientPicker
                   value={form.client_id}
                   onChange={(c) => setForm({ ...form, client_id: c?.id ?? null, client_name: c?.name ?? "" })}
@@ -338,23 +332,22 @@ export default function TradeProjectDetail() {
                 />
               </div>
               <div>
-                <Label className="text-xs">Location</Label>
+                <Label className="text-xs"><FrenchText text={"Location"} /></Label>
                 <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
               </div>
             </div>
             <div>
-              <Label className="text-xs">Target completion</Label>
+              <Label className="text-xs"><FrenchText text={"Target completion"} /></Label>
               <Input type="date" value={form.target_completion_date} onChange={(e) => setForm({ ...form, target_completion_date: e.target.value })} />
             </div>
             <div>
-              <Label className="text-xs">Notes</Label>
+              <Label className="text-xs"><FrenchText text={"Notes"} /></Label>
               <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={3} />
             </div>
             <div className="flex gap-2">
               <Button size="sm" onClick={handleSave} disabled={saving} className="gap-1.5">
-                {saving ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />} Save
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+                {saving ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />} <FrenchText text={" Save"} /></Button>
+              <Button size="sm" variant="ghost" onClick={() => setEditing(false)}><FrenchText text={"Cancel"} /></Button>
             </div>
           </div>
         ) : (
@@ -366,7 +359,7 @@ export default function TradeProjectDetail() {
                 {project.client_name && <span>{project.client_name}</span>}
                 {project.location && <span>· {project.location}</span>}
                 {project.target_completion_date && (
-                  <span>· Target: {new Date(project.target_completion_date).toLocaleDateString()}</span>
+                  <span><FrenchText text={"· Target: "} />{new Date(project.target_completion_date).toLocaleDateString()}</span>
                 )}
                 <span className="px-2 py-0.5 rounded-full bg-muted text-foreground/80 text-[10px] uppercase tracking-wider">
                   {project.status}
@@ -377,8 +370,7 @@ export default function TradeProjectDetail() {
               )}
             </div>
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)} className="gap-1.5 shrink-0">
-              <Pencil className="h-3.5 w-3.5" /> Edit
-            </Button>
+              <Pencil className="h-3.5 w-3.5" /> <FrenchText text={" Edit"} /></Button>
           </div>
         )}
       </div>
@@ -386,12 +378,12 @@ export default function TradeProjectDetail() {
       {/* Tabbed workspace hub */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <TabsList className="mb-4 flex flex-wrap h-auto bg-muted/30">
-          <TabsTrigger value="overview" className="gap-1.5"><LayoutGrid className="h-3.5 w-3.5" /> Overview</TabsTrigger>
-          <TabsTrigger value="quotes" className="gap-1.5"><FileText className="h-3.5 w-3.5" /> Quotes <span className="ml-1 text-[10px] text-muted-foreground">({quotes.length})</span></TabsTrigger>
-          <TabsTrigger value="boards" className="gap-1.5"><FolderArchive className="h-3.5 w-3.5" /> Boards <span className="ml-1 text-[10px] text-muted-foreground">({boards.length})</span></TabsTrigger>
-          <TabsTrigger value="tearsheets" className="gap-1.5"><ImageIcon className="h-3.5 w-3.5" /> Tearsheets</TabsTrigger>
-          <TabsTrigger value="shipping" className="gap-1.5"><Truck className="h-3.5 w-3.5" /> Shipping <span className="ml-1 text-[10px] text-muted-foreground">({timelines.length})</span></TabsTrigger>
-          <TabsTrigger value="ffe" className="gap-1.5"><ListChecks className="h-3.5 w-3.5" /> FF&E</TabsTrigger>
+          <TabsTrigger value="overview" className="gap-1.5"><LayoutGrid className="h-3.5 w-3.5" /> <FrenchText text={" Overview"} /></TabsTrigger>
+          <TabsTrigger value="quotes" className="gap-1.5"><FileText className="h-3.5 w-3.5" /> <FrenchText text={" Quotes "} /><span className="ml-1 text-[10px] text-muted-foreground">({quotes.length})</span></TabsTrigger>
+          <TabsTrigger value="boards" className="gap-1.5"><FolderArchive className="h-3.5 w-3.5" /> <FrenchText text={" Boards "} /><span className="ml-1 text-[10px] text-muted-foreground">({boards.length})</span></TabsTrigger>
+          <TabsTrigger value="tearsheets" className="gap-1.5"><ImageIcon className="h-3.5 w-3.5" /> <FrenchText text={" Tearsheets"} /></TabsTrigger>
+          <TabsTrigger value="shipping" className="gap-1.5"><Truck className="h-3.5 w-3.5" /> <FrenchText text={" Shipping "} /><span className="ml-1 text-[10px] text-muted-foreground">({timelines.length})</span></TabsTrigger>
+          <TabsTrigger value="ffe" className="gap-1.5"><ListChecks className="h-3.5 w-3.5" /> <FrenchText text={" FF&E"} /></TabsTrigger>
         </TabsList>
 
         {/* OVERVIEW TAB — keeps the original summary panel */}
@@ -399,7 +391,7 @@ export default function TradeProjectDetail() {
       {/* Summary panel */}
       <div className="border border-border rounded-md p-5 mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground">Project summary</h2>
+          <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground"><FrenchText text={"Project summary"} /></h2>
           {loadingLinks && <DotCircleLoader size="sm" className="h-3.5 w-3.5 text-muted-foreground" />}
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
@@ -409,25 +401,22 @@ export default function TradeProjectDetail() {
           <Stat icon={ListChecks} label="Board items" value={boardItemCount} onClick={() => handleTabChange("boards")} />
         </div>
         <div className="flex flex-wrap items-center gap-2 mb-5">
-          <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground mr-1">Quick filter:</span>
+          <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground mr-1"><FrenchText text={"Quick filter:"} /></span>
           <Link
             to={`/trade/quotes?project=${project.id}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-muted/40 px-3 py-1 font-body text-xs text-foreground transition-colors"
           >
-            <FileText className="h-3 w-3" /> View quotes for this project
-          </Link>
+            <FileText className="h-3 w-3" /> <FrenchText text={" View quotes for this project"} /></Link>
           <Link
             to={`/trade/boards?project=${project.id}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-muted/40 px-3 py-1 font-body text-xs text-foreground transition-colors"
           >
-            <FolderArchive className="h-3 w-3" /> View boards for this project
-          </Link>
+            <FolderArchive className="h-3 w-3" /> <FrenchText text={" View boards for this project"} /></Link>
           <Link
             to={`/trade/tearsheets?project=${project.id}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-muted/40 px-3 py-1 font-body text-xs text-foreground transition-colors"
           >
-            <ImageIcon className="h-3 w-3" /> Tearsheets
-          </Link>
+            <ImageIcon className="h-3 w-3" /> <FrenchText text={" Tearsheets"} /></Link>
           <CopyTearsheetLink
             path={`/trade/tearsheets?project=${project.id}`}
             label="Copy tearsheet link"
@@ -438,20 +427,19 @@ export default function TradeProjectDetail() {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-muted-foreground" />
-              <h3 className="font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground">By designer / brand</h3>
+              <h3 className="font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"By designer / brand"} /></h3>
             </div>
             {selectedDesigner && (
               <button
                 onClick={() => setSelectedDesigner(null)}
                 className="font-body text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground"
               >
-                Clear
-              </button>
+                <FrenchText text={"Clear"} /></button>
             )}
           </div>
           {designerBreakdown.length === 0 ? (
             <p className="font-body text-xs text-muted-foreground">
-              {loadingLinks ? "Loading…" : "No items linked to this project yet."}
+              {loadingLinks ? frenchCopy("Loading…") : frenchCopy("No items linked to this project yet.")}
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -476,10 +464,8 @@ export default function TradeProjectDetail() {
           )}
           {selectedDesigner && (
             <p className="mt-3 font-body text-[11px] text-muted-foreground">
-              <span className="text-foreground">{selectedDesignerLabel}</span> contributes{" "}
-              {designerBreakdown.find((d) => d.name === selectedDesigner)?.count || 0} item
-              {(designerBreakdown.find((d) => d.name === selectedDesigner)?.count || 0) === 1 ? "" : "s"} across this project's quotes and boards.
-            </p>
+              <span className="text-foreground">{selectedDesignerLabel}</span> <FrenchText text={" contributes"} />{" "}
+              {designerBreakdown.find((d) => d.name === selectedDesigner)?.count || 0} <FrenchText text={" item"} />{(designerBreakdown.find((d) => d.name === selectedDesigner)?.count || 0) === 1 ? "" : "s"} <FrenchText text={" across this project's quotes and boards."} /></p>
           )}
         </div>
       </div>
@@ -500,7 +486,7 @@ export default function TradeProjectDetail() {
               <>
                 <Section
                   icon={FileText}
-                  title="Quotes in this project"
+                  title={frenchCopy("Quotes in this project")}
                   count={visibleQuotes.length}
                   loading={loadingLinks}
                   empty={selectedDesigner ? `No quotes contain ${selectedDesignerLabel}.` : "No quotes linked yet."}
@@ -511,14 +497,14 @@ export default function TradeProjectDetail() {
                     <Row
                       key={q.id}
                       to={`/trade/quotes?project=${project.id}&quote=${q.id}`}
-                      title={q.client_name || "Untitled quote"}
+                      title={q.client_name || frenchCopy("Untitled quote")}
                       meta={`${q.status} · ${new Date(q.created_at).toLocaleDateString()}`}
                     />
                   ))}
                 </Section>
                 {visibleQuoteItems.length > 0 && (
                   <ItemGrid
-                    title="Quote items"
+                    title={frenchCopy("Quote items")}
                     items={visibleQuoteItems.map((i) => ({
                       id: i.id,
                       title: i.product_name || "Untitled product",
@@ -548,7 +534,7 @@ export default function TradeProjectDetail() {
               <>
                 <Section
                   icon={FolderArchive}
-                  title="Mood boards in this project"
+                  title={frenchCopy("Mood boards in this project")}
                   count={visibleBoards.length}
                   loading={loadingLinks}
                   empty={selectedDesigner ? `No boards contain ${selectedDesignerLabel}.` : "No mood boards linked yet."}
@@ -566,7 +552,7 @@ export default function TradeProjectDetail() {
                 </Section>
                 {visibleBoardItems.length > 0 && (
                   <ItemGrid
-                    title="Board items"
+                    title={frenchCopy("Board items")}
                     items={visibleBoardItems.map((i) => ({
                       id: i.id,
                       title: i.product_name || "Untitled product",
@@ -587,7 +573,7 @@ export default function TradeProjectDetail() {
         <TabsContent value="tearsheets" className="mt-0">
           <Section
             icon={ImageIcon}
-            title="Tearsheets & mood boards"
+            title={frenchCopy("Tearsheets & mood boards")}
             count={null}
             loading={false}
             empty=""
@@ -595,14 +581,12 @@ export default function TradeProjectDetail() {
             linkLabel="Open tearsheet builder for this project"
           >
             <p className="font-body text-xs text-muted-foreground px-3 py-2">
-              Tearsheets aggregate from products in this project's quotes and boards. Open the builder to compose and export.
-            </p>
+              <FrenchText text={"Tearsheets aggregate from products in this project's quotes and boards. Open the builder to compose and export."} /></p>
             <Link
               to={`/trade/mood-boards?project=${project.id}`}
               className="block px-3 py-2 text-xs font-body text-foreground hover:bg-muted/40"
             >
-              Open mood board builder →
-            </Link>
+              <FrenchText text={"Open mood board builder →"} /></Link>
           </Section>
         </TabsContent>
 
@@ -610,7 +594,7 @@ export default function TradeProjectDetail() {
         <TabsContent value="shipping" className="mt-0">
           <Section
             icon={CalendarClock}
-            title="Order timelines & shipping"
+            title={frenchCopy("Order timelines & shipping")}
             count={timelines.length}
             loading={loadingLinks}
             empty="No order timelines linked yet."
@@ -621,7 +605,7 @@ export default function TradeProjectDetail() {
               <Row
                 key={t.id}
                 to={`/trade/order-timeline?project=${project.id}`}
-                title={`Status: ${t.kanban_status.replace(/_/g, " ")}`}
+                title={frenchTemplate("Status: __MA_VALUE_0__", [t.kanban_status.replace(/_/g, " ")])}
                 meta={t.estimated_delivery_at ? `ETA ${new Date(t.estimated_delivery_at).toLocaleDateString()}` : "ETA TBD"}
               />
             ))}
@@ -632,7 +616,7 @@ export default function TradeProjectDetail() {
         <TabsContent value="ffe" className="mt-0">
           <Section
             icon={ListChecks}
-            title="FF&E schedule"
+            title={frenchCopy("FF&E schedule")}
             count={null}
             loading={false}
             empty=""
@@ -640,8 +624,7 @@ export default function TradeProjectDetail() {
             linkLabel="Open FF&E for this project"
           >
             <p className="font-body text-xs text-muted-foreground px-3 py-2">
-              FF&E auto-aggregates from this project's confirmed quotes. The export includes PO numbers, lead times, deposit schedule and cost codes.
-            </p>
+              <FrenchText text={"FF&E auto-aggregates from this project's confirmed quotes. The export includes PO numbers, lead times, deposit schedule and cost codes."} /></p>
           </Section>
         </TabsContent>
       </Tabs>
@@ -673,7 +656,7 @@ function Section({
       </div>
       <div className="divide-y divide-border">
         {loading ? (
-          <div className="px-3 py-4 text-xs text-muted-foreground">Loading…</div>
+          <div className="px-3 py-4 text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></div>
         ) : !hasContent && empty ? (
           <div className="px-3 py-4 text-xs text-muted-foreground">{empty}</div>
         ) : (

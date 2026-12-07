@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { FileText, ExternalLink } from "lucide-react";
 
 interface QuoteProduct {
@@ -22,10 +23,10 @@ export default function PresentationQuoteSummary({ optionLabel, quoteRef, produc
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-muted/50 mb-4">
             <FileText className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Quote Summary</span>
+            <span className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Quote Summary"} /></span>
           </div>
           <h3 className="font-display text-xl text-foreground">{optionLabel}</h3>
-          <p className="font-body text-xs text-muted-foreground mt-1">Reference: {quoteRef}</p>
+          <p className="font-body text-xs text-muted-foreground mt-1"><FrenchText text={"Reference: "} />{quoteRef}</p>
         </div>
 
         {/* Product list */}
@@ -37,7 +38,7 @@ export default function PresentationQuoteSummary({ optionLabel, quoteRef, produc
                 <p className="font-body text-[10px] text-muted-foreground">{p.brand_name}</p>
               </div>
               <p className="font-body text-sm text-foreground/70">
-                {p.price_label || <span className="italic text-muted-foreground">Price upon Request</span>}
+                {p.price_label || <span className="italic text-muted-foreground"><FrenchText text={"Price upon Request"} /></span>}
               </p>
             </div>
           ))}
@@ -46,22 +47,19 @@ export default function PresentationQuoteSummary({ optionLabel, quoteRef, produc
         {/* Note */}
         <div className="bg-muted/30 rounded-lg p-5 text-center space-y-2">
           <p className="font-body text-sm text-foreground">
-            This quote is available for review in your <strong>Quote Builder</strong>.
+            <FrenchText text={"This quote is available for review in your "} /><strong><FrenchText text={"Quote Builder"} /></strong>.
           </p>
           <p className="font-body text-xs text-muted-foreground">
-            Payment terms: 60% deposit upon confirmation · 40% balance before delivery.
-          </p>
+            <FrenchText text={"Payment terms: 60% deposit upon confirmation · 40% balance before delivery."} /></p>
           <p className="font-body text-[11px] italic text-muted-foreground pt-2 border-t border-border/50 mt-2">
-            Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.
-          </p>
+            <FrenchText text={"Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase."} /></p>
           {quoteId && (
             <a
               href={`/trade/quotes`}
               className="inline-flex items-center gap-1.5 font-body text-xs text-primary hover:underline mt-2"
             >
               <ExternalLink className="w-3 h-3" />
-              Open Quote Builder
-            </a>
+              <FrenchText text={"Open Quote Builder"} /></a>
           )}
         </div>
       </div>

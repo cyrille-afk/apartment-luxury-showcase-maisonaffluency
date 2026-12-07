@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Plane, Ship, Truck } from "lucide-react";
 import { useRegionalLogistics } from "@/hooks/useRegionalLogistics";
 
@@ -13,6 +15,8 @@ interface Props {
  * GCC   → air-freight metrics, Singapore tax configuration hidden.
  */
 export function RegionalLogisticsNote({ className = "", compact = false }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { regionTier, rule, loading } = useRegionalLogistics();
   if (loading || !rule) return null;
 
@@ -44,14 +48,14 @@ export function RegionalLogisticsNote({ className = "", compact = false }: Props
   return (
     <div className={`border border-border rounded-sm px-4 py-3 space-y-1.5 ${className}`}>
       <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-        {regionTier === "ROW" ? "International logistics" : `${regionTier} logistics`}
+        {regionTier === "ROW" ? frenchCopy("International logistics") : frenchTemplate("__MA_VALUE_0__ logistics", [regionTier])}
       </p>
       <p className="font-body text-sm flex items-start gap-2">
         <Icon className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
         <span>{headline}</span>
       </p>
       <p className="font-body text-xs text-muted-foreground">
-        Estimated landing time · {rule.estimated_lead_time}
+        <FrenchText text={"Estimated landing time · "} />{rule.estimated_lead_time}
       </p>
       <p className="font-body text-xs text-muted-foreground">{taxLine}</p>
     </div>

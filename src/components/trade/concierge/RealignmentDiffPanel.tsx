@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 // Cascading re-alignment diff UI.
 //
 // Split view:
@@ -34,6 +35,7 @@ type Decision = "pending" | "accepted" | "rejected";
 export function RealignmentDiffPanel({
   delta, lockedItems, keptUnlockedItems, onApply, onDismiss,
 }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [replDecisions, setReplDecisions] = useState<Record<string, Decision>>(
     Object.fromEntries(delta.replacements.map((r) => [r.old_pick_id, "pending"])),
   );
@@ -90,10 +92,10 @@ export function RealignmentDiffPanel({
           <div className="flex items-start gap-2">
             <Sparkles className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
             <p className="font-body text-xs text-muted-foreground leading-relaxed">
-              {delta.summary || "No changes proposed — the current set already holds together."}
+              {delta.summary || frenchCopy("No changes proposed — the current set already holds together.")}
             </p>
           </div>
-          <button onClick={onDismiss} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+          <button onClick={onDismiss} className="text-muted-foreground hover:text-foreground" aria-label={frenchCopy("Dismiss")}>
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -107,10 +109,10 @@ export function RealignmentDiffPanel({
         <div className="flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-accent" />
           <span className="font-display text-[10px] uppercase tracking-widest text-accent">
-            Re-alignment · {totalDeltas} suggestion{totalDeltas === 1 ? "" : "s"}
+            <FrenchText text={"Re-alignment · "} />{totalDeltas} <FrenchText text={" suggestion"} />{totalDeltas === 1 ? "" : "s"}
           </span>
         </div>
-        <button onClick={onDismiss} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+        <button onClick={onDismiss} className="text-muted-foreground hover:text-foreground" aria-label={frenchCopy("Dismiss")}>
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -123,14 +125,13 @@ export function RealignmentDiffPanel({
         {/* LEFT — Your Edits */}
         <div>
           <div className="font-display text-[9px] uppercase tracking-widest text-muted-foreground mb-1.5">
-            Your Edits
-          </div>
+            <FrenchText text={"Your Edits"} /></div>
           <ul className="space-y-1.5">
             {lockedItems.map((p) => (
               <li key={`lock-${p.id}`} className="flex items-center gap-1.5 rounded-md border border-border/60 bg-background px-2 py-1.5">
                 <Lock className="h-3 w-3 text-amber-600 shrink-0" />
                 <span className="flex-1 min-w-0 font-body text-[11px] truncate">{p.title}</span>
-                <span className="font-body text-[9px] uppercase tracking-wider text-muted-foreground">Locked</span>
+                <span className="font-body text-[9px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Locked"} /></span>
               </li>
             ))}
             {keptUnlockedItems.map((p) => (
@@ -140,7 +141,7 @@ export function RealignmentDiffPanel({
               </li>
             ))}
             {lockedItems.length === 0 && keptUnlockedItems.length === 0 && (
-              <li className="font-body text-[11px] text-muted-foreground italic">(nothing kept)</li>
+              <li className="font-body text-[11px] text-muted-foreground italic"><FrenchText text={"(nothing kept)"} /></li>
             )}
           </ul>
         </div>
@@ -148,8 +149,7 @@ export function RealignmentDiffPanel({
         {/* RIGHT — AI Suggested */}
         <div>
           <div className="font-display text-[9px] uppercase tracking-widest text-muted-foreground mb-1.5">
-            AI Suggested Re-alignments
-          </div>
+            <FrenchText text={"AI Suggested Re-alignments"} /></div>
           <ul className="space-y-1.5">
             {delta.replacements.map((r) => {
               const oldItem = keptById.get(r.old_pick_id);
@@ -182,7 +182,7 @@ export function RealignmentDiffPanel({
                   onAccept={() => setAddDecisions((d) => ({ ...d, [a.new_pick_id]: "accepted" }))}
                   onReject={() => setAddDecisions((d) => ({ ...d, [a.new_pick_id]: "rejected" }))}
                   icon={<Plus className="h-3 w-3 text-emerald-600" />}
-                  headline={<span className="truncate font-medium">Add: {p?.title || a.new_pick_id.slice(0, 8)}</span>}
+                  headline={<span className="truncate font-medium"><FrenchText text={"Add: "} />{p?.title || a.new_pick_id.slice(0, 8)}</span>}
                   reason={a.reason}
                 />
               );
@@ -196,7 +196,7 @@ export function RealignmentDiffPanel({
                   onAccept={() => setRemDecisions((d) => ({ ...d, [r.pick_id]: "accepted" }))}
                   onReject={() => setRemDecisions((d) => ({ ...d, [r.pick_id]: "rejected" }))}
                   icon={<Trash2 className="h-3 w-3 text-red-600" />}
-                  headline={<span className="truncate">Remove: <span className="line-through opacity-70">{oldItem?.title || r.pick_id.slice(0, 8)}</span></span>}
+                  headline={<span className="truncate"><FrenchText text={"Remove: "} /><span className="line-through opacity-70">{oldItem?.title || r.pick_id.slice(0, 8)}</span></span>}
                   reason={r.reason}
                 />
               );
@@ -207,15 +207,13 @@ export function RealignmentDiffPanel({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-2.5">
         <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-          {acceptedCount} of {totalDeltas} accepted
-        </span>
+          {acceptedCount} <FrenchText text={" of "} />{totalDeltas} <FrenchText text={" accepted"} /></span>
         <div className="flex items-center gap-1.5">
           <button
             onClick={acceptAll}
             className="rounded-md border border-border px-2.5 py-1 font-body text-[10px] uppercase tracking-wider text-foreground hover:bg-muted transition"
           >
-            Accept all
-          </button>
+            <FrenchText text={"Accept all"} /></button>
           <button
             onClick={applyAll}
             disabled={acceptedCount === 0}
@@ -226,7 +224,7 @@ export function RealignmentDiffPanel({
                 : "bg-foreground text-background hover:opacity-90",
             )}
           >
-            Apply {acceptedCount || ""}
+            <FrenchText text={"Apply "} />{acceptedCount || ""}
           </button>
         </div>
       </div>
@@ -244,6 +242,7 @@ function DeltaRow({
   headline: React.ReactNode;
   reason: string;
 }) {
+  const frenchCopy = useFrenchCopy();
   return (
     <li
       className={cn(
@@ -270,7 +269,7 @@ function DeltaRow({
                 ? "bg-emerald-500/20 text-emerald-700"
                 : "text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-700",
             )}
-            aria-label="Accept"
+            aria-label={frenchCopy("Accept")}
           >
             <Check className="h-3 w-3" />
           </button>
@@ -282,7 +281,7 @@ function DeltaRow({
                 ? "bg-red-500/20 text-red-700"
                 : "text-muted-foreground hover:bg-red-500/10 hover:text-red-700",
             )}
-            aria-label="Reject"
+            aria-label={frenchCopy("Reject")}
           >
             <X className="h-3 w-3" />
           </button>

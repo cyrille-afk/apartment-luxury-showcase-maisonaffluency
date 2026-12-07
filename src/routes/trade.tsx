@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { TradeErrorBoundary, TradeLayout } from "@/app/legacyShell";
@@ -12,26 +13,22 @@ function TradeRouteRecovery() {
   return (
     <div role="alert" className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md text-center">
-        <p className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Maison Affluency — Trade Portal</p>
-        <h1 className="mt-4 font-display text-3xl text-foreground">We couldn't load your trade settings</h1>
+        <p className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground"><FrenchText text={"Maison Affluency — Trade Portal"} /></p>
+        <h1 className="mt-4 font-display text-3xl text-foreground"><FrenchText text={"We couldn't load your trade settings"} /></h1>
         <p className="mt-4 font-body text-sm leading-relaxed text-muted-foreground">
-          Your session or studio settings didn't come through — usually a brief connection hiccup.
-          Nothing has been lost: your account, tier, projects and quotes are safe.
-        </p>
+          <FrenchText text={"Your session or studio settings didn't come through — usually a brief connection hiccup. Nothing has been lost: your account, tier, projects and quotes are safe."} /></p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => window.location.reload()}
             className="inline-flex items-center justify-center rounded-full bg-foreground px-6 py-2.5 font-body text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90"
           >
-            Try again
-          </button>
+            <FrenchText text={"Try again"} /></button>
           <a
             href={loginHref}
             className="inline-flex items-center justify-center rounded-full border border-border px-6 py-2.5 font-body text-[11px] uppercase tracking-[0.2em] text-foreground transition-opacity hover:opacity-80"
           >
-            Sign in again
-          </a>
+            <FrenchText text={"Sign in again"} /></a>
         </div>
       </div>
     </div>

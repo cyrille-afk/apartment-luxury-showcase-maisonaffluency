@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { writeLastVisitedFolder } from "@/lib/lastVisitedFolder";
 import { readArViewerHandoff } from "@/lib/arViewerHandoff";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
@@ -132,6 +134,8 @@ const isFabricFinishCategory = (category: string | null | undefined) => {
 };
 
 const TradeBoardBuilder = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -193,7 +197,7 @@ const TradeBoardBuilder = () => {
   const { clientSafe: sharedClientSafe } = useClientSafeMode();
   const clientSafe = sharedClientSafe || new URLSearchParams(location.search).get("presentation") === "1";
   const applyFinish = async (item: BoardItem, sel: FinishSelection) => {
-    if (item.procurement_quote_id) { toast({ title: "Locked for procurement review", description: "This piece's finishes can't change mid-workflow." }); return; }
+    if (item.procurement_quote_id) { toast({ title: frenchCopy("Locked for procurement review"), description: frenchCopy("This piece's finishes can't change mid-workflow.") }); return; }
     setFinishes((f) => ({ ...f, [item.id]: sel }));
     const patch = { variant_label: sel.label, fabric_label: sel.top ?? null, wood_label: sel.base ?? null };
     setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, ...patch } : i)));
@@ -368,8 +372,8 @@ const TradeBoardBuilder = () => {
       setAddedIds(prev => new Set(prev).add(productId));
       fetchBoard();
       window.dispatchEvent(new CustomEvent("concierge:artifacts-changed"));
-      toast({ title: "Product added" });
-    } else toast({ title: "Furniture couldn’t be added. Please retry.", variant: "destructive" });
+      toast({ title: frenchCopy("Product added") });
+    } else toast({ title: frenchCopy("Furniture couldn’t be added. Please retry."), variant: "destructive" });
     setAddingProduct(false);
   };
 
@@ -383,7 +387,7 @@ const TradeBoardBuilder = () => {
     const name = newSubfolderName.trim();
     if (!name) return;
     if (subfolders.includes(name)) {
-      toast({ title: "Sub-folder already exists", variant: "destructive" });
+      toast({ title: frenchCopy("Sub-folder already exists"), variant: "destructive" });
       return;
     }
     setEmptySubfolders(prev => [...prev, name]);
@@ -414,7 +418,7 @@ const TradeBoardBuilder = () => {
     }
     setEmptySubfolders(prev => prev.filter(n => n !== name));
     fetchBoard();
-    toast({ title: `Sub-folder "${name}" removed`, description: "Items moved to ungrouped." });
+    toast({ title: `Sub-folder "${name}" removed`, description: frenchCopy("Items moved to ungrouped.") });
   };
 
   const moveItemToSubfolder = async (itemId: string, subfolder: string | null) => {
@@ -467,7 +471,7 @@ const TradeBoardBuilder = () => {
     }
     const { data: token, error: tokenErr } = await supabase.rpc("get_my_board_share_token", { _board_id: board.id });
     if (tokenErr || !token) {
-      toast({ title: "Cannot share", description: "Only the board owner can copy the share link.", variant: "destructive" });
+      toast({ title: frenchCopy("Cannot share"), description: frenchCopy("Only the board owner can copy the share link."), variant: "destructive" });
       return;
     }
     const url = absoluteUrl(`/board/${token}`);
@@ -501,7 +505,7 @@ const TradeBoardBuilder = () => {
     const { data, error } = await supabase.rpc("rotate_board_token", { _board_id: board.id });
     setRotatingLink(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
       return;
     }
     const newToken = data as string;
@@ -511,7 +515,7 @@ const TradeBoardBuilder = () => {
     setCopyButtonLabel("Copy New Link");
     window.setTimeout(() => setCopyButtonLabel("Copy Current Link"), 8000);
     toast({
-      title: "Link rotated",
+      title: frenchCopy("Link rotated"),
       description: copied
         ? "New share link copied. The old link no longer works."
         : "New share link created. Use Copy New Link to copy it; the old link no longer works.",
@@ -528,7 +532,7 @@ const TradeBoardBuilder = () => {
   const saveCompiledDraft = async () => {
     if (!board || !user) return;
     if (!compiledDraft?.ready || creatingDraft) {
-      toast({ title: "Draft needs review", description: "Confirm finish pricing and quantities before saving.", variant: "destructive" });
+      toast({ title: frenchCopy("Draft needs review"), description: frenchCopy("Confirm finish pricing and quantities before saving."), variant: "destructive" });
       return;
     }
     setCreatingDraft(true);
@@ -544,7 +548,7 @@ const TradeBoardBuilder = () => {
       .single();
     if (error || !quote) {
       setCreatingDraft(false);
-      toast({ title: "Error", description: error?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error?.message, variant: "destructive" });
       return;
     }
     const quoteItems = pendingLines.map((line) => ({
@@ -560,7 +564,7 @@ const TradeBoardBuilder = () => {
     setCreatingDraft(false);
     if (saved.error) {
       if (!appendTo) await supabase.from("trade_quotes").delete().eq("id", quote.id);
-      toast({ title: "Could not save draft", description: "Your folder is unchanged. Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not save draft"), description: frenchCopy("Your folder is unchanged. Please try again."), variant: "destructive" });
       return;
     }
     const lineIds = pendingLines.map((line) => line.id);
@@ -569,7 +573,7 @@ const TradeBoardBuilder = () => {
     if (locked.error || statusSaved.error) {
       await supabase.from("client_board_items").update({ procurement_quote_id: null } as any).in("id", lineIds);
       if (!appendTo) await supabase.from("trade_quotes").delete().eq("id", quote.id);
-      toast({ title: "Could not save draft", description: "Your folder is unchanged. Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not save draft"), description: frenchCopy("Your folder is unchanged. Please try again."), variant: "destructive" });
       return;
     }
     rememberActiveQuoteId(quote.id, board.project_id);
@@ -577,12 +581,12 @@ const TradeBoardBuilder = () => {
     setBoard({ ...board, status: "in_procurement_review" });
     setDraftReviewOpen(false);
     void procurement.refetch();
-    toast({ title: appendTo ? "Added to draft quote" : "Draft quote created", description: "Opening the Quote Builder." });
+    toast({ title: appendTo ? "Added to draft quote" : "Draft quote created", description: frenchCopy("Opening the Quote Builder.") });
     navigate(`/trade/quotes/${quote.id}`);
   };
 
   if (loading) return <PageLoader />;
-  if (!board) return <div className="text-center py-20 text-muted-foreground">Board not found</div>;
+  if (!board) return <div className="text-center py-20 text-muted-foreground"><FrenchText text={"Board not found"} /></div>;
 
   const approvedCount = items.filter(i => i.approval_status === "approved").length;
   const rejectedCount = items.filter(i => i.approval_status === "rejected").length;
@@ -602,12 +606,12 @@ const TradeBoardBuilder = () => {
         type="button"
         onClick={() => setFinishItem(item)}
         className="aspect-square bg-muted relative w-full block cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-ring"
-        aria-label={`Open ${item.product?.product_name ?? "product"} sheet`}
+        aria-label={frenchTemplate("Open __MA_VALUE_0__ sheet", [item.product?.product_name ?? frenchCopy("product")])}
       >
         {item.product?.image_url ? (
           <img src={finishes[item.id]?.image_url || item.product.image_url} alt={item.product?.product_name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground font-body text-xs">No image</div>
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground font-body text-xs"><FrenchText text={"No image"} /></div>
         )}
         {item.product?.image_from_hotspot && <HotspotImageBadge />}
         <Product3dBadge
@@ -634,7 +638,7 @@ const TradeBoardBuilder = () => {
         >
           {item.product?.product_name}
         </button>
-          <p data-trade-sensitive={!clientSafe ? "" : undefined} className="font-body text-xs text-muted-foreground">{clientSafe ? "Curated Collection" : item.product?.brand_name}</p>
+          <p data-trade-sensitive={!clientSafe ? "" : undefined} className="font-body text-xs text-muted-foreground">{clientSafe ? frenchCopy("Curated Collection") : item.product?.brand_name}</p>
           {!clientSafe && <p data-client-placeholder aria-hidden="true" className="h-3 w-24 bg-muted/60 animate-pulse" />}
         {finishes[item.id] && (
           <p className="font-body text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
@@ -642,7 +646,7 @@ const TradeBoardBuilder = () => {
             <span className="truncate">{finishes[item.id].label}</span>
           </p>
         )}
-         {item.product?.materials && <p data-trade-sensitive={!clientSafe ? "" : undefined} className="font-body text-[11px] text-muted-foreground mt-1 truncate">{clientSafe ? "Selected materials" : item.product.materials}</p>}
+         {item.product?.materials && <p data-trade-sensitive={!clientSafe ? "" : undefined} className="font-body text-[11px] text-muted-foreground mt-1 truncate">{clientSafe ? frenchCopy("Selected materials") : item.product.materials}</p>}
         {isEditable && (
           <div className="flex items-center gap-1 mt-2">
             {subfolders.length > 0 && (
@@ -651,10 +655,10 @@ const TradeBoardBuilder = () => {
                 onValueChange={(v) => moveItemToSubfolder(item.id, v === "__none__" ? null : v)}
               >
                 <SelectTrigger className="h-7 text-xs w-auto min-w-[100px]">
-                  <SelectValue placeholder="Move to…" />
+                  <SelectValue placeholder={frenchCopy("Move to…")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">Ungrouped</SelectItem>
+                  <SelectItem value="__none__"><FrenchText text={"Ungrouped"} /></SelectItem>
                   {subfolders.map(sf => (
                     <SelectItem key={sf} value={sf}>{sf}</SelectItem>
                   ))}
@@ -662,8 +666,7 @@ const TradeBoardBuilder = () => {
               </Select>
             )}
             <Button variant="ghost" size="sm" className="h-7 text-xs text-destructive hover:text-destructive ml-auto" onClick={() => removeItem(item.id)}>
-              <Trash2 className="h-3 w-3 mr-1" /> Remove
-            </Button>
+              <Trash2 className="h-3 w-3 mr-1" /> <FrenchText text={" Remove"} /></Button>
           </div>
         )}
       </div>
@@ -677,15 +680,14 @@ const TradeBoardBuilder = () => {
         {/* Header */}
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" onClick={() => navigate("/trade/boards")} className="gap-1.5">
-            <ArrowLeft className="h-3.5 w-3.5" /> Folders
-          </Button>
-          {isEditable && !clientSafe && <DeleteBoardButton board={board} onDeleted={() => { toast({ title: "Folder deleted" }); navigate(board.project_id ? `/trade/projects?view=folders&project=${board.project_id}` : "/trade/boards"); }} />}
-          {isEditable && !clientSafe && <><Button variant="studio-primary" size="sm" onClick={() => { setAddToSubfolder(null); setAddOpen(true); }}><Plus className="size-3.5" />Add Furniture</Button><Button asChild variant="outline" size="sm"><Link to={moodFolderUrl(board.project_id, board.id)}>Open in Mood Board</Link></Button></>}
+            <ArrowLeft className="h-3.5 w-3.5" /> <FrenchText text={" Folders"} /></Button>
+          {isEditable && !clientSafe && <DeleteBoardButton board={board} onDeleted={() => { toast({ title: frenchCopy("Folder deleted") }); navigate(board.project_id ? `/trade/projects?view=folders&project=${board.project_id}` : "/trade/boards"); }} />}
+          {isEditable && !clientSafe && <><Button variant="studio-primary" size="sm" onClick={() => { setAddToSubfolder(null); setAddOpen(true); }}><Plus className="size-3.5" /><FrenchText text={"Add Furniture"} /></Button><Button asChild variant="outline" size="sm"><Link to={moodFolderUrl(board.project_id, board.id)}><FrenchText text={"Open in Mood Board"} /></Link></Button></>}
           {subfolders.length > 0 && (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="gap-1.5">{focusedSubfolder ?? "Top of board"}<ChevronDown className="h-3.5 w-3.5" /></Button></DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="gap-1.5">{focusedSubfolder ?? frenchCopy("Top of board")}<ChevronDown className="h-3.5 w-3.5" /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                <DropdownMenuItem onSelect={() => jumpToSection(null)}>Top of board</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => jumpToSection(null)}><FrenchText text={"Top of board"} /></DropdownMenuItem>
                 {subfolders.map((name) => <DropdownMenuItem key={name} onSelect={() => jumpToSection(name)}>{name}</DropdownMenuItem>)}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -696,21 +698,20 @@ const TradeBoardBuilder = () => {
           <div>
             <h1 className="font-display text-2xl text-foreground">{board.title}</h1>
             {board.project_id && <ProjectWorkspaceContact projectId={board.project_id} folderId={board.id} />}
-            {board.client_name && <p className="font-body text-sm text-muted-foreground mt-1">For {board.client_name}</p>}
+            {board.client_name && <p className="font-body text-sm text-muted-foreground mt-1"><FrenchText text={"For "} />{board.client_name}</p>}
             <div className="flex items-center gap-2 mt-2 flex-wrap">
               {board.status === "in_procurement_review" && !quoteIssued && procurementQuoteId
                 ? <Button asChild variant="outline" size="sm" className="h-auto cursor-pointer gap-1.5 rounded-none px-2.5 py-0.5 font-body text-[10px] uppercase tracking-[0.18em] shadow-none">
-                    <Link to={`/trade/quotes/${procurementQuoteId}`} title="Continue drafting this quote"><ProcurementStatusBadge state={procurement.state} /></Link>
+                    <Link to={`/trade/quotes/${procurementQuoteId}`} title={frenchCopy("Continue drafting this quote")}><ProcurementStatusBadge state={procurement.state} /></Link>
                   </Button>
                 : board.status === "in_procurement_review"
                 ? <Button asChild variant="outline" size="sm" className="h-auto cursor-pointer gap-1.5 rounded-none border-foreground bg-transparent px-2.5 py-0.5 font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground shadow-none transition-colors hover:bg-muted/60">
-                    <Link to={procurementWorkspaceUrl} title="Open this project's order timeline"><ProcurementStatusBadge state={procurement.state} /></Link>
+                    <Link to={procurementWorkspaceUrl} title={frenchCopy("Open this project's order timeline")}><ProcurementStatusBadge state={procurement.state} /></Link>
                   </Button>
                 : <Badge variant="secondary">{board.status}</Badge>}
               {items.length > 0 && (
                 <span className="font-body text-xs text-muted-foreground">
-                  {items.length} items · {approvedCount} approved · {rejectedCount} rejected
-                  {subfolders.length > 0 && ` · ${subfolders.length} sub-folders`}
+                  {items.length} <FrenchText text={" items · "} />{approvedCount} <FrenchText text={" approved · "} />{rejectedCount} <FrenchText text={" rejected"} />{subfolders.length > 0 && frenchTemplate(" · __MA_VALUE_0__ sub-folders", [subfolders.length])}
                 </span>
               )}
             </div>
@@ -719,23 +720,20 @@ const TradeBoardBuilder = () => {
             {isEditable && (
               <>
                 <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setSubfolderDialogOpen(true)}>
-                  <FolderPlus className="h-3.5 w-3.5" /> Sub-folder
-                </Button>
+                  <FolderPlus className="h-3.5 w-3.5" /> <FrenchText text={" Sub-folder"} /></Button>
                 <Button variant="outline" size="sm" className="gap-1.5" onClick={() => { setAddToSubfolder(null); setAddOpen(true); }}>
-                  <Plus className="h-3.5 w-3.5" /> Add Products
-                </Button>
+                  <Plus className="h-3.5 w-3.5" /> <FrenchText text={" Add Products"} /></Button>
                 <Button variant="outline" size="sm" className="gap-1.5" onClick={shareBoard}>
-                  <Share2 className="h-3.5 w-3.5" /> {board.status === "draft" ? "Share with Client" : copyButtonLabel}
+                  <Share2 className="h-3.5 w-3.5" /> {board.status === "draft" ? frenchCopy("Share with Client") : copyButtonLabel}
                 </Button>
                 {board.status !== "draft" && (
-                  <Button variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={rotateToken} disabled={rotatingLink} title="Regenerate share link (invalidates old link)">
-                    <RefreshCw className="h-3.5 w-3.5" /> {rotatingLink ? "Rotating…" : "Rotate Link"}
+                  <Button variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={rotateToken} disabled={rotatingLink} title={frenchCopy("Regenerate share link (invalidates old link)")}>
+                    <RefreshCw className="h-3.5 w-3.5" /> {rotatingLink ? frenchCopy("Rotating…") : frenchCopy("Rotate Link")}
                   </Button>
                 )}
                 {approvedCount > 0 ? (
                   <Button size="sm" className="gap-1.5" onClick={convertToQuote}>
-                    <FileText className="h-3.5 w-3.5" /> Convert Approved to Quote
-                  </Button>
+                    <FileText className="h-3.5 w-3.5" /> <FrenchText text={" Convert Approved to Quote"} /></Button>
                 ) : (
                   <CreateQuoteFromBoard
                     board={board}
@@ -755,7 +753,7 @@ const TradeBoardBuilder = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 items-start">
             {/* Column 1 — Client Profile */}
             <div className="min-w-0">
-              <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Client</span>
+              <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Client"} /></span>
               <div className="mt-1.5">
                 <ClientPicker
                   value={board.client_id}
@@ -774,7 +772,7 @@ const TradeBoardBuilder = () => {
                   showContactDetails={false}
                   showManageLink={false}
                   size="sm"
-                  placeholder="Attach a client…"
+                  placeholder={frenchCopy("Attach a client…")}
                   disabled={!isEditable}
                 />
               </div>
@@ -799,7 +797,7 @@ const TradeBoardBuilder = () => {
 
             {/* Column 2 — Contact Node */}
             <div className="min-w-0">
-              <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Contact</span>
+              <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Contact"} /></span>
               {(() => {
                 const pc = resolvedClient?.primary_contact;
                 const rows: ReactNode[] = [];
@@ -820,7 +818,7 @@ const TradeBoardBuilder = () => {
                   );
                 }
                 if (rows.length === 0) {
-                  rows.push(<span key="none" className="font-body text-xs text-muted-foreground/70">No contact on file</span>);
+                  rows.push(<span key="none" className="font-body text-xs text-muted-foreground/70"><FrenchText text={"No contact on file"} /></span>);
                 }
                 return <div className="mt-1.5 space-y-1.5">{rows}</div>;
               })()}
@@ -828,7 +826,7 @@ const TradeBoardBuilder = () => {
 
             {/* Column 3 — Project Mapping */}
             <div className="min-w-0">
-              <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Active Project</span>
+              <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Active Project"} /></span>
               <div className="mt-1.5">
                 <ProjectPicker
                   value={board.project_id}
@@ -849,7 +847,7 @@ const TradeBoardBuilder = () => {
               to="/trade/clients"
               className="inline-flex items-center gap-1 text-[11px] font-body text-muted-foreground hover:text-foreground transition-colors"
             >
-              Manage clients <ExternalLink className="h-3 w-3" />
+              <FrenchText text={"Manage clients "} /><ExternalLink className="h-3 w-3" />
             </Link>
           </div>
         </div>
@@ -861,27 +859,24 @@ const TradeBoardBuilder = () => {
               <span className="flex items-center gap-2">
                 <Palette className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span className="font-body text-xs uppercase tracking-[0.18em] text-foreground">
-                  Client Portal Branding
-                </span>
+                  <FrenchText text={"Client Portal Branding"} /></span>
                  {board.hide_maison_branding && (
-                   <Badge variant="secondary" className="text-[10px]">Studio branding</Badge>
+                   <Badge variant="secondary" className="text-[10px]"><FrenchText text={"Studio branding"} /></Badge>
                 )}
               </span>
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
             <div className="px-4 pb-4 pt-1 space-y-4 border-t border-border/60">
               <p className="font-body text-xs text-muted-foreground">
-                 Your studio identity is shown by default. Turn on Maison Affluency branding only when you want it included.
-              </p>
+                 <FrenchText text={"Your studio identity is shown by default. Turn on Maison Affluency branding only when you want it included."} /></p>
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="studio-name" className="font-body text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Studio name
-                  </Label>
+                    <FrenchText text={"Studio name"} /></Label>
                   <Input
                     id="studio-name"
                     value={board.studio_name || ""}
-                    placeholder="e.g. Atelier Riviera"
+                    placeholder={frenchCopy("e.g. Atelier Riviera")}
                     onFocus={() => { studioNameFocusRef.current = board.studio_name; }}
                     onBlur={async (e) => {
                       const v = e.target.value.trim() || null;
@@ -892,19 +887,18 @@ const TradeBoardBuilder = () => {
                       const { error } = await supabase.from("client_boards").update({ studio_name: v } as any).eq("id", board.id);
                       if (error) {
                         setBoard({ ...board, studio_name: studioNameFocusRef.current });
-                        toast({ title: "Could not save studio name", variant: "destructive" });
+                        toast({ title: frenchCopy("Could not save studio name"), variant: "destructive" });
                         return;
                       }
                       setBoard({ ...board, studio_name: v });
-                      toast({ title: "Studio name saved" });
+                      toast({ title: frenchCopy("Studio name saved") });
                     }}
                     onChange={(e) => setBoard({ ...board, studio_name: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="studio-logo" className="font-body text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Studio logo URL
-                  </Label>
+                    <FrenchText text={"Studio logo URL"} /></Label>
                   <Input
                     id="studio-logo"
                     value={board.studio_logo_url || ""}
@@ -916,16 +910,16 @@ const TradeBoardBuilder = () => {
                       const { error } = await supabase.from("client_boards").update({ studio_logo_url: v } as any).eq("id", board.id);
                       if (error) {
                         setBoard({ ...board, studio_logo_url: studioLogoFocusRef.current });
-                        toast({ title: "Could not save logo URL", variant: "destructive" });
+                        toast({ title: frenchCopy("Could not save logo URL"), variant: "destructive" });
                         return;
                       }
                       setBoard({ ...board, studio_logo_url: v });
-                      toast({ title: "Logo URL saved" });
+                      toast({ title: frenchCopy("Logo URL saved") });
                     }}
                     onChange={(e) => setBoard({ ...board, studio_logo_url: e.target.value })}
                   />
                   <p className="font-body text-[11px] text-muted-foreground">
-                    Accepted formats: {SUPPORTED_LOGO_FORMAT_COPY}.
+                    <FrenchText text={"Accepted formats: "} />{SUPPORTED_LOGO_FORMAT_COPY}.
                   </p>
                 </div>
               </div>
@@ -940,7 +934,7 @@ const TradeBoardBuilder = () => {
                     <div className="flex h-48 items-center justify-center">
                       <img
                         src={trimLogoUrl(board.studio_logo_url) ?? ""}
-                        alt="Logo preview"
+                        alt={frenchCopy("Logo preview")}
                         className="h-full w-auto max-w-full object-contain"
                         style={{ aspectRatio: "auto" }}
                         onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -955,24 +949,21 @@ const TradeBoardBuilder = () => {
                   </div>
                 ) : (
                   <p className="font-body text-[11px] text-muted-foreground">
-                    That link isn't a {SUPPORTED_LOGO_FORMAT_COPY} image, so it can't be previewed.
-                  </p>
+                    <FrenchText text={"That link isn't a "} />{SUPPORTED_LOGO_FORMAT_COPY} <FrenchText text={" image, so it can't be previewed."} /></p>
                 )
               )}
               <div className="overflow-hidden rounded-md border border-border/60">
                 <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-3 py-2">
                   <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    What your client receives
-                  </span>
+                    <FrenchText text={"What your client receives"} /></span>
                   <span className="font-body text-[10px] text-muted-foreground">
-                    {board.hide_maison_branding ? "Studio branding only" : "With Maison Affluency banner"}
+                    {board.hide_maison_branding ? frenchCopy("Studio branding only") : frenchCopy("With Maison Affluency banner")}
                   </span>
                 </div>
                 <div className="bg-background">
                   {!board.hide_maison_branding && (
                     <div className="border-b border-border/60 bg-muted/30 py-2 text-center font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                      Viewing Project Portfolio via Maison Affluency Trade Network
-                    </div>
+                      <FrenchText text={"Viewing Project Portfolio via Maison Affluency Trade Network"} /></div>
                   )}
                   <div className="px-6 py-10 text-center">
                     {board.studio_logo_url && isSupportedLogoUrl(board.studio_logo_url) ? (
@@ -986,15 +977,14 @@ const TradeBoardBuilder = () => {
                       />
                     ) : (
                       <p className="mb-4 font-body text-xs text-muted-foreground">
-                        Add a {SUPPORTED_LOGO_FORMAT_COPY} logo URL above to see it here
-                      </p>
+                        <FrenchText text={"Add a "} />{SUPPORTED_LOGO_FORMAT_COPY} <FrenchText text={" logo URL above to see it here"} /></p>
                     )}
                     <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                      {board.studio_name || "Your studio name"}
+                      {board.studio_name || frenchCopy("Your studio name")}
                     </p>
                     <h3 className="mt-2 font-display text-2xl text-foreground">{board.title}</h3>
                     {board.client_name && (
-                      <p className="mt-2 font-body text-sm text-muted-foreground">Prepared for {board.client_name}</p>
+                      <p className="mt-2 font-body text-sm text-muted-foreground"><FrenchText text={"Prepared for "} />{board.client_name}</p>
                     )}
                   </div>
                 </div>
@@ -1002,11 +992,9 @@ const TradeBoardBuilder = () => {
               <div className="flex items-center justify-between gap-3 pt-1" data-felix-target="branding-whitelabel">
                 <div>
                   <Label htmlFor="hide-maison" className="font-body text-sm text-foreground cursor-pointer">
-                     Use studio branding only
-                  </Label>
+                     <FrenchText text={"Use studio branding only"} /></Label>
                   <p className="font-body text-[11px] text-muted-foreground mt-0.5">
-                     Turn off to include Maison Affluency branding.
-                  </p>
+                     <FrenchText text={"Turn off to include Maison Affluency branding."} /></p>
                 </div>
                 <Switch
                   id="hide-maison"
@@ -1024,32 +1012,32 @@ const TradeBoardBuilder = () => {
 
         {!clientSafe && procurementQuoteId && <div data-trade-sensitive className="mb-6 flex flex-col gap-3 border border-foreground bg-muted/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-display text-lg text-foreground">Proforma Invoice draft ready</p>
-            <p className="font-body text-xs text-muted-foreground">{lockedItemIds.length} locked {lockedItemIds.length === 1 ? "piece" : "pieces"} with their finishes, quantities and client totals are waiting in Quotes &amp; Proformas.</p>
+            <p className="font-display text-lg text-foreground"><FrenchText text={"Proforma Invoice draft ready"} /></p>
+            <p className="font-body text-xs text-muted-foreground">{lockedItemIds.length} <FrenchText text={" locked "} />{lockedItemIds.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")} <FrenchText text={" with their finishes, quantities and client totals are waiting in Quotes & Proformas."} /></p>
           </div>
-          <Button className="cursor-pointer rounded-none font-body text-[11px] uppercase tracking-[0.2em]" onClick={() => navigate(`/trade/quotes?quote=${procurementQuoteId}`)}>Open in Quotes &amp; Proformas <ArrowRight className="ml-2 h-3.5 w-3.5" /></Button>
+          <Button className="cursor-pointer rounded-none font-body text-[11px] uppercase tracking-[0.2em]" onClick={() => navigate(`/trade/quotes?quote=${procurementQuoteId}`)}><FrenchText text={"Open in Quotes & Proformas "} /><ArrowRight className="ml-2 h-3.5 w-3.5" /></Button>
         </div>}
         <ProcurementBoardPanel lockedItemIds={lockedItemIds} boardId={board.id} boardTitle={board.title} projectId={board.project_id} items={items} finishOverrides={finishes} onDraftChange={setCompiledDraft} onStatusChange={(id, status) => setItems((prev) => prev.map((i) => (i.id === id ? { ...i, approval_status: status } : i)))} onRequestedFinishes={setRequestedFinishes} onOpenFinishes={(id) => { const it = items.find((i) => i.id === id); if (it) setFinishItem(it); }} />
         {!clientSafe && <Dialog open={draftReviewOpen} onOpenChange={setDraftReviewOpen}>
           <DialogContent data-trade-sensitive className="isolate max-h-[90dvh] max-w-3xl overflow-y-auto bg-background! opacity-100!">
-            <DialogHeader><DialogTitle className="font-display text-2xl font-normal">Draft Quote · {board.title}</DialogTitle></DialogHeader>
-            <p className="font-body text-xs text-muted-foreground">Awaiting final procurement sign-off</p>
+            <DialogHeader><DialogTitle className="font-display text-2xl font-normal"><FrenchText text={"Draft Quote · "} />{board.title}</DialogTitle></DialogHeader>
+            <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Awaiting final procurement sign-off"} /></p>
             <div className="divide-y divide-border">
               {compiledDraft?.lines.map((line) => { const imageUrl = items.find((item) => item.id === line.id)?.product?.image_url ?? null; return <div key={line.id} className="flex flex-row items-start gap-4 py-4">
                 <div className="h-16 w-16 shrink-0 overflow-hidden border border-border bg-muted">
-                  {imageUrl ? <img src={imageUrl} alt={line.product_name} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full w-full items-center justify-center font-body text-[10px] text-muted-foreground">No image</div>}
+                  {imageUrl ? <img src={imageUrl} alt={line.product_name} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full w-full items-center justify-center font-body text-[10px] text-muted-foreground"><FrenchText text={"No image"} /></div>}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-body text-sm text-foreground">{line.product_name}</p>
-                  {line.finish && <div className="mt-2 flex flex-wrap items-center gap-2"><FinishChips fo={line.finish} size="h-6 w-6" /><span className="font-body text-xs text-muted-foreground">{line.finish.label}</span>{line.requested && <span className="font-body text-[10px] text-primary">Client requested</span>}</div>}
-                  <p className="mt-2 font-body text-xs text-muted-foreground">Quantity {line.quantity ?? "Unconfirmed"} · Trade/unit {formatMoneyIn(line.netUnitCents, line.currency, "Price verification needed")} · Client/unit {formatMoneyIn(line.clientUnitCents, line.currency, "Price verification needed")}</p>
-                  <p className="mt-1 font-body text-xs text-foreground">Client line total {formatMoneyIn(line.clientTotalCents, line.currency, "Unconfirmed")}</p>
+                  {line.finish && <div className="mt-2 flex flex-wrap items-center gap-2"><FinishChips fo={line.finish} size="h-6 w-6" /><span className="font-body text-xs text-muted-foreground">{line.finish.label}</span>{line.requested && <span className="font-body text-[10px] text-primary"><FrenchText text={"Client requested"} /></span>}</div>}
+                  <p className="mt-2 font-body text-xs text-muted-foreground"><FrenchText text={"Quantity "} />{line.quantity ?? frenchCopy("Unconfirmed")} <FrenchText text={" · Trade/unit "} />{formatMoneyIn(line.netUnitCents, line.currency, "Price verification needed")} <FrenchText text={" · Client/unit "} />{formatMoneyIn(line.clientUnitCents, line.currency, "Price verification needed")}</p>
+                  <p className="mt-1 font-body text-xs text-foreground"><FrenchText text={"Client line total "} />{formatMoneyIn(line.clientTotalCents, line.currency, "Unconfirmed")}</p>
                 </div>
               </div>; })}
             </div>
-            {Object.entries(compiledDraft?.totals ?? {}).map(([currency, total]) => <p key={currency} className="font-body text-sm text-foreground">{compiledDraft?.ready ? "Subtotal" : "Verified lines subtotal"} · {formatMoneyIn(total.client, currency)}</p>)}
-            {!compiledDraft?.ready && <p role="status" className="font-body text-xs text-destructive">Verify missing finish prices or quantities before saving this draft.</p>}
-            <Button className="cursor-pointer rounded-none" disabled={!compiledDraft?.ready || creatingDraft || compiledDraft.lines.every((l) => lockedItemIds.includes(l.id)) || (compiledDraft.lines.some((l) => lockedItemIds.includes(l.id)) && procurementQuoteStatus !== "draft")} onClick={saveCompiledDraft}>{creatingDraft ? "Saving…" : compiledDraft?.lines.every((l) => lockedItemIds.includes(l.id)) ? "Already in procurement review" : compiledDraft?.lines.some((l) => lockedItemIds.includes(l.id)) ? (procurementQuoteStatus === "draft" ? `Add ${compiledDraft.lines.filter((l) => !lockedItemIds.includes(l.id)).length} new to draft quote` : "Quote already sent — new approvals need a new draft") : "Save draft for procurement review"}</Button>
+            {Object.entries(compiledDraft?.totals ?? {}).map(([currency, total]) => <p key={currency} className="font-body text-sm text-foreground">{compiledDraft?.ready ? frenchCopy("Subtotal") : frenchCopy("Verified lines subtotal")} · {formatMoneyIn(total.client, currency)}</p>)}
+            {!compiledDraft?.ready && <p role="status" className="font-body text-xs text-destructive"><FrenchText text={"Verify missing finish prices or quantities before saving this draft."} /></p>}
+            <Button className="cursor-pointer rounded-none" disabled={!compiledDraft?.ready || creatingDraft || compiledDraft.lines.every((l) => lockedItemIds.includes(l.id)) || (compiledDraft.lines.some((l) => lockedItemIds.includes(l.id)) && procurementQuoteStatus !== "draft")} onClick={saveCompiledDraft}>{creatingDraft ? frenchCopy("Saving…") : compiledDraft?.lines.every((l) => lockedItemIds.includes(l.id)) ? frenchCopy("Already in procurement review") : compiledDraft?.lines.some((l) => lockedItemIds.includes(l.id)) ? (procurementQuoteStatus === "draft" ? frenchTemplate("Add __MA_VALUE_0__ new to draft quote", [compiledDraft.lines.filter((l) => !lockedItemIds.includes(l.id)).length]) : frenchCopy("Quote already sent — new approvals need a new draft")) : frenchCopy("Save draft for procurement review")}</Button>
           </DialogContent>
         </Dialog>}
         {finishItem && (
@@ -1065,13 +1053,13 @@ const TradeBoardBuilder = () => {
             initialTop={requestedFinishes[finishItem.id]?.top ?? finishes[finishItem.id]?.top ?? finishItem.fabric_label ?? null}
             initialBase={requestedFinishes[finishItem.id]?.base ?? finishes[finishItem.id]?.base ?? finishItem.wood_label ?? null}
             onSelect={(sel) => applyFinish(finishItem, sel)}
-            footer={finishItem.procurement_quote_id ? <p className="flex items-center justify-center gap-2 border border-border py-3 font-body text-[11px] uppercase tracking-[0.2em] text-muted-foreground"><Lock className="h-3.5 w-3.5" />Locked in procurement review</p> :
+            footer={finishItem.procurement_quote_id ? <p className="flex items-center justify-center gap-2 border border-border py-3 font-body text-[11px] uppercase tracking-[0.2em] text-muted-foreground"><Lock className="h-3.5 w-3.5" /><FrenchText text={"Locked in procurement review"} /></p> :
               <Button className="h-11 w-full rounded-none font-body text-[11px] uppercase tracking-[0.2em]" onClick={async () => {
                 const sel = finishes[finishItem.id];
                 if (sel) await applyFinish(finishItem, sel);
                 setFinishItem(null);
-                toast({ title: "Variant applied. Dynamic cost matrix and client editorial view updated successfully." });
-              }}>Apply to Project Board</Button>
+                toast({ title: frenchCopy("Variant applied. Dynamic cost matrix and client editorial view updated successfully.") });
+              }}><FrenchText text={"Apply to Project Board"} /></Button>
             }
           />
         )}
@@ -1079,10 +1067,9 @@ const TradeBoardBuilder = () => {
         {/* Items grouped by sub-folder */}
         {items.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-lg">
-            <p className="font-body text-sm text-muted-foreground mb-3">No products added yet</p>
+            <p className="font-body text-sm text-muted-foreground mb-3"><FrenchText text={"No products added yet"} /></p>
             <Button variant="outline" size="sm" onClick={() => { setAddToSubfolder(null); setAddOpen(true); }} className="gap-1.5">
-              <Plus className="h-3.5 w-3.5" /> Add Products
-            </Button>
+              <Plus className="h-3.5 w-3.5" /> <FrenchText text={" Add Products"} /></Button>
           </div>
         ) : (
           <div className="space-y-6">
@@ -1121,7 +1108,7 @@ const TradeBoardBuilder = () => {
                       )}
 
                       <span className="font-body text-[10px] text-muted-foreground uppercase tracking-wider ml-1">
-                        {group.items.length} {group.items.length === 1 ? "item" : "items"}
+                        {group.items.length} {group.items.length === 1 ? frenchCopy("item") : frenchCopy("items")}
                       </span>
 
                       {isEditable && !isRenaming && (
@@ -1133,14 +1120,11 @@ const TradeBoardBuilder = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => { setAddToSubfolder(group.name); setAddOpen(true); }}>
-                              <Plus className="h-3.5 w-3.5 mr-2" /> Add products here
-                            </DropdownMenuItem>
+                              <Plus className="h-3.5 w-3.5 mr-2" /> <FrenchText text={" Add products here"} /></DropdownMenuItem>
                             <DropdownMenuItem onClick={() => { setRenameTarget(group.name); setRenameValue(group.name!); }}>
-                              <Pencil className="h-3.5 w-3.5 mr-2" /> Rename
-                            </DropdownMenuItem>
+                              <Pencil className="h-3.5 w-3.5 mr-2" /> <FrenchText text={" Rename"} /></DropdownMenuItem>
                             <DropdownMenuItem className="text-destructive" onClick={() => deleteSubfolder(group.name!)}>
-                              <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete sub-folder
-                            </DropdownMenuItem>
+                              <Trash2 className="h-3.5 w-3.5 mr-2" /> <FrenchText text={" Delete sub-folder"} /></DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
@@ -1151,7 +1135,7 @@ const TradeBoardBuilder = () => {
                   {!group.name && subfolders.length > 0 && (
                     <div className="flex items-center gap-2 mb-3 border-b border-border pb-2">
                       <span className="font-body text-[10px] text-muted-foreground uppercase tracking-wider">
-                        Ungrouped · {group.items.length} {group.items.length === 1 ? "item" : "items"}
+                        <FrenchText text={"Ungrouped · "} />{group.items.length} {group.items.length === 1 ? frenchCopy("item") : frenchCopy("items")}
                       </span>
                     </div>
                   )}
@@ -1175,18 +1159,17 @@ const TradeBoardBuilder = () => {
       <Dialog open={subfolderDialogOpen} onOpenChange={setSubfolderDialogOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-display">Create Sub-folder</DialogTitle>
+            <DialogTitle className="font-display"><FrenchText text={"Create Sub-folder"} /></DialogTitle>
           </DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createSubfolder(); }} className="space-y-4 pt-2">
             <Input
               value={newSubfolderName}
               onChange={e => setNewSubfolderName(e.target.value)}
-              placeholder="e.g. Living Room, Master Bedroom"
+              placeholder={frenchCopy("e.g. Living Room, Master Bedroom")}
               autoFocus
             />
             <Button type="submit" disabled={!newSubfolderName.trim()} className="w-full">
-              Create Sub-folder
-            </Button>
+              <FrenchText text={"Create Sub-folder"} /></Button>
           </form>
         </DialogContent>
       </Dialog>

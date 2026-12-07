@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +12,8 @@ interface ScrapeDiscoverAllProps {
 }
 
 const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [discoverSiteUrl, setDiscoverSiteUrl] = useState("");
   const [discovering, setDiscovering] = useState(false);
@@ -19,7 +23,7 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
 
   const handleDiscover = async () => {
     if (!discoverSiteUrl.trim()) {
-      toast({ title: "Enter a site URL", variant: "destructive" });
+      toast({ title: frenchCopy("Enter a site URL"), variant: "destructive" });
       return;
     }
     setDiscovering(true);
@@ -37,10 +41,10 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
           description: `${data.total_links} total links scanned`,
         });
       } else {
-        toast({ title: "No product URLs found on this site", variant: "destructive" });
+        toast({ title: frenchCopy("No product URLs found on this site"), variant: "destructive" });
       }
     } catch (err: any) {
-      toast({ title: "Discovery failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Discovery failed"), description: err.message, variant: "destructive" });
     } finally {
       setDiscovering(false);
     }
@@ -49,7 +53,7 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
   const handleLoad = () => {
     const selected = discoveredBrands.filter((b) => selectedSlugs.has(b.slug));
     if (!selected.length) {
-      toast({ title: "Select at least one brand", variant: "destructive" });
+      toast({ title: frenchCopy("Select at least one brand"), variant: "destructive" });
       return;
     }
     onLoadBrands(
@@ -73,18 +77,16 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
   return (
     <div className="space-y-3 border border-dashed border-primary/20 rounded-md p-4 bg-primary/[0.02]">
       <h3 className="font-display text-sm text-foreground flex items-center gap-2">
-        <Globe className="h-3.5 w-3.5 text-primary" /> Discover All Products from a Site
-      </h3>
+        <Globe className="h-3.5 w-3.5 text-primary" /> <FrenchText text={" Discover All Products from a Site"} /></h3>
       <p className="font-body text-[10px] text-muted-foreground/60">
-        Enter a site URL to map all product pages and group them by brand/designer. Then select which brands to import.
-      </p>
+        <FrenchText text={"Enter a site URL to map all product pages and group them by brand/designer. Then select which brands to import."} /></p>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
           <input
             value={discoverSiteUrl}
             onChange={(e) => setDiscoverSiteUrl(e.target.value)}
-            placeholder="e.g. https://theinvisiblecollection.com"
+            placeholder={frenchCopy("e.g. https://theinvisiblecollection.com")}
             className="w-full pl-9 pr-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
           />
         </div>
@@ -96,13 +98,11 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
           {discovering ? (
             <>
               <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
-              Mapping site…
-            </>
+              <FrenchText text={"Mapping site…"} /></>
           ) : (
             <>
               <Globe className="h-3.5 w-3.5" />
-              Discover All
-            </>
+              <FrenchText text={"Discover All"} /></>
           )}
         </button>
       </div>
@@ -115,7 +115,7 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
               <input
                 value={slugFilter}
                 onChange={(e) => setSlugFilter(e.target.value)}
-                placeholder="Filter brands…"
+                placeholder={frenchCopy("Filter brands…")}
                 className="w-full pl-9 pr-3 py-1.5 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
               />
             </div>
@@ -128,11 +128,10 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
               }}
               className="px-3 py-1.5 rounded-md border border-border font-body text-[10px] text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors whitespace-nowrap"
             >
-              {slugFilter ? `Toggle filtered (${visibleBrands.length})` : `Toggle all (${discoveredBrands.length})`}
+              {slugFilter ? frenchTemplate("Toggle filtered (__MA_VALUE_0__)", [visibleBrands.length]) : frenchTemplate("Toggle all (__MA_VALUE_0__)", [discoveredBrands.length])}
             </button>
             <span className="font-body text-[10px] text-muted-foreground">
-              {selectedSlugs.size} selected
-            </span>
+              {selectedSlugs.size} <FrenchText text={" selected"} /></span>
           </div>
 
           <div className="max-h-64 overflow-y-auto space-y-0.5 border border-border rounded-md p-2 bg-background">
@@ -153,7 +152,7 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
                 />
                 <span className="font-body text-xs text-foreground flex-1">{b.label}</span>
                 <span className="font-body text-[10px] text-muted-foreground/50">
-                  {b.urls.length} product{b.urls.length !== 1 ? "s" : ""}
+                  {b.urls.length} <FrenchText text={" product"} />{b.urls.length !== 1 ? "s" : ""}
                 </span>
               </label>
             ))}
@@ -165,8 +164,7 @@ const ScrapeDiscoverAll = ({ onLoadBrands }: ScrapeDiscoverAllProps) => {
             className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-foreground text-background font-body text-xs uppercase tracking-[0.08em] hover:bg-foreground/90 disabled:opacity-40 transition-colors"
           >
             <Plus className="h-3 w-3" />
-            Load {selectedSlugs.size} brand(s) into scrape form
-          </button>
+            <FrenchText text={"Load "} />{selectedSlugs.size} <FrenchText text={" brand(s) into scrape form"} /></button>
         </div>
       )}
     </div>

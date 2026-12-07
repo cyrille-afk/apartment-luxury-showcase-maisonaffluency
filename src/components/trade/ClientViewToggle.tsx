@@ -1,3 +1,4 @@
+import { useFrenchCopy } from "@/components/FrenchText";
 import { Eye, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useClientSafeMode } from "@/lib/clientSafeMode";
@@ -5,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** The shared presentation switch; its external-store update masks trade data before React repaints. */
 export default function ClientViewToggle({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
+  const frenchCopy = useFrenchCopy();
   const { clientSafe, setClientSafe } = useClientSafeMode();
 
   return (
@@ -12,9 +14,9 @@ export default function ClientViewToggle({ className, iconOnly = false }: { clas
       type="button"
       variant="outline"
       role="switch"
-      aria-label="Client View"
+      aria-label={frenchCopy("Client View")}
       aria-checked={clientSafe}
-      title={clientSafe ? "Return to Studio Workspace" : "Enter Client View"}
+      title={clientSafe ? frenchCopy("Return to Studio Workspace") : frenchCopy("Enter Client View")}
       onClick={() => setClientSafe(!clientSafe)}
       className={cn(
         "h-9 rounded-full border-border px-3.5 font-body text-[11px] uppercase tracking-[0.12em] transition-[background-color,color,border-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring",
@@ -26,7 +28,7 @@ export default function ClientViewToggle({ className, iconOnly = false }: { clas
       )}
     >
       {clientSafe ? <LockKeyhole aria-hidden="true" className="h-3.5 w-3.5" /> : <Eye aria-hidden="true" className="h-3.5 w-3.5" />}
-      <span className={iconOnly ? "sr-only" : undefined}>{clientSafe ? "Client View Active" : "Studio Workspace"}</span>
+      <span className={iconOnly ? "sr-only" : undefined}>{clientSafe ? frenchCopy("Client View Active") : frenchCopy("Studio Workspace")}</span>
     </Button>
   );
 }

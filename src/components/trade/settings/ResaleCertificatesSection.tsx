@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useCallback } from "react";
 import { ShieldCheck, FileWarning, Plus, Trash2, Loader2, FileCheck2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,6 +47,7 @@ const STATUS_BADGE: Record<string, { label: string; variant: "default" | "second
 };
 
 export default function ResaleCertificatesSection() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, isAdmin } = useStudio();
   const { toast } = useToast();
@@ -100,13 +102,13 @@ export default function ResaleCertificatesSection() {
       });
       if (insErr) throw insErr;
 
-      toast({ title: "Certificate uploaded", description: `${form.state_code} cert is pending review.` });
+      toast({ title: frenchCopy("Certificate uploaded"), description: `${form.state_code} cert is pending review.` });
       setOpen(false);
       setForm({ state_code: "NY", certificate_number: "", issued_on: "", expires_on: "", file: null });
       fetchCerts();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Upload failed", description: msg, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: msg, variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -117,7 +119,7 @@ export default function ResaleCertificatesSection() {
     await supabase.storage.from("client-documents").remove([cert.document_path]);
     const { error } = await supabase.from("studio_resale_certificates").delete().eq("id", cert.id);
     if (error) {
-      toast({ title: "Could not delete", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not delete"), description: error.message, variant: "destructive" });
       return;
     }
     fetchCerts();
@@ -130,26 +132,22 @@ export default function ResaleCertificatesSection() {
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <ShieldCheck className="h-5 w-5" /> US resale certificates
-          </CardTitle>
+            <ShieldCheck className="h-5 w-5" /> <FrenchText text={" US resale certificates"} /></CardTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Required to buy net (tax-exempt for resale) on US-shipped orders. Upload one per state you ship into. Verification is manual.
-          </p>
+            <FrenchText text={"Required to buy net (tax-exempt for resale) on US-shipped orders. Upload one per state you ship into. Verification is manual."} /></p>
         </div>
         {isAdmin && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Upload
-          </Button>
+            <Plus className="h-4 w-4 mr-2" /> <FrenchText text={" Upload"} /></Button>
         )}
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
         ) : certs.length === 0 ? (
           <div className="text-sm text-muted-foreground flex items-start gap-2">
             <FileWarning className="h-4 w-4 mt-0.5 shrink-0" />
-            No certificates yet. Until one is verified, US ship-to addresses will be limited to agent-mode checkout (we bill the end-client at MSRP).
-          </div>
+            <FrenchText text={"No certificates yet. Until one is verified, US ship-to addresses will be limited to agent-mode checkout (we bill the end-client at MSRP)."} /></div>
         ) : (
           <div className="divide-y">
             {certs.map((c) => {
@@ -164,8 +162,8 @@ export default function ResaleCertificatesSection() {
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {c.certificate_number && <>#{c.certificate_number} • </>}
-                      {c.issued_on && <>Issued {c.issued_on} • </>}
-                      {c.expires_on ? <>Expires {c.expires_on}</> : <>No expiry on file</>}
+                      {c.issued_on && <><FrenchText text={"Issued "} />{c.issued_on} • </>}
+                      {c.expires_on ? <><FrenchText text={"Expires "} />{c.expires_on}</> : <><FrenchText text={"No expiry on file"} /></>}
                     </div>
                     {c.verification_status === "rejected" && c.rejected_reason && (
                       <p className="text-xs text-destructive mt-1">{c.rejected_reason}</p>
@@ -186,11 +184,11 @@ export default function ResaleCertificatesSection() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Upload resale certificate</DialogTitle>
+            <DialogTitle><FrenchText text={"Upload resale certificate"} /></DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Ship-to state</Label>
+              <Label><FrenchText text={"Ship-to state"} /></Label>
               <Select value={form.state_code} onValueChange={(v) => setForm({ ...form, state_code: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent className="max-h-80">
@@ -201,21 +199,21 @@ export default function ResaleCertificatesSection() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="cert-number">Certificate / registration number</Label>
+              <Label htmlFor="cert-number"><FrenchText text={"Certificate / registration number"} /></Label>
               <Input id="cert-number" value={form.certificate_number} onChange={(e) => setForm({ ...form, certificate_number: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="cert-issued">Issued on</Label>
+                <Label htmlFor="cert-issued"><FrenchText text={"Issued on"} /></Label>
                 <Input id="cert-issued" type="date" value={form.issued_on} onChange={(e) => setForm({ ...form, issued_on: e.target.value })} />
               </div>
               <div>
-                <Label htmlFor="cert-expires">Expires on</Label>
+                <Label htmlFor="cert-expires"><FrenchText text={"Expires on"} /></Label>
                 <Input id="cert-expires" type="date" value={form.expires_on} onChange={(e) => setForm({ ...form, expires_on: e.target.value })} />
               </div>
             </div>
             <div>
-              <Label htmlFor="cert-file">Document (PDF or image)</Label>
+              <Label htmlFor="cert-file"><FrenchText text={"Document (PDF or image)"} /></Label>
               <Input
                 id="cert-file"
                 type="file"
@@ -224,13 +222,12 @@ export default function ResaleCertificatesSection() {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Stored privately. Our team verifies certificates within 1 business day; you'll be notified when {form.state_code} is unlocked for net-buy checkout.
-            </p>
+              <FrenchText text={"Stored privately. Our team verifies certificates within 1 business day; you'll be notified when "} />{form.state_code} <FrenchText text={" is unlocked for net-buy checkout."} /></p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}><FrenchText text={"Cancel"} /></Button>
             <Button onClick={handleUpload} disabled={uploading || !form.file}>
-              {uploading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Uploading…</> : "Upload"}
+              {uploading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> <FrenchText text={" Uploading…"} /></> : frenchCopy("Upload")}
             </Button>
           </DialogFooter>
         </DialogContent>

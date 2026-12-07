@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Multi-contact editor for an acquisition lead.
  *
@@ -41,6 +43,8 @@ const LeadContactsEditor = ({
   executiveEmails,
   onChange,
 }: Props) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const buildRows = (): Contact[] => {
     const names = splitNames(founderName);
     const emails = (executiveEmails ?? []).map((e) => String(e).trim()).filter(Boolean);
@@ -145,15 +149,14 @@ const LeadContactsEditor = ({
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
           <UserRound className="h-3 w-3" />
-          Recipients
-        </span>
+          <FrenchText text={"Recipients"} /></span>
         <span
           aria-live="polite"
           className={`text-[9px] uppercase tracking-[0.18em] text-emerald-600 transition-opacity duration-300 ${
             saved ? "opacity-100" : "opacity-0"
           }`}
         >
-          {saving ? "Saving…" : "Saved"}
+          {saving ? frenchCopy("Saving…") : frenchCopy("Saved")}
         </span>
       </div>
 
@@ -168,8 +171,8 @@ const LeadContactsEditor = ({
             onChange={(e) => setRow(i, { name: e.target.value })}
             onBlur={persistIfDirty}
             onKeyDown={handleKeyDown}
-            placeholder="Name"
-            aria-label={`Contact ${i + 1} name for ${studioName}`}
+            placeholder={frenchCopy("Name")}
+            aria-label={frenchTemplate("Contact __MA_VALUE_0__ name for __MA_VALUE_1__", [i + 1, studioName])}
             className="w-[45%] min-w-0 bg-transparent px-1 py-0.5 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden"
           />
           <input
@@ -178,15 +181,15 @@ const LeadContactsEditor = ({
             onChange={(e) => setRow(i, { email: e.target.value })}
             onBlur={persistIfDirty}
             onKeyDown={handleKeyDown}
-            placeholder="email@studio.com"
-            aria-label={`Contact ${i + 1} email for ${studioName}`}
+            placeholder={frenchCopy("email@studio.com")}
+            aria-label={frenchTemplate("Contact __MA_VALUE_0__ email for __MA_VALUE_1__", [i + 1, studioName])}
             className="min-w-0 flex-1 bg-transparent px-1 py-0.5 text-[12px] text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden"
           />
           <button
             type="button"
             onClick={() => removeRow(i)}
             disabled={saving}
-            aria-label={`Remove contact ${i + 1}`}
+            aria-label={frenchTemplate("Remove contact __MA_VALUE_0__", [i + 1])}
             className="shrink-0 p-1 text-muted-foreground/50 opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus:opacity-100"
           >
             <Trash2 className="h-3 w-3" />
@@ -201,7 +204,7 @@ const LeadContactsEditor = ({
         className="inline-flex items-center gap-1.5 border border-dashed border-border px-2.5 py-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
       >
         {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
-        {rows.length === 0 ? "Add recipient" : "Add another recipient"}
+        {rows.length === 0 ? frenchCopy("Add recipient") : frenchCopy("Add another recipient")}
       </button>
       {rows.some((r) => r.name || r.email) && (
         <button
@@ -211,8 +214,7 @@ const LeadContactsEditor = ({
           className="ml-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
         >
           <Save className="h-3 w-3" />
-          Save
-        </button>
+          <FrenchText text={"Save"} /></button>
       )}
     </div>
   );

@@ -1,5 +1,19 @@
+import { FRENCH_TRADE_TEXT } from "./frenchTradeTranslations";
 // Display-only translations: catalogue identities, names, amounts and finish values stay unchanged.
 export const PUBLIC_TEXT_FR: Record<string, string> = {
+  ...FRENCH_TRADE_TEXT,
+  "Designer Interview": "Entretien avec un designer",
+  "Collection Story": "Histoire d’une collection",
+  "Design Trends": "Tendances du design",
+  "Project Showcase": "Présentation de projet",
+  "International Editorial": "Regards internationaux",
+  "What materials and finishes define the pieces in the apartment?": "Quels matériaux et finitions caractérisent les pièces de l’appartement ?",
+  "Which designers are featured in the apartment?": "Quels designers sont présentés dans l’appartement ?",
+  "What is Maison Affluency's design philosophy?": "Quelle est la philosophie de design de Maison Affluency ?",
+  "Discover": "Découvrir",
+  "Brief Builder": "Cahier des charges",
+  "Spatial Selection": "Sélection spatiale",
+  "Trade Quote": "Devis professionnel",
   "Designers": "Designers",
   "Designers & Makers": "Designers & artisans",
   "Our Gallery": "Notre galerie",

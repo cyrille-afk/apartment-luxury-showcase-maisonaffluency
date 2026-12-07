@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Loader2, Check, X, Pencil, ExternalLink, Plus, ChevronDown, Copy, Repeat, Lock, Unlock, RefreshCw, PlusCircle, MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
@@ -109,6 +111,8 @@ interface Props {
 }
 
 export function TearsheetProposalCard({ proposal, onResolved, excluded: excludedProp, onExcludedChange, locked: lockedProp, onLockedChange, newPickIds }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const initialMode: Mode = proposal.tool === "add_to_tearsheet" ? "append" : "create";
   const [mode, setMode] = useState<Mode>(initialMode);
 
@@ -310,11 +314,11 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
   // guaranteed untouched (enforced server-side + verified client-side).
   const handleRegenerateUnlocked = async () => {
     if (lockedVisible.length === 0) {
-      toast.error("Lock at least one piece before re-aligning the rest.");
+      toast.error(frenchCopy("Lock at least one piece before re-aligning the rest."));
       return;
     }
     if (unlockedVisibleCount === 0) {
-      toast.error("Every included piece is locked — unlock at least one to re-align.");
+      toast.error(frenchCopy("Every included piece is locked — unlock at least one to re-align."));
       return;
     }
     setDeltaLoading(true);
@@ -392,7 +396,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
   // the current selection. Prefills the composer; the user confirms.
   const handleSuggestOneMore = () => {
     if (visiblePicks.length === 0) {
-      toast.error("Keep at least one piece so the AI knows what to harmonise with.");
+      toast.error(frenchCopy("Keep at least one piece so the AI knows what to harmonise with."));
       return;
     }
     const prompt = buildSuggestOneMorePrompt(visiblePicks.map(asItem));
@@ -410,7 +414,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
     const lockedItems = uniquePreview.filter((p) => locked.has(p.id) && !excluded.has(p.id));
     const keptItems = uniquePreview.filter((p) => !excluded.has(p.id));
     if (skipped.length === 0 && lockedItems.length === 0) {
-      toast.error("Skip or lock at least one piece so the critique has something to react to.");
+      toast.error(frenchCopy("Skip or lock at least one piece so the critique has something to react to."));
       return;
     }
     const prompt = buildCritiqueEditsPrompt(
@@ -428,7 +432,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
   const pendingChangesCount = excluded.size + locked.size + (titleChanged ? 1 : 0);
   const handleValidate = async () => {
     if (pendingChangesCount === 0) {
-      toast.error("Make an edit first (skip, lock, or rename) and I'll run a validation pass.");
+      toast.error(frenchCopy("Make an edit first (skip, lock, or rename) and I'll run a validation pass."));
       return;
     }
     setVerdictLoading(true);
@@ -463,11 +467,11 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
 
   const handleApprove = async () => {
     if (visiblePicks.length === 0) {
-      toast.error("Select at least one piece to include.");
+      toast.error(frenchCopy("Select at least one piece to include."));
       return;
     }
     if (isAppend && !selectedBoardId) {
-      toast.error("Choose a tearsheet to add these pieces to.");
+      toast.error(frenchCopy("Choose a tearsheet to add these pieces to."));
       return;
     }
 
@@ -621,7 +625,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
         .eq("project_id", projectId)
         .order("created_at", { ascending: true });
       if (!boards || boards.length === 0) {
-        toast.error("No tearsheets in this project yet.");
+        toast.error(frenchCopy("No tearsheets in this project yet."));
         return;
       }
       const boardIds = boards.map((b: any) => b.id);
@@ -657,7 +661,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
       const { data: userRes } = await supabase.auth.getUser();
       const uid = userRes.user?.id;
       if (!uid) {
-        toast.error("Sign in to build a project presentation.");
+        toast.error(frenchCopy("Sign in to build a project presentation."));
         setDeckBuilding(false);
         return;
       }
@@ -728,8 +732,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Add to existing
-          </button>
+            <FrenchText text={"Add to existing"} /></button>
           <button
             type="button"
             onClick={() => setMode("create")}
@@ -740,8 +743,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Create new
-          </button>
+            <FrenchText text={"Create new"} /></button>
         </div>
       )}
 
@@ -767,13 +769,13 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                 className="flex-1 rounded-md border border-border bg-background px-2 py-1 font-display text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-accent"
               />
             ) : (
-              <h4 className="flex-1 font-display text-sm text-foreground">{title || "Untitled tearsheet"}</h4>
+              <h4 className="flex-1 font-display text-sm text-foreground">{title || frenchCopy("Untitled tearsheet")}</h4>
             )}
             {status === "pending" && (
               <button
                 onClick={() => setEditingTitle((v) => !v)}
                 className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Rename"
+                aria-label={frenchCopy("Rename")}
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
@@ -791,8 +793,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
             htmlFor={`concierge-project-${proposal.tool_call_id}`}
             className="font-body text-[10px] uppercase tracking-widest text-muted-foreground shrink-0"
           >
-            Save to project
-          </label>
+            <FrenchText text={"Save to project"} /></label>
           <input
             id={`concierge-project-${proposal.tool_call_id}`}
             type="text"
@@ -806,7 +807,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                 (e.target as HTMLInputElement).blur();
               }
             }}
-            placeholder="e.g. Apt 4B · Malibu Beach House"
+            placeholder={frenchCopy("e.g. Apt 4B · Malibu Beach House")}
             maxLength={80}
             className="flex-1 bg-transparent font-body text-[11px] text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden"
           />
@@ -816,8 +817,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               onClick={() => { setProjectDraft(""); commitProjectName(""); }}
               className="font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground shrink-0"
             >
-              Skip
-            </button>
+              <FrenchText text={"Skip"} /></button>
           )}
         </div>
       )}
@@ -837,12 +837,10 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               <div className="flex items-center gap-1.5 mb-0.5">
                 <Sparkles className="h-3 w-3 text-accent shrink-0" />
                 <span className="font-display text-[10px] uppercase tracking-widest text-accent">
-                  Configure before approving
-                </span>
+                  <FrenchText text={"Configure before approving"} /></span>
               </div>
               <p className="font-body text-[10.5px] text-foreground/70 leading-snug">
-                Preview each piece, choose finishes, then lock your selections.
-              </p>
+                <FrenchText text={"Preview each piece, choose finishes, then lock your selections."} /></p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <div className={cn(
@@ -856,14 +854,13 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               </div>
               <div className="flex items-center gap-1 rounded-full border border-accent/30 bg-accent/[0.05] px-2 py-1 font-display text-[10px] uppercase tracking-wider text-accent">
                 <Sparkles className="h-3 w-3" />
-                <span>{visiblePicks.length} {visiblePicks.length === 1 ? "Item" : "Items"} Matched</span>
+                <span>{visiblePicks.length} {visiblePicks.length === 1 ? frenchCopy("Item") : frenchCopy("Items")} <FrenchText text={" Matched"} /></span>
               </div>
             </div>
           </div>
           {lockedVisible.length === 0 && visiblePicks.length > 0 && (
             <p className="mt-1.5 font-body text-[10px] text-accent/80">
-              Nothing locked yet — finishes will default to the concierge's suggestion.
-            </p>
+              <FrenchText text={"Nothing locked yet — finishes will default to the concierge's suggestion."} /></p>
           )}
         </div>
       )}
@@ -878,7 +875,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
         {verdictLoading && (
           <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-2.5 py-2 mb-2.5">
             <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
-            <span className="font-body text-[11px] text-muted-foreground">Validator reviewing your edits…</span>
+            <span className="font-body text-[11px] text-muted-foreground"><FrenchText text={"Validator reviewing your edits…"} /></span>
           </div>
         )}
         {verdict && !verdictLoading && (
@@ -887,7 +884,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
         {deltaLoading && (
           <div className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/[0.04] px-2.5 py-2 mb-2.5">
             <Loader2 className="h-3 w-3 animate-spin text-accent" />
-            <span className="font-body text-[11px] text-accent">Re-aligner considering alternatives…</span>
+            <span className="font-body text-[11px] text-accent"><FrenchText text={"Re-aligner considering alternatives…"} /></span>
           </div>
         )}
         {delta && !deltaLoading && (
@@ -913,10 +910,10 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               persistExpanded(new Set());
             }}
             className="inline-flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Collapse all reasoning panels"
+            aria-label={frenchCopy("Collapse all reasoning panels")}
           >
             <ChevronDown className="h-2.5 w-2.5 rotate-180" />
-            Collapse all ({expandedDetail.size})
+            <FrenchText text={"Collapse all ("} />{expandedDetail.size})
           </button>
         </div>
       )}
@@ -959,10 +956,10 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                     type="button"
                     onClick={collapseGroup}
                     className="shrink-0 inline-flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={`Collapse all reasoning in ${groupName}`}
+                    aria-label={frenchTemplate("Collapse all reasoning in __MA_VALUE_0__", [groupName])}
                   >
                     <ChevronDown className="h-2.5 w-2.5 rotate-180" />
-                    Collapse ({expandedInGroup.length})
+                    <FrenchText text={"Collapse ("} />{expandedInGroup.length})
                   </button>
                 )}
               </div>
@@ -1009,7 +1006,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                         )}
                         {p.image_from_hotspot && <HotspotImageBadge className="top-0 left-0 px-1 py-0 text-[8px]" />}
                         {isLocked && (
-                          <div className="absolute -top-1 -right-1 rounded-full bg-accent text-accent-foreground p-0.5 shadow-sm" title="Locked — will not change on re-generate">
+                          <div className="absolute -top-1 -right-1 rounded-full bg-accent text-accent-foreground p-0.5 shadow-sm" title={frenchCopy("Locked — will not change on re-generate")}>
                             <Lock className="h-2.5 w-2.5" />
                           </div>
                         )}
@@ -1019,13 +1016,11 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                           <div className="font-body text-xs text-foreground truncate">{p.title}</div>
                           {isNew && !isLocked && (
                             <span className="shrink-0 rounded-full bg-accent/15 text-accent font-body text-[8px] uppercase tracking-widest px-1.5 py-0.5">
-                              New
-                            </span>
+                              <FrenchText text={"New"} /></span>
                           )}
                           {isLocked && (
                             <span className="shrink-0 rounded-full bg-accent/20 text-accent font-body text-[8px] uppercase tracking-widest px-1.5 py-0.5">
-                              Locked
-                            </span>
+                              <FrenchText text={"Locked"} /></span>
                           )}
                         </div>
                         {verdict && (() => {
@@ -1059,10 +1054,10 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                               )}
                               title={
                                 isExpress
-                                  ? "Rush-eligible: in-stock or ≤4-week lead — prioritised white-glove dispatch"
+                                  ? frenchCopy("Rush-eligible: in-stock or ≤4-week lead — prioritised white-glove dispatch")
                                   : isStock
-                                  ? "Ready for immediate white-glove dispatch"
-                                  : "Made-to-order — lead time from workshop"
+                                  ? frenchCopy("Ready for immediate white-glove dispatch")
+                                  : frenchCopy("Made-to-order — lead time from workshop")
                               }
                             >
                               <span
@@ -1096,7 +1091,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                                         isExpanded && "rotate-180",
                                       )}
                                     />
-                                    {isExpanded ? "Hide reasoning" : "Why this pick"}
+                                    {isExpanded ? frenchCopy("Hide reasoning") : frenchCopy("Why this pick")}
                                   </button>
                                 )}
                                 <button
@@ -1110,18 +1105,17 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                                     const text = parts.join("\n\n");
                                     try {
                                       await navigator.clipboard.writeText(text);
-                                      toast.success("Reasoning copied");
+                                      toast.success(frenchCopy("Reasoning copied"));
                                     } catch {
-                                      toast.error("Could not copy to clipboard");
+                                      toast.error(frenchCopy("Could not copy to clipboard"));
                                     }
                                   }}
                                   className="inline-flex items-center gap-1 font-body text-[9px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                                  aria-label="Copy reasoning for this pick"
-                                  title="Copy reasoning"
+                                  aria-label={frenchCopy("Copy reasoning for this pick")}
+                                  title={frenchCopy("Copy reasoning")}
                                 >
                                   <Copy className="h-2.5 w-2.5" />
-                                  Copy reasoning
-                                </button>
+                                  <FrenchText text={"Copy reasoning"} /></button>
                               </div>
                             )}
                             {rationaleDetail && isExpanded && (
@@ -1146,9 +1140,9 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                                 ? "border-accent/50 bg-accent/10 text-accent"
                                 : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30",
                             )}
-                            aria-label={assetsOpen.has(p.id) ? `Hide 3D and finishes for ${p.title || "this pick"}` : `Show 3D and finishes for ${p.title || "this pick"}`}
+                            aria-label={assetsOpen.has(p.id) ? frenchTemplate("Hide 3D and finishes for __MA_VALUE_0__", [p.title || frenchCopy("this pick")]) : frenchTemplate("Show 3D and finishes for __MA_VALUE_0__", [p.title || frenchCopy("this pick")])}
                             aria-pressed={assetsOpen.has(p.id)}
-                            title="3D model & fabric swatches"
+                            title={frenchCopy("3D model & fabric swatches")}
                           >
                             <Box className="h-2.5 w-2.5" />
                             3D
@@ -1164,12 +1158,12 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                                 : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30",
                               isExcluded && "opacity-40 cursor-not-allowed",
                             )}
-                            aria-label={isLocked ? `Unlock ${p.title || "this pick"}` : `Lock ${p.title || "this pick"} so re-generation keeps it`}
+                            aria-label={isLocked ? frenchTemplate("Unlock __MA_VALUE_0__", [p.title || frenchCopy("this pick")]) : frenchTemplate("Lock __MA_VALUE_0__ so re-generation keeps it", [p.title || frenchCopy("this pick")])}
                             aria-pressed={isLocked}
-                            title={isLocked ? "Locked — re-generation will keep this piece" : "Lock this piece so re-generation keeps it"}
+                            title={isLocked ? frenchCopy("Locked — re-generation will keep this piece") : frenchCopy("Lock this piece so re-generation keeps it")}
                           >
                             {isLocked ? <Check className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
-                            {isLocked ? "Locked" : "Lock"}
+                            {isLocked ? frenchCopy("Locked") : frenchCopy("Lock")}
                           </button>
                           <button
                             type="button"
@@ -1187,12 +1181,11 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                               },
                             )}
                             className="inline-flex items-center gap-1 text-muted-foreground hover:text-accent text-[10px] uppercase tracking-wider px-2 py-1 rounded border border-border transition-all active:scale-95 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-accent/60 hover:border-foreground/30"
-                            aria-label={`Swap ${p.title || "this pick"} for a similar piece`}
-                            title="Swap for a similar piece (darker wood / warmer finish)"
+                            aria-label={frenchTemplate("Swap __MA_VALUE_0__ for a similar piece", [p.title || frenchCopy("this pick")])}
+                            title={frenchCopy("Swap for a similar piece (darker wood / warmer finish)")}
                           >
                             <Repeat className="h-2.5 w-2.5" />
-                            Swap
-                          </button>
+                            <FrenchText text={"Swap"} /></button>
                           <button
                             onClick={() => togglePick(p.id)}
                             className={cn(
@@ -1201,9 +1194,9 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                                 ? "border-border text-foreground hover:text-accent hover:border-accent/40"
                                 : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30",
                             )}
-                            aria-label={isExcluded ? "Include" : "Exclude"}
+                            aria-label={isExcluded ? frenchCopy("Include") : frenchCopy("Exclude")}
                           >
-                            {isExcluded ? "Add" : "Skip"}
+                            {isExcluded ? frenchCopy("Add") : frenchCopy("Skip")}
                           </button>
                         </div>
                       )}
@@ -1231,15 +1224,15 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/[0.06] text-accent font-body text-[11px] uppercase tracking-widest px-3 py-1.5 hover:bg-accent/15 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               title={
                 lockedVisible.length === 0
-                  ? "Lock at least one piece to re-align the rest"
+                  ? frenchCopy("Lock at least one piece to re-align the rest")
                   : unlockedVisibleCount === 0
-                  ? "Every included piece is locked"
-                  : `Re-align ${unlockedVisibleCount} unlocked ${unlockedVisibleCount === 1 ? "piece" : "pieces"}; ${lockedVisible.length} locked stay untouched`
+                  ? frenchCopy("Every included piece is locked")
+                  : frenchTemplate("Re-align __MA_VALUE_0__ unlocked __MA_VALUE_1__; __MA_VALUE_2__ locked stay untouched", [unlockedVisibleCount, unlockedVisibleCount === 1 ? frenchCopy("piece") : frenchCopy("pieces"), lockedVisible.length])
               }
-              aria-label="Re-align unlocked pieces"
+              aria-label={frenchCopy("Re-align unlocked pieces")}
             >
               {deltaLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-              Re-align unlocked{lockedVisible.length > 0 ? ` (${unlockedVisibleCount})` : ""}
+              <FrenchText text={"Re-align unlocked"} />{lockedVisible.length > 0 ? ` (${unlockedVisibleCount})` : ""}
             </button>
 
             <button
@@ -1247,12 +1240,11 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               onClick={handleSuggestOneMore}
               disabled={visiblePicks.length === 0}
               className="inline-flex items-center gap-1.5 rounded-full border border-border text-muted-foreground font-body text-[11px] uppercase tracking-widest px-3 py-1.5 hover:text-foreground hover:bg-muted/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-              title="Ask the concierge to add one more piece that harmonises with the current selection"
-              aria-label="Suggest one more piece"
+              title={frenchCopy("Ask the concierge to add one more piece that harmonises with the current selection")}
+              aria-label={frenchCopy("Suggest one more piece")}
             >
               <PlusCircle className="h-3 w-3" />
-              Suggest one more
-            </button>
+              <FrenchText text={"Suggest one more"} /></button>
             <button
               type="button"
               onClick={handleValidate}
@@ -1265,13 +1257,13 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               )}
               title={
                 pendingChangesCount === 0
-                  ? "No pending changes to validate — edit the draft first"
-                  : `Batch-review your ${pendingChangesCount} pending manual ${pendingChangesCount === 1 ? "change" : "changes"} against the brief`
+                  ? frenchCopy("No pending changes to validate — edit the draft first")
+                  : frenchTemplate("Batch-review your __MA_VALUE_0__ pending manual __MA_VALUE_1__ against the brief", [pendingChangesCount, pendingChangesCount === 1 ? frenchCopy("change") : frenchCopy("changes")])
               }
-              aria-label={`Validate ${pendingChangesCount} pending changes`}
+              aria-label={frenchTemplate("Validate __MA_VALUE_0__ pending changes", [pendingChangesCount])}
             >
               {verdictLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldCheck className="h-3 w-3" />}
-              Validate changes{pendingChangesCount > 0 ? ` (${pendingChangesCount})` : ""}
+              <FrenchText text={"Validate changes"} />{pendingChangesCount > 0 ? ` (${pendingChangesCount})` : ""}
             </button>
 
           </div>
@@ -1279,8 +1271,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
             onClick={handleDiscard}
             className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground px-2.5 py-1.5 transition-colors"
           >
-            Discard
-          </button>
+            <FrenchText text={"Discard"} /></button>
           <button
             onClick={handleApprove}
             disabled={visiblePicks.length === 0 || (isAppend && !selectedBoardId)}
@@ -1296,7 +1287,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
         <div className="flex items-center justify-end gap-2 text-muted-foreground">
           <DotCircleLoader size="sm" className="h-3.5 w-3.5" />
           <span className="font-body text-[11px]">
-            {isAppend ? "Adding to tearsheet…" : "Creating tearsheet…"}
+            {isAppend ? frenchCopy("Adding to tearsheet…") : frenchCopy("Creating tearsheet…")}
           </span>
         </div>
       )}
@@ -1307,11 +1298,11 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
             <span className="font-body text-[11px] text-foreground/80">
               {isAppend ? (
                 <>
-                  ✓ Added {result.added} {result.added === 1 ? "piece" : "pieces"}
-                  {result.duplicates > 0 && ` · ${result.duplicates} already on board`}
+                  <FrenchText text={"✓ Added "} />{result.added} {result.added === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
+                  {result.duplicates > 0 && frenchTemplate(" · __MA_VALUE_0__ already on board", [result.duplicates])}
                 </>
               ) : (
-                <>✓ Created with {result.added} {result.added === 1 ? "piece" : "pieces"}</>
+                <><FrenchText text={"✓ Created with "} />{result.added} {result.added === 1 ? frenchCopy("piece") : frenchCopy("pieces")}</>
               )}
             </span>
             <Link
@@ -1321,8 +1312,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               }}
               className="flex items-center gap-1 font-body text-[11px] uppercase tracking-widest text-accent hover:underline"
             >
-              Open
-              <ExternalLink className="h-3 w-3" />
+              <FrenchText text={"Open"} /><ExternalLink className="h-3 w-3" />
             </Link>
           </div>
 
@@ -1344,15 +1334,12 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                   <Sparkles className="h-3.5 w-3.5 text-accent mt-0.5 shrink-0" />
                   {(projectBoardCount ?? 0) >= 3 ? (
                     <p className="font-body text-[11px] leading-snug text-foreground">
-                      You have {projectBoardCount} tearsheets in{" "}
-                      <strong>{conciergeSession.projectName}</strong>. Compile them
-                      into a client-ready Project Presentation PDF?
-                    </p>
+                      <FrenchText text={"You have "} />{projectBoardCount} <FrenchText text={" tearsheets in"} />{" "}
+                      <strong>{conciergeSession.projectName}</strong><FrenchText text={". Compile them into a client-ready Project Presentation PDF?"} /></p>
                   ) : (
                     <p className="font-body text-[11px] leading-snug text-foreground/80">
-                      You need at least 3 tearsheets in{" "}
-                      <strong>{conciergeSession.projectName}</strong> to compile a
-                      Project Presentation PDF. You currently have{" "}
+                      <FrenchText text={"You need at least 3 tearsheets in"} />{" "}
+                      <strong>{conciergeSession.projectName}</strong> <FrenchText text={" to compile a Project Presentation PDF. You currently have"} />{" "}
                       {projectBoardCount ?? 0}.
                     </p>
                   )}
@@ -1371,7 +1358,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                   ) : (
                     <Sparkles className="h-3 w-3" />
                   )}
-                  {deckPreviewLoading ? "Loading preview…" : "Preview Project Presentation"}
+                  {deckPreviewLoading ? frenchCopy("Loading preview…") : frenchCopy("Preview Project Presentation")}
                 </button>
               </div>
             )}
@@ -1382,7 +1369,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
       {status === "discarded" && (
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <X className="h-3.5 w-3.5" />
-          <span className="font-body text-[11px]">Discarded</span>
+          <span className="font-body text-[11px]"><FrenchText text={"Discarded"} /></span>
         </div>
       )}
 
@@ -1407,12 +1394,9 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display text-base">
-              {deckPreview?.projectName || "Project"} — Presentation preview
-            </DialogTitle>
+              {deckPreview?.projectName || frenchCopy("Project")} <FrenchText text={" — Presentation preview"} /></DialogTitle>
             <DialogDescription className="font-body text-[11px] text-muted-foreground">
-              One slide per tearsheet in this project. Review the list, then
-              confirm to open it in the presentation builder.
-            </DialogDescription>
+              <FrenchText text={"One slide per tearsheet in this project. Review the list, then confirm to open it in the presentation builder."} /></DialogDescription>
           </DialogHeader>
           <ol className="max-h-72 overflow-y-auto space-y-1.5 rounded-md border border-border/60 bg-muted/20 p-2">
             {deckPreview?.slides.map((s, i) => (
@@ -1426,7 +1410,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
                 <div className="flex-1 min-w-0">
                   <p className="font-body text-[12px] text-foreground truncate">{s.title}</p>
                   <p className="font-body text-[10px] text-muted-foreground">
-                    {s.productIds.length} {s.productIds.length === 1 ? "piece" : "pieces"}
+                    {s.productIds.length} {s.productIds.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")}
                   </p>
                 </div>
               </li>
@@ -1439,8 +1423,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               onClick={() => setDeckPreview(null)}
               className="rounded-md border border-border bg-background px-3 py-1.5 font-body text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground disabled:opacity-40"
             >
-              Cancel
-            </button>
+              <FrenchText text={"Cancel"} /></button>
             <button
               type="button"
               disabled={deckBuilding || !deckPreview || deckPreview.slides.length === 0}
@@ -1448,7 +1431,7 @@ export function TearsheetProposalCard({ proposal, onResolved, excluded: excluded
               className="flex items-center gap-1.5 rounded-md bg-foreground text-background px-3 py-1.5 font-body text-[11px] uppercase tracking-widest hover:opacity-90 disabled:opacity-40"
             >
               {deckBuilding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-              {deckBuilding ? "Building…" : "Confirm & open builder"}
+              {deckBuilding ? frenchCopy("Building…") : frenchCopy("Confirm & open builder")}
             </button>
           </DialogFooter>
         </DialogContent>

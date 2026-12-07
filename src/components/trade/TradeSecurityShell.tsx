@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -67,6 +68,7 @@ export function useTradeShortcutBlocks() {
 
 /** One-time click-wrap NDA, persisted to the member's profile. */
 export function TradeNdaGate() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const [status, setStatus] = useState<"loading" | "required" | "accepted">("loading");
   const [checked, setChecked] = useState(false);
@@ -109,23 +111,17 @@ export function TradeNdaGate() {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-background/90 backdrop-blur-md px-4">
       <div role="dialog" aria-modal="true" aria-labelledby="nda-title" className="w-full max-w-xl border border-border bg-background p-8 md:p-10 shadow-2xl">
-        <p className="font-body text-[10px] uppercase tracking-[0.28em] text-muted-foreground">Trade Confidentiality Agreement</p>
-        <h2 id="nda-title" className="mt-3 font-display text-2xl md:text-3xl text-foreground tracking-wide">Secure Studio Access</h2>
+        <p className="font-body text-[10px] uppercase tracking-[0.28em] text-muted-foreground"><FrenchText text={"Trade Confidentiality Agreement"} /></p>
+        <h2 id="nda-title" className="mt-3 font-display text-2xl md:text-3xl text-foreground tracking-wide"><FrenchText text={"Secure Studio Access"} /></h2>
         <div className="mt-6 space-y-3 font-body text-sm leading-relaxed text-muted-foreground">
           <p>
-            The Maison Affluency Trade Portal — including its user interface framework, dashboard layouts, top-down budget
-            calculator formulas, pricing structures and curator picks tables — constitutes proprietary trade secrets of
-            Maison Affluency.
-          </p>
+            <FrenchText text={"The Maison Affluency Trade Portal — including its user interface framework, dashboard layouts, top-down budget calculator formulas, pricing structures and curator picks tables — constitutes proprietary trade secrets of Maison Affluency."} /></p>
           <p>
-            Access is licensed to you personally for professional sourcing. You agree not to copy, screenshot, record,
-            reproduce or disclose any part of the portal to third parties, including competitors. Sessions are
-            watermarked with your identity.
-          </p>
+            <FrenchText text={"Access is licensed to you personally for professional sourcing. You agree not to copy, screenshot, record, reproduce or disclose any part of the portal to third parties, including competitors. Sessions are watermarked with your identity."} /></p>
         </div>
         <label className="mt-6 flex items-start gap-3 cursor-pointer font-body text-sm text-foreground">
           <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1 h-4 w-4 accent-foreground" />
-          <span>I have read and accept these confidentiality terms.</span>
+          <span><FrenchText text={"I have read and accept these confidentiality terms."} /></span>
         </label>
         {error && <p className="mt-3 font-body text-xs text-destructive">{error}</p>}
         <button
@@ -134,7 +130,7 @@ export function TradeNdaGate() {
           onClick={accept}
           className="mt-8 w-full bg-foreground text-background py-3.5 font-body text-xs uppercase tracking-[0.2em] transition-opacity hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          {saving ? "Securing…" : "Proceed to Secure Studio"}
+          {saving ? frenchCopy("Securing…") : frenchCopy("Proceed to Secure Studio")}
         </button>
       </div>
     </div>

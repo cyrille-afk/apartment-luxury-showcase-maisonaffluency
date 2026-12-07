@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { ProcurementStatusBadge } from "@/components/trade/ProcurementStatusBadge";
 import { procurementState } from "@/lib/procurementStatus";
@@ -54,6 +56,8 @@ const statusColors: Record<string, string> = {
 };
 
 const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, canEdit } = useStudio();
   const { toast } = useToast();
@@ -161,7 +165,7 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
   const handleCreate = async () => {
     if (!user || !title.trim()) return;
     if (currentStudio && !canEdit) {
-      toast({ title: "Read-only role", description: "Your role in this studio doesn't allow creating boards.", variant: "destructive" });
+      toast({ title: frenchCopy("Read-only role"), description: frenchCopy("Your role in this studio doesn't allow creating boards."), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -172,7 +176,7 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
       .single();
     setCreating(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
       setCreateOpen(false);
       setTitle(""); setClientId(null); setClientName(""); setClientEmail("");
@@ -183,7 +187,7 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
   const copyShareLink = async (boardId: string) => {
     const { data, error } = await supabase.rpc("get_my_board_share_token", { _board_id: boardId });
     if (error || !data) {
-      toast({ title: "Cannot copy link", description: "Only the board owner can copy the share link.", variant: "destructive" });
+      toast({ title: frenchCopy("Cannot copy link"), description: frenchCopy("Only the board owner can copy the share link."), variant: "destructive" });
       return;
     }
     const url = absoluteUrl(`/board/${data}`);
@@ -195,20 +199,19 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
     <Dialog open={createOpen} onOpenChange={setCreateOpen}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-2">
-          <Plus className="h-3.5 w-3.5" /> New Board
-        </Button>
+          <Plus className="h-3.5 w-3.5" /> <FrenchText text={" New Board"} /></Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-display">Create Project Folder</DialogTitle>
+          <DialogTitle className="font-display"><FrenchText text={"Create Project Folder"} /></DialogTitle>
         </DialogHeader>
         <div className="space-y-4 pt-2">
           <div>
-            <Label className="font-body text-xs uppercase tracking-wider">Project / Board Name</Label>
-            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Villa Marina Living Room" className="mt-1.5" />
+            <Label className="font-body text-xs uppercase tracking-wider"><FrenchText text={"Project / Board Name"} /></Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder={frenchCopy("e.g. Villa Marina Living Room")} className="mt-1.5" />
           </div>
           <div>
-            <Label className="font-body text-xs uppercase tracking-wider">Client</Label>
+            <Label className="font-body text-xs uppercase tracking-wider"><FrenchText text={"Client"} /></Label>
             <div className="mt-1.5">
               <ClientPicker
                 value={clientId}
@@ -217,16 +220,16 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
                   setClientName(c?.name ?? "");
                   if (c?.primary_contact?.email) setClientEmail(c.primary_contact.email);
                 }}
-                placeholder="Select or add a client…"
+                placeholder={frenchCopy("Select or add a client…")}
               />
             </div>
           </div>
           <div>
-            <Label className="font-body text-xs uppercase tracking-wider">Client Email (optional)</Label>
-            <Input value={clientEmail} onChange={e => setClientEmail(e.target.value)} placeholder="sarah@example.com" className="mt-1.5" />
+            <Label className="font-body text-xs uppercase tracking-wider"><FrenchText text={"Client Email (optional)"} /></Label>
+            <Input value={clientEmail} onChange={e => setClientEmail(e.target.value)} placeholder={frenchCopy("sarah@example.com")} className="mt-1.5" />
           </div>
           <Button onClick={handleCreate} disabled={!title.trim() || creating} className="w-full">
-            {creating ? "Creating…" : "Create Board"}
+            {creating ? frenchCopy("Creating…") : frenchCopy("Create Board")}
           </Button>
         </div>
       </DialogContent>
@@ -240,13 +243,13 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
         {embedded ? (
           <div className="mb-6 flex items-end justify-between gap-4 border-b border-border pb-5">
             <div>
-              <h2 className="font-display text-xl text-foreground">Folders &amp; Drafts</h2>
-              <p className="mt-1 font-body text-xs text-muted-foreground">Curated collections for client review and approval.</p>
+              <h2 className="font-display text-xl text-foreground"><FrenchText text={"Folders & Drafts"} /></h2>
+              <p className="mt-1 font-body text-xs text-muted-foreground"><FrenchText text={"Curated collections for client review and approval."} /></p>
             </div>
             {createBoardDialog}
           </div>
         ) : (
-          <SectionHero section="boards" title="Project Folders" subtitle="Create curated collections for your clients to review and approve">
+          <SectionHero section="boards" title={frenchCopy("Project Folders")} subtitle="Create curated collections for your clients to review and approve">
             {createBoardDialog}
           </SectionHero>
         )}
@@ -277,7 +280,7 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
                 }`}
               >
                 {("icon" in tab && tab.icon) && <Sparkles className="h-3 w-3" />}
-                {tab.label}
+                {<FrenchText text={tab.label} />}
                 <span className={`ml-1 rounded px-1 py-0.5 text-[9px] tabular-nums ${active ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
                   {count}
                 </span>
@@ -301,31 +304,27 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
           <div className="text-center py-20 border border-dashed border-border rounded-lg bg-muted/20">
             <Sparkles className="h-8 w-8 mx-auto mb-4 text-muted-foreground" />
             <p className="font-body text-sm text-muted-foreground mb-2">
-              Your AI Concierge hasn't built a folder yet
-            </p>
+              <FrenchText text={"Your AI Concierge hasn't built a folder yet"} /></p>
             <p className="font-body text-xs text-muted-foreground/80 mb-5 max-w-sm mx-auto">
-              Ask the concierge for a scheme — e.g. "Sofa, armchairs, coffee &amp; side table, and floor lamp by Man of Parts for a 5×6 m GCB living room." It builds the tearsheet and saves it here automatically.
-            </p>
+              <FrenchText text={"Ask the concierge for a scheme — e.g. \"Sofa, armchairs, coffee & side table, and floor lamp by Man of Parts for a 5×6 m GCB living room.\" It builds the tearsheet and saves it here automatically."} /></p>
             <Button
               onClick={() => {
-                const btn = document.querySelector<HTMLButtonElement>('[aria-label="Open AI Concierge"]');
+                const btn = document.querySelector<HTMLButtonElement>('[data-concierge-open]');
                 if (btn) btn.click();
                 else navigate('/trade/the-collection');
               }}
               className="gap-2"
             >
-              <Sparkles className="h-4 w-4" /> Ask the AI Concierge
-            </Button>
+              <Sparkles className="h-4 w-4" /> <FrenchText text={" Ask the AI Concierge"} /></Button>
           </div>
 
         ) : visibleBoards.length === 0 ? (
           <div className="text-center py-20">
             <p className="font-body text-sm text-muted-foreground mb-4">
-              {designerFilter ? `No boards contain ${designerLabel}.` : "No project folders yet"}
+              {designerFilter ? frenchTemplate("No boards contain __MA_VALUE_0__.", [designerLabel]) : frenchCopy("No project folders yet")}
             </p>
             <Button variant="outline" onClick={() => setCreateOpen(true)} className="gap-2">
-              <Plus className="h-4 w-4" /> Create Your First Folder
-            </Button>
+              <Plus className="h-4 w-4" /> <FrenchText text={" Create Your First Folder"} /></Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -345,10 +344,9 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
                       ? <ProcurementStatusBadge state={procurementState(board.procurement_issued_at)} />
                       : <Badge variant="secondary" className={statusColors[board.status] || ""}>{board.status}</Badge>}
                     {board.source === "concierge" && (
-                      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 border border-dashed border-foreground/30 font-body text-[9px] uppercase tracking-[0.1em] text-muted-foreground" title="Auto-saved from an AI Concierge session">
+                      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 border border-dashed border-foreground/30 font-body text-[9px] uppercase tracking-[0.1em] text-muted-foreground" title={frenchCopy("Auto-saved from an AI Concierge session")}>
                         <Sparkles className="h-2.5 w-2.5" />
-                        AI Concierge
-                      </span>
+                        <FrenchText text={"AI Concierge"} /></span>
                     )}
                   </div>
                 </div>
@@ -362,21 +360,20 @@ const TradeBoards = ({ embedded = false }: { embedded?: boolean }) => {
                   </button>
                 )}
                 <p className="font-body text-xs text-muted-foreground mb-4">
-                  {board.item_count === undefined ? "Item count unavailable" : `${board.item_count} ${board.item_count === 1 ? "item" : "items"}`}
+                  {board.item_count === undefined ? frenchCopy("Item count unavailable") : `${board.item_count} ${board.item_count === 1 ? frenchCopy("item") : frenchCopy("items")}`}
                   {board.status !== "draft" && board.token_expires_at && (
                     <span className={new Date(board.token_expires_at) < new Date() ? "text-destructive ml-2" : " ml-2"}>
-                      · {new Date(board.token_expires_at) < new Date() ? "Link expired" : `Expires ${new Date(board.token_expires_at).toLocaleDateString()}`}
+                      · {new Date(board.token_expires_at) < new Date() ? frenchCopy("Link expired") : frenchTemplate("Expires __MA_VALUE_0__", [new Date(board.token_expires_at).toLocaleDateString()])}
                     </span>
                   )}
                 </p>
                 <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
                   {board.status !== "draft" && (
                     <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => copyShareLink(board.id)}>
-                      <Share2 className="h-3 w-3" /> Copy Current Link
-                    </Button>
+                      <Share2 className="h-3 w-3" /> <FrenchText text={" Copy Current Link"} /></Button>
                   )}
                   {board.status !== "converted" && (
-                    <DeleteBoardButton board={board} onDeleted={() => { setBoards(prev => prev.filter(b => b.id !== board.id)); toast({ title: "Folder deleted" }); }} />
+                    <DeleteBoardButton board={board} onDeleted={() => { setBoards(prev => prev.filter(b => b.id !== board.id)); toast({ title: frenchCopy("Folder deleted") }); }} />
                   )}
                 </div>
               </div>

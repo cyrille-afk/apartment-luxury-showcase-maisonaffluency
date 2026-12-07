@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -29,6 +30,7 @@ export default function PublishStagedRender({
   renderFilters?: RenderImageFilters | undefined;
   shellFilters?: RenderImageFilters | undefined;
 }) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
   const [layoutId, setLayoutId] = useState("");
   const [packageId, setPackageId] = useState("");
@@ -94,35 +96,34 @@ export default function PublishStagedRender({
           setOpen(true);
         }}
       >
-        <Send className="size-4 shrink-0" />Publish Staged Render to Package
-      </Button>
+        <Send className="size-4 shrink-0" /><FrenchText text={"Publish Staged Render to Package"} /></Button>
       <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogTitle>Publish Staged Render to Package</DialogTitle>
-          <DialogDescription>Shown immediately in the Private Viewing Room for this residence, tier, and room.</DialogDescription>
+          <DialogTitle><FrenchText text={"Publish Staged Render to Package"} /></DialogTitle>
+          <DialogDescription><FrenchText text={"Shown immediately in the Private Viewing Room for this residence, tier, and room."} /></DialogDescription>
           {renderUrl && (
-            <img src={renderUrl} alt="Verified staged room render" className="aspect-video w-full object-contain" style={renderFilterStyle(renderFilters)} />
+            <img src={renderUrl} alt={frenchCopy("Verified staged room render")} className="aspect-video w-full object-contain" style={renderFilterStyle(renderFilters)} />
           )}
-          <Label htmlFor="publish-staged-layout">Residence Layout</Label>
+          <Label htmlFor="publish-staged-layout"><FrenchText text={"Residence Layout"} /></Label>
           <Select value={layoutId} disabled={busy} onValueChange={value => { setLayoutId(value); setPackageId(""); }}>
-            <SelectTrigger id="publish-staged-layout"><SelectValue placeholder="Select residence" /></SelectTrigger>
+            <SelectTrigger id="publish-staged-layout"><SelectValue placeholder={frenchCopy("Select residence")} /></SelectTrigger>
             <SelectContent>{layouts.data?.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent>
           </Select>
-          <Label htmlFor="publish-staged-package">Package Tier</Label>
+          <Label htmlFor="publish-staged-package"><FrenchText text={"Package Tier"} /></Label>
           <Select value={packageId} disabled={busy || !layoutId} onValueChange={setPackageId}>
-            <SelectTrigger id="publish-staged-package"><SelectValue placeholder={packages.isFetching ? "Loading packages…" : "Select package tier"} /></SelectTrigger>
+            <SelectTrigger id="publish-staged-package"><SelectValue placeholder={packages.isFetching ? frenchCopy("Loading packages…") : frenchCopy("Select package tier")} /></SelectTrigger>
             <SelectContent>{packages.data?.map(p => <SelectItem key={p.id} value={p.id}>{p.tier_name}</SelectItem>)}</SelectContent>
           </Select>
           {layoutId && packages.data?.length === 0 && (
-            <p className="text-sm text-muted-foreground">No furniture packages are assigned to this residence.</p>
+            <p className="text-sm text-muted-foreground"><FrenchText text={"No furniture packages are assigned to this residence."} /></p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="publish-staged-room">Room</Label>
+              <Label htmlFor="publish-staged-room"><FrenchText text={"Room"} /></Label>
               <Input id="publish-staged-room" value={roomName} maxLength={120} disabled={busy} onChange={e => setRoomName(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="publish-staged-room-type">Room Type</Label>
+              <Label htmlFor="publish-staged-room-type"><FrenchText text={"Room Type"} /></Label>
               <Select value={roomType} disabled={busy} onValueChange={v => { const t = v as RoomType; setRoomType(t); setRoomName(ROOM_TYPES[t]); }}>
                 <SelectTrigger id="publish-staged-room-type"><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.entries(ROOM_TYPES).map(([k, label]) => <SelectItem key={k} value={k}>{label}</SelectItem>)}</SelectContent>
@@ -131,11 +132,10 @@ export default function PublishStagedRender({
           </div>
           {(layouts.isError || packages.isError) && (
             <Button variant="outline" onClick={() => { void layouts.refetch(); if (layoutId) void packages.refetch(); }}>
-              <RotateCw className="size-4" />Retry
-            </Button>
+              <RotateCw className="size-4" /><FrenchText text={"Retry"} /></Button>
           )}
           <Button disabled={busy || !layoutId || !packageId || !roomName.trim() || !renderUrl} onClick={() => void submit()}>
-            <Send className="size-4" />{busy ? "Publishing…" : "Publish Staged Render to Package"}
+            <Send className="size-4" />{busy ? frenchCopy("Publishing…") : frenchCopy("Publish Staged Render to Package")}
           </Button>
           {feedback && <p role="status" className="text-sm">{feedback}</p>}
         </DialogContent>

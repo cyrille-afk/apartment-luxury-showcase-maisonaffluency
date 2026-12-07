@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@/lib/router-compat";
@@ -63,7 +64,7 @@ function EvidenceBreakdown({ a }: { a: Account }) {
     const total = points.reduce((s, c) => s + c.points, 0);
     return (
       <div className="mt-2 border-t border-border pt-2">
-        <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Score breakdown</p>
+        <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Score breakdown"} /></p>
         <ul className="space-y-1 text-xs">
           {points.map((c) => (
             <li key={c.key} className="flex gap-2">
@@ -73,7 +74,7 @@ function EvidenceBreakdown({ a }: { a: Account }) {
           ))}
           <li className="flex gap-2 border-t border-border pt-1">
             <span className="w-14 shrink-0 font-medium tabular-nums text-foreground">{total}/100</span>
-            <span className="text-muted-foreground">Total. Points not earned are not yet evidenced — never deductions.</span>
+            <span className="text-muted-foreground"><FrenchText text={"Total. Points not earned are not yet evidenced — never deductions."} /></span>
           </li>
         </ul>
       </div>
@@ -83,7 +84,7 @@ function EvidenceBreakdown({ a }: { a: Account }) {
   const rows = radarEvidence({ ...a, dnaStatus: dna?.status ?? null });
   return (
     <div className="mt-2 border-t border-border pt-2">
-      <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Evidence breakdown</p>
+      <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Evidence breakdown"} /></p>
       <ul className="space-y-1 text-xs">
         {rows.map((r) => (
           <li key={r.label} className="flex gap-2">
@@ -118,6 +119,7 @@ function linkFor(ref: string) {
 }
 
 export default function TradeApplicationsQueue() {
+  const frenchCopy = useFrenchCopy();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
@@ -194,7 +196,7 @@ export default function TradeApplicationsQueue() {
     try {
       const { notified } = await updateTradeApplication(a, status);
       toast.success(`${a.studio_name ?? a.email} — ${STATUS_LABEL[status]}`);
-      if (notified === false) toast.error("Status saved, but the notification email could not be queued.");
+      if (notified === false) toast.error(frenchCopy("Status saved, but the notification email could not be queued."));
       else if (notified) toast.success(`Notification email queued for ${a.email}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update the application.");
@@ -214,7 +216,7 @@ export default function TradeApplicationsQueue() {
     if (error || data?.ok === false) toast.error(data?.error ?? "Analysis failed.");
     else if (data?.unverified) toast.info(data.message ?? "Instagram profile still unverified; no score penalty applied. Retry once access is available.");
     else if (data?.radar?.score != null) toast.success(`Verification complete — scored ${data.radar.score}/100 on portfolio evidence.`);
-    else toast.success("Aesthetic analysis updated.");
+    else toast.success(frenchCopy("Aesthetic analysis updated."));
     qc.invalidateQueries({ queryKey: ["trade-applications-queue"] });
   };
 
@@ -235,7 +237,7 @@ export default function TradeApplicationsQueue() {
         toast.success(`Password-setup email queued for ${a.email}`);
       } else {
         await declineAndDeleteTradeApplication(a, draft);
-        toast.success("Decline email queued and trade application permanently deleted.");
+        toast.success(frenchCopy("Decline email queued and trade application permanently deleted."));
         navigate("/trade/admin/trade-applications", { replace: true });
       }
       setReview(null);
@@ -254,11 +256,11 @@ export default function TradeApplicationsQueue() {
     <section className="border border-border">
       <header className="flex flex-col gap-3 border-b border-border px-6 py-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Inbound</p>
-          <h2 className="font-serif text-2xl tracking-tight text-foreground">Trade Applications</h2>
+          <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Inbound"} /></p>
+          <h2 className="font-serif text-2xl tracking-tight text-foreground"><FrenchText text={"Trade Applications"} /></h2>
         </div>
         <div className="flex flex-col items-start gap-3 md:items-end">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by portal email activity">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={frenchCopy("Filter by portal email activity")}>
             {PORTAL_FILTERS.map(([key, label]) => (
               <button
                 key={key}
@@ -283,7 +285,7 @@ export default function TradeApplicationsQueue() {
             onClick={() => setShowDone((v) => !v)}
             className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
-            {showDone ? "Show open only" : "Show approved & rejected"}
+            {showDone ? frenchCopy("Show open only") : frenchCopy("Show approved & rejected")}
           </button>
         </div>
       </header>
@@ -291,13 +293,12 @@ export default function TradeApplicationsQueue() {
 
       {isLoading ? (
         <div className="flex items-center gap-2 px-6 py-8 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading applications…
-        </div>
+          <Loader2 className="h-4 w-4 animate-spin" /> <FrenchText text={" Loading applications…"} /></div>
       ) : visibleAccounts.length === 0 ? (
         <p className="px-6 py-8 text-sm text-muted-foreground">
           {accounts.length === 0
-            ? "No applications awaiting review."
-            : "No applications match this filter."}
+            ? frenchCopy("No applications awaiting review.")
+            : frenchCopy("No applications match this filter.")}
         </p>
       ) : (
         <ul className="divide-y divide-border">
@@ -308,7 +309,7 @@ export default function TradeApplicationsQueue() {
                 <div className="grid gap-5 px-6 py-5 md:grid-cols-[1.1fr_1fr_auto]">
                  <div className="space-y-1 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{a.studio_name ?? "(studio not provided)"}</span>
+                    <span className="font-medium text-foreground">{a.studio_name ?? frenchCopy("(studio not provided)")}</span>
                     <Badge variant={a.status === "approved" ? "default" : "outline"} className="rounded-none text-[10px] uppercase tracking-wider">
                       {STATUS_LABEL[a.status]}
                     </Badge>
@@ -316,17 +317,17 @@ export default function TradeApplicationsQueue() {
                   {a.contact_name && <div className="text-muted-foreground">{a.contact_name}</div>}
                   <div className="text-muted-foreground">{a.email}</div>
                   {(a.country || a.phone_number) && <div className="text-xs text-muted-foreground">{[a.country, a.phone_number].filter(Boolean).join(" · ")}</div>}
-                  {(() => { const m = phoneCountryMismatch(a.phone_number, a.country); return m ? <Badge variant="destructive" className="rounded-none text-[10px] uppercase tracking-wider">Country mismatch · {m}</Badge> : null; })()}
-                  {a.status === 'approved' && <div className="text-xs text-muted-foreground">{a.user_id ? 'Account linked to approved studio' : 'Awaiting password setup'}</div>}
+                  {(() => { const m = phoneCountryMismatch(a.phone_number, a.country); return m ? <Badge variant="destructive" className="rounded-none text-[10px] uppercase tracking-wider"><FrenchText text={"Country mismatch · "} />{m}</Badge> : null; })()}
+                  {a.status === "approved" && <div className="text-xs text-muted-foreground">{a.user_id ? frenchCopy("Account linked to approved studio") : frenchCopy("Awaiting password setup")}</div>}
                   {(() => {
                     const key = a.email.toLowerCase();
                     const c = portalStats.clicked[key];
                     return c ? (
                       <div className="text-[11px] text-foreground">
-                        Opened portal from email · {c.count} click{c.count === 1 ? "" : "s"} · last {new Date(c.last).toLocaleString()}
+                        <FrenchText text={"Opened portal from email · "} />{c.count} <FrenchText text={" click"} />{c.count === 1 ? "" : "s"} <FrenchText text={" · last "} />{new Date(c.last).toLocaleString()}
                       </div>
                     ) : portalStats.sent.has(key) ? (
-                      <div className="text-[11px] text-muted-foreground">Portal link not yet opened</div>
+                      <div className="text-[11px] text-muted-foreground"><FrenchText text={"Portal link not yet opened"} /></div>
                     ) : null;
                   })()}
                   {a.website_or_ig && (
@@ -334,7 +335,7 @@ export default function TradeApplicationsQueue() {
                       {a.website_or_ig}
                     </a>
                   )}
-                  {a.business_reg_number && <div className="text-xs text-muted-foreground">Reg. {a.business_reg_number}</div>}
+                  {a.business_reg_number && <div className="text-xs text-muted-foreground"><FrenchText text={"Reg. "} />{a.business_reg_number}</div>}
                   <div className="pt-1">
                     <WaitingClock
                       createdAt={a.created_at}
@@ -345,30 +346,28 @@ export default function TradeApplicationsQueue() {
                 </div>
 
                  <div className="space-y-2 text-sm">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">AI Critical Radar</p>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"AI Critical Radar"} /></p>
                   {a.radar_status === "scored" && a.radar_score !== null ? (
                     <>
                       <div className="flex items-center gap-2">
                         <span className="font-serif text-lg text-foreground">{a.radar_score}/100</span>
                         <Badge variant={priorityFor(a.radar_score).variant} className="rounded-none text-[10px] uppercase tracking-wider">
-                          {priorityFor(a.radar_score).label} priority
-                        </Badge>
+                          {priorityFor(a.radar_score).label} <FrenchText text={" priority"} /></Badge>
                       </div>
                       {a.radar_flag && <p className="text-muted-foreground">{a.radar_flag}</p>}
                       <EvidenceBreakdown a={a} />
                     </>
                   ) : a.radar_status === "unverified" ? (
                     <div className="space-y-2 text-muted-foreground">
-                      <Badge variant="outline" className="rounded-none text-[10px] uppercase tracking-wider">Unverified</Badge>
-                      <p>{a.radar_flag ?? "Portfolio access unavailable. No score or priority assigned without evidence."}</p>
+                      <Badge variant="outline" className="rounded-none text-[10px] uppercase tracking-wider"><FrenchText text={"Unverified"} /></Badge>
+                      <p>{a.radar_flag ?? frenchCopy("Portfolio access unavailable. No score or priority assigned without evidence.")}</p>
                       <EvidenceBreakdown a={a} />
                     </div>
                   ) : a.radar_status === "failed" ? (
-                    <p className="text-destructive">Scoring failed{a.radar_flag ? `: ${a.radar_flag}` : ""}</p>
+                    <p className="text-destructive"><FrenchText text={"Scoring failed"} />{a.radar_flag ? `: ${a.radar_flag}` : ""}</p>
                   ) : (
                     <div className="flex items-center gap-2 text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Scoring…
-                    </div>
+                      <Loader2 className="h-3 w-3 animate-spin" /> <FrenchText text={" Scoring…"} /></div>
                   )}
                 </div>
 
@@ -378,8 +377,8 @@ export default function TradeApplicationsQueue() {
                     disabled={busy !== null}
                     className="h-11 rounded-none text-[11px] uppercase tracking-[0.2em]"
                   >
-                    {busy === a.id + "approved" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : a.status === 'approved' ? <Mail className="mr-2 h-4 w-4" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                    {a.status === 'approved' ? 'Resend password-setup email' : 'Approve Trade Account'}
+                    {busy === a.id + "approved" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : a.status === "approved" ? <Mail className="mr-2 h-4 w-4" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                    {a.status === "approved" ? frenchCopy("Resend password-setup email") : frenchCopy("Approve Trade Account")}
                   </Button>
                   <Button
                     variant="outline"
@@ -388,8 +387,7 @@ export default function TradeApplicationsQueue() {
                     className="h-11 rounded-none text-[11px] uppercase tracking-[0.2em]"
                   >
                     {busy === a.id + "on_hold" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PauseCircle className="mr-2 h-4 w-4" />}
-                    Hold / Review
-                  </Button>
+                    <FrenchText text={"Hold / Review"} /></Button>
                   {a.radar_status === "unverified" && (
                     <Button
                       variant="outline"
@@ -399,8 +397,7 @@ export default function TradeApplicationsQueue() {
                       className="mt-1 rounded-none text-[10px] uppercase tracking-[0.18em]"
                     >
                       {busy === a.id + "dna" ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <RefreshCw className="mr-2 h-3 w-3" />}
-                      Retry Instagram verification
-                    </Button>
+                      <FrenchText text={"Retry Instagram verification"} /></Button>
                   )}
                   <Button
                     variant="ghost"
@@ -410,8 +407,7 @@ export default function TradeApplicationsQueue() {
                     className="mt-1 rounded-none text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
                   >
                     {busy === a.id + "dna" ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-                    Re-run analysis
-                  </Button>
+                    <FrenchText text={"Re-run analysis"} /></Button>
                    <Button
                      type="button"
                      variant="ghost"
@@ -421,18 +417,16 @@ export default function TradeApplicationsQueue() {
                      className="h-auto justify-start rounded-none px-0 py-1 text-xs font-medium tracking-wide text-neutral-400 antialiased transition-colors hover:bg-transparent hover:text-red-600"
                    >
                      {busy === a.id + "delete" ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
-                     Decline &amp; Delete Application
-                   </Button>
+                     <FrenchText text={"Decline & Delete Application"} /></Button>
                 </div>
                 </div>
 
                 {!dna || dna.status === "pending" || dna.status === "processing" ? (
                   <div className="flex items-center gap-2 border-t border-border px-6 py-6 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Analysing portfolio…
-                  </div>
+                    <Loader2 className="h-4 w-4 animate-spin" /> <FrenchText text={" Analysing portfolio…"} /></div>
                 ) : dna.status === "failed" ? (
                   <>
-                    <div className={`border-t border-border px-6 pt-5 text-xs ${dna.error?.startsWith("Instagram profile unverified") ? "text-muted-foreground" : "text-destructive"}`}>{dna.error ?? "Analysis failed"} — use “Re-run analysis” to retry.</div>
+                    <div className={`border-t border-border px-6 pt-5 text-xs ${dna.error?.startsWith("Instagram profile unverified") ? "text-muted-foreground" : "text-destructive"}`}>{dna.error ?? frenchCopy("Analysis failed")} <FrenchText text={" — use “Re-run analysis” to retry."} /></div>
                     <VisualThemeAnalysis dna={dna} accountId={a.id} onSaved={() => qc.invalidateQueries({ queryKey: ["trade-applications-queue"] })} />
                   </>
                 ) : (

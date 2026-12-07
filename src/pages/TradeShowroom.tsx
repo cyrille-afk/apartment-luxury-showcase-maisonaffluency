@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { usePublishedMakerCount } from "@/hooks/usePublishedMakerCount";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
@@ -23,6 +24,7 @@ interface DraftQuote {
 type ViewTab = "gallery" | "designers" | "search";
 
 const TradeShowroom = () => {
+  const frenchCopy = useFrenchCopy();
   const makerCount = usePublishedMakerCount();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -80,12 +82,12 @@ const TradeShowroom = () => {
         _quantity: 1,
       });
       if (error) {
-        toast({ title: "Error", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
       } else {
         setDrawerRefreshKey((k) => k + 1);
         setDrawerOpen(true);
         toast({
-          title: "Added to quote",
+          title: frenchCopy("Added to quote"),
           description: `${product.product_name} added to QU-${quoteId.slice(0, 6).toUpperCase()}`,
         });
       }
@@ -109,7 +111,7 @@ const TradeShowroom = () => {
         const { data, error } = await createActiveDraftQuote(user.id);
 
         if (error || !data) {
-          toast({ title: "Error creating quote", description: error?.message, variant: "destructive" });
+          toast({ title: frenchCopy("Error creating quote"), description: error?.message, variant: "destructive" });
           return;
         }
         const newQuote = data as DraftQuote;
@@ -138,16 +140,14 @@ const TradeShowroom = () => {
           <div className="flex items-start justify-between gap-6">
             <div>
               <h1 data-felix-target="collection-overview" className="font-display text-3xl md:text-4xl lg:text-5xl font-light text-foreground tracking-tight">
-                The Collection
-              </h1>
+                <FrenchText text={"The Collection"} /></h1>
               <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70 mt-4">
-                A MATRICULATED INDEX OF {makerCount ?? "…"} COLLECTIBLE DESIGNERS, ATELIERS, AND CURATED RESIDENTIAL GALLERIES.
-              </p>
+                <FrenchText text={"A MATRICULATED INDEX OF "} />{makerCount ?? "…"} <FrenchText text={" COLLECTIBLE DESIGNERS, ATELIERS, AND CURATED RESIDENTIAL GALLERIES."} /></p>
             </div>
             <button data-trade-sensitive
               onClick={() => setDrawerOpen(true)}
               className="shrink-0 p-2 border border-border rounded-md text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
-              title="View active quote"
+              title={frenchCopy("View active quote")}
             >
               <ShoppingCart className="h-4 w-4" />
             </button>

@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { ArrowLeft, FolderKanban } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -37,7 +38,7 @@ export default function BackToProjectPill({ className = "" }: { className?: stri
       >
         <ArrowLeft className="h-3 w-3" />
         <FolderKanban className="h-3 w-3 text-muted-foreground" />
-        Back to project{name ? `: ${name}` : ""}
+        <FrenchText text={"Back to project"} />{name ? `: ${name}` : ""}
       </Link>
     </div>
   );

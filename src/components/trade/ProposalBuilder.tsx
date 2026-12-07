@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { useTradeProducts } from "@/hooks/useTradeProducts";
@@ -137,6 +139,8 @@ export default function ProposalBuilder({
   onResult,
   onShellGenerated,
 }: ProposalBuilderProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const { user, isAdmin, rolesLoaded } = useAuth();
   // Proposal figures follow the member's declared base preference currency.
@@ -465,7 +469,7 @@ export default function ProposalBuilder({
   const addProduct = useCallback((product: Omit<SelectedProduct, "id">) => {
     if (busy || lockedProducts?.length) return;
     if (selectedProducts.length >= 10) {
-      toast({ title: "Maximum 10 products per proposal", variant: "destructive" });
+      toast({ title: frenchCopy("Maximum 10 products per proposal"), variant: "destructive" });
       return;
     }
     const nextProducts = [...selectedProducts, { id: nextPinId(), ...product, ...(roomZone ? { room_section: roomZone.room_name } : {}) }];
@@ -508,7 +512,7 @@ export default function ProposalBuilder({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!externalName.trim()) {
-      toast({ title: "Please enter a product name first", variant: "destructive" });
+      toast({ title: frenchCopy("Please enter a product name first"), variant: "destructive" });
       return;
     }
 
@@ -530,9 +534,9 @@ export default function ProposalBuilder({
       setExternalDimensions("");
       setExternalMaterials("");
       setShowExternalDialog(false);
-      toast({ title: "External product added" });
+      toast({ title: frenchCopy("External product added") });
     } catch (err: any) {
-      toast({ title: "Upload failed", description: err?.message || "Unknown error", variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: err?.message || "Unknown error", variant: "destructive" });
     } finally {
       setExternalUploading(false);
       if (externalFileRef.current) externalFileRef.current.value = "";
@@ -569,9 +573,9 @@ export default function ProposalBuilder({
       setExternalMaterials("");
       setExternalUrl("");
       setShowExternalDialog(false);
-      toast({ title: "Product imported from URL" });
+      toast({ title: frenchCopy("Product imported from URL") });
     } catch (err: any) {
-      toast({ title: "URL import failed", description: err?.message || "Could not fetch image from URL", variant: "destructive" });
+      toast({ title: frenchCopy("URL import failed"), description: err?.message || "Could not fetch image from URL", variant: "destructive" });
     } finally {
       setExternalUploading(false);
     }
@@ -644,7 +648,7 @@ export default function ProposalBuilder({
       setProposalHistory((prev) => [...prev, resultUrl]);
       setProposalResult(resultUrl);
       onResult?.({ imageUrl: data.imageUrl, storedUrl: data.storedUrl, text: data.text, pinnedProducts: selectedProducts, renderView, draft: { ...draft, axonometricResult: nextResults.axonometric, eyeLevelResult: nextResults["eye-level"] } });
-      toast({ title: "Proposal generated successfully" });
+      toast({ title: frenchCopy("Proposal generated successfully") });
     } catch (e: any) {
       setRenderError(e?.message || "Proposal generation failed. Your shell and furniture selections are unchanged.");
       toast({ title: e instanceof ProductReferenceError ? "Product photo failed to load" : "Proposal generation failed", description: e?.message || "Unknown error", variant: "destructive" });
@@ -723,7 +727,7 @@ export default function ProposalBuilder({
       setProposalResult(resultUrl);
       setRefinementPrompt("");
       onResult?.({ imageUrl: data.imageUrl, storedUrl: data.storedUrl, text: data.text, pinnedProducts: selectedProducts, renderView, draft: { ...draft, axonometricResult: nextResults.axonometric, eyeLevelResult: nextResults["eye-level"] } });
-      toast({ title: "Proposal refined successfully" });
+      toast({ title: frenchCopy("Proposal refined successfully") });
       clearMarkers();
     } catch (e: any) {
       toast({ title: e instanceof ProductReferenceError ? "Product photo failed to load" : "Refinement failed", description: e?.message || "Unknown error", variant: "destructive" });
@@ -780,7 +784,7 @@ export default function ProposalBuilder({
     try {
       await downloadFilteredImage(proposalResult, `proposal-${Date.now()}.png`, effectiveFor(proposalResult));
     } catch (e: any) {
-      toast({ title: "Download failed", description: e?.message || "Could not prepare the filtered image.", variant: "destructive" });
+      toast({ title: frenchCopy("Download failed"), description: e?.message || "Could not prepare the filtered image.", variant: "destructive" });
     }
   };
 
@@ -822,11 +826,11 @@ export default function ProposalBuilder({
       setShowCadOverlay(true);
       const mismatches = (data.cadQa || []).filter((r: any) => r.status === "mismatch").length;
       toast({
-        title: "CAD scale audit ready",
+        title: frenchCopy("CAD scale audit ready"),
         description: mismatches > 0 ? `${mismatches} placement(s) diverge from CAD dimensions.` : "All placements match parsed CAD dimensions.",
       });
     } catch (e: any) {
-      toast({ title: "CAD audit failed", description: e?.message || "Unknown error", variant: "destructive" });
+      toast({ title: frenchCopy("CAD audit failed"), description: e?.message || "Unknown error", variant: "destructive" });
     } finally {
       setCadAuditing(false);
     }
@@ -848,9 +852,9 @@ export default function ProposalBuilder({
         style_preset: style,
       });
       if (error) throw error;
-      toast({ title: "Saved to Gallery", description: "Added as a draft in your gallery" });
+      toast({ title: frenchCopy("Saved to Gallery"), description: frenchCopy("Added as a draft in your gallery") });
     } catch (e: any) {
-      toast({ title: "Save failed", description: e?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: e?.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -868,9 +872,9 @@ export default function ProposalBuilder({
         .upload(path, blob, { contentType: "image/png", upsert: false });
       if (uploadError) throw uploadError;
       const { data: urlData } = supabase.storage.from("assets").getPublicUrl(path);
-      toast({ title: "Saved to Media Library", description: "Image uploaded to storage" });
+      toast({ title: frenchCopy("Saved to Media Library"), description: frenchCopy("Image uploaded to storage") });
     } catch (e: any) {
-      toast({ title: "Save failed", description: e?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: e?.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -919,9 +923,9 @@ export default function ProposalBuilder({
         sort_order: nextOrder,
       });
       if (error) throw error;
-      toast({ title: "Saved to Presentations", description: "Added as a new slide" });
+      toast({ title: frenchCopy("Saved to Presentations"), description: frenchCopy("Added as a new slide") });
     } catch (e: any) {
-      toast({ title: "Save failed", description: e?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: e?.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -1176,12 +1180,12 @@ export default function ProposalBuilder({
         : "No quote created";
 
       toast({
-        title: "Presentation created",
+        title: frenchCopy("Presentation created"),
         description: `${slides.length} slides. ${quoteLabel}. View in Presentations.`,
       });
     } catch (e: any) {
       console.error(e);
-      toast({ title: "Failed to create presentation", description: e?.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to create presentation"), description: e?.message, variant: "destructive" });
     } finally {
       setCreatingPresentation(false);
     }
@@ -1314,7 +1318,7 @@ export default function ProposalBuilder({
           <div className={`w-2 h-2 rounded-full ${isSource ? "bg-red-500" : "bg-emerald-500"}`} />
         </div>
         <span className={`absolute top-6 left-1/2 -translate-x-1/2 text-[9px] font-body font-medium whitespace-nowrap ${isSource ? "text-red-400" : "text-emerald-400"}`}>
-          {isSource ? "FROM" : "TO"}
+          {isSource ? frenchCopy("FROM") : frenchCopy("TO")}
         </span>
       </div>
     );
@@ -1326,18 +1330,17 @@ export default function ProposalBuilder({
         {surfaceDialog}
         <div className="flex items-center justify-between p-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <h2 className="font-display text-sm text-foreground">Proposal — Expanded View</h2>
+            <h2 className="font-display text-sm text-foreground"><FrenchText text={"Proposal — Expanded View"} /></h2>
             {proposalHistory.length > 1 && (
-              <span className="font-body text-[10px] text-muted-foreground">Iteration {proposalHistory.length}</span>
+              <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Iteration "} />{proposalHistory.length}</span>
             )}
             {lockedIteration !== null && (
               <span className="inline-flex items-center gap-1 bg-primary/10 text-primary rounded-full px-2 py-0.5 font-body text-[10px] font-medium">
-                <CheckCircle2 className="w-3 h-3" />Final Approved
-              </span>
+                <CheckCircle2 className="w-3 h-3" /><FrenchText text={"Final Approved"} /></span>
             )}
           </div>
           <div className="flex items-center gap-1.5">
-            {renderView === "eye-level" && !lockedProducts?.length && <Button variant="outline" size="sm" disabled={busy || surfaceCatalogue.loading} onClick={() => setSurfacePickerOpen(true)}><Image className="size-3.5" />Add Rug / Artwork</Button>}
+            {renderView === "eye-level" && !lockedProducts?.length && <Button variant="outline" size="sm" disabled={busy || surfaceCatalogue.loading} onClick={() => setSurfacePickerOpen(true)}><Image className="size-3.5" /><FrenchText text={"Add Rug / Artwork"} /></Button>}
             {/* Move mode toggle */}
             <Button
               variant={moveMode ? "default" : "outline"}
@@ -1347,11 +1350,11 @@ export default function ProposalBuilder({
                 setRemoveMode(false);
                 if (moveMode) clearMarkers();
               }}
-              title={moveMode ? "Exit move mode" : "Click to reposition furniture"}
+              title={moveMode ? frenchCopy("Exit move mode") : frenchCopy("Click to reposition furniture")}
               className="gap-1.5"
             >
               <Crosshair className="w-3.5 h-3.5" />
-              {moveMode ? "Exit Move" : "Move Furniture"}
+              {moveMode ? frenchCopy("Exit Move") : frenchCopy("Move Furniture")}
             </Button>
 
             {/* Remove mode toggle */}
@@ -1363,11 +1366,11 @@ export default function ProposalBuilder({
                 setMoveMode(false);
                 if (removeMode) clearMarkers();
               }}
-              title={removeMode ? "Exit remove mode" : "Click to mark furniture for removal"}
+              title={removeMode ? frenchCopy("Exit remove mode") : frenchCopy("Click to mark furniture for removal")}
               className="gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              {removeMode ? "Exit Remove" : "Remove Furniture"}
+              {removeMode ? frenchCopy("Exit Remove") : frenchCopy("Remove Furniture")}
             </Button>
 
             {/* Before/After compare */}
@@ -1377,29 +1380,29 @@ export default function ProposalBuilder({
                 size="sm"
                 onClick={() => setCompareMode((c) => !c)}
                 className="gap-1.5"
-                title="Toggle before/after split view"
+                title={frenchCopy("Toggle before/after split view")}
               >
                 <SplitSquareHorizontal className="w-3.5 h-3.5" />
-                {compareMode ? "Exit Compare" : "Compare"}
+                {compareMode ? frenchCopy("Exit Compare") : frenchCopy("Compare")}
               </Button>
             )}
 
             <div className="w-px h-5 bg-border mx-1" />
 
             {/* Transform controls */}
-            <Button variant="ghost" size="sm" onClick={() => setRotation((r) => r - 15)} title="Rotate left 15°">
+            <Button variant="ghost" size="sm" onClick={() => setRotation((r) => r - 15)} title={frenchCopy("Rotate left 15°")}>
               <RotateCcw className="w-3.5 h-3.5" />
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setRotation((r) => r + 15)} title="Rotate right 15°">
+            <Button variant="ghost" size="sm" onClick={() => setRotation((r) => r + 15)} title={frenchCopy("Rotate right 15°")}>
               <RotateCw className="w-3.5 h-3.5" />
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setZoom((z) => Math.min(5, z + 0.25))} title="Zoom in">
+            <Button variant="ghost" size="sm" onClick={() => setZoom((z) => Math.min(5, z + 0.25))} title={frenchCopy("Zoom in")}>
               <ZoomIn className="w-3.5 h-3.5" />
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setZoom((z) => Math.max(0.2, z - 0.25))} title="Zoom out">
+            <Button variant="ghost" size="sm" onClick={() => setZoom((z) => Math.max(0.2, z - 0.25))} title={frenchCopy("Zoom out")}>
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
-            <Button variant="ghost" size="sm" onClick={resetTransform} title="Reset view">
+            <Button variant="ghost" size="sm" onClick={resetTransform} title={frenchCopy("Reset view")}>
               <Move className="w-3.5 h-3.5" />
             </Button>
             <span className="text-[10px] text-muted-foreground font-body w-16 text-center tabular-nums">
@@ -1414,44 +1417,38 @@ export default function ProposalBuilder({
               onClick={() => {
                 if (lockedIteration !== null) {
                   setLockedIteration(null);
-                  toast({ title: "Final lock removed", description: "You can continue refining." });
+                  toast({ title: frenchCopy("Final lock removed"), description: frenchCopy("You can continue refining.") });
                 } else {
                   setLockedIteration(proposalHistory.length);
-                  toast({ title: "Iteration locked as final", description: "Save or create a presentation with this version." });
+                  toast({ title: frenchCopy("Iteration locked as final"), description: frenchCopy("Save or create a presentation with this version.") });
                 }
               }}
               className="gap-1.5"
-              title={lockedIteration !== null ? "Unlock to continue refining" : "Lock this iteration as the final approved version"}
+              title={lockedIteration !== null ? frenchCopy("Unlock to continue refining") : frenchCopy("Lock this iteration as the final approved version")}
             >
               {lockedIteration !== null ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-              {lockedIteration !== null ? "Final ✓" : "Set as Final"}
+              {lockedIteration !== null ? frenchCopy("Final ✓") : frenchCopy("Set as Final")}
             </Button>
 
             <div className="w-px h-5 bg-border mx-1" />
             <Button variant="outline" size="sm" onClick={downloadProposal}>
-              <Download className="w-3.5 h-3.5 mr-1.5" />Download
-            </Button>
+              <Download className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Download"} /></Button>
             <Button variant="outline" size="sm" onClick={runCadAudit} disabled={cadAuditing || !proposalResult}>
               {cadAuditing ? <DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /> : <Ruler className="w-3.5 h-3.5 mr-1.5" />}
-              CAD Scale Audit
-            </Button>
+              <FrenchText text={"CAD Scale Audit"} /></Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" disabled={saving || lockedIteration === null}>
                   {saving ? <DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /> : <Save className="w-3.5 h-3.5 mr-1.5" />}
-                  Save to…
-                </Button>
+                  <FrenchText text={"Save to…"} /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={saveToGallery} className="gap-2">
-                  <Image className="w-3.5 h-3.5" />Gallery (My Drafts)
-                </DropdownMenuItem>
+                  <Image className="w-3.5 h-3.5" /><FrenchText text={"Gallery (My Drafts)"} /></DropdownMenuItem>
                 <DropdownMenuItem onClick={saveToPresentation} className="gap-2">
-                  <Layout className="w-3.5 h-3.5" />Presentations
-                </DropdownMenuItem>
+                  <Layout className="w-3.5 h-3.5" /><FrenchText text={"Presentations"} /></DropdownMenuItem>
                 <DropdownMenuItem onClick={saveToMediaLibrary} className="gap-2">
-                  <FolderOpen className="w-3.5 h-3.5" />Media Library
-                </DropdownMenuItem>
+                  <FolderOpen className="w-3.5 h-3.5" /><FrenchText text={"Media Library"} /></DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button
@@ -1461,15 +1458,12 @@ export default function ProposalBuilder({
               className="gap-1.5"
             >
               {creatingPresentation ? <DotCircleLoader size="sm" className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
-              Create Presentation
-            </Button>
+              <FrenchText text={"Create Presentation"} /></Button>
             <label className="flex items-center gap-1.5 font-body text-[10px] text-muted-foreground cursor-pointer">
               <input type="checkbox" checked={showPrices} onChange={(e) => setShowPrices(e.target.checked)} className="rounded border-border" />
-              Prices
-            </label>
+              <FrenchText text={"Prices"} /></label>
             <Button variant="ghost" size="sm" onClick={() => { setExpanded(false); resetTransform(); clearMarkers(); setMoveMode(false); setRemoveMode(false); }}>
-              <Minimize2 className="w-3.5 h-3.5 mr-1.5" />Collapse
-            </Button>
+              <Minimize2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Collapse"} /></Button>
           </div>
         </div>
 
@@ -1478,23 +1472,22 @@ export default function ProposalBuilder({
           <div className="px-4 py-2 bg-accent/10 border-b border-border flex items-center gap-4">
             <span className="font-body text-xs text-foreground">
               {!sourceMarker
-                ? "① Click on the furniture piece you want to move"
+                ? frenchCopy("① Click on the furniture piece you want to move")
                 : !targetMarker
-                  ? "② Now click where you want it placed"
-                  : "✓ Markers set — review the prompt below and send"}
+                  ? frenchCopy("② Now click where you want it placed")
+                  : frenchCopy("✓ Markers set — review the prompt below and send")}
             </span>
             {!sourceMarker && (
               <Input
                 value={moveLabel}
                 onChange={(e) => setMoveLabel(e.target.value)}
-                placeholder="What piece? e.g. 'the armchair', 'the coffee table'…"
+                placeholder={frenchCopy("What piece? e.g. 'the armchair', 'the coffee table'…")}
                 className="font-body text-xs max-w-xs h-7"
               />
             )}
             {(sourceMarker || targetMarker) && (
               <Button variant="ghost" size="sm" onClick={clearMarkers} className="gap-1 text-xs h-7">
-                <Trash2 className="w-3 h-3" />Clear markers
-              </Button>
+                <Trash2 className="w-3 h-3" /><FrenchText text={"Clear markers"} /></Button>
             )}
           </div>
         )}
@@ -1503,12 +1496,11 @@ export default function ProposalBuilder({
         {removeMode && (
           <div className="px-4 py-2 bg-destructive/10 border-b border-border flex items-center gap-4">
             <span className="font-body text-xs text-foreground">
-              Click on each item you want removed ({removeMarkers.length} marked) — then send the prompt below
-            </span>
+              <FrenchText text={"Click on each item you want removed ("} />{removeMarkers.length} <FrenchText text={" marked) — then send the prompt below"} /></span>
             <Input
               value={removeLabel}
               onChange={(e) => setRemoveLabel(e.target.value)}
-              placeholder="What piece? e.g. 'the piano', 'the vase'… (optional)"
+              placeholder={frenchCopy("What piece? e.g. 'the piano', 'the vase'… (optional)")}
               className="font-body text-xs max-w-xs h-7"
             />
             {removeMarkers.length > 0 && (
@@ -1523,11 +1515,9 @@ export default function ProposalBuilder({
                     setRefinementPrompt("");
                   }
                 }} className="gap-1 text-xs h-7">
-                  <Undo2 className="w-3 h-3" />Undo last
-                </Button>
+                  <Undo2 className="w-3 h-3" /><FrenchText text={"Undo last"} /></Button>
                 <Button variant="ghost" size="sm" onClick={clearMarkers} className="gap-1 text-xs h-7">
-                  <Trash2 className="w-3 h-3" />Clear all
-                </Button>
+                  <Trash2 className="w-3 h-3" /><FrenchText text={"Clear all"} /></Button>
               </>
             )}
           </div>
@@ -1566,7 +1556,7 @@ export default function ProposalBuilder({
             <img
               ref={imageElRef}
               src={proposalResult}
-              alt="Generated proposal"
+              alt={frenchCopy("Generated proposal")}
               className="max-w-[90vw] max-h-[80vh] object-contain rounded-lg"
               style={styleFor(proposalResult)}
               draggable={false}
@@ -1575,7 +1565,7 @@ export default function ProposalBuilder({
               <button
                 onClick={(e) => { e.stopPropagation(); setExpanded(false); resetTransform(); clearMarkers(); setMoveMode(false); setRemoveMode(false); }}
                 className="absolute top-3 right-3 z-20 bg-background/80 backdrop-blur-sm border border-border rounded-full p-2 hover:bg-background transition-colors shadow-lg"
-                title="Collapse"
+                title={frenchCopy("Collapse")}
               >
                 <Minimize2 className="w-4 h-4 text-foreground" />
               </button>
@@ -1620,7 +1610,7 @@ export default function ProposalBuilder({
             <Input
               value={refinementPrompt}
               onChange={(e) => setRefinementPrompt(e.target.value)}
-              placeholder={(moveMode || removeMode) ? "Markers will auto-fill this prompt — or type manually" : "Refine: e.g. 'Move the sofa further left', 'Remove the piano'…"}
+              placeholder={(moveMode || removeMode) ? frenchCopy("Markers will auto-fill this prompt — or type manually") : frenchCopy("Refine: e.g. 'Move the sofa further left', 'Remove the piano'…")}
               className="font-body text-xs flex-1"
               onKeyDown={(e) => e.key === "Enter" && !refining && refineProposal()}
               disabled={refining}
@@ -1638,7 +1628,7 @@ export default function ProposalBuilder({
               variant="ghost"
               onClick={generateProposal}
               disabled={generating || refining}
-              title="Regenerate from scratch"
+              title={frenchCopy("Regenerate from scratch")}
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </Button>
@@ -1665,15 +1655,14 @@ export default function ProposalBuilder({
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Back to AI Render Studio" className="shrink-0">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={frenchCopy("Back to AI Render Studio")} className="shrink-0">
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div className="min-w-0">
-            <h2 className="font-display text-sm text-foreground">Proposal Builder</h2>
+            <h2 className="font-display text-sm text-foreground"><FrenchText text={"Proposal Builder"} /></h2>
             <p className="font-body text-[11px] text-muted-foreground">
-              Select replacement products — AI will place them matching the client's original layout
-            </p>
-            {carriedFiltersSummary && <p className="font-body text-[11px] text-foreground">Studio filters active: {carriedFiltersSummary}</p>}
+              <FrenchText text={"Select replacement products — AI will place them matching the client's original layout"} /></p>
+            {carriedFiltersSummary && <p className="font-body text-[11px] text-foreground"><FrenchText text={"Studio filters active: "} />{carriedFiltersSummary}</p>}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -1699,55 +1688,49 @@ export default function ProposalBuilder({
             disabled={busy || selectedProducts.length === 0}
           >
             {generating ? (
-              <><DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" />Generating…</>
+              <><DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Generating…"} /></>
             ) : (
-              <><Wand2 className="w-3.5 h-3.5 mr-1.5" />Generate Proposal ({selectedProducts.length})</>
+              <><Wand2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Generate Proposal ("} />{selectedProducts.length})</>
             )}
           </Button>
-          {renderView === "eye-level" && !proposalBaseUrl && !busy && <span className="text-xs text-muted-foreground">Generate the room shell first.</span>}
+          {renderView === "eye-level" && !proposalBaseUrl && !busy && <span className="text-xs text-muted-foreground"><FrenchText text={"Generate the room shell first."} /></span>}
           {proposalResult && (
             <>
               <Button variant="outline" size="sm" onClick={() => setExpanded(true)}>
-                <Maximize2 className="w-3.5 h-3.5 mr-1.5" />Expand
-              </Button>
+                <Maximize2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Expand"} /></Button>
               <Button
                 variant={lockedIteration !== null ? "default" : "outline"}
                 size="sm"
                 onClick={() => {
                   if (lockedIteration !== null) {
                     setLockedIteration(null);
-                    toast({ title: "Final lock removed" });
+                    toast({ title: frenchCopy("Final lock removed") });
                   } else {
                     setLockedIteration(proposalHistory.length);
-                    toast({ title: "Iteration locked as final" });
+                    toast({ title: frenchCopy("Iteration locked as final") });
                   }
                 }}
                 className="gap-1.5"
-                title={lockedIteration !== null ? "Unlock to continue refining" : "Lock this iteration as final"}
+                title={lockedIteration !== null ? frenchCopy("Unlock to continue refining") : frenchCopy("Lock this iteration as final")}
               >
                 {lockedIteration !== null ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                {lockedIteration !== null ? "Final ✓" : "Set as Final"}
+                {lockedIteration !== null ? frenchCopy("Final ✓") : frenchCopy("Set as Final")}
               </Button>
               <Button variant="outline" size="sm" onClick={downloadProposal}>
-                <Download className="w-3.5 h-3.5 mr-1.5" />Download
-              </Button>
+                <Download className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Download"} /></Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" disabled={saving || lockedIteration === null}>
                     {saving ? <DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /> : <Save className="w-3.5 h-3.5 mr-1.5" />}
-                    Save to…
-                  </Button>
+                    <FrenchText text={"Save to…"} /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={saveToGallery} className="gap-2">
-                    <Image className="w-3.5 h-3.5" />Gallery (My Drafts)
-                  </DropdownMenuItem>
+                    <Image className="w-3.5 h-3.5" /><FrenchText text={"Gallery (My Drafts)"} /></DropdownMenuItem>
                   <DropdownMenuItem onClick={saveToPresentation} className="gap-2">
-                    <Layout className="w-3.5 h-3.5" />Presentations
-                  </DropdownMenuItem>
+                    <Layout className="w-3.5 h-3.5" /><FrenchText text={"Presentations"} /></DropdownMenuItem>
                   <DropdownMenuItem onClick={saveToMediaLibrary} className="gap-2">
-                    <FolderOpen className="w-3.5 h-3.5" />Media Library
-                  </DropdownMenuItem>
+                    <FolderOpen className="w-3.5 h-3.5" /><FrenchText text={"Media Library"} /></DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button
@@ -1757,34 +1740,32 @@ export default function ProposalBuilder({
                 className="gap-1.5"
               >
                 {creatingPresentation ? <DotCircleLoader size="sm" className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
-                Create Presentation
-              </Button>
+                <FrenchText text={"Create Presentation"} /></Button>
               <label className="flex items-center gap-1.5 font-body text-[10px] text-muted-foreground cursor-pointer">
                 <input type="checkbox" checked={showPrices} onChange={(e) => setShowPrices(e.target.checked)} className="rounded border-border" />
-                Prices
-              </label>
+                <FrenchText text={"Prices"} /></label>
             </>
           )}
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex gap-1" role="group" aria-label="Proposal viewpoint">
-          <Button size="sm" variant={renderView === "axonometric" ? "default" : "outline"} disabled={busy} onClick={() => changeView("axonometric")}>Top-down Axonometric</Button>
-          <Button size="sm" variant={renderView === "eye-level" ? "default" : "outline"} disabled={busy} onClick={() => changeView("eye-level")}><Eye className="size-3.5 mr-1.5" />Eye-Level Interior</Button>
+        <div className="flex gap-1" role="group" aria-label={frenchCopy("Proposal viewpoint")}>
+          <Button size="sm" variant={renderView === "axonometric" ? "default" : "outline"} disabled={busy} onClick={() => changeView("axonometric")}><FrenchText text={"Top-down Axonometric"} /></Button>
+          <Button size="sm" variant={renderView === "eye-level" ? "default" : "outline"} disabled={busy} onClick={() => changeView("eye-level")}><Eye className="size-3.5 mr-1.5" /><FrenchText text={"Eye-Level Interior"} /></Button>
         </div>
-        {proposalResult && <Button size="sm" variant="outline" disabled={busy} onClick={exportPageTwo}><FileText className="size-3.5 mr-1.5" />{exportingPageTwo ? "Exporting…" : "Export to Client Proposal · Page 2"}</Button>}
+        {proposalResult && <Button size="sm" variant="outline" disabled={busy} onClick={exportPageTwo}><FileText className="size-3.5 mr-1.5" />{exportingPageTwo ? frenchCopy("Exporting…") : frenchCopy("Export to Client Proposal · Page 2")}</Button>}
       </div>
       {renderError && <p role="alert" className="text-sm text-destructive">{renderError}</p>}
       {renderView === "eye-level" && <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-3">
-          <h3 className="font-display text-xs text-muted-foreground uppercase">Empty Room Template · Camera</h3>
-          <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="builder-room-type" className="text-xs text-muted-foreground">Room type</label><Select value={roomType} disabled={busy} onValueChange={value => { const type = value as RoomType;setRoomType(type);setRoomName(ROOM_TYPES[type]);if (roomZone) changeRoomZone({ ...roomZone,room_type: type,room_name: ROOM_TYPES[type] }); }}><SelectTrigger id="builder-room-type"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ROOM_TYPES).map(([key,label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><label htmlFor="builder-room-name" className="text-xs text-muted-foreground">Room name</label><Input id="builder-room-name" value={roomName} maxLength={120} disabled={busy} onChange={e => { setRoomName(e.target.value);if (roomZone) changeRoomZone({ ...roomZone,room_name: e.target.value }); }} /></div></div>
+          <h3 className="font-display text-xs text-muted-foreground uppercase"><FrenchText text={"Empty Room Template · Camera"} /></h3>
+          <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="builder-room-type" className="text-xs text-muted-foreground"><FrenchText text={"Room type"} /></label><Select value={roomType} disabled={busy} onValueChange={value => { const type = value as RoomType;setRoomType(type);setRoomName(ROOM_TYPES[type]);if (roomZone) changeRoomZone({ ...roomZone,room_type: type,room_name: ROOM_TYPES[type] }); }}><SelectTrigger id="builder-room-type"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ROOM_TYPES).map(([key,label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><label htmlFor="builder-room-name" className="text-xs text-muted-foreground"><FrenchText text={"Room name"} /></label><Input id="builder-room-name" value={roomName} maxLength={120} disabled={busy} onChange={e => { setRoomName(e.target.value);if (roomZone) changeRoomZone({ ...roomZone,room_name: e.target.value }); }} /></div></div>
           <EyeLevelCameraPlan imageUrl={cameraPlanUrl} camera={camera} onChange={updateCamera} disabled={busy} zone={roomZone} onZoneChange={box => changeRoomZone({ ...box,room_type: roomType,room_name: roomName })} filters={effectiveFor(cameraPlanUrl)} sightlineCues={activeSightlineCues} onSightlineCuesChange={setSightlineCues} flooringMaterial={flooringMaterial} onFlooringMaterialChange={setFlooringMaterial} />
-          {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}% crop · {roomProducts.length} assigned pieces</p>}
+          {roomZone && <p className="text-xs text-muted-foreground">{roomZone.room_name} · {Math.round(roomZone.width)}% × {Math.round(roomZone.height)}<FrenchText text={"% crop · "} />{roomProducts.length} <FrenchText text={" assigned pieces"} /></p>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? "Generating Eye-Level Shell…" : approvedEmptyShell && !shellMatchesCamera ? "Regenerate Eye-Level Shell" : "Generate Eye-Level Shell"}</Button>
-            {reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight} title="Keep this approved room as visual master and rotate its camera 180° in place"><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? "Reversing Approved Room…" : "Reverse View · 180°"}</Button>}
+            <Button size="sm" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={generateEyeLevelShell}><Wand2 className="size-3.5 mr-1.5" />{shellGenerating ? frenchCopy("Generating Eye-Level Shell…") : approvedEmptyShell && !shellMatchesCamera ? frenchCopy("Regenerate Eye-Level Shell") : frenchCopy("Generate Eye-Level Shell")}</Button>
+            {reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight} title={frenchCopy("Keep this approved room as visual master and rotate its camera 180° in place")}><RotateCcw className="size-3.5 mr-1.5" />{shellGenerating ? frenchCopy("Reversing Approved Room…") : frenchCopy("Reverse View · 180°")}</Button>}
             {isAdmin && rolesLoaded && roomZone && validRoomZone(roomZone) && <PublishResidenceShell shellUrl={approvedEmptyShell} roomName={roomZone.room_name} roomType={roomZone.room_type} disabled={busy || !camera || !validEyeLevelCamera(camera)} filters={effectiveFor(approvedEmptyShell)} prepareImages={async () => {
               if (!approvedEmptyShell || !camera || !user) throw new Error("Approve an empty shell and place its camera first.");
               const guide = await cropRoomPlan(cameraPlanUrl, roomZone, roomCropCamera(camera, roomZone), effectiveFor(cameraPlanUrl));
@@ -1805,16 +1786,16 @@ export default function ProposalBuilder({
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="font-display text-xs text-muted-foreground uppercase">Empty Eye-Level Shell</h3>
+          <h3 className="font-display text-xs text-muted-foreground uppercase"><FrenchText text={"Empty Eye-Level Shell"} /></h3>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" className="h-auto min-h-9 whitespace-normal text-left" disabled={busy} onClick={() => shellFileRef.current?.click()}><Upload />{shellUploading ? "Uploading Room Image…" : "Upload Developer Render / Empty Room Photo"}</Button>
-            <input ref={shellFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Developer render or empty room photo" onChange={e => selectShellFile(e.target.files?.[0])} />
+            <Button size="sm" variant="outline" className="h-auto min-h-9 whitespace-normal text-left" disabled={busy} onClick={() => shellFileRef.current?.click()}><Upload />{shellUploading ? frenchCopy("Uploading Room Image…") : frenchCopy("Upload Developer Render / Empty Room Photo")}</Button>
+            <input ref={shellFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label={frenchCopy("Developer render or empty room photo")} onChange={e => selectShellFile(e.target.files?.[0])} />
             <SandboxShellCapture disabled={busy} onCapture={captureShell} />
           </div>
-          {eyeLevelShell ? <EyeLevelPlacementShell url={eyeLevelShell} products={roomProducts} disabled={busy} imageStyle={styleFor(eyeLevelShell)} onTarget={updateTarget} onRemove={lockedProducts?.length ? undefined : removeProduct} /> : <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">{shellGenerating ? "Generating interior…" : "Eye-level shell pending"}</div>}
-          {eyeLevelShell && <p className="text-xs text-muted-foreground">{shellSource === "upload" ? "Developer render / room photo" : shellSource === "sandbox" ? "3D Sandbox capture" : "AI-generated shell"}</p>}
+          {eyeLevelShell ? <EyeLevelPlacementShell url={eyeLevelShell} products={roomProducts} disabled={busy} imageStyle={styleFor(eyeLevelShell)} onTarget={updateTarget} onRemove={lockedProducts?.length ? undefined : removeProduct} /> : <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">{shellGenerating ? frenchCopy("Generating interior…") : frenchCopy("Eye-level shell pending")}</div>}
+          {eyeLevelShell && <p className="text-xs text-muted-foreground">{shellSource === "upload" ? frenchCopy("Developer render / room photo") : shellSource === "sandbox" ? frenchCopy("3D Sandbox capture") : frenchCopy("AI-generated shell")}</p>}
           {approvedEmptyShell && !shellMatchesCamera && (
-            <p className="text-xs text-muted-foreground">Camera, sightlines, or flooring changed since this shell was generated — Generate Proposal uses this room shell, or regenerate to match the updated settings.</p>
+            <p className="text-xs text-muted-foreground"><FrenchText text={"Camera, sightlines, or flooring changed since this shell was generated — Generate Proposal uses this room shell, or regenerate to match the updated settings."} /></p>
           )}
           <RecentEyeLevelShellsPicker
             localShells={recentShells}
@@ -1834,25 +1815,23 @@ export default function ProposalBuilder({
         {/* Left: Original furnished */}
         <div className="space-y-2">
           <h3 className="font-display text-xs text-muted-foreground uppercase tracking-wider">
-            Client's Original Layout
-          </h3>
+            <FrenchText text={"Client's Original Layout"} /></h3>
           <div className="border border-border rounded-lg overflow-hidden bg-muted/10">
             <img
               src={furnishedImageUrl}
-              alt="Original furnished layout"
+              alt={frenchCopy("Original furnished layout")}
               className="w-full object-contain"
               style={styleFor(furnishedImageUrl)}
             />
           </div>
           <p className="font-body text-[10px] text-muted-foreground">
-            AI will analyse this layout to match furniture positions &amp; orientations
-          </p>
+            <FrenchText text={"AI will analyse this layout to match furniture positions & orientations"} /></p>
         </div>
 
         {/* Right: Empty room or generated proposal */}
         <div className="space-y-2">
           <h3 className="font-display text-xs text-muted-foreground uppercase tracking-wider">
-            {proposalResult ? (renderView === "eye-level" ? "Eye-Level Furniture Proposal" : "Generated Proposal") : renderView === "eye-level" ? "Eye-Level Proposal" : "Empty Room Template"}
+            {proposalResult ? (renderView === "eye-level" ? frenchCopy("Eye-Level Furniture Proposal") : frenchCopy("Generated Proposal")) : renderView === "eye-level" ? frenchCopy("Eye-Level Proposal") : frenchCopy("Empty Room Template")}
           </h3>
 
           {proposalResult ? (
@@ -1861,7 +1840,7 @@ export default function ProposalBuilder({
                 className="border border-border rounded-lg overflow-hidden bg-muted/10 cursor-pointer group relative"
                 onClick={() => setExpanded(true)}
               >
-                <img src={proposalResult} alt="Generated proposal" className="w-full object-contain" style={styleFor(proposalResult)} />
+                <img src={proposalResult} alt={frenchCopy("Generated proposal")} className="w-full object-contain" style={styleFor(proposalResult)} />
                 <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center pointer-events-none">
                   <Maximize2 className="w-6 h-6 text-foreground/0 group-hover:text-foreground/50 transition-colors" />
                 </div>
@@ -1869,13 +1848,13 @@ export default function ProposalBuilder({
               {referenceStrips[proposalResult] && <ReferenceInputsStrip strip={referenceStrips[proposalResult]} />}
               {proposalHistory.length > 1 && (
                 <p className="font-body text-[10px] text-muted-foreground text-right">
-                  Iteration {proposalHistory.length}
+                  <FrenchText text={"Iteration "} />{proposalHistory.length}
                 </p>
               )}
               {/* Refinement prompt */}
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" disabled={busy || !stagingProducts.length} onClick={() => setCorrectingPiece(true)}><RefreshCw className="size-3.5" />Correct one piece</Button>
-                {renderView === "eye-level" && reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight}><RotateCcw className="size-3.5" />Reverse View · 180°</Button>}
+                <Button size="sm" variant="outline" disabled={busy || !stagingProducts.length} onClick={() => setCorrectingPiece(true)}><RefreshCw className="size-3.5" /><FrenchText text={"Correct one piece"} /></Button>
+                {renderView === "eye-level" && reverseMasterUrl && <Button size="sm" variant="outline" disabled={busy || !currentShellKey || !validRoomZone(roomZone)} onClick={openReverseShellPreflight}><RotateCcw className="size-3.5" /><FrenchText text={"Reverse View · 180°"} /></Button>}
                 {renderView === "eye-level" && isAdmin && rolesLoaded && (
                   <PublishStagedRender
                     renderUrl={proposalResult}
@@ -1887,16 +1866,16 @@ export default function ProposalBuilder({
                     shellFilters={effectiveFor(approvedEmptyShell)}
                   />
                 )}
-                {correctionUndo?.view === renderView && correctionUndo.after === proposalResult && <Button size="sm" variant="ghost" disabled={busy} onClick={undoPieceCorrection}><Undo2 className="size-3.5" />{correctionUndo.productsBefore ? "Undo room edit" : "Undo correction"}</Button>}
+                {correctionUndo?.view === renderView && correctionUndo.after === proposalResult && <Button size="sm" variant="ghost" disabled={busy} onClick={undoPieceCorrection}><Undo2 className="size-3.5" />{correctionUndo.productsBefore ? frenchCopy("Undo room edit") : frenchCopy("Undo correction")}</Button>}
               </div>
               {surfaceDialog}
-              {renderView === "eye-level" && !lockedProducts?.length && <Button size="sm" variant="outline" disabled={busy || surfaceCatalogue.loading} onClick={() => setSurfacePickerOpen(true)}><Image className="size-3.5" />Add Rug / Artwork</Button>}
+              {renderView === "eye-level" && !lockedProducts?.length && <Button size="sm" variant="outline" disabled={busy || surfaceCatalogue.loading} onClick={() => setSurfacePickerOpen(true)}><Image className="size-3.5" /><FrenchText text={"Add Rug / Artwork"} /></Button>}
               {correctingPiece && <FurnitureCorrectionDialog imageUrl={proposalResult} products={stagingProducts} filters={effectiveFor(proposalResult)} onClose={() => setCorrectingPiece(false)} onApply={applyPieceCorrection} />}
               <div className="flex gap-2">
                 <Input
                   value={refinementPrompt}
                   onChange={(e) => setRefinementPrompt(e.target.value)}
-                  placeholder="Refine: e.g. 'Move the sofa further left', 'Make the rug larger'…"
+                  placeholder={frenchCopy("Refine: e.g. 'Move the sofa further left', 'Make the rug larger'…")}
                   className="font-body text-xs flex-1"
                   onKeyDown={(e) => e.key === "Enter" && !refining && refineProposal()}
                   disabled={refining}
@@ -1914,22 +1893,22 @@ export default function ProposalBuilder({
                   variant="ghost"
                   onClick={generateProposal}
                   disabled={generating || refining}
-                  title="Regenerate from scratch"
+                  title={frenchCopy("Regenerate from scratch")}
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                 </Button>
               </div>
             </div>
           ) : renderView === "eye-level" ? (
-            <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground">Furniture proposal pending</div>
+            <div className="min-h-48 flex items-center justify-center border border-dashed border-border text-sm text-muted-foreground"><FrenchText text={"Furniture proposal pending"} /></div>
           ) : emptyRoomUrl ? (
             <div className="border border-border rounded-lg overflow-hidden bg-muted/10">
-              <img src={emptyRoomUrl} alt="Empty room template" className="w-full object-contain" style={styleFor(emptyRoomUrl)} />
+              <img src={emptyRoomUrl} alt={frenchCopy("Empty room template")} className="w-full object-contain" style={styleFor(emptyRoomUrl)} />
             </div>
           ) : emptyRoomGenerating ? (
             <div className="border border-dashed border-border rounded-lg flex flex-col items-center justify-center min-h-[300px] gap-3">
               <DotCircleLoader size="sm" className="text-muted-foreground" />
-              <p className="font-body text-xs text-muted-foreground">Generating empty room…</p>
+              <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Generating empty room…"} /></p>
             </div>
           ) : (
             <div className="border border-dashed border-border rounded-lg flex flex-col items-center justify-center min-h-[300px] gap-3 p-6">
@@ -1937,9 +1916,9 @@ export default function ProposalBuilder({
               {onPrepareEmptyRoom ? (
                 <Button variant="outline" size="sm" onClick={onPrepareEmptyRoom}>
                   <Wand2 className="w-3.5 h-3.5 mr-1.5" />
-                  {emptyRoomError ? "Retry Empty Room" : "Create Empty Room"}
+                  {emptyRoomError ? frenchCopy("Retry Empty Room") : frenchCopy("Create Empty Room")}
                 </Button>
-              ) : <p className="font-body text-xs text-muted-foreground">Empty room will appear here</p>}
+              ) : <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Empty room will appear here"} /></p>}
             </div>
           )}
         </div>
@@ -1948,7 +1927,7 @@ export default function ProposalBuilder({
       {/* Selected products summary */}
       {selectedProducts.length > 0 && (
         <div className="border border-border rounded-lg p-4">
-          <h3 className="font-display text-xs text-foreground mb-3">Selected Products ({selectedProducts.length}/10)</h3>
+          <h3 className="font-display text-xs text-foreground mb-3"><FrenchText text={"Selected Products ("} />{selectedProducts.length}/10)</h3>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3">
             {selectedProducts.map((p) => (
               <div key={p.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-start gap-2 bg-muted/30 rounded-md px-2.5 py-2 group">
@@ -1975,12 +1954,12 @@ export default function ProposalBuilder({
                   <p className="font-display text-[10px] text-foreground truncate">{p.product_name}</p>
                   <p className="font-body text-[9px] text-muted-foreground truncate">
                     {p.brand_name}
-                    {p.isExternal && <span className="ml-1 text-muted-foreground/50">(ext)</span>}
+                    {p.isExternal && <span className="ml-1 text-muted-foreground/50"><FrenchText text={"(ext)"} /></span>}
                   </p>
                   {p.dimensions && <p className="font-body text-[8px] text-muted-foreground/70 truncate">{p.dimensions}</p>}
                 </div>
                 <div className="col-span-full col-start-1 row-start-2 space-y-2">
-                  <label htmlFor={`room-section-${p.id}`} className="block text-xs text-muted-foreground">Room section</label>
+                  <label htmlFor={`room-section-${p.id}`} className="block text-xs text-muted-foreground"><FrenchText text={"Room section"} /></label>
                   <select
                     id={`room-section-${p.id}`}
                     value={p.room_section || ""}
@@ -1988,14 +1967,14 @@ export default function ProposalBuilder({
                     onChange={(e) => updateRoomSection(p.id, e.target.value)}
                     className="w-full bg-transparent border border-border rounded px-2 py-1.5 font-body text-xs text-muted-foreground outline-hidden focus:border-foreground transition-colors cursor-pointer"
                   >
-                    <option value="">Room section…</option>
+                    <option value=""><FrenchText text={"Room section…"} /></option>
                     {ROOM_SECTIONS.map((r) => (
                       <option key={r} value={r}>{r}</option>
                     ))}
                     {roomZone && !ROOM_SECTIONS.some(r => r === roomZone.room_name) && <option value={roomZone.room_name}>{roomZone.room_name}</option>}
                   </select>
                   {p.selected_finishes?.map(finish => <p key={`${finish.axis}:${finish.name}`} className="mt-1 font-body text-[10px] text-muted-foreground">{finish.axis}: {finish.name}</p>)}
-                  <label htmlFor={`material-override-${p.id}`} className="block text-xs text-muted-foreground">Material override</label>
+                  <label htmlFor={`material-override-${p.id}`} className="block text-xs text-muted-foreground"><FrenchText text={"Material override"} /></label>
                   <Input
                     id={`material-override-${p.id}`}
                     type="text"
@@ -2006,7 +1985,7 @@ export default function ProposalBuilder({
                         prev.map((x) => x.id === p.id ? { ...x, material_override: e.target.value } : x)
                       )
                     }
-                    placeholder="e.g. brushed brass"
+                    placeholder={frenchCopy("e.g. brushed brass")}
                     className="w-full text-xs"
                   />
                 </div>
@@ -2014,18 +1993,18 @@ export default function ProposalBuilder({
                   <button
                     onClick={() => rotateProduct(p.id, -1)}
                     className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
-                    title="Rotate left 90°"
+                    title={frenchCopy("Rotate left 90°")}
                   >
                     <RotateCcw className="w-3 h-3" />
                   </button>
                   <button
                     onClick={() => rotateProduct(p.id, 1)}
                     className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
-                    title="Rotate right 90°"
+                    title={frenchCopy("Rotate right 90°")}
                   >
                     <RotateCw className="w-3 h-3" />
                   </button>
-                  <Button variant="ghost" size="icon-sm" disabled={busy} title="Remove piece from selection and render" aria-label={`Remove selected piece: ${p.product_name}`}
+                  <Button variant="ghost" size="icon-sm" disabled={busy} title={frenchCopy("Remove piece from selection and render")} aria-label={frenchTemplate("Remove selected piece: __MA_VALUE_0__", [p.product_name])}
                     onClick={() => removeProduct(p.id)}
                   >
                     <Trash2 className="w-3 h-3" />
@@ -2041,7 +2020,7 @@ export default function ProposalBuilder({
       {!lockedProducts?.length && <div className="border border-border rounded-lg p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xs text-foreground">
-            Add Products to Proposal {selectedProducts.length >= 10 && <span className="text-muted-foreground">(max reached)</span>}
+            <FrenchText text={"Add Products to Proposal "} />{selectedProducts.length >= 10 && <span className="text-muted-foreground"><FrenchText text={"(max reached)"} /></span>}
           </h3>
           <div className="flex items-center gap-3">
             {selectedProducts.length < 10 && (
@@ -2050,14 +2029,13 @@ export default function ProposalBuilder({
                 className="font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
               >
                 <Upload className="w-3 h-3" />
-                Import External
-              </button>
+                <FrenchText text={"Import External"} /></button>
             )}
             <button
               onClick={() => setPickerOpen(!pickerOpen)}
               className="font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              {pickerOpen ? "Collapse" : "Expand"}
+              {pickerOpen ? frenchCopy("Collapse") : frenchCopy("Expand")}
             </button>
           </div>
         </div>
@@ -2066,19 +2044,18 @@ export default function ProposalBuilder({
         {showExternalDialog && selectedProducts.length < 10 && (
           <div className="border border-dashed border-border rounded-md p-3 space-y-2 bg-muted/10">
             <p className="font-body text-[10px] text-muted-foreground">
-              Import a product image — upload from your device or paste a web URL
-            </p>
+              <FrenchText text={"Import a product image — upload from your device or paste a web URL"} /></p>
             <div className="flex flex-wrap gap-2">
               <Input
                 value={externalName}
                 onChange={(e) => setExternalName(e.target.value)}
-                placeholder="Product name *"
+                placeholder={frenchCopy("Product name *")}
                 className="font-body text-xs flex-1 min-w-[120px]"
               />
               <Input
                 value={externalBrand}
                 onChange={(e) => setExternalBrand(e.target.value)}
-                placeholder="Brand (optional)"
+                placeholder={frenchCopy("Brand (optional)")}
                 className="font-body text-xs flex-1 min-w-[120px]"
               />
             </div>
@@ -2086,13 +2063,13 @@ export default function ProposalBuilder({
               <Input
                 value={externalDimensions}
                 onChange={(e) => setExternalDimensions(e.target.value)}
-                placeholder="Dimensions — e.g. W65 × D58 × H79cm"
+                placeholder={frenchCopy("Dimensions — e.g. W65 × D58 × H79cm")}
                 className="font-body text-xs flex-1 min-w-[180px]"
               />
               <Input
                 value={externalMaterials}
                 onChange={(e) => setExternalMaterials(e.target.value)}
-                placeholder="Materials (optional)"
+                placeholder={frenchCopy("Materials (optional)")}
                 className="font-body text-xs flex-1 min-w-[120px]"
               />
             </div>
@@ -2100,7 +2077,7 @@ export default function ProposalBuilder({
               <Input
                 value={externalUrl}
                 onChange={(e) => setExternalUrl(e.target.value)}
-                placeholder="Paste image URL from web…"
+                placeholder={frenchCopy("Paste image URL from web…")}
                 className="font-body text-xs flex-1 min-w-[180px]"
                 onKeyDown={(e) => e.key === "Enter" && !externalUploading && externalUrl.trim() && externalName.trim() && handleExternalUrl()}
               />
@@ -2113,31 +2090,30 @@ export default function ProposalBuilder({
                 {externalUploading ? (
                   <DotCircleLoader size="sm" className="w-3.5 h-3.5" />
                 ) : (
-                  <><Link className="w-3.5 h-3.5 mr-1.5" />Import URL</>
+                  <><Link className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Import URL"} /></>
                 )}
               </Button>
-              <span className="font-body text-[10px] text-muted-foreground">or</span>
+              <span className="font-body text-[10px] text-muted-foreground"><FrenchText text={"or"} /></span>
               <Button
                 size="sm"
                 variant="outline"
                 disabled={!externalName.trim() || externalUploading}
                 onClick={() => externalFileRef.current?.click()}
               >
-                <Upload className="w-3.5 h-3.5 mr-1.5" />Upload File
-              </Button>
+                <Upload className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Upload File"} /></Button>
             </div>
           </div>
         )}
 
         {pickerOpen && selectedProducts.length < 10 && (
           <div className="space-y-2">
-            {surfaceCatalogue.error && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">Rugs and artworks couldn’t be loaded.<Button size="sm" variant="outline" onClick={() => void surfaceCatalogue.retry()}>Try again</Button></div>}
+            {surfaceCatalogue.error && <div role="alert" className="flex items-center gap-2 text-sm text-destructive"><FrenchText text={"Rugs and artworks couldn’t be loaded."} /><Button size="sm" variant="outline" onClick={() => void surfaceCatalogue.retry()}><FrenchText text={"Try again"} /></Button></div>}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products…"
+                placeholder={frenchCopy("Search products…")}
                 className="pl-9 font-body text-xs"
               />
             </div>
@@ -2147,7 +2123,7 @@ export default function ProposalBuilder({
                 onChange={(e) => { setCategory(e.target.value); setSubcategory(""); }}
                 className="flex-1 min-w-[100px] border border-border rounded-md px-2 py-1.5 font-body text-xs bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
               >
-                <option value="">All Categories</option>
+                <option value=""><FrenchText text={"All Categories"} /></option>
                 {CATEGORY_ORDER.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               {subcategories.length > 0 && (
@@ -2156,7 +2132,7 @@ export default function ProposalBuilder({
                   onChange={(e) => setSubcategory(e.target.value)}
                   className="flex-1 min-w-[100px] border border-border rounded-md px-2 py-1.5 font-body text-xs bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
                 >
-                  <option value="">All {category}</option>
+                  <option value=""><FrenchText text={"All "} />{category}</option>
                   {subcategories.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               )}
@@ -2165,7 +2141,7 @@ export default function ProposalBuilder({
                 onChange={(e) => setBrand(e.target.value)}
                 className="flex-1 min-w-[100px] border border-border rounded-md px-2 py-1.5 font-body text-xs bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
               >
-                <option value="">All Brands</option>
+                <option value=""><FrenchText text={"All Brands"} /></option>
                 {brands.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </div>
@@ -2198,7 +2174,7 @@ export default function ProposalBuilder({
                 </button>
               ))}
               {products.length === 0 && (
-                <p className="col-span-6 font-body text-xs text-muted-foreground py-4 text-center">No products found</p>
+                <p className="col-span-6 font-body text-xs text-muted-foreground py-4 text-center"><FrenchText text={"No products found"} /></p>
               )}
             </div>
           </div>
@@ -2217,20 +2193,18 @@ export default function ProposalBuilder({
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Ruler className="w-4 h-4" /> CAD Scale Audit
-            </DialogTitle>
+              <Ruler className="w-4 h-4" /> <FrenchText text={" CAD Scale Audit"} /></DialogTitle>
             <DialogDescription>
-              Transparent orthographic overlay of CAD W×D×Hcm. Red marks placements that diverge from the parsed CAD bounding box.
-            </DialogDescription>
+              <FrenchText text={"Transparent orthographic overlay of CAD W×D×Hcm. Red marks placements that diverge from the parsed CAD bounding box."} /></DialogDescription>
           </DialogHeader>
 
           {proposalResult && (
             <div className="relative w-full bg-muted/30 border border-border rounded overflow-hidden">
-              <img src={proposalResult} alt="Proposal render" className="w-full block" />
+              <img src={proposalResult} alt={frenchCopy("Proposal render")} className="w-full block" />
               {cadOverlayUrl && cadOverlayVisible && (
                 <img
                   src={cadOverlayUrl}
-                  alt="CAD dimension overlay"
+                  alt={frenchCopy("CAD dimension overlay")}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                 />
               )}
@@ -2245,7 +2219,7 @@ export default function ProposalBuilder({
               disabled={!cadOverlayUrl}
             >
               {cadOverlayVisible ? <EyeOff className="w-3.5 h-3.5 mr-1.5" /> : <Eye className="w-3.5 h-3.5 mr-1.5" />}
-              {cadOverlayVisible ? "Hide overlay" : "Show overlay"}
+              {cadOverlayVisible ? frenchCopy("Hide overlay") : frenchCopy("Show overlay")}
             </Button>
             {cadOverlayUrl && (
               <a
@@ -2253,8 +2227,7 @@ export default function ProposalBuilder({
                 download={`cad-overlay-${Date.now()}.png`}
                 className="text-xs underline text-muted-foreground hover:text-foreground"
               >
-                Download overlay PNG
-              </a>
+                <FrenchText text={"Download overlay PNG"} /></a>
             )}
           </div>
 
@@ -2262,16 +2235,16 @@ export default function ProposalBuilder({
             <table className="w-full text-xs">
               <thead className="bg-muted/40">
                 <tr>
-                  <th className="text-left px-2 py-1.5">Product</th>
-                  <th className="text-left px-2 py-1.5">Status</th>
-                  <th className="text-left px-2 py-1.5">CAD (cm)</th>
-                  <th className="text-left px-2 py-1.5">Applied</th>
-                  <th className="text-left px-2 py-1.5">Δ (cm)</th>
+                  <th className="text-left px-2 py-1.5"><FrenchText text={"Product"} /></th>
+                  <th className="text-left px-2 py-1.5"><FrenchText text={"Status"} /></th>
+                  <th className="text-left px-2 py-1.5"><FrenchText text={"CAD (cm)"} /></th>
+                  <th className="text-left px-2 py-1.5"><FrenchText text={"Applied"} /></th>
+                  <th className="text-left px-2 py-1.5"><FrenchText text={"Δ (cm)"} /></th>
                 </tr>
               </thead>
               <tbody>
                 {cadQaRows.length === 0 && (
-                  <tr><td colSpan={5} className="px-2 py-3 text-muted-foreground text-center">No CAD data for any placement.</td></tr>
+                  <tr><td colSpan={5} className="px-2 py-3 text-muted-foreground text-center"><FrenchText text={"No CAD data for any placement."} /></td></tr>
                 )}
                 {cadQaRows.map((r, i) => {
                   const color =

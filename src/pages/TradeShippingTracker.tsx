@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery } from "@tanstack/react-query";
@@ -37,10 +38,9 @@ export default function TradeShippingTracker() {
       <Helmet><title>Shipping Tracker — Trade Portal</title></Helmet>
       <div className="max-w-4xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Shipping & Logistics</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Shipping & Logistics"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Track delivery progress across all your active orders.
-          </p>
+            <FrenchText text={"Track delivery progress across all your active orders."} /></p>
         </div>
 
         {isLoading ? (
@@ -48,7 +48,7 @@ export default function TradeShippingTracker() {
         ) : timelines.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <Truck className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No active orders to track.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No active orders to track."} /></p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -61,7 +61,7 @@ export default function TradeShippingTracker() {
                     <h3 className="font-display text-sm text-foreground">{clientName}</h3>
                     {tl.estimated_delivery_at && (
                       <span className="font-body text-[10px] text-muted-foreground">
-                        Est. delivery: {format(new Date(tl.estimated_delivery_at), "dd MMM yyyy")}
+                        <FrenchText text={"Est. delivery: "} />{format(new Date(tl.estimated_delivery_at), "dd MMM yyyy")}
                       </span>
                     )}
                   </div>

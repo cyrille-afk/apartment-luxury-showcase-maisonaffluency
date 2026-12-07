@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery } from "@tanstack/react-query";
@@ -93,6 +95,8 @@ function markupPct(cfg: RowConfig): number {
 /* ------------------------------------------------------------------ */
 
 export default function TradeBudgetTracker() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { projectFilter, clearProjectFilter } = useProjectFilter();
 
@@ -339,18 +343,16 @@ export default function TradeBudgetTracker() {
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Budget Tracker &amp; Cash-Flow Planner</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Budget Tracker & Cash-Flow Planner"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Trade margins, tier markups and client billing states across your live projects.
-            </p>
+              <FrenchText text={"Trade margins, tier markups and client billing states across your live projects."} /></p>
           </div>
           {projectFilter && (
             <button
               onClick={clearProjectFilter}
               className="inline-flex items-center gap-1 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
             >
-              <X className="h-3 w-3" /> Clear project filter
-            </button>
+              <X className="h-3 w-3" /> <FrenchText text={" Clear project filter"} /></button>
           )}
         </div>
 
@@ -373,8 +375,7 @@ export default function TradeBudgetTracker() {
                   {c.alert && (
                     <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 font-body text-[10px] uppercase tracking-widest text-destructive">
                       <AlertTriangle className="h-3 w-3" />
-                      Cash Buffer Risk
-                    </span>
+                      <FrenchText text={"Cash Buffer Risk"} /></span>
                   )}
                   <div className="flex items-center gap-2 mb-2">
                     <c.icon className="h-4 w-4 text-muted-foreground" />
@@ -390,19 +391,17 @@ export default function TradeBudgetTracker() {
             <div className="rounded-lg border border-border bg-card p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
                 <div>
-                  <h2 className="font-display text-lg text-foreground">Cash Flow Health</h2>
+                  <h2 className="font-display text-lg text-foreground"><FrenchText text={"Cash Flow Health"} /></h2>
                   <p className="font-body text-xs text-muted-foreground">
-                    Cumulative client inflow against supplier payouts — the shaded band is your cash buffer.
-                  </p>
+                    <FrenchText text={"Cumulative client inflow against supplier payouts — the shaded band is your cash buffer."} /></p>
                 </div>
                 <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Lowest projected buffer: {money(cashFlow.length ? Math.min(...cashFlow.map((p) => p.buffer)) * 100 : 0, currency)}
+                  <FrenchText text={"Lowest projected buffer: "} />{money(cashFlow.length ? Math.min(...cashFlow.map((p) => p.buffer)) * 100 : 0, currency)}
                 </span>
               </div>
               {cashFlow.length === 0 ? (
                 <p className="py-10 text-center font-body text-sm text-muted-foreground">
-                  No cash-flow data yet — it builds as quotes and deposits are recorded.
-                </p>
+                  <FrenchText text={"No cash-flow data yet — it builds as quotes and deposits are recorded."} /></p>
               ) : (
                 <div className="h-[280px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -487,21 +486,21 @@ export default function TradeBudgetTracker() {
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search items, brands, projects, quotes…"
+                  placeholder={frenchCopy("Search items, brands, projects, quotes…")}
                   className="h-8 pl-8 font-body text-xs"
                 />
                 {search && (
                   <button
                     onClick={() => setSearch("")}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    aria-label="Clear search"
+                    aria-label={frenchCopy("Clear search")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">Global markup</span>
+                <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Global markup"} /></span>
                 <input
                   type="range"
                   min={0}
@@ -510,15 +509,14 @@ export default function TradeBudgetTracker() {
                   onChange={(e) => setGlobalMarkupPct(Number(e.target.value))}
                   className="w-28 cursor-pointer"
                   style={{ accentColor: "hsl(var(--primary))" }}
-                  aria-label="Global markup percentage"
+                  aria-label={frenchCopy("Global markup percentage")}
                 />
                 <span className="font-body text-xs tabular-nums text-foreground min-w-[2.5rem]">+{globalMarkupPct}%</span>
               </div>
               <div className="ml-auto flex items-center gap-2">
                 <Switch id="budget-compact" checked={isCompact} onCheckedChange={setIsCompact} />
                 <Label htmlFor="budget-compact" className="font-body text-xs text-muted-foreground cursor-pointer">
-                  Compact View
-                </Label>
+                  <FrenchText text={"Compact View"} /></Label>
               </div>
             </div>
 
@@ -527,7 +525,7 @@ export default function TradeBudgetTracker() {
               <div className="rounded-lg border border-dashed border-border py-16 text-center">
                 <Wallet className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
                 <p className="font-body text-sm text-muted-foreground">
-                  {items.length ? "No items match your search." : "No budgeted items yet — they appear once quotes are submitted."}
+                  {items.length ? frenchCopy("No items match your search.") : frenchCopy("No budgeted items yet — they appear once quotes are submitted.")}
                 </p>
               </div>
             ) : (
@@ -563,7 +561,7 @@ export default function TradeBudgetTracker() {
                                 value={r.cfg.tier}
                                 onValueChange={(v) => updateRow(r.it, { tier: v as TierKey })}
                               >
-                                <SelectTrigger className={`${d.ctl} font-body`} aria-label={`Markup tier for ${r.it.product_name}`}>
+                                <SelectTrigger className={`${d.ctl} font-body`} aria-label={frenchTemplate("Markup tier for __MA_VALUE_0__", [r.it.product_name])}>
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -580,7 +578,7 @@ export default function TradeBudgetTracker() {
                                   value={r.cfg.customPct}
                                   onChange={(e) => updateRow(r.it, { customPct: Number(e.target.value) })}
                                   className={`${d.ctl} w-16 font-body tabular-nums`}
-                                  aria-label="Custom markup percentage"
+                                  aria-label={frenchCopy("Custom markup percentage")}
                                 />
                               )}
                             </div>
@@ -601,7 +599,7 @@ export default function TradeBudgetTracker() {
                                 value={r.cfg.depositPct}
                                 onChange={(e) => updateRow(r.it, { depositPct: Number(e.target.value) })}
                                 className={`${d.ctl} w-14 font-body tabular-nums`}
-                                aria-label={`Deposit percentage for ${r.it.product_name}`}
+                                aria-label={frenchTemplate("Deposit percentage for __MA_VALUE_0__", [r.it.product_name])}
                               />
                               <span className="font-body text-[10px] text-muted-foreground">%</span>
                             </div>
@@ -612,10 +610,10 @@ export default function TradeBudgetTracker() {
                               <Checkbox
                                 checked={r.cfg.depositPaid}
                                 onCheckedChange={(v) => updateRow(r.it, { depositPaid: v === true })}
-                                aria-label={`Deposit paid for ${r.it.product_name}`}
+                                aria-label={frenchTemplate("Deposit paid for __MA_VALUE_0__", [r.it.product_name])}
                               />
                               <span className={`font-body text-[10px] ${r.cfg.depositPaid ? "text-emerald-700" : "text-muted-foreground"}`}>
-                                {r.cfg.depositPaid ? "Cleared" : "Pending"}
+                                {r.cfg.depositPaid ? frenchCopy("Cleared") : frenchCopy("Pending")}
                               </span>
                             </div>
                           </td>
@@ -625,7 +623,7 @@ export default function TradeBudgetTracker() {
                     </tbody>
                     <tfoot>
                       <tr className="bg-muted/40 border-t border-border">
-                        <td className={`${d.td} font-body text-[10px] uppercase tracking-widest text-muted-foreground`} colSpan={2}>Total</td>
+                        <td className={`${d.td} font-body text-[10px] uppercase tracking-widest text-muted-foreground`} colSpan={2}><FrenchText text={"Total"} /></td>
                         <td className={`${d.td} font-display text-sm tabular-nums`}>{money(totals.cost, currency)}</td>
                         <td className={d.td} />
                         <td className={`${d.td} font-display text-sm tabular-nums`}>{money(totals.client, currency)}</td>
@@ -645,16 +643,14 @@ export default function TradeBudgetTracker() {
             {/* Cash flow & deposit ledger */}
             <section className="space-y-3">
               <div>
-                <h2 className="font-display text-lg text-foreground">Cash Flow &amp; Deposit Tracking Ledger</h2>
+                <h2 className="font-display text-lg text-foreground"><FrenchText text={"Cash Flow & Deposit Tracking Ledger"} /></h2>
                 <p className="font-body text-xs text-muted-foreground">
-                  Cleared client cash per project — confirm a deposit invoice is settled before dispatching supplier POs.
-                </p>
+                  <FrenchText text={"Cleared client cash per project — confirm a deposit invoice is settled before dispatching supplier POs."} /></p>
               </div>
 
               {ledger.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-border py-10 text-center font-body text-sm text-muted-foreground">
-                  No invoice lines to track yet.
-                </div>
+                  <FrenchText text={"No invoice lines to track yet."} /></div>
               ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   {ledger.map((l) => {
@@ -676,14 +672,14 @@ export default function TradeBudgetTracker() {
                             }`}
                           >
                             {safeToDispatch ? <CheckCircle2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
-                            {safeToDispatch ? "Cleared for PO dispatch" : "Insufficient cleared cash"}
+                            {safeToDispatch ? frenchCopy("Cleared for PO dispatch") : frenchCopy("Insufficient cleared cash")}
                           </span>
                         </div>
 
                         {/* Invoice 01 */}
                         <div className="space-y-1">
                           <div className="flex items-center justify-between font-body text-[11px]">
-                            <span className="text-foreground">Invoice 01 — Deposit</span>
+                            <span className="text-foreground"><FrenchText text={"Invoice 01 — Deposit"} /></span>
                             <span className="tabular-nums text-muted-foreground">
                               {money(l.depositPaid, currency)} / {money(l.depositDue, currency)}
                             </span>
@@ -694,7 +690,7 @@ export default function TradeBudgetTracker() {
                         {/* Invoice 02 */}
                         <div className="space-y-1">
                           <div className="flex items-center justify-between font-body text-[11px]">
-                            <span className="text-foreground">Invoice 02 — Final Balance</span>
+                            <span className="text-foreground"><FrenchText text={"Invoice 02 — Final Balance"} /></span>
                             <span className="tabular-nums text-muted-foreground">
                               {money(0, currency)} / {money(finalBalance, currency)}
                             </span>
@@ -704,22 +700,22 @@ export default function TradeBudgetTracker() {
 
                         <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-2 font-body text-[10px] text-muted-foreground">
                           <div>
-                            <p className="uppercase tracking-widest">Paid</p>
+                            <p className="uppercase tracking-widest"><FrenchText text={"Paid"} /></p>
                             <p className="font-display text-sm tabular-nums text-foreground">{money(totalPaid, currency)}</p>
                           </div>
                           <div>
-                            <p className="uppercase tracking-widest">Outstanding</p>
+                            <p className="uppercase tracking-widest"><FrenchText text={"Outstanding"} /></p>
                             <p className="font-display text-sm tabular-nums text-foreground">{money(l.client - totalPaid, currency)}</p>
                           </div>
                           <div>
-                            <p className="uppercase tracking-widest">Supplier cost</p>
+                            <p className="uppercase tracking-widest"><FrenchText text={"Supplier cost"} /></p>
                             <p className="font-display text-sm tabular-nums text-foreground">{money(l.cost, currency)}</p>
                           </div>
                         </div>
 
                         <div className="space-y-1">
                           <div className="flex items-center justify-between font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                            <span>Paid vs outstanding</span>
+                            <span><FrenchText text={"Paid vs outstanding"} /></span>
                             <span className="tabular-nums">{totalProgress.toFixed(0)}%</span>
                           </div>
                           <Progress value={totalProgress} className="h-2" />

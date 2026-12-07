@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ export function StudioSidePanel({ id, title, open, side, size, onClose, children
       <div className="shrink-0 border-b border-border p-4 md:px-6">
         <Button type="button" onClick={onClose}
           className="h-10 w-full cursor-pointer rounded-none bg-foreground font-body text-[10px] uppercase tracking-[0.15em] text-background hover:bg-foreground/90">
-          <X aria-hidden="true" /> CLOSE {title}
+          <X aria-hidden="true" /> <FrenchText text={" CLOSE "} />{title}
         </Button>
       </div>
       {children}

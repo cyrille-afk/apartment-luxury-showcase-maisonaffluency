@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,6 +42,7 @@ interface Certificate {
 const EVENT_TYPES = ["creation", "exhibition", "acquisition", "publication", "museum", "award", "milestone"];
 
 const TradeProvenance = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading, user } = useAuth();
   const { toast } = useToast();
   const [certificates, setCertificates] = useState<Certificate[]>([]);
@@ -121,7 +123,7 @@ const TradeProvenance = () => {
 
   const handleSave = async () => {
     if (!editing || !editing.designer_id || !editing.piece_title) {
-      toast({ title: "Designer ID and piece title are required", variant: "destructive" });
+      toast({ title: frenchCopy("Designer ID and piece title are required"), variant: "destructive" });
       return;
     }
 
@@ -175,14 +177,14 @@ const TradeProvenance = () => {
       setEvents([]);
       fetchCertificates();
     } catch (err: any) {
-      toast({ title: "Error saving certificate", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error saving certificate"), description: err.message, variant: "destructive" });
     }
     setSaving(false);
   };
 
   const handleDelete = async (id: string) => {
     await supabase.from("provenance_certificates").delete().eq("id", id);
-    toast({ title: "Certificate deleted" });
+    toast({ title: frenchCopy("Certificate deleted") });
     setDeleteConfirm(null);
     fetchCertificates();
   };
@@ -199,10 +201,10 @@ const TradeProvenance = () => {
   if (editing) {
     return (
       <>
-        <Helmet><title>{editing.id ? "Edit" : "New"} Certificate — Admin — Maison Affluency</title></Helmet>
+        <Helmet><title>{editing.id ? frenchCopy("Edit") : frenchCopy("New")} Certificate — Admin — Maison Affluency</title></Helmet>
         <div className="max-w-3xl">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="font-display text-2xl text-foreground">{editing.id ? "Edit" : "New"} Certificate</h1>
+            <h1 className="font-display text-2xl text-foreground">{editing.id ? frenchCopy("Edit") : frenchCopy("New")} <FrenchText text={" Certificate"} /></h1>
             <button onClick={() => { setEditing(null); setEvents([]); }} className="p-2 text-muted-foreground hover:text-foreground">
               <X className="h-5 w-5" />
             </button>
@@ -211,31 +213,31 @@ const TradeProvenance = () => {
           <div className="space-y-6">
             {/* Piece Identification */}
             <section className="border border-border rounded-lg p-5 space-y-4">
-              <h2 className="font-display text-base text-foreground">Piece Identification</h2>
+              <h2 className="font-display text-base text-foreground"><FrenchText text={"Piece Identification"} /></h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Designer ID *</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Designer ID *"} /></label>
                   <input
                     value={editing.designer_id}
                     onChange={e => setEditing({ ...editing, designer_id: e.target.value })}
-                    placeholder="e.g. atelier-demichelis"
+                    placeholder={frenchCopy("e.g. atelier-demichelis")}
                     className="w-full px-3 py-2 bg-background border border-border rounded font-body text-sm text-foreground"
                   />
-                  <p className="font-body text-[10px] text-muted-foreground/60 mt-1">Must match the designer's id in the codebase</p>
+                  <p className="font-body text-[10px] text-muted-foreground/60 mt-1"><FrenchText text={"Must match the designer's id in the codebase"} /></p>
                 </div>
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Piece Title *</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Piece Title *"} /></label>
                   <input
                     value={editing.piece_title}
                     onChange={e => setEditing({ ...editing, piece_title: e.target.value })}
-                    placeholder="e.g. Babel Table Lamp"
+                    placeholder={frenchCopy("e.g. Babel Table Lamp")}
                     className="w-full px-3 py-2 bg-background border border-border rounded font-body text-sm text-foreground"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Year Created</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Year Created"} /></label>
                   <input
                     type="number"
                     value={editing.year_created || ""}
@@ -244,7 +246,7 @@ const TradeProvenance = () => {
                   />
                 </div>
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Edition Number</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Edition Number"} /></label>
                   <input
                     value={editing.edition_number}
                     onChange={e => setEditing({ ...editing, edition_number: e.target.value })}
@@ -253,7 +255,7 @@ const TradeProvenance = () => {
                   />
                 </div>
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Edition Total</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Edition Total"} /></label>
                   <input
                     value={editing.edition_total}
                     onChange={e => setEditing({ ...editing, edition_total: e.target.value })}
@@ -263,11 +265,11 @@ const TradeProvenance = () => {
                 </div>
               </div>
               <div>
-                <label className="font-body text-xs text-muted-foreground block mb-1">Certificate Number</label>
+                <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Certificate Number"} /></label>
                 <input
                   value={editing.certificate_number}
                   onChange={e => setEditing({ ...editing, certificate_number: e.target.value })}
-                  placeholder="e.g. MA-2026-0001"
+                  placeholder={frenchCopy("e.g. MA-2026-0001")}
                   className="w-full px-3 py-2 bg-background border border-border rounded font-body text-sm text-foreground"
                 />
               </div>
@@ -275,34 +277,34 @@ const TradeProvenance = () => {
 
             {/* Investment Data */}
             <section className="border border-border rounded-lg p-5 space-y-4">
-              <h2 className="font-display text-base text-foreground">Investment Data</h2>
+              <h2 className="font-display text-base text-foreground"><FrenchText text={"Investment Data"} /></h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Estimated Value Range</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Estimated Value Range"} /></label>
                   <input
                     value={editing.estimated_value_range}
                     onChange={e => setEditing({ ...editing, estimated_value_range: e.target.value })}
-                    placeholder="e.g. SGD 15,000 – 25,000"
+                    placeholder={frenchCopy("e.g. SGD 15,000 – 25,000")}
                     className="w-full px-3 py-2 bg-background border border-border rounded font-body text-sm text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="font-body text-xs text-muted-foreground block mb-1">Comparable References</label>
+                  <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Comparable References"} /></label>
                   <input
                     value={editing.comparable_references}
                     onChange={e => setEditing({ ...editing, comparable_references: e.target.value })}
-                    placeholder="e.g. Similar edition sold at Phillips 2025"
+                    placeholder={frenchCopy("e.g. Similar edition sold at Phillips 2025")}
                     className="w-full px-3 py-2 bg-background border border-border rounded font-body text-sm text-foreground"
                   />
                 </div>
               </div>
               <div>
-                <label className="font-body text-xs text-muted-foreground block mb-1">Appreciation Notes</label>
+                <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Appreciation Notes"} /></label>
                 <textarea
                   value={editing.appreciation_notes}
                   onChange={e => setEditing({ ...editing, appreciation_notes: e.target.value })}
                   rows={3}
-                  placeholder="Market appreciation context, designer trajectory, scarcity factors..."
+                  placeholder={frenchCopy("Market appreciation context, designer trajectory, scarcity factors...")}
                   className="w-full px-3 py-2 bg-background border border-border rounded font-body text-sm text-foreground resize-y"
                 />
               </div>
@@ -310,7 +312,7 @@ const TradeProvenance = () => {
 
             {/* Authenticity Statement */}
             <section className="border border-border rounded-lg p-5 space-y-4">
-              <h2 className="font-display text-base text-foreground">Authenticity Statement</h2>
+              <h2 className="font-display text-base text-foreground"><FrenchText text={"Authenticity Statement"} /></h2>
               <textarea
                 value={editing.authenticity_statement}
                 onChange={e => setEditing({ ...editing, authenticity_statement: e.target.value })}
@@ -322,14 +324,13 @@ const TradeProvenance = () => {
             {/* Provenance Timeline */}
             <section className="border border-border rounded-lg p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base text-foreground">Provenance Timeline</h2>
+                <h2 className="font-display text-base text-foreground"><FrenchText text={"Provenance Timeline"} /></h2>
                 <button onClick={addEvent} className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded font-body text-xs text-foreground hover:bg-muted transition-colors">
-                  <Plus className="h-3 w-3" /> Add Event
-                </button>
+                  <Plus className="h-3 w-3" /> <FrenchText text={" Add Event"} /></button>
               </div>
 
               {events.length === 0 && (
-                <p className="font-body text-xs text-muted-foreground text-center py-4">No timeline events yet. Add events to document the piece's provenance.</p>
+                <p className="font-body text-xs text-muted-foreground text-center py-4"><FrenchText text={"No timeline events yet. Add events to document the piece's provenance."} /></p>
               )}
 
               {events.map((evt, i) => (
@@ -339,16 +340,16 @@ const TradeProvenance = () => {
                   </button>
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="font-body text-[10px] text-muted-foreground block mb-1">Date</label>
+                      <label className="font-body text-[10px] text-muted-foreground block mb-1"><FrenchText text={"Date"} /></label>
                       <input
                         value={evt.event_date}
                         onChange={e => updateEvent(i, "event_date", e.target.value)}
-                        placeholder="e.g. 2024 or March 2025"
+                        placeholder={frenchCopy("e.g. 2024 or March 2025")}
                         className="w-full px-2 py-1.5 bg-background border border-border rounded font-body text-xs text-foreground"
                       />
                     </div>
                     <div>
-                      <label className="font-body text-[10px] text-muted-foreground block mb-1">Type</label>
+                      <label className="font-body text-[10px] text-muted-foreground block mb-1"><FrenchText text={"Type"} /></label>
                       <select
                         value={evt.event_type}
                         onChange={e => updateEvent(i, "event_type", e.target.value)}
@@ -358,30 +359,30 @@ const TradeProvenance = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="font-body text-[10px] text-muted-foreground block mb-1">Location</label>
+                      <label className="font-body text-[10px] text-muted-foreground block mb-1"><FrenchText text={"Location"} /></label>
                       <input
                         value={evt.location}
                         onChange={e => updateEvent(i, "location", e.target.value)}
-                        placeholder="e.g. Paris, France"
+                        placeholder={frenchCopy("e.g. Paris, France")}
                         className="w-full px-2 py-1.5 bg-background border border-border rounded font-body text-xs text-foreground"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="font-body text-[10px] text-muted-foreground block mb-1">Title</label>
+                    <label className="font-body text-[10px] text-muted-foreground block mb-1"><FrenchText text={"Title"} /></label>
                     <input
                       value={evt.title}
                       onChange={e => updateEvent(i, "title", e.target.value)}
-                      placeholder="e.g. Exhibited at Maison & Objet"
+                      placeholder={frenchCopy("e.g. Exhibited at Maison & Objet")}
                       className="w-full px-2 py-1.5 bg-background border border-border rounded font-body text-xs text-foreground"
                     />
                   </div>
                   <div>
-                    <label className="font-body text-[10px] text-muted-foreground block mb-1">Description</label>
+                    <label className="font-body text-[10px] text-muted-foreground block mb-1"><FrenchText text={"Description"} /></label>
                     <input
                       value={evt.description}
                       onChange={e => updateEvent(i, "description", e.target.value)}
-                      placeholder="Optional details..."
+                      placeholder={frenchCopy("Optional details...")}
                       className="w-full px-2 py-1.5 bg-background border border-border rounded font-body text-xs text-foreground"
                     />
                   </div>
@@ -398,15 +399,14 @@ const TradeProvenance = () => {
                   onChange={e => setEditing({ ...editing, is_published: e.target.checked })}
                   className="rounded border-border"
                 />
-                <span className="font-body text-xs text-foreground">Publish immediately</span>
+                <span className="font-body text-xs text-foreground"><FrenchText text={"Publish immediately"} /></span>
               </label>
               <div className="flex gap-2">
                 <button onClick={() => { setEditing(null); setEvents([]); }} className="px-4 py-2 border border-border rounded font-body text-xs text-muted-foreground hover:bg-muted transition-colors">
-                  Cancel
-                </button>
+                  <FrenchText text={"Cancel"} /></button>
                 <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 px-5 py-2 bg-foreground text-background rounded font-body text-xs hover:opacity-90 transition-opacity disabled:opacity-50">
                   <Save className="h-3.5 w-3.5" />
-                  {saving ? "Saving..." : "Save Certificate"}
+                  {saving ? frenchCopy("Saving...") : frenchCopy("Save Certificate")}
                 </button>
               </div>
             </div>
@@ -423,14 +423,13 @@ const TradeProvenance = () => {
       <div className="max-w-4xl">
         <SectionHero
           section="provenance"
-          title="Provenance & Certificates"
+          title={frenchCopy("Provenance & Certificates")}
           subtitle="Manage certificates of authenticity and provenance timelines for collectible pieces."
         />
 
         <div className="flex justify-end mb-6">
           <button onClick={startNew} className="inline-flex items-center gap-1.5 px-4 py-2 bg-foreground text-background rounded-full font-body text-xs hover:opacity-90 transition-opacity">
-            <Plus className="h-3.5 w-3.5" /> New Certificate
-          </button>
+            <Plus className="h-3.5 w-3.5" /> <FrenchText text={" New Certificate"} /></button>
         </div>
 
         {fetching ? (
@@ -442,8 +441,8 @@ const TradeProvenance = () => {
         ) : certificates.length === 0 ? (
           <div className="text-center py-16">
             <Award className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="font-body text-sm text-muted-foreground">No certificates yet.</p>
-            <p className="font-body text-xs text-muted-foreground/60 mt-1">Create your first certificate of authenticity for a collectible piece.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No certificates yet."} /></p>
+            <p className="font-body text-xs text-muted-foreground/60 mt-1"><FrenchText text={"Create your first certificate of authenticity for a collectible piece."} /></p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -458,7 +457,7 @@ const TradeProvenance = () => {
                         cert.is_published ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
                       }`}>
                         {cert.is_published ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                        {cert.is_published ? "Published" : "Draft"}
+                        {cert.is_published ? frenchCopy("Published") : frenchCopy("Draft")}
                       </span>
                     </div>
                     <p className="font-body text-xs text-muted-foreground">
@@ -469,13 +468,13 @@ const TradeProvenance = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button onClick={() => togglePublish(cert)} className="p-2 text-muted-foreground hover:text-foreground transition-colors" title={cert.is_published ? "Unpublish" : "Publish"}>
+                    <button onClick={() => togglePublish(cert)} className="p-2 text-muted-foreground hover:text-foreground transition-colors" title={cert.is_published ? frenchCopy("Unpublish") : frenchCopy("Publish")}>
                       {cert.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
-                    <button onClick={() => startEdit(cert)} className="p-2 text-muted-foreground hover:text-foreground transition-colors" title="Edit">
+                    <button onClick={() => startEdit(cert)} className="p-2 text-muted-foreground hover:text-foreground transition-colors" title={frenchCopy("Edit")}>
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => setDeleteConfirm(cert.id)} className="p-2 text-muted-foreground hover:text-destructive transition-colors" title="Delete">
+                    <button onClick={() => setDeleteConfirm(cert.id)} className="p-2 text-muted-foreground hover:text-destructive transition-colors" title={frenchCopy("Delete")}>
                       <Trash2 className="h-4 w-4" />
                     </button>
                     <button onClick={() => setExpandedId(expandedId === cert.id ? null : cert.id)} className="p-2 text-muted-foreground hover:text-foreground transition-colors">
@@ -496,16 +495,14 @@ const TradeProvenance = () => {
       <AlertDialog open={!!deleteConfirm} onOpenChange={open => !open && setDeleteConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Delete Certificate</AlertDialogTitle>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Delete Certificate"} /></AlertDialogTitle>
             <AlertDialogDescription className="font-body">
-              Are you sure? This will permanently delete this certificate and all its timeline events.
-            </AlertDialogDescription>
+              <FrenchText text={"Are you sure? This will permanently delete this certificate and all its timeline events."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="font-body text-xs">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="font-body text-xs"><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction className="font-body text-xs bg-destructive text-destructive-foreground" onClick={() => deleteConfirm && handleDelete(deleteConfirm)}>
-              Delete
-            </AlertDialogAction>
+              <FrenchText text={"Delete"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -537,16 +534,16 @@ const ExpandedPreview = ({ certId, cert }: { certId: string; cert: Certificate }
       )}
       {cert.appreciation_notes && (
         <div>
-          <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Investment Notes</span>
+          <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Investment Notes"} /></span>
           <p className="font-body text-xs text-foreground mt-1">{cert.appreciation_notes}</p>
         </div>
       )}
       <div>
-        <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Timeline ({events.length} events)</span>
+        <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Timeline ("} />{events.length} <FrenchText text={" events)"} /></span>
         {loading ? (
           <div className="h-8 bg-muted/30 rounded animate-pulse mt-2" />
         ) : events.length === 0 ? (
-          <p className="font-body text-xs text-muted-foreground/60 mt-1">No timeline events.</p>
+          <p className="font-body text-xs text-muted-foreground/60 mt-1"><FrenchText text={"No timeline events."} /></p>
         ) : (
           <div className="mt-2 space-y-2">
             {events.map(evt => (

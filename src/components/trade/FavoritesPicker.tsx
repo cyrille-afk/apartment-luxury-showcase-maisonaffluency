@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState, useEffect, useCallback } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,7 +71,7 @@ export default function FavoritesPicker({ selectedIds, onSelectionChange, maxHei
     return (
       <div className="text-center py-4">
         <Heart className="w-5 h-5 text-muted-foreground/30 mx-auto mb-1.5" />
-        <p className="font-body text-[10px] text-muted-foreground">No saved favorites yet</p>
+        <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"No saved favorites yet"} /></p>
       </div>
     );
   }

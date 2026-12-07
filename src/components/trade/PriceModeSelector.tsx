@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useTradeDiscount } from "@/hooks/useTradeDiscount";
 import { useTradePriceMode } from "@/components/trade/TradePriceToggle";
@@ -16,6 +18,8 @@ interface PriceModeSelectorProps {
 }
 
 export default function PriceModeSelector({ className = "" }: PriceModeSelectorProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { showTradePrice, setShowTradePrice } = useTradePriceMode();
   const { tierLabel, discountLabel } = useTradeDiscount();
   const [announcement, setAnnouncement] = useState("");
@@ -37,8 +41,8 @@ export default function PriceModeSelector({ className = "" }: PriceModeSelectorP
       )}
       role="group"
       aria-label={showTradePrice
-        ? `Price view — ${tierLabel} tier, ${discountLabel} trade discount`
-        : "Price view — Client View active"}
+        ? frenchTemplate("Price view — __MA_VALUE_0__ tier, __MA_VALUE_1__ trade discount", [tierLabel, discountLabel])
+        : frenchCopy("Price view — Client View active")}
     >
       <Button
         type="button"
@@ -53,14 +57,12 @@ export default function PriceModeSelector({ className = "" }: PriceModeSelectorP
             : "text-muted-foreground hover:text-foreground",
         )}
       >
-        Client View
-      </Button>
+        <FrenchText text={"Client View"} /></Button>
        {showTradePrice && (
          <span data-trade-sensitive className="inline-flex items-center gap-3">
           <span className="h-3 w-px bg-border" aria-hidden="true" />
           <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-            Account: Preferred Trade
-          </span>
+            <FrenchText text={"Account: Preferred Trade"} /></span>
          </span>
       )}
 

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useRef, useState, useEffect, type PointerEvent, type MouseEvent } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { ChevronLeft, ChevronRight, FolderOpen, Camera, Loader2, X } from "lucide-react";
@@ -98,6 +100,7 @@ const BrandTile = ({
   onUpload: (file: File) => void;
   onRemove: () => void;
 }) => {
+  const frenchTemplate = useFrenchTemplate();
   const pdfThumb = usePdfThumbnail(!thumbnailUrl && !brand.imageUrl ? brand.pdfUrl : null);
   const thumb = thumbnailUrl || brand.imageUrl || pdfThumb;
 
@@ -144,7 +147,7 @@ const BrandTile = ({
         <div className="absolute top-1 right-0.5 flex flex-col gap-0.5 z-10">
           <label
             className="p-1 rounded-full bg-background/80 border border-border shadow-sm cursor-pointer hover:bg-muted"
-            title={`Upload thumbnail for ${brand.name}`}
+            title={frenchTemplate("Upload thumbnail for __MA_VALUE_0__", [brand.name])}
           >
             <Camera className="w-3 h-3 text-muted-foreground" />
             <input
@@ -162,7 +165,7 @@ const BrandTile = ({
             <button
               onClick={(e) => { e.stopPropagation(); onRemove(); }}
               className="p-1 rounded-full bg-background/80 border border-border shadow-sm hover:bg-destructive/10 hover:border-destructive/30"
-              title={`Remove thumbnail for ${brand.name}`}
+              title={frenchTemplate("Remove thumbnail for __MA_VALUE_0__", [brand.name])}
             >
               <X className="w-3 h-3 text-muted-foreground hover:text-destructive" />
             </button>
@@ -174,6 +177,7 @@ const BrandTile = ({
 };
 
 const BrandCarousel = ({ brands, selectedBrand, onSelect, editable = false, label }: BrandCarouselProps) => {
+  const frenchCopy = useFrenchCopy();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const [uploadingBrand, setUploadingBrand] = useState<string | null>(null);
@@ -261,7 +265,7 @@ const BrandCarousel = ({ brands, selectedBrand, onSelect, editable = false, labe
       setBrandThumbnails(prev => ({ ...prev, [brandName]: publicUrl }));
       toast({ title: `Thumbnail set for ${brandName}` });
     } catch (err: any) {
-      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: err.message, variant: "destructive" });
     } finally {
       setUploadingBrand(null);
     }
@@ -282,7 +286,7 @@ const BrandCarousel = ({ brands, selectedBrand, onSelect, editable = false, labe
       });
       toast({ title: `Thumbnail removed for ${brandName}` });
     } catch (err: any) {
-      toast({ title: "Remove failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Remove failed"), description: err.message, variant: "destructive" });
     } finally {
       setUploadingBrand(null);
     }
@@ -294,22 +298,21 @@ const BrandCarousel = ({ brands, selectedBrand, onSelect, editable = false, labe
     <div className="relative mb-6">
       {label || (
         <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.15em] mb-2">
-          Browse by brand · {brands.length} brands A–Z
-        </p>
+          <FrenchText text={"Browse by brand · "} />{brands.length} <FrenchText text={" brands A–Z"} /></p>
       )}
 
       <div className="relative group">
         <button
           onClick={() => scroll("left")}
           className="absolute -left-2 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-background/90 border border-border shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted"
-          aria-label="Scroll left"
+          aria-label={frenchCopy("Scroll left")}
         >
           <ChevronLeft className="w-3.5 h-3.5 text-foreground" />
         </button>
         <button
           onClick={() => scroll("right")}
           className="absolute -right-2 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-background/90 border border-border shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted"
-          aria-label="Scroll right"
+          aria-label={frenchCopy("Scroll right")}
         >
           <ChevronRight className="w-3.5 h-3.5 text-foreground" />
         </button>
@@ -336,7 +339,7 @@ const BrandCarousel = ({ brands, selectedBrand, onSelect, editable = false, labe
             <div className="w-16 h-16 rounded-md bg-muted/30 flex items-center justify-center">
               <FolderOpen className="w-6 h-6 text-muted-foreground" />
             </div>
-            <span className="font-body text-[11px] text-foreground whitespace-nowrap">All</span>
+            <span className="font-body text-[11px] text-foreground whitespace-nowrap"><FrenchText text={"All"} /></span>
           </button>
 
           {brands.map((brand) => (

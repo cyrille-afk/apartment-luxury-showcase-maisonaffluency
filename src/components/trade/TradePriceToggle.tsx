@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState, useCallback } from "react";
 import { useTradeDiscount } from "@/hooks/useTradeDiscount";
 import { useClientSafeMode } from "@/lib/clientSafeMode";
@@ -38,6 +39,7 @@ interface TradePriceToggleProps {
  *   changes server-side), e.g. "Showing Silver trade price, 12 percent off".
  */
 export default function TradePriceToggle({ className = "" }: TradePriceToggleProps) {
+  const frenchCopy = useFrenchCopy();
   const { showTradePrice, setShowTradePrice, tierLabel, discountLabel } =
     useTradePriceMode();
   const [announcement, setAnnouncement] = useState("");
@@ -57,8 +59,7 @@ export default function TradePriceToggle({ className = "" }: TradePriceTogglePro
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <span id={labelId} className="text-xs font-body text-muted-foreground">
-        Price view
-      </span>
+        <FrenchText text={"Price view"} /></span>
 
       <button
         type="button"
@@ -82,8 +83,7 @@ export default function TradePriceToggle({ className = "" }: TradePriceTogglePro
               : "text-muted-foreground"
           }`}
         >
-           Client
-        </span>
+           <FrenchText text={"Client"} /></span>
         <span
           className={`px-2 py-1 text-xs font-body rounded transition-colors ${
             showTradePrice
@@ -91,14 +91,13 @@ export default function TradePriceToggle({ className = "" }: TradePriceTogglePro
               : "text-muted-foreground"
           }`}
         >
-          {showTradePrice ? `${tierLabel} –${discountLabel}` : "Trade"}
+          {showTradePrice ? `${tierLabel} –${discountLabel}` : frenchCopy("Trade")}
         </span>
       </button>
 
       {/* Static description for the switch, read once on focus. */}
       <span id="trade-price-toggle-desc" className="sr-only">
-         Toggle between client and trade prices.
-      </span>
+         <FrenchText text={"Toggle between client and trade prices."} /></span>
 
       {/* Live region: announces tier + discount on every change. */}
        <span data-trade-sensitive={showTradePrice ? "" : undefined} role="status" aria-live="polite" aria-atomic="true" className="sr-only">

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListFilter, Loader2, Trash2 } from "lucide-react";
@@ -8,6 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { moodBoardEntryFinish, removableMoodBoardEntry, type MoodBoardSavedEntry } from "@/lib/moodBoardSavedEntries";
 
 export function MoodBoardSavedEntries({ projectId, productId, productName }: { projectId: string; productId: string; productName: string }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -47,21 +51,20 @@ export function MoodBoardSavedEntries({ projectId, productId, productName }: { p
   };
   if (!data?.entries.length && !isError) return null;
   return <>
-    <Button variant="outline" size="sm" className="absolute bottom-2 right-2 h-7 gap-1 bg-background/90 px-2 text-[10px]" aria-label={`Manage saved entries for ${productName}`} onClick={() => { setOpen(true); setSelected(null); setError(null); void refetch(); }}>
-      <ListFilter className="h-3 w-3" />{data?.entries.length ?? ""} saved
-    </Button>
+    <Button variant="outline" size="sm" className="absolute bottom-2 right-2 h-7 gap-1 bg-background/90 px-2 text-[10px]" aria-label={frenchTemplate("Manage saved entries for __MA_VALUE_0__", [productName])} onClick={() => { setOpen(true); setSelected(null); setError(null); void refetch(); }}>
+      <ListFilter className="h-3 w-3" />{data?.entries.length ?? ""} <FrenchText text={" saved"} /></Button>
     <Dialog open={open} onOpenChange={value => { if (!deleting) { setOpen(value); setSelected(null); setError(null); } }}>
       <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>Saved entries · {productName}</DialogTitle><DialogDescription>Remove individual entries from the named board. Your current Mood board card, quotes and other entries stay unchanged.</DialogDescription></DialogHeader>
-        {isError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">Saved entries couldn't load.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div> : <div className="max-h-[50vh] space-y-2 overflow-y-auto">
-          {isFetching && <Loader2 aria-label="Loading saved entries" className="h-4 w-4 animate-spin" />}
+        <DialogHeader><DialogTitle><FrenchText text={"Saved entries · "} />{productName}</DialogTitle><DialogDescription><FrenchText text={"Remove individual entries from the named board. Your current Mood board card, quotes and other entries stay unchanged."} /></DialogDescription></DialogHeader>
+        {isError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive"><FrenchText text={"Saved entries couldn't load."} /></p><Button variant="outline" onClick={() => void refetch()}><FrenchText text={"Try again"} /></Button></div> : <div className="max-h-[50vh] space-y-2 overflow-y-auto">
+          {isFetching && <Loader2 aria-label={frenchCopy("Loading saved entries")} className="h-4 w-4 animate-spin" />}
           {data?.entries.map((entry, index) => <div key={entry.id} className="flex items-center gap-3 border-b border-border py-3">
-            <div className="min-w-0 flex-1"><p className="font-body text-sm">{data.titles.get(entry.board_id)} · Entry {index + 1}</p><p className="break-words text-xs text-muted-foreground">{moodBoardEntryFinish(entry)}</p>{!removableMoodBoardEntry(entry) && <p className="text-xs text-muted-foreground">Linked to a quote · protected</p>}</div>
-            <Button variant="ghost" size="icon" disabled={deleting || !removableMoodBoardEntry(entry)} aria-label={`Remove saved entry ${index + 1} from ${data.titles.get(entry.board_id)}`} title="Remove this saved entry" onClick={() => { setSelected(entry); setError(null); }}><Trash2 className="h-4 w-4" /></Button>
+            <div className="min-w-0 flex-1"><p className="font-body text-sm">{data.titles.get(entry.board_id)} <FrenchText text={" · Entry "} />{index + 1}</p><p className="break-words text-xs text-muted-foreground">{moodBoardEntryFinish(entry)}</p>{!removableMoodBoardEntry(entry) && <p className="text-xs text-muted-foreground"><FrenchText text={"Linked to a quote · protected"} /></p>}</div>
+            <Button variant="ghost" size="icon" disabled={deleting || !removableMoodBoardEntry(entry)} aria-label={frenchTemplate("Remove saved entry __MA_VALUE_0__ from __MA_VALUE_1__", [index + 1, data.titles.get(entry.board_id)])} title={frenchCopy("Remove this saved entry")} onClick={() => { setSelected(entry); setError(null); }}><Trash2 className="h-4 w-4" /></Button>
           </div>)}
-          {data?.entries.length === 0 && <p className="text-sm text-muted-foreground">No saved entries remain.</p>}
+          {data?.entries.length === 0 && <p className="text-sm text-muted-foreground"><FrenchText text={"No saved entries remain."} /></p>}
         </div>}
-        {selected && <div className="space-y-3 border-t border-border pt-3"><p className="text-sm">Remove this {moodBoardEntryFinish(selected)} entry from “{data?.titles.get(selected.board_id)}”?</p><div className="flex justify-end gap-2"><Button variant="outline" disabled={deleting} onClick={() => setSelected(null)}>Cancel</Button><Button variant="destructive" disabled={deleting} onClick={() => void remove()}>{deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Remove saved entry</Button></div></div>}
+        {selected && <div className="space-y-3 border-t border-border pt-3"><p className="text-sm"><FrenchText text={"Remove this "} />{moodBoardEntryFinish(selected)} <FrenchText text={" entry from “"} />{data?.titles.get(selected.board_id)}”?</p><div className="flex justify-end gap-2"><Button variant="outline" disabled={deleting} onClick={() => setSelected(null)}><FrenchText text={"Cancel"} /></Button><Button variant="destructive" disabled={deleting} onClick={() => void remove()}>{deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}<FrenchText text={"Remove saved entry"} /></Button></div></div>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       </DialogContent>
     </Dialog>

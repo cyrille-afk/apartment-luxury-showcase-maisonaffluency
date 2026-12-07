@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +44,7 @@ const getClusterColor = (label: string) => {
 };
 
 const TradeClientProfiles = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin } = useAuth();
   const { toast } = useToast();
   const [profiles, setProfiles] = useState<ProfileWithUser[]>([]);
@@ -86,15 +88,15 @@ const TradeClientProfiles = () => {
       const { data, error } = await supabase.functions.invoke("compute-taste-profiles");
       if (error) throw error;
       toast({
-        title: "Profiles computed",
+        title: frenchCopy("Profiles computed"),
         description: `Processed ${data?.processed || 0} client profiles.`,
       });
       await fetchProfiles();
     } catch (err) {
       console.error("Error computing profiles:", err);
       toast({
-        title: "Error",
-        description: "Failed to compute taste profiles. Check console for details.",
+        title: frenchCopy("Error"),
+        description: frenchCopy("Failed to compute taste profiles. Check console for details."),
         variant: "destructive",
       });
     } finally {
@@ -109,7 +111,7 @@ const TradeClientProfiles = () => {
   if (!isAdmin) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="text-muted-foreground">Admin access required.</p>
+        <p className="text-muted-foreground"><FrenchText text={"Admin access required."} /></p>
       </div>
     );
   }
@@ -130,10 +132,9 @@ const TradeClientProfiles = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-light tracking-wide text-foreground">Client Taste Profiles</h1>
+          <h1 className="text-2xl font-light tracking-wide text-foreground"><FrenchText text={"Client Taste Profiles"} /></h1>
           <p className="text-sm text-muted-foreground mt-1">
-            AI-powered behavioural clustering from favorites, quotes &amp; sample requests
-          </p>
+            <FrenchText text={"AI-powered behavioural clustering from favorites, quotes & sample requests"} /></p>
         </div>
         <Button
           onClick={computeProfiles}
@@ -141,7 +142,7 @@ const TradeClientProfiles = () => {
           className="gap-2"
         >
           {computing ? <DotCircleLoader size="sm" /> : <Sparkles className="h-4 w-4" />}
-          {computing ? "Analysing…" : "Recompute Profiles"}
+          {computing ? frenchCopy("Analysing…") : frenchCopy("Recompute Profiles")}
         </Button>
       </div>
 
@@ -151,11 +152,10 @@ const TradeClientProfiles = () => {
         <Card>
           <CardContent className="py-16 text-center">
             <Sparkles className="h-10 w-10 mx-auto mb-4 text-muted-foreground/50" />
-            <p className="text-muted-foreground mb-4">No taste profiles computed yet.</p>
+            <p className="text-muted-foreground mb-4"><FrenchText text={"No taste profiles computed yet."} /></p>
             <Button onClick={computeProfiles} disabled={computing} variant="outline" className="gap-2">
               <Sparkles className="h-4 w-4" />
-              Run First Analysis
-            </Button>
+              <FrenchText text={"Run First Analysis"} /></Button>
           </CardContent>
         </Card>
       ) : (
@@ -165,25 +165,25 @@ const TradeClientProfiles = () => {
             <Card>
               <CardContent className="pt-6">
                 <div className="text-2xl font-semibold text-foreground">{profiles.length}</div>
-                <div className="text-xs text-muted-foreground mt-1">Total Profiled</div>
+                <div className="text-xs text-muted-foreground mt-1"><FrenchText text={"Total Profiled"} /></div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
                 <div className="text-2xl font-semibold text-foreground">{clusters.size}</div>
-                <div className="text-xs text-muted-foreground mt-1">Taste Clusters</div>
+                <div className="text-xs text-muted-foreground mt-1"><FrenchText text={"Taste Clusters"} /></div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
                 <div className="text-2xl font-semibold text-foreground">{activeProfiles.length}</div>
-                <div className="text-xs text-muted-foreground mt-1">Active Profiles</div>
+                <div className="text-xs text-muted-foreground mt-1"><FrenchText text={"Active Profiles"} /></div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
                 <div className="text-2xl font-semibold text-foreground">{newClients.length}</div>
-                <div className="text-xs text-muted-foreground mt-1">New / Low Data</div>
+                <div className="text-xs text-muted-foreground mt-1"><FrenchText text={"New / Low Data"} /></div>
               </CardContent>
             </Card>
           </div>
@@ -196,7 +196,7 @@ const TradeClientProfiles = () => {
                   {label}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
-                  {members.length} client{members.length > 1 ? "s" : ""}
+                  {members.length} <FrenchText text={" client"} />{members.length > 1 ? "s" : ""}
                 </span>
               </div>
 
@@ -235,20 +235,20 @@ const TradeClientProfiles = () => {
 
                       {p.top_brands.length > 0 && (
                         <div>
-                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Top Brands</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1"><FrenchText text={"Top Brands"} /></p>
                           <p className="text-xs text-foreground">{p.top_brands.join(" · ")}</p>
                         </div>
                       )}
 
                       {p.top_designers.length > 0 && (
                         <div>
-                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Aligned Designers</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1"><FrenchText text={"Aligned Designers"} /></p>
                           <p className="text-xs text-foreground">{p.top_designers.join(" · ")}</p>
                         </div>
                       )}
 
                       <p className="text-[10px] text-muted-foreground/60 pt-1">
-                        Last computed {new Date(p.computed_at).toLocaleDateString()}
+                        <FrenchText text={"Last computed "} />{new Date(p.computed_at).toLocaleDateString()}
                       </p>
                     </CardContent>
                   </Card>
@@ -262,8 +262,7 @@ const TradeClientProfiles = () => {
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                 <User className="h-4 w-4" />
-                New Clients (Insufficient Data)
-              </h3>
+                <FrenchText text={"New Clients (Insufficient Data)"} /></h3>
               <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
                 {newClients.map(p => (
                   <Card key={p.id} className="bg-muted/30">
@@ -273,8 +272,7 @@ const TradeClientProfiles = () => {
                       </p>
                       <p className="text-xs text-muted-foreground">{p.profile?.company}</p>
                       <p className="text-[10px] text-muted-foreground mt-1">
-                        {p.total_favorites} favs · {p.total_quotes} quotes · {p.total_samples} samples
-                      </p>
+                        {p.total_favorites} <FrenchText text={" favs · "} />{p.total_quotes} <FrenchText text={" quotes · "} />{p.total_samples} <FrenchText text={" samples"} /></p>
                     </CardContent>
                   </Card>
                 ))}

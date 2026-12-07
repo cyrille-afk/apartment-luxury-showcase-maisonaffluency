@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { clampFloorExtension, clampFloorPatternScale, FLOOR_EXTENSION_MIN, FLOOR_EXTENSION_MAX } from "@/lib/visualiserFloorView";
 import { clampPtQuality, loadPtQuality, PT_QUALITY_KEY, type PathTraceQuality, detectGpuTier, matchPhotorealPreset, photorealPreset, GPU_TIER_LABEL, PHOTOREAL_PRESET_LABEL, photorealPresetSettings, photorealQualitySummary, previewScaleLabel, renderScaleLabel, sampleCountLabel, type GpuTier, type PhotorealPresetName } from "@/lib/visualiserPathTracing";
 import { adaptiveSummary, type AdaptiveSamplingState } from "@/lib/visualiserAdaptiveSampling";
@@ -271,11 +273,13 @@ async function hydrateCatalogueDimensions(catalogue: CatalogueProduct[]): Promis
 
 const CanvasLoader = () => (
   <div className="absolute inset-0 flex items-center justify-center">
-    <span className={cn(microLabel, "text-muted-foreground")}>Preparing 3D workspace…</span>
+    <span className={cn(microLabel, "text-muted-foreground")}><FrenchText text={"Preparing 3D workspace…"} /></span>
   </div>
 );
 
 const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?: boolean; onShellCapture?: (url: string) => void } = {}) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const activeProject = useActiveProject();
   const workspaceCamera = useMemo(() => activeProject && activeProject.view !== "plan" ? layoutCamera(activeProject.state.bounds, activeProject.view, activeProject.objects.map(o => o.position)) : undefined, [activeProject?.view, activeProject?.state.bounds]);
@@ -294,12 +298,12 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
     // Stop automatic retries; an explicit retry remounts only the renderer.
     try { preserveSceneBackup(STORAGE_KEY); } catch { /* composition remains in memory */ }
     setSceneFailed(true);
-    toast.error("The 3D view stopped. Your furniture layout is unchanged.");
+    toast.error(frenchCopy("The 3D view stopped. Your furniture layout is unchanged."));
   }, []);
   useEffect(() => {
     const notice = takeRecoveryNotice();
-    if (notice === "restored") toast.warning("A display error occurred — your last working room scene was restored.");
-    else if (notice === "reset") toast.warning("A display error occurred again — your scene was kept as is and reloaded.");
+    if (notice === "restored") toast.warning(frenchCopy("A display error occurred — your last working room scene was restored."));
+    else if (notice === "reset") toast.warning(frenchCopy("A display error occurred again — your scene was kept as is and reloaded."));
   }, []);
   const [searchParams, setSearchParams] = useSearchParams();
   const shellCaptureMode = captureOnly;
@@ -385,7 +389,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
     if (pathTrace && keepPhotorealGhost) {
       const frame = frameCaptureRef.current?.();
       if (frame) setPhotorealGhost(frame);
-      else toast.info("No settled photoreal frame yet — let the image refine before switching off.");
+      else toast.info(frenchCopy("No settled photoreal frame yet — let the image refine before switching off."));
     }
     setPtSamples(0);
     setPathTrace((value) => !value);
@@ -541,7 +545,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
         const { data, error } = await base().order("id").range(offset, offset + 499);
         if (cancelled) return;
         if (error) {
-          toast.error("The collection index could not be loaded.");
+          toast.error(frenchCopy("The collection index could not be loaded."));
           setLoadingProducts(false);
           return;
         }
@@ -566,7 +570,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       const pricing = new Map<string, number | null>();
       for (let start = 0; start < pickIds.length; start += 200) {
         const { data, error } = await supabase.from("trade_product_pricing").select("pick_id,trade_price_cents").in("pick_id", pickIds.slice(start, start + 200));
-        if (error) { toast.error("Some live catalogue prices could not be loaded."); break; }
+        if (error) { toast.error(frenchCopy("Some live catalogue prices could not be loaded.")); break; }
         for (const row of data ?? []) pricing.set(row.pick_id, row.trade_price_cents);
       }
       const priced = await Promise.all(hydrated.map(async product => ({
@@ -677,7 +681,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
         .eq("id", requestId)
         .maybeSingle();
       if (!data?.result_image_url) {
-        toast.error("That delivered visual is not available yet.");
+        toast.error(frenchCopy("That delivered visual is not available yet."));
         return;
       }
       setBackdrop(data.result_image_url);
@@ -727,7 +731,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
 
       if (!productIds.length) {
         setLoadingProject(false);
-        toast.message("No specified pieces found for this project yet — starting from a blank canvas.");
+        toast.message(frenchCopy("No specified pieces found for this project yet — starting from a blank canvas."));
         return;
       }
 
@@ -844,7 +848,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
   const { projectInventory } = useProjectInventory();
   const addObject = (product: PlaceableProduct, at?: [number, number]) => {
     if (photoMode && !photoCalibration?.locked) {
-      toast.error("Lock the ground plane before placing furniture.");
+      toast.error(frenchCopy("Lock the ground plane before placing furniture."));
       return;
     }
     if (objects.length >= MAX_OBJECTS) {
@@ -924,7 +928,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
 
   const applySpacingToScene = () => {
     if (objects.length < 2) {
-      toast.message("Add at least two pieces to respace the scene.");
+      toast.message(frenchCopy("Add at least two pieces to respace the scene."));
       return;
     }
     setObjects((current) => respaceObjects(current, spacing));
@@ -936,7 +940,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
   /** Cycles the selected piece through floor depth layers so rugs can slide beneath seating. */
   const cycleDepth = () => {
     if (!selectedId) {
-      toast.error("Select an object first.");
+      toast.error(frenchCopy("Select an object first."));
       return;
     }
     setObjects((current) => {
@@ -1020,7 +1024,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
   const uploadBackdrop = (file: File | null, matchPerspective = false) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Choose a JPEG, PNG, or WebP image.");
+      toast.error(frenchCopy("Choose a JPEG, PNG, or WebP image."));
       return;
     }
     setBackdrop(URL.createObjectURL(file));
@@ -1036,7 +1040,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
         if (matchPerspective) {
           setPhotoCalibration(defaultPhotoCalibration(img.width / img.height));
           setPathTrace(false);
-          toast.success("Room photo ready for perspective alignment.");
+          toast.success(frenchCopy("Room photo ready for perspective alignment."));
         }
         const MAX = 1920;
         const scale = Math.min(1, MAX / Math.max(img.width, img.height));
@@ -1060,7 +1064,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
     setBackdropDataUrl(null);
     setPhotoCalibration(null);
     sessionStorage.removeItem(STORAGE_KEY);
-    toast.success("Sandbox reset.");
+    toast.success(frenchCopy("Sandbox reset."));
   };
 
   // Clears any saved lighting file / room photo and returns to the generated
@@ -1071,7 +1075,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
     setPhotoCalibration(null);
     setBackdrop(null);
     setBackdropDataUrl(null);
-    toast.success("Industrial room restored.");
+    toast.success(frenchCopy("Industrial room restored."));
   };
 
   const backdropSrc = backdrop ?? backdropDataUrl;
@@ -1143,7 +1147,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
     const current = objectsRef.current.find(object => object.instanceId === snapshot.previous.instanceId);
     if (!current || current.id !== snapshot.replacementId || current.restoreKey !== snapshot.replacementKey) {
       toast.dismiss(snapshot.toastId);
-      toast.error("This piece has changed since the swap. Your current room is unchanged.");
+      toast.error(frenchCopy("This piece has changed since the swap. Your current room is unchanged."));
       return;
     }
     swapBusy.current = true;
@@ -1164,7 +1168,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       toast.dismiss(snapshot.toastId);
       toast.success(`${snapshot.previous.product_name} restored.`);
     } catch {
-      toast.error("The swap could not be undone. Your current room and Specsheet are unchanged.");
+      toast.error(frenchCopy("The swap could not be undone. Your current room and Specsheet are unchanged."));
     } finally {
       swapBusy.current = false;
       setSwappingId(null);
@@ -1203,13 +1207,13 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       setSwapSnapshot(snapshot);
       toast.custom(() => (
         <div className="flex w-full items-center gap-4 rounded-md border border-border bg-background px-4 py-3 text-foreground shadow-lg">
-          <span className="min-w-0 flex-1 text-sm">Swapped to {product.product_name}</span>
-          <Button variant="outline" size="sm" className="shrink-0 cursor-pointer" onClick={() => void undoSwap(snapshot)}><RotateCcw className="mr-1 h-3.5 w-3.5" />Undo Swap</Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 cursor-pointer" aria-label="Dismiss swap notification" onClick={() => toast.dismiss(snapshot.toastId)}><X className="h-3.5 w-3.5" /></Button>
+          <span className="min-w-0 flex-1 text-sm"><FrenchText text={"Swapped to "} />{product.product_name}</span>
+          <Button variant="outline" size="sm" className="shrink-0 cursor-pointer" onClick={() => void undoSwap(snapshot)}><RotateCcw className="mr-1 h-3.5 w-3.5" /><FrenchText text={"Undo Swap"} /></Button>
+          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 cursor-pointer" aria-label={frenchCopy("Dismiss swap notification")} onClick={() => toast.dismiss(snapshot.toastId)}><X className="h-3.5 w-3.5" /></Button>
         </div>
       ), { id: snapshot.toastId, duration: SWAP_UNDO_DURATION_MS, position: "bottom-left" });
     } catch {
-      toast.error("The alternative could not be applied. Your room and Specsheet are unchanged.");
+      toast.error(frenchCopy("The alternative could not be applied. Your room and Specsheet are unchanged."));
     } finally {
       swapBusy.current = false;
       setSwappingId(null);
@@ -1233,7 +1237,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       // provider restores the saved project instead of blanking the room.
       setHandoffStatus("idle");
       setSearchParams(withoutVisualiserHandoff, { replace: true });
-      toast.message("That room transfer has expired. Opening your saved room instead.");
+      toast.message(frenchCopy("That room transfer has expired. Opening your saved room instead."));
       window.__lovableEvents?.track?.("project.studio_loading", { phase: "handoff", status: "error", duration_ms: performance.now() - handoffStarted, piece_count: 0 });
       return;
     }
@@ -1287,7 +1291,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       const blob = await (await fetch(image)).blob();
       const url = await uploadPrivateTradeAsset(`axonometric-sources/${user.id}/sandbox-shell-${crypto.randomUUID()}.png`, blob, "image/png");
       onShellCapture(url);
-    } catch { toast.error("The empty room couldn’t be captured. Wait for the room to finish loading and retry."); }
+    } catch { toast.error(frenchCopy("The empty room couldn’t be captured. Wait for the room to finish loading and retry.")); }
     finally { setExporting(false); }
   };
   const downloadPresentationMockup = async () => {
@@ -1313,9 +1317,9 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
     try {
       const frame = !pathTrace && captureHandle.current ? captureHandle.current.captureOpaqueFrame(MOCKUP_BACKGROUND) : captureCanvasPng(canvas);
       downloadDataUrl(frame, mockupFilename());
-      toast.success("Mockup exported.");
+      toast.success(frenchCopy("Mockup exported."));
     } catch {
-      toast.error("Could not export the mockup.");
+      toast.error(frenchCopy("Could not export the mockup."));
     }
     if (prep.hideGrid) setShowGrid(true);
     if (prep.clearSelection) setSelectedId(hadSelection);
@@ -1361,7 +1365,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       )}
       {pathTrace && checkpointStatus && (
         <div role="status" aria-live="polite" data-checkpoint-status className="pointer-events-none absolute bottom-24 left-3 z-30 rounded-sm border border-border bg-background/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-normal text-foreground/80 backdrop-blur-sm">
-          {restoredInfo && <div>Restored after refresh · {restoredInfo.samples} SPP · from checkpoint {new Date(restoredInfo.savedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>}
+          {restoredInfo && <div><FrenchText text={"Restored after refresh · "} />{restoredInfo.samples} <FrenchText text={" SPP · from checkpoint "} />{new Date(restoredInfo.savedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>}
           {checkpointStatus.kind !== "restored" && <div className={restoredInfo ? "text-muted-foreground" : undefined}>{checkpointStatusText(checkpointStatus)}</div>}
         </div>
       )}
@@ -1382,36 +1386,36 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
           const item = projectInventory.find((entry) => entry.instanceId === key);
           if (item) {
             if (photoMode && photoCalibration) {
-              if (!photoCalibration.locked) { toast.error("Lock the ground plane before placing furniture."); return; }
+              if (!photoCalibration.locked) { toast.error(frenchCopy("Lock the ground plane before placing furniture.")); return; }
               const rect = event.currentTarget.getBoundingClientRect();
               const at = photoFloorPoint([(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height], photoCalibration, activeProject?.state.bounds ?? DEFAULT_LAYOUT_BOUNDS);
-              if (!at) { toast.error("Drop the piece inside the calibrated floor."); return; }
+              if (!at) { toast.error(frenchCopy("Drop the piece inside the calibrated floor.")); return; }
               addObject(inventoryItemToPlaceable(item), at);
             } else placeInventoryAsset(item);
           }
         }}
       >
-        {!initialRoomReady && !sceneFailed && handoffStatus !== "error" && handoffStatus !== "missing" && <div role="status" data-room-loading className="pointer-events-none absolute inset-x-4 bottom-6 z-50 flex justify-center"><div className="flex w-full max-w-xs flex-col gap-3 border border-border bg-background/95 px-4 py-3 text-left shadow-sm"><span className="text-xs text-muted-foreground">{handoffStatus === "loading" ? "Loading the selected board’s pieces and hotspots…" : "The Anchor loads first; measured outlines show the remaining pieces."}</span>
+        {!initialRoomReady && !sceneFailed && handoffStatus !== "error" && handoffStatus !== "missing" && <div role="status" data-room-loading className="pointer-events-none absolute inset-x-4 bottom-6 z-50 flex justify-center"><div className="flex w-full max-w-xs flex-col gap-3 border border-border bg-background/95 px-4 py-3 text-left shadow-sm"><span className="text-xs text-muted-foreground">{handoffStatus === "loading" ? frenchCopy("Loading the selected board’s pieces and hotspots…") : frenchCopy("The Anchor loads first; measured outlines show the remaining pieces.")}</span>
           {handoffStatus !== "loading" && furnitureProgress && furnitureProgress.total > 0 && <div data-furniture-loading-progress className="flex flex-col gap-2" aria-live="polite" aria-atomic="true">
-            <p className="text-sm text-foreground">{furnitureProgress.remaining > 0 ? furnitureProgress.group === 1 ? "Loading the Anchor" : `Loading group ${furnitureProgress.group} of ${furnitureProgress.groups}` : "All 3D pieces loaded · Finishing room…"}</p>
-            <progress aria-label="3D pieces loaded" max={furnitureProgress.total} value={furnitureProgress.loaded} className="h-1.5 w-full overflow-hidden rounded-none [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-foreground [&::-moz-progress-bar]:bg-foreground" />
-            <p className="text-xs text-muted-foreground">{furnitureProgress.loaded} of {furnitureProgress.total} loaded · {furnitureProgress.remaining} remaining</p>
+            <p className="text-sm text-foreground">{furnitureProgress.remaining > 0 ? furnitureProgress.group === 1 ? frenchCopy("Loading the Anchor") : frenchTemplate("Loading group __MA_VALUE_0__ of __MA_VALUE_1__", [furnitureProgress.group, furnitureProgress.groups]) : frenchCopy("All 3D pieces loaded · Finishing room…")}</p>
+            <progress aria-label={frenchCopy("3D pieces loaded")} max={furnitureProgress.total} value={furnitureProgress.loaded} className="h-1.5 w-full overflow-hidden rounded-none [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-foreground [&::-moz-progress-bar]:bg-foreground" />
+            <p className="text-xs text-muted-foreground">{furnitureProgress.loaded} <FrenchText text={" of "} />{furnitureProgress.total} <FrenchText text={" loaded · "} />{furnitureProgress.remaining} <FrenchText text={" remaining"} /></p>
           </div>}
         </div></div>}
         {(handoffStatus === "error" || handoffStatus === "missing") && <div role="alert" data-visualiser-hotspot-obstacle className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-          <h2 className="font-display text-xl text-foreground">Selected board couldn’t load</h2>
-          <p className="max-w-md text-sm text-muted-foreground">{handoffStatus === "missing" ? "The saved room transfer is unavailable. Reopen the selected board in Project Studio and send it again." : "The selected board’s furniture details couldn’t load. Your saved pieces are unchanged."}</p>
-          {handoffStatus === "error" && <Button variant="outline" className="cursor-pointer" onClick={() => { curatedHandoffDone.current = false; setHandoffStatus("loading"); setHandoffVersion(value => value + 1); }}>Retry selected board</Button>}
-          {searchParams.get("project") && <Button variant="outline" className="cursor-pointer" onClick={() => navigateTo(`/trade/projects/${encodeURIComponent(searchParams.get("project") || "")}/studio${searchParams.get("board") ? `?board=${encodeURIComponent(searchParams.get("board") || "")}` : ""}`)}>Back to Project Studio</Button>}
+          <h2 className="font-display text-xl text-foreground"><FrenchText text={"Selected board couldn’t load"} /></h2>
+          <p className="max-w-md text-sm text-muted-foreground">{handoffStatus === "missing" ? frenchCopy("The saved room transfer is unavailable. Reopen the selected board in Project Studio and send it again.") : frenchCopy("The selected board’s furniture details couldn’t load. Your saved pieces are unchanged.")}</p>
+          {handoffStatus === "error" && <Button variant="outline" className="cursor-pointer" onClick={() => { curatedHandoffDone.current = false; setHandoffStatus("loading"); setHandoffVersion(value => value + 1); }}><FrenchText text={"Retry selected board"} /></Button>}
+          {searchParams.get("project") && <Button variant="outline" className="cursor-pointer" onClick={() => navigateTo(`/trade/projects/${encodeURIComponent(searchParams.get("project") || "")}/studio${searchParams.get("board") ? `?board=${encodeURIComponent(searchParams.get("board") || "")}` : ""}`)}><FrenchText text={"Back to Project Studio"} /></Button>}
         </div>}
         {!shellCaptureMode && showHotspots && !exporting && (initialRoomReady || hotspotStatus === "error") && !sceneFailed && handoffStatus !== "loading" && handoffStatus !== "error" && handoffStatus !== "missing" && (objects.length === 0 || hotspotStatus !== "ready") && <div role={hotspotStatus === "error" ? "alert" : "status"} data-visualiser-hotspot-obstacle className="absolute inset-x-4 bottom-24 z-30 mx-auto flex max-w-md flex-col items-center gap-3 border border-border bg-background/95 px-4 py-3 text-center shadow-sm">
-          <p className="text-sm text-muted-foreground">{objects.length === 0 ? "No pieces in this room — no furniture hotspots to display." : hotspotStatus === "error" ? "Furniture hotspots couldn’t load. Your room and saved pieces are unchanged." : `Loading ${objects.length} furniture hotspots…`}</p>
-          {hotspotStatus === "error" && objects.length > 0 && <Button variant="outline" className="cursor-pointer" onClick={() => { setHotspotStatus("loading"); setHotspotEpoch(value => value + 1); }}>Retry hotspots</Button>}
+          <p className="text-sm text-muted-foreground">{objects.length === 0 ? frenchCopy("No pieces in this room — no furniture hotspots to display.") : hotspotStatus === "error" ? frenchCopy("Furniture hotspots couldn’t load. Your room and saved pieces are unchanged.") : frenchTemplate("Loading __MA_VALUE_0__ furniture hotspots…", [objects.length])}</p>
+          {hotspotStatus === "error" && objects.length > 0 && <Button variant="outline" className="cursor-pointer" onClick={() => { setHotspotStatus("loading"); setHotspotEpoch(value => value + 1); }}><FrenchText text={"Retry hotspots"} /></Button>}
         </div>}
-        {contextState === "restoring" && !sceneFailed && <div role="status" className="absolute inset-0 z-20 flex items-center justify-center bg-background/90 text-sm text-muted-foreground">Restoring the 3D view… Your furniture layout is unchanged.</div>}
+        {contextState === "restoring" && !sceneFailed && <div role="status" className="absolute inset-0 z-20 flex items-center justify-center bg-background/90 text-sm text-muted-foreground"><FrenchText text={"Restoring the 3D view… Your furniture layout is unchanged."} /></div>}
         {(sceneFailed || contextState === "failed") && <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/90">
-          <p className="text-sm text-muted-foreground">The 3D view stopped. Your furniture layout is unchanged.</p>
-          <Button variant="outline" onClick={() => { setSceneFailed(false); setContextState("ready"); setCanvasEpoch((n) => n + 1); }}>Retry 3D view</Button>
+          <p className="text-sm text-muted-foreground"><FrenchText text={"The 3D view stopped. Your furniture layout is unchanged."} /></p>
+          <Button variant="outline" onClick={() => { setSceneFailed(false); setContextState("ready"); setCanvasEpoch((n) => n + 1); }}><FrenchText text={"Retry 3D view"} /></Button>
         </div>}
         <SceneErrorBoundary key={canvasEpoch} onError={handleSceneCrash}>
         <Suspense fallback={<CanvasLoader />}>
@@ -1450,7 +1454,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
             onRenderCheckpoint={(event) => {
               setCheckpointStatus(event);
               if (event.kind === "restored") toast.success(`Photoreal progress restored · ${event.samples} SPP`);
-              else if (event.kind === "unavailable") toast.warning("Render checkpoints unavailable. Keep this page open to retain progress.");
+              else if (event.kind === "unavailable") toast.warning(frenchCopy("Render checkpoints unavailable. Keep this page open to retain progress."));
             }}
             frameCaptureRef={keepPhotorealGhost ? frameCaptureRef : undefined}
             onPathTraceSamples={setPtSamples}
@@ -1495,17 +1499,16 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
       {/* Header */}
       <div className="visualiser-canvas-heading pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between px-4 pt-4">
         <div>
-          <h1 className="font-serif text-2xl text-foreground">{activeProject?.view === "axonometric" ? "3D Isometric View" : "Visualiser Sandbox"}</h1>
+          <h1 className="font-serif text-2xl text-foreground">{activeProject?.view === "axonometric" ? frenchCopy("3D Isometric View") : frenchCopy("Visualiser Sandbox")}</h1>
           <p className={cn(microLabel, "mt-2 text-muted-foreground")}>
-            {projectName ? `${projectName} // ` : ""}3D Spatial Composition // {objects.length} / {MAX_OBJECTS} Objects
-            {loadingProject ? " // Loading specification…" : ""}
+            {projectName ? `${projectName} // ` : ""}<FrenchText text={"3D Spatial Composition // "} />{objects.length} / {MAX_OBJECTS} <FrenchText text={" Objects"} />{loadingProject ? frenchCopy(" // Loading specification…") : ""}
           </p>
         </div>
-        <div className="pointer-events-auto flex flex-wrap justify-end gap-2">{shellCaptureMode ? <Button variant="outline" onClick={captureEmptyShell} disabled={exporting || !initialRoomReady || sceneFailed || contextState !== "ready"}>{exporting ? <Loader2 className="animate-spin" /> : <ImageUp />}Use Empty Sandbox View</Button> : <VisualiserClientShare objects={objects} projectId={projectId} projectName={projectName} room={() => ({ objects, depthOfField, dofStrength, dofFocusSelected, backdropDataUrl: backdropSrc, environmentSource, advancedRendering, floorFinish, showRearWall, wallHeight, ceilingHeight, ceilingThickness, ceilingOpening, floorGlare, wallColor, wallFinish, wallCustomHex, wallFinishIntensity, featureWallFinish: featureWallFinishKey, rugColor: rugColorKey, rugBorderColor: rugBorderColorKey, rugBorderThicknessMm, rugBorderTwistMm, rugBorderRoughness, rugWeave: rugWeaveKey, rugPile, rugWidth, rugDepth, rugOffsetX, rugOffsetZ, rugRotation, showRug, backdropColor, backdropBrightness })} />}</div>
+        <div className="pointer-events-auto flex flex-wrap justify-end gap-2">{shellCaptureMode ? <Button variant="outline" onClick={captureEmptyShell} disabled={exporting || !initialRoomReady || sceneFailed || contextState !== "ready"}>{exporting ? <Loader2 className="animate-spin" /> : <ImageUp />}<FrenchText text={"Use Empty Sandbox View"} /></Button> : <VisualiserClientShare objects={objects} projectId={projectId} projectName={projectName} room={() => ({ objects, depthOfField, dofStrength, dofFocusSelected, backdropDataUrl: backdropSrc, environmentSource, advancedRendering, floorFinish, showRearWall, wallHeight, ceilingHeight, ceilingThickness, ceilingOpening, floorGlare, wallColor, wallFinish, wallCustomHex, wallFinishIntensity, featureWallFinish: featureWallFinishKey, rugColor: rugColorKey, rugBorderColor: rugBorderColorKey, rugBorderThicknessMm, rugBorderTwistMm, rugBorderRoughness, rugWeave: rugWeaveKey, rugPile, rugWidth, rugDepth, rugOffsetX, rugOffsetZ, rugRotation, showRug, backdropColor, backdropBrightness })} />}</div>
       </div>
 
       {/* Inspector sidebar — reads the shared selection context */}
-      {!shellCaptureMode && <VisualiserInspector sidebarActions={(!activeProject || activeProject.view === "sandbox") && <><input ref={roomPhotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Empty room photo" onChange={e => { uploadBackdrop(e.target.files?.[0] ?? null, true); e.target.value = ""; }} /><Button variant="outline" size="sm" className="w-full gap-2" onClick={() => roomPhotoRef.current?.click()}><ImageUp className="h-4 w-4" />Upload Empty Room Photo</Button></>} onToggleLock={togglePositionLock} onFindAlternatives={openAlternatives} onRemove={removeObject} onScale={scaleObject} onRestore={restoreObject} nearestClearance={selectedClearance}>
+      {!shellCaptureMode && <VisualiserInspector sidebarActions={(!activeProject || activeProject.view === "sandbox") && <><input ref={roomPhotoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label={frenchCopy("Empty room photo")} onChange={e => { uploadBackdrop(e.target.files?.[0] ?? null, true); e.target.value = ""; }} /><Button variant="outline" size="sm" className="w-full gap-2" onClick={() => roomPhotoRef.current?.click()}><ImageUp className="h-4 w-4" /><FrenchText text={"Upload Empty Room Photo"} /></Button></>} onToggleLock={togglePositionLock} onFindAlternatives={openAlternatives} onRemove={removeObject} onScale={scaleObject} onRestore={restoreObject} nearestClearance={selectedClearance}>
         {selected && (<>
           <FinishComparison
             key={`${selected.instanceId}:${effectiveTarget}`}
@@ -1534,10 +1537,10 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
               /></Suspense>
             </div>}
           />
-          {activeProject && activeProject.view !== "plan" && <div className="mt-3 grid grid-cols-2 gap-2">{(["x", "y", "rotation"] as const).map(axis => <label key={axis} className="text-xs text-muted-foreground">{axis === "rotation" ? "Rotation (°)" : `${axis === "x" ? "X" : "Y"} (m)`}<input aria-label={`Layout ${axis}`} type="number" step={axis === "rotation" ? 5 : 0.1} disabled={selected.positionLocked} value={axis === "rotation" ? Math.round(selected.rotation[1] * 180 / Math.PI) : Math.round(selected.position[axis === "x" ? 0 : 2] * 100) / 100} className="mt-1 w-full rounded-sm border border-border bg-background px-2 py-1 text-foreground" onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) setObjects(current => patchLayoutItem(current, selected.instanceId, { [axis]: axis === "rotation" ? value * Math.PI / 180 : value }, activeProject.state.bounds)); }} /></label>)}</div>}
-          <Button variant="ghost" size="sm" onClick={togglePositionLock} aria-pressed={Boolean(selected.positionLocked)} aria-label="Lock object position" className="mt-3 h-8 gap-2 px-0 text-[10px] uppercase text-muted-foreground">
+          {activeProject && activeProject.view !== "plan" && <div className="mt-3 grid grid-cols-2 gap-2">{(["x", "y", "rotation"] as const).map(axis => <label key={axis} className="text-xs text-muted-foreground">{axis === "rotation" ? frenchCopy("Rotation (°)") : `${axis === "x" ? "X" : "Y"} (m)`}<input aria-label={frenchTemplate("Layout __MA_VALUE_0__", [axis])} type="number" step={axis === "rotation" ? 5 : 0.1} disabled={selected.positionLocked} value={axis === "rotation" ? Math.round(selected.rotation[1] * 180 / Math.PI) : Math.round(selected.position[axis === "x" ? 0 : 2] * 100) / 100} className="mt-1 w-full rounded-sm border border-border bg-background px-2 py-1 text-foreground" onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) setObjects(current => patchLayoutItem(current, selected.instanceId, { [axis]: axis === "rotation" ? value * Math.PI / 180 : value }, activeProject.state.bounds)); }} /></label>)}</div>}
+          <Button variant="ghost" size="sm" onClick={togglePositionLock} aria-pressed={Boolean(selected.positionLocked)} aria-label={frenchCopy("Lock object position")} className="mt-3 h-8 gap-2 px-0 text-[10px] uppercase text-muted-foreground">
             {selected.positionLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
-            {selected.positionLocked ? "Position locked" : "Lock position"}
+            {selected.positionLocked ? frenchCopy("Position locked") : frenchCopy("Lock position")}
           </Button>
           <Suspense fallback={null}>
             <PieceAngleControls
@@ -1556,7 +1559,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
 
           {isBondStreetStool(selected.id) ? (
             <div className="mt-5 border-t border-foreground/10 pt-4">
-              <p className={cn(microLabel, "text-muted-foreground")}>Base Finish</p>
+              <p className={cn(microLabel, "text-muted-foreground")}><FrenchText text={"Base Finish"} /></p>
               <div className="mt-3 flex flex-wrap gap-4">
                 {BOND_STREET_BASE_FINISHES.map((material) => (
                   <button
@@ -1581,9 +1584,9 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
               </p>
 
               <div className="mt-5 flex items-center justify-between gap-3">
-                <p className={cn(microLabel, "text-muted-foreground")}>Upholstery</p>
+                <p className={cn(microLabel, "text-muted-foreground")}><FrenchText text={"Upholstery"} /></p>
                 {selected.upholsteryMaterial && (
-                  <button className={cn(microLabel, "text-muted-foreground hover:text-foreground")} onClick={() => applyBondStreetFinish("upholstery", null)}>Clear</button>
+                  <button className={cn(microLabel, "text-muted-foreground hover:text-foreground")} onClick={() => applyBondStreetFinish("upholstery", null)}><FrenchText text={"Clear"} /></button>
                 )}
               </div>
               <div className="mt-3 flex gap-4">
@@ -1594,17 +1597,17 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                   </button>
                 ))}
               </div>
-              <p className={cn(microLabel, "mt-3 text-foreground")}>{selected.upholsteryMaterial?.name ?? "Neutral Matte · No Pattern"}</p>
+              <p className={cn(microLabel, "mt-3 text-foreground")}>{selected.upholsteryMaterial?.name ?? frenchCopy("Neutral Matte · No Pattern")}</p>
             </div>
           ) : (
           <div className="mt-5 border-t border-foreground/10 pt-4">
             <div className="flex items-center justify-between gap-3">
-              <p className={cn(microLabel, "text-muted-foreground")}>Material / Finish</p>
+              <p className={cn(microLabel, "text-muted-foreground")}><FrenchText text={"Material / Finish"} /></p>
               {hasAnyFinish(selected) && (
-                <Button variant="ghost" size="sm" className={cn(microLabel, "h-auto px-0 py-1 text-muted-foreground hover:text-foreground")} onClick={clearFinishes}>Clear</Button>
+                <Button variant="ghost" size="sm" className={cn(microLabel, "h-auto px-0 py-1 text-muted-foreground hover:text-foreground")} onClick={clearFinishes}><FrenchText text={"Clear"} /></Button>
               )}
             </div>
-            <div role="tablist" aria-label="Finish part" className="mt-3 flex flex-row items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none pb-2">
+            <div role="tablist" aria-label={frenchCopy("Finish part")} className="mt-3 flex flex-row items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none pb-2">
               {availableTargets.map((value) => (
                 <Button variant="ghost" size="sm"
                   key={value}
@@ -1621,33 +1624,33 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
             <input
               value={materialSearch}
               onChange={(event) => setMaterialSearch(event.target.value)}
-              placeholder="Search finishes"
-              aria-label="Search finishes"
+              placeholder={frenchCopy("Search finishes")}
+              aria-label={frenchCopy("Search finishes")}
               className="mt-3 w-full border-b border-foreground/10 bg-transparent pb-2 text-xs outline-hidden placeholder:text-muted-foreground"
             />
             {catalogFinishCategories.length > 0 && (
-              <div role="tablist" aria-label="Catalogue finish category" data-testid="catalog-finish-tabs" className="mt-3 flex flex-row items-center gap-3 overflow-x-auto whitespace-nowrap scrollbar-none pb-1">
+              <div role="tablist" aria-label={frenchCopy("Catalogue finish category")} data-testid="catalog-finish-tabs" className="mt-3 flex flex-row items-center gap-3 overflow-x-auto whitespace-nowrap scrollbar-none pb-1">
                 {["all", ...catalogFinishCategories].map((category) => (
                   <Button variant="ghost" size="sm" key={category} role="tab" aria-selected={finishCategory === category}
                     onClick={() => setFinishCategory(category)}
                     className={cn(microLabel, "h-auto shrink-0 px-0 py-1", finishCategory === category ? "text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground")}>
-                    {category === "all" ? `All catalogue (${linkedMaterials?.length ?? 0})` : category}
+                    {category === "all" ? frenchTemplate("All catalogue (__MA_VALUE_0__)", [linkedMaterials?.length ?? 0]) : category}
                   </Button>
                 ))}
               </div>
             )}
             <div data-testid="finish-swatches" className="mt-3 flex max-h-32 gap-3 overflow-x-auto pb-2">
               {filteredMaterials.slice(0, 24).map((material) => (
-                <Button variant="ghost" key={material.id} aria-label={`Apply ${material.name} to ${targetLabel(effectiveTarget, partGroupLabels)}`} onClick={() => applyMaterial(material)} onPointerEnter={() => setPreviewMaterial(material)} onPointerLeave={() => setPreviewMaterial(null)} onFocus={() => setPreviewMaterial(material)} onBlur={() => setPreviewMaterial(null)} className="h-auto w-16 shrink-0 flex-col items-center gap-0 px-0 py-1 text-center" title={`${material.brand_name} — ${material.name}${material.category ? ` · ${material.category}` : ""}`}>
+                <Button variant="ghost" key={material.id} aria-label={frenchTemplate("Apply __MA_VALUE_0__ to __MA_VALUE_1__", [material.name, targetLabel(effectiveTarget, partGroupLabels)])} onClick={() => applyMaterial(material)} onPointerEnter={() => setPreviewMaterial(material)} onPointerLeave={() => setPreviewMaterial(null)} onFocus={() => setPreviewMaterial(material)} onBlur={() => setPreviewMaterial(null)} className="h-auto w-16 shrink-0 flex-col items-center gap-0 px-0 py-1 text-center" title={`${material.brand_name} — ${material.name}${material.category ? ` · ${material.category}` : ""}`}>
                   {material.image_url
                     ? <img src={material.image_url} alt="" className={cn("h-10 w-10 rounded-full border border-foreground/10 object-cover", targetMaterial?.id === material.id && "ring-1 ring-foreground ring-offset-2")} />
                     : <span aria-hidden className={cn("block h-10 w-10 rounded-full border border-foreground/10", targetMaterial?.id === material.id && "ring-1 ring-foreground ring-offset-2")} style={{ backgroundColor: material.color ?? "var(--muted)" }} />}
                   <span className="mt-1 block w-full truncate font-mono text-[8px] uppercase tracking-[0.15em] text-foreground">{material.name}</span>
-                  <span className="block w-full truncate font-mono text-[7px] uppercase tracking-[0.15em] text-muted-foreground">{material.material_type || material.category || "Finish"}</span>
+                  <span className="block w-full truncate font-mono text-[7px] uppercase tracking-[0.15em] text-muted-foreground">{material.material_type || material.category || frenchCopy("Finish")}</span>
                 </Button>
               ))}
             </div>
-            <p data-testid="active-finish" aria-live="polite" className={cn(microLabel, "mt-1 truncate text-foreground")}>{previewMaterial ? `Previewing ${previewMaterial.name} — click to apply` : null}{!previewMaterial && (targetMaterial?.name ?? (effectiveTarget !== "all" && effectiveTarget !== "upholstery" && effectiveTarget !== "backrest" ? selected.material?.name : null) ?? "No finish applied")}</p>
+            <p data-testid="active-finish" aria-live="polite" className={cn(microLabel, "mt-1 truncate text-foreground")}>{previewMaterial ? frenchTemplate("Previewing __MA_VALUE_0__ — click to apply", [previewMaterial.name]) : null}{!previewMaterial && (targetMaterial?.name ?? (effectiveTarget !== "all" && effectiveTarget !== "upholstery" && effectiveTarget !== "backrest" ? selected.material?.name : null) ?? frenchCopy("No finish applied"))}</p>
             <FinishPresets
               object={selected}
               onRestore={(preset) => {
@@ -1669,25 +1672,25 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
         <CatalogDrawer products={products} loading={loadingProducts} onAdd={addObject} onClose={() => setTrayOpen(false)} />
       )}
 
-      <div data-testid="visualiser-toolbar" role="toolbar" aria-label="Visualiser controls" className="visualiser-floating-tools">
-        <section className="visualiser-palette visualiser-build-palette" aria-label="Build & surfaces">
+      <div data-testid="visualiser-toolbar" role="toolbar" aria-label={frenchCopy("Visualiser controls")} className="visualiser-floating-tools">
+        <section className="visualiser-palette visualiser-build-palette" aria-label={frenchCopy("Build & surfaces")}>
           <div className="visualiser-build-row">
-            <Button variant="studio-primary" className={cn(toolbarButton, "visualiser-primary-control")} onClick={() => setTrayOpen(value => !value)} aria-expanded={trayOpen}><Plus className="h-4 w-4" />Add 3D Object</Button>
+            <Button variant="studio-primary" className={cn(toolbarButton, "visualiser-primary-control")} onClick={() => setTrayOpen(value => !value)} aria-expanded={trayOpen}><Plus className="h-4 w-4" /><FrenchText text={"Add 3D Object"} /></Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className={toolbarButton} aria-label="Room surfaces">
-                  <Box className="mr-2 h-3.5 w-3.5" /> Floor: {floorFinish === "oak-chevron" ? "Oak Chevron" : floorFinish === "micro-cement" ? "Micro-Cement" : "Backdrop"}
+                <Button variant="ghost" className={toolbarButton} aria-label={frenchCopy("Room surfaces")}>
+                  <Box className="mr-2 h-3.5 w-3.5" /> <FrenchText text={" Floor: "} />{floorFinish === "oak-chevron" ? frenchCopy("Oak Chevron") : floorFinish === "micro-cement" ? frenchCopy("Micro-Cement") : frenchCopy("Backdrop")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" side="top" className="max-h-[70vh] overflow-y-auto">
-                <DropdownMenuLabel>Studio backdrop</DropdownMenuLabel>
+                <DropdownMenuLabel><FrenchText text={"Studio backdrop"} /></DropdownMenuLabel>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {BACKDROP_SWATCHES.map((c) => (
                       <button
                         key={c.hex}
                         type="button"
-                        aria-label={`Backdrop ${c.label}`}
+                        aria-label={frenchTemplate("Backdrop __MA_VALUE_0__", [c.label])}
                         title={c.label}
                         disabled={Boolean(backdropSrc)}
                         onClick={() => setBackdropColor(c.hex)}
@@ -1697,8 +1700,8 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     ))}
                     <input
                       type="color"
-                      aria-label="Custom backdrop colour"
-                      title="Custom backdrop colour"
+                      aria-label={frenchCopy("Custom backdrop colour")}
+                      title={frenchCopy("Custom backdrop colour")}
                       disabled={Boolean(backdropSrc)}
                       value={backdropColor ?? "#ffffff"}
                       onChange={(e) => setBackdropColor(normalizeHexColor(e.target.value) ?? backdropColor)}
@@ -1706,7 +1709,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     />
                   </div>
                   <div className="mb-1 mt-2 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Backdrop Brightness</span>
+                    <span><FrenchText text={"Backdrop Brightness"} /></span>
                     <span>{backdropBrightness}%</span>
                   </div>
                   <input
@@ -1717,23 +1720,23 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     value={backdropBrightness}
                     disabled={Boolean(backdropSrc)}
                     onChange={(e) => setBackdropBrightness(clampBackdropBrightness(Number(e.target.value)))}
-                    aria-label="Backdrop brightness"
+                    aria-label={frenchCopy("Backdrop brightness")}
                     className="w-full accent-primary"
                   />
-                  <p className="mt-1 text-[10px] text-muted-foreground">50% = the colour as chosen; lower darkens, higher lightens.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"50% = the colour as chosen; lower darkens, higher lightens."} /></p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Floor finish</DropdownMenuLabel>
+                <DropdownMenuLabel><FrenchText text={"Floor finish"} /></DropdownMenuLabel>
                 <DropdownMenuRadioGroup value={floorFinish} onValueChange={(value) => setFloorFinish(roomFloorFinish(value))}>
-                  <DropdownMenuRadioItem value="oak-chevron">Light Oak Chevron</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="micro-cement">Premium Micro-Cement</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="none">No Floor / Backdrop</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="oak-chevron"><FrenchText text={"Light Oak Chevron"} /></DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="micro-cement"><FrenchText text={"Premium Micro-Cement"} /></DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="none"><FrenchText text={"No Floor / Backdrop"} /></DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked={showRearWall} onCheckedChange={setShowRearWall}>Plaster Rear Wall</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={showRearWall} onCheckedChange={setShowRearWall}><FrenchText text={"Plaster Rear Wall"} /></DropdownMenuCheckboxItem>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Wall Height</span>
+                    <span><FrenchText text={"Wall Height"} /></span>
                     <span>{Math.round((WALL_FULL_HEIGHT_M * wallHeight) / 100 * 10) / 10} m</span>
                   </div>
                   <input
@@ -1743,32 +1746,32 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     step={5}
                     value={wallHeight}
                     onChange={(e) => setWallHeight(clampWallHeight(Number(e.target.value)))}
-                    aria-label="Wall height"
+                    aria-label={frenchCopy("Wall height")}
                     className="w-full accent-primary"
                   />
-                  <p className="mt-1 text-[10px] text-muted-foreground">Lower the wall to frame the furniture display; 100% is the full-height cyclorama.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"Lower the wall to frame the furniture display; 100% is the full-height cyclorama."} /></p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Recessed ceiling</DropdownMenuLabel>
+                <DropdownMenuLabel><FrenchText text={"Recessed ceiling"} /></DropdownMenuLabel>
                 <div className="space-y-3 px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div>
                     <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                      <span>Frame height</span><span>{ceilingHeight === null ? "Auto · " : ""}{(ceilingHeight ?? WALL_FULL_HEIGHT_M * wallHeight / 100 - 0.25).toFixed(2)} m</span>
+                      <span><FrenchText text={"Frame height"} /></span><span>{ceilingHeight === null ? frenchCopy("Auto · ") : ""}{(ceilingHeight ?? WALL_FULL_HEIGHT_M * wallHeight / 100 - 0.25).toFixed(2)} m</span>
                     </div>
-                    <input type="range" {...CEILING_CONTROLS.height} value={ceilingHeight ?? WALL_FULL_HEIGHT_M * wallHeight / 100 - 0.25} disabled={!showRearWall || Boolean(backdrop || backdropDataUrl)} onChange={(e) => setCeilingHeight(clampCeilingHeight(Number(e.target.value)))} aria-label="Ceiling frame height" className="w-full accent-primary" />
-                    <Button variant="ghost" size="sm" disabled={ceilingHeight === null} onClick={() => setCeilingHeight(null)} className="h-6 px-0 text-[10px]"><RotateCcw className="mr-1 h-3 w-3" />Follow wall height</Button>
+                    <input type="range" {...CEILING_CONTROLS.height} value={ceilingHeight ?? WALL_FULL_HEIGHT_M * wallHeight / 100 - 0.25} disabled={!showRearWall || Boolean(backdrop || backdropDataUrl)} onChange={(e) => setCeilingHeight(clampCeilingHeight(Number(e.target.value)))} aria-label={frenchCopy("Ceiling frame height")} className="w-full accent-primary" />
+                    <Button variant="ghost" size="sm" disabled={ceilingHeight === null} onClick={() => setCeilingHeight(null)} className="h-6 px-0 text-[10px]"><RotateCcw className="mr-1 h-3 w-3" /><FrenchText text={"Follow wall height"} /></Button>
                   </div>
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><span>Frame thickness</span><span>{Math.round(ceilingThickness * 100)} cm</span></div>
-                    <input type="range" min={CEILING_CONTROLS.thickness.min} max={CEILING_CONTROLS.thickness.max} step={CEILING_CONTROLS.thickness.step} value={ceilingThickness} disabled={!showRearWall || Boolean(backdrop || backdropDataUrl)} onChange={(e) => setCeilingThickness(clampCeilingThickness(Number(e.target.value)))} aria-label="Ceiling frame thickness" className="w-full accent-primary" />
+                    <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><span><FrenchText text={"Frame thickness"} /></span><span>{Math.round(ceilingThickness * 100)} <FrenchText text={" cm"} /></span></div>
+                    <input type="range" min={CEILING_CONTROLS.thickness.min} max={CEILING_CONTROLS.thickness.max} step={CEILING_CONTROLS.thickness.step} value={ceilingThickness} disabled={!showRearWall || Boolean(backdrop || backdropDataUrl)} onChange={(e) => setCeilingThickness(clampCeilingThickness(Number(e.target.value)))} aria-label={frenchCopy("Ceiling frame thickness")} className="w-full accent-primary" />
                   </div>
                   <div>
-                    <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><span>Opening size</span><span>{ceilingOpening}%</span></div>
-                    <input type="range" min={CEILING_CONTROLS.opening.min} max={CEILING_CONTROLS.opening.max} step={CEILING_CONTROLS.opening.step} value={ceilingOpening} disabled={!showRearWall || Boolean(backdrop || backdropDataUrl)} onChange={(e) => setCeilingOpening(clampCeilingOpening(Number(e.target.value)))} aria-label="Ceiling opening size" className="w-full accent-primary" />
+                    <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><span><FrenchText text={"Opening size"} /></span><span>{ceilingOpening}%</span></div>
+                    <input type="range" min={CEILING_CONTROLS.opening.min} max={CEILING_CONTROLS.opening.max} step={CEILING_CONTROLS.opening.step} value={ceilingOpening} disabled={!showRearWall || Boolean(backdrop || backdropDataUrl)} onChange={(e) => setCeilingOpening(clampCeilingOpening(Number(e.target.value)))} aria-label={frenchCopy("Ceiling opening size")} className="w-full accent-primary" />
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Wall colour</DropdownMenuLabel>
+                <DropdownMenuLabel><FrenchText text={"Wall colour"} /></DropdownMenuLabel>
                 <DropdownMenuRadioGroup value={wallColor} onValueChange={(value) => setWallColor(roomWallColor(value))}>
                   {WALL_COLORS.map((c) => (
                     <DropdownMenuRadioItem key={c.key} value={c.key}>
@@ -1778,8 +1781,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                   ))}
                   <DropdownMenuRadioItem value="custom">
                     <span className="mr-2 inline-block h-3 w-3 rounded-full border border-border align-middle" style={{ backgroundColor: wallColorHex("custom", wallCustomHex) }} />
-                    Custom colour…
-                  </DropdownMenuRadioItem>
+                    <FrenchText text={"Custom colour…"} /></DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="flex items-center gap-2">
@@ -1787,7 +1789,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                       type="color"
                       value={wallColorHex("custom", wallCustomHex)}
                       onChange={(e) => applyCustomHex(e.target.value)}
-                      aria-label="Pick custom wall colour"
+                      aria-label={frenchCopy("Pick custom wall colour")}
                       className="h-7 w-8 shrink-0 cursor-pointer rounded-sm border border-border bg-transparent p-0.5"
                     />
                     <input
@@ -1795,14 +1797,14 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                       value={customHexDraft}
                       onChange={(e) => applyCustomHex(e.target.value)}
                       placeholder="#f4efe7"
-                      aria-label="Custom wall colour hex"
+                      aria-label={frenchCopy("Custom wall colour hex")}
                       className="w-full rounded-sm border border-border bg-background px-2 py-1 font-mono text-[11px] uppercase"
                     />
                   </div>
-                  <p className="mt-1 text-[10px] text-muted-foreground">Any hex value — picking a colour also selects Custom.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"Any hex value — picking a colour also selects Custom."} /></p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Wall finish</DropdownMenuLabel>
+                <DropdownMenuLabel><FrenchText text={"Wall finish"} /></DropdownMenuLabel>
                 <DropdownMenuRadioGroup value={wallFinish} onValueChange={(value) => setWallFinish(roomWallFinish(value))}>
                   {WALL_FINISHES.map((f) => (
                     <DropdownMenuRadioItem key={f.key} value={f.key}>{f.label}</DropdownMenuRadioItem>
@@ -1810,7 +1812,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                 </DropdownMenuRadioGroup>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Finish Intensity</span>
+                    <span><FrenchText text={"Finish Intensity"} /></span>
                     <span>{wallFinishIntensity}%</span>
                   </div>
                   <input
@@ -1820,14 +1822,14 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     step={5}
                     value={wallFinishIntensity}
                     onChange={(e) => setWallFinishIntensity(clampWallFinishIntensity(Number(e.target.value)))}
-                    aria-label="Wall finish intensity"
+                    aria-label={frenchCopy("Wall finish intensity")}
                     className="w-full accent-primary"
                   />
-                  <p className="mt-1 text-[10px] text-muted-foreground">How strongly the plaster catches light — 100% is the finish as designed, lower goes matte.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"How strongly the plaster catches light — 100% is the finish as designed, lower goes matte."} /></p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked={showRug} onCheckedChange={setShowRug} disabled={floorFinish === "none"}>Show Rug</DropdownMenuCheckboxItem>
-                <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Rug colour</DropdownMenuLabel>
+                <DropdownMenuCheckboxItem checked={showRug} onCheckedChange={setShowRug} disabled={floorFinish === "none"}><FrenchText text={"Show Rug"} /></DropdownMenuCheckboxItem>
+                <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Rug colour"} /></DropdownMenuLabel>
                 <DropdownMenuRadioGroup value={rugColorKey} onValueChange={(v) => setRugColorKey(toRugColor(v))}>
                   {RUG_COLORS.map((c) => (
                     <DropdownMenuRadioItem key={c.key} value={c.key} disabled={floorFinish === "none"}>
@@ -1836,7 +1838,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
-                <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Rug weave</DropdownMenuLabel>
+                <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Rug weave"} /></DropdownMenuLabel>
                 <DropdownMenuRadioGroup value={rugWeaveKey} onValueChange={(v) => setRugWeaveKey(toRugWeave(v))}>
                   {RUG_WEAVES.map((w) => (
                     <DropdownMenuRadioItem key={w.key} value={w.key} disabled={floorFinish === "none"}>{w.label}</DropdownMenuRadioItem>
@@ -1844,7 +1846,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                 </DropdownMenuRadioGroup>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Rug Pile</span>
+                    <span><FrenchText text={"Rug Pile"} /></span>
                     <span>{rugPile}%</span>
                   </div>
                   <input
@@ -1855,16 +1857,16 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     value={rugPile}
                     disabled={floorFinish === "none"}
                     onChange={(e) => setRugPile(clampRugPile(Number(e.target.value)))}
-                    aria-label="Rug pile depth"
+                    aria-label={frenchCopy("Rug pile depth")}
                     className="w-full accent-primary"
                   />
-                  <p className="mt-1 text-[10px] text-muted-foreground">0% is a low flat pile, 100% a deep plush texture. The rug shows when a floor is selected.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"0% is a low flat pile, 100% a deep plush texture. The rug shows when a floor is selected."} /></p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuSeparator />
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Floor Glare</span>
+                    <span><FrenchText text={"Floor Glare"} /></span>
                     <span>{floorGlare}%</span>
                   </div>
                   <input
@@ -1874,30 +1876,30 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     step={5}
                     value={floorGlare}
                     onChange={(e) => setFloorGlare(clampFloorGlare(Number(e.target.value)))}
-                    aria-label="Floor glare intensity"
+                    aria-label={frenchCopy("Floor glare intensity")}
                     className="w-full accent-primary"
                   />
-                  <p className="mt-1 text-[10px] text-muted-foreground">Lower = matte floor, reflections fade; texture stays visible.</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"Lower = matte floor, reflections fade; texture stays visible."} /></p>
                 </div>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Floor Beyond Room</span>
+                    <span><FrenchText text={"Floor Beyond Room"} /></span>
                     <span>{floorExtension} m</span>
                   </div>
                   <input type="range" min={FLOOR_EXTENSION_MIN} max={FLOOR_EXTENSION_MAX} step={1} value={floorExtension}
                     onChange={(e) => setFloorExtension(clampFloorExtension(Number(e.target.value)))}
-                    aria-label="Floor extension beyond room" className="w-full accent-primary" />
-                  <p className="mt-1 text-[10px] text-muted-foreground">How far the floor runs out of the open front; the camera can step back the same distance.</p>
+                    aria-label={frenchCopy("Floor extension beyond room")} className="w-full accent-primary" />
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"How far the floor runs out of the open front; the camera can step back the same distance."} /></p>
                 </div>
                 <div className="px-2 py-1.5" onPointerDown={(e) => e.stopPropagation()}>
                   <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    <span>Floor Pattern Size</span>
+                    <span><FrenchText text={"Floor Pattern Size"} /></span>
                     <span>{floorPatternScale}%</span>
                   </div>
                   <input type="range" min={50} max={200} step={10} value={floorPatternScale}
                     onChange={(e) => setFloorPatternScale(clampFloorPatternScale(Number(e.target.value)))}
-                    aria-label="Floor pattern size" className="w-full accent-primary" />
-                  <p className="mt-1 text-[10px] text-muted-foreground">Larger = wider planks / cement tiles in view.</p>
+                    aria-label={frenchCopy("Floor pattern size")} className="w-full accent-primary" />
+                  <p className="mt-1 text-[10px] text-muted-foreground"><FrenchText text={"Larger = wider planks / cement tiles in view."} /></p>
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -1905,7 +1907,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
           <FeatureWallControls className={toolbarButton} finish={featureWallFinishKey} disabled={Boolean(backdropSrc)} onChange={setFeatureWallFinishKey} />
           <MarbleSurfaceControls className={toolbarButton} tables={objects.filter((object) => Boolean(object.glb_url) && isCoffeeTable(object.product_name))} selectedId={selectedId} onSelect={setSelectedId} onChange={(id, marbleSurface) => setObjects((current) => current.map((object) => object.instanceId === id ? { ...object, marbleSurface } : object))} />
           </div>
-          <div className="visualiser-scene-actions" role="group" aria-label="Scene actions">
+          <div className="visualiser-scene-actions" role="group" aria-label={frenchCopy("Scene actions")}>
           <ProjectSnapshots
             className={toolbarButton}
             current={() => ({ objects, spacing, snapToGrid, showGrid, showLabels, depthOfField, dofStrength, dofFocusSelected, backdropDataUrl, environmentSource, advancedRendering, floorFinish, showRearWall, wallHeight, ceilingHeight, ceilingThickness, ceilingOpening, floorGlare, wallColor, wallFinish, wallCustomHex, wallFinishIntensity, featureWallFinish: featureWallFinishKey, rugColor: rugColorKey, rugBorderColor: rugBorderColorKey, rugBorderThicknessMm, rugBorderTwistMm, rugBorderRoughness, rugWeave: rugWeaveKey, rugPile, rugWidth, rugDepth, rugOffsetX, rugOffsetZ, rugRotation, showRug, backdropColor, backdropBrightness })}
@@ -1954,26 +1956,25 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
               setBackdropBrightness(clampBackdropBrightness(data.backdropBrightness));
             }}
           />
-            <Button variant="ghost" className={toolbarButton} onClick={() => fileRef.current?.click()}><ImageUp className="h-4 w-4" />{backdropSrc ? "Change Backdrop" : "Import Backdrop Prop"}</Button>
+            <Button variant="ghost" className={toolbarButton} onClick={() => fileRef.current?.click()}><ImageUp className="h-4 w-4" />{backdropSrc ? frenchCopy("Change Backdrop") : frenchCopy("Import Backdrop Prop")}</Button>
           </div>
         </section>
-        <details className="visualiser-palette visualiser-lighting-palette" aria-label="Lighting & camera">
-          <summary><SlidersHorizontal className="h-4 w-4" /><span>Lighting &amp; Camera</span><ChevronDown className="visualiser-palette-chevron h-4 w-4" /></summary>
+        <details className="visualiser-palette visualiser-lighting-palette" aria-label={frenchCopy("Lighting & camera")}>
+          <summary><SlidersHorizontal className="h-4 w-4" /><span><FrenchText text={"Lighting & Camera"} /></span><ChevronDown className="visualiser-palette-chevron h-4 w-4" /></summary>
           <div className="visualiser-lighting-content">
             <div className="flex h-9 items-center justify-between px-3 text-xs">
-              <label htmlFor="visualiser-dof">Depth of Field</label>
+              <label htmlFor="visualiser-dof"><FrenchText text={"Depth of Field"} /></label>
               <Switch id="visualiser-dof" checked={depthOfField} onCheckedChange={enabled => { if (enabled) setDofFocusSelected(true); setDepthOfField(enabled); }} />
             </div>
             {depthOfField && (
-              <label className="flex h-9 items-center justify-between px-3 text-xs">Focus
-                <select aria-label="Focus mode" className="max-w-40 bg-transparent text-right outline-hidden" value={dofFocusSelected ? "selected" : "centre"} onChange={event => setDofFocusSelected(event.target.value === "selected")}>
-                  <option value="selected">Clicked Piece</option><option value="centre">Centre</option>
+              <label className="flex h-9 items-center justify-between px-3 text-xs"><FrenchText text={"Focus"} /><select aria-label={frenchCopy("Focus mode")} className="max-w-40 bg-transparent text-right outline-hidden" value={dofFocusSelected ? "selected" : "centre"} onChange={event => setDofFocusSelected(event.target.value === "selected")}>
+                  <option value="selected"><FrenchText text={"Clicked Piece"} /></option><option value="centre"><FrenchText text={"Centre"} /></option>
                 </select>
               </label>
             )}
             {depthOfField && (
-              <label className="visualiser-toolbar-blur flex items-center gap-2" title="How softly the background is blurred">
-                <span className={cn(microLabel, "text-muted-foreground")}>Blur</span>
+              <label className="visualiser-toolbar-blur flex items-center gap-2" title={frenchCopy("How softly the background is blurred")}>
+                <span className={cn(microLabel, "text-muted-foreground")}><FrenchText text={"Blur"} /></span>
                 <input
                   type="range"
                   min={1}
@@ -1982,7 +1983,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                   value={dofStrength}
                   onChange={(event) => setDofStrength(Number(event.target.value))}
                   className="h-1 w-24 cursor-pointer accent-primary"
-                  aria-label="Background blur strength"
+                  aria-label={frenchCopy("Background blur strength")}
                 />
                 <span className={cn(microLabel, "w-8 tabular-nums text-muted-foreground")}>{dofStrength.toFixed(1)}</span>
               </label>
@@ -1992,31 +1993,30 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
               className={cn(toolbarButton, pathTrace ? "border-primary text-primary" : "opacity-60")}
               onClick={togglePhotoreal}
               aria-pressed={pathTrace}
-              title="Offline-quality path tracing: real light bounces and reflections, refining while the camera is still"
+              title={frenchCopy("Offline-quality path tracing: real light bounces and reflections, refining while the camera is still")}
             >
               {/* Fixed-width counter: growing digits must never reflow the toolbar and resize the canvas (a resize restarts accumulation). */}
-              Photoreal Render: <span className="inline-block min-w-[11ch] text-left tabular-nums">{pathTrace ? `On · ${ptSamples}${ptQuality.maxSamples ? `/${ptQuality.maxSamples}` : ""} spp` : "Off"}</span>
+              <FrenchText text={"Photoreal Render: "} /><span className="inline-block min-w-[11ch] text-left tabular-nums">{pathTrace ? frenchTemplate("On · __MA_VALUE_0____MA_VALUE_1__ spp", [ptSamples, ptQuality.maxSamples ? `/${ptQuality.maxSamples}` : ""]) : frenchCopy("Off")}</span>
             </Button>
             <details className="visualiser-advanced-section">
-              <summary>Advanced Rendering Options<ChevronDown className="visualiser-palette-chevron h-4 w-4" /></summary>
+              <summary><FrenchText text={"Advanced Rendering Options"} /><ChevronDown className="visualiser-palette-chevron h-4 w-4" /></summary>
               <div className="visualiser-advanced-content">
             <AdvancedRenderingOptions inline className={toolbarButton} settings={advancedRendering} onChange={setAdvancedRendering} environment={environmentSource} onEnvironmentChange={setEnvironmentSource} pathTrace={pathTrace} depthOfField={depthOfField} onDepthOfFieldChange={(enabled) => { if (enabled) setDofFocusSelected(true); setDepthOfField(enabled); }} dofStrength={dofStrength} onDofStrengthChange={setDofStrength} />
 
-            <Button variant="ghost" className={toolbarButton} onClick={resetIndustrialRoom} title="Clear any saved lighting file or room photo and restore the industrial room"><RotateCcw className="h-4 w-4" /> Reset Industrial Room</Button>
+            <Button variant="ghost" className={toolbarButton} onClick={resetIndustrialRoom} title={frenchCopy("Clear any saved lighting file or room photo and restore the industrial room")}><RotateCcw className="h-4 w-4" /> <FrenchText text={" Reset Industrial Room"} /></Button>
             {pathTrace && (
               <>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className={cn(toolbarButton, "min-w-[17ch] justify-between")} aria-label="Photoreal preset"
-                      title={`Presets adapt samples and resolution to this device's graphics (${GPU_TIER_LABEL[gpuTier]} performance). Walls, columns and mezzanine always stay in the render.`}>
-                      Preset: {activePhotorealPreset === "custom" ? "Custom" : PHOTOREAL_PRESET_LABEL[activePhotorealPreset]}
+                    <Button variant="ghost" className={cn(toolbarButton, "min-w-[17ch] justify-between")} aria-label={frenchCopy("Photoreal preset")}
+                      title={frenchTemplate("Presets adapt samples and resolution to this device's graphics (__MA_VALUE_0__ performance). Walls, columns and mezzanine always stay in the render.", [GPU_TIER_LABEL[gpuTier]])}>
+                      <FrenchText text={"Preset: "} />{activePhotorealPreset === "custom" ? frenchCopy("Custom") : PHOTOREAL_PRESET_LABEL[activePhotorealPreset]}
                       <span aria-hidden="true">▾</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" side="top" className="z-[90] w-72">
                     <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                      Graphics: {GPU_TIER_LABEL[gpuTier]} performance
-                    </DropdownMenuLabel>
+                      <FrenchText text={"Graphics: "} />{GPU_TIER_LABEL[gpuTier]} <FrenchText text={" performance"} /></DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup value={activePhotorealPreset} onValueChange={(value) => {
                       if (value === "custom") return;
@@ -2030,8 +2030,7 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                             <span className="flex flex-col gap-0.5 py-0.5">
                               <span>{PHOTOREAL_PRESET_LABEL[name]}</span>
                               <span className="text-[10px] text-muted-foreground">
-                                {sampleCountLabel(settings.maxSamples)} · {renderScaleLabel(settings.renderScale)} resolution · {previewScaleLabel(settings.previewScale)} preview
-                              </span>
+                                {sampleCountLabel(settings.maxSamples)} · {renderScaleLabel(settings.renderScale)} <FrenchText text={" resolution · "} />{previewScaleLabel(settings.previewScale)} <FrenchText text={" preview"} /></span>
                             </span>
                           </DropdownMenuRadioItem>
                         );
@@ -2040,47 +2039,42 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                     <DropdownMenuSeparator />
                     <DropdownMenuCheckboxItem checked={ptAdaptive} onCheckedChange={(checked) => setPtAdaptive(checked === true)}>
                       <span className="flex flex-col gap-0.5 py-0.5">
-                        <span>Adaptive sampling</span>
+                        <span><FrenchText text={"Adaptive sampling"} /></span>
                         <span className="text-[10px] text-muted-foreground">
-                          Measures render speed and adjusts samples and resolution to this GPU
-                        </span>
+                          <FrenchText text={"Measures render speed and adjusts samples and resolution to this GPU"} /></span>
                       </span>
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuSeparator />
                     <div className="px-2 py-1.5 text-[10px] text-muted-foreground">
                       <div className="mb-0.5 uppercase tracking-[0.15em]">
-                        Active{activePhotorealPreset === "custom" ? " · custom settings" : ""}
+                        <FrenchText text={"Active"} />{activePhotorealPreset === "custom" ? frenchCopy(" · custom settings") : ""}
                       </div>
                       <div className="tabular-nums text-foreground/80">{photorealQualitySummary(ptQuality)}</div>
                       {ptAdaptive && (
-                        <div className="tabular-nums">{ptAdaptiveInfo ? adaptiveSummary(ptAdaptiveInfo) : "Adaptive: running at preset"}</div>
+                        <div className="tabular-nums">{ptAdaptiveInfo ? adaptiveSummary(ptAdaptiveInfo) : frenchCopy("Adaptive: running at preset")}</div>
                       )}
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <label className={cn(toolbarButton, "gap-1")} title="Resolution used while the camera is moving">
-                  Preview
-                  <select aria-label="Preview quality" className="bg-transparent outline-hidden" value={ptQuality.previewScale} onChange={(e) => setPtQuality({ previewScale: Number(e.target.value) })}>
-                    <option value={0.15}>Draft</option><option value={0.25}>Low</option><option value={0.5}>Medium</option><option value={1}>Full</option>
+                <label className={cn(toolbarButton, "gap-1")} title={frenchCopy("Resolution used while the camera is moving")}>
+                  <FrenchText text={"Preview"} /><select aria-label={frenchCopy("Preview quality")} className="bg-transparent outline-hidden" value={ptQuality.previewScale} onChange={(e) => setPtQuality({ previewScale: Number(e.target.value) })}>
+                    <option value={0.15}><FrenchText text={"Draft"} /></option><option value={0.25}><FrenchText text={"Low"} /></option><option value={0.5}><FrenchText text={"Medium"} /></option><option value={1}><FrenchText text={"Full"} /></option>
                   </select>
                 </label>
-                <label className={cn(toolbarButton, "gap-1")} title="Stop refining after this many samples">
-                  Samples
-                  <select aria-label="Final sample count" className="bg-transparent outline-hidden" value={ptQuality.maxSamples} onChange={(e) => { setPtSamples(0); setPtQuality({ maxSamples: Number(e.target.value) }); }}>
-                    <option value={64}>64</option><option value={256}>256</option><option value={512}>512</option><option value={1024}>1024</option><option value={2048}>2048</option><option value={0}>Unlimited</option>
+                <label className={cn(toolbarButton, "gap-1")} title={frenchCopy("Stop refining after this many samples")}>
+                  <FrenchText text={"Samples"} /><select aria-label={frenchCopy("Final sample count")} className="bg-transparent outline-hidden" value={ptQuality.maxSamples} onChange={(e) => { setPtSamples(0); setPtQuality({ maxSamples: Number(e.target.value) }); }}>
+                    <option value={64}>64</option><option value={256}>256</option><option value={512}>512</option><option value={1024}>1024</option><option value={2048}>2048</option><option value={0}><FrenchText text={"Unlimited"} /></option>
                   </select>
                 </label>
-                <label className={cn(toolbarButton, "gap-1")} title="Final render resolution relative to the screen">
-                  Resolution
-                  <select aria-label="Render resolution" className="bg-transparent outline-hidden" value={ptQuality.renderScale} onChange={(e) => { setPtSamples(0); setPtQuality({ renderScale: Number(e.target.value) }); }}>
+                <label className={cn(toolbarButton, "gap-1")} title={frenchCopy("Final render resolution relative to the screen")}>
+                  <FrenchText text={"Resolution"} /><select aria-label={frenchCopy("Render resolution")} className="bg-transparent outline-hidden" value={ptQuality.renderScale} onChange={(e) => { setPtSamples(0); setPtQuality({ renderScale: Number(e.target.value) }); }}>
                     <option value={0.5}>50%</option><option value={0.75}>75%</option><option value={1}>100%</option><option value={1.5}>150%</option><option value={2}>200%</option>
                   </select>
                 </label>
-                <label className={cn(toolbarButton, "gap-1")} title="Key and environment lighting strength (100% = baseline)">
-                  Light
-                  <input
+                <label className={cn(toolbarButton, "gap-1")} title={frenchCopy("Key and environment lighting strength (100% = baseline)")}>
+                  <FrenchText text={"Light"} /><input
                     type="range"
-                    aria-label="Lighting strength"
+                    aria-label={frenchCopy("Lighting strength")}
                     min={0.2}
                     max={3}
                     step={0.01}
@@ -2096,33 +2090,33 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
             </details>
           </div>
         </details>
-        <div className="visualiser-palette visualiser-bottom-dock" role="group" aria-label="Canvas guides & export">
+        <div className="visualiser-palette visualiser-bottom-dock" role="group" aria-label={frenchCopy("Canvas guides & export")}>
             <Button variant="ghost"
               className={cn(toolbarButton, snapToGrid && "border-primary text-primary")}
               onClick={() => setSnapToGrid((value) => !value)}
               aria-pressed={snapToGrid}
-              aria-label="Snap Grid"
-              title="Snap dragged pieces to a 0.25 m grid"
+              aria-label={frenchCopy("Snap Grid")}
+              title={frenchCopy("Snap dragged pieces to a 0.25 m grid")}
             >
-              <Grid2X2 className="h-4 w-4" /><span className="visualiser-dock-label">Snap Grid</span>
+              <Grid2X2 className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Snap Grid"} /></span>
             </Button>
             <Button variant="ghost"
               className={cn(toolbarButton, showGrid ? "border-primary text-primary" : "opacity-60")}
               onClick={() => setShowGrid((value) => !value)}
               aria-pressed={showGrid}
-              aria-label="Show Grid"
-              title="Show or hide the faint floor grid — hide it when using a room photo backdrop"
+              aria-label={frenchCopy("Show Grid")}
+              title={frenchCopy("Show or hide the faint floor grid — hide it when using a room photo backdrop")}
             >
-              <Box className="h-4 w-4" /><span className="visualiser-dock-label">Show Grid</span>
+              <Box className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Show Grid"} /></span>
             </Button>
             <Button variant="ghost"
               className={cn(toolbarButton, showLabels ? "border-primary text-primary" : "opacity-60")}
               onClick={() => setShowLabels((value) => !value)}
               aria-pressed={showLabels}
-              aria-label="Show Labels"
-              title="Show or hide the floating name labels and lock badges above pieces"
+              aria-label={frenchCopy("Show Labels")}
+              title={frenchCopy("Show or hide the floating name labels and lock badges above pieces")}
             >
-              <Tags className="h-4 w-4" /><span className="visualiser-dock-label">Show Labels</span>
+              <Tags className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Show Labels"} /></span>
             </Button>
             <Button variant="ghost"
               className={cn(toolbarButton, showHotspots ? "border-primary text-primary" : "opacity-60")}
@@ -2131,53 +2125,53 @@ const TradeVisualiser = ({ captureOnly = false, onShellCapture }: { captureOnly?
                 setShowHotspots(value => !value);
               }}
               aria-pressed={showHotspots}
-              aria-label="Hotspots"
-              title="Show or hide editorial alternative pins; they are always hidden during mockup export"
+              aria-label={frenchCopy("Hotspots")}
+              title={frenchCopy("Show or hide editorial alternative pins; they are always hidden during mockup export")}
             >
-              <Plus className="h-4 w-4" /><span className="visualiser-dock-label">Hotspots</span>
+              <Plus className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Hotspots"} /></span>
             </Button>
             <Button variant="ghost" className={cn(toolbarButton, !keepPhotorealGhost && "opacity-60")}
-              aria-label="Keep photoreal ghost" aria-pressed={keepPhotorealGhost}
-              title="Keep the last settled photoreal frame behind the interactive live view when Photoreal Render is off. The frame stays fixed as you edit or move the camera."
+              aria-label={frenchCopy("Keep photoreal ghost")} aria-pressed={keepPhotorealGhost}
+              title={frenchCopy("Keep the last settled photoreal frame behind the interactive live view when Photoreal Render is off. The frame stays fixed as you edit or move the camera.")}
               onClick={() => {
                 const enabled = !keepPhotorealGhost;
                 setKeepPhotorealGhost(enabled);
                 if (!enabled) setPhotorealGhost(null);
                 try { localStorage.setItem(PHOTOREAL_GHOST_KEY, String(enabled)); } catch { /* storage unavailable */ }
               }}>
-              <Ghost className="h-3.5 w-3.5" /> <span className="visualiser-dock-label">Keep Ghost</span>
+              <Ghost className="h-3.5 w-3.5" /> <span className="visualiser-dock-label"><FrenchText text={"Keep Ghost"} /></span>
             </Button>
           <span className="visualiser-dock-divider" />
-          <Button variant="ghost" className={toolbarButton} onClick={cycleDepth} aria-label="Depth Stack" title="Depth Stack" disabled={!selected}><Layers className="h-4 w-4" /><span className="visualiser-dock-label">Depth Stack</span></Button>
+          <Button variant="ghost" className={toolbarButton} onClick={cycleDepth} aria-label={frenchCopy("Depth Stack")} title={frenchCopy("Depth Stack")} disabled={!selected}><Layers className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Depth Stack"} /></span></Button>
           <span className="h-5 w-px bg-border" />
-          <div className="flex items-center gap-1" aria-label="Object spacing">
+          <div className="flex items-center gap-1" aria-label={frenchCopy("Object spacing")}>
             <Button variant="ghost"
               className={toolbarButton}
-              aria-label="Decrease spacing"
+              aria-label={frenchCopy("Decrease spacing")}
               disabled={spacing <= MIN_SLOT_SPACING}
               onClick={() => adjustSpacing(-SLOT_SPACING_STEP)}
             >
               −
             </Button>
-            <span className={cn(microLabel, "min-w-14 text-center text-muted-foreground")} title="Distance between pieces">
+            <span className={cn(microLabel, "min-w-14 text-center text-muted-foreground")} title={frenchCopy("Distance between pieces")}>
               {spacing.toFixed(1)} m
             </span>
             <Button variant="ghost"
               className={toolbarButton}
-              aria-label="Increase spacing"
+              aria-label={frenchCopy("Increase spacing")}
               disabled={spacing >= MAX_SLOT_SPACING}
               onClick={() => adjustSpacing(SLOT_SPACING_STEP)}
             >
               +
             </Button>
-            <Button variant="ghost" className={toolbarButton} onClick={applySpacingToScene} aria-label="Respace" title="Respace" disabled={objects.length < 2}>
-              <MoveHorizontal className="h-4 w-4" /><span className="visualiser-dock-label">Respace</span>
+            <Button variant="ghost" className={toolbarButton} onClick={applySpacingToScene} aria-label={frenchCopy("Respace")} title={frenchCopy("Respace")} disabled={objects.length < 2}>
+              <MoveHorizontal className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Respace"} /></span>
             </Button>
           </div>
           <span className="visualiser-dock-divider" />
-          <Button variant="ghost" className={toolbarButton} aria-label="Reset Canvas" title="Reset Canvas" onClick={resetSandbox}><RotateCcw className="h-4 w-4" /></Button>
-          <Button variant="ghost" className={toolbarButton} onClick={openWalkthrough} disabled={!objects.length} title="Walkthrough & Video"><LayoutGrid className="h-4 w-4" /><span className="visualiser-dock-label">Walkthrough & Video</span></Button>
-          <Button variant="studio-primary" className={cn(toolbarButton, "visualiser-primary-control")} onClick={downloadPresentationMockup} disabled={exporting}><Download className="h-4 w-4" />{exporting ? "Exporting…" : "Export Mockup"}</Button>
+          <Button variant="ghost" className={toolbarButton} aria-label={frenchCopy("Reset Canvas")} title={frenchCopy("Reset Canvas")} onClick={resetSandbox}><RotateCcw className="h-4 w-4" /></Button>
+          <Button variant="ghost" className={toolbarButton} onClick={openWalkthrough} disabled={!objects.length} title={frenchCopy("Walkthrough & Video")}><LayoutGrid className="h-4 w-4" /><span className="visualiser-dock-label"><FrenchText text={"Walkthrough & Video"} /></span></Button>
+          <Button variant="studio-primary" className={cn(toolbarButton, "visualiser-primary-control")} onClick={downloadPresentationMockup} disabled={exporting}><Download className="h-4 w-4" />{exporting ? frenchCopy("Exporting…") : frenchCopy("Export Mockup")}</Button>
         </div>
       </div>
       </div>
@@ -2212,6 +2206,7 @@ type EnvStatus = { source: EnvironmentSourcePref | "local"; exr?: "missing" | "u
 
 /** Confirms which HDRI source the Visualiser is using — the empty-room EXR when valid. */
 function EnvironmentStatusChip({ environment, onChange, className }: { environment: EnvironmentSourcePref; onChange: (source: EnvironmentSourcePref) => void; className: string }) {
+  const frenchCopy = useFrenchCopy();
   const [status, setStatus] = useState<EnvStatus | null>(null);
   useEffect(() => {
     const onStatus = (event: Event) => setStatus((event as CustomEvent<EnvStatus>).detail);
@@ -2226,8 +2221,8 @@ function EnvironmentStatusChip({ environment, onChange, className }: { environme
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className={className} aria-label="HDR environment" title={title}>
-          HDR: {label} <span aria-hidden="true">▾</span>
+        <Button variant="ghost" className={className} aria-label={frenchCopy("HDR environment")} title={title}>
+          <FrenchText text={"HDR: "} />{label} <span aria-hidden="true">▾</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end">

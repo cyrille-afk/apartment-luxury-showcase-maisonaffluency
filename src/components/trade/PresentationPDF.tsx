@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Document, Page, View, Text, Image, StyleSheet, Font } from "@react-pdf/renderer";
 
 // Register fonts with error handling — use try/catch so PDF still renders if fonts fail
@@ -131,11 +132,12 @@ export { LIABILITY_ANCHOR, slideIsQuoteBearing };
 
 /* ---- Product Grid Page ---- */
 const ProductGridPage = ({ slide, pageNum, totalPages }: { slide: PresentationSlide; pageNum: number; totalPages: number }) => {
+  const frenchCopy = useFrenchCopy();
   const products = parseProducts(slide.linked_product_ids);
   return (
     <Page size="A4" orientation="landscape" style={s.page}>
       <View style={s.slideContainer}>
-        <Text style={s.gridHeader}>{slide.title || "Product Specifications"}</Text>
+        <Text style={s.gridHeader}>{slide.title || frenchCopy("Product Specifications")}</Text>
         {slide.room_section && <Text style={s.gridSection}>{slide.room_section}</Text>}
         <View style={s.gridRow}>
           {products.map((p, idx) => (
@@ -144,8 +146,8 @@ const ProductGridPage = ({ slide, pageNum, totalPages }: { slide: PresentationSl
               <View style={s.gridCardBody}>
                 <Text style={s.gridCardName}>{p.product_name}</Text>
                 <Text style={s.gridCardBrand}>{p.brand_name}</Text>
-                {p.dimensions && <Text style={s.gridCardDetail}>Dimensions: {p.dimensions}</Text>}
-                {p.materials && <Text style={s.gridCardDetail}>Materials: {p.materials}</Text>}
+                {p.dimensions && <Text style={s.gridCardDetail}><FrenchText text={"Dimensions: "} />{p.dimensions}</Text>}
+                {p.materials && <Text style={s.gridCardDetail}><FrenchText text={"Materials: "} />{p.materials}</Text>}
                 {p.trade_price_cents && (
                   <Text style={{ ...s.gridCardDetail, color: "#1a1a1a", marginTop: 4 }}>
                     {formatPrice(p.trade_price_cents, p.currency)}
@@ -157,7 +159,7 @@ const ProductGridPage = ({ slide, pageNum, totalPages }: { slide: PresentationSl
         </View>
       </View>
       <Text style={s.liabilityFooter}>{LIABILITY_ANCHOR}</Text>
-      <Text style={s.footerBrand}>Maison Affluency</Text>
+      <Text style={s.footerBrand}><FrenchText text={"Maison Affluency"} /></Text>
       <Text style={s.footer}>{pageNum} / {totalPages}</Text>
     </Page>
   );
@@ -165,6 +167,7 @@ const ProductGridPage = ({ slide, pageNum, totalPages }: { slide: PresentationSl
 
 /* ---- Quote Summary Page ---- */
 const QuoteSummaryPage = ({ slide, pageNum, totalPages }: { slide: PresentationSlide; pageNum: number; totalPages: number }) => {
+  const frenchCopy = useFrenchCopy();
   const products = parseProducts(slide.linked_product_ids);
   const totalCents = products.reduce((sum, p) => sum + (p.trade_price_cents || 0), 0);
   const currency = products.find(p => p.currency)?.currency || "SGD";
@@ -174,14 +177,14 @@ const QuoteSummaryPage = ({ slide, pageNum, totalPages }: { slide: PresentationS
   return (
     <Page size="A4" orientation="landscape" style={s.page}>
       <View style={s.quoteContainer}>
-        <Text style={s.quoteHeader}>{slide.title || "Quote Summary"}</Text>
-        <Text style={s.quoteSub}>{slide.room_section || "All Items"}</Text>
+        <Text style={s.quoteHeader}>{slide.title || frenchCopy("Quote Summary")}</Text>
+        <Text style={s.quoteSub}>{slide.room_section || frenchCopy("All Items")}</Text>
 
         {/* Line items */}
         {products.map((p, idx) => (
           <View key={idx} style={s.quoteRow}>
             <Text style={s.quoteLabel}>{p.product_name} — {p.brand_name}</Text>
-            <Text style={s.quoteValue}>{p.trade_price_cents ? formatPrice(p.trade_price_cents, p.currency) : "On request"}</Text>
+            <Text style={s.quoteValue}>{p.trade_price_cents ? formatPrice(p.trade_price_cents, p.currency) : frenchCopy("On request")}</Text>
           </View>
         ))}
 
@@ -189,8 +192,8 @@ const QuoteSummaryPage = ({ slide, pageNum, totalPages }: { slide: PresentationS
 
         {/* Total */}
         <View style={s.quoteTotalRow}>
-          <Text style={s.quoteTotalLabel}>Total</Text>
-          <Text style={s.quoteTotalValue}>{totalCents > 0 ? formatPrice(totalCents, currency) : "On request"}</Text>
+          <Text style={s.quoteTotalLabel}><FrenchText text={"Total"} /></Text>
+          <Text style={s.quoteTotalValue}>{totalCents > 0 ? formatPrice(totalCents, currency) : frenchCopy("On request")}</Text>
         </View>
 
         {/* Payment terms */}
@@ -198,31 +201,28 @@ const QuoteSummaryPage = ({ slide, pageNum, totalPages }: { slide: PresentationS
           <>
             <View style={s.quoteDivider} />
             <View style={s.quoteRow}>
-              <Text style={s.quoteLabel}>60% Deposit</Text>
+              <Text style={s.quoteLabel}><FrenchText text={"60% Deposit"} /></Text>
               <Text style={s.quoteValue}>{formatPrice(deposit, currency)}</Text>
             </View>
             <View style={s.quoteRow}>
-              <Text style={s.quoteLabel}>40% Balance on Delivery</Text>
+              <Text style={s.quoteLabel}><FrenchText text={"40% Balance on Delivery"} /></Text>
               <Text style={s.quoteValue}>{formatPrice(balance, currency)}</Text>
             </View>
           </>
         )}
 
         <Text style={s.quoteTerms}>
-          Payment terms: 60% deposit upon confirmation · 40% balance due prior to delivery.
-        </Text>
+          <FrenchText text={"Payment terms: 60% deposit upon confirmation · 40% balance due prior to delivery."} /></Text>
         <Text style={s.quoteNote}>
-          This quote is available for review in your Quote Builder with full payment details.
-        </Text>
+          <FrenchText text={"This quote is available for review in your Quote Builder with full payment details."} /></Text>
         <Text style={s.quoteTerms}>
-          Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.
-        </Text>
+          <FrenchText text={"Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase."} /></Text>
 
         {slide.description && (
           <Text style={{ ...s.quoteTerms, marginTop: 10 }}>{slide.description}</Text>
         )}
       </View>
-      <Text style={s.footerBrand}>Maison Affluency</Text>
+      <Text style={s.footerBrand}><FrenchText text={"Maison Affluency"} /></Text>
       <Text style={s.footer}>{pageNum} / {totalPages}</Text>
     </Page>
   );
@@ -248,7 +248,7 @@ const ImageSlidePage = ({ slide, pageNum, totalPages }: { slide: PresentationSli
         </View>
       )}
       {isQuoteBearing && <Text style={s.liabilityFooter}>{LIABILITY_ANCHOR}</Text>}
-      <Text style={s.footerBrand}>Maison Affluency</Text>
+      <Text style={s.footerBrand}><FrenchText text={"Maison Affluency"} /></Text>
       <Text style={s.footer}>{pageNum} / {totalPages}</Text>
     </Page>
   );
@@ -267,11 +267,11 @@ const PresentationPDF = ({ title, clientName, projectName, createdAt, slides }: 
       <Page size="A4" orientation="landscape" style={s.page}>
         <View style={s.coverPage}>
           <View style={s.coverBorder} />
-          <Text style={s.coverPrepared}>Prepared by</Text>
-          <Text style={s.coverBrand}>Maison Affluency</Text>
+          <Text style={s.coverPrepared}><FrenchText text={"Prepared by"} /></Text>
+          <Text style={s.coverBrand}><FrenchText text={"Maison Affluency"} /></Text>
           <View style={s.coverDivider} />
           {title && <Text style={s.coverTitle}>{title}</Text>}
-          {clientName && <Text style={s.coverMeta}>For {clientName}</Text>}
+          {clientName && <Text style={s.coverMeta}><FrenchText text={"For "} />{clientName}</Text>}
           {projectName && <Text style={s.coverMeta}>{projectName}</Text>}
           <Text style={s.coverDate}>{formatDate(createdAt)}</Text>
           <Text style={{ fontFamily: fb, fontSize: 6, color: "rgba(255,255,255,0.2)", marginTop: 20, maxWidth: 340, textAlign: "center", lineHeight: 1.5 }}>
@@ -299,17 +299,16 @@ const PresentationPDF = ({ title, clientName, projectName, createdAt, slides }: 
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 80, backgroundColor: "#1a1a1a" }}>
           <View style={s.coverBorder} />
           <Text style={{ fontFamily: fd, fontSize: 18, color: "rgba(255,255,255,0.85)", marginBottom: 30, letterSpacing: 2 }}>
-            Disclaimer
-          </Text>
+            <FrenchText text={"Disclaimer"} /></Text>
           <View style={{ width: 50, height: 0.5, backgroundColor: "rgba(255,255,255,0.25)", marginBottom: 30 }} />
           <Text style={{ fontFamily: fb, fontSize: 8, color: "rgba(255,255,255,0.5)", maxWidth: 500, textAlign: "center", lineHeight: 1.8 }}>
             {DISCLAIMER_FULL}
           </Text>
           <Text style={{ fontFamily: fb, fontSize: 7, color: "rgba(255,255,255,0.25)", marginTop: 40 }}>
-            © Maison Affluency {new Date().getFullYear()}
+            <FrenchText text={"© Maison Affluency "} />{new Date().getFullYear()}
           </Text>
         </View>
-        <Text style={s.footerBrand}>Maison Affluency</Text>
+        <Text style={s.footerBrand}><FrenchText text={"Maison Affluency"} /></Text>
         <Text style={s.footer}>{totalPages} / {totalPages}</Text>
       </Page>
     </Document>

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { Link, useSearchParams } from "@/lib/router-compat";
@@ -27,6 +29,8 @@ const STATUS_TABS: { key: "active" | "completed" | "archived"; label: string }[]
 ];
 
 export default function TradeProjects() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio, canEdit, isAdmin } = useStudio();
   const { projects, loading, refresh } = useProjects();
@@ -94,12 +98,12 @@ export default function TradeProjects() {
   const handleCreate = async () => {
     if (!user || !name.trim()) return;
     if (!canEdit) {
-      toast.error("Your role doesn't allow creating projects in this studio");
+      toast.error(frenchCopy("Your role doesn't allow creating projects in this studio"));
       return;
     }
     setCreating(true);
     const starter = convertingId ? projects.find((project) => project.id === convertingId && isSampleProject(project)) : null;
-    if (convertingId && !starter) { setCreating(false); toast.error("Sample project is no longer available"); return; }
+    if (convertingId && !starter) { setCreating(false); toast.error(frenchCopy("Sample project is no longer available")); return; }
     const fields = {
       name: name.trim(),
       client_id: client?.id ?? null,
@@ -113,7 +117,7 @@ export default function TradeProjects() {
       ? await (currentStudio ? conversion.eq("studio_id", currentStudio.id) : conversion.eq("user_id", user.id).is("studio_id", null)).select("id").single()
       : await supabase.from("projects").insert({ ...fields, user_id: user.id, studio_id: currentStudio?.id ?? null });
     setCreating(false);
-    if (error) { toast.error("Could not create project"); return; }
+    if (error) { toast.error(frenchCopy("Could not create project")); return; }
     toast.success(starter ? "Sample converted to your project" : "Project created");
     setName(""); setClient(null); setLocation("");
     setConvertingId(null);
@@ -123,9 +127,9 @@ export default function TradeProjects() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!canEdit) { toast.error("Your role doesn't allow deleting projects"); return; }
+    if (!canEdit) { toast.error(frenchCopy("Your role doesn't allow deleting projects")); return; }
     const { error } = await supabase.from("projects" as any).delete().eq("id", id);
-    if (error) { toast.error("Could not delete project"); return; }
+    if (error) { toast.error(frenchCopy("Could not delete project")); return; }
     toast.success(`Deleted "${name}"`);
     refresh();
   };
@@ -134,26 +138,24 @@ export default function TradeProjects() {
     <div className="max-w-6xl mx-auto">
       <div data-felix-target="projects-workspace" className="flex items-start justify-between mb-8 gap-4">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl text-foreground mb-1">Projects</h1>
+          <h1 className="font-display text-2xl md:text-3xl text-foreground mb-1"><FrenchText text={"Projects"} /></h1>
           <p className="font-body text-sm text-muted-foreground">
-            Group quotes, mood boards, FF&E, tearsheets, and timelines under named projects.
-          </p>
+            <FrenchText text={"Group quotes, mood boards, FF&E, tearsheets, and timelines under named projects."} /></p>
           {currentStudio && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-body text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted">
                 <Users className="h-3 w-3" />
-                Showing projects in <span className="text-foreground">{currentStudio.name}</span>
+                <FrenchText text={"Showing projects in "} /><span className="text-foreground">{currentStudio.name}</span>
               </span>
               {(hiddenForMeCount ?? 0) > 0 && (
                 <span
                   className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted"
                   title={isAdmin
-                    ? "These projects exist in the studio but are hidden from you via per-project overrides."
-                    : "Some projects in this studio are restricted by an admin."}
+                    ? frenchCopy("These projects exist in the studio but are hidden from you via per-project overrides.")
+                    : frenchCopy("Some projects in this studio are restricted by an admin.")}
                 >
                   <EyeOff className="h-3 w-3" />
-                  {hiddenForMeCount} hidden from you
-                </span>
+                  {hiddenForMeCount} <FrenchText text={" hidden from you"} /></span>
               )}
             </div>
           )}
@@ -161,34 +163,33 @@ export default function TradeProjects() {
         {view === "projects" && <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) setConvertingId(null); }}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2" onClick={openCreate}>
-              <Plus className="h-4 w-4" /> New project
-            </Button>
+              <Plus className="h-4 w-4" /> <FrenchText text={" New project"} /></Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="font-display">{convertingId ? "Create your first real project" : "Create project"}</DialogTitle>
+              <DialogTitle className="font-display">{convertingId ? frenchCopy("Create your first real project") : frenchCopy("Create project")}</DialogTitle>
             </DialogHeader>
-            {convertingId && <p className="font-body text-sm text-muted-foreground">Name your project and add its client. Your sample folder and anything saved inside it will stay together.</p>}
+            {convertingId && <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Name your project and add its client. Your sample folder and anything saved inside it will stay together."} /></p>}
             <div className="space-y-4">
               <div>
-                <Label className="text-xs">Project name *</Label>
+                <Label className="text-xs"><FrenchText text={"Project name *"} /></Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Villa Antibes — Master Suite"
+                  placeholder={frenchCopy("e.g. Villa Antibes — Master Suite")}
                   autoFocus
                 />
               </div>
               <div>
-                <Label className="text-xs">Client</Label>
+                <Label className="text-xs"><FrenchText text={"Client"} /></Label>
                 <ClientPicker value={client?.id ?? null} onChange={setClient} size="sm" />
               </div>
               <div>
-                <Label className="text-xs">Location</Label>
-                <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="City / region" />
+                <Label className="text-xs"><FrenchText text={"Location"} /></Label>
+                <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={frenchCopy("City / region")} />
               </div>
               <Button onClick={handleCreate} disabled={!name.trim() || creating} className="w-full">
-                 {creating ? <DotCircleLoader size="sm" /> : convertingId ? "Use this project" : "Create project"}
+                 {creating ? <DotCircleLoader size="sm" /> : convertingId ? frenchCopy("Use this project") : frenchCopy("Create project")}
               </Button>
             </div>
           </DialogContent>
@@ -207,7 +208,7 @@ export default function TradeProjects() {
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {nextView === "projects" ? "Projects" : "Folders & Drafts"}
+            {nextView === "projects" ? frenchCopy("Projects") : frenchCopy("Folders & Drafts")}
           </button>
         ))}
       </div>
@@ -245,33 +246,31 @@ export default function TradeProjects() {
             )}
             <h2 className="font-display text-lg text-foreground mb-2">
               {(hiddenForMeCount ?? 0) > 0
-                ? "No projects visible to you"
+                ? frenchCopy("No projects visible to you")
                 : currentStudio
-                  ? `${currentStudio.name} has no projects yet`
-                  : "No projects yet"}
+                  ? frenchTemplate("__MA_VALUE_0__ has no projects yet", [currentStudio.name])
+                  : frenchCopy("No projects yet")}
             </h2>
             <p className="font-body text-sm text-muted-foreground mb-5">
               {(hiddenForMeCount ?? 0) > 0 ? (
                 <>
-                  This studio has {hiddenForMeCount} project{hiddenForMeCount === 1 ? "" : "s"} you don't currently have access to.
-                  Ask a studio admin to grant you access, or {canEdit ? "start a new project below" : "request a higher role to create one"}.
+                  <FrenchText text={"This studio has "} />{hiddenForMeCount} <FrenchText text={" project"} />{hiddenForMeCount === 1 ? "" : "s"} <FrenchText text={" you don't currently have access to. Ask a studio admin to grant you access, or "} />{canEdit ? frenchCopy("start a new project below") : frenchCopy("request a higher role to create one")}.
                 </>
               ) : canEdit ? (
-                <>Create your first project to start grouping quotes, mood boards, FF&E schedules, tearsheets, and timelines.</>
+                <><FrenchText text={"Create your first project to start grouping quotes, mood boards, FF&E schedules, tearsheets, and timelines."} /></>
               ) : (
-                <>Your role doesn't allow creating projects. Ask a studio admin or owner to create one — or to upgrade your role to Editor.</>
+                <><FrenchText text={"Your role doesn't allow creating projects. Ask a studio admin or owner to create one — or to upgrade your role to Editor."} /></>
               )}
             </p>
             <div className="flex items-center justify-center gap-2 flex-wrap">
               {canEdit && (
                  <Button size="sm" onClick={openCreate} className="gap-2">
-                  <Plus className="h-4 w-4" /> Create a project
-                </Button>
+                  <Plus className="h-4 w-4" /> <FrenchText text={" Create a project"} /></Button>
               )}
               <Button size="sm" variant="outline" asChild>
                 <Link to="/trade/studio-settings">
                   <Users className="h-4 w-4 mr-2" />
-                  {canEdit ? "Manage studio" : "View studio members"}
+                  {canEdit ? frenchCopy("Manage studio") : frenchCopy("View studio members")}
                 </Link>
               </Button>
             </div>
@@ -280,12 +279,10 @@ export default function TradeProjects() {
           <div className="text-center py-20 border border-dashed border-border rounded-md">
             <FolderOpen className="h-8 w-8 mx-auto text-muted-foreground mb-3" />
             <p className="font-body text-sm text-muted-foreground mb-4">
-              No {tab} projects yet.
-            </p>
+              <FrenchText text={"No "} />{tab} <FrenchText text={" projects yet."} /></p>
             {tab === "active" && canEdit && (
                <Button size="sm" onClick={openCreate}>
-                Create your first project
-              </Button>
+                <FrenchText text={"Create your first project"} /></Button>
             )}
           </div>
         )
@@ -311,7 +308,7 @@ export default function TradeProjects() {
                   )}
                 </div>
                  <div className="p-4">
-                   {isSampleProject(p) && <span className="mb-2 inline-flex border border-accent px-2 py-0.5 font-body text-[10px] uppercase text-accent">Sample project</span>}
+                   {isSampleProject(p) && <span className="mb-2 inline-flex border border-accent px-2 py-0.5 font-body text-[10px] uppercase text-accent"><FrenchText text={"Sample project"} /></span>}
                   <h3 className="font-display text-base text-foreground truncate mb-1">{p.name}</h3>
                   <div className="space-y-1 text-xs text-muted-foreground font-body">
                     {p.client_name && (
@@ -333,14 +330,13 @@ export default function TradeProjects() {
                   </div>
                 </div>
               </Link>
-               {isSampleProject(p) && canEdit && <div className="px-4 pb-3"><Button size="sm" variant="outline" onClick={() => openConvert(p.id)}>Create my first real project →</Button></div>}
+               {isSampleProject(p) && canEdit && <div className="px-4 pb-3"><Button size="sm" variant="outline" onClick={() => openConvert(p.id)}><FrenchText text={"Create my first real project →"} /></Button></div>}
               <div className="px-4 pb-4 -mt-1">
                 <Link
                   to={`/trade/visualiser?project=${p.id}${(p as any).client_id ? `&client=${(p as any).client_id}` : ""}`}
                   className="inline-flex items-center gap-2 border border-foreground/25 px-3 py-1.5 font-body text-[10px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground hover:bg-foreground/[0.04]"
                 >
-                  <Scan className="h-3.5 w-3.5" /> Launch Visualiser
-                </Link>
+                  <Scan className="h-3.5 w-3.5" /> <FrenchText text={" Launch Visualiser"} /></Link>
               </div>
               {canEdit && (
                 <AlertDialog>
@@ -348,8 +344,8 @@ export default function TradeProjects() {
                     <button
                       type="button"
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                      aria-label={`Delete ${p.name}`}
-                      title="Delete project"
+                      aria-label={frenchTemplate("Delete __MA_VALUE_0__", [p.name])}
+                      title={frenchCopy("Delete project")}
                       className="absolute top-2 right-2 h-8 w-8 inline-flex items-center justify-center rounded-full bg-background/90 backdrop-blur border border-border text-muted-foreground hover:text-destructive hover:border-destructive/40 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -357,19 +353,17 @@ export default function TradeProjects() {
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete "{p.name}"?</AlertDialogTitle>
+                      <AlertDialogTitle><FrenchText text={"Delete \""} />{p.name}"?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This permanently deletes the project. Linked quotes, mood boards, and tearsheets stay in your account but are detached from this project.
-                      </AlertDialogDescription>
+                        <FrenchText text={"This permanently deletes the project. Linked quotes, mood boards, and tearsheets stay in your account but are detached from this project."} /></AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
                       <AlertDialogAction
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         onClick={() => handleDelete(p.id, p.name)}
                       >
-                        Delete project
-                      </AlertDialogAction>
+                        <FrenchText text={"Delete project"} /></AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>

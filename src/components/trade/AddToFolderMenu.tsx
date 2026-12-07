@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { FolderPlus, Plus, Check } from "lucide-react";
 import {
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function AddToFolderMenu({ favoriteId, size = "icon" }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { folders, createFolder, addFavoriteToFolder } = useFavoriteFolders();
   const { toast } = useToast();
@@ -38,7 +40,7 @@ export function AddToFolderMenu({ favoriteId, size = "icon" }: Props) {
     const ok = await addFavoriteToFolder(folderId, favoriteId);
     if (ok) {
       setMemberOf((p) => new Set(p).add(folderId));
-      toast({ title: "Added to folder" });
+      toast({ title: frenchCopy("Added to folder") });
     }
   };
 
@@ -61,10 +63,10 @@ export function AddToFolderMenu({ favoriteId, size = "icon" }: Props) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56 z-[120]">
-        <DropdownMenuLabel className="text-xs">Add to folder</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs"><FrenchText text={"Add to folder"} /></DropdownMenuLabel>
         <DropdownMenuSeparator />
         {folders.length === 0 && !creating && (
-          <div className="px-2 py-3 text-xs text-muted-foreground">No folders yet</div>
+          <div className="px-2 py-3 text-xs text-muted-foreground"><FrenchText text={"No folders yet"} /></div>
         )}
         {folders.map((f) => {
           const inFolder = memberOf.has(f.id);
@@ -87,15 +89,14 @@ export function AddToFolderMenu({ favoriteId, size = "icon" }: Props) {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-              placeholder="Folder name"
+              placeholder={frenchCopy("Folder name")}
               className="h-7 text-xs"
             />
-            <Button size="sm" className="h-7 px-2 text-xs" onClick={handleCreate}>Add</Button>
+            <Button size="sm" className="h-7 px-2 text-xs" onClick={handleCreate}><FrenchText text={"Add"} /></Button>
           </div>
         ) : (
           <DropdownMenuItem onClick={(e) => { e.preventDefault(); setCreating(true); }} className="text-xs">
-            <Plus className="h-3.5 w-3.5 mr-2" /> New folder
-          </DropdownMenuItem>
+            <Plus className="h-3.5 w-3.5 mr-2" /> <FrenchText text={" New folder"} /></DropdownMenuItem>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

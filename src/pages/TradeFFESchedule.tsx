@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -86,6 +88,8 @@ function UnitPriceWithSource({
   differsFromCatalogue?: boolean;
   catalogueCents?: number | null;
 }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const isQuote = source === "quote";
   return (
     <span className="flex min-w-0 max-w-full flex-col items-start gap-1 whitespace-normal">
@@ -95,9 +99,9 @@ function UnitPriceWithSource({
           "max-w-full break-all rounded px-1 py-0.5 text-[10px] font-medium uppercase tracking-wide " +
           (isQuote ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")
         }
-        title={isQuote ? "Price saved on the quote line" : "Price taken from the catalogue"}
+        title={isQuote ? frenchCopy("Price saved on the quote line") : frenchCopy("Price taken from the catalogue")}
       >
-        {isQuote ? "Quote" : "Catalogue"}
+        {isQuote ? frenchCopy("Quote") : frenchCopy("Catalogue")}
       </span>
       {differsFromCatalogue && catalogueCents != null && (() => {
         const { amountCents, pct } = cataloguePriceDifference(cents, catalogueCents);
@@ -112,16 +116,16 @@ function UnitPriceWithSource({
               <span
                 tabIndex={0}
                 className="flex min-w-0 max-w-full cursor-help items-start gap-1 rounded bg-muted px-1 py-0.5 text-[10px] font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Quote price difference: ${diffLabel}`}
+                aria-label={frenchTemplate("Quote price difference: __MA_VALUE_0__", [diffLabel])}
               >
                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 break-words [overflow-wrap:anywhere]">Differs {diffLabel}</span>
+                <span className="min-w-0 break-words [overflow-wrap:anywhere]"><FrenchText text={"Differs "} />{diffLabel}</span>
               </span>
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs space-y-2 font-body text-xs">
-              <p>A saved quote may reflect an earlier catalogue price or a price agreed or adjusted for that quote. The current catalogue may have changed since it was saved.</p>
-              <p>Saved quote: €{(cents / 100).toFixed(2)}. Current catalogue: €{(catalogueCents / 100).toFixed(2)}. Difference: {diffLabel}.</p>
-              <p>The schedule keeps the saved quote price. This difference is not an extra charge.</p>
+              <p><FrenchText text={"A saved quote may reflect an earlier catalogue price or a price agreed or adjusted for that quote. The current catalogue may have changed since it was saved."} /></p>
+              <p><FrenchText text={"Saved quote: €"} />{(cents / 100).toFixed(2)}<FrenchText text={". Current catalogue: €"} />{(catalogueCents / 100).toFixed(2)}<FrenchText text={". Difference: "} />{diffLabel}.</p>
+              <p><FrenchText text={"The schedule keeps the saved quote price. This difference is not an extra charge."} /></p>
             </TooltipContent>
           </Tooltip>
         );
@@ -242,10 +246,10 @@ function fmtDate(d: Date | null): string {
 function slackBadge(slackDays: number | null) {
   if (slackDays == null) return <span className="text-muted-foreground">—</span>;
   if (slackDays < 0)
-    return <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}d late</span>;
+    return <span className="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}<FrenchText text={"d late"} /></span>;
   if (slackDays <= 14)
-    return <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}d slack</span>;
-  return <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}d slack</span>;
+    return <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}<FrenchText text={"d slack"} /></span>;
+  return <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-medium tabular-nums">{slackDays}<FrenchText text={"d slack"} /></span>;
 }
 
 // Best-effort numeric weeks parsed from a free-text lead time. Returns the upper bound
@@ -277,6 +281,8 @@ function TruncatedCellText({ value, className = "" }: { value: string | null | u
 }
 
 export default function TradeFFESchedule() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const [exporting, setExporting] = useState(false);
@@ -505,7 +511,7 @@ export default function TradeFFESchedule() {
       .update({ required_by_date: date || null })
       .eq("id", itemId);
     if (error) {
-      toast({ title: "Could not save", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not save"), description: error.message, variant: "destructive" });
       return;
     }
     qc.invalidateQueries({ queryKey: ["ffe-schedule"] });
@@ -615,10 +621,10 @@ export default function TradeFFESchedule() {
         lines,
         fileName: `ffe-schedule-${today}.xlsx`,
       });
-      toast({ title: "Excel export ready", description: "Procurement workbook downloaded." });
+      toast({ title: frenchCopy("Excel export ready"), description: frenchCopy("Procurement workbook downloaded.") });
     } catch (err: any) {
       toast({
-        title: "Export failed",
+        title: frenchCopy("Export failed"),
         description: err?.message || "Unable to generate workbook.",
         variant: "destructive",
       });
@@ -657,13 +663,13 @@ export default function TradeFFESchedule() {
       });
       downloadBlob(blob, filename);
       toast({
-        title: "Spec package ready",
+        title: frenchCopy("Spec package ready"),
         description: missingPdfs.length
           ? `Downloaded with ${products.length} cover sheets. ${missingPdfs.length} attached PDFs were unreachable.`
           : `Downloaded with ${products.length} structured cover sheets.`,
       });
     } catch (err: any) {
-      toast({ title: "Spec package failed", description: err?.message || "Unable to build ZIP.", variant: "destructive" });
+      toast({ title: frenchCopy("Spec package failed"), description: err?.message || "Unable to build ZIP.", variant: "destructive" });
     } finally {
       setPackaging(false);
     }
@@ -678,20 +684,17 @@ export default function TradeFFESchedule() {
         <TradeBreadcrumb current="FF&E schedule" currentProjectTab="ffe" />
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-display text-2xl text-foreground">FF&E Schedule</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"FF&E Schedule"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Procurement-grade FF&E generated from your confirmed quotes — Excel export with PO numbers, lead times, deposit schedule and cost codes.
-            </p>
+              <FrenchText text={"Procurement-grade FF&E generated from your confirmed quotes — Excel export with PO numbers, lead times, deposit schedule and cost codes."} /></p>
           </div>
           <div className="flex items-center gap-2">
             <Button onClick={handleSpecPackage} disabled={!displayedItems.length || packaging} variant="outline" size="sm">
               {packaging ? <DotCircleLoader size="sm" className="mr-2" /> : <Package className="h-4 w-4 mr-2" />}
-              Spec Package (.zip)
-            </Button>
+              <FrenchText text={"Spec Package (.zip)"} /></Button>
             <Button onClick={handleExport} disabled={!displayedItems.length || exporting} variant="outline" size="sm">
               {exporting ? <DotCircleLoader size="sm" className="mr-2" /> : <Download className="h-4 w-4 mr-2" />}
-              Export Excel (.xlsx)
-            </Button>
+              <FrenchText text={"Export Excel (.xlsx)"} /></Button>
           </div>
         </div>
 
@@ -700,9 +703,9 @@ export default function TradeFFESchedule() {
             <div className="flex items-center gap-2 min-w-0">
               <FolderKanban className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <span className="font-body text-xs text-muted-foreground truncate">
-                Showing FF&E for project:{" "}
+                <FrenchText text={"Showing FF&E for project:"} />{" "}
                 <Link to={`/trade/projects/${projectFilter}`} className="text-foreground underline underline-offset-2">
-                  {projectName || "loading…"}
+                  {projectName || frenchCopy("loading…")}
                 </Link>
               </span>
             </div>
@@ -710,7 +713,7 @@ export default function TradeFFESchedule() {
               onClick={clearProjectFilter}
               className="inline-flex items-center gap-1 rounded-full border border-border bg-background hover:bg-muted/40 px-2 py-0.5 font-body text-[11px] text-muted-foreground"
             >
-              Clear <X className="h-3 w-3" />
+              <FrenchText text={"Clear "} /><X className="h-3 w-3" />
             </button>
           </div>
         )}
@@ -720,21 +723,21 @@ export default function TradeFFESchedule() {
         ) : items.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg">
             <FileSpreadsheet className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="font-body text-sm text-muted-foreground">No items yet. Submit a quote to generate your FF&E schedule.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No items yet. Submit a quote to generate your FF&E schedule."} /></p>
           </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted/20 px-3 py-2">
               <div className="flex items-center gap-1.5 text-muted-foreground">
                 <Filter className="h-3.5 w-3.5" />
-                <span className="font-body text-[11px] uppercase tracking-wider">Filter by</span>
+                <span className="font-body text-[11px] uppercase tracking-wider"><FrenchText text={"Filter by"} /></span>
               </div>
               <select
                 value={filterProjectId}
                 onChange={(e) => setFilterProjectId(e.target.value)}
                 className="rounded border border-border bg-background px-2 py-1 font-body text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
               >
-                <option value="">All Projects</option>
+                <option value=""><FrenchText text={"All Projects"} /></option>
                 {projectOptions.map(([id, name]) => (
                   <option key={id} value={id}>{name}</option>
                 ))}
@@ -744,7 +747,7 @@ export default function TradeFFESchedule() {
                 onChange={(e) => setFilterStudioId(e.target.value)}
                 className="rounded border border-border bg-background px-2 py-1 font-body text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
               >
-                <option value="">All Studios</option>
+                <option value=""><FrenchText text={"All Studios"} /></option>
                 {studioOptions.map(([id, name]) => (
                   <option key={id} value={id}>{name}</option>
                 ))}
@@ -754,7 +757,7 @@ export default function TradeFFESchedule() {
                 onChange={(e) => setFilterClient(e.target.value)}
                 className="rounded border border-border bg-background px-2 py-1 font-body text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
               >
-                <option value="">All Clients</option>
+                <option value=""><FrenchText text={"All Clients"} /></option>
                 {clientOptions.map((name) => (
                   <option key={name} value={name}>{name}</option>
                 ))}
@@ -764,7 +767,7 @@ export default function TradeFFESchedule() {
                   onClick={clearFilters}
                   className="inline-flex items-center gap-1 rounded-full border border-border bg-background hover:bg-muted/40 px-2 py-0.5 font-body text-[11px] text-muted-foreground"
                 >
-                  Clear <X className="h-3 w-3" />
+                  <FrenchText text={"Clear "} /><X className="h-3 w-3" />
                 </button>
               )}
             </div>
@@ -776,7 +779,7 @@ export default function TradeFFESchedule() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search items, brands, projects, POs…"
+                  placeholder={frenchCopy("Search items, brands, projects, POs…")}
                   className="h-8 w-full rounded-md border border-border bg-background pl-8 pr-3 font-body text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden focus:ring-1 focus:ring-ring"
                 />
               </div>
@@ -784,23 +787,20 @@ export default function TradeFFESchedule() {
                 <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
                   <Switch id="compact-view" checked={isCompact} onCheckedChange={setIsCompact} className="scale-90" />
                   <label htmlFor="compact-view" className="cursor-pointer font-body text-xs text-foreground">
-                    Compact View
-                  </label>
+                    <FrenchText text={"Compact View"} /></label>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 gap-1.5 font-body text-[11px]">
                       <Eye className="h-3.5 w-3.5" />
-                      View Presets
-                      {activePreset && (
+                      <FrenchText text={"View Presets"} />{activePreset && (
                         <span className="ml-0.5 inline-flex h-1.5 w-1.5 rounded-full bg-primary transition-all duration-200" aria-hidden="true" />
                       )}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-64">
                     <DropdownMenuLabel className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Preset layouts
-                    </DropdownMenuLabel>
+                      <FrenchText text={"Preset layouts"} /></DropdownMenuLabel>
                     {DEFAULT_VIEW_PRESETS.map((preset) => {
                       const isActive = activePreset?.name === preset.name;
                       return (
@@ -835,7 +835,7 @@ export default function TradeFFESchedule() {
                           <span className="min-w-0 flex-1 truncate">{preset.name}</span>
                           <button
                             type="button"
-                            aria-label={`Delete preset ${preset.name}`}
+                            aria-label={frenchTemplate("Delete preset __MA_VALUE_0__", [preset.name])}
                             className="ml-2 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -859,7 +859,7 @@ export default function TradeFFESchedule() {
                               saveCurrentAsPreset();
                             }
                           }}
-                          placeholder="Preset name…"
+                          placeholder={frenchCopy("Preset name…")}
                           maxLength={60}
                           className="h-7 min-w-0 flex-1 rounded border border-border bg-background px-2 font-body text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
                         />
@@ -871,12 +871,10 @@ export default function TradeFFESchedule() {
                           className="h-7 gap-1 px-2 font-body text-[11px]"
                         >
                           <Plus className="h-3 w-3" />
-                          Save
-                        </Button>
+                          <FrenchText text={"Save"} /></Button>
                       </div>
                       <p className="mt-1 px-0.5 font-body text-[9px] uppercase tracking-wider text-muted-foreground/70">
-                        + Save current layout as preset
-                      </p>
+                        <FrenchText text={"+ Save current layout as preset"} /></p>
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -884,20 +882,17 @@ export default function TradeFFESchedule() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-8 gap-1.5 font-body text-[11px]">
                       <Columns3 className="h-3.5 w-3.5" />
-                      Columns
-                    </Button>
+                      <FrenchText text={"Columns"} /></Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56 max-h-80 overflow-y-auto">
                     <DropdownMenuLabel className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Toggle columns
-                    </DropdownMenuLabel>
+                      <FrenchText text={"Toggle columns"} /></DropdownMenuLabel>
                     <DropdownMenuItem
                       onClick={resetColumns}
                       className="font-body text-xs text-muted-foreground focus:text-accent-foreground"
                     >
                       <RotateCcw className="mr-2 h-3.5 w-3.5" />
-                      Reset to default
-                    </DropdownMenuItem>
+                      <FrenchText text={"Reset to default"} /></DropdownMenuItem>
                     <DropdownMenuSeparator />
                     {FFE_COLUMNS.map((col) => (
                       <DropdownMenuCheckboxItem
@@ -909,7 +904,7 @@ export default function TradeFFESchedule() {
                         className="font-body text-xs"
                       >
                         {col.label}
-                        {col.locked && <span className="ml-auto text-[9px] uppercase tracking-wider text-muted-foreground/60">Locked</span>}
+                        {col.locked && <span className="ml-auto text-[9px] uppercase tracking-wider text-muted-foreground/60"><FrenchText text={"Locked"} /></span>}
                       </DropdownMenuCheckboxItem>
                     ))}
                   </DropdownMenuContent>
@@ -919,7 +914,7 @@ export default function TradeFFESchedule() {
 
             {displayedItems.length === 0 ? (
               <div className="text-center py-12 border border-dashed border-border rounded-lg">
-                <p className="font-body text-sm text-muted-foreground">No items match your filters or search.</p>
+                <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No items match your filters or search."} /></p>
               </div>
             ) : (
                 <>
@@ -983,9 +978,9 @@ export default function TradeFFESchedule() {
                               {isColVisible("client") && <td className={`${tableDensity.td} font-body ${tableDensity.body} text-muted-foreground`}><TruncatedCellText value={item.client_name} /></td>}
                               {isColVisible("studio") && <td className={`${tableDensity.td} font-body ${tableDensity.body} text-muted-foreground`}><TruncatedCellText value={item.studio_name} /></td>}
                               {isColVisible("qty") && <td className={`${tableDensity.td} text-center font-body ${tableDensity.qty} text-foreground`}>{item.quantity}</td>}
-                              {isColVisible("unit_trade") && <td className={`overflow-hidden ${tableDensity.td} font-body ${tableDensity.body} text-foreground tabular-nums`}>{item.unit_price_cents ? <UnitPriceWithSource cents={item.unit_price_cents} source={item.price_source} differsFromCatalogue={item.price_differs_from_catalogue} catalogueCents={item.catalogue_price_cents} /> : "TBD"}</td>}
-                              {isColVisible("total") && <td className={`whitespace-nowrap ${tableDensity.td} font-body ${tableDensity.body} font-medium text-foreground tabular-nums`}>{item.unit_price_cents ? `€${((item.unit_price_cents * item.quantity) / 100).toFixed(0)}` : "TBD"}</td>}
-                              {isColVisible("lead") && <td className={`whitespace-nowrap ${tableDensity.td} font-body ${tableDensity.body} text-muted-foreground`}>{lead === 0 ? <span className="text-emerald-700 font-medium">In stock</span> : lead != null ? `${lead} wks` : "—"}</td>}
+                              {isColVisible("unit_trade") && <td className={`overflow-hidden ${tableDensity.td} font-body ${tableDensity.body} text-foreground tabular-nums`}>{item.unit_price_cents ? <UnitPriceWithSource cents={item.unit_price_cents} source={item.price_source} differsFromCatalogue={item.price_differs_from_catalogue} catalogueCents={item.catalogue_price_cents} /> : frenchCopy("TBD")}</td>}
+                              {isColVisible("total") && <td className={`whitespace-nowrap ${tableDensity.td} font-body ${tableDensity.body} font-medium text-foreground tabular-nums`}>{item.unit_price_cents ? `€${((item.unit_price_cents * item.quantity) / 100).toFixed(0)}` : frenchCopy("TBD")}</td>}
+                              {isColVisible("lead") && <td className={`whitespace-nowrap ${tableDensity.td} font-body ${tableDensity.body} text-muted-foreground`}>{lead === 0 ? <span className="text-emerald-700 font-medium"><FrenchText text={"In stock"} /></span> : lead != null ? frenchTemplate("__MA_VALUE_0__ wks", [lead]) : "—"}</td>}
                               {isColVisible("stage") && <td className={`${tableDensity.td} font-body ${tableDensity.body} text-muted-foreground`}><TruncatedCellText value={STAGE_LABEL[item.kanban_status || ""] || item.kanban_status} /></td>}
                               {isColVisible("expected") && <td className={`whitespace-nowrap ${tableDensity.td} font-body ${tableDensity.body} text-muted-foreground tabular-nums`}>{fmtDate(expected)}</td>}
                               {isColVisible("required") && <td className={`${tableDensity.td} font-body ${tableDensity.body}`}>
@@ -1001,7 +996,7 @@ export default function TradeFFESchedule() {
                               </td>}
                               {isColVisible("slack") && <td className={`${tableDensity.td} text-center font-body ${tableDensity.body}`}>{slackBadge(slackDays)}</td>}
                               <td className={`sticky right-0 z-10 border-l border-border/60 bg-background ${tableDensity.td} text-center font-body ${tableDensity.body} transition-colors group-hover:bg-muted`}>
-                                <Button type="button" variant="ghost" size="sm" className={`${tableDensity.quoteBtn} max-w-full tabular-nums`} onClick={() => setSelectedItem(item)} title={`Open ${item.quote_ref}`}>
+                                <Button type="button" variant="ghost" size="sm" className={`${tableDensity.quoteBtn} max-w-full tabular-nums`} onClick={() => setSelectedItem(item)} title={frenchTemplate("Open __MA_VALUE_0__", [item.quote_ref])}>
                                   {item.quote_ref}
                                 </Button>
                               </td>
@@ -1016,14 +1011,14 @@ export default function TradeFFESchedule() {
                             return (
                               <tr className="bg-muted/30">
                                 <td colSpan={visibleColumns.length} className={`sticky right-0 border-l border-border/60 bg-muted ${tableDensity.foot} font-body text-foreground font-medium text-right`}>
-                                  Total <span className="font-display font-semibold">{totalValue > 0 ? `€${(totalValue / 100).toFixed(2)}` : "—"}</span>
+                                  <FrenchText text={"Total "} /><span className="font-display font-semibold">{totalValue > 0 ? `€${(totalValue / 100).toFixed(2)}` : "—"}</span>
                                 </td>
                               </tr>
                             );
                           }
                           return (
                             <tr className="bg-muted/30">
-                              <td colSpan={totalIdx} className={`${tableDensity.foot} font-body text-foreground font-medium text-right`}>Total</td>
+                              <td colSpan={totalIdx} className={`${tableDensity.foot} font-body text-foreground font-medium text-right`}><FrenchText text={"Total"} /></td>
                               <td className={`${tableDensity.foot} font-display text-foreground font-semibold`}>
                                 {totalValue > 0 ? `€${(totalValue / 100).toFixed(2)}` : "—"}
                               </td>
@@ -1035,8 +1030,7 @@ export default function TradeFFESchedule() {
                     </table>
                   </div>
             <p className="font-body text-[11px] text-muted-foreground/70">
-              PO numbers and cost codes can be edited per line on each quote. Empty PO numbers are auto-generated as <code>QU-XXXXXX-NNN</code> at export time.
-                </p>
+              <FrenchText text={"PO numbers and cost codes can be edited per line on each quote. Empty PO numbers are auto-generated as "} /><code><FrenchText text={"QU-XXXXXX-NNN"} /></code> <FrenchText text={" at export time."} /></p>
               </>
             )}
           </>

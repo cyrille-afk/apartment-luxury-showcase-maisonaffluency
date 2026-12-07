@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import React from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useClientSafeMode } from "@/lib/clientSafeMode";
@@ -9,6 +10,7 @@ import { toast } from "sonner";
  * before the phone is handed to a client.
  */
 const ClientSafeToggle: React.FC<{ className?: string }> = ({ className }) => {
+  const frenchCopy = useFrenchCopy();
   const { clientSafe, setClientSafe } = useClientSafeMode();
 
   return (
@@ -30,7 +32,7 @@ const ClientSafeToggle: React.FC<{ className?: string }> = ({ className }) => {
       )}
     >
       {clientSafe ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-      Client-safe{clientSafe ? " on" : ""}
+      <FrenchText text={"Client-safe"} />{clientSafe ? frenchCopy(" on") : ""}
     </button>
   );
 };

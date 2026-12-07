@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -150,14 +151,14 @@ export default function VideoAnalytics() {
 
       {/* Milestone funnel */}
       <Card className="p-5 space-y-4">
-        <h2 className="font-display text-sm text-foreground">Viewer Retention Funnel</h2>
+        <h2 className="font-display text-sm text-foreground"><FrenchText text={"Viewer Retention Funnel"} /></h2>
         <div className="space-y-3">
           {stats.milestoneBreakdown.map((m) => (
             <div key={m.milestone} className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="font-body text-xs text-foreground">{m.milestone}% watched</span>
+                <span className="font-body text-xs text-foreground">{m.milestone}<FrenchText text={"% watched"} /></span>
                 <span className="font-body text-[10px] text-muted-foreground">
-                  {m.count} session{m.count !== 1 ? "s" : ""}
+                  {m.count} <FrenchText text={" session"} />{m.count !== 1 ? "s" : ""}
                 </span>
               </div>
               <Progress
@@ -171,7 +172,7 @@ export default function VideoAnalytics() {
 
       {/* Last 7 days */}
       <Card className="p-5 space-y-4">
-        <h2 className="font-display text-sm text-foreground">Plays — Last 7 Days</h2>
+        <h2 className="font-display text-sm text-foreground"><FrenchText text={"Plays — Last 7 Days"} /></h2>
         <div className="flex items-end gap-1 h-20">
           {stats.recentDays.map((d) => (
             <div key={d.date} className="flex-1 flex flex-col items-center gap-1">
@@ -197,10 +198,9 @@ export default function VideoAnalytics() {
           <div className="flex gap-3">
             <Users className="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
             <div>
-              <p className="font-display text-xs text-foreground">No video views yet</p>
+              <p className="font-display text-xs text-foreground"><FrenchText text={"No video views yet"} /></p>
               <p className="font-body text-[11px] text-muted-foreground mt-1">
-                Once visitors play the apartment tour video, engagement data will appear here.
-              </p>
+                <FrenchText text={"Once visitors play the apartment tour video, engagement data will appear here."} /></p>
             </div>
           </div>
         </Card>

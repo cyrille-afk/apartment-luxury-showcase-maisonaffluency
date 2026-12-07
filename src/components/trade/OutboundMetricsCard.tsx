@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { AlertCircle, Mail, MessageSquare, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -71,8 +72,7 @@ const OutboundMetricsCard = ({
     >
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-[10px] font-semibold text-slate-500 tracking-wider uppercase select-none">
-          Outbound Acquisition
-        </h3>
+          <FrenchText text={"Outbound Acquisition"} /></h3>
         <span
           className={cn(
             "h-1.5 w-1.5 rounded-full",
@@ -102,7 +102,7 @@ const OutboundMetricsCard = ({
       {isError && (
         <div className="mb-3 flex items-center justify-center gap-1 rounded border border-rose-100 bg-rose-50 p-1.5 text-[10px] text-rose-700">
           <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span className="truncate select-none">Sync pipeline paused</span>
+          <span className="truncate select-none"><FrenchText text={"Sync pipeline paused"} /></span>
         </div>
       )}
 
@@ -111,7 +111,7 @@ const OutboundMetricsCard = ({
         isLoading && "opacity-60"
       )}>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-slate-500 truncate select-none tracking-wide">Email Response</span>
+          <span className="text-slate-500 truncate select-none tracking-wide"><FrenchText text={"Email Response"} /></span>
           {isLoading ? (
             <div className="h-4 w-10 animate-pulse rounded bg-slate-200" aria-hidden="true" />
           ) : (
@@ -129,7 +129,7 @@ const OutboundMetricsCard = ({
         <div className="w-[1px] h-4 bg-slate-200 mx-2 shrink-0" aria-hidden="true" />
 
         <div className="flex flex-col gap-0.5 text-right min-w-0">
-          <span className="text-slate-500 truncate select-none tracking-wide">DM Resp. Rate</span>
+          <span className="text-slate-500 truncate select-none tracking-wide"><FrenchText text={"DM Resp. Rate"} /></span>
           {isLoading ? (
             <div className="h-4 w-10 animate-pulse rounded bg-slate-200" aria-hidden="true" />
           ) : (

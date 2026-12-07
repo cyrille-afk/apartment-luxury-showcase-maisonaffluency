@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * /trade/calendar — curated showroom & trade fair calendar.
  * Read-only for trade users; admin-managed via Supabase.
@@ -37,6 +38,7 @@ const formatRange = (start: string, end: string) => {
 };
 
 export default function TradeFairCalendar() {
+  const frenchCopy = useFrenchCopy();
   const [events, setEvents] = useState<FairEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -93,15 +95,12 @@ export default function TradeFairCalendar() {
           <div className="flex items-center gap-2 mb-1.5">
             <CalendarDays className="h-4 w-4 text-foreground" />
             <span className="font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
-              Concierge
-            </span>
+              <FrenchText text={"Concierge"} /></span>
           </div>
           <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide">
-            Gallery & Trade Fair Calendar
-          </h1>
+            <FrenchText text={"Gallery & Trade Fair Calendar"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1.5 max-w-2xl">
-            Salone, Maison&Objet, PAD, Design Miami — every key date for collectible design. Add any event to your personal calendar.
-          </p>
+            <FrenchText text={"Salone, Maison&Objet, PAD, Design Miami — every key date for collectible design. Add any event to your personal calendar."} /></p>
         </div>
 
         {loading ? (
@@ -112,14 +111,13 @@ export default function TradeFairCalendar() {
               <div className="flex flex-wrap items-end gap-3 pb-2 border-b border-border">
                 <div className="flex flex-col gap-1.5">
                   <label className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    City
-                  </label>
+                    <FrenchText text={"City"} /></label>
                   <select
                     value={cityFilter}
                     onChange={(e) => setCityFilter(e.target.value)}
                     className="bg-background border border-border rounded-md px-3 py-2 font-body text-xs text-foreground focus:outline-hidden focus:border-foreground/40 min-w-[160px]"
                   >
-                    <option value="all">All cities</option>
+                    <option value="all"><FrenchText text={"All cities"} /></option>
                     {cityOptions.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
@@ -127,14 +125,13 @@ export default function TradeFairCalendar() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    Category
-                  </label>
+                    <FrenchText text={"Category"} /></label>
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
                     className="bg-background border border-border rounded-md px-3 py-2 font-body text-xs text-foreground focus:outline-hidden focus:border-foreground/40 min-w-[160px] capitalize"
                   >
-                    <option value="all">All categories</option>
+                    <option value="all"><FrenchText text={"All categories"} /></option>
                     {categoryOptions.map((c) => (
                       <option key={c} value={c} className="capitalize">{c.replace(/_/g, " ")}</option>
                     ))}
@@ -145,28 +142,27 @@ export default function TradeFairCalendar() {
                     onClick={() => { setCityFilter("all"); setCategoryFilter("all"); }}
                     className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground px-3 py-2 transition-colors"
                   >
-                    Clear filters
-                  </button>
+                    <FrenchText text={"Clear filters"} /></button>
                 )}
                 <div className="ml-auto font-body text-xs text-muted-foreground">
-                  {grouped.totalFiltered} of {events.length} event{events.length === 1 ? "" : "s"}
+                  {grouped.totalFiltered} <FrenchText text={" of "} />{events.length} <FrenchText text={" event"} />{events.length === 1 ? "" : "s"}
                 </div>
               </div>
             )}
             {grouped.upcoming.length > 0 && (
-              <Section title="Upcoming" events={grouped.upcoming} />
+              <Section title={frenchCopy("Upcoming")} events={grouped.upcoming} />
             )}
             {grouped.past.length > 0 && (
-              <Section title="Past Events" events={grouped.past} muted />
+              <Section title={frenchCopy("Past Events")} events={grouped.past} muted />
             )}
             {events.length === 0 && (
               <div className="text-center py-20 border border-dashed border-border rounded-lg">
-                <p className="font-body text-sm text-muted-foreground">No events published yet.</p>
+                <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No events published yet."} /></p>
               </div>
             )}
             {events.length > 0 && grouped.totalFiltered === 0 && (
               <div className="text-center py-16 border border-dashed border-border rounded-lg">
-                <p className="font-body text-sm text-muted-foreground">No events match your filters.</p>
+                <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No events match your filters."} /></p>
               </div>
             )}
           </>
@@ -239,8 +235,7 @@ function Section({
                   className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded-md font-body text-[11px] uppercase tracking-[0.12em] text-foreground hover:bg-muted transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  .ics
-                </button>
+                  <FrenchText text={".ics"} /></button>
                 {e.website_url && (
                   <a
                     href={e.website_url}
@@ -249,8 +244,7 @@ function Section({
                     className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded-md font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
-                    Site
-                  </a>
+                    <FrenchText text={"Site"} /></a>
                 )}
               </div>
             </div>

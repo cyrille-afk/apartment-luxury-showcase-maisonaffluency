@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Check, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -154,6 +156,8 @@ type Props = {
 };
 
 export default function EyeLevelShellReviewDialog({ candidate, generating, error, onApprove, onRetry, onClose }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const checkPassed = candidate.check?.passed === true;
   const canApprove = canApproveShellCandidate(candidate);
   const reversing = candidate.direction === "reverse";
@@ -168,22 +172,21 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
     <Dialog open onOpenChange={open => { if (!open && !generating) onClose(); }}>
       <DialogContent hideClose={generating} className="flex max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b border-border p-5 pl-12 pr-12 text-left sm:p-6 sm:pl-6 sm:pr-12">
-          <DialogTitle className="font-display text-xl">Review {reversing ? "180° reverse" : "generated"} shell · Attempt {candidate.attempt}</DialogTitle>
+          <DialogTitle className="font-display text-xl"><FrenchText text={"Review "} />{reversing ? frenchCopy("180° reverse") : frenchCopy("generated")} <FrenchText text={" shell · Attempt "} />{candidate.attempt}</DialogTitle>
           <DialogDescription>
             {checkPassed
-              ? "This is only a preview. Your current room stays unchanged until you use this shell."
-              : "This is only a preview. Automatic checks flagged warnings below, but you can still use this shell, request another attempt, or discard it."}
+              ? frenchCopy("This is only a preview. Your current room stays unchanged until you use this shell.")
+              : frenchCopy("This is only a preview. Automatic checks flagged warnings below, but you can still use this shell, request another attempt, or discard it.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           <div className="relative rounded-lg border border-border bg-muted/20 p-2 sm:p-4">
-            <img src={candidate.url} alt={`${reversing ? "Reverse" : "Generated"} eye-level shell, attempt ${candidate.attempt}`} className="mx-auto max-h-[56dvh] w-auto max-w-full object-contain" />
+            <img src={candidate.url} alt={frenchTemplate("__MA_VALUE_0__ eye-level shell, attempt __MA_VALUE_1__", [reversing ? frenchCopy("Reverse") : frenchCopy("Generated"), candidate.attempt])} className="mx-auto max-h-[56dvh] w-auto max-w-full object-contain" />
             {generating && (
               <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-background/90 text-sm">
                 <DotCircleLoader size="md" />
-                Generating another shell…
-              </div>
+                <FrenchText text={"Generating another shell…"} /></div>
             )}
           </div>
 
@@ -192,7 +195,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
             {candidate.check?.report?.summary && <p className="text-sm text-foreground">{candidate.check.report.summary}</p>}
             {failedDetails.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Layout warnings from automatic check</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground"><FrenchText text={"Layout warnings from automatic check"} /></p>
                 <ul className="list-disc space-y-1.5 pl-5 text-xs">
                   {failedDetails.map(issue => (
                     <li key={issue.key}>
@@ -205,7 +208,7 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
             )}
             {!checkPassed && candidate.check?.report?.observedLayout && (
               <p className="border-t border-border/60 pt-2 text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">Observed in preview:</span> {candidate.check.report.observedLayout}
+                <span className="font-medium text-foreground"><FrenchText text={"Observed in preview:"} /></span> {candidate.check.report.observedLayout}
               </p>
             )}
           </div>
@@ -213,14 +216,12 @@ export default function EyeLevelShellReviewDialog({ candidate, generating, error
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4 sm:px-6">
-          <Button type="button" variant="ghost" disabled={generating} onClick={onClose}>Discard Preview</Button>
+          <Button type="button" variant="ghost" disabled={generating} onClick={onClose}><FrenchText text={"Discard Preview"} /></Button>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" disabled={generating} onClick={onRetry}>
-              {generating ? <DotCircleLoader size="sm" /> : <RefreshCw />}Request Another Attempt
-            </Button>
+              {generating ? <DotCircleLoader size="sm" /> : <RefreshCw />}<FrenchText text={"Request Another Attempt"} /></Button>
             <Button type="button" variant="default" disabled={generating || !canApprove} onClick={onApprove}>
-              <Check />Use This Shell
-            </Button>
+              <Check /><FrenchText text={"Use This Shell"} /></Button>
           </div>
         </div>
       </DialogContent>

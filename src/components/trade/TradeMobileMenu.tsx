@@ -1,3 +1,6 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useAIGuideName } from "@/hooks/useAIGuideName";
 import { Fragment, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "@/lib/router-compat";
@@ -43,6 +46,8 @@ interface TradeMobileMenuProps {
 }
 
 export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const location = useLocation();
   const navigate = useNavigate();
@@ -87,18 +92,18 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Toggle menu">
+        <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label={frenchCopy("Toggle menu")}>
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </Button>
       </SheetTrigger>
 
       <SheetContent side="left" className="w-full h-dvh overflow-y-auto overscroll-contain p-0 motion-reduce:transition-none [&>button]:h-11 [&>button]:w-11" aria-describedby={undefined}>
-        <SheetTitle className="sr-only">Trade Portal Menu</SheetTitle>
+        <SheetTitle className="sr-only"><FrenchText text={"Trade Portal Menu"} /></SheetTitle>
 
         <div className="flex flex-col items-center pt-6 pb-4 border-b border-border/30 mb-2 px-6">
           <Button variant="ghost" onClick={() => handleNav("/trade")} className="group cursor-pointer">
-            <span className="font-display text-base text-foreground tracking-wide block text-center">Maison Affluency</span>
-            <span className="font-body text-[9px] text-muted-foreground uppercase tracking-[0.2em] block text-center">Trade Portal</span>
+            <span className="font-display text-base text-foreground tracking-wide block text-center"><FrenchText text={"Maison Affluency"} /></span>
+            <span className="font-body text-[9px] text-muted-foreground uppercase tracking-[0.2em] block text-center"><FrenchText text={"Trade Portal"} /></span>
           </Button>
         </div>
 
@@ -117,7 +122,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <item.icon className="h-4 w-4 shrink-0" />
-                  {item.title.replace(/\bFelix\b/g, guideName)}
+                  {frenchCopy(item.title).replace(/\bFelix\b/g, guideName)}
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
               </Button>
@@ -127,16 +132,16 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
                     const expanded = expandedProjects.includes(project.id);
                     return <div key={project.id}>
                       <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`${expanded ? "Collapse" : "Expand"} ${project.name}`} aria-expanded={expanded} onClick={() => setExpandedProjects((ids) => expanded ? ids.filter((id) => id !== project.id) : [...ids, project.id])}>
+                        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`${expanded ? frenchCopy("Collapse") : frenchCopy("Expand")} ${project.name}`} aria-expanded={expanded} onClick={() => setExpandedProjects((ids) => expanded ? ids.filter((id) => id !== project.id) : [...ids, project.id])}>
                           <ChevronRight className={`h-3 w-3 ${expanded ? "rotate-90" : ""}`} />
                         </Button>
                         <Button variant="ghost" className="h-11 min-w-0 flex-1 justify-start truncate text-xs font-normal" onClick={() => { pushRecentProject(project.id); handleNav(projectDefaultUrl(project.id, projectBoards)); }}>{project.name}</Button>
                       </div>
                       {expanded && <div className="ml-4 border-l border-border pl-4">
-                        <Button variant="ghost" className="block h-11 w-full truncate text-left text-xs font-normal" onClick={() => handleNav(`/trade/projects/${project.id}?tab=boards`)}>Folders & Drafts</Button>
-                        {projectBoards.filter((board) => board.project_id === project.id).map((board) => <Button key={board.id} variant="ghost" className="flex h-11 w-full gap-2 pl-6 text-left text-xs font-normal" onClick={() => handleNav(`/trade/boards/${board.id}?project=${project.id}`)}><span className="min-w-0 flex-1 truncate">{board.title}</span><span className="shrink-0 tabular-nums">{board.item_count === undefined ? "…" : `${board.item_count} items`}</span></Button>)}
-                        <Button variant="ghost" className="block h-11 w-full text-left text-xs font-normal" onClick={() => handleNav(`/trade/projects/${project.id}?tab=tearsheets`)}>Tearsheets</Button>
-                        <Button variant="ghost" className="block h-11 w-full text-left text-xs font-normal" onClick={() => handleNav(`/trade/projects/${project.id}/studio`)}>Project Studio</Button>
+                        <Button variant="ghost" className="block h-11 w-full truncate text-left text-xs font-normal" onClick={() => handleNav(`/trade/projects/${project.id}?tab=boards`)}><FrenchText text={"Folders & Drafts"} /></Button>
+                        {projectBoards.filter((board) => board.project_id === project.id).map((board) => <Button key={board.id} variant="ghost" className="flex h-11 w-full gap-2 pl-6 text-left text-xs font-normal" onClick={() => handleNav(`/trade/boards/${board.id}?project=${project.id}`)}><span className="min-w-0 flex-1 truncate">{board.title}</span><span className="shrink-0 tabular-nums">{board.item_count === undefined ? "…" : `${board.item_count} ${frenchCopy("items")}`}</span></Button>)}
+                        <Button variant="ghost" className="block h-11 w-full text-left text-xs font-normal" onClick={() => handleNav(`/trade/projects/${project.id}?tab=tearsheets`)}><FrenchText text={"Tearsheets"} /></Button>
+                        <Button variant="ghost" className="block h-11 w-full text-left text-xs font-normal" onClick={() => handleNav(`/trade/projects/${project.id}/studio`)}><FrenchText text={"Project Studio"} /></Button>
                       </div>}
                     </div>;
                   })}
@@ -149,7 +154,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
           {isAdmin && (
             <>
               <div className="border-t border-border/30 my-3" />
-              <span className="font-body text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1 mt-2">Admin</span>
+              <span className="font-body text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1 mt-2"><FrenchText text={"Admin"} /></span>
               <Button variant="ghost"
                 onClick={() => handleNav("/trade/admin-dashboard")}
                 className={cn(
@@ -159,8 +164,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <Shield className="h-4 w-4 shrink-0" />
-                  Admin Dashboard
-                </span>
+                  <FrenchText text={"Admin Dashboard"} /></span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
               </Button>
               <Button variant="ghost"
@@ -172,8 +176,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <Image className="h-4 w-4 shrink-0" />
-                  AI Render Studio
-                </span>
+                  <FrenchText text={"AI Render Studio"} /></span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
               </Button>
               <Button variant="ghost"
@@ -191,10 +194,9 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
                     )}
                   </span>
                   <span className="flex items-center gap-2">
-                    Quote Requests
-                    {pendingInquiryCount > 0 && (
+                    <FrenchText text={"Quote Requests"} />{pendingInquiryCount > 0 && (
                       <span
-                        aria-label={`${pendingInquiryCount} pending quote request${pendingInquiryCount > 1 ? "s" : ""}`}
+                        aria-label={frenchTemplate("__MA_VALUE_0__ pending quote request__MA_VALUE_1__", [pendingInquiryCount, pendingInquiryCount > 1 ? "s" : ""])}
                         className="inline-flex h-5 min-w-[1.25rem] animate-pulse items-center justify-center rounded-full bg-accent px-1.5 font-mono text-[10px] leading-none text-white"
                       >
                         {pendingInquiryCount}
@@ -213,8 +215,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <TrendingDown className="h-4 w-4 shrink-0" />
-                  Sales Funnel
-                </span>
+                  <FrenchText text={"Sales Funnel"} /></span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
               </Button>
               <a
@@ -225,14 +226,14 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <Image className="h-4 w-4 shrink-0" />
-                  Locked Layout Gallery
-                </span>
+                  <FrenchText text={"Locked Layout Gallery"} /></span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
               </a>
             </>
           )}
 
           <div className="border-t border-border/30 mt-6 pt-4">
+            <PublicLanguageSwitcher className="mb-4" />
             {profile && (
               <div className="flex items-center gap-2.5 mb-4">
                 <div className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center shrink-0">
@@ -250,8 +251,7 @@ export function TradeMobileMenu({ open, onOpenChange }: TradeMobileMenuProps) {
               className="flex justify-start items-center gap-3 w-full min-h-12 py-3 font-body text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               <LogOut className="h-4 w-4 shrink-0" />
-              Sign Out
-            </Button>
+              <FrenchText text={"Sign Out"} /></Button>
           </div>
         </div>
       </SheetContent>

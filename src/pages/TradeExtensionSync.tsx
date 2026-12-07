@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useState } from "react";
 import { Activity, Check, CheckCircle2, Copy, FolderKanban, KeyRound, Plug, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 import { useProjects } from "@/hooks/useProjects";
@@ -34,6 +35,7 @@ type McpHealthReport = {
 };
 
 export default function TradeExtensionSync() {
+  const frenchCopy = useFrenchCopy();
   const { projects: activeProjects } = useProjects({ activeOnly: true });
   const { toast } = useToast();
   const [lastSync, setLastSync] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export default function TradeExtensionSync() {
       await navigator.clipboard.writeText(value);
       toast({ title: `${label} copied`, description: value });
     } catch {
-      toast({ title: "Copy failed", description: value, variant: "destructive" });
+      toast({ title: frenchCopy("Copy failed"), description: value, variant: "destructive" });
     }
   }, [toast]);
 
@@ -128,20 +130,16 @@ export default function TradeExtensionSync() {
       <div data-felix-target="extension-setup" className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide">
-            ChatGPT Extension Integration
-          </h1>
+            <FrenchText text={"ChatGPT Extension Integration"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Connect the external ChatGPT trade frame to your active project folders and
-            stream staged pieces into the portal in real time.
-          </p>
+            <FrenchText text={"Connect the external ChatGPT trade frame to your active project folders and stream staged pieces into the portal in real time."} /></p>
         </div>
       </div>
 
       {/* Connection status */}
       <section className="rounded-2xl border border-border bg-muted/30 p-5 md:p-6">
         <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground mb-4">
-          Connection Status
-        </h2>
+          <FrenchText text={"Connection Status"} /></h2>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3">
             <span className="relative flex h-2.5 w-2.5">
@@ -149,19 +147,16 @@ export default function TradeExtensionSync() {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
             </span>
             <span className="font-body text-sm font-medium text-foreground">
-              Extension Connected
-            </span>
+              <FrenchText text={"Extension Connected"} /></span>
           </div>
           <div className="flex items-center gap-2 font-body text-xs text-muted-foreground">
             <Plug className="h-3.5 w-3.5" />
             <span>
-              Same-origin data hooks verified against your workspace records —
-              staged pieces are written by the portal, never by the extension.
-            </span>
+              <FrenchText text={"Same-origin data hooks verified against your workspace records — staged pieces are written by the portal, never by the extension."} /></span>
           </div>
           {lastSync && (
             <span className="ml-auto font-body text-[11px] uppercase tracking-widest text-muted-foreground">
-              Last sync {lastSync}
+              <FrenchText text={"Last sync "} />{lastSync}
             </span>
           )}
         </div>
@@ -171,18 +166,14 @@ export default function TradeExtensionSync() {
       <section>
         <div className="flex items-baseline justify-between gap-4 mb-4">
           <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground">
-            Active Project Folders Synced
-          </h2>
+            <FrenchText text={"Active Project Folders Synced"} /></h2>
           <span className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hidden sm:block">
-            {syncedProjects.length} folder{syncedProjects.length === 1 ? "" : "s"} sharing real-time data hooks
-          </span>
+            {syncedProjects.length} <FrenchText text={" folder"} />{syncedProjects.length === 1 ? "" : "s"} <FrenchText text={" sharing real-time data hooks"} /></span>
         </div>
         {syncedProjects.length === 0 ? (
           <div className="rounded-xl border border-border bg-background p-6 text-center">
             <p className="font-body text-sm text-muted-foreground">
-              No active project folders yet. Create one to start syncing staged pieces
-              from the extension.
-            </p>
+              <FrenchText text={"No active project folders yet. Create one to start syncing staged pieces from the extension."} /></p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -199,11 +190,10 @@ export default function TradeExtensionSync() {
                     <span className="font-body text-sm font-medium text-foreground truncate">
                       {project.name}
                     </span>
-                    <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-label="Synced" />
+                    <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-label={frenchCopy("Synced")} />
                   </div>
                   <span className="font-body text-xs text-muted-foreground leading-snug block mt-0.5">
-                    Synced · real-time data hook active
-                  </span>
+                    <FrenchText text={"Synced · real-time data hook active"} /></span>
                 </div>
               </div>
             ))}
@@ -216,12 +206,9 @@ export default function TradeExtensionSync() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground">
-              Extension Catalogue
-            </h2>
+              <FrenchText text={"Extension Catalogue"} /></h2>
             <p className="font-body text-xs text-muted-foreground mt-1">
-              The narrow-frame catalogue the ChatGPT extension embeds. Stage pieces to
-              any active folder — they appear on your dashboard instantly.
-            </p>
+              <FrenchText text={"The narrow-frame catalogue the ChatGPT extension embeds. Stage pieces to any active folder — they appear on your dashboard instantly."} /></p>
           </div>
           <Button
             type="button"
@@ -230,13 +217,11 @@ export default function TradeExtensionSync() {
             className="gap-2"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Open Catalogue
-          </Button>
+            <FrenchText text={"Open Catalogue"} /></Button>
         </div>
         <div className="mt-4 flex items-center gap-2 font-body text-[11px] uppercase tracking-widest text-emerald-600">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-          All active folders receiving staged records
-        </div>
+          <FrenchText text={"All active folders receiving staged records"} /></div>
       </section>
 
       {/* Live OAuth connection status */}
@@ -244,12 +229,9 @@ export default function TradeExtensionSync() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground">
-              OAuth Connection Status
-            </h2>
+              <FrenchText text={"OAuth Connection Status"} /></h2>
             <p className="font-body text-xs text-muted-foreground mt-1">
-              Live state of the secure sign-in layer ChatGPT uses to reach your project
-              folders — checked automatically when this page opens.
-            </p>
+              <FrenchText text={"Live state of the secure sign-in layer ChatGPT uses to reach your project folders — checked automatically when this page opens."} /></p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -260,7 +242,7 @@ export default function TradeExtensionSync() {
               className="gap-2"
             >
               <Activity className={`h-3.5 w-3.5 ${healthLoading ? "animate-pulse" : ""}`} />
-              {healthLoading ? "Testing…" : "Test Connection"}
+              {healthLoading ? frenchCopy("Testing…") : frenchCopy("Test Connection")}
             </Button>
             <Button
               type="button"
@@ -270,16 +252,14 @@ export default function TradeExtensionSync() {
               className="gap-2"
             >
               <Copy className="h-3.5 w-3.5" />
-              Copy Endpoint
-            </Button>
+              <FrenchText text={"Copy Endpoint"} /></Button>
             <Button
               type="button"
               onClick={() => copyText("Consent screen", consentUrl)}
               className="gap-2"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              Reconnect
-            </Button>
+              <FrenchText text={"Reconnect"} /></Button>
           </div>
         </div>
 
@@ -287,7 +267,7 @@ export default function TradeExtensionSync() {
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3">
             <XCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
             <p className="font-body text-xs text-destructive">
-              Connection test could not run: {healthError}
+              <FrenchText text={"Connection test could not run: "} />{healthError}
             </p>
           </div>
         )}
@@ -302,10 +282,10 @@ export default function TradeExtensionSync() {
               )}
               <div className="min-w-0">
                 <p className={`font-body text-sm font-medium ${health.healthy ? "text-emerald-700" : "text-destructive"}`}>
-                  {health.healthy ? "OAuth layer healthy — ChatGPT can authenticate" : "OAuth layer failing — reconnect required"}
+                  {health.healthy ? frenchCopy("OAuth layer healthy — ChatGPT can authenticate") : frenchCopy("OAuth layer failing — reconnect required")}
                 </p>
                 <p className="font-body text-[11px] text-muted-foreground break-all">
-                  {health.endpoint} · checked {new Date(health.checked_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                  {health.endpoint} <FrenchText text={" · checked "} />{new Date(health.checked_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                 </p>
               </div>
             </div>
@@ -325,8 +305,7 @@ export default function TradeExtensionSync() {
                     )}
                     <span className="font-body text-xs font-medium text-foreground">{label}</span>
                     <span className="ml-auto font-body text-[11px] text-muted-foreground">
-                      {check.status ?? "—"} · {check.duration_ms}ms
-                    </span>
+                      {check.status ?? "—"} · {check.duration_ms}<FrenchText text={"ms"} /></span>
                   </div>
                   {check.error && (
                     <p className="mt-1.5 font-body text-[11px] text-destructive break-words">{check.error}</p>
@@ -337,17 +316,11 @@ export default function TradeExtensionSync() {
 
             {health.healthy && (
               <p className="font-body text-[11px] text-muted-foreground leading-relaxed">
-                To reconnect ChatGPT: open the connector's settings in ChatGPT, choose
-                Reconnect, sign in with your Maison Affluency account and approve access.
-                The consent screen is <span className="break-all">{consentUrl}</span> —
-                use Reconnect above to copy it.
-              </p>
+                <FrenchText text={"To reconnect ChatGPT: open the connector's settings in ChatGPT, choose Reconnect, sign in with your Maison Affluency account and approve access. The consent screen is "} /><span className="break-all">{consentUrl}</span> <FrenchText text={" — use Reconnect above to copy it."} /></p>
             )}
             {!health.healthy && (
               <p className="font-body text-[11px] text-destructive leading-relaxed">
-                One or more OAuth checks failed. Re-run the test; if it persists, the
-                endpoint deployment may be stale — publish the latest version and retry.
-              </p>
+                <FrenchText text={"One or more OAuth checks failed. Re-run the test; if it persists, the endpoint deployment may be stale — publish the latest version and retry."} /></p>
             )}
           </div>
         )}
@@ -362,11 +335,10 @@ export default function TradeExtensionSync() {
         >
           <div className="flex h-11 shrink-0 items-center border-b border-border bg-muted px-4 pr-12">
             <SheetTitle className="font-body text-[11px] font-medium text-muted-foreground">
-              ChatGPT Sidebar Sandbox Mode
-            </SheetTitle>
+              <FrenchText text={"ChatGPT Sidebar Sandbox Mode"} /></SheetTitle>
           </div>
           <iframe
-            title="ChatGPT Trade Sidebar preview"
+            title={frenchCopy("ChatGPT Trade Sidebar preview")}
             src={EXTENSION_ORIGIN}
             className="block h-[calc(100dvh-2.75rem)] w-full border-0 bg-[hsl(var(--trade-gallery-bg))]"
           />

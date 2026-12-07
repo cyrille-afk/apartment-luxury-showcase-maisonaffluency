@@ -1,3 +1,4 @@
+import { useFrenchCopy } from "@/components/FrenchText";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@/lib/router-compat";
 import { resolveToolsCrumbs, type ToolsCrumb } from "@/lib/toolsBreadcrumbs";
@@ -33,6 +34,7 @@ export function useToolsBreadcrumbExtras(extras: ToolsCrumbExtra[]) {
  * layout — every registered tool route gets its trail for free.
  */
 export default function ToolsBreadcrumb({ className = "" }: { className?: string }) {
+  const frenchCopy = useFrenchCopy();
   const location = useLocation();
   const ctx = useContext(ToolsBreadcrumbContext);
   const base = resolveToolsCrumbs(location.pathname);
@@ -45,7 +47,7 @@ export default function ToolsBreadcrumb({ className = "" }: { className?: string
 
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={frenchCopy("Breadcrumb")}
       className={`mb-4 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground ${className}`}
     >
       <ol className="flex flex-wrap items-center gap-2">

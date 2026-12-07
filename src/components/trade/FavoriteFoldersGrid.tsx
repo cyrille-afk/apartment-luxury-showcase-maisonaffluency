@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { FolderOpen, Plus, MoreVertical, Trash2, Pencil } from "lucide-react";
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 
 export function FavoriteFoldersGrid({ userId, readOnly = false }: { userId?: string; readOnly?: boolean } = {}) {
+  const frenchCopy = useFrenchCopy();
   const { folders, loading, createFolder, renameFolder, deleteFolder } = useFavoriteFolders(userId);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -27,24 +29,22 @@ export function FavoriteFoldersGrid({ userId, readOnly = false }: { userId?: str
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="font-display text-lg text-foreground">Favorite Folders</h2>
+        <h2 className="font-display text-lg text-foreground"><FrenchText text={"Favorite Folders"} /></h2>
         {!readOnly && (
           <Button size="sm" variant="outline" onClick={() => setCreating(true)} className="h-8 text-xs">
-            <Plus className="h-3.5 w-3.5 mr-1.5" /> New folder
-          </Button>
+            <Plus className="h-3.5 w-3.5 mr-1.5" /> <FrenchText text={" New folder"} /></Button>
         )}
       </div>
 
       {loading ? (
-        <div className="text-xs text-muted-foreground">Loading…</div>
+        <div className="text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></div>
       ) : folders.length === 0 ? (
         <div className="border border-dashed border-border rounded-lg p-8 text-center">
           <FolderOpen className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
-          <p className="font-body text-sm text-muted-foreground mb-3">No folders yet</p>
+          <p className="font-body text-sm text-muted-foreground mb-3"><FrenchText text={"No folders yet"} /></p>
           {!readOnly && (
             <Button size="sm" variant="outline" onClick={() => setCreating(true)} className="h-8 text-xs">
-              Create your first folder
-            </Button>
+              <FrenchText text={"Create your first folder"} /></Button>
           )}
         </div>
       ) : (
@@ -61,7 +61,7 @@ export function FavoriteFoldersGrid({ userId, readOnly = false }: { userId?: str
                 </div>
                 <div className="p-3">
                   <p className="font-body text-sm text-foreground truncate">{f.name}</p>
-                  <p className="font-body text-[11px] text-muted-foreground">{f.item_count} item{f.item_count === 1 ? "" : "s"}</p>
+                  <p className="font-body text-[11px] text-muted-foreground">{f.item_count} <FrenchText text={" item"} />{f.item_count === 1 ? "" : "s"}</p>
                 </div>
               </Link>
               {!readOnly && (
@@ -72,11 +72,9 @@ export function FavoriteFoldersGrid({ userId, readOnly = false }: { userId?: str
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => setRenameTarget({ id: f.id, name: f.name })}>
-                        <Pencil className="h-3.5 w-3.5 mr-2" /> Rename
-                      </DropdownMenuItem>
+                        <Pencil className="h-3.5 w-3.5 mr-2" /> <FrenchText text={" Rename"} /></DropdownMenuItem>
                       <DropdownMenuItem onClick={() => deleteFolder(f.id)} className="text-destructive">
-                        <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
-                      </DropdownMenuItem>
+                        <Trash2 className="h-3.5 w-3.5 mr-2" /> <FrenchText text={" Delete"} /></DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -88,24 +86,24 @@ export function FavoriteFoldersGrid({ userId, readOnly = false }: { userId?: str
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent>
-          <DialogHeader><DialogTitle>New folder</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle><FrenchText text={"New folder"} /></DialogTitle></DialogHeader>
           <Input
             autoFocus
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-            placeholder="e.g. Penthouse Living Room"
+            placeholder={frenchCopy("e.g. Penthouse Living Room")}
           />
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button>
-            <Button onClick={handleCreate}>Create</Button>
+            <Button variant="ghost" onClick={() => setCreating(false)}><FrenchText text={"Cancel"} /></Button>
+            <Button onClick={handleCreate}><FrenchText text={"Create"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!renameTarget} onOpenChange={(o) => !o && setRenameTarget(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Rename folder</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle><FrenchText text={"Rename folder"} /></DialogTitle></DialogHeader>
           <Input
             autoFocus
             value={renameTarget?.name || ""}
@@ -118,13 +116,13 @@ export function FavoriteFoldersGrid({ userId, readOnly = false }: { userId?: str
             }}
           />
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setRenameTarget(null)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setRenameTarget(null)}><FrenchText text={"Cancel"} /></Button>
             <Button onClick={async () => {
               if (renameTarget) {
                 await renameFolder(renameTarget.id, renameTarget.name);
                 setRenameTarget(null);
               }
-            }}>Save</Button>
+            }}><FrenchText text={"Save"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Priced tear sheet shown after a Visualiser render completes.
  *
@@ -97,6 +98,7 @@ export function VisualiserTearSheet({
   pins: TearSheetPin[];
   renderedImage: string | null;
 }) {
+  const frenchCopy = useFrenchCopy();
   const [enrichments, setEnrichments] = useState<Record<string, EnrichedProduct | null>>({});
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -226,28 +228,22 @@ export function VisualiserTearSheet({
             <div className="flex items-center gap-2 mb-1">
               <FileText className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
               <span className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                Priced tear sheet
-              </span>
+                <FrenchText text={"Priced tear sheet"} /></span>
             </div>
             <h2 id="visualiser-tearsheet-heading" className="font-display text-lg">
-              The scene, specified.
-            </h2>
+              <FrenchText text={"The scene, specified."} /></h2>
             <p className="font-body text-xs text-muted-foreground mt-1 max-w-xl">
-              Selected materials, dimensions, lead times and trade pricing from the render.
-              Request a fully priced spec sheet for the whole room, or item by item.
-            </p>
+              <FrenchText text={"Selected materials, dimensions, lead times and trade pricing from the render. Request a fully priced spec sheet for the whole room, or item by item."} /></p>
           </div>
           <Button onClick={openSceneInquiry} size="sm" className="shrink-0">
             <Send className="h-4 w-4 mr-2" />
-            Request priced spec sheet
-          </Button>
+            <FrenchText text={"Request priced spec sheet"} /></Button>
         </header>
 
         {loading && (
           <div className="flex items-center gap-2 px-5 py-2 text-xs text-muted-foreground border-b border-border">
             <Loader2 className="h-3 w-3 animate-spin" />
-            Looking up catalogue pricing…
-          </div>
+            <FrenchText text={"Looking up catalogue pricing…"} /></div>
         )}
 
         <ul className="divide-y divide-border">
@@ -266,7 +262,7 @@ export function VisualiserTearSheet({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                    {SURFACE_LABEL[l.surface]} · {l.kind === "finish" ? "Finish" : "Piece"}
+                    {SURFACE_LABEL[l.surface]} · {l.kind === "finish" ? frenchCopy("Finish") : frenchCopy("Piece")}
                   </span>
                 </div>
                 <p className="font-display text-sm text-foreground truncate">{l.title}</p>
@@ -298,8 +294,7 @@ export function VisualiserTearSheet({
                   onClick={() => openLineInquiry(l)}
                   className="font-body text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground underline underline-offset-2"
                 >
-                  Request pricing
-                </button>
+                  <FrenchText text={"Request pricing"} /></button>
               </div>
             </li>
           ))}
@@ -307,16 +302,14 @@ export function VisualiserTearSheet({
 
         <footer className="px-5 py-3 border-t border-border flex items-center justify-between gap-3">
           <p className="font-body text-[11px] text-muted-foreground italic">
-            Trade pricing shown net of your tier discount. Final landed cost confirmed on quotation.
-          </p>
+            <FrenchText text={"Trade pricing shown net of your tier discount. Final landed cost confirmed on quotation."} /></p>
           {renderedImage && (
             <a
               href={renderedImage}
               download="visualiser-render.png"
               className="font-body text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground underline underline-offset-2"
             >
-              Download render
-            </a>
+              <FrenchText text={"Download render"} /></a>
           )}
         </footer>
       </section>

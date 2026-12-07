@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import { startFelixTour } from "@/components/trade/felixTourUtils";
@@ -8,6 +9,7 @@ const DISMISS_KEY = "felix_whitelabel_banner_dismissed_v1";
 
 /** Shown only to users who finished the walkthrough before the white-label steps existed. */
 export function WhiteLabelTourBanner() {
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const [visible, setVisible] = useState(() => {
     try {
@@ -28,9 +30,8 @@ export function WhiteLabelTourBanner() {
         onClick={() => { dismiss(); startFelixTour(); }}
         className="flex-1 text-left font-body text-sm text-foreground hover:underline"
       >
-        <span className="font-semibold">New Enterprise Feature:</span> White-label your client presentations. Click here to restart the {guideName} walkthrough and set up your studio branding.
-      </button>
-      <button type="button" onClick={dismiss} aria-label="Dismiss" className="text-muted-foreground hover:text-foreground">
+        <span className="font-semibold"><FrenchText text={"New Enterprise Feature:"} /></span> <FrenchText text={" White-label your client presentations. Click here to restart the "} />{guideName} <FrenchText text={" walkthrough and set up your studio branding."} /></button>
+      <button type="button" onClick={dismiss} aria-label={frenchCopy("Dismiss")} className="text-muted-foreground hover:text-foreground">
         <X className="h-4 w-4" />
       </button>
     </div>

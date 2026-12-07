@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Link } from '@/lib/router-compat';
@@ -21,10 +22,10 @@ function ProjectStudioChooser() {
   const [projectId, setProjectId] = useState<string | null>(null);
   return <div className="mx-auto max-w-6xl space-y-6">
     <ToolsBreadcrumb />
-    <h1 className="font-display text-3xl text-foreground">Project Studio</h1>
+    <h1 className="font-display text-3xl text-foreground"><FrenchText text={"Project Studio"} /></h1>
     <div className="flex flex-wrap items-center gap-3">
       <ProjectPicker value={projectId} onChange={setProjectId} required />
-      {projectId && <Button asChild variant="studio-primary"><Link to={`/trade/projects/${encodeURIComponent(projectId)}/studio`}><LayoutTemplate className="size-4" />Open Project Studio</Link></Button>}
+      {projectId && <Button asChild variant="studio-primary"><Link to={`/trade/projects/${encodeURIComponent(projectId)}/studio`}><LayoutTemplate className="size-4" /><FrenchText text={"Open Project Studio"} /></Link></Button>}
     </div>
   </div>;
 }

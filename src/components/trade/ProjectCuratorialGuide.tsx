@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { getStudioPairings } from "@/lib/studioPairings.functions";
 import { setStudioPairingFavorite } from "@/lib/studioPairingFavorites.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -67,6 +69,8 @@ export function ProjectCuratorialGuide({
   onCompositionChanged,
   onRecommendationHover,
 }: Props) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const fetchPairings = useServerFn(getStudioPairings);
   const saveFavorite = useServerFn(setStudioPairingFavorite);
   const [internalOpen, setInternalOpen] = useState(false);
@@ -260,8 +264,7 @@ export function ProjectCuratorialGuide({
         className="fixed bottom-5 right-5 z-40 h-auto rounded-none border-t border-foreground bg-background px-4 py-3 font-body text-[10px] uppercase tracking-[0.15em] text-foreground hover:bg-background md:bottom-7 md:right-8"
       >
         <span className="h-1.5 w-1.5 bg-foreground" />
-        AI Curatorial Assistant // Co-Designer
-      </Button>
+        <FrenchText text={"AI Curatorial Assistant // Co-Designer"} /></Button>
     );
   }
 
@@ -288,7 +291,7 @@ export function ProjectCuratorialGuide({
     )}
     <section
       ref={drawerRef}
-      aria-label="AI Curatorial Assistant"
+      aria-label={frenchCopy("AI Curatorial Assistant")}
       aria-hidden={docked && !open}
       className={docked
         ? "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background"
@@ -298,18 +301,18 @@ export function ProjectCuratorialGuide({
       <div className={`flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 md:px-8 ${docked ? "min-h-0 py-3" : "min-h-16"}`}>
         <div className="min-w-0">
           <p className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">
-            Status // {status}
+            <FrenchText text={"Status // "} />{status}
           </p>
           <p data-curating-for className="mt-2 inline-block border border-foreground/80 px-2 py-0.5 font-body text-[9px] uppercase tracking-[0.15em] text-foreground">
-            Curating pairings for: {activeItem?.name || "the project composition"}
+            <FrenchText text={"Curating pairings for: "} />{activeItem?.name || frenchCopy("the project composition")}
           </p>
           <h2 className="mt-1 font-display text-xl leading-tight text-foreground md:text-2xl">
-            AI Curatorial Assistant <span className="font-body text-[10px] uppercase tracking-[0.15em]">// Co-Designer</span>
+            <FrenchText text={"AI Curatorial Assistant "} /><span className="font-body text-[10px] uppercase tracking-[0.15em]"><FrenchText text={"// Co-Designer"} /></span>
           </h2>
           <p className="mt-1 font-body text-[10px] uppercase leading-relaxed tracking-[0.15em] text-foreground">
             {isClientMode
-              ? "AI Curation: Aesthetic pairings selected to balance the textural composition."
-              : `Curating complementary pieces for ${activeItem?.name || "the active composition"}.`}
+              ? frenchCopy("AI Curation: Aesthetic pairings selected to balance the textural composition.")
+              : frenchTemplate("Curating complementary pieces for __MA_VALUE_0__.", [activeItem?.name || frenchCopy("the active composition")])}
           </p>
         </div>
         <div className="flex shrink-0 items-center">
@@ -321,7 +324,7 @@ export function ProjectCuratorialGuide({
                 size="icon"
                 onClick={() => setHeightIndex((value) => Math.min(HEIGHTS.length - 1, value + 1))}
                 disabled={heightIndex === HEIGHTS.length - 1}
-                aria-label="Expand curatorial assistant"
+                aria-label={frenchCopy("Expand curatorial assistant")}
                 className="rounded-none text-muted-foreground"
               >
                 <ArrowUp />
@@ -332,7 +335,7 @@ export function ProjectCuratorialGuide({
                 size="icon"
                 onClick={() => setHeightIndex((value) => Math.max(0, value - 1))}
                 disabled={heightIndex === 0}
-                aria-label="Reduce curatorial assistant"
+                aria-label={frenchCopy("Reduce curatorial assistant")}
                 className="rounded-none text-muted-foreground"
               >
                 <ArrowDown />
@@ -342,7 +345,7 @@ export function ProjectCuratorialGuide({
                 variant="ghost"
                 size="icon"
                 onClick={() => setOpen(false)}
-                aria-label="Close curatorial assistant"
+                aria-label={frenchCopy("Close curatorial assistant")}
                 className="rounded-none text-muted-foreground"
               >
                 <X />
@@ -354,14 +357,14 @@ export function ProjectCuratorialGuide({
 
       <div className={`flex min-h-0 flex-1 flex-col ${docked ? "overflow-y-auto" : "md:flex-row"}`}>
         <div className={docked ? "border-b border-border px-4 py-4 md:px-6" : "border-b border-border px-4 py-4 md:w-56 md:shrink-0 md:border-b-0 md:border-r md:px-6"}>
-          <p className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">Active reference</p>
-          <p className="mt-2 font-display text-lg leading-tight text-foreground">{activeItem?.name || "Project composition"}</p>
+          <p className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Active reference"} /></p>
+          <p className="mt-2 font-display text-lg leading-tight text-foreground">{activeItem?.name || frenchCopy("Project composition")}</p>
           <p className="mt-1 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">{activeItem?.designer}</p>
           {items.length > 1 && (
             <select
               value={activeItem?.product_id || ""}
               onChange={(event) => onActiveItemChange(event.target.value)}
-              aria-label="Active source piece"
+              aria-label={frenchCopy("Active source piece")}
               className="mt-4 w-full border-0 border-b border-border bg-transparent py-2 font-body text-[10px] uppercase tracking-[0.12em] text-foreground focus:outline-hidden"
             >
               {items.map((item) => <option key={item.product_id} value={item.product_id}>{item.name}</option>)}
@@ -369,55 +372,54 @@ export function ProjectCuratorialGuide({
           )}
           <p className="mt-4 font-body text-[10px] leading-relaxed tracking-[0.05em] text-muted-foreground">
             {isClientMode
-              ? "Reading proportion, silhouette, material harmony, and spatial balance."
-              : "Reading composition, trade opportunity, and programme compatibility."}
+              ? frenchCopy("Reading proportion, silhouette, material harmony, and spatial balance.")
+              : frenchCopy("Reading composition, trade opportunity, and programme compatibility.")}
           </p>
         </div>
 
         <div className={cn("min-w-0 flex-1 px-4 py-4 md:px-6", focused ? "overflow-visible" : "overflow-hidden")}>
           <div className="mb-3 flex items-center justify-between">
-            <p className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">Curation stream</p>
+            <p className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Curation stream"} /></p>
             <div className={focused ? "hidden" : "flex"}>
-              <Button type="button" variant="ghost" size="icon" onClick={() => scroll(-1)} aria-label="Previous recommendations" className="h-7 w-7 rounded-none text-muted-foreground"><ArrowLeft /></Button>
-              <Button type="button" variant="ghost" size="icon" onClick={() => scroll(1)} aria-label="Next recommendations" className="h-7 w-7 rounded-none text-muted-foreground"><ArrowRight /></Button>
+              <Button type="button" variant="ghost" size="icon" onClick={() => scroll(-1)} aria-label={frenchCopy("Previous recommendations")} className="h-7 w-7 rounded-none text-muted-foreground"><ArrowLeft /></Button>
+              <Button type="button" variant="ghost" size="icon" onClick={() => scroll(1)} aria-label={frenchCopy("Next recommendations")} className="h-7 w-7 rounded-none text-muted-foreground"><ArrowRight /></Button>
             </div>
           </div>
 
-          <div role="group" aria-label="Pairing collection" className="mb-4 flex flex-wrap gap-2">
-            <Button variant={favoritesOnly ? "ghost" : "outline"} size="sm" aria-pressed={!favoritesOnly} onClick={() => { setFavoritesOnly(false); setCategoryFilter(""); setFinishFilter(""); }} className="rounded-none font-body text-[10px] uppercase tracking-[0.12em]">All pairings</Button>
-            <Button variant={favoritesOnly ? "outline" : "ghost"} size="sm" aria-pressed={favoritesOnly} onClick={() => { setFavoritesOnly(true); setCategoryFilter(""); setFinishFilter(""); }} className="rounded-none font-body text-[10px] uppercase tracking-[0.12em]"><Bookmark className="h-3 w-3" />Saved pairings ({savedRecommendations.length})</Button>
+          <div role="group" aria-label={frenchCopy("Pairing collection")} className="mb-4 flex flex-wrap gap-2">
+            <Button variant={favoritesOnly ? "ghost" : "outline"} size="sm" aria-pressed={!favoritesOnly} onClick={() => { setFavoritesOnly(false); setCategoryFilter(""); setFinishFilter(""); }} className="rounded-none font-body text-[10px] uppercase tracking-[0.12em]"><FrenchText text={"All pairings"} /></Button>
+            <Button variant={favoritesOnly ? "outline" : "ghost"} size="sm" aria-pressed={favoritesOnly} onClick={() => { setFavoritesOnly(true); setCategoryFilter(""); setFinishFilter(""); }} className="rounded-none font-body text-[10px] uppercase tracking-[0.12em]"><Bookmark className="h-3 w-3" /><FrenchText text={"Saved pairings ("} />{savedRecommendations.length})</Button>
           </div>
           <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <p id="curation-category-label" className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">Category</p>
+              <p id="curation-category-label" className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Category"} /></p>
               <Select value={categoryFilter || "all"} onValueChange={value => setCategoryFilter(value === "all" ? "" : value)} disabled={loading || !streamRecommendations.length}>
                 <SelectTrigger aria-labelledby="curation-category-label" className="rounded-none font-body text-[10px] uppercase tracking-[0.12em]"><SelectValue /></SelectTrigger>
                 <SelectContent className="z-[100] rounded-none">
-                  <SelectItem value="all">All categories</SelectItem>
+                  <SelectItem value="all"><FrenchText text={"All categories"} /></SelectItem>
                   {filterOptions.categories.map(category => <SelectItem key={category} value={category}>{category}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="min-w-0 space-y-2">
-              <p id="curation-finish-label" className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">Finish</p>
+              <p id="curation-finish-label" className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Finish"} /></p>
               <Select value={finishFilter || "all"} onValueChange={value => setFinishFilter(value === "all" ? "" : value)} disabled={loading || !streamRecommendations.length}>
                 <SelectTrigger aria-labelledby="curation-finish-label" className="rounded-none font-body text-[10px] uppercase tracking-[0.12em]"><SelectValue /></SelectTrigger>
                 <SelectContent className="z-[100] rounded-none">
-                  <SelectItem value="all">All finishes</SelectItem>
+                  <SelectItem value="all"><FrenchText text={"All finishes"} /></SelectItem>
                   {filterOptions.finishes.map(finish => <SelectItem key={finish} value={finish} className="capitalize">{finish}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="flex min-h-8 items-center justify-between gap-3 sm:col-span-2">
-              <p role="status" aria-live="polite" className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">{loading ? "Reviewing pairings" : `${visibleRecommendations.length} of ${streamRecommendations.length} pairings`}</p>
-              {(categoryFilter || finishFilter) && <Button variant="ghost" size="sm" onClick={() => { setCategoryFilter(""); setFinishFilter(""); }} className="h-8 rounded-none px-2 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><X className="h-3 w-3" />Clear filters</Button>}
+              <p role="status" aria-live="polite" className="font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">{loading ? frenchCopy("Reviewing pairings") : frenchTemplate("__MA_VALUE_0__ of __MA_VALUE_1__ pairings", [visibleRecommendations.length, streamRecommendations.length])}</p>
+              {(categoryFilter || finishFilter) && <Button variant="ghost" size="sm" onClick={() => { setCategoryFilter(""); setFinishFilter(""); }} className="h-8 rounded-none px-2 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><X className="h-3 w-3" /><FrenchText text={"Clear filters"} /></Button>}
             </div>
           </div>
 
           {loading ? (
             <div className="flex h-40 items-center gap-3 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Analysing the composition
-            </div>
+              <Loader2 className="h-4 w-4 animate-spin" /> <FrenchText text={" Analysing the composition"} /></div>
           ) : visibleRecommendations.length ? (
             <div ref={streamRef} className={docked ? "flex flex-col gap-6 pb-3" : "flex h-full snap-x gap-5 overflow-x-auto pb-3 [scrollbar-width:thin]"}>
               {visibleRecommendations.map((rec, index) => {
@@ -440,12 +442,12 @@ export function ProjectCuratorialGuide({
                       onClick={() => void openRecommendation(rec)}
                       disabled={openingId === rec.product_id}
                       className={cn("relative block w-full cursor-pointer overflow-hidden rounded-none bg-transparent p-0 hover:bg-transparent", focused ? "row-span-3 h-[140px] sm:h-[180px]" : "h-[110px] md:h-[140px]")}
-                      aria-label={`View ${rec.title}`}
+                      aria-label={frenchTemplate("View __MA_VALUE_0__", [rec.title])}
                     >
                       {rec.image_url ? (
-                        <img src={rec.image_url} alt={`${rec.title} by ${rec.brand}`} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none" />
+                        <img src={rec.image_url} alt={frenchTemplate("__MA_VALUE_0__ by __MA_VALUE_1__", [rec.title, rec.brand])} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none" />
                       ) : (
-                        <span className="grid h-full place-items-center font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground">Image on request</span>
+                        <span className="grid h-full place-items-center font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Image on request"} /></span>
                       )}
                     </Button>
                     <p className={cn("mt-2 font-body text-[10px] uppercase leading-relaxed tracking-[0.15em] text-muted-foreground", !focused && "truncate")}>
@@ -453,8 +455,8 @@ export function ProjectCuratorialGuide({
                     </p>
                     {focused && <div className="min-w-0 space-y-3 text-muted-foreground"><div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-body text-[10px] uppercase leading-relaxed tracking-[0.15em]"><span>{rec.brand}</span><span className="border border-border px-2 py-1 text-[9px]">{rec.editorial_tag}</span></div><p className="font-body text-sm leading-relaxed">{rationale}</p></div>}
                     <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-2", focused && "col-start-2")}>
-                    <Button type="button" variant="ghost" size="sm" aria-label={`${favoriteIds.has(rec.product_id) ? "Remove saved pairing" : "Save pairing"}: ${rec.title}`} aria-pressed={favoriteIds.has(rec.product_id)} disabled={favoritePending || loading} onClick={() => void toggleFavorite(rec)} className="min-h-10 rounded-none px-0 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground hover:bg-transparent hover:text-foreground">
-                      <Bookmark className={cn("h-3.5 w-3.5", favoriteIds.has(rec.product_id) && "fill-current")} />{favoriteIds.has(rec.product_id) ? "Saved" : "Save pairing"}
+                    <Button type="button" variant="ghost" size="sm" aria-label={`${favoriteIds.has(rec.product_id) ? frenchCopy("Remove saved pairing") : frenchCopy("Save pairing")}: ${rec.title}`} aria-pressed={favoriteIds.has(rec.product_id)} disabled={favoritePending || loading} onClick={() => void toggleFavorite(rec)} className="min-h-10 rounded-none px-0 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground hover:bg-transparent hover:text-foreground">
+                      <Bookmark className={cn("h-3.5 w-3.5", favoriteIds.has(rec.product_id) && "fill-current")} />{favoriteIds.has(rec.product_id) ? frenchCopy("Saved") : frenchCopy("Save pairing")}
                     </Button>
                     <StudioPairingFolderPicker projectId={projectId} productId={rec.product_id} productName={rec.title} onSaved={onCompositionChanged}
                       className={cn("mt-1 h-auto justify-start rounded-none p-0 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground/70 transition-opacity hover:bg-transparent hover:text-foreground group-hover:opacity-100 group-focus-within:opacity-100 disabled:opacity-100", focused ? "col-start-2 min-h-10 justify-self-start text-left opacity-100" : "opacity-0")}
@@ -466,7 +468,7 @@ export function ProjectCuratorialGuide({
               })}
             </div>
           ) : (
-            <p className="py-10 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{error || (streamRecommendations.length ? "No pairings match these filters." : favoritesOnly ? "No saved pairings for this piece yet." : activeItem ? "No complementary pairings are currently available." : "Add pieces to this project to begin a curatorial analysis.")}</p>
+            <p className="py-10 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{error || (streamRecommendations.length ? frenchCopy("No pairings match these filters.") : favoritesOnly ? frenchCopy("No saved pairings for this piece yet.") : activeItem ? frenchCopy("No complementary pairings are currently available.") : frenchCopy("Add pieces to this project to begin a curatorial analysis."))}</p>
           )}
           {error && streamRecommendations.length > 0 && <p role="alert" className="mt-2 font-body text-[10px] text-destructive">{error}</p>}
         </div>

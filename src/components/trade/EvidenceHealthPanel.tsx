@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -56,7 +57,7 @@ export const EvidenceHealthPanel = () => {
   return (
     <section className="border border-border bg-background px-6 py-5">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
-        <span className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground">Evidence Health · last 30 days</span>
+        <span className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground"><FrenchText text={"Evidence Health · last 30 days"} /></span>
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>
       <div className="mt-4 grid grid-cols-2 gap-6 md:grid-cols-4">
@@ -69,14 +70,14 @@ export const EvidenceHealthPanel = () => {
       {open && (
         <div className="mt-6 space-y-6 text-xs">
           <div>
-            <h4 className="mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">Cache timestamps</h4>
-            {(data?.dna ?? []).length === 0 ? <p className="text-muted-foreground">No profiles.</p> : (
+            <h4 className="mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Cache timestamps"} /></h4>
+            {(data?.dna ?? []).length === 0 ? <p className="text-muted-foreground"><FrenchText text={"No profiles."} /></p> : (
               <table className="w-full"><tbody>
                 {(data?.dna ?? []).map((d) => (
                   <tr key={d.trade_account_id} className="border-t border-border">
                     <td className="py-1.5 pr-3">{d.trade_accounts?.studio_name ?? "—"}</td>
                     <td className="pr-3 text-muted-foreground">{d.status}</td>
-                    <td className="pr-3">{(d.image_urls ?? []).length}/6 cached</td>
+                    <td className="pr-3">{(d.image_urls ?? []).length}<FrenchText text={"/6 cached"} /></td>
                     <td className="text-muted-foreground">{fmt(d.analyzed_at)}</td>
                   </tr>
                 ))}
@@ -84,8 +85,8 @@ export const EvidenceHealthPanel = () => {
             )}
           </div>
           <div>
-            <h4 className="mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">Recent 429 / reader failures</h4>
-            {failures.length === 0 ? <p className="text-muted-foreground">None recorded.</p> : failures.map((r) => (
+            <h4 className="mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Recent 429 / reader failures"} /></h4>
+            {failures.length === 0 ? <p className="text-muted-foreground"><FrenchText text={"None recorded."} /></p> : failures.map((r) => (
               <div key={r.id} className="border-t border-border py-1.5">
                 <span className="font-medium">{r.studio_name ?? "—"}</span> <span className="text-muted-foreground">· {fmt(r.started_at)} · {r.outcome}{r.rate_limited_count ? ` · ${r.rate_limited_count}× 429` : ""}</span>
                 {(r.reader_failures ?? []).map((f) => <p key={f} className="text-muted-foreground">{f}</p>)}
@@ -94,8 +95,8 @@ export const EvidenceHealthPanel = () => {
             ))}
           </div>
           <div>
-            <h4 className="mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">Skipped assets</h4>
-            {skippedRows.length === 0 ? <p className="text-muted-foreground">None recorded.</p> : skippedRows.map((s, i) => (
+            <h4 className="mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Skipped assets"} /></h4>
+            {skippedRows.length === 0 ? <p className="text-muted-foreground"><FrenchText text={"None recorded."} /></p> : skippedRows.map((s, i) => (
               <div key={i} className="flex min-w-0 gap-3 border-t border-border py-1.5">
                 <span className="shrink-0 font-medium">{s.reason}</span>
                 <a href={s.url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-muted-foreground underline-offset-2 hover:underline">{s.url}</a>

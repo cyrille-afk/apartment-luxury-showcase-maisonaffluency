@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useEffect, type ReactNode } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -6,7 +7,7 @@ import { useLocation, useNavigate, Navigate } from "@/lib/router-compat";
 import { isStudioSettingsPath, STUDIO_SETUP_PATH } from "@/lib/studioSetup";
 import { isStudioInvitationPath } from "@/lib/studioInvitationLink";
 export function remindStudioSetup() {
-  toast(loadName() || DEFAULT_NAME, { id: "studio-setup-reminder", description: "Let’s finish your studio identity here before exploring your workspace." });
+  toast(loadName() || DEFAULT_NAME, { id: "studio-setup-reminder", description: <FrenchText text="Let’s finish your studio identity here before exploring your workspace." /> });
 }
 export function StudioSetupNavigationGate({ locked, ready, children }: { locked: boolean; ready: boolean; children: ReactNode }) {
   const location = useLocation();
@@ -36,7 +37,7 @@ export function StudioSetupNavigationGate({ locked, ready, children }: { locked:
     document.addEventListener("click", intercept, true); document.addEventListener("auxclick", intercept, true);
     return () => { document.removeEventListener("click", intercept, true); document.removeEventListener("auxclick", intercept, true); };
   }, [locked, location.pathname, navigate]);
-  if (!ready && !invitationVisit) return <div aria-busy="true" className="py-12 text-center text-muted-foreground">Loading studio…</div>;
+  if (!ready && !invitationVisit) return <div aria-busy="true" className="py-12 text-center text-muted-foreground"><FrenchText text={"Loading studio…"} /></div>;
   if (locked && !isStudioSettingsPath(location.pathname) && !invitationVisit) return <Navigate to={STUDIO_SETUP_PATH} replace />;
   return children;
 }

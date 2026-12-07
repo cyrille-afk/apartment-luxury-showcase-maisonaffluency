@@ -1,3 +1,4 @@
+import { translatePublicText } from "./publicLanguage";
 import type { Lang } from "@/components/trade/conciergeGreeting";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -72,6 +73,9 @@ const firstNamePart = (firstName?: string | null) => {
 export const localizedWelcomeTemplate = (template: string, lang: Lang): string => {
   if (lang === "en") return template;
   const normalized = template.replace(/\r\n/g, "\n");
+  if (lang === "fr" && normalized.startsWith("Welcome to Maison Affluency Atelier{first_name_comma}") && normalized.includes("proprietary Gen-AI powered digital assistant")) {
+    return "Bienvenue à l’Atelier Maison Affluency{first_name_comma} — je suis {concierge_name}, un assistant numérique propriétaire alimenté par l’IA générative, conçu exclusivement pour les membres du programme professionnel Maison Affluency. Je vous accompagnerai dans la sélection, identifierai immédiatement les pièces de design et de collection correspondant à votre projet lorsque vous importez un mood board ou saisissez une demande précise, créerai en un clic des fiches de présentation prêtes pour vos clients, automatiserai les plannings FF&E et estimerai les livraisons internationales avec service premium, tout en appliquant vos tarifs professionnels en temps réel. Pour adapter cette présentation, dans quelle ville se situe votre projet ?";
+  }
   const isCurrentWelcome =
     normalized.includes("Welcome to Maison Affluency{first_name_comma}") &&
     normalized.includes("your AI Trade Concierge") &&
@@ -85,6 +89,7 @@ export const localizedWelcomeTemplate = (template: string, lang: Lang): string =
   if (!isCurrentWelcome && !isLegacyWelcome) return template;
 
   const copy: Record<Exclude<Lang, "en">, string> = {
+    fr: "Bienvenue chez Maison Affluency{first_name_comma} — je suis {concierge_name}, votre concierge professionnel IA. Souhaitez-vous une rapide visite de la plateforme ou commencer par un cahier des charges ?\n\n_Conseil : vous pouvez me renommer à tout moment. Je suis là pour vous accompagner à chaque étape, aussi activement ou discrètement que vous le souhaitez._",
     id:
       "Selamat datang di Maison Affluency{first_name_comma} — saya {concierge_name}, AI Trade Concierge Anda. Apakah Anda ingin tur singkat platform terlebih dahulu, atau kita mulai dari brief?\n\n_Tip: Anda dapat mengganti nama saya kapan saja — saya di sini untuk membantu dan memandu Anda di setiap langkah, seaktif atau seringan yang Anda inginkan._",
     th:
@@ -113,7 +118,7 @@ export const localizeOnboardingMessage = (sourceContent: string, lang: Lang): st
   );
   // If the source matches a known template, use the curated translation.
   const matchesKnown = knownTemplate !== sourceContent && /Welcome to Maison Affluency/.test(sourceContent);
-  if (matchesKnown && /[ก-๙\u4e00-\u9fff]|Selamat datang/.test(knownTemplate)) {
+  if (matchesKnown && /[ก-๙\u4e00-\u9fff]|Selamat datang|Bienvenue chez/.test(knownTemplate)) {
     return knownTemplate
       .replace(/\{first_name_comma\}/g, firstNamePart(firstName))
       .replace(/\{first_name\}/g, firstName)
@@ -132,7 +137,7 @@ export const localizeOnboardingActions = (
 ): LocalizableAction[] | undefined => {
   if (!actions) return undefined;
   if (lang === "en") return actions;
-  const labels: Record<Lang, Record<string, string>> = {
+  const labels: Record<Lang, Record<string, string>> = {fr: {"__concierge:start_tour__":"Commencer la visite rapide","__concierge:start_brief__":"Partir d’un brief","__concierge:rename__":`Renommer ${conciergeName}`},
     en: {
       "__concierge:start_tour__": "Start Quick Tour",
       "__concierge:start_brief__": "Start from a brief",
@@ -162,26 +167,26 @@ export const localizeOnboardingActions = (
 };
 
 export const conciergeCopy = (lang: Lang) => ({
-  nameDialogTitle: {
+  nameDialogTitle: {fr: "Nommez votre concierge",
     en: "Name your concierge",
     id: "Beri nama concierge Anda",
     th: "ตั้งชื่อคอนเซียร์จของคุณ",
     zh: "为您的 concierge 命名",
   }[lang],
-  nameHint: {
+  nameHint: {fr: "32 caractères maximum · synchronisé avec votre compte",
     en: "Up to 32 characters · syncs to your account",
     id: "Maksimal 32 karakter · tersinkron ke akun Anda",
     th: "สูงสุด 32 ตัวอักษร · ซิงก์กับบัญชีของคุณ",
     zh: "最多 32 个字符 · 与您的账户同步",
   }[lang],
-  reset: { en: "Reset", id: "Reset", th: "รีเซ็ต", zh: "重置" }[lang],
-  cancel: { en: "Cancel", id: "Batal", th: "ยกเลิก", zh: "取消" }[lang],
-  save: { en: "Save", id: "Simpan", th: "บันทึก", zh: "保存" }[lang],
-  tone: { en: "Concierge tone", id: "Nada concierge", th: "โทนของคอนเซียร์จ", zh: "Concierge 语气" }[lang],
-  language: { en: "Language", id: "Bahasa", th: "ภาษา", zh: "语言" }[lang],
-  stage: { en: "Stage", id: "Tahap", th: "ขั้นตอน", zh: "阶段" }[lang],
-  ask: { en: "Ask me anything…", id: "Tanyakan apa saja…", th: "ถามฉันได้ทุกเรื่อง…", zh: "随时向我提问…" }[lang],
-  footer: {
+  reset: {fr: "Réinitialiser", en: "Reset", id: "Reset", th: "รีเซ็ต", zh: "重置" }[lang],
+  cancel: {fr: "Annuler", en: "Cancel", id: "Batal", th: "ยกเลิก", zh: "取消" }[lang],
+  save: {fr: "Enregistrer", en: "Save", id: "Simpan", th: "บันทึก", zh: "保存" }[lang],
+  tone: {fr: "Ton du concierge", en: "Concierge tone", id: "Nada concierge", th: "โทนของคอนเซียร์จ", zh: "Concierge 语气" }[lang],
+  language: {fr: "Langue", en: "Language", id: "Bahasa", th: "ภาษา", zh: "语言" }[lang],
+  stage: {fr: "Étape", en: "Stage", id: "Tahap", th: "ขั้นตอน", zh: "阶段" }[lang],
+  ask: {fr: "Posez-moi toutes vos questions…", en: "Ask me anything…", id: "Tanyakan apa saja…", th: "ถามฉันได้ทุกเรื่อง…", zh: "随时向我提问…" }[lang],
+  footer: {fr: "Une sélection pour votre studio · Les fiches techniques nécessitent votre approbation finale",
     en: "Curated for your studio · Specification sheets require your final approval",
     id: "Dikurasi untuk studio Anda · Lembar spesifikasi memerlukan persetujuan akhir Anda",
     th: "คัดสรรเพื่อสตูดิโอของคุณ · แผ่นข้อมูลจำเพาะต้องได้รับการอนุมัติขั้นสุดท้ายจากคุณ",
@@ -191,13 +196,13 @@ export const conciergeCopy = (lang: Lang) => ({
 
 export const conciergeStatusCopy = (kind: "tour" | "brief", lang: Lang) => {
   const copy = {
-    tour: {
+    tour: {fr: "Votre visite guidée commence — je vous accompagnerai dans la Galerie, la section Designers et ateliers, la préparation du brief et la découverte de vos outils de spécification. Vous pouvez passer la visite à tout moment.",
       en: "Starting your guided tour — I'll walk you through the Gallery, Designers & Ateliers, brief setup, and your specification toolkit. You can skip at any time.",
       id: "Memulai tur terpandu — saya akan memandu Anda melalui Gallery, Designers & Ateliers, pengaturan brief, dan toolkit spesifikasi Anda. Anda dapat melewati kapan saja.",
       th: "กำลังเริ่มทัวร์แบบมีไกด์ — ฉันจะพาคุณผ่าน Gallery, Designers & Ateliers, การตั้งค่าบรีฟ และชุดเครื่องมือสเปก คุณสามารถข้ามได้ทุกเมื่อ",
       zh: "正在开始导览 — 我会带您浏览 Gallery、Designers & Ateliers、brief 设置以及规格工具包。您可以随时跳过。",
     },
-    brief: {
+    brief: {fr: "Définissons le périmètre de votre projet — cinq questions rapides, puis je créerai votre brief initial.",
       en: "Let's scope your project — five quick questions and I'll create your starting brief.",
       id: "Mari kita tentukan ruang lingkup proyek Anda — lima pertanyaan singkat, lalu saya akan membuat brief awal Anda.",
       th: "มาวางขอบเขตโปรเจกต์ของคุณกัน — ตอบคำถามสั้น ๆ ห้าข้อ แล้วฉันจะสร้างบรีฟเริ่มต้นให้คุณ",
@@ -209,6 +214,7 @@ export const conciergeStatusCopy = (kind: "tour" | "brief", lang: Lang) => {
 
 export const localizeTourStep = <T extends { id: string; title: string; body: string; ctaLabel: string }>(step: T, lang: Lang): T => {
   if (lang === "en") return step;
+  if (lang === "fr") return { ...step, title: translatePublicText("fr", step.title), body: translatePublicText("fr", step.body), ctaLabel: translatePublicText("fr", step.ctaLabel) };
   const localized: Record<string, Partial<Record<Exclude<Lang, "en">, Pick<T, "title" | "body" | "ctaLabel">>>> = {
     showroom: {
       id: {
@@ -285,17 +291,19 @@ export const localizeTourStep = <T extends { id: string; title: string; body: st
 
 export const tourChromeCopy = (lang: Lang) => ({
   stepOf: (current: number, total: number) => ({
+    fr: `Étape ${current} sur ${total}`,
     en: `Step ${current} of ${total}`,
     id: `Langkah ${current} dari ${total}`,
     th: `ขั้นตอน ${current} จาก ${total}`,
     zh: `第 ${current} 步，共 ${total} 步`,
   })[lang],
-  skip: { en: "Skip", id: "Lewati", th: "ข้าม", zh: "跳过" }[lang],
-  back: { en: "Back", id: "Kembali", th: "กลับ", zh: "返回" }[lang],
-  next: { en: "Next", id: "Berikutnya", th: "ถัดไป", zh: "下一步" }[lang],
-  finish: { en: "Finish", id: "Selesai", th: "เสร็จสิ้น", zh: "完成" }[lang],
-  skipTour: { en: "Skip tour", id: "Lewati tur", th: "ข้ามทัวร์", zh: "跳过导览" }[lang],
+  skip: {fr: "Passer", en: "Skip", id: "Lewati", th: "ข้าม", zh: "跳过" }[lang],
+  back: {fr: "Retour", en: "Back", id: "Kembali", th: "กลับ", zh: "返回" }[lang],
+  next: {fr: "Suivant", en: "Next", id: "Berikutnya", th: "ถัดไป", zh: "下一步" }[lang],
+  finish: {fr: "Terminer", en: "Finish", id: "Selesai", th: "เสร็จสิ้น", zh: "完成" }[lang],
+  skipTour: {fr: "Passer la visite", en: "Skip tour", id: "Lewati tur", th: "ข้ามทัวร์", zh: "跳过导览" }[lang],
   progress: (current: number, total: number) => ({
+    fr: `Progression de la visite : étape ${current} sur ${total}`,
     en: `Tour progress: step ${current} of ${total}`,
     id: `Progres tur: langkah ${current} dari ${total}`,
     th: `ความคืบหน้าทัวร์: ขั้นตอน ${current} จาก ${total}`,

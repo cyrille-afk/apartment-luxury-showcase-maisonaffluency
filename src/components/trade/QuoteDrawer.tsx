@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShoppingCart, Trash2, Package, ArrowRight, Minus, Plus } from "lucide-react";
@@ -66,6 +68,8 @@ const formatPrice = (cents: number, currency: string) => {
 };
 
 const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceSnapshot, activeDimensionsLabel = null }: QuoteDrawerProps) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { clientSafe } = useClientSafeMode();
   const [items, setItems] = useState<QuoteItem[]>([]);
   const [quoteMeta, setQuoteMeta] = useState<{ status: string; updated_at: string | null; project_id: string | null } | null>(null);
@@ -341,10 +345,9 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
           <div className="flex min-w-0 flex-col items-start gap-3 pr-8"><PresentationModeToggle />{quoteId && <QuoteWorkspaceInvite quoteId={quoteId} projectId={quoteMeta?.project_id ?? null} />}</div>
           <SheetTitle className="font-display text-lg flex items-center gap-2">
             <ShoppingCart className="h-4 w-4" />
-            Active Quote
-            {quoteId && (
+            <FrenchText text={"Active Quote"} />{quoteId && (
               <span className="font-body text-xs text-muted-foreground ml-1">
-                QU-{quoteId.slice(0, 6).toUpperCase()}
+                <FrenchText text={"QU-"} />{quoteId.slice(0, 6).toUpperCase()}
               </span>
             )}
             {quoteMeta && (() => {
@@ -353,17 +356,16 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
               return (
                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body uppercase tracking-wider ${meta.className}`}>
                   <StatusIcon className="h-3 w-3" />
-                  {meta.label}
+                  {frenchCopy(meta.label)}
                 </span>
               );
             })()}
           </SheetTitle>
           <SheetDescription className="font-body text-xs">
-            {items.length} {items.length === 1 ? "line item" : "line items"} · {totalQuantity} {totalQuantity === 1 ? "unit" : "units"} in this quote
-            {(() => {
+            {items.length} {items.length === 1 ? frenchCopy("line item") : frenchCopy("line items")} · {totalQuantity} {totalQuantity === 1 ? frenchCopy("unit") : frenchCopy("units")} <FrenchText text={" in this quote"} />{(() => {
               const lastActivity = quoteLastActivity(quoteMeta?.updated_at, items.map((i) => i.created_at));
               const label = formatQuoteDate(lastActivity);
-              return label ? <span className="block mt-0.5 text-muted-foreground">Last updated {label}</span> : null;
+              return label ? <span className="block mt-0.5 text-muted-foreground"><FrenchText text={"Last updated "} />{label}</span> : null;
             })()}
           </SheetDescription>
         </SheetHeader>
@@ -377,7 +379,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
           ) : items.length === 0 ? (
             <div className="text-center py-12">
               <Package className="h-8 w-8 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="font-body text-sm text-muted-foreground">No items yet</p>
+              <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No items yet"} /></p>
             </div>
           ) : (
             items.map((savedItem) => {
@@ -388,7 +390,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                 <div className="flex flex-col gap-2 min-w-0">
                   <div className="w-20 h-20 rounded bg-muted/30 overflow-hidden shrink-0">
                     {(item.image_url || item.product?.image_url) ? (
-                      <img src={item.image_url || item.product?.image_url || ""} alt={item.product?.product_name || "Quote item"} className="w-full h-full object-cover" />
+                      <img src={item.image_url || item.product?.image_url || ""} alt={item.product?.product_name || frenchCopy("Quote item")} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Package className="h-4 w-4 text-muted-foreground/30" />
@@ -412,7 +414,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                         item.wood_fabric?.image_url && (
                           <img
                             src={item.wood_fabric.image_url}
-                            alt={item.wood_fabric.name || "Finish"}
+                            alt={item.wood_fabric.name || frenchCopy("Finish")}
                             className="w-9 h-9 rounded object-cover ring-1 ring-border"
                             loading="lazy"
                           />
@@ -425,7 +427,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                       ) && (
                         <img
                           src={item.fabric.image_url}
-                          alt={item.fabric.name || "Fabric"}
+                          alt={item.fabric.name || frenchCopy("Fabric")}
                           className="w-9 h-9 rounded object-cover ring-1 ring-border"
                           loading="lazy"
                         />
@@ -442,7 +444,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                   </p>
                   {finishFromVariantLabel(item.variant_label) && (
                     <p className="font-body text-[10px] text-foreground/80 mt-0.5 break-words">
-                      <span className="text-muted-foreground">Finish:</span> {finishFromVariantLabel(item.variant_label)}
+                      <span className="text-muted-foreground"><FrenchText text={"Finish:"} /></span> {finishFromVariantLabel(item.variant_label)}
                     </p>
                   )}
                   {(() => {
@@ -453,15 +455,15 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                     if (!dims) return null;
                     return (
                       <p className="font-body text-[10px] text-foreground/80 mt-0.5 break-words">
-                        <span className="text-muted-foreground">Dimensions:</span> {dims}
+                        <span className="text-muted-foreground"><FrenchText text={"Dimensions:"} /></span> {dims}
                       </p>
                     );
                   })()}
                   {(item.fabric?.name || item.fabric_upcharge_cents) && (
                     <p className="font-body text-[10px] text-foreground/80 mt-0.5 break-words">
-                      <span className="text-muted-foreground">Fabric:</span>{" "}
-                      {item.fabric?.name || "Selected"}
-                      {!clientSafe && item.fabric?.tier ? ` · CAT ${item.fabric.tier}` : ""}
+                      <span className="text-muted-foreground"><FrenchText text={"Fabric:"} /></span>{" "}
+                      {item.fabric?.name || frenchCopy("Selected")}
+                      {!clientSafe && item.fabric?.tier ? frenchTemplate(" · CAT __MA_VALUE_0__", [item.fabric.tier]) : ""}
                       {!clientSafe && item.fabric_upcharge_cents ? (
                         <>
                           {" — "}
@@ -476,9 +478,9 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
 
                   <div className="flex flex-col items-start mt-1">
                     <div className="flex items-center gap-1 font-body text-[10px] text-muted-foreground" aria-busy={savingItem === item.id}>
-                      <Button variant="ghost" size="icon-sm" className="cursor-pointer" aria-label={`Decrease quantity for ${item.product?.product_name?.trim() || "item"}`} title="Decrease quantity" disabled={savingItem !== null || item.quantity <= 1} onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus /></Button>
-                      <span className="min-w-10 text-center tabular-nums">Qty: {item.quantity}</span>
-                      <Button variant="ghost" size="icon-sm" className="cursor-pointer" aria-label={`Increase quantity for ${item.product?.product_name?.trim() || "item"}`} title="Increase quantity" disabled={savingItem !== null} onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus /></Button>
+                      <Button variant="ghost" size="icon-sm" className="cursor-pointer" aria-label={frenchTemplate("Decrease quantity for __MA_VALUE_0__", [item.product?.product_name?.trim() || frenchCopy("item")])} title={frenchCopy("Decrease quantity")} disabled={savingItem !== null || item.quantity <= 1} onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus /></Button>
+                      <span className="min-w-10 text-center tabular-nums"><FrenchText text={"Qty: "} />{item.quantity}</span>
+                      <Button variant="ghost" size="icon-sm" className="cursor-pointer" aria-label={frenchTemplate("Increase quantity for __MA_VALUE_0__", [item.product?.product_name?.trim() || frenchCopy("item")])} title={frenchCopy("Increase quantity")} disabled={savingItem !== null} onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus /></Button>
                     </div>
                     {(() => {
                       const snapshot = activePriceSnapshot?.itemId === item.id ? activePriceSnapshot : null;
@@ -496,11 +498,11 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                       return (
                         <div className="mt-1.5 w-full border-t border-border/60 pt-1.5 space-y-0.5 font-body text-[10px]">
                           <p className="flex items-baseline justify-between gap-2 text-muted-foreground">
-                            <span>Unit price</span>
+                            <span><FrenchText text={"Unit price"} /></span>
                             <span className="text-foreground">{formatPrice(pricing.unitCents, pricing.currency)}</span>
                           </p>
                           <p className="flex items-baseline justify-between gap-2">
-                            <span className="text-muted-foreground">Line total · {item.quantity} {item.quantity === 1 ? "unit" : "units"}</span>
+                            <span className="text-muted-foreground"><FrenchText text={"Line total · "} />{item.quantity} {item.quantity === 1 ? frenchCopy("unit") : frenchCopy("units")}</span>
                             <span className="font-medium text-foreground">{formatPrice(pricing.lineTotalCents, pricing.currency)}</span>
                           </p>
                         </div>
@@ -512,7 +514,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
                   onClick={() => removeItem(item.id)}
                   disabled={savingItem !== null}
                   className="absolute right-1 top-2 p-1.5 text-muted-foreground hover:text-destructive transition-colors shrink-0"
-                  title="Remove"
+                  title={frenchCopy("Remove")}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
@@ -526,24 +528,22 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
           return (
             <div className="border-t border-border pt-3 mt-4 space-y-1.5" data-testid="quote-summary">
               <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                Quote summary
-              </p>
+                <FrenchText text={"Quote summary"} /></p>
               <p className="flex items-baseline justify-between font-body text-xs text-muted-foreground">
-                <span>{summary.lineCount} {summary.lineCount === 1 ? "product line" : "product lines"}</span>
-                <span>{summary.totalUnits} {summary.totalUnits === 1 ? "unit" : "units"} total</span>
+                <span>{summary.lineCount} {summary.lineCount === 1 ? frenchCopy("product line") : frenchCopy("product lines")}</span>
+                <span>{summary.totalUnits} {summary.totalUnits === 1 ? frenchCopy("unit") : frenchCopy("units")} <FrenchText text={" total"} /></span>
               </p>
               {summary.totals.map((total) => (
                 <p key={total.currency} className="flex items-baseline justify-between font-body text-sm">
                   <span className="text-muted-foreground">
-                    {clientSafe ? "Retail total" : "Quote total"}
+                    {clientSafe ? frenchCopy("Retail total") : frenchCopy("Quote total")}
                   </span>
                   <span className="font-medium text-foreground">{formatPrice(total.cents, total.currency)}</span>
                 </p>
               ))}
               {summary.unpricedCount > 0 && (
                 <p className="font-body text-[10px] text-muted-foreground">
-                  {summary.unpricedCount} {summary.unpricedCount === 1 ? "line" : "lines"} — Price upon Request
-                </p>
+                  {summary.unpricedCount} {summary.unpricedCount === 1 ? frenchCopy("line") : frenchCopy("lines")} <FrenchText text={" — Price upon Request"} /></p>
               )}
             </div>
           );
@@ -557,8 +557,7 @@ const QuoteDrawer = ({ open, onOpenChange, quoteId, refreshKey = 0, activePriceS
               onClick={() => onOpenChange(false)}
               className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-foreground text-background rounded-md font-body text-xs uppercase tracking-wider hover:bg-foreground/90 transition-colors"
             >
-              Open Quote Builder
-              <ArrowRight className="h-3.5 w-3.5" />
+              <FrenchText text={"Open Quote Builder"} /><ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         )}

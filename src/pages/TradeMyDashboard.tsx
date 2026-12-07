@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
@@ -29,6 +31,8 @@ interface ImpersonatedUser {
 }
 
 export default function TradeMyDashboard() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, profile, isAdmin, isTradeUser, applicationStatus: ownStatus } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const asUserId = searchParams.get("as");
@@ -61,11 +65,11 @@ export default function TradeMyDashboard() {
   useEffect(() => {
     const ffe = searchParams.get("ffe");
     if (ffe === "success") {
-      toast({ title: "Payment received", description: "Your FF&E unlock is being activated. Refresh in a moment if not visible yet." });
+      toast({ title: frenchCopy("Payment received"), description: frenchCopy("Your FF&E unlock is being activated. Refresh in a moment if not visible yet.") });
       searchParams.delete("ffe");
       setSearchParams(searchParams, { replace: true });
     } else if (ffe === "cancelled") {
-      toast({ title: "Checkout cancelled" });
+      toast({ title: frenchCopy("Checkout cancelled") });
       searchParams.delete("ffe");
       setSearchParams(searchParams, { replace: true });
     }
@@ -122,21 +126,19 @@ export default function TradeMyDashboard() {
 
   return (
     <>
-      <Helmet><title>{isImpersonating ? "Viewing user dashboard" : "My Dashboard"} — Maison Affluency</title></Helmet>
+      <Helmet><title>{isImpersonating ? frenchCopy("Viewing user dashboard") : frenchCopy("My Dashboard")} — Maison Affluency</title></Helmet>
       <div className="container max-w-7xl mx-auto px-4 py-8">
         {showRestricted && (
           <div className="mb-6 flex items-start justify-between gap-3 px-4 py-3 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30">
             <div className="flex items-start gap-2 min-w-0">
               <Lock className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <p className="font-body text-sm font-medium text-amber-900 dark:text-amber-100">Access restricted</p>
+                <p className="font-body text-sm font-medium text-amber-900 dark:text-amber-100"><FrenchText text={"Access restricted"} /></p>
                 <p className="font-body text-xs text-amber-900/80 dark:text-amber-100/80 mt-0.5">
-                  The Trade Portal is reserved for approved interior designers and architects. Your account has access to this personal dashboard only.{" "}
+                  <FrenchText text={"The Trade Portal is reserved for approved interior designers and architects. Your account has access to this personal dashboard only."} />{" "}
                   <Link to="/trade-program" className="underline underline-offset-2 font-medium hover:opacity-80">
-                    Apply for trade access
-                  </Link>{" "}
-                  to unlock trade pricing, spec sheets, project folders and FF&amp;E tools.
-                </p>
+                    <FrenchText text={"Apply for trade access"} /></Link>{" "}
+                  <FrenchText text={"to unlock trade pricing, spec sheets, project folders and FF&E tools."} /></p>
               </div>
             </div>
             <button
@@ -146,7 +148,7 @@ export default function TradeMyDashboard() {
                 nextParams.delete("restricted");
                 setSearchParams(nextParams, { replace: true });
               }}
-              aria-label="Dismiss"
+              aria-label={frenchCopy("Dismiss")}
               className="shrink-0 p-1 rounded hover:bg-amber-100 dark:hover:bg-amber-900/30"
             >
               <X className="h-3.5 w-3.5 text-amber-900 dark:text-amber-100" />
@@ -158,38 +160,38 @@ export default function TradeMyDashboard() {
             <div className="flex items-center gap-2 min-w-0">
               <Eye className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0" />
               <p className="font-body text-xs text-amber-900 dark:text-amber-100 truncate">
-                Admin view — read-only dashboard for{" "}
+                <FrenchText text={"Admin view — read-only dashboard for"} />{" "}
                 <span className="font-medium">
                   {impersonated
                     ? `${impersonated.first_name || ""} ${impersonated.last_name || ""}`.trim() || impersonated.email || asUserId
                     : asUserId}
                 </span>
                 {hasTradeApplication && (
-                  <span className="ml-2 text-amber-800/80">· Trade application: {effStatus}</span>
+                  <span className="ml-2 text-amber-800/80"><FrenchText text={"· Trade application: "} />{effStatus}</span>
                 )}
               </p>
             </div>
             <Button asChild size="sm" variant="outline" className="h-7 text-xs shrink-0">
-              <Link to="/trade/registered-users">Back to users</Link>
+              <Link to="/trade/registered-users"><FrenchText text={"Back to users"} /></Link>
             </Button>
           </div>
         )}
         <header className="mb-8">
           <h1 className="font-display text-3xl text-foreground">
             {isImpersonating
-              ? `${impersonated?.first_name || ""} ${impersonated?.last_name || ""}`.trim() || impersonated?.email || "User dashboard"
-              : `Welcome${profile?.first_name ? `, ${profile.first_name}` : ""}`}
+              ? `${impersonated?.first_name || ""} ${impersonated?.last_name || ""}`.trim() || impersonated?.email || frenchCopy("User dashboard")
+              : frenchTemplate("Welcome__MA_VALUE_0__", [profile?.first_name ? `, ${profile.first_name}` : ""])}
           </h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
             {isImpersonating
-              ? "Read-only snapshot of this user's favorites, folders and tools."
-              : "Your favorites, folders and tools — all in one place."}
+              ? frenchCopy("Read-only snapshot of this user's favorites, folders and tools.")
+              : frenchCopy("Your favorites, folders and tools — all in one place.")}
           </p>
           {availableCents > 0 && (
             <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[hsl(var(--gold))]/10 border border-[hsl(var(--gold))]/30">
               <Sparkles className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
               <span className="font-body text-xs text-foreground">
-                ${(availableCents / 100).toLocaleString()} credit available{isImpersonating ? "" : " — applied automatically to your next quote"}
+                ${(availableCents / 100).toLocaleString()} <FrenchText text={" credit available"} />{isImpersonating ? "" : frenchCopy(" — applied automatically to your next quote")}
               </span>
             </div>
           )}
@@ -209,19 +211,18 @@ export default function TradeMyDashboard() {
             <section>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-display text-lg text-foreground flex items-center gap-2">
-                  <Heart className="h-4 w-4" /> Recent favorites
-                </h2>
+                  <Heart className="h-4 w-4" /> <FrenchText text={" Recent favorites"} /></h2>
                 <Link to="/trade/favorites" className="font-body text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-                  See all <ArrowRight className="h-3 w-3" />
+                  <FrenchText text={"See all "} /><ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               {loading ? (
-                <div className="text-xs text-muted-foreground">Loading…</div>
+                <div className="text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></div>
               ) : favs.length === 0 ? (
                 <div className="border border-dashed border-border rounded-lg p-8 text-center">
                   <Heart className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
-                  <p className="font-body text-sm text-muted-foreground mb-3">No favorites yet</p>
-                  <Button asChild size="sm" variant="outline"><Link to="/trade/designers">Browse designers</Link></Button>
+                  <p className="font-body text-sm text-muted-foreground mb-3"><FrenchText text={"No favorites yet"} /></p>
+                  <Button asChild size="sm" variant="outline"><Link to="/trade/designers"><FrenchText text={"Browse designers"} /></Link></Button>
                 </div>
               ) : (
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
@@ -258,16 +259,16 @@ export default function TradeMyDashboard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-display text-base text-foreground">
-                      {effStatus === "approved" ? "Trade access approved" : "Trade application pending"}
+                      {effStatus === "approved" ? frenchCopy("Trade access approved") : frenchCopy("Trade application pending")}
                     </h3>
                     <p className="font-body text-xs text-muted-foreground mt-0.5">
                       {effStatus === "approved"
-                        ? "Full trade portal is available — pricing, spec sheets, project folders, FF&E and quoting tools."
-                        : "We review applications within 1–2 business days. Once approved, the full trade portal unlocks automatically — no need to purchase the FF&E tool separately."}
+                        ? frenchCopy("Full trade portal is available — pricing, spec sheets, project folders, FF&E and quoting tools.")
+                        : frenchCopy("We review applications within 1–2 business days. Once approved, the full trade portal unlocks automatically — no need to purchase the FF&E tool separately.")}
                     </p>
                     {effStatus === "approved" && !isImpersonating && (
                       <Button asChild size="sm" className="mt-3 h-7 text-xs">
-                        <Link to="/trade/dashboard">Open trade portal</Link>
+                        <Link to="/trade/dashboard"><FrenchText text={"Open trade portal"} /></Link>
                       </Button>
                     )}
                   </div>
@@ -283,8 +284,8 @@ export default function TradeMyDashboard() {
                       <MapPin className="h-5 w-5 text-foreground" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-display text-base text-foreground">Studios Gallery</h3>
-                      <p className="font-body text-xs text-muted-foreground mt-0.5">Explore featured ateliers and studios</p>
+                      <h3 className="font-display text-base text-foreground"><FrenchText text={"Studios Gallery"} /></h3>
+                      <p className="font-body text-xs text-muted-foreground mt-0.5"><FrenchText text={"Explore featured ateliers and studios"} /></p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                   </div>

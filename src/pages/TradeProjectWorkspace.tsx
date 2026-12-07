@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link, useLocation, useSearchParams } from "@/lib/router-compat";
@@ -30,6 +31,7 @@ const WalkthroughStudio = lazy(() => import("./TradeAILayoutStudio"));
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function WorkspacePanels({ proposalId }: { proposalId: string | null }) {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, rolesLoaded } = useAuth();
   const project = useActiveProject();
   const { projectInventory } = useProjectInventory();
@@ -65,7 +67,7 @@ function WorkspacePanels({ proposalId }: { proposalId: string | null }) {
     })().catch(() => {
       if (!cancelled) {
         setProposalStatus("error");
-        toast.error("Could not load this locked client proposal.");
+        toast.error(frenchCopy("Could not load this locked client proposal."));
       }
     });
     return () => { cancelled = true; };
@@ -84,7 +86,7 @@ function WorkspacePanels({ proposalId }: { proposalId: string | null }) {
         gap.level === "blocked" && "text-destructive",
       )}
     >
-      Tightest gap {formatGap(gap.distance)}
+      <FrenchText text={"Tightest gap "} />{formatGap(gap.distance)}
     </span>
   );
 
@@ -127,34 +129,33 @@ function WorkspacePanels({ proposalId }: { proposalId: string | null }) {
     </div>
     {proposalId && (
       <div role="status" className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs sm:px-6">
-        {proposalStatus === "loading" && <span className="text-muted-foreground">Loading locked client proposal into Visualiser…</span>}
-        {proposalStatus === "error" && <span className="text-destructive">Locked client proposal couldn’t load (admin access required).</span>}
+        {proposalStatus === "loading" && <span className="text-muted-foreground"><FrenchText text={"Loading locked client proposal into Visualiser…"} /></span>}
+        {proposalStatus === "error" && <span className="text-destructive"><FrenchText text={"Locked client proposal couldn’t load (admin access required)."} /></span>}
         {project.linkedProposal && (
           <>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-medium text-foreground">Linked Proposal · {project.linkedProposal.residenceName} ({project.linkedProposal.tierName})</span>
+              <span className="font-medium text-foreground"><FrenchText text={"Linked Proposal · "} />{project.linkedProposal.residenceName} ({project.linkedProposal.tierName})</span>
               <span className="text-muted-foreground">{project.linkedProposal.developerName}</span>
               <span className="text-muted-foreground">
-                Page 2 Spatial Context: {project.linkedProposal.axonometricRenderUrl ? "Axonometric published" : "Axonometric pending"} · {project.linkedProposal.walkthroughUrl ? "Walkthrough published" : "Walkthrough pending"}
+                <FrenchText text={"Page 2 Spatial Context: "} />{project.linkedProposal.axonometricRenderUrl ? frenchCopy("Axonometric published") : frenchCopy("Axonometric pending")} · {project.linkedProposal.walkthroughUrl ? frenchCopy("Walkthrough published") : frenchCopy("Walkthrough pending")}
               </span>
             </div>
             <Button asChild size="sm" variant="outline" className="h-7 text-xs">
               <a href={sharedProposalPath(project.linkedProposal.shareToken)} target="_blank" rel="noreferrer">
                 <ExternalLink className="size-3.5" />
-                Open Client Proposal Page
-              </a>
+                <FrenchText text={"Open Client Proposal Page"} /></a>
             </Button>
           </>
         )}
       </div>
     )}
-    <div role="tablist" aria-label="Project workspace views" className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 py-2 sm:px-6">
-      {tabs.map(tab => <Button key={tab.value} id={`workspace-${tab.value}`} role="tab" aria-selected={view === tab.value} aria-controls={`panel-${tab.value}`} variant="ghost" className={cn("shrink-0 rounded-none border-b-2 text-xs sm:text-sm", view === tab.value ? "border-primary text-foreground" : "border-transparent text-muted-foreground")} onClick={() => setView(tab.value)}><tab.icon className="h-4 w-4" />{tab.label}</Button>)}
+    <div role="tablist" aria-label={frenchCopy("Project workspace views")} className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 py-2 sm:px-6">
+      {tabs.map(tab => <Button key={tab.value} id={`workspace-${tab.value}`} role="tab" aria-selected={view === tab.value} aria-controls={`panel-${tab.value}`} variant="ghost" className={cn("shrink-0 rounded-none border-b-2 text-xs sm:text-sm", view === tab.value ? "border-primary text-foreground" : "border-transparent text-muted-foreground")} onClick={() => setView(tab.value)}><tab.icon className="h-4 w-4" />{<FrenchText text={tab.label} />}</Button>)}
       {view !== "sandbox" && view !== "walkthrough" && <div className="ml-auto flex items-center"><WorkspaceShare /></div>}
     </div>
     <section id="panel-plan" role="tabpanel" aria-labelledby="workspace-plan" hidden={view !== "plan"} className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", view !== "plan" && "hidden")}>
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-4 px-4 pt-4 sm:px-6"><h1 className="font-display text-2xl">2D Layout Plan</h1><SourceUpload folder="axonometric-sources" label="Upload floor plan" onSourceReady={project.setFloorPlanUrl} /></div>
-      <div className="flex shrink-0 flex-wrap items-end gap-4 px-4 py-4 sm:px-6">{(["width", "depth", "height"] as const).map(axis => <div key={axis} className="w-28 space-y-1"><Label htmlFor={`room-${axis}`} className="capitalize">{axis} (m)</Label><Input id={`room-${axis}`} type="number" min="2" max="100" step="0.1" value={state.bounds[axis]} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value) && value >= 2 && value <= 100) project.setBounds(current => ({ ...current, [axis]: value })); }} /></div>)}<Button variant="outline" onClick={() => setView("axonometric")}><Layers className="h-4 w-4" />Open 3D Isometric View</Button><Button variant="ghost" size="sm" aria-pressed={showGuides} onClick={() => setShowGuides(value => !value)}><Ruler className="h-4 w-4" />Guides</Button><Button variant="ghost" size="sm" onClick={() => { const id = `col-${Date.now().toString(36)}`; project.setColumns(current => [...current, { id, x: 0, y: 0, size: DEFAULT_COLUMN_SIZE_M }]); setSelectedColumnId(id); }}><Square className="h-4 w-4" />Add column</Button>{selectedColumnId && state.columns.some(column => column.id === selectedColumnId) && <Button variant="ghost" size="sm" onClick={() => { project.setColumns(current => current.filter(column => column.id !== selectedColumnId)); setSelectedColumnId(null); }}><Trash2 className="h-4 w-4" />Remove column</Button>}{gapChip}</div>
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-4 px-4 pt-4 sm:px-6"><h1 className="font-display text-2xl"><FrenchText text={"2D Layout Plan"} /></h1><SourceUpload folder="axonometric-sources" label="Upload floor plan" onSourceReady={project.setFloorPlanUrl} /></div>
+      <div className="flex shrink-0 flex-wrap items-end gap-4 px-4 py-4 sm:px-6">{(["width", "depth", "height"] as const).map(axis => <div key={axis} className="w-28 space-y-1"><Label htmlFor={`room-${axis}`} className="capitalize">{axis} (m)</Label><Input id={`room-${axis}`} type="number" min="2" max="100" step="0.1" value={state.bounds[axis]} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value) && value >= 2 && value <= 100) project.setBounds(current => ({ ...current, [axis]: value })); }} /></div>)}<Button variant="outline" onClick={() => setView("axonometric")}><Layers className="h-4 w-4" /><FrenchText text={"Open 3D Isometric View"} /></Button><Button variant="ghost" size="sm" aria-pressed={showGuides} onClick={() => setShowGuides(value => !value)}><Ruler className="h-4 w-4" /><FrenchText text={"Guides"} /></Button><Button variant="ghost" size="sm" onClick={() => { const id = `col-${Date.now().toString(36)}`; project.setColumns(current => [...current, { id, x: 0, y: 0, size: DEFAULT_COLUMN_SIZE_M }]); setSelectedColumnId(id); }}><Square className="h-4 w-4" /><FrenchText text={"Add column"} /></Button>{selectedColumnId && state.columns.some(column => column.id === selectedColumnId) && <Button variant="ghost" size="sm" onClick={() => { project.setColumns(current => current.filter(column => column.id !== selectedColumnId)); setSelectedColumnId(null); }}><Trash2 className="h-4 w-4" /><FrenchText text={"Remove column"} /></Button>}{gapChip}</div>
       <div className="relative min-h-0 flex-1 border-t border-border">
         <LayoutPlanCanvas
           objects={project.objects}
@@ -174,16 +175,16 @@ function WorkspacePanels({ proposalId }: { proposalId: string | null }) {
         />
         <ProjectAssetsDrawer anchorClassName="left-3 top-3 sm:left-4" onPlace={(item) => placeInventoryItem(item)} />
         {!state.floorPlanUrl && project.objects.length === 0 && (
-          <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 text-muted-foreground"><Upload className="h-4 w-4" /><span className="text-xs">Upload a floor plan as underlay, or drag pieces in</span></div>
+          <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 text-muted-foreground"><Upload className="h-4 w-4" /><span className="text-xs"><FrenchText text={"Upload a floor plan as underlay, or drag pieces in"} /></span></div>
         )}
       </div>
     </section>
     <div id={`panel-${view === "sandbox" ? "sandbox" : "axonometric"}`} role="tabpanel" aria-labelledby={`workspace-${view === "sandbox" ? "sandbox" : "axonometric"}`} hidden={view === "plan" || view === "walkthrough"} className={cn("flex min-h-0 flex-1 flex-col", (view === "plan" || view === "walkthrough") && "hidden")}>
-      {view === "axonometric" && <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2"><span className="text-xs text-muted-foreground">{state.placedItems.length} placed pieces · {formatRoomDimensions(state.bounds.width, state.bounds.depth)}</span>{gapChip}<div className="flex gap-2">{rolesLoaded && isAdmin && <Button asChild variant="ghost" size="sm"><Link to={imageStudioHref}><Image className="h-4 w-4" />Image Studio</Link></Button>}<Button size="sm" onClick={() => setView("sandbox")}><Eye className="h-4 w-4" />Step Inside Room</Button></div></div>}
-      <div className="min-h-0 flex-1"><Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Opening workspace…</div>}>{visited && <Sandbox />}</Suspense></div>
+      {view === "axonometric" && <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2"><span className="text-xs text-muted-foreground">{state.placedItems.length} <FrenchText text={" placed pieces · "} />{formatRoomDimensions(state.bounds.width, state.bounds.depth)}</span>{gapChip}<div className="flex gap-2">{rolesLoaded && isAdmin && <Button asChild variant="ghost" size="sm"><Link to={imageStudioHref}><Image className="h-4 w-4" /><FrenchText text={"Image Studio"} /></Link></Button>}<Button size="sm" onClick={() => setView("sandbox")}><Eye className="h-4 w-4" /><FrenchText text={"Step Inside Room"} /></Button></div></div>}
+      <div className="min-h-0 flex-1"><Suspense fallback={<div className="p-6 text-sm text-muted-foreground"><FrenchText text={"Opening workspace…"} /></div>}>{visited && <Sandbox />}</Suspense></div>
     </div>
     <section id="panel-walkthrough" role="tabpanel" aria-labelledby="workspace-walkthrough" hidden={view !== "walkthrough"} className={cn("min-h-0 flex-1 overflow-auto", view !== "walkthrough" && "hidden")}>
-      <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Opening walkthrough…</div>}>{walkVisited && <WalkthroughStudio embedded />}</Suspense>
+      <Suspense fallback={<div className="p-6 text-sm text-muted-foreground"><FrenchText text={"Opening walkthrough…"} /></div>}>{walkVisited && <WalkthroughStudio embedded />}</Suspense>
     </section>
   </div>;
 }

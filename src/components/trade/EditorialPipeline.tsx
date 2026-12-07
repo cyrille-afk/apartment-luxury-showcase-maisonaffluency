@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,6 +53,7 @@ const emptyItem = (): Partial<PipelineItem> => ({
 });
 
 const EditorialPipeline = () => {
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [items, setItems] = useState<PipelineItem[]>([]);
@@ -106,7 +108,7 @@ const EditorialPipeline = () => {
 
   const saveEdit = async () => {
     if (!editForm || !editForm.title?.trim()) {
-      toast({ title: "Title is required", variant: "destructive" });
+      toast({ title: frenchCopy("Title is required"), variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -124,9 +126,9 @@ const EditorialPipeline = () => {
         author: editForm.author || "Maison Affluency",
       });
       if (error) {
-        toast({ title: "Error", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
       } else {
-        toast({ title: "Article added to pipeline" });
+        toast({ title: frenchCopy("Article added to pipeline") });
       }
     } else if (editingId) {
       const { error } = await supabase
@@ -145,9 +147,9 @@ const EditorialPipeline = () => {
         })
         .eq("id", editingId);
       if (error) {
-        toast({ title: "Error", description: error.message, variant: "destructive" });
+        toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
       } else {
-        toast({ title: "Updated" });
+        toast({ title: frenchCopy("Updated") });
       }
     }
 
@@ -179,7 +181,7 @@ const EditorialPipeline = () => {
       .single();
 
     if (error) {
-      toast({ title: "Error creating draft", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error creating draft"), description: error.message, variant: "destructive" });
       return;
     }
 
@@ -189,7 +191,7 @@ const EditorialPipeline = () => {
       .update({ article_id: article.id, status: "published" as PipelineStatus, updated_at: new Date().toISOString() })
       .eq("id", item.id);
 
-    toast({ title: "Draft article created", description: "Redirecting to editor…" });
+    toast({ title: frenchCopy("Draft article created"), description: frenchCopy("Redirecting to editor…") });
     fetchPipeline();
 
     // Navigate to journal admin — the article editor
@@ -239,10 +241,9 @@ const EditorialPipeline = () => {
       >
         <div className="flex items-center gap-3">
           <CalendarDays className="w-4 h-4 text-primary" />
-          <h2 className="font-display text-sm text-foreground tracking-wide">Editorial Pipeline</h2>
+          <h2 className="font-display text-sm text-foreground tracking-wide"><FrenchText text={"Editorial Pipeline"} /></h2>
           <span className="font-body text-[10px] text-muted-foreground">
-            {items.length} planned · {statusCounts["published"] || 0} published
-          </span>
+            {items.length} <FrenchText text={" planned · "} />{statusCounts["published"] || 0} <FrenchText text={" published"} /></span>
         </div>
         {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </button>
@@ -254,13 +255,13 @@ const EditorialPipeline = () => {
             {overdue.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-destructive" />
-                <span className="font-body text-[11px] text-destructive font-medium">{overdue.length} overdue</span>
+                <span className="font-body text-[11px] text-destructive font-medium">{overdue.length} <FrenchText text={" overdue"} /></span>
               </div>
             )}
             {upcoming.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span className="font-body text-[11px] text-amber-600 font-medium">{upcoming.length} due within 30 days</span>
+                <span className="font-body text-[11px] text-amber-600 font-medium">{upcoming.length} <FrenchText text={" due within 30 days"} /></span>
               </div>
             )}
             {STATUS_ORDER.filter(s => s !== "killed").map(s => (
@@ -281,23 +282,20 @@ const EditorialPipeline = () => {
                   viewMode === "timeline" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                Timeline
-              </button>
+                <FrenchText text={"Timeline"} /></button>
               <button
                 onClick={() => setViewMode("kanban")}
                 className={`px-3 py-1 rounded-full font-body text-[10px] uppercase tracking-wider transition-colors ${
                   viewMode === "kanban" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                By Status
-              </button>
+                <FrenchText text={"By Status"} /></button>
             </div>
             <button
               onClick={startAdd}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-foreground text-background font-body text-[10px] uppercase tracking-[0.12em] rounded-full hover:opacity-90 transition-opacity"
             >
-              <Plus className="w-3 h-3" /> Add Article
-            </button>
+              <Plus className="w-3 h-3" /> <FrenchText text={" Add Article"} /></button>
           </div>
 
           {/* Inline editor */}
@@ -307,7 +305,7 @@ const EditorialPipeline = () => {
                 <input
                   value={editForm.title || ""}
                   onChange={e => setEditForm(f => f ? { ...f, title: e.target.value } : null)}
-                  placeholder="Article title"
+                  placeholder={frenchCopy("Article title")}
                   className="col-span-full pb-2 border-b border-border bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors"
                 />
                 <div className="flex gap-3">
@@ -339,19 +337,19 @@ const EditorialPipeline = () => {
                 <input
                   value={editForm.designer_or_brand || ""}
                   onChange={e => setEditForm(f => f ? { ...f, designer_or_brand: e.target.value } : null)}
-                  placeholder="Designer / Brand"
+                  placeholder={frenchCopy("Designer / Brand")}
                   className="pb-2 border-b border-border bg-transparent font-body text-xs text-foreground outline-hidden"
                 />
                 <input
                   value={editForm.angle || ""}
                   onChange={e => setEditForm(f => f ? { ...f, angle: e.target.value } : null)}
-                  placeholder="Angle / Hook"
+                  placeholder={frenchCopy("Angle / Hook")}
                   className="col-span-full pb-2 border-b border-border bg-transparent font-body text-xs text-foreground outline-hidden"
                 />
                 <input
                   value={editForm.notes || ""}
                   onChange={e => setEditForm(f => f ? { ...f, notes: e.target.value } : null)}
-                  placeholder="Notes"
+                  placeholder={frenchCopy("Notes")}
                   className="col-span-full pb-2 border-b border-border bg-transparent font-body text-xs text-muted-foreground outline-hidden"
                 />
               </div>
@@ -360,15 +358,14 @@ const EditorialPipeline = () => {
                   onClick={cancelEdit}
                   className="px-4 py-1.5 font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Cancel
-                </button>
+                  <FrenchText text={"Cancel"} /></button>
                 <button
                   onClick={saveEdit}
                   disabled={saving}
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-foreground text-background font-body text-[10px] uppercase tracking-wider rounded-full hover:opacity-90 disabled:opacity-50"
                 >
                   <Check className="w-3 h-3" />
-                  {saving ? "Saving..." : adding ? "Add" : "Save"}
+                  {saving ? frenchCopy("Saving...") : adding ? frenchCopy("Add") : frenchCopy("Save")}
                 </button>
               </div>
             </div>
@@ -440,7 +437,7 @@ const EditorialPipeline = () => {
                           {item.status === "ready" && !item.article_id && (
                             <button
                               onClick={() => convertToDraft(item)}
-                              title="Convert to journal draft"
+                              title={frenchCopy("Convert to journal draft")}
                               className="p-1.5 rounded-md text-emerald-600 opacity-0 group-hover:opacity-100 hover:bg-emerald-500/10 transition-all"
                             >
                               <FileUp className="w-3 h-3" />
@@ -497,14 +494,13 @@ const EditorialPipeline = () => {
                                 onClick={(e) => { e.stopPropagation(); convertToDraft(item); }}
                                 className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-body text-[9px] uppercase tracking-wider hover:bg-emerald-500/20 transition-colors"
                               >
-                                <FileUp className="w-2.5 h-2.5" /> Draft
-                              </button>
+                                <FileUp className="w-2.5 h-2.5" /> <FrenchText text={" Draft"} /></button>
                             )}
                           </div>
                         </div>
                       ))}
                       {statusItems.length === 0 && (
-                        <p className="font-body text-[10px] text-muted-foreground/50 text-center py-4">None</p>
+                        <p className="font-body text-[10px] text-muted-foreground/50 text-center py-4"><FrenchText text={"None"} /></p>
                       )}
                     </div>
                   </div>

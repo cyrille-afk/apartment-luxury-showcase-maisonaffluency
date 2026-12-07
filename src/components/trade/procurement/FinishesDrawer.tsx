@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { toDiscountFraction, tradePriceCents, discountPercentLabel } from "@/lib/tradePricing";
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -204,6 +205,7 @@ export default function FinishesDrawer({
   /** Sticky action area at the bottom of the drawer. */
   footer?: React.ReactNode;
 }) {
+  const frenchCopy = useFrenchCopy();
   const [variants, setVariants] = useState<Variant[]>([]);
   const [gallery, setGallery] = useState<string[]>([]);
   const [imgMap, setImgMap] = useState<Record<string, number>>({});
@@ -358,10 +360,10 @@ export default function FinishesDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full overflow-y-auto rounded-none border-l border-border/60 bg-background p-0 sm:max-w-md">
         <SheetHeader className="border-b border-border/60 px-6 py-6 text-left">
-          <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground">Materials & Finishes Library</p>
+          <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Materials & Finishes Library"} /></p>
           <SheetTitle className="font-display text-xl font-normal">{productName}</SheetTitle>
           <SheetDescription className="font-body text-xs">
-            {clientMode ? "Select a finish to preview it on this piece." : "Swapping a finish updates cost, margin and lead time in the matrix."}
+            {clientMode ? frenchCopy("Select a finish to preview it on this piece.") : frenchCopy("Swapping a finish updates cost, margin and lead time in the matrix.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -390,7 +392,7 @@ export default function FinishesDrawer({
               {(imageFor(activeVariant) || baseImage) ? (
                 <img src={imageFor(activeVariant) || baseImage || ""} alt={productName} className="h-full w-full object-contain p-4" />
               ) : (
-                <span className="font-body text-xs text-muted-foreground">No image available</span>
+                <span className="font-body text-xs text-muted-foreground"><FrenchText text={"No image available"} /></span>
               )}
             </div>
           </div>
@@ -399,9 +401,9 @@ export default function FinishesDrawer({
         {arRestoreError && <p role="status" className="px-6 py-3 font-body text-xs text-muted-foreground">{arRestoreError}</p>}
 
         {loading ? (
-          <p className="px-6 py-10 font-body text-xs text-muted-foreground">Loading finishes…</p>
+          <p className="px-6 py-10 font-body text-xs text-muted-foreground"><FrenchText text={"Loading finishes…"} /></p>
         ) : variants.length === 0 ? (
-          <p className="px-6 py-10 font-body text-xs text-muted-foreground">No alternative finishes are catalogued for this piece.</p>
+          <p className="px-6 py-10 font-body text-xs text-muted-foreground"><FrenchText text={"No alternative finishes are catalogued for this piece."} /></p>
         ) : (
           <>
             {/* Compact dropdowns — same linked finish list as the product
@@ -464,7 +466,7 @@ export default function FinishesDrawer({
                           <span className="block h-full w-full bg-muted/40" />
                         )}
                       </span>
-                      <span className="flex-1 truncate font-body text-xs text-foreground">{selected?.name || activeVariant?.[key] || "Select…"}</span>
+                      <span className="flex-1 truncate font-body text-xs text-foreground">{selected?.name || activeVariant?.[key] || frenchCopy("Select…")}</span>
                       <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
                     </button>
                     {isOpen && (
@@ -521,21 +523,21 @@ export default function FinishesDrawer({
                 {/* Price & Logistics Breakdown Grid */}
                 <div className={`grid gap-x-4 gap-y-3 ${clientMode ? "grid-cols-2" : "grid-cols-3"}`}>
                   <div>
-                    <p className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground">Client Price</p>
+                    <p className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Client Price"} /></p>
                     <p className="font-display text-base tabular-nums text-primary">
                       {formatMoneyIn(shownAxes?.price_cents ?? activeVariant.price_cents ?? null, currency, "Price upon Request")}
                     </p>
                   </div>
                   {!clientMode && (
                      <div data-trade-sensitive>
-                      <p className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground">Trade</p>
+                      <p className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Trade"} /></p>
                       <p className="font-body text-sm tabular-nums text-foreground">{formatMoneyIn(trade, currency, "—")}</p>
-                      <p className="font-body text-[10px] tabular-nums text-muted-foreground">Margin {discountPercentLabel(discount)}</p>
+                      <p className="font-body text-[10px] tabular-nums text-muted-foreground"><FrenchText text={"Margin "} />{discountPercentLabel(discount)}</p>
                     </div>
                   )}
                    {!clientMode && <div data-client-placeholder aria-hidden="true" className="h-5 w-24 animate-pulse bg-muted/60" />}
                   <div>
-                    <p className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground">Lead Time</p>
+                    <p className="font-body text-[9px] uppercase tracking-[0.14em] text-muted-foreground"><FrenchText text={"Lead Time"} /></p>
                     <p className="font-body text-sm text-foreground">{activeVariant.lead_time || lead || "—"}</p>
                   </div>
                 </div>

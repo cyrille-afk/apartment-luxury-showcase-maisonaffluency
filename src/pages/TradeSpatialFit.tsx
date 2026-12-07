@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "@/lib/router-compat";
@@ -57,6 +59,8 @@ const ACCEPTED = ".dxf,.dwg,.obj,.fbx,.skp,.step,.iges,.3ds,.rfa";
 const PRODUCT_CAD_FORMATS = ["dwg", "fbx", "obj", "skp"];
 
 export default function TradeSpatialFit() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, loading: authLoading } = useAuth();
   const { currentStudio } = useStudio();
   const [params] = useSearchParams();
@@ -146,7 +150,7 @@ export default function TradeSpatialFit() {
     if (!user) return;
     const ext = file.name.split(".").pop()?.toLowerCase();
     if (!ext || !ACCEPTED.includes(ext)) {
-      toast({ title: "Unsupported file", description: `Choose one of: ${ACCEPTED}` });
+      toast({ title: frenchCopy("Unsupported file"), description: `Choose one of: ${ACCEPTED}` });
       return;
     }
     setUploading(true);
@@ -158,7 +162,7 @@ export default function TradeSpatialFit() {
     });
     if (upErr) {
       setUploading(false);
-      toast({ title: "Upload failed", description: upErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: upErr.message, variant: "destructive" });
       return;
     }
     const { data: row, error: insErr } = await supabase
@@ -176,7 +180,7 @@ export default function TradeSpatialFit() {
       .single();
     if (insErr || !row) {
       setUploading(false);
-      toast({ title: "Could not register file", description: insErr?.message || "Unknown error", variant: "destructive" });
+      toast({ title: frenchCopy("Could not register file"), description: insErr?.message || "Unknown error", variant: "destructive" });
       return;
     }
     // Kick off parsing
@@ -185,9 +189,9 @@ export default function TradeSpatialFit() {
     });
     setUploading(false);
     if (fnErr) {
-      toast({ title: "Parsing failed", description: fnErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Parsing failed"), description: fnErr.message, variant: "destructive" });
     } else {
-      toast({ title: "Floor plan parsed", description: "Rooms extracted — pick one to check product fit." });
+      toast({ title: frenchCopy("Floor plan parsed"), description: frenchCopy("Rooms extracted — pick one to check product fit.") });
     }
     await fetchDocs();
     setActiveDocId(row.id);
@@ -197,7 +201,7 @@ export default function TradeSpatialFit() {
   const handleCheckFit = async () => {
     if (!activeDoc) return;
     if (!productId) {
-      toast({ title: "Product required", description: "Paste a trade_product UUID to check fit." });
+      toast({ title: frenchCopy("Product required"), description: frenchCopy("Paste a trade_product UUID to check fit.") });
       return;
     }
     setFitting(true);
@@ -215,7 +219,7 @@ export default function TradeSpatialFit() {
     });
     setFitting(false);
     if (error || !data) {
-      toast({ title: "Check failed", description: error?.message || "Unknown error", variant: "destructive" });
+      toast({ title: frenchCopy("Check failed"), description: error?.message || "Unknown error", variant: "destructive" });
       return;
     }
     setFitResult(data);
@@ -228,13 +232,13 @@ export default function TradeSpatialFit() {
     });
     setParsingAssetId(null);
     if (error) {
-      toast({ title: "CAD ingestion failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("CAD ingestion failed"), description: error.message, variant: "destructive" });
       return;
     }
     if ((data as any)?.ok === false) {
-      toast({ title: "CAD asset stored, not parsed", description: (data as any)?.error || `.${asset.file_format.toUpperCase()} is not parseable yet.` });
+      toast({ title: frenchCopy("CAD asset stored, not parsed"), description: (data as any)?.error || `.${asset.file_format.toUpperCase()} is not parseable yet.` });
     } else {
-      toast({ title: "Product CAD ingested", description: "Geometry is ready for Spatial Fit." });
+      toast({ title: frenchCopy("Product CAD ingested"), description: frenchCopy("Geometry is ready for Spatial Fit.") });
     }
     if (productId) await loadProductAssets(productId);
   };
@@ -242,7 +246,7 @@ export default function TradeSpatialFit() {
   if (authLoading) return <PageLoader />;
   if (!user) return (
     <div className="min-h-screen flex items-center justify-center px-4">
-      <p className="text-muted-foreground">Sign in to use Spatial Fit.</p>
+      <p className="text-muted-foreground"><FrenchText text={"Sign in to use Spatial Fit."} /></p>
     </div>
   );
 
@@ -252,27 +256,23 @@ export default function TradeSpatialFit() {
         <header className="space-y-2">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2">
-              <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Trade Tools</p>
-              <h1 className="font-display text-3xl text-foreground">Spatial Fit</h1>
+              <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Trade Tools"} /></p>
+              <h1 className="font-display text-3xl text-foreground"><FrenchText text={"Spatial Fit"} /></h1>
             </div>
             <Link
               to="/trade/spatial-fit/audit"
               className="font-body text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 mt-2"
             >
-              View audit log →
-            </Link>
+              <FrenchText text={"View audit log →"} /></Link>
           </div>
           <p className="font-body text-sm text-muted-foreground max-w-2xl">
-            Select a parsed floor plan, then ingest the CAD/3D file already attached to the product and run a clearance check against the chosen room.
-          </p>
+            <FrenchText text={"Select a parsed floor plan, then ingest the CAD/3D file already attached to the product and run a clearance check against the chosen room."} /></p>
           <div className="mt-3 max-w-2xl rounded border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">
-            <p className="font-medium">Product CAD ingestion uses the product's attached <strong>DWG / FBX / OBJ / SKP</strong> assets.</p>
+            <p className="font-medium"><FrenchText text={"Product CAD ingestion uses the product's attached "} /><strong><FrenchText text={"DWG / FBX / OBJ / SKP"} /></strong> <FrenchText text={" assets."} /></p>
             <p className="mt-1">
-              Only <strong>OBJ</strong> currently parses into geometry. DWG, FBX and SKP are listed, stored and selected here, but return an unsupported status until their converters land.
-            </p>
+              <FrenchText text={"Only "} /><strong><FrenchText text={"OBJ"} /></strong> <FrenchText text={" currently parses into geometry. DWG, FBX and SKP are listed, stored and selected here, but return an unsupported status until their converters land."} /></p>
             <p className="mt-1">
-              Floor plans still need detected rooms from DXF/OBJ; product dimensions are used only as a fallback when attached CAD is not parseable yet.
-            </p>
+              <FrenchText text={"Floor plans still need detected rooms from DXF/OBJ; product dimensions are used only as a fallback when attached CAD is not parseable yet."} /></p>
           </div>
         </header>
 
@@ -281,7 +281,7 @@ export default function TradeSpatialFit() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Upload className="h-4 w-4 text-primary" />
-            <h2 className="font-display text-base">Upload floor plan for room detection</h2>
+            <h2 className="font-display text-base"><FrenchText text={"Upload floor plan for room detection"} /></h2>
           </div>
           <input
             type="file"
@@ -296,23 +296,21 @@ export default function TradeSpatialFit() {
           />
           {uploading && (
             <p className="text-xs text-muted-foreground flex items-center gap-2">
-              <Loader2 className="h-3 w-3 animate-spin" /> Uploading and parsing…
-            </p>
+              <Loader2 className="h-3 w-3 animate-spin" /> <FrenchText text={" Uploading and parsing…"} /></p>
           )}
           <p className="text-[11px] text-muted-foreground">
-            Visible to {currentStudio ? <strong>{currentStudio.name}</strong> : "you only"}. Files are private.
-          </p>
+            <FrenchText text={"Visible to "} />{currentStudio ? <strong>{currentStudio.name}</strong> : frenchCopy("you only")}<FrenchText text={". Files are private."} /></p>
         </Card>
 
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Box className="h-4 w-4 text-primary" />
-            <h2 className="font-display text-base">Product-attached CAD assets</h2>
+            <h2 className="font-display text-base"><FrenchText text={"Product-attached CAD assets"} /></h2>
           </div>
           <div>
-            <Label className="text-xs">Trade product ID</Label>
+            <Label className="text-xs"><FrenchText text={"Trade product ID"} /></Label>
             <Input
-              placeholder="UUID of the trade_product to ingest"
+              placeholder={frenchCopy("UUID of the trade_product to ingest")}
               value={productId}
               onChange={(e) => { setProductId(e.target.value); setFitResult(null); }}
               className="mt-1 font-mono text-xs"
@@ -320,9 +318,9 @@ export default function TradeSpatialFit() {
             {productName && <p className="text-[11px] text-muted-foreground mt-1">{productName}</p>}
           </div>
           {!productId ? (
-            <p className="text-sm text-muted-foreground">Open Spatial Fit from a trade product sheet, or paste a trade product ID above.</p>
+            <p className="text-sm text-muted-foreground"><FrenchText text={"Open Spatial Fit from a trade product sheet, or paste a trade product ID above."} /></p>
           ) : productAssets.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No active DWG / FBX / OBJ / SKP assets are attached to this product yet.</p>
+            <p className="text-sm text-muted-foreground"><FrenchText text={"No active DWG / FBX / OBJ / SKP assets are attached to this product yet."} /></p>
           ) : (
             <ul className="divide-y divide-border/60 border border-border/60 rounded">
               {productAssets.map((asset) => {
@@ -339,17 +337,17 @@ export default function TradeSpatialFit() {
                         <span className="flex items-center gap-2 min-w-0">
                           <span className="font-body text-sm text-foreground uppercase tracking-wide">.{asset.file_format}</span>
                           <span className="font-body text-xs text-muted-foreground truncate">
-                            {asset.variant_label || "Default asset"}{asset.version ? ` · ${asset.version}` : ""}
+                            {asset.variant_label || frenchCopy("Default asset")}{asset.version ? ` · ${asset.version}` : ""}
                           </span>
                         </span>
                         <span className="block text-[11px] text-muted-foreground mt-0.5">
                           {geometry?.status === "ready" && geometry.bbox_mm
-                            ? `Ready · ${geometry.bbox_mm.w}×${geometry.bbox_mm.d}×${geometry.bbox_mm.h} mm`
+                            ? frenchTemplate("Ready · __MA_VALUE_0__×__MA_VALUE_1__×__MA_VALUE_2__ mm", [geometry.bbox_mm.w, geometry.bbox_mm.d, geometry.bbox_mm.h])
                             : geometry?.status === "unsupported"
-                              ? geometry.error || `.${asset.file_format.toUpperCase()} is stored but not parseable yet.`
+                              ? geometry.error || frenchTemplate(".__MA_VALUE_0__ is stored but not parseable yet.", [asset.file_format.toUpperCase()])
                               : geometry?.status === "failed"
-                                ? geometry.error || "Parse failed."
-                                : geometry?.status || "Not ingested yet"}
+                                ? geometry.error || frenchCopy("Parse failed.")
+                                : geometry?.status || frenchCopy("Not ingested yet")}
                         </span>
                       </button>
                       <Button
@@ -360,8 +358,7 @@ export default function TradeSpatialFit() {
                         disabled={parsingAssetId === asset.id}
                       >
                         {parsingAssetId === asset.id ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : <FileBox className="h-3.5 w-3.5 mr-2" />}
-                        Ingest
-                      </Button>
+                        <FrenchText text={"Ingest"} /></Button>
                     </div>
                   </li>
                 );
@@ -374,10 +371,10 @@ export default function TradeSpatialFit() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2">
             <FileBox className="h-4 w-4 text-primary" />
-            <h2 className="font-display text-base">Floor plans</h2>
+            <h2 className="font-display text-base"><FrenchText text={"Floor plans"} /></h2>
           </div>
-          {loading ? <p className="text-sm text-muted-foreground">Loading…</p>
-            : docs.length === 0 ? <p className="text-sm text-muted-foreground">No floor plans yet.</p>
+          {loading ? <p className="text-sm text-muted-foreground"><FrenchText text={"Loading…"} /></p>
+            : docs.length === 0 ? <p className="text-sm text-muted-foreground"><FrenchText text={"No floor plans yet."} /></p>
             : (
               <ul className="divide-y divide-border/60 border border-border/60 rounded">
                 {docs.map((d) => (
@@ -414,33 +411,27 @@ export default function TradeSpatialFit() {
               </h2>
               {activeDoc.parsed_geometry?.bbox_mm && (
                 <p className="text-[11px] text-muted-foreground">
-                  Plan bbox: {activeDoc.parsed_geometry.bbox_mm.w} × {activeDoc.parsed_geometry.bbox_mm.d} mm
-                </p>
+                  <FrenchText text={"Plan bbox: "} />{activeDoc.parsed_geometry.bbox_mm.w} × {activeDoc.parsed_geometry.bbox_mm.d} <FrenchText text={" mm"} /></p>
               )}
             </div>
 
             {activeDoc.status === "unsupported" && (
               <div className="text-sm text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded p-3 space-y-2">
                 <p className="font-medium">
-                  {activeDoc.error || `.${activeDoc.format?.toUpperCase()} isn't parsed in this phase.`}
+                  {activeDoc.error || frenchTemplate(".__MA_VALUE_0__ isn't parsed in this phase.", [activeDoc.format?.toUpperCase()])}
                 </p>
                 {activeDoc.format === "dwg" ? (
                   <p className="text-xs">
-                    Native <strong>DWG</strong> parsing is Phase 2 — a LibreDWG WebAssembly converter will run inside <code>cad-parse</code>, no manual export required.
-                    The file is safely stored against this project and will re-parse automatically once Phase 2 ships.
-                    If you need a fit check today, export the plan as <strong>DXF</strong> (AutoCAD 2018 DXF is most reliable) and re-upload.
-                  </p>
+                    <FrenchText text={"Native "} /><strong><FrenchText text={"DWG"} /></strong> <FrenchText text={" parsing is Phase 2 — a LibreDWG WebAssembly converter will run inside "} /><code><FrenchText text={"cad-parse"} /></code><FrenchText text={", no manual export required. The file is safely stored against this project and will re-parse automatically once Phase 2 ships. If you need a fit check today, export the plan as "} /><strong><FrenchText text={"DXF"} /></strong> <FrenchText text={" (AutoCAD 2018 DXF is most reliable) and re-upload."} /></p>
                 ) : (
                   <p className="text-xs">
-                    Spatial Fit currently parses <strong>DXF</strong> and <strong>OBJ</strong>. DWG is next (Phase 2, LibreDWG WASM); FBX/SKP/STEP/IGES/RFA are on the roadmap after that.
-                    The file is kept against this project — re-upload as DXF or OBJ if you need a fit check now.
-                  </p>
+                    <FrenchText text={"Spatial Fit currently parses "} /><strong><FrenchText text={"DXF"} /></strong> <FrenchText text={" and "} /><strong><FrenchText text={"OBJ"} /></strong><FrenchText text={". DWG is next (Phase 2, LibreDWG WASM); FBX/SKP/STEP/IGES/RFA are on the roadmap after that. The file is kept against this project — re-upload as DXF or OBJ if you need a fit check now."} /></p>
                 )}
               </div>
             )}
             {activeDoc.status === "failed" && (
               <p className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded p-3">
-                {activeDoc.error || "Parse failed."}
+                {activeDoc.error || frenchCopy("Parse failed.")}
               </p>
             )}
 
@@ -449,7 +440,7 @@ export default function TradeSpatialFit() {
                 <RoomSvg rooms={rooms} selectedLabel={selectedRoomLabel} onSelect={setSelectedRoomLabel} />
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs">Room</Label>
+                    <Label className="text-xs"><FrenchText text={"Room"} /></Label>
                     <select
                       className="w-full mt-1 border border-border bg-background rounded px-2 py-2 text-sm"
                       value={selectedRoomLabel || ""}
@@ -459,14 +450,14 @@ export default function TradeSpatialFit() {
                         const key = r.label || `__first__`;
                         return (
                           <option key={i} value={key}>
-                            {(r.label || `Room ${i + 1}`)} — {r.bbox_mm.w}×{r.bbox_mm.d}mm · {r.area_m2}m²
+                            {(r.label || frenchTemplate("Room __MA_VALUE_0__", [i + 1]))} — {r.bbox_mm.w}×{r.bbox_mm.d}<FrenchText text={"mm · "} />{r.area_m2}m²
                           </option>
                         );
                       })}
                     </select>
                   </div>
                   <div>
-                    <Label className="text-xs">Clearance around product (mm)</Label>
+                    <Label className="text-xs"><FrenchText text={"Clearance around product (mm)"} /></Label>
                     <Input
                       type="number"
                       value={clearance}
@@ -480,21 +471,20 @@ export default function TradeSpatialFit() {
 
                 <div className="border-t border-border pt-4 space-y-3">
                   <div className="text-xs text-muted-foreground">
-                    Product asset: {selectedCadAsset
+                    <FrenchText text={"Product asset: "} />{selectedCadAsset
                       ? <span className="text-foreground uppercase">.{selectedCadAsset.file_format}</span>
-                      : "No attached CAD asset selected"}
+                      : frenchCopy("No attached CAD asset selected")}
                     {selectedCadAsset?.variant_label ? ` · ${selectedCadAsset.variant_label}` : ""}
                   </div>
                   <Button onClick={handleCheckFit} disabled={fitting || !productId}>
                     {fitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Box className="h-4 w-4 mr-2" />}
-                    Check fit with selected product CAD
-                  </Button>
+                    <FrenchText text={"Check fit with selected product CAD"} /></Button>
                 </div>
               </>
             )}
 
             {activeDoc.status === "ready" && rooms.length === 0 && (
-              <p className="text-sm text-muted-foreground">No closed rooms detected. Make sure room outlines are closed polylines on a layer named ROOM, SPACE or A-AREA.</p>
+              <p className="text-sm text-muted-foreground"><FrenchText text={"No closed rooms detected. Make sure room outlines are closed polylines on a layer named ROOM, SPACE or A-AREA."} /></p>
             )}
           </Card>
         )}
@@ -502,8 +492,7 @@ export default function TradeSpatialFit() {
         {fitResult && <FitResultCard r={fitResult} />}
 
         <p className="text-[11px] text-muted-foreground">
-          Product CAD assets are managed in <Link to="/trade/admin/cad-assets" className="underline">CAD &amp; 3D Assets</Link>; Spatial Fit ingests the selected attached asset here before checking room clearance.
-        </p>
+          <FrenchText text={"Product CAD assets are managed in "} /><Link to="/trade/admin/cad-assets" className="underline"><FrenchText text={"CAD & 3D Assets"} /></Link><FrenchText text={"; Spatial Fit ingests the selected attached asset here before checking room clearance."} /></p>
       </div>
     </div>
   );
@@ -546,6 +535,8 @@ function RoomSvg({ rooms, selectedLabel, onSelect }: { rooms: Room[]; selectedLa
 }
 
 function FitResultCard({ r }: { r: FitResult }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const tone = r.verdict === "pass" ? "emerald" : r.verdict === "warn" ? "amber" : r.verdict === "fail" ? "destructive" : "muted";
   const Icon = r.verdict === "pass" ? CheckCircle2 : r.verdict === "fail" ? XCircle : AlertTriangle;
   return (
@@ -556,15 +547,15 @@ function FitResultCard({ r }: { r: FitResult }) {
       </div>
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <p className="font-body uppercase tracking-wider text-muted-foreground">Room</p>
-          <p>{r.room.label || "Unlabelled"} — {r.room.bbox_mm.w}×{r.room.bbox_mm.d} mm</p>
+          <p className="font-body uppercase tracking-wider text-muted-foreground"><FrenchText text={"Room"} /></p>
+          <p>{r.room.label || frenchCopy("Unlabelled")} — {r.room.bbox_mm.w}×{r.room.bbox_mm.d} <FrenchText text={" mm"} /></p>
         </div>
         <div>
-          <p className="font-body uppercase tracking-wider text-muted-foreground">Product</p>
+          <p className="font-body uppercase tracking-wider text-muted-foreground"><FrenchText text={"Product"} /></p>
           <p>
             {r.product.bbox_mm
-              ? `${r.product.bbox_mm.w}×${r.product.bbox_mm.d}×${r.product.bbox_mm.h} mm`
-              : "No geometry available — declared dimensions missing too."}
+              ? frenchTemplate("__MA_VALUE_0__×__MA_VALUE_1__×__MA_VALUE_2__ mm", [r.product.bbox_mm.w, r.product.bbox_mm.d, r.product.bbox_mm.h])
+              : frenchCopy("No geometry available — declared dimensions missing too.")}
           </p>
         </div>
       </div>
@@ -578,7 +569,7 @@ function FitResultCard({ r }: { r: FitResult }) {
           </li>
         ))}
       </ul>
-      <p className="text-[11px] text-muted-foreground">Clearance applied: {r.clearance_mm} mm around the product on every side.</p>
+      <p className="text-[11px] text-muted-foreground"><FrenchText text={"Clearance applied: "} />{r.clearance_mm} <FrenchText text={" mm around the product on every side."} /></p>
     </Card>
   );
 }

@@ -651,6 +651,8 @@ const ZH_TEXT: Record<string, string> = {
 export function translatePublicText(language: PublicLanguage, text: string): string {
   if (language === "fr") {
     if (PUBLIC_TEXT_FR[text]) return PUBLIC_TEXT_FR[text];
+    const trimmed = text.trim();
+    if (PUBLIC_TEXT_FR[trimmed]) return text.replace(trimmed, PUBLIC_TEXT_FR[trimmed]);
     const all = text.match(/^View all (\d+) designers$/i);
     if (all?.[1]) return `Voir les ${all[1]} designers`;
     const search = text.match(/^Search (\d+) designers(…)?$/i);

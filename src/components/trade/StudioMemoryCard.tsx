@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Studio Memory Card
  * ------------------
@@ -50,6 +51,7 @@ const csvToArr = (s: string) =>
   s.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 24);
 
 export default function StudioMemoryCard() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -121,9 +123,9 @@ export default function StudioMemoryCard() {
         .from("trade_user_memory")
         .upsert(patch, { onConflict: "user_id" });
       if (error) throw error;
-      toast({ title: "Studio memory saved", description: "The concierge will use these defaults from now on." });
+      toast({ title: frenchCopy("Studio memory saved"), description: frenchCopy("The concierge will use these defaults from now on.") });
     } catch (e: any) {
-      toast({ title: "Couldn't save", description: e?.message || "Try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Couldn't save"), description: e?.message || "Try again.", variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -137,9 +139,9 @@ export default function StudioMemoryCard() {
       const { error } = await supabase.from("trade_user_memory").delete().eq("user_id", user.id);
       if (error) throw error;
       hydrate(EMPTY);
-      toast({ title: "Studio memory cleared" });
+      toast({ title: frenchCopy("Studio memory cleared") });
     } catch (e: any) {
-      toast({ title: "Couldn't clear", description: e?.message || "Try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Couldn't clear"), description: e?.message || "Try again.", variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -160,11 +162,10 @@ export default function StudioMemoryCard() {
           <Brain className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-display text-sm text-foreground">Studio Memory</div>
+          <div className="font-display text-sm text-foreground"><FrenchText text={"Studio Memory"} /></div>
           <div className="font-body text-xs text-muted-foreground mt-0.5">
-            Standing defaults the concierge recalls automatically — deadline, budget, currency, lead-time ceiling, and your studio's style fingerprint.
-            {row.updated_at && (
-              <> &middot; updated {new Date(row.updated_at).toLocaleDateString()}</>
+            <FrenchText text={"Standing defaults the concierge recalls automatically — deadline, budget, currency, lead-time ceiling, and your studio's style fingerprint."} />{row.updated_at && (
+              <> <FrenchText text={" &middot; updated "} />{new Date(row.updated_at).toLocaleDateString()}</>
             )}
           </div>
         </div>
@@ -172,7 +173,7 @@ export default function StudioMemoryCard() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="block">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Standing deadline</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Standing deadline"} /></span>
           <input
             type="date"
             value={row.default_deadline || ""}
@@ -182,7 +183,7 @@ export default function StudioMemoryCard() {
         </label>
 
         <label className="block">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Lead-time ceiling (weeks)</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Lead-time ceiling (weeks)"} /></span>
           <input
             type="number"
             min={0}
@@ -194,18 +195,18 @@ export default function StudioMemoryCard() {
         </label>
 
         <label className="block">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Standing budget</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Standing budget"} /></span>
           <div className="mt-1 flex gap-2">
             <select
               value={row.default_currency || "EUR"}
               onChange={(e) => setRow({ ...row, default_currency: e.target.value })}
               className="px-2 py-2 border border-border rounded-md bg-background text-foreground font-body text-sm"
             >
-              <option value="EUR">EUR</option>
-              <option value="GBP">GBP</option>
-              <option value="USD">USD</option>
-              <option value="HKD">HKD</option>
-              <option value="AED">AED</option>
+              <option value="EUR"><FrenchText text={"EUR"} /></option>
+              <option value="GBP"><FrenchText text={"GBP"} /></option>
+              <option value="USD"><FrenchText text={"USD"} /></option>
+              <option value="HKD"><FrenchText text={"HKD"} /></option>
+              <option value="AED"><FrenchText text={"AED"} /></option>
             </select>
             <input
               type="text"
@@ -219,56 +220,56 @@ export default function StudioMemoryCard() {
         </label>
 
         <label className="block">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Style tags (comma-separated)</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Style tags (comma-separated)"} /></span>
           <input
             type="text"
             value={stylesStr}
             onChange={(e) => setStylesStr(e.target.value)}
-            placeholder="e.g. minimalist, warm modern, art deco"
+            placeholder={frenchCopy("e.g. minimalist, warm modern, art deco")}
             className="mt-1 w-full px-3 py-2 border border-border rounded-md bg-background text-foreground font-body text-sm"
           />
         </label>
 
         <label className="block md:col-span-2">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Studio style notes</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Studio style notes"} /></span>
           <textarea
             value={row.studio_style_notes || ""}
             onChange={(e) => setRow({ ...row, studio_style_notes: e.target.value })}
             rows={3}
-            placeholder="One paragraph the concierge should keep in mind on every brief — palette, materials, restraint level, recurring designers, anything to avoid."
+            placeholder={frenchCopy("One paragraph the concierge should keep in mind on every brief — palette, materials, restraint level, recurring designers, anything to avoid.")}
             className="mt-1 w-full px-3 py-2 border border-border rounded-md bg-background text-foreground font-body text-sm leading-relaxed resize-y"
           />
         </label>
 
         <label className="block">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Preferred materials</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Preferred materials"} /></span>
           <input
             type="text"
             value={matsStr}
             onChange={(e) => setMatsStr(e.target.value)}
-            placeholder="e.g. patinated brass, oak, alabaster"
+            placeholder={frenchCopy("e.g. patinated brass, oak, alabaster")}
             className="mt-1 w-full px-3 py-2 border border-border rounded-md bg-background text-foreground font-body text-sm"
           />
         </label>
 
         <label className="block">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Preferred categories</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Preferred categories"} /></span>
           <input
             type="text"
             value={catsStr}
             onChange={(e) => setCatsStr(e.target.value)}
-            placeholder="e.g. lighting, seating, rugs"
+            placeholder={frenchCopy("e.g. lighting, seating, rugs")}
             className="mt-1 w-full px-3 py-2 border border-border rounded-md bg-background text-foreground font-body text-sm"
           />
         </label>
 
         <label className="block md:col-span-2">
-          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Preferred designers</span>
+          <span className="font-body text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Preferred designers"} /></span>
           <input
             type="text"
             value={desStr}
             onChange={(e) => setDesStr(e.target.value)}
-            placeholder="e.g. Thierry Lemaire, Apparatus, Maison Pouenat"
+            placeholder={frenchCopy("e.g. Thierry Lemaire, Apparatus, Maison Pouenat")}
             className="mt-1 w-full px-3 py-2 border border-border rounded-md bg-background text-foreground font-body text-sm"
           />
         </label>
@@ -276,7 +277,7 @@ export default function StudioMemoryCard() {
 
       {row.last_brief_summary && (
         <div className="mt-4 px-3 py-2 rounded-md bg-muted/40 border border-border">
-          <div className="font-body text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Last brief the concierge recalled</div>
+          <div className="font-body text-[10px] uppercase tracking-[0.1em] text-muted-foreground"><FrenchText text={"Last brief the concierge recalled"} /></div>
           <div className="font-body text-xs text-foreground mt-1 leading-relaxed">{row.last_brief_summary}</div>
         </div>
       )}
@@ -289,8 +290,7 @@ export default function StudioMemoryCard() {
           className="inline-flex items-center gap-2 px-3 py-2 text-foreground/70 hover:text-destructive font-body text-xs uppercase tracking-[0.1em] disabled:opacity-40"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          Clear memory
-        </button>
+          <FrenchText text={"Clear memory"} /></button>
         <button
           type="button"
           disabled={saving}
@@ -298,7 +298,7 @@ export default function StudioMemoryCard() {
           className="inline-flex items-center gap-2 px-4 py-2 border border-foreground bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] rounded-md hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
-          {saving ? "Saving…" : "Save memory"}
+          {saving ? frenchCopy("Saving…") : frenchCopy("Save memory")}
         </button>
       </div>
     </div>

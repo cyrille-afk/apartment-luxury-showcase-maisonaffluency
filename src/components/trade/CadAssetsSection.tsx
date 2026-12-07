@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "@/lib/router-compat";
 import { Lock } from "lucide-react";
@@ -45,6 +46,7 @@ interface Props {
  * Trade-only: anonymous users see nothing; if no assets exist the section is hidden.
  */
 export default function CadAssetsSection({ productId, productName }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const location = useLocation();
   const [assets, setAssets] = useState<CadAsset[]>([]);
@@ -86,28 +88,23 @@ export default function CadAssetsSection({ productId, productName }: Props) {
       <section className="border border-dashed border-border rounded-md bg-card/30 p-4">
         <div className="flex items-center gap-2 mb-2">
           <Lock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          <h3 className="font-display text-sm text-foreground tracking-wide">CAD &amp; 3D Files</h3>
+          <h3 className="font-display text-sm text-foreground tracking-wide"><FrenchText text={"CAD & 3D Files"} /></h3>
           <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            Trade only
-          </span>
+            <FrenchText text={"Trade only"} /></span>
         </div>
         <p className="font-body text-xs text-muted-foreground leading-relaxed mb-3">
-          Technical downloads ({supportedFormats}) are reserved for verified trade accounts and appear
-          only when the maker has supplied active files for this product.
-        </p>
+          <FrenchText text={"Technical downloads ("} />{supportedFormats}<FrenchText text={") are reserved for verified trade accounts and appear only when the maker has supplied active files for this product."} /></p>
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/auth?redirect=${redirect}`}
             className="inline-flex items-center gap-1.5 rounded border border-foreground/30 px-3 py-1.5 font-body text-[11px] uppercase tracking-[0.14em] text-foreground hover:bg-foreground hover:text-background transition-colors"
           >
-            Sign in
-          </Link>
+            <FrenchText text={"Sign in"} /></Link>
           <Link
             to="/trade"
             className="inline-flex items-center gap-1.5 rounded border border-border px-3 py-1.5 font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:border-foreground/30 hover:text-foreground transition-colors"
           >
-            Apply for trade access
-          </Link>
+            <FrenchText text={"Apply for trade access"} /></Link>
         </div>
       </section>
     );
@@ -147,17 +144,15 @@ export default function CadAssetsSection({ productId, productName }: Props) {
     <section className="border border-border rounded-md bg-card/40 p-4">
       <div className="flex items-center gap-2 mb-3">
         <FileBox className="h-4 w-4 text-primary" aria-hidden="true" />
-        <h3 className="font-display text-sm text-foreground tracking-wide">CAD &amp; 3D Files</h3>
+        <h3 className="font-display text-sm text-foreground tracking-wide"><FrenchText text={"CAD & 3D Files"} /></h3>
         <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          Trade only
-        </span>
+          <FrenchText text={"Trade only"} /></span>
         <Link
           to={`/trade/spatial-fit?product_id=${encodeURIComponent(productId)}${productName ? `&product_name=${encodeURIComponent(productName)}` : ""}`}
           className="ml-auto inline-flex items-center gap-1.5 rounded border border-border px-2 py-1 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
         >
           <FileBox className="h-3 w-3" aria-hidden="true" />
-          Spatial Fit
-        </Link>
+          <FrenchText text={"Spatial Fit"} /></Link>
       </div>
       <div className="space-y-3">
         {Array.from(groups.entries()).map(([variant, list]) => (

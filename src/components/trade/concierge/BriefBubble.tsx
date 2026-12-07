@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ type Props = {
 };
 
 export function BriefBubble({ content, className }: Props) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
   const preamble = extractPreamble(content);
   const briefBody = preamble ? content.slice(preamble.length).trim() : content;
@@ -47,10 +49,10 @@ export function BriefBubble({ content, className }: Props) {
         onClick={() => setOpen((v) => !v)}
         className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 font-body text-xs uppercase tracking-[0.14em] text-foreground hover:bg-muted transition-colors"
         aria-expanded={open}
-        aria-label={open ? "Hide Architectural Brief details" : "Show Architectural Brief details"}
+        aria-label={open ? frenchCopy("Hide Architectural Brief details") : frenchCopy("Show Architectural Brief details")}
       >
         {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-        <span>📐 Architectural Brief submitted</span>
+        <span><FrenchText text={"📐 Architectural Brief submitted"} /></span>
       </button>
       {open && (
         <pre className="rounded-2xl rounded-br-md bg-foreground/95 text-background px-4 py-3 font-body text-xs leading-relaxed whitespace-pre-wrap max-w-full overflow-x-auto">

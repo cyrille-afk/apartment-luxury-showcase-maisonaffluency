@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "react";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "@/lib/router-compat";
@@ -75,6 +77,7 @@ interface WalkthroughCardPreviewHandle {
 
 const WalkthroughCardPreview = forwardRef<WalkthroughCardPreviewHandle>(
   function WalkthroughCardPreview(_props, ref) {
+  const frenchCopy = useFrenchCopy();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   // On touch devices there is no hover: first tap previews, second tap opens the page.
@@ -136,7 +139,7 @@ const WalkthroughCardPreview = forwardRef<WalkthroughCardPreviewHandle>(
         loop
         playsInline
         preload="metadata"
-        aria-label="Preview of your latest walkthrough render, shown when you hover over or tab to this card"
+        aria-label={frenchCopy("Preview of your latest walkthrough render, shown when you hover over or tab to this card")}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 ${touchPreviewing ? "opacity-100" : "opacity-0"}`}
         onMouseEnter={(e) => { void e.currentTarget.play().catch(() => undefined); }}
         onMouseLeave={(e) => { e.currentTarget.pause(); }}
@@ -146,16 +149,14 @@ const WalkthroughCardPreview = forwardRef<WalkthroughCardPreviewHandle>(
         className="pointer-events-none absolute bottom-3 right-3 z-10 hidden items-center gap-1.5 bg-background/90 px-2 py-1 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground transition-opacity duration-300 [@media(hover:none)]:hidden group-hover:opacity-0 group-focus-visible:opacity-0 sm:inline-flex"
       >
         <Play className="h-2.5 w-2.5" />
-        Hover to preview
-      </span>
+        <FrenchText text={"Hover to preview"} /></span>
       {!touchPreviewing && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute bottom-3 right-3 z-10 hidden items-center gap-1.5 bg-background/90 px-2 py-1 font-body text-[9px] uppercase tracking-[0.15em] text-muted-foreground [@media(hover:hover)]:hidden [@media(hover:none)]:inline-flex"
         >
           <Play className="h-2.5 w-2.5" />
-          Tap to preview
-        </span>
+          <FrenchText text={"Tap to preview"} /></span>
       )}
     </>
   );
@@ -196,6 +197,8 @@ const formatRelativeDate = (dateStr: string) => {
 if (typeof window !== "undefined") { setTimeout(() => { void import("./TradeShowroom"); }, 1500); }
 
 const TradeDashboard = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const desktopTour = useDesktopTradeTour();
   const { profile, user } = useAuth();
@@ -392,40 +395,39 @@ const TradeDashboard = () => {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0" data-felix-target="greeting">
             <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-normal text-foreground leading-tight md:leading-none break-words">
-               {firstWelcome ? "Welcome to the Trade Program" : "Welcome back"}{profile?.first_name ? `, ${profile.first_name}` : ""}
+               {firstWelcome ? frenchCopy("Welcome to the Trade Program") : frenchCopy("Welcome back")}{profile?.first_name ? `, ${profile.first_name}` : ""}
             </h1>
             {profile?.company && showTradePrice && (
               <p className="trade-micro-label mt-4 font-body uppercase text-muted-foreground">
-                {profile.company} — <span className="underline decoration-1 underline-offset-4">{tierLabel} partner</span>
+                {profile.company} — <span className="underline decoration-1 underline-offset-4">{tierLabel} <FrenchText text={" partner"} /></span>
               </p>
             )}
             {desktopTour && (firstWelcome ? (
                <button
                 type="button"
                 onClick={startFelixTour}
-                aria-label={`Meet ${guideName}`}
+                aria-label={frenchTemplate("Meet __MA_VALUE_0__", [guideName])}
                 className="felix-inline group/felix trade-micro-label mt-3 inline-flex items-center gap-1.5 font-body uppercase"
               >
                 <Sparkles aria-hidden className="h-3 w-3" strokeWidth={1.25} />
-                <span className="felix-inline-text">Meet {guideName}</span>
+                <span className="felix-inline-text"><FrenchText text={"Meet "} />{guideName}</span>
               </button>
             ) : (
                <button
                 type="button"
                 onClick={startFelixTour}
-                aria-label="Replay the onboarding tour"
+                aria-label={frenchCopy("Replay the onboarding tour")}
                 className="felix-inline group/replay trade-micro-label relative mt-3 inline-flex items-center gap-1.5 font-body uppercase"
               >
                 <Sparkles aria-hidden className="h-3 w-3" strokeWidth={1.25} />
-                <span className="felix-inline-text">Meet Felix</span>
+                <span className="felix-inline-text"><FrenchText text={"Meet Felix"} /></span>
                 <RotateCcw aria-hidden className="h-3 w-3 transition-transform duration-500 group-hover/replay:-rotate-180" strokeWidth={1.25} />
                 <span
                   role="tooltip"
                   aria-hidden="true"
                   className="pointer-events-none absolute left-0 top-full z-20 mt-3 translate-y-1 whitespace-nowrap normal-case rounded-sm border border-[hsl(var(--felix-bronze-deep)/0.3)] bg-background px-2.5 py-1 font-display text-[11px] italic tracking-[0.01em] text-[hsl(var(--felix-bronze-ink))] opacity-0 transition-all duration-200 group-hover/replay:translate-y-0 group-hover/replay:opacity-100"
                 >
-                  Replay the Onboarding Tour
-                </span>
+                  <FrenchText text={"Replay the Onboarding Tour"} /></span>
               </button>
             ))}
             <MobileTradeTourNotice />
@@ -441,7 +443,7 @@ const TradeDashboard = () => {
             return (
               <div data-felix-target="tier-volume-tracker" data-trade-sensitive className="hidden lg:block w-[340px] shrink-0 self-center rounded-md border border-border px-5 py-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="trade-micro-label uppercase text-muted-foreground">Tier Volume Tracker</p>
+                  <p className="trade-micro-label uppercase text-muted-foreground"><FrenchText text={"Tier Volume Tracker"} /></p>
                   <p className="font-body text-[11px] text-muted-foreground tabular-nums">
                     {fmt(spendCents)} <span className="opacity-60">/ {tierVolume.format(nextMilestone)}</span>
                   </p>
@@ -450,7 +452,7 @@ const TradeDashboard = () => {
                   <div className="h-full bg-accent rounded-full transition-all" style={{ width: `${progressPct}%` }} />
                 </div>
                 <p className="mt-2 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                  Rolling 12-month confirmed spend · next: {nextCfg.label} {Math.round(nextCfg.discount_pct * 100)}%
+                  <FrenchText text={"Rolling 12-month confirmed spend · next: "} />{nextCfg.label} {Math.round(nextCfg.discount_pct * 100)}%
                 </p>
               </div>
             );
@@ -461,7 +463,7 @@ const TradeDashboard = () => {
       <TourCompletionNote />
       <DashboardWelcomeGuide />
 
-      <nav aria-label="Dashboard quick actions" data-trade-sensitive className="mb-8 grid grid-cols-2 gap-2 md:hidden">
+      <nav aria-label={frenchCopy("Dashboard quick actions")} data-trade-sensitive className="mb-8 grid grid-cols-2 gap-2 md:hidden">
         {[
           { title: "Projects", to: "/trade/projects", icon: FolderOpen },
           { title: "Quotes", to: "/trade/quotes", icon: FileText },
@@ -511,7 +513,7 @@ const TradeDashboard = () => {
                 <button
                   type="button"
                   data-felix-hotspot
-                  aria-label="Enter The Collection"
+                  aria-label={frenchCopy("Enter The Collection")}
                   className="absolute inset-0 z-10 hidden items-center justify-center cursor-pointer"
                 >
                   <span className="relative flex items-center justify-center transition-transform duration-500 ease-out group-hover/radar:scale-110">
@@ -522,12 +524,12 @@ const TradeDashboard = () => {
               )}
               {card.key === "dash-3d-studio" && studioStats.count > 0 && (
                 <span className="absolute top-3 right-3 inline-flex items-center px-2 py-1 bg-background/90 font-body text-[10px] uppercase tracking-[0.15em] text-foreground">
-                  {studioStats.count} render{studioStats.count !== 1 ? "s" : ""}
+                  {studioStats.count} <FrenchText text={" render"} />{studioStats.count !== 1 ? "s" : ""}
                 </span>
               )}
             </div>
             <div className={`min-w-0 border-t border-border ${index === 0 ? "mt-3 min-h-[92px] pt-4" : "pt-2 sm:mt-3 sm:min-h-[92px] sm:pt-4"} md:min-h-[104px]`}>
-              <p className="trade-micro-label text-muted-foreground mb-1">0{index + 1} — Collection</p>
+              <p className="trade-micro-label text-muted-foreground mb-1">0{index + 1} <FrenchText text={" — Collection"} /></p>
               <h3 className="font-display text-lg md:text-xl text-foreground mb-1">{card.title}</h3>
               <p className="trade-card-description font-body text-xs leading-relaxed">{card.description}</p>
             </div>
@@ -536,10 +538,10 @@ const TradeDashboard = () => {
       </div>
 
       {activeProjects.length > 0 && (
-        <section className="mt-14 border-t border-border pt-6 md:mt-20" aria-label="Active workspace projects">
+        <section className="mt-14 border-t border-border pt-6 md:mt-20" aria-label={frenchCopy("Active workspace projects")}>
           <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:items-baseline sm:justify-between">
-            <h2 className="font-display text-2xl text-foreground">Projects & Interventions</h2>
-            <Button asChild variant="ghost" className="h-auto min-h-11 shrink-0 px-2 text-xs font-body"><Link to="/trade/projects" aria-label="View all projects">View all <ArrowUpRight aria-hidden="true" /></Link></Button>
+            <h2 className="font-display text-2xl text-foreground"><FrenchText text={"Projects & Interventions"} /></h2>
+            <Button asChild variant="ghost" className="h-auto min-h-11 shrink-0 px-2 text-xs font-body"><Link to="/trade/projects" aria-label={frenchCopy("View all projects")}><FrenchText text={"View all "} /><ArrowUpRight aria-hidden="true" /></Link></Button>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {activeProjects.slice(0, 4).map((project, index) => (
@@ -549,10 +551,10 @@ const TradeDashboard = () => {
               >
                 <div className="flex items-start justify-between gap-2">
                   <FolderOpen className="h-5 w-5 text-muted-foreground/70" aria-hidden="true" />
-                  {isSampleProject(project) && <span className="border border-accent px-2 py-0.5 font-body text-[10px] uppercase text-accent">Sample project</span>}
+                  {isSampleProject(project) && <span className="border border-accent px-2 py-0.5 font-body text-[10px] uppercase text-accent"><FrenchText text={"Sample project"} /></span>}
                 </div>
                 <div className="mt-6">
-                  <p className="trade-micro-label text-muted-foreground">{String(index + 1).padStart(2, "0")} — Active project</p>
+                  <p className="trade-micro-label text-muted-foreground">{String(index + 1).padStart(2, "0")} <FrenchText text={" — Active project"} /></p>
                   <Link to={projectDefaultUrl(project.id, projectBoards)} className="block min-h-11 py-2 sm:py-0 hover:underline">
                     <h3 className="mt-1 font-display text-lg text-foreground">{project.name}</h3>
                   </Link>
@@ -562,7 +564,7 @@ const TradeDashboard = () => {
                       {item.productName} · {item.designer}
                     </p>
                   ))}
-                  {isSampleProject(project) && canEdit && <Button asChild variant="link" className="mt-3 h-auto p-0 text-xs"><Link to={`/trade/projects?convert=${encodeURIComponent(project.id)}`}>Create my first real project →</Link></Button>}
+                  {isSampleProject(project) && canEdit && <Button asChild variant="link" className="mt-3 h-auto p-0 text-xs"><Link to={`/trade/projects?convert=${encodeURIComponent(project.id)}`}><FrenchText text={"Create my first real project →"} /></Link></Button>}
                 </div>
               </div>
             ))}
@@ -580,8 +582,7 @@ const TradeDashboard = () => {
       <div className="mt-16 md:mt-24">
         <h2 className="font-display text-2xl text-foreground mb-6 flex items-center gap-3">
           <Clock className="h-4 w-4 text-muted-foreground" />
-          Recent Activity
-        </h2>
+          <FrenchText text={"Recent Activity"} /></h2>
         {loading ? (
           <div className="divide-y divide-border border-y border-border">
             {Array.from({ length: 4 }).map((_, i) => <ActivityRowSkeleton key={i} />)}
@@ -589,8 +590,7 @@ const TradeDashboard = () => {
         ) : activity.length === 0 ? (
           <div className="border-y border-border py-12 text-center">
             <p className="font-body text-sm text-muted-foreground">
-              No recent activity yet. Start by browsing the gallery or uploading documents.
-            </p>
+              <FrenchText text={"No recent activity yet. Start by browsing the gallery or uploading documents."} /></p>
           </div>
         ) : (
           <div className="divide-y divide-border border-y border-border">
@@ -634,7 +634,7 @@ const TradeDashboard = () => {
 
       {/* Brand Folders */}
       <div className="mt-16 md:mt-24">
-        <h2 className="font-display text-2xl text-foreground mb-6">Brands</h2>
+        <h2 className="font-display text-2xl text-foreground mb-6"><FrenchText text={"Brands"} /></h2>
         {loading ? (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 md:gap-3">
             {Array.from({ length: 10 }).map((_, i) => <BrandFolderSkeleton key={i} />)}
@@ -642,8 +642,7 @@ const TradeDashboard = () => {
         ) : brands.length === 0 ? (
           <div className="border-y border-border py-12 text-center">
             <p className="font-body text-sm text-muted-foreground">
-              No brands available yet.
-            </p>
+              <FrenchText text={"No brands available yet."} /></p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 border-t border-l border-border">
@@ -668,7 +667,7 @@ const TradeDashboard = () => {
                     {brand.brand_name}
                   </span>
                   <span className={`font-body text-[10px] ${isEmpty ? "text-muted-foreground/50" : "text-muted-foreground"}`}>
-                    {isEmpty ? "Empty" : `${brand.doc_count} ${brand.doc_count === 1 ? "file" : "files"}`}
+                    {isEmpty ? frenchCopy("Empty") : `${brand.doc_count} ${brand.doc_count === 1 ? frenchCopy("file") : frenchCopy("files")}`}
                   </span>
                 </Link>
               );

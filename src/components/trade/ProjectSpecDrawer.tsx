@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@/lib/router-compat";
@@ -53,6 +55,8 @@ export function ProjectSpecDrawer({
   clientMode?: boolean;
   onClose: () => void;
 }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [finish, setFinish] = useState<string | null>(null);
@@ -107,7 +111,7 @@ export function ProjectSpecDrawer({
     <div className="fixed inset-0 z-[100]" aria-hidden={!visible}>
       {/* Mask */}
       <button
-        aria-label="Close specification"
+        aria-label={frenchCopy("Close specification")}
         onClick={onClose}
         className={cn(
           "absolute inset-0 bg-foreground/10 transition-opacity duration-500",
@@ -119,7 +123,7 @@ export function ProjectSpecDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={`Specification — ${item.name}`}
+        aria-label={frenchTemplate("Specification — __MA_VALUE_0__", [item.name])}
         className={cn(
           "absolute inset-y-0 right-0 flex w-full flex-col bg-background border-l border-border sm:w-[70vw] lg:w-[40vw]",
           "transition-transform duration-500 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
@@ -130,21 +134,20 @@ export function ProjectSpecDrawer({
         <div className="flex items-start justify-between gap-6 border-b border-border px-6 py-6 md:px-10">
           <div className="min-w-0">
             <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-               Specification{!clientMode && ` // ${item.sku || "—"}`}
+               <FrenchText text={"Specification"} />{!clientMode && ` // ${item.sku || "—"}`}
             </p>
             <h2 className="mt-2 font-display text-2xl leading-tight text-foreground">
               {item.name}
             </h2>
             <p className="mt-1 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-               {clientMode ? "Curated Collection" : item.designer}
+               {clientMode ? frenchCopy("Curated Collection") : item.designer}
             </p>
           </div>
           <button
             onClick={onClose}
             className="shrink-0 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground"
           >
-            [ Close Specification ]
-          </button>
+            <FrenchText text={"[ Close Specification ]"} /></button>
         </div>
 
         {/* Body */}
@@ -153,7 +156,7 @@ export function ProjectSpecDrawer({
             <div className="mb-8 bg-muted">
               <img
                 src={item.image_url}
-                 alt={clientMode ? item.name : `${item.name} by ${item.designer}`}
+                 alt={clientMode ? item.name : frenchTemplate("__MA_VALUE_0__ by __MA_VALUE_1__", [item.name, item.designer])}
                 className="max-h-64 w-full object-contain"
               />
             </div>
@@ -162,8 +165,7 @@ export function ProjectSpecDrawer({
           {/* Finish variations */}
           <section>
             <p className="font-body text-[10px] uppercase tracking-[0.15em] text-foreground">
-              Material &amp; Finish Variations
-            </p>
+              <FrenchText text={"Material & Finish Variations"} /></p>
             <div className="mt-4 flex flex-wrap gap-3">
               {FINISHES.map((f) => (
                 <button
@@ -194,14 +196,13 @@ export function ProjectSpecDrawer({
               ))}
             </div>
             <p className="mt-3 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-              {finish ? `Selected: ${finish}` : "Select a finish to record against this piece"}
+              {finish ? frenchTemplate("Selected: __MA_VALUE_0__", [finish]) : frenchCopy("Select a finish to record against this piece")}
             </p>
 
             {/* Custom dimensions */}
             <div className="mt-6 border-t border-border pt-5">
               <p className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                Custom dimensions (mm)
-              </p>
+                <FrenchText text={"Custom dimensions (mm)"} /></p>
               <div className="mt-3 flex items-center gap-2">
                 {(["w", "d", "h"] as const).map((axis, i) => (
                   <span key={axis} className="flex items-center gap-2">
@@ -213,7 +214,7 @@ export function ProjectSpecDrawer({
                       }
                       placeholder={axis.toUpperCase()}
                       inputMode="numeric"
-                      aria-label={`Custom ${axis === "w" ? "width" : axis === "d" ? "depth" : "height"} in millimetres`}
+                      aria-label={frenchTemplate("Custom __MA_VALUE_0__ in millimetres", [axis === "w" ? frenchCopy("width") : axis === "d" ? frenchCopy("depth") : frenchCopy("height")])}
                       className="w-16 border-0 border-b border-border bg-transparent pb-1 font-body text-[11px] tracking-[0.05em] text-foreground placeholder:text-muted-foreground/50 focus:border-foreground focus:outline-hidden"
                     />
                   </span>
@@ -225,8 +226,7 @@ export function ProjectSpecDrawer({
           {/* Technical specs */}
           <section className="mt-8 border-t border-border pt-6">
             <p className="font-body text-[10px] uppercase tracking-[0.15em] text-foreground">
-              Technical Specification
-            </p>
+              <FrenchText text={"Technical Specification"} /></p>
             <dl className="mt-4">
               {specs.map((s) => (
                 <div
@@ -252,15 +252,13 @@ export function ProjectSpecDrawer({
               to={`/trade/products/${item.product_id}`}
               className="inline-flex items-center gap-2 font-body text-[10px] uppercase tracking-[0.15em] text-foreground underline underline-offset-4 hover:no-underline"
             >
-              <FileDown className="h-3.5 w-3.5" /> Download White-Label Tear Sheet (PDF)
-            </Link>
+              <FileDown className="h-3.5 w-3.5" /> <FrenchText text={" Download White-Label Tear Sheet (PDF)"} /></Link>
             <Link
               to={`/trade/samples?product=${encodeURIComponent(item.name)}&brand=${encodeURIComponent(item.designer)}&productId=${encodeURIComponent(item.product_id)}${item.image_url ? `&image=${encodeURIComponent(item.image_url)}` : ""}`}
               onClick={onClose}
               className="inline-flex items-center gap-2 self-start font-body text-[10px] uppercase tracking-[0.15em] text-foreground underline underline-offset-4 hover:no-underline"
             >
-              <Package className="h-3.5 w-3.5" /> Request Material Samples
-            </Link>
+              <Package className="h-3.5 w-3.5" /> <FrenchText text={" Request Material Samples"} /></Link>
           </div>
         </div>
       </aside>

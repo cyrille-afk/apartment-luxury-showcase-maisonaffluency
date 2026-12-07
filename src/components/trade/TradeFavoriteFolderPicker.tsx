@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Check, FolderOpen, FolderPlus, Heart, Loader2, Plus, Trash2 } from "lucide-react";
@@ -40,6 +41,7 @@ interface Props {
  * Persists folders + assignments in `favorite_folders` / `favorite_folder_items`.
  */
 const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", side = "bottom", productName, quickMoodboard = false }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { currentStudio } = useStudio();
   const [boards, setBoards] = useState<{ id: string; title: string }[]>([]);
@@ -219,7 +221,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
         .insert({ user_id: user.id, name })
         .select("id, name")
         .single();
-      if (error || !data) { toast.error("Could not create folder"); return; }
+      if (error || !data) { toast.error(frenchCopy("Could not create folder")); return; }
       setFolders((prev) => [...prev, data as Folder]);
       // Auto-assign to the new folder
       const fid = await ensureFavoriteRow();
@@ -238,19 +240,19 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
   const addToBoard = async (boardId: string, title: string) => {
     if (!user || busy) return;
     if (inBoards.has(boardId)) {
-      if (quickMoodboard) toast.success("Saved to project moodboard");
+      if (quickMoodboard) toast.success(frenchCopy("Saved to project moodboard"));
       return;
     }
     setBusy(true);
     try {
       const realId = await resolveRealId();
-      if (!realId) { toast.error("Could not add to project folder"); return; }
+      if (!realId) { toast.error(frenchCopy("Could not add to project folder")); return; }
       if (quickMoodboard) {
         const { data: existing, error: lookupError } = await supabase.from("client_board_items").select("id").eq("board_id", boardId).eq("product_id", realId).limit(1).maybeSingle();
-        if (lookupError) { toast.error("Could not save to project moodboard"); return; }
+        if (lookupError) { toast.error(frenchCopy("Could not save to project moodboard")); return; }
         if (existing) {
           setInBoards((prev) => new Set(prev).add(boardId));
-          toast.success("Saved to project moodboard");
+          toast.success(frenchCopy("Saved to project moodboard"));
           setOpen(false);
           return;
         }
@@ -258,7 +260,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
       const { data: last } = await supabase.from("client_board_items").select("sort_order").eq("board_id", boardId).order("sort_order", { ascending: false }).limit(1);
       const next = last && last.length ? ((last[0] as any).sort_order ?? 0) + 1 : 0;
       const { error } = await supabase.from("client_board_items").insert({ board_id: boardId, product_id: realId, sort_order: next });
-      if (error) { toast.error("Could not add to project folder", { description: error.message }); return; }
+      if (error) { toast.error(frenchCopy("Could not add to project folder"), { description: error.message }); return; }
       setInBoards((prev) => new Set(prev).add(boardId));
       await ensureFavoriteRow();
       toast.success(quickMoodboard ? "Saved to project moodboard" : "Added to project folder", { description: quickMoodboard ? undefined : `${productName || meta?.product_name || "Piece"} → ${title}` });
@@ -280,7 +282,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
         .insert({ user_id: user.id, studio_id: currentStudio?.id ?? null, title, client_name: "", ...(quickMoodboard ? { project_id: getActiveProjectId() } : {}) } as any)
         .select("id, title")
         .single();
-      if (error || !data) { toast.error("Could not create project folder"); return; }
+      if (error || !data) { toast.error(frenchCopy("Could not create project folder")); return; }
       board = data as { id: string; title: string };
       const savedBoard = board;
       setBoards((prev) => [savedBoard, ...prev]);
@@ -318,7 +320,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
     if (!projectId) { setOpen(true); return; }
     const { data, error } = await supabase.from("client_boards").select("id, title")
       .eq("project_id", projectId).order("created_at", { ascending: false }).limit(2);
-    if (error) { toast.error("Could not load project moodboards"); return; }
+    if (error) { toast.error(frenchCopy("Could not load project moodboards")); return; }
     if (data?.length === 1) { await addToBoard(data[0].id, data[0].title); return; }
     setOpen(true);
   };
@@ -339,7 +341,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
         className="w-[26rem] max-w-[calc(100vw-2rem)] rounded-sm p-1 bg-background border border-border shadow-xl z-[120]"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="px-4 pt-3 pb-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground">Select project board</p>
+        <p className="px-4 pt-3 pb-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Select project board"} /></p>
         {recentProjectBoards(boards, lastVisitedId).map((board) => {
           const done = inBoards.has(board.id);
           const current = board.id === lastVisitedId;
@@ -349,19 +351,17 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
               className={cn("w-full h-auto justify-start whitespace-normal rounded-none px-4 py-3 font-mono text-[11px] font-normal uppercase text-foreground text-left hover:bg-muted/40 disabled:opacity-70", current && "bg-muted/60 font-semibold")}>
               {done || current ? <Check className="shrink-0" /> : <FolderOpen className="shrink-0 text-muted-foreground" />}
               <span className="min-w-0 flex-1 break-words leading-relaxed">{board.title}</span>
-              {current && <span className="shrink-0 font-body text-[9px] font-normal tracking-wider text-muted-foreground">Current</span>}
+              {current && <span className="shrink-0 font-body text-[9px] font-normal tracking-wider text-muted-foreground"><FrenchText text={"Current"} /></span>}
             </Button>
           );
         })}
         <div className="border-t border-border mt-1 pt-1">
           <Button variant="ghost" disabled={busy} onClick={() => { setOpen(false); setCreatingBoard(true); setDrawerOpen(true); }}
             className="w-full h-auto justify-start rounded-none px-4 py-3 font-mono text-[11px] font-normal uppercase hover:bg-muted/40">
-            <Plus /> New project folder
-          </Button>
+            <Plus /> <FrenchText text={" New project folder"} /></Button>
           <Button variant="ghost" onClick={() => { setOpen(false); setDrawerOpen(true); }}
             className="w-full h-auto justify-start rounded-none px-4 py-3 font-mono text-[11px] font-normal uppercase text-muted-foreground hover:bg-muted/40">
-            <Plus /> View All
-          </Button>
+            <Plus /> <FrenchText text={" View All"} /></Button>
         </div>
       </PopoverContent>
     </Popover>
@@ -370,11 +370,10 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
         overlayClassName="z-[129] bg-foreground/10"
         className="z-[130] flex flex-col w-full sm:max-w-lg overflow-y-auto bg-background motion-reduce:animate-none motion-reduce:transition-none"
         onClick={(e) => e.stopPropagation()}>
-        <SheetTitle className="font-mono text-xs font-normal uppercase pr-12 mb-4">Project folders</SheetTitle>
+        <SheetTitle className="font-mono text-xs font-normal uppercase pr-12 mb-4"><FrenchText text={"Project folders"} /></SheetTitle>
         <div className="px-4 pt-3 pb-2 border-b border-border">
           <p className="font-display text-sm tracking-wide text-foreground flex items-center gap-2">
-            Save to folder
-            {busy && <Loader2 size={12} className="animate-spin text-muted-foreground" />}
+            <FrenchText text={"Save to folder"} />{busy && <Loader2 size={12} className="animate-spin text-muted-foreground" />}
           </p>
 
         </div>
@@ -386,17 +385,16 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
         >
           <span className="flex items-center gap-2 font-body text-xs text-foreground">
             <Heart size={14} className={cn(favorited && "fill-destructive text-destructive")} />
-            {favorited ? "Saved to favorites" : "Save to favorites"}
+            {favorited ? frenchCopy("Saved to favorites") : frenchCopy("Save to favorites")}
           </span>
           {favorited && <Check size={14} className="text-foreground" />}
         </Button>
 
         <div className="max-h-56 overflow-y-auto">
-          <p className="px-4 pt-3 pb-1 font-body text-[10px] uppercase tracking-wider text-muted-foreground">Favorite folders</p>
+          <p className="px-4 pt-3 pb-1 font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Favorite folders"} /></p>
           {folders.length === 0 && !creating && (
             <p className="px-4 py-4 text-center font-body text-[11px] text-muted-foreground">
-              No folders yet. Create one to group pieces.
-            </p>
+              <FrenchText text={"No folders yet. Create one to group pieces."} /></p>
           )}
           {folders.map((f) => {
             const checked = selected.has(f.id);
@@ -423,7 +421,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
                 <Button variant="ghost"
                   onClick={(e) => handleDeleteFolder(f.id, e)}
                   className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-                  title="Delete folder"
+                  title={frenchCopy("Delete folder")}
                 >
                   <Trash2 size={12} />
                 </Button>
@@ -440,11 +438,11 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
               className="w-full flex items-center gap-2 px-4 py-2.5 hover:bg-muted/50 transition-colors animate-in slide-in-from-bottom-2 fade-in duration-200 disabled:opacity-50"
             >
               <FolderPlus size={14} className="text-foreground" />
-              <span className="font-body text-xs text-foreground">New favorite folder</span>
+              <span className="font-body text-xs text-foreground"><FrenchText text={"New favorite folder"} /></span>
             </Button>
           ) : (
             <div className="px-4 py-3 animate-in slide-in-from-bottom-4 fade-in duration-200">
-              <p className="font-display text-xs tracking-wide text-foreground mb-2">New folder</p>
+              <p className="font-display text-xs tracking-wide text-foreground mb-2"><FrenchText text={"New folder"} /></p>
               <input
                 autoFocus
                 value={newName}
@@ -453,7 +451,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
                   if (e.key === "Enter") handleCreateFolder();
                   if (e.key === "Escape") { setCreating(false); setNewName(""); }
                 }}
-                placeholder="e.g., Bel Air Living Room"
+                placeholder={frenchCopy("e.g., Bel Air Living Room")}
                 maxLength={60}
                 className="w-full bg-transparent border-b border-border focus:border-foreground outline-hidden font-body text-xs py-1 placeholder:font-serif placeholder:italic placeholder:text-xs placeholder:text-muted-foreground/60"
               />
@@ -463,25 +461,23 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
                   disabled={busy || !newName.trim()}
                   className="font-body text-[11px] uppercase tracking-wider text-background bg-foreground px-3 py-1.5 rounded-sm hover:bg-foreground/85 transition-colors disabled:opacity-40"
                 >
-                  Create
-                </Button>
+                  <FrenchText text={"Create"} /></Button>
                 <Button variant="ghost"
                   onClick={() => { setCreating(false); setNewName(""); }}
                   className="font-body text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Cancel
-                </Button>
+                  <FrenchText text={"Cancel"} /></Button>
               </div>
             </div>
           )}
         </div>
 
         <div className="border-t border-border">
-          <p className="px-4 pt-3 pb-1 font-body text-[10px] uppercase tracking-wider text-muted-foreground">Project folders</p>
-          <Input value={boardSearch} onChange={(e) => setBoardSearch(e.target.value)} placeholder="Search project folders" aria-label="Search project folders" className="my-3 font-mono text-xs" />
+          <p className="px-4 pt-3 pb-1 font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Project folders"} /></p>
+          <Input value={boardSearch} onChange={(e) => setBoardSearch(e.target.value)} placeholder={frenchCopy("Search project folders")} aria-label={frenchCopy("Search project folders")} className="my-3 font-mono text-xs" />
           <div className="pb-1">
             {boards.length === 0 && !creatingBoard && (
-              <p className="px-4 py-2 font-body text-[11px] text-muted-foreground">No project folders yet.</p>
+              <p className="px-4 py-2 font-body text-[11px] text-muted-foreground"><FrenchText text={"No project folders yet."} /></p>
             )}
             {boards.filter((b) => b.title.toLowerCase().includes(boardSearch.toLowerCase())).map((b) => {
               const done = inBoards.has(b.id);
@@ -505,7 +501,7 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
               className="w-full flex items-center gap-2 px-4 py-2.5 border-t border-border hover:bg-muted/50 transition-colors disabled:opacity-50"
             >
               <Plus size={14} className="text-[hsl(var(--gold))]" />
-              <span className="font-body text-xs text-foreground">New project folder</span>
+              <span className="font-body text-xs text-foreground"><FrenchText text={"New project folder"} /></span>
             </Button>
           ) : (
             <div className="px-4 py-3 border-t border-border">
@@ -517,13 +513,13 @@ const TradeFavoriteFolderPicker = ({ productId, meta, children, align = "end", s
                   if (e.key === "Enter") handleCreateBoard();
                   if (e.key === "Escape") { setCreatingBoard(false); setNewBoardName(""); }
                 }}
-                placeholder="e.g., New Residential Project"
+                placeholder={frenchCopy("e.g., New Residential Project")}
                 maxLength={60}
                 className="w-full bg-transparent border-b border-border focus:border-foreground outline-hidden font-body text-xs py-1 placeholder:font-serif placeholder:italic placeholder:text-xs placeholder:text-muted-foreground/60"
               />
               <div className="mt-3 flex items-center gap-3">
-                <Button variant="ghost" onClick={handleCreateBoard} disabled={busy || !newBoardName.trim()} className="font-body text-[11px] uppercase tracking-wider text-background bg-foreground px-3 py-1.5 rounded-sm hover:bg-foreground/85 transition-colors disabled:opacity-40">Create</Button>
-                <Button variant="ghost" onClick={() => { setCreatingBoard(false); setNewBoardName(""); }} className="font-body text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors">Cancel</Button>
+                <Button variant="ghost" onClick={handleCreateBoard} disabled={busy || !newBoardName.trim()} className="font-body text-[11px] uppercase tracking-wider text-background bg-foreground px-3 py-1.5 rounded-sm hover:bg-foreground/85 transition-colors disabled:opacity-40"><FrenchText text={"Create"} /></Button>
+                <Button variant="ghost" onClick={() => { setCreatingBoard(false); setNewBoardName(""); }} className="font-body text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"><FrenchText text={"Cancel"} /></Button>
               </div>
             </div>
           )}

@@ -1,3 +1,6 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useMemo, useEffect, useState, useCallback, useRef } from "react";
 import { DotCircleLoader, PageLoader } from "@/components/ui/dot-circle-loader";
 import HeritageSlider from "@/components/HeritageSlider";
@@ -138,6 +141,8 @@ const tradeProductPathForPick = (
 };
 
 const TradeAtelierProfile = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { isTradeUser, isAdmin, user } = useAuth();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -148,6 +153,7 @@ const TradeAtelierProfile = () => {
   );
   const { toast } = useToast();
   const { data: designer, isLoading } = useDesigner(slug, { includeTradeOnly: true });
+  const { content: frenchContent } = useDesignerContentTranslation(designer);
   const { isPinned, togglePin } = useCompare();
 
   useEffect(() => {
@@ -221,7 +227,7 @@ const TradeAtelierProfile = () => {
     if (!quoteId) {
       const { data, error } = await createActiveDraftQuote(user.id);
       if (error || !data) {
-        toast({ title: "Error creating quote", description: error?.message, variant: "destructive" });
+        toast({ title: frenchCopy("Error creating quote"), description: error?.message, variant: "destructive" });
         setAddingProductId(null);
         return;
       }
@@ -243,10 +249,10 @@ const TradeAtelierProfile = () => {
     });
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
       setAddedProductIds(prev => new Set(prev).add(product.id));
-      toast({ title: "Added to quote", description: `${product.product_name} added` });
+      toast({ title: frenchCopy("Added to quote"), description: `${product.product_name} added` });
     }
     setAddingProductId(null);
   }, [user, activeQuoteId, toast]);
@@ -274,14 +280,13 @@ const TradeAtelierProfile = () => {
   if (!designer) {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-center">
-        <h1 className="text-2xl font-light text-foreground mb-4">Atelier not found</h1>
+        <h1 className="text-2xl font-light text-foreground mb-4"><FrenchText text={"Atelier not found"} /></h1>
                    <button
                      data-trade-sensitive={showTradePrice ? "" : undefined}
           onClick={() => navigate("/trade/designers")}
           className="text-primary underline underline-offset-4 text-sm"
         >
-          Back to directory
-        </button>
+          <FrenchText text={"Back to directory"} /></button>
       </div>
     );
   }
@@ -295,7 +300,7 @@ const TradeAtelierProfile = () => {
     return (
       <>
         <Helmet>
-          <title>{`${name} — Full Portrait | Ateliers & Partners`}</title>
+          <title>{frenchTemplate("__MA_VALUE_0__ — Full Portrait | Ateliers & Partners", [name])}</title>
         </Helmet>
         <div className="relative w-full bg-cream">
           <header className="mx-auto w-full max-w-6xl px-6 pt-5 pb-2 md:pt-6 md:pb-3 lg:px-8">
@@ -305,19 +310,18 @@ const TradeAtelierProfile = () => {
               className="group inline-flex items-center gap-3 font-body text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-foreground/60 hover:text-foreground transition-colors duration-300"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" strokeWidth={1.25} />
-              <span>Back to Designers &amp; Ateliers</span>
+              <span><FrenchText text={"Back to Designers & Ateliers"} /></span>
             </button>
 
             <h1 className="mt-3 font-display text-4xl md:text-6xl leading-[1.05] text-foreground">
               {name}
             </h1>
             <p className="mt-1 font-body text-[10px] md:text-[11px] uppercase tracking-[0.32em] text-foreground/60">
-              The Full Portrait
-            </p>
+              <FrenchText text={"The Full Portrait"} /></p>
           </header>
           <EditorialBiographyColumns
             containerClassName="mx-auto w-full max-w-6xl px-6 pt-2 pb-4 md:pt-3 md:pb-6 lg:px-8"
-            biography={designer.biography}
+            biography={frenchContent.biography}
             biographyImages={designer.biography_images || []}
             designerName={designer.name}
             eyebrow="The Full Portrait"
@@ -325,7 +329,7 @@ const TradeAtelierProfile = () => {
               <div className="h-auto text-foreground">
                 {(designer as any).hero_photo_credit && (
                   <p className="mb-4 font-body text-[10px] uppercase tracking-[0.15em] text-foreground/40">
-                    Photo: {(designer as any).hero_photo_credit}
+                    <FrenchText text={"Photo: "} />{(designer as any).hero_photo_credit}
                   </p>
                 )}
                 <PortraitCtaLink
@@ -368,7 +372,7 @@ const TradeAtelierProfile = () => {
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            {fromProduct ? "Back to product" : (designer.founder ? `Back to ${designer.founder}` : "All Ateliers")}
+            {fromProduct ? frenchCopy("Back to product") : (designer.founder ? frenchTemplate("Back to __MA_VALUE_0__", [designer.founder]) : frenchCopy("All Ateliers"))}
           </button>
           <WhatsAppShareButton
             onClick={(e) => {
@@ -447,17 +451,17 @@ const TradeAtelierProfile = () => {
                   transition={{ ...transition, delay: 0.15 }}
                   className="flex-1 min-w-0 flex flex-col"
                 >
-                  {designer.philosophy && (() => {
-                    const clean = designer.philosophy.replace(/<[^>]+>/g, '').replace(/^[\s""\u201C\u201D«»]+|[\s""\u201C\u201D«»]+$/g, '').trim();
+                  {frenchContent.philosophy && (() => {
+                    const clean = frenchContent.philosophy.replace(/<[^>]+>/g, '').replace(/^[\s""\u201C\u201D«»]+|[\s""\u201C\u201D«»]+$/g, '').trim();
                     return (
                       <blockquote className="font-display text-base md:text-lg italic leading-snug text-foreground mb-5 whitespace-pre-line font-semibold [text-wrap:pretty]">
                         "{clean}"
                       </blockquote>
                     );
                   })()}
-                  {designer.biography && (
+                  {frenchContent.biography && (
                     <EditorialBiography
-                      biography={designer.biography}
+                      biography={frenchContent.biography}
                       biographyImages={designer.biography_images}
                       pickImages={[]}
                       designerName={designer.name}
@@ -503,15 +507,15 @@ const TradeAtelierProfile = () => {
                 </div>
               </motion.div>
 
-              {designer.biography && (
+              {frenchContent.biography && (
                 <motion.div
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...transition, delay: 0.2 }}
                   className="flex flex-col mt-4"
                 >
-                  {designer.philosophy && (() => {
-                    const clean = designer.philosophy.replace(/<[^>]+>/g, '').replace(/^[\s""\u201C\u201D«»]+|[\s""\u201C\u201D«»]+$/g, '').trim();
+                  {frenchContent.philosophy && (() => {
+                    const clean = frenchContent.philosophy.replace(/<[^>]+>/g, '').replace(/^[\s""\u201C\u201D«»]+|[\s""\u201C\u201D«»]+$/g, '').trim();
                     return (
                       <blockquote className="font-display text-lg md:text-xl italic leading-snug text-foreground mb-6 whitespace-pre-line font-semibold [text-wrap:pretty]">
                         "{clean}"
@@ -521,10 +525,9 @@ const TradeAtelierProfile = () => {
                   {!portraitOpen && (
                     <>
                       <h2 className="font-display text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3">
-                        About
-                      </h2>
+                        <FrenchText text={"About"} /></h2>
                       <EditorialBiography
-                        biography={designer.biography}
+                        biography={frenchContent.biography}
                         biographyImages={designer.biography_images}
                         pickImages={picks.slice(0, 3).map((p) => `${p.image_url} | ${p.title}`)}
                         designerName={designer.name}
@@ -562,8 +565,7 @@ const TradeAtelierProfile = () => {
           >
             <div className="flex items-center justify-between mb-6 gap-3">
               <h2 className="font-display text-xs tracking-[0.2em] uppercase text-foreground">
-                Curators' Picks
-              </h2>
+                <FrenchText text={"Curators' Picks"} /></h2>
               <div className="flex items-center gap-2 md:gap-3 shrink-0">
                 <GridDensityToggle
                   value={gridCols}
@@ -579,10 +581,10 @@ const TradeAtelierProfile = () => {
                         ? "border-accent bg-accent/10 text-accent"
                         : "border-border text-muted-foreground hover:text-foreground"
                     )}
-                    title={showTradePrice ? `Showing trade price (–${discountLabel}, ${tierLabel} tier)` : "Showing retail price"}
+                    title={showTradePrice ? frenchTemplate("Showing trade price (–__MA_VALUE_0__, __MA_VALUE_1__ tier)", [discountLabel, tierLabel]) : frenchCopy("Showing retail price")}
                   >
                     <Tag className="h-3.5 w-3.5" />
-                    {showTradePrice ? "Retail" : "Trade"}
+                    {showTradePrice ? frenchCopy("Retail") : frenchCopy("Trade")}
                   </button>
                 )}
               </div>
@@ -634,7 +636,7 @@ const TradeAtelierProfile = () => {
                               src={responsiveCloudinaryUrl(pick.hover_image_url, 600)}
                               srcSet={pickSrcSet(pick.hover_image_url)}
                               sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 25vw"
-                              alt={`${pick.title} hover view`}
+                              alt={frenchTemplate("__MA_VALUE_0__ hover view", [pick.title])}
                               className="absolute inset-0 h-full w-full object-contain object-center mix-blend-multiply p-6 opacity-0 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100"
                               style={hoverPos ? { objectPosition: hoverPos } : undefined}
                               loading="lazy"
@@ -649,8 +651,8 @@ const TradeAtelierProfile = () => {
                               setLightboxProduct(pickToLightboxItem(pick, designerLabel || designer.name, displayCurrency, fxRates, showTradePrice, TRADE_DISCOUNT));
                             }}
                             className="p-1.5 bg-black/40 rounded-md text-white/90 backdrop-blur-sm"
-                            aria-label={`Preview ${pick.title}`}
-                            title="Preview"
+                            aria-label={frenchTemplate("Preview __MA_VALUE_0__", [pick.title])}
+                            title={frenchCopy("Preview")}
                           >
                             <Maximize2 className="h-3 w-3" />
                           </button>
@@ -667,7 +669,7 @@ const TradeAtelierProfile = () => {
                                 "p-2 rounded-md text-white transition-colors",
                                 isAdded ? "bg-emerald-600" : "bg-foreground/80 hover:bg-foreground"
                               )}
-                              title={isAdded ? "Added to quote" : "Add to quote"}
+                              title={isAdded ? frenchCopy("Added to quote") : frenchCopy("Add to quote")}
                             >
                               {isAdding ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> :
                                isAdded ? <Check className="h-3.5 w-3.5" /> :
@@ -722,11 +724,11 @@ const TradeAtelierProfile = () => {
                                       <span className="text-accent font-semibold">
                                         {`${(pick as any).price_prefix ? (pick as any).price_prefix + ' ' : ''}${formatPriceConverted(Math.round(pick.trade_price_cents * (1 - TRADE_DISCOUNT)), pick.currency || 'EUR', displayCurrency, fxRates)}`}
                                       </span>
-                                      <span className="font-body text-[9px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-full uppercase tracking-wider" title={`${tierLabel} tier — ${discountLabel} trade discount`}>{tierLabel} –{discountLabel}</span>
+                                      <span className="font-body text-[9px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-full uppercase tracking-wider" title={frenchTemplate("__MA_VALUE_0__ tier — __MA_VALUE_1__ trade discount", [tierLabel, discountLabel])}>{tierLabel} –{discountLabel}</span>
                                     </>
                                   : <span className="text-foreground font-semibold">{`${(pick as any).price_prefix ? (pick as any).price_prefix + ' ' : ''}${formatPriceConverted(pick.trade_price_cents, pick.currency || 'EUR', displayCurrency, fxRates)}`}</span>
-                                : "Price upon Request"
-                              : "Price upon Request"}
+                                : frenchCopy("Price upon Request")
+                              : frenchCopy("Price upon Request")}
                           </p>
                            {showTradePrice && <span data-client-placeholder aria-hidden="true" className="h-3 w-20 animate-pulse bg-muted/60" />}
                         </div>
@@ -745,8 +747,7 @@ const TradeAtelierProfile = () => {
           <div className="flex flex-col items-center justify-center py-16 text-center bg-muted/10 rounded-xl">
             <Package className="w-8 h-8 text-muted-foreground/30 mb-3" />
             <p className="font-body text-sm text-muted-foreground">
-              Curators' picks coming soon
-            </p>
+              <FrenchText text={"Curators' picks coming soon"} /></p>
           </div>
         )}
 

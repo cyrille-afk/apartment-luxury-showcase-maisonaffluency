@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,18 +35,18 @@ function Block({ className, delay = 0 }: { className?: string; delay?: number })
 }
 
 export function CuratedGridSkeleton({ count = 4, className }: Props) {
+  const frenchCopy = useFrenchCopy();
   const cards = Array.from({ length: Math.min(Math.max(count, 3), 4) });
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Curating pieces"
+      aria-label={frenchCopy("Curating pieces")}
       className={cn("w-full max-w-[92%] lg:max-w-full self-start animate-fade-in", className)}
     >
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <div className="font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-          Curating inventory · sketching your edit
-        </div>
+          <FrenchText text={"Curating inventory · sketching your edit"} /></div>
         <Block className="h-2 w-16 rounded-sm" delay={200} />
       </div>
 
@@ -67,7 +68,7 @@ export function CuratedGridSkeleton({ count = 4, className }: Props) {
         ))}
       </div>
 
-      <span className="sr-only">The concierge is composing your curated edit.</span>
+      <span className="sr-only"><FrenchText text={"The concierge is composing your curated edit."} /></span>
     </div>
   );
 }

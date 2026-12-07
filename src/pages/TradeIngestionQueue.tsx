@@ -1,3 +1,5 @@
+import { useFrenchCopy } from "@/components/FrenchText";
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useMemo, useState } from "react";
@@ -81,6 +83,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function TradeIngestionQueue() {
+  const frenchCopy = useFrenchCopy();
   const { user, isAdmin, loading, rolesLoaded } = useAuth();
   const qc = useQueryClient();
   const [input, setInput] = useState("");
@@ -164,7 +167,7 @@ export default function TradeIngestionQueue() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Failed items requeued");
+      toast.success(frenchCopy("Failed items requeued"));
       qc.invalidateQueries({ queryKey: ["ingestion-queue"] });
     },
   });
@@ -175,7 +178,7 @@ export default function TradeIngestionQueue() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Completed items cleared");
+      toast.success(frenchCopy("Completed items cleared"));
       qc.invalidateQueries({ queryKey: ["ingestion-queue"] });
     },
   });
@@ -192,11 +195,9 @@ export default function TradeIngestionQueue() {
       </Helmet>
 
       <header>
-        <h1 className="text-2xl font-serif">Product Ingestion Queue</h1>
+        <h1 className="text-2xl font-serif"><FrenchText text={"Product Ingestion Queue"} /></h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Paste supplier product objects or URLs, queue them, then run the ingestion engine.
-          Ingested products land hidden and inactive for manual price review.
-        </p>
+          <FrenchText text={"Paste supplier product objects or URLs, queue them, then run the ingestion engine. Ingested products land hidden and inactive for manual price review."} /></p>
       </header>
 
       <CanonicalRagMigration />
@@ -212,10 +213,9 @@ export default function TradeIngestionQueue() {
         <div className="flex flex-wrap gap-3 items-center">
           <Button onClick={() => enqueue.mutate()} disabled={enqueue.isPending}>
             {enqueue.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}
-            Add to queue
-          </Button>
+            <FrenchText text={"Add to queue"} /></Button>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">Batch</span>
+            <span className="text-xs text-muted-foreground"><FrenchText text={"Batch"} /></span>
             <Input
               type="number"
               min={1}
@@ -227,21 +227,18 @@ export default function TradeIngestionQueue() {
           </div>
           <Button variant="secondary" onClick={() => runBatch.mutate()} disabled={runBatch.isPending}>
             {runBatch.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
-            Process batch
-          </Button>
+            <FrenchText text={"Process batch"} /></Button>
           <Button variant="outline" onClick={() => retryFailed.mutate()} disabled={retryFailed.isPending}>
-            <RefreshCw className="h-4 w-4 mr-2" /> Retry failed
-          </Button>
+            <RefreshCw className="h-4 w-4 mr-2" /> <FrenchText text={" Retry failed"} /></Button>
           <Button variant="ghost" onClick={() => clearCompleted.mutate()} disabled={clearCompleted.isPending}>
-            <Trash2 className="h-4 w-4 mr-2" /> Clear completed
-          </Button>
+            <Trash2 className="h-4 w-4 mr-2" /> <FrenchText text={" Clear completed"} /></Button>
         </div>
       </section>
 
       <section className="space-y-2">
         <div className="flex justify-between text-xs uppercase tracking-wider text-muted-foreground">
-          <span>Queue progress {isFetching && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}</span>
-          <span>{rows.length} shown (latest 200)</span>
+          <span><FrenchText text={"Queue progress "} />{isFetching && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}</span>
+          <span>{rows.length} <FrenchText text={" shown (latest 200)"} /></span>
         </div>
         <div className="flex h-3 w-full overflow-hidden bg-muted">
           {(["completed", "processing", "pending", "failed"] as const).map((s) =>
@@ -264,10 +261,10 @@ export default function TradeIngestionQueue() {
         <table className="w-full text-xs">
           <thead className="bg-muted/50">
             <tr className="text-left">
-              <th className="p-2 font-medium">Source</th>
-              <th className="p-2 font-medium w-28">Status</th>
-              <th className="p-2 font-medium w-16">Tries</th>
-              <th className="p-2 font-medium">Error</th>
+              <th className="p-2 font-medium"><FrenchText text={"Source"} /></th>
+              <th className="p-2 font-medium w-28"><FrenchText text={"Status"} /></th>
+              <th className="p-2 font-medium w-16"><FrenchText text={"Tries"} /></th>
+              <th className="p-2 font-medium"><FrenchText text={"Error"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -283,7 +280,7 @@ export default function TradeIngestionQueue() {
             ))}
             {!rows.length && (
               <tr>
-                <td colSpan={4} className="p-6 text-center text-muted-foreground">Queue is empty.</td>
+                <td colSpan={4} className="p-6 text-center text-muted-foreground"><FrenchText text={"Queue is empty."} /></td>
               </tr>
             )}
           </tbody>

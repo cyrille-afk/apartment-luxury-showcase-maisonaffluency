@@ -1,0 +1,15 @@
+CREATE TABLE public.designer_content_fr (designer_id uuid PRIMARY KEY REFERENCES public.designers(id) ON DELETE CASCADE, source_hash text NOT NULL, biography text NOT NULL DEFAULT '', philosophy text NOT NULL DEFAULT '', notable_works text NOT NULL DEFAULT '', specialty text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.designer_content_fr TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.designer_content_fr TO authenticated;
+GRANT ALL ON public.designer_content_fr TO service_role;
+ALTER TABLE public.designer_content_fr ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Published French profiles" ON public.designer_content_fr FOR SELECT TO anon, authenticated USING (EXISTS (SELECT 1 FROM public.designers d WHERE d.id=designer_id AND d.is_published=true AND d.trade_only=false));
+CREATE POLICY "Admins manage French profiles" ON public.designer_content_fr FOR ALL TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));
+CREATE POLICY "Trade reads accessible French profiles" ON public.designer_content_fr FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.designers d WHERE d.id=designer_id AND d.is_published=true));
+CREATE TABLE public.journal_content_fr (article_id uuid PRIMARY KEY REFERENCES public.journal_articles(id) ON DELETE CASCADE, source_hash text NOT NULL, title text NOT NULL DEFAULT '', excerpt text NOT NULL DEFAULT '', content text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.journal_content_fr TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.journal_content_fr TO authenticated;
+GRANT ALL ON public.journal_content_fr TO service_role;
+ALTER TABLE public.journal_content_fr ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Published French articles" ON public.journal_content_fr FOR SELECT TO anon, authenticated USING (EXISTS (SELECT 1 FROM public.journal_articles a WHERE a.id=article_id AND a.is_published=true));
+CREATE POLICY "Admins manage French articles" ON public.journal_content_fr FOR ALL TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));

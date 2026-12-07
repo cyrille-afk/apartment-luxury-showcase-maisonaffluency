@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Helmet } from "react-helmet-async";
@@ -45,6 +47,8 @@ const passwordSchema = z.object({
 });
 
 const TradeSettings = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user, profile, refreshRoles } = useAuth();
   const { showEmptyFolders, setShowEmptyFolders } = useSidebarFolderVisibility(user?.id);
   const { toast } = useToast();
@@ -95,10 +99,10 @@ const TradeSettings = () => {
       .update({ concierge_name: chosen === DEFAULT_NAME ? null : chosen } as any)
       .eq("id", user.id);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
       setCopilotName(chosen);
-      toast({ title: "Copilot updated", description: `Your copilot will now introduce itself as ${chosen}.` });
+      toast({ title: frenchCopy("Copilot updated"), description: `Your copilot will now introduce itself as ${chosen}.` });
     }
     setSavingCopilot(false);
   };
@@ -146,11 +150,11 @@ const TradeSettings = () => {
     if (!file || !user) return;
 
     if (!file.type.startsWith("image/")) {
-      toast({ title: "Invalid file", description: "Please select an image file", variant: "destructive" });
+      toast({ title: frenchCopy("Invalid file"), description: frenchCopy("Please select an image file"), variant: "destructive" });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Max 5 MB", variant: "destructive" });
+      toast({ title: frenchCopy("File too large"), description: frenchCopy("Max 5 MB"), variant: "destructive" });
       return;
     }
 
@@ -164,7 +168,7 @@ const TradeSettings = () => {
       .upload(path, file, { contentType: file.type, upsert: true });
 
     if (uploadErr) {
-      toast({ title: "Upload failed", description: uploadErr.message, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: uploadErr.message, variant: "destructive" });
       setUploadingAvatar(false);
       return;
     }
@@ -175,7 +179,7 @@ const TradeSettings = () => {
     // Save to profile
     await supabase.from("profiles").update({ avatar_url: publicUrl } as any).eq("id", user.id);
     setAvatarUrl(publicUrl);
-    toast({ title: "Photo updated" });
+    toast({ title: frenchCopy("Photo updated") });
     setUploadingAvatar(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -205,9 +209,9 @@ const TradeSettings = () => {
       .eq("id", user.id);
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Profile updated" });
+      toast({ title: frenchCopy("Profile updated") });
       // Clear manual currency override so the new country drives the default.
       if (countryChanged) {
         try {
@@ -236,9 +240,9 @@ const TradeSettings = () => {
     const { error } = await supabase.auth.updateUser({ password: result.data.newPassword });
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Password updated" });
+      toast({ title: frenchCopy("Password updated") });
       setPasswords({ newPassword: "", confirmPassword: "" });
     }
     setChangingPassword(false);
@@ -254,7 +258,7 @@ const TradeSettings = () => {
     if (user) {
       await supabase.from("profiles").update({ has_seen_trade_intro: false } as any).eq("id", user.id);
     }
-    toast({ title: "Quick tour reset", description: "Starting tour from the beginning…" });
+    toast({ title: frenchCopy("Quick tour reset"), description: frenchCopy("Starting tour from the beginning…") });
     navigate("/trade");
     setTimeout(() => {
       window.dispatchEvent(new Event("trade-tour:start"));
@@ -276,21 +280,20 @@ const TradeSettings = () => {
     <>
       <Helmet><title>Settings — Trade Portal — Maison Affluency</title></Helmet>
     <div className="max-w-2xl">
-      <h1 className="font-display text-2xl text-foreground mb-2">Account Settings</h1>
+      <h1 className="font-display text-2xl text-foreground mb-2"><FrenchText text={"Account Settings"} /></h1>
       <p className="font-body text-sm text-muted-foreground mb-6">
-        Manage your trade account details and preferences.
-      </p>
+        <FrenchText text={"Manage your trade account details and preferences."} /></p>
 
       <GoogleIdentityStatusCard />
       <div className="mb-6 border-y border-border py-4">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <label htmlFor="sidebar-show-empty" className="font-body text-sm text-foreground cursor-pointer">Show empty folders in sidebar</label>
+          <label htmlFor="sidebar-show-empty" className="font-body text-sm text-foreground cursor-pointer"><FrenchText text={"Show empty folders in sidebar"} /></label>
           <Switch id="sidebar-show-empty" checked={showEmptyFolders} onCheckedChange={setShowEmptyFolders} />
         </div>
         <Button variant="ghost" size="sm" className="gap-2 font-body text-xs text-muted-foreground" onClick={() => {
-          try { resetSidebarOrder(user?.id); if (user?.id) void clearRemoteSidebarOrder(user.id).catch(() => {}); toast({ title: "Sidebar order reset" }); }
-          catch { toast({ title: "Could not reset sidebar order", description: "Your browser is blocking saved preferences.", variant: "destructive" }); }
-        }}><RotateCcw className="h-3.5 w-3.5" />Reset Sidebar Order</Button>
+          try { resetSidebarOrder(user?.id); if (user?.id) void clearRemoteSidebarOrder(user.id).catch(() => {}); toast({ title: frenchCopy("Sidebar order reset") }); }
+          catch { toast({ title: frenchCopy("Could not reset sidebar order"), description: frenchCopy("Your browser is blocking saved preferences."), variant: "destructive" }); }
+        }}><RotateCcw className="h-3.5 w-3.5" /><FrenchText text={"Reset Sidebar Order"} /></Button>
       </div>
 
       {/* Trade tier badge */}
@@ -310,11 +313,9 @@ const TradeSettings = () => {
         </div>
         <div className="flex-1">
           <div className="font-display text-sm text-foreground">
-            {tierLabel} Trade Tier
-          </div>
+            {tierLabel} <FrenchText text={" Trade Tier"} /></div>
           <div className="font-body text-xs text-muted-foreground">
-            You receive a {discountLabel} trade discount on all eligible products.
-            {tier !== "platinum" && " Tier upgrades are assigned by the Maison Affluency team based on your rolling 12-month confirmed spend."}
+            <FrenchText text={"You receive a "} />{discountLabel} <FrenchText text={" trade discount on all eligible products."} />{tier !== "platinum" && frenchCopy(" Tier upgrades are assigned by the Maison Affluency team based on your rolling 12-month confirmed spend.")}
           </div>
         </div>
       </div>
@@ -347,8 +348,7 @@ const TradeSettings = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline justify-between gap-3 flex-wrap">
                   <div className="font-display text-sm text-foreground">
-                    Unlock {nextTier} — {nextDiscount} trade discount
-                  </div>
+                    <FrenchText text={"Unlock "} />{nextTier} — {nextDiscount} <FrenchText text={" trade discount"} /></div>
                   <div className="font-body text-[11px] text-muted-foreground tabular-nums">
                     {fmt(spendCents)} <span className="opacity-60">/ {fmt(nextThreshold)}</span>
                   </div>
@@ -365,13 +365,11 @@ const TradeSettings = () => {
                 <div className="mt-3 font-body text-xs text-muted-foreground leading-relaxed">
                   {remainingCents > 0 ? (
                     <>
-                      <span className="text-foreground font-medium">{fmt(remainingCents)}</span> of additional confirmed spend over the next 12 months will qualify you for{" "}
-                      <span className="text-foreground font-medium">{nextTier}</span> status.
-                    </>
+                      <span className="text-foreground font-medium">{fmt(remainingCents)}</span> <FrenchText text={" of additional confirmed spend over the next 12 months will qualify you for"} />{" "}
+                      <span className="text-foreground font-medium">{nextTier}</span> <FrenchText text={" status."} /></>
                   ) : (
                     <>
-                      You've crossed the {nextTier} threshold. Our team reviews tier upgrades weekly — your status will be promoted shortly.
-                    </>
+                      <FrenchText text={"You've crossed the "} />{nextTier} <FrenchText text={" threshold. Our team reviews tier upgrades weekly — your status will be promoted shortly."} /></>
                   )}
                 </div>
               </div>
@@ -390,37 +388,35 @@ const TradeSettings = () => {
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
         </div>
         <div className="flex-1">
-          <div className="font-display text-sm text-foreground">Studio &amp; team</div>
+          <div className="font-display text-sm text-foreground"><FrenchText text={"Studio & team"} /></div>
           <div className="font-body text-xs text-muted-foreground">
-            Manage your studio, invite teammates, assign roles.
-          </div>
+            <FrenchText text={"Manage your studio, invite teammates, assign roles."} /></div>
         </div>
         <span className="text-xs text-muted-foreground">→</span>
       </a>
 
       <div className="mb-10 border-y border-border py-5">
-        <p className="trade-micro-label text-muted-foreground mb-2">Mobile access</p>
+        <p className="trade-micro-label text-muted-foreground mb-2"><FrenchText text={"Mobile access"} /></p>
         <button
           type="button"
           onClick={() => setMobileSetupOpen(true)}
           className="inline-flex items-center gap-2 font-body text-xs text-foreground underline underline-offset-4 hover:text-muted-foreground transition-colors"
         >
           <Smartphone className="h-3.5 w-3.5" />
-          Configure the app on your phone
-        </button>
+          <FrenchText text={"Configure the app on your phone"} /></button>
       </div>
 
       {/* Profile Photo */}
       <div className="mb-10">
         <div className="flex items-center gap-2 mb-5">
           <Camera className="h-4 w-4 text-muted-foreground" />
-          <h2 className="font-display text-base text-foreground">Profile Photo</h2>
+          <h2 className="font-display text-base text-foreground"><FrenchText text={"Profile Photo"} /></h2>
         </div>
         <div className="flex items-center gap-5">
           <div className="relative group">
             <div className="w-20 h-20 rounded-full overflow-hidden bg-muted border border-border flex items-center justify-center">
               {avatarUrl ? (
-                <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                <img src={avatarUrl} alt={frenchCopy("Profile")} className="w-full h-full object-cover" />
               ) : (
                 <span className="font-display text-xl text-muted-foreground">{initials}</span>
               )}
@@ -452,9 +448,9 @@ const TradeSettings = () => {
               disabled={uploadingAvatar}
               className="font-body text-xs text-foreground hover:underline underline-offset-4 transition-colors"
             >
-              {uploadingAvatar ? "Uploading…" : "Change photo"}
+              {uploadingAvatar ? frenchCopy("Uploading…") : frenchCopy("Change photo")}
             </button>
-            <p className="font-body text-[10px] text-muted-foreground mt-1">JPG, PNG or WebP · Max 5 MB</p>
+            <p className="font-body text-[10px] text-muted-foreground mt-1"><FrenchText text={"JPG, PNG or WebP · Max 5 MB"} /></p>
           </div>
         </div>
       </div>
@@ -463,15 +459,14 @@ const TradeSettings = () => {
       <form onSubmit={handleSaveProfile} className="mb-10">
         <div className="flex items-center gap-2 mb-5">
           <User className="h-4 w-4 text-muted-foreground" />
-          <h2 className="font-display text-base text-foreground">Profile Details</h2>
+          <h2 className="font-display text-base text-foreground"><FrenchText text={"Profile Details"} /></h2>
         </div>
 
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">
-                First Name
-              </label>
+                <FrenchText text={"First Name"} /></label>
               <input
                 type="text"
                 value={form.first_name}
@@ -482,8 +477,7 @@ const TradeSettings = () => {
             </div>
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">
-                Last Name
-              </label>
+                <FrenchText text={"Last Name"} /></label>
               <input
                 type="text"
                 value={form.last_name}
@@ -496,8 +490,7 @@ const TradeSettings = () => {
 
           <div>
             <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Building className="h-3 w-3" /> Company
-            </label>
+              <Building className="h-3 w-3" /> <FrenchText text={" Company"} /></label>
             <input
               type="text"
               value={form.company}
@@ -510,8 +503,7 @@ const TradeSettings = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="settings-reg-number" className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">
-                Business Registration No.
-              </label>
+                <FrenchText text={"Business Registration No."} /></label>
               <input
                 id="settings-reg-number"
                 type="text"
@@ -523,8 +515,7 @@ const TradeSettings = () => {
             </div>
             <div>
               <label htmlFor="settings-tax-id" className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">
-                Tax ID / VAT
-              </label>
+                <FrenchText text={"Tax ID / VAT"} /></label>
               <input
                 id="settings-tax-id"
                 type="text"
@@ -539,8 +530,7 @@ const TradeSettings = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Mail className="h-3 w-3" /> Email
-              </label>
+                <Mail className="h-3 w-3" /> <FrenchText text={" Email"} /></label>
               <input
                 type="email"
                 value={user?.email || ""}
@@ -550,8 +540,7 @@ const TradeSettings = () => {
             </div>
             <div>
               <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Phone className="h-3 w-3" /> Phone
-              </label>
+                <Phone className="h-3 w-3" /> <FrenchText text={" Phone"} /></label>
               <input
                 type="tel"
                 value={form.phone}
@@ -564,19 +553,17 @@ const TradeSettings = () => {
 
           <div>
             <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Building className="h-3 w-3" /> Country
-            </label>
+              <Building className="h-3 w-3" /> <FrenchText text={" Country"} /></label>
             <select
               value={form.country}
               onChange={(e) => setForm({ ...form, country: e.target.value })}
               className={`${inputClass} appearance-none ${!form.country ? "text-muted-foreground" : ""}`}
             >
-              <option value="">— Select country —</option>
+              <option value=""><FrenchText text={"— Select country —"} /></option>
               {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
             <p className="font-body text-[10px] text-muted-foreground/70 mt-1.5">
-              Used to set your default trade currency (GBP, EUR, USD, HKD, AED, …). You can still change it any time from the currency toggle.
-            </p>
+              <FrenchText text={"Used to set your default trade currency (GBP, EUR, USD, HKD, AED, …). You can still change it any time from the currency toggle."} /></p>
           </div>
         </div>
 
@@ -586,7 +573,7 @@ const TradeSettings = () => {
           className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground/90 transition-colors disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
-          {saving ? "Saving…" : "Save Changes"}
+          {saving ? frenchCopy("Saving…") : frenchCopy("Save Changes")}
         </button>
       </form>
 
@@ -594,12 +581,11 @@ const TradeSettings = () => {
       <form onSubmit={handleSaveCopilot} className="mb-10">
         <div className="flex items-center gap-2 mb-5">
           <Sparkles className="h-4 w-4 text-muted-foreground" />
-          <h2 className="font-display text-base text-foreground">AI Guide Customization</h2>
+          <h2 className="font-display text-base text-foreground"><FrenchText text={"AI Guide Customization"} /></h2>
         </div>
         <div className="max-w-md">
           <label className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.18em] mb-2 block">
-            Curator Assistant Profile Name
-          </label>
+            <FrenchText text={"Curator Assistant Profile Name"} /></label>
           <input
             type="text"
             value={copilotName}
@@ -608,13 +594,13 @@ const TradeSettings = () => {
               setCopilotName(cleaned);
               setCopilotError(cleaned && cleaned.trim().length < 2 ? "Use at least 2 letters." : "");
             }}
-            placeholder={`${DEFAULT_NAME} (Default)`}
+            placeholder={frenchTemplate("__MA_VALUE_0__ (Default)", [DEFAULT_NAME])}
             maxLength={15}
             className={inputClass}
           />
           <div className="mt-1.5 flex items-start justify-between gap-4">
             <p className="font-body text-[10px] text-muted-foreground/70">
-              {copilotError || `Letters only, up to 15 characters. Leave blank to keep ${DEFAULT_NAME}.`}
+              {copilotError || frenchTemplate("Letters only, up to 15 characters. Leave blank to keep __MA_VALUE_0__.", [DEFAULT_NAME])}
             </p>
             <span className="font-body text-[10px] text-muted-foreground/50 shrink-0">
               {copilotName.length}/15
@@ -626,7 +612,7 @@ const TradeSettings = () => {
           disabled={savingCopilot || !!copilotError}
           className="mt-5 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground underline underline-offset-4 decoration-border hover:text-foreground transition-colors disabled:opacity-40"
         >
-          {savingCopilot ? "Saving…" : "[ Save Preferences ]"}
+          {savingCopilot ? frenchCopy("Saving…") : frenchCopy("[ Save Preferences ]")}
         </button>
       </form>
 
@@ -634,27 +620,25 @@ const TradeSettings = () => {
       <form onSubmit={handleChangePassword}>
         <div className="flex items-center gap-2 mb-5">
           <Lock className="h-4 w-4 text-muted-foreground" />
-          <h2 className="font-display text-base text-foreground">Change Password</h2>
+          <h2 className="font-display text-base text-foreground"><FrenchText text={"Change Password"} /></h2>
         </div>
 
         <div className="space-y-4">
           <div>
             <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">
-              New Password
-            </label>
+              <FrenchText text={"New Password"} /></label>
             <input
               type="password"
               value={passwords.newPassword}
               onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
-              placeholder="Min. 8 characters"
+              placeholder={frenchCopy("Min. 8 characters")}
               className={`${inputClass} ${passwordErrors.newPassword ? errorInputClass : ""}`}
             />
             <FieldError field="newPassword" errors={passwordErrors} />
           </div>
           <div>
             <label className="font-body text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">
-              Confirm New Password
-            </label>
+              <FrenchText text={"Confirm New Password"} /></label>
             <input
               type="password"
               value={passwords.confirmPassword}
@@ -671,7 +655,7 @@ const TradeSettings = () => {
           className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 border border-foreground text-foreground font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground hover:text-background transition-colors disabled:opacity-50"
         >
           <Lock className="h-3.5 w-3.5" />
-          {changingPassword ? "Updating…" : "Update Password"}
+          {changingPassword ? frenchCopy("Updating…") : frenchCopy("Update Password")}
         </button>
       </form>
 
@@ -679,23 +663,20 @@ const TradeSettings = () => {
       <div className="mt-12 pt-8 border-t border-border">
         <div className="flex items-center gap-2 mb-3">
           <Compass className="h-4 w-4 text-muted-foreground" />
-          <h2 className="font-display text-base text-foreground">Onboarding</h2>
+          <h2 className="font-display text-base text-foreground"><FrenchText text={"Onboarding"} /></h2>
         </div>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <p className="font-body text-xs text-muted-foreground max-w-md leading-relaxed">
-            Reset the guided Quick Tour of the Trade portal. Useful for a refresher or to walk a teammate through the workspace.
-          </p>
+            <FrenchText text={"Reset the guided Quick Tour of the Trade portal. Useful for a refresher or to walk a teammate through the workspace."} /></p>
           <Button variant="outline" size="sm" onClick={replayFelixTour} className="gap-2 font-body text-xs">
-            <Compass className="h-3.5 w-3.5" />Replay Onboarding Tour
-          </Button>
+            <Compass className="h-3.5 w-3.5" /><FrenchText text={"Replay Onboarding Tour"} /></Button>
           <button
             type="button"
             onClick={handleResetTour}
             className="inline-flex items-center gap-2 px-4 py-2 border border-border text-foreground font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-muted transition-colors"
           >
             <Compass className="h-3.5 w-3.5" />
-            Reset quick tour
-          </button>
+            <FrenchText text={"Reset quick tour"} /></button>
         </div>
       </div>
 

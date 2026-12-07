@@ -1,9 +1,11 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Link } from "@/lib/router-compat";
 import { ArrowRight, TrendingDown } from "lucide-react";
 import { useSalesFunnel } from "@/hooks/useSalesFunnel";
 
 /** Dashboard summary of everything stalled in the sales funnel. */
 export function SalesFunnelCard() {
+  const frenchCopy = useFrenchCopy();
   const { data } = useSalesFunnel(90);
   if (!data) return null;
 
@@ -20,8 +22,7 @@ export function SalesFunnelCard() {
           <TrendingDown className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div>
             <p className="font-body text-[11px] uppercase tracking-[0.2em] text-foreground">
-              {stalled} unfinished {stalled === 1 ? "item" : "items"} in the funnel
-            </p>
+              {stalled} <FrenchText text={" unfinished "} />{stalled === 1 ? frenchCopy("item") : frenchCopy("items")} <FrenchText text={" in the funnel"} /></p>
             <p className="mt-1 font-body text-sm text-muted-foreground">
               {data.stages
                 .filter((s) => s.entries.length > 0)
@@ -31,8 +32,7 @@ export function SalesFunnelCard() {
           </div>
         </div>
         <span className="flex shrink-0 items-center gap-2 font-body text-[11px] uppercase tracking-[0.2em] text-foreground">
-          Open funnel
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          <FrenchText text={"Open funnel"} /><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </span>
       </div>
     </Link>

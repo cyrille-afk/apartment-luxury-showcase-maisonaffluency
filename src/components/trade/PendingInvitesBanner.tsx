@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Mail, Clock, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +32,8 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export function PendingInvitesBanner() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const [params] = useSearchParams();
   const linkedInviteId = params.get("studioInvite");
@@ -91,17 +95,17 @@ export function PendingInvitesBanner() {
     if (!accepted?.studio_id || !accepted.role || !ROLE_LABEL[accepted.role]) throw new Error("Your membership could not be confirmed. Please try again.");
     setCurrentStudioId(accepted.studio_id);
     await refresh();
-    toast({ title: "Joined studio", description: `You're now a ${ROLE_LABEL[accepted.role]} of ${inv.studio_name ?? "the studio"}.` });
+    toast({ title: frenchCopy("Joined studio"), description: `You're now a ${ROLE_LABEL[accepted.role]} of ${inv.studio_name ?? "the studio"}.` });
     await load(false);
     } catch (error) {
-      toast({ title: "Could not accept invitation", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not accept invitation"), description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
     } finally {
       setAcceptingId(null);
     }
   };
 
   if (loading) return null;
-  if (loadFailed) return <div role="alert" className="border border-border p-4 space-y-3"><p className="text-sm text-muted-foreground">Your studio invitations could not be loaded.</p><Button variant="outline" size="sm" onClick={() => void load(true)}>Try again</Button></div>;
+  if (loadFailed) return <div role="alert" className="border border-border p-4 space-y-3"><p className="text-sm text-muted-foreground"><FrenchText text={"Your studio invitations could not be loaded."} /></p><Button variant="outline" size="sm" onClick={() => void load(true)}><FrenchText text={"Try again"} /></Button></div>;
   const visibleInvites = linkedInviteId ? invites.filter(inv => inv.id === linkedInviteId) : invites;
   const usable = visibleInvites.some(inv => !inv.is_expired);
   if (linkedInviteId && !usable) {
@@ -113,7 +117,7 @@ export function PendingInvitesBanner() {
         <div className="flex items-center gap-2 text-sm font-medium"><AlertTriangle className="h-4 w-4 text-muted-foreground" />{guidance.title}</div>
         <p className="text-sm text-muted-foreground">{guidance.body}</p>
         {guidance.action === "studio" && linkStatus.studio_id && (
-          <Button size="sm" variant="outline" onClick={() => { if (linkStatus.studio_id) setCurrentStudioId(linkStatus.studio_id); }}>Open {linkStatus.studio_name ?? "studio"}</Button>
+          <Button size="sm" variant="outline" onClick={() => { if (linkStatus.studio_id) setCurrentStudioId(linkStatus.studio_id); }}><FrenchText text={"Open "} />{linkStatus.studio_name ?? frenchCopy("studio")}</Button>
         )}
       </div>
     );
@@ -124,7 +128,7 @@ export function PendingInvitesBanner() {
     <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
       <div className="flex items-center gap-2 text-sm font-medium">
         <Mail className="h-4 w-4" />
-        Studio invitations ({visibleInvites.length})
+        <FrenchText text={"Studio invitations ("} />{visibleInvites.length})
       </div>
       <ul className="space-y-2">
         {visibleInvites.map((inv) => (
@@ -134,7 +138,7 @@ export function PendingInvitesBanner() {
           >
             <div className="min-w-0">
               <div className="text-sm truncate">
-                <span className="font-medium">{inv.studio_name ?? "Studio"}</span>
+                <span className="font-medium">{inv.studio_name ?? frenchCopy("Studio")}</span>
                 <span className="text-muted-foreground"> · {ROLE_LABEL[inv.role] ?? inv.role}</span>
               </div>
               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
@@ -142,7 +146,7 @@ export function PendingInvitesBanner() {
                   <>
                     <AlertTriangle className="h-3 w-3 text-destructive" />
                     <span className="text-destructive">
-                      Expired {inv.expires_at ? formatDistanceToNow(new Date(inv.expires_at), { addSuffix: true }) : ""}
+                      <FrenchText text={"Expired "} />{inv.expires_at ? formatDistanceToNow(new Date(inv.expires_at), { addSuffix: true }) : ""}
                     </span>
                   </>
                 ) : (
@@ -150,22 +154,21 @@ export function PendingInvitesBanner() {
                     <Clock className="h-3 w-3" />
                     <span>
                       {inv.expires_at
-                        ? `Expires ${formatDistanceToNow(new Date(inv.expires_at), { addSuffix: true })}`
-                        : "No expiry"}
+                        ? frenchTemplate("Expires __MA_VALUE_0__", [formatDistanceToNow(new Date(inv.expires_at), { addSuffix: true })])
+                        : frenchCopy("No expiry")}
                     </span>
                   </>
                 )}
-                {inv.invited_by_name && <span>· Invited by {inv.invited_by_name}</span>}
+                {inv.invited_by_name && <span><FrenchText text={"· Invited by "} />{inv.invited_by_name}</span>}
               </div>
             </div>
             <div className="shrink-0">
               {inv.is_expired ? (
                 <Button size="sm" variant="outline" disabled>
-                  Expired
-                </Button>
+                  <FrenchText text={"Expired"} /></Button>
               ) : (
                 <Button size="sm" onClick={() => handleAccept(inv)} disabled={acceptingId === inv.id}>
-                  {acceptingId === inv.id ? "Joining…" : "Accept"}
+                  {acceptingId === inv.id ? frenchCopy("Joining…") : frenchCopy("Accept")}
                 </Button>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Inbound Lead Response Templates — LinkedIn replies for studios requesting
  * live platform demos. Placeholders are highlighted and editable inline;
@@ -80,6 +81,7 @@ function Highlighted({ text }: { text: string }) {
 }
 
 export default function InboundLeadTemplates({ leads, openSignal }: { leads: LeadLite[]; openSignal?: number }) {
+  const frenchCopy = useFrenchCopy();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const checklistRef = useRef<HTMLDivElement>(null);
@@ -131,15 +133,15 @@ export default function InboundLeadTemplates({ leads, openSignal }: { leads: Lea
   };
 
   const logBooking = async () => {
-    if (!leadId) return toast.error("Select a lead first.");
+    if (!leadId) return toast.error(frenchCopy("Select a lead first."));
     const { error } = await supabase.from("acquisition_demo_bookings").insert({
       lead_id: leadId,
       template_key: active,
       demo_at: demoAt ? new Date(demoAt).toISOString() : null,
       booking_link: merged["Booking Link"] || null,
     });
-    if (error) return toast.error("Could not log the demo booking.");
-    toast.success("Demo logged — added to the Trade ID Audit checklist.");
+    if (error) return toast.error(frenchCopy("Could not log the demo booking."));
+    toast.success(frenchCopy("Demo logged — added to the Trade ID Audit checklist."));
     qc.invalidateQueries({ queryKey: ["acquisition-demo-bookings"] });
     return undefined;
   };
@@ -152,7 +154,7 @@ export default function InboundLeadTemplates({ leads, openSignal }: { leads: Lea
       .from("acquisition_demo_bookings")
       .update({ trade_id_audit: audit, audit_status, updated_at: new Date().toISOString() })
       .eq("id", b.id);
-    if (error) return toast.error("Checklist could not be saved.");
+    if (error) return toast.error(frenchCopy("Checklist could not be saved."));
     qc.invalidateQueries({ queryKey: ["acquisition-demo-bookings"] });
     return undefined;
   };
@@ -167,15 +169,15 @@ export default function InboundLeadTemplates({ leads, openSignal }: { leads: Lea
       >
         <span className="flex items-center gap-3">
           <MessageSquareReply className="h-4 w-4 text-primary" />
-          <span className="text-[11px] uppercase tracking-[0.25em] text-foreground">Inbound Lead Response Templates</span>
-          <Badge variant="outline" className="text-[10px]">LinkedIn · Demo requests</Badge>
+          <span className="text-[11px] uppercase tracking-[0.25em] text-foreground"><FrenchText text={"Inbound Lead Response Templates"} /></span>
+          <Badge variant="outline" className="text-[10px]"><FrenchText text={"LinkedIn · Demo requests"} /></Badge>
         </span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div className="grid gap-6 border-t border-border p-6 lg:grid-cols-[240px_1fr_320px]">
-          <nav aria-label="Templates" className="space-y-1">
+          <nav aria-label={frenchCopy("Templates")} className="space-y-1">
             {TEMPLATES.map((t) => (
               <button
                 key={t.key}
@@ -195,30 +197,28 @@ export default function InboundLeadTemplates({ leads, openSignal }: { leads: Lea
               <Highlighted text={output} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={copy} size="sm"><Copy className="mr-2 h-4 w-4" />Copy to clipboard</Button>
-              <Button onClick={logBooking} size="sm" variant="outline"><CalendarCheck className="mr-2 h-4 w-4" />Log demo booked</Button>
+              <Button onClick={copy} size="sm"><Copy className="mr-2 h-4 w-4" /><FrenchText text={"Copy to clipboard"} /></Button>
+              <Button onClick={logBooking} size="sm" variant="outline"><CalendarCheck className="mr-2 h-4 w-4" /><FrenchText text={"Log demo booked"} /></Button>
               {unresolved.length > 0 && (
-                <span className="text-xs text-muted-foreground">Open: {unresolved.join(", ")}</span>
+                <span className="text-xs text-muted-foreground"><FrenchText text={"Open: "} />{unresolved.join(", ")}</span>
               )}
             </div>
           </div>
 
           <div className="space-y-3">
             <label className="block text-xs font-medium text-muted-foreground">
-              Lead
-              <select
+              <FrenchText text={"Lead"} /><select
                 value={leadId}
                 onChange={(e) => setLeadId(e.target.value)}
                 className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
               >
-                <option value="">— Select studio —</option>
+                <option value=""><FrenchText text={"— Select studio —"} /></option>
                 {leads.map((l) => <option key={l.id} value={l.id}>{l.studio_name}</option>)}
               </select>
             </label>
             {keys.includes("Demo Date") && (
               <label className="block text-xs font-medium text-muted-foreground">
-                Demo date
-                <Input type="datetime-local" value={demoAt} onChange={(e) => setDemoAt(e.target.value)} className="mt-1 h-9" />
+                <FrenchText text={"Demo date"} /><Input type="datetime-local" value={demoAt} onChange={(e) => setDemoAt(e.target.value)} className="mt-1 h-9" />
               </label>
             )}
             {keys.filter((k) => k !== "Demo Date").map((k) => (
@@ -235,15 +235,13 @@ export default function InboundLeadTemplates({ leads, openSignal }: { leads: Lea
           </div>
 
           <p className="lg:col-span-3 rounded-md border border-border bg-muted/40 p-4 text-sm text-foreground">
-            <span className="font-medium">Downstream operations hook:</span> once {auto["First Name"] || "the lead"} books a demo, press “Log demo booked” to register {auto["Studio Name"] || "the studio"} into Phase 1 (Intake) of the Trade ID Audit checklist below.
-          </p>
+            <span className="font-medium"><FrenchText text={"Downstream operations hook:"} /></span> <FrenchText text={" once "} />{auto["First Name"] || frenchCopy("the lead")} <FrenchText text={" books a demo, press “Log demo booked” to register "} />{auto["Studio Name"] || frenchCopy("the studio")} <FrenchText text={" into Phase 1 (Intake) of the Trade ID Audit checklist below."} /></p>
 
           <div className="lg:col-span-3" ref={checklistRef}>
             <h3 className="mb-3 flex items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-foreground">
-              <ClipboardCheck className="h-4 w-4 text-primary" /> Internal Operations & Trade ID Audit Checklist
-            </h3>
+              <ClipboardCheck className="h-4 w-4 text-primary" /> <FrenchText text={" Internal Operations & Trade ID Audit Checklist"} /></h3>
             {bookings.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No demos logged yet. Use “Log demo booked” to hand a lead off here.</p>
+              <p className="text-sm text-muted-foreground"><FrenchText text={"No demos logged yet. Use “Log demo booked” to hand a lead off here."} /></p>
             ) : (
               <div className="divide-y divide-border border border-border">
                 {bookings.map((b) => {
@@ -254,7 +252,7 @@ export default function InboundLeadTemplates({ leads, openSignal }: { leads: Lea
                       <div>
                         <p className="text-sm font-medium text-foreground">{name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {b.demo_at ? new Date(b.demo_at).toLocaleString() : "Demo date TBC"}
+                          {b.demo_at ? new Date(b.demo_at).toLocaleString() : frenchCopy("Demo date TBC")}
                         </p>
                         <Badge variant={b.audit_status === "verified" ? "default" : "outline"} className="mt-2 text-[10px] capitalize">
                           {b.audit_status.replace("_", " ")}

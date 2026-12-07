@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "@/lib/router-compat";
@@ -51,6 +52,7 @@ const formatDate = (d: string) =>
   new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 const TradeSamples = () => {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [requests, setRequests] = useState<SampleRequest[]>([]);
@@ -148,7 +150,7 @@ const TradeSamples = () => {
         .from("assets")
         .upload(path, imageFile, { contentType: imageFile.type });
       if (uploadErr) {
-        toast.error("Failed to upload image");
+        toast.error(frenchCopy("Failed to upload image"));
         setSubmitting(false);
         return;
       }
@@ -177,7 +179,7 @@ const TradeSamples = () => {
 
     if (error) {
       setSubmitting(false);
-      toast.error("Failed to submit request");
+      toast.error(frenchCopy("Failed to submit request"));
       return;
     }
     // Await delivery acknowledgement before clearing the saved form.
@@ -186,16 +188,16 @@ const TradeSamples = () => {
         body: { requestId: inserted.id },
       });
       if (notificationError || notification?.success !== true) {
-        toast.warning("Sample request saved. The email notification is delayed; your request remains in Sample Requests.");
+        toast.warning(frenchCopy("Sample request saved. The email notification is delayed; your request remains in Sample Requests."));
       } else {
-        toast.success("Sample request submitted");
+        toast.success(frenchCopy("Sample request submitted"));
       }
     }
     resetForm();
     setShowForm(false);
     await fetchRequests();
     } catch {
-      toast.error("Unable to submit your sample request. Your details are kept; please try again.");
+      toast.error(frenchCopy("Unable to submit your sample request. Your details are kept; please try again."));
     } finally {
     setSubmitting(false);
     }
@@ -210,7 +212,7 @@ const TradeSamples = () => {
       <div className="max-w-3xl">
         <SectionHero
           section="samples"
-          title="Sample Requests"
+          title={frenchCopy("Sample Requests")}
           subtitle="Request product samples for your projects"
         >
           <Button
@@ -220,55 +222,55 @@ const TradeSamples = () => {
             className="gap-1.5"
           >
             {showForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-            {showForm ? "Cancel" : "New Request"}
+            {showForm ? frenchCopy("Cancel") : frenchCopy("New Request")}
           </Button>
         </SectionHero>
 
         {/* New Request Form */}
         {showForm && (
           <form onSubmit={handleSubmit} className="border border-border rounded-lg p-5 md:p-6 mb-8 space-y-4">
-            <h2 className="font-display text-base text-foreground mb-1">New Sample Request</h2>
+            <h2 className="font-display text-base text-foreground mb-1"><FrenchText text={"New Sample Request"} /></h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="font-body text-xs">Product Name *</Label>
-                <Input value={productName} onChange={e => setProductName(e.target.value)} required placeholder="e.g. Alchemy Side Table" />
+                <Label className="font-body text-xs"><FrenchText text={"Product Name *"} /></Label>
+                <Input value={productName} onChange={e => setProductName(e.target.value)} required placeholder={frenchCopy("e.g. Alchemy Side Table")} />
               </div>
               <div className="space-y-1.5">
-                <Label className="font-body text-xs">Brand *</Label>
-                <Input value={brandName} onChange={e => setBrandName(e.target.value)} required placeholder="e.g. Elan Atelier" />
+                <Label className="font-body text-xs"><FrenchText text={"Brand *"} /></Label>
+                <Input value={brandName} onChange={e => setBrandName(e.target.value)} required placeholder={frenchCopy("e.g. Elan Atelier")} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="font-body text-xs">Client Name</Label>
-                <Input value={clientName} onChange={e => setClientName(e.target.value)} placeholder="End client or firm name" />
+                <Label className="font-body text-xs"><FrenchText text={"Client Name"} /></Label>
+                <Input value={clientName} onChange={e => setClientName(e.target.value)} placeholder={frenchCopy("End client or firm name")} />
               </div>
               <div className="space-y-1.5">
-                <Label className="font-body text-xs">Project Name</Label>
-                <Input value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="e.g. Sentosa Cove Villa" />
+                <Label className="font-body text-xs"><FrenchText text={"Project Name"} /></Label>
+                <Input value={projectName} onChange={e => setProjectName(e.target.value)} placeholder={frenchCopy("e.g. Sentosa Cove Villa")} />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="font-body text-xs">Shipping Address</Label>
-              <Input value={address} onChange={e => setAddress(e.target.value)} placeholder="Street address" />
+              <Label className="font-body text-xs"><FrenchText text={"Shipping Address"} /></Label>
+              <Input value={address} onChange={e => setAddress(e.target.value)} placeholder={frenchCopy("Street address")} />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="font-body text-xs">City</Label>
-                <Input value={city} onChange={e => setCity(e.target.value)} placeholder="Singapore" />
+                <Label className="font-body text-xs"><FrenchText text={"City"} /></Label>
+                <Input value={city} onChange={e => setCity(e.target.value)} placeholder={frenchCopy("Singapore")} />
               </div>
               <div className="space-y-1.5">
-                <Label className="font-body text-xs">Country</Label>
+                <Label className="font-body text-xs"><FrenchText text={"Country"} /></Label>
                 <Input value={country} onChange={e => setCountry(e.target.value)} />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="font-body text-xs">Return By</Label>
+              <Label className="font-body text-xs"><FrenchText text={"Return By"} /></Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -276,7 +278,7 @@ const TradeSamples = () => {
                     className={cn("w-full md:w-[240px] justify-start text-left font-normal font-body text-sm", !returnBy && "text-muted-foreground")}
                   >
                     <CalendarIcon className="mr-2 h-3.5 w-3.5" />
-                    {returnBy ? format(returnBy, "PPP") : "Select return date"}
+                    {returnBy ? format(returnBy, "PPP") : frenchCopy("Select return date")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -292,7 +294,7 @@ const TradeSamples = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="font-body text-xs">Reference Photo</Label>
+              <Label className="font-body text-xs"><FrenchText text={"Reference Photo"} /></Label>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -302,7 +304,7 @@ const TradeSamples = () => {
                   const file = e.target.files?.[0];
                   if (file) {
                     if (file.size > 10 * 1024 * 1024) {
-                      toast.error("Image must be under 10 MB");
+                      toast.error(frenchCopy("Image must be under 10 MB"));
                       return;
                     }
                     setImageFile(file);
@@ -312,7 +314,7 @@ const TradeSamples = () => {
               />
               {imagePreview ? (
                 <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-border">
-                  <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                  <img src={imagePreview} alt={frenchCopy("Preview")} className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => { setImageFile(null); setImagePreview(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
@@ -328,20 +330,19 @@ const TradeSamples = () => {
                   className="flex items-center gap-2 px-4 py-3 border border-dashed border-border rounded-lg text-muted-foreground hover:border-foreground/30 hover:text-foreground transition-colors font-body text-xs"
                 >
                   <ImagePlus className="h-4 w-4" />
-                  Attach a photo
-                </button>
+                  <FrenchText text={"Attach a photo"} /></button>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label className="font-body text-xs">Notes</Label>
-              <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Finish, colour, size preferences or special instructions" rows={3} />
+              <Label className="font-body text-xs"><FrenchText text={"Notes"} /></Label>
+              <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder={frenchCopy("Finish, colour, size preferences or special instructions")} rows={3} />
             </div>
 
             {tearsheetUrl && (
               <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md bg-muted/30">
                 <FileDown className="h-3.5 w-3.5 text-[hsl(var(--gold))] shrink-0" />
-                <span className="font-body text-xs text-foreground truncate flex-1">Spec sheet attached</span>
+                <span className="font-body text-xs text-foreground truncate flex-1"><FrenchText text={"Spec sheet attached"} /></span>
                 <button type="button" onClick={() => setTearsheetUrl(null)} className="text-muted-foreground hover:text-foreground transition-colors">
                   <X className="h-3 w-3" />
                 </button>
@@ -349,7 +350,7 @@ const TradeSamples = () => {
             )}
 
             <Button type="submit" disabled={submitting || !productName.trim() || !brandName.trim()} className="w-full md:w-auto">
-              {submitting ? "Submitting…" : "Submit Request"}
+              {submitting ? frenchCopy("Submitting…") : frenchCopy("Submit Request")}
             </Button>
           </form>
         )}
@@ -367,10 +368,9 @@ const TradeSamples = () => {
         ) : requests.length === 0 && !showForm ? (
           <div className="border border-dashed border-border rounded-lg p-10 text-center">
             <Package className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="font-body text-sm text-muted-foreground mb-4">No sample requests yet</p>
+            <p className="font-body text-sm text-muted-foreground mb-4"><FrenchText text={"No sample requests yet"} /></p>
             <Button onClick={() => setShowForm(true)} variant="outline" size="sm" className="gap-1.5">
-              <Plus className="h-3.5 w-3.5" /> Request a Sample
-            </Button>
+              <Plus className="h-3.5 w-3.5" /> <FrenchText text={" Request a Sample"} /></Button>
           </div>
         ) : (
           <>
@@ -378,7 +378,7 @@ const TradeSamples = () => {
               <div className="mb-8">
                 <h2 className="font-display text-base text-foreground mb-3 flex items-center gap-2">
                   <Package className="h-4 w-4 text-muted-foreground" />
-                  Active ({activeRequests.length})
+                  <FrenchText text={"Active ("} />{activeRequests.length})
                 </h2>
                 <div className="border border-border rounded-lg divide-y divide-border">
                   {activeRequests.map(req => <SampleRow key={req.id} request={req} />)}
@@ -389,7 +389,7 @@ const TradeSamples = () => {
             {pastRequests.length > 0 && (
               <div>
                 <h2 className="font-display text-base text-foreground mb-3 text-muted-foreground">
-                  Past Requests ({pastRequests.length})
+                  <FrenchText text={"Past Requests ("} />{pastRequests.length})
                 </h2>
                 <div className="border border-border rounded-lg divide-y divide-border opacity-70">
                   {pastRequests.map(req => <SampleRow key={req.id} request={req} />)}
@@ -404,6 +404,7 @@ const TradeSamples = () => {
 };
 
 function SampleRow({ request: req }: { request: SampleRequest }) {
+  const frenchCopy = useFrenchCopy();
   const cfg = statusConfig[req.status] || statusConfig.requested;
   const StatusIcon = cfg.icon;
 
@@ -422,13 +423,13 @@ function SampleRow({ request: req }: { request: SampleRequest }) {
       </div>
       <div className="flex items-center gap-3 shrink-0">
         {req.tearsheet_url && (
-          <a href={req.tearsheet_url} target="_blank" rel="noopener noreferrer" title="View spec sheet" className="text-[hsl(var(--gold))] hover:text-foreground transition-colors">
+          <a href={req.tearsheet_url} target="_blank" rel="noopener noreferrer" title={frenchCopy("View spec sheet")} className="text-[hsl(var(--gold))] hover:text-foreground transition-colors">
             <FileDown className="h-3.5 w-3.5" />
           </a>
         )}
         {req.return_by && (
           <span className="font-body text-[10px] text-muted-foreground">
-            Return by {formatDate(req.return_by)}
+            <FrenchText text={"Return by "} />{formatDate(req.return_by)}
           </span>
         )}
         <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium", cfg.color)}>
@@ -440,7 +441,7 @@ function SampleRow({ request: req }: { request: SampleRequest }) {
         </span>
       </div>
       {req.tracking_number && (
-        <p className="font-body text-[10px] text-muted-foreground">Tracking: {req.tracking_number}</p>
+        <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Tracking: "} />{req.tracking_number}</p>
       )}
     </div>
   );

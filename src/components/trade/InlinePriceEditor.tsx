@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef, useEffect } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,6 +66,8 @@ export default function InlinePriceEditor({
   fxRates = {},
   onPriceUpdated,
 }: InlinePriceEditorProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
@@ -99,7 +103,7 @@ export default function InlinePriceEditor({
   const save = async () => {
     const num = parseFloat(value.replace(/[^0-9.]/g, ""));
     if (isNaN(num) || num <= 0) {
-      toast({ title: "Invalid price", variant: "destructive" });
+      toast({ title: frenchCopy("Invalid price"), variant: "destructive" });
       return;
     }
 
@@ -172,7 +176,7 @@ export default function InlinePriceEditor({
     setEditing(false);
     onPriceUpdated?.(storedCents, currency);
     toast({
-      title: "Price updated",
+      title: frenchCopy("Price updated"),
       description:
         inputCurrency !== currency
           ? `Saved as ${currency} ${(storedCents / 100).toFixed(2)} (converted from ${inputCurrency} ${num.toFixed(2)}).`
@@ -185,7 +189,7 @@ export default function InlinePriceEditor({
       <div className="flex items-center justify-center gap-1 mt-1" onClick={(e) => e.stopPropagation()}>
         <span
           className="font-body text-[10px] text-muted-foreground"
-          title={inputCurrency !== currency ? `Will be saved as ${currency} using live FX` : undefined}
+          title={inputCurrency !== currency ? frenchTemplate("Will be saved as __MA_VALUE_0__ using live FX", [currency]) : undefined}
         >
           {inputCurrency}
           {inputCurrency !== currency && <span className="ml-0.5 text-muted-foreground/60">→{currency}</span>}
@@ -214,12 +218,12 @@ export default function InlinePriceEditor({
     <button
       onClick={(e) => { e.stopPropagation(); startEdit(); }}
       className="group/price flex items-center justify-center gap-1 cursor-pointer"
-      title="Edit price"
+      title={frenchCopy("Edit price")}
     >
       {currentPriceCents ? (
         <Pencil className="h-2.5 w-2.5 text-muted-foreground/40 opacity-0 group-hover/price:opacity-100 transition-opacity" />
       ) : (
-        <span className="font-body text-[10px] text-muted-foreground/60 italic">Set price</span>
+        <span className="font-body text-[10px] text-muted-foreground/60 italic"><FrenchText text={"Set price"} /></span>
       )}
     </button>
   );

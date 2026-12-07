@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Check, Lock, Printer, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,7 @@ export function InvoiceStatusDrawer({
   onClose,
   projectName = "Singapore GCB workflow",
 }: InvoiceStatusDrawerProps) {
+  const frenchCopy = useFrenchCopy();
   const [visible, setVisible] = useState(false);
 
   // Animate in on mount, animate out before calling onClose.
@@ -123,7 +125,7 @@ export function InvoiceStatusDrawer({
       {/* Backdrop mask */}
       <button
         type="button"
-        aria-label="Close record"
+        aria-label={frenchCopy("Close record")}
         onClick={handleClose}
         className={cn(
           "absolute inset-0 bg-black/5 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
@@ -145,10 +147,10 @@ export function InvoiceStatusDrawer({
         <div className="flex items-start justify-between gap-6 px-8 pt-8 pb-6 border-b border-border">
           <div>
             <h2 className="font-display text-xl md:text-2xl font-light text-foreground leading-tight">
-              PROFORMA STATUS // {displayQuoteNumber}
+              <FrenchText text={"PROFORMA STATUS // "} />{displayQuoteNumber}
             </h2>
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              PROJECT: {projectName.toUpperCase()}
+              <FrenchText text={"PROJECT: "} />{projectName.toUpperCase()}
             </p>
           </div>
           <button
@@ -156,8 +158,7 @@ export function InvoiceStatusDrawer({
             onClick={handleClose}
             className="shrink-0 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
           >
-            [ CLOSE RECORD ]
-          </button>
+            <FrenchText text={"[ CLOSE RECORD ]"} /></button>
         </div>
 
         {/* Scrollable content */}
@@ -165,8 +166,7 @@ export function InvoiceStatusDrawer({
           {/* Production timeline */}
           <section>
             <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-6">
-              White-Glove Production Timeline
-            </h3>
+              <FrenchText text={"White-Glove Production Timeline"} /></h3>
             <div className="relative pl-4 border-l border-border space-y-8">
               {MILESTONES.map((m) => (
                 <div key={m.step} className="relative">
@@ -216,8 +216,7 @@ export function InvoiceStatusDrawer({
           {/* Fulfillment matrix */}
           <section>
             <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-6">
-              Itemized Fulfillment Matrix
-            </h3>
+              <FrenchText text={"Itemized Fulfillment Matrix"} /></h3>
             <div className="space-y-5">
               {FULFILLMENT_ITEMS.map((item) => (
                 <div key={item.name} className="space-y-1">
@@ -225,7 +224,7 @@ export function InvoiceStatusDrawer({
                     {item.name}
                   </p>
                   <p className="text-xs font-mono uppercase tracking-[0.1em] text-muted-foreground">
-                    {item.phase} [Lead Time: {item.leadTime}]
+                    {item.phase} <FrenchText text={" [Lead Time: "} />{item.leadTime}]
                   </p>
                 </div>
               ))}
@@ -240,16 +239,14 @@ export function InvoiceStatusDrawer({
             className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-foreground hover:text-muted-foreground transition-colors"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            [ ⎙ DOWNLOAD SIGNED PROFORMA PDF ]
-          </button>
+            <FrenchText text={"[ ⎙ DOWNLOAD SIGNED PROFORMA PDF ]"} /></button>
           <button
             type="button"
             disabled
             className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground/50 cursor-not-allowed"
           >
             <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-            [ 💳 EXECUTE STAGE-2 BALANCE SETTLEMENT ]
-          </button>
+            <FrenchText text={"[ 💳 EXECUTE STAGE-2 BALANCE SETTLEMENT ]"} /></button>
         </div>
       </div>
     </div>

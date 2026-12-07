@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { z } from "zod";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -25,6 +26,7 @@ const empty: Form = { first_name: "", last_name: "", company_name: "", phone: ""
 const field = "h-14 w-full border border-border bg-background px-5 font-body text-sm text-foreground placeholder:text-muted-foreground outline-hidden focus:border-foreground transition-colors rounded-none";
 
 export default function TradeServicesRequestModal({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const frenchCopy = useFrenchCopy();
   const [form, setForm] = useState<Form>(empty);
   const [errors, setErrors] = useState<Partial<Form>>({});
   const [busy, setBusy] = useState(false);
@@ -43,8 +45,8 @@ export default function TradeServicesRequestModal({ open, onOpenChange }: { open
     setBusy(true);
     const { error } = await supabase.from("trade_service_requests").insert(r.data as any);
     setBusy(false);
-    if (error) { toast.error("Could not send your request. Please try again."); return; }
-    toast.success("Request received — our trade team will be in touch.");
+    if (error) { toast.error(frenchCopy("Could not send your request. Please try again.")); return; }
+    toast.success(frenchCopy("Request received — our trade team will be in touch."));
     setForm(empty);
     onOpenChange(false);
   };
@@ -69,11 +71,9 @@ export default function TradeServicesRequestModal({ open, onOpenChange }: { open
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-full max-w-3xl sm:w-[calc(100%-2rem)] rounded-none border-none bg-background px-6 pt-16 pb-8 md:p-14 max-h-[92vh] overflow-y-auto">
         <DialogTitle className="font-display text-2xl md:text-4xl font-light uppercase tracking-[0.04em] text-foreground">
-          Affluency Trade Services Request
-        </DialogTitle>
+          <FrenchText text={"Affluency Trade Services Request"} /></DialogTitle>
         <DialogDescription className="mt-4 font-body text-sm md:text-base leading-relaxed text-muted-foreground">
-          Affluency offers the product knowledge and design expertise to support your vision and leverage your business. From ideation to installation, swatches to specification, our team is here to service your creative and project management needs.
-        </DialogDescription>
+          <FrenchText text={"Affluency offers the product knowledge and design expertise to support your vision and leverage your business. From ideation to installation, swatches to specification, our team is here to service your creative and project management needs."} /></DialogDescription>
         <form onSubmit={submit} className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-x-10 md:gap-y-6" noValidate>
           {input("first_name", "First Name")}
           {input("last_name", "Last Name")}
@@ -85,7 +85,7 @@ export default function TradeServicesRequestModal({ open, onOpenChange }: { open
           {select("preferred_contact", "Preferred Method of Contact", CONTACT)}
           {select("service_type", "Type of Trade Service", SERVICES)}
           <button type="submit" disabled={busy} className="h-14 w-full bg-foreground font-body text-sm uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90 disabled:opacity-60">
-            {busy ? "Sending…" : "Submit Request"}
+            {busy ? frenchCopy("Sending…") : frenchCopy("Submit Request")}
           </button>
         </form>
       </DialogContent>

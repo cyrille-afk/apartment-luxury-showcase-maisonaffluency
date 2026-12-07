@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +26,7 @@ interface PresentationRow {
 }
 
 const TradePresentations = () => {
+  const frenchCopy = useFrenchCopy();
   const { isAdmin, loading, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -55,7 +57,7 @@ const TradePresentations = () => {
       .select("id")
       .single();
     if (error) {
-      toast({ title: "Error creating presentation", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error creating presentation"), description: error.message, variant: "destructive" });
       return;
     }
     navigate(`/trade/presentations/${data.id}`);
@@ -64,7 +66,7 @@ const TradePresentations = () => {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     await (supabase as any).from("presentations").delete().eq("id", deleteTarget.id);
-    toast({ title: "Presentation deleted" });
+    toast({ title: frenchCopy("Presentation deleted") });
     setDeleteTarget(null);
     queryClient.invalidateQueries({ queryKey: ["presentations"] });
   };
@@ -81,7 +83,7 @@ const TradePresentations = () => {
         await supabase.functions.invoke("send-presentation-published", {
           body: { presentationId: p.id },
         });
-        toast({ title: "Shared users have been notified" });
+        toast({ title: frenchCopy("Shared users have been notified") });
       } catch (err) {
         console.error("Notification error:", err);
       }
@@ -97,18 +99,16 @@ const TradePresentations = () => {
       <div className="max-w-5xl">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Presentations</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Presentations"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Compile axonometric illustrations into client-ready presentation decks
-            </p>
+              <FrenchText text={"Compile axonometric illustrations into client-ready presentation decks"} /></p>
           </div>
           <button
             onClick={handleCreate}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
           >
             <Plus className="w-3.5 h-3.5" />
-            New Presentation
-          </button>
+            <FrenchText text={"New Presentation"} /></button>
         </div>
 
         {isLoading ? (
@@ -123,17 +123,15 @@ const TradePresentations = () => {
         ) : presentations.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-lg">
             <Presentation className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="font-display text-lg text-foreground mb-2">No presentations yet</p>
+            <p className="font-display text-lg text-foreground mb-2"><FrenchText text={"No presentations yet"} /></p>
             <p className="font-body text-sm text-muted-foreground mb-6">
-              Create a presentation to compile your best axonometric renders.
-            </p>
+              <FrenchText text={"Create a presentation to compile your best axonometric renders."} /></p>
             <button
               onClick={handleCreate}
               className="inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
             >
               <Plus className="w-3.5 h-3.5" />
-              New Presentation
-            </button>
+              <FrenchText text={"New Presentation"} /></button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -143,38 +141,38 @@ const TradePresentations = () => {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-display text-sm text-foreground truncate">{p.title}</h3>
                   <p className="font-body text-[10px] text-muted-foreground">
-                    {p.slide_count} slide{p.slide_count !== 1 ? "s" : ""}
+                    {p.slide_count} <FrenchText text={" slide"} />{p.slide_count !== 1 ? "s" : ""}
                     {p.client_name && ` · ${p.client_name}`}
                     {p.project_name && ` · ${p.project_name}`}
-                    {" · "}Updated {format(new Date(p.updated_at), "d MMM yyyy")}
+                    {" · "}<FrenchText text={"Updated "} />{format(new Date(p.updated_at), "d MMM yyyy")}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => togglePublished(p)}
                     className={`p-2 rounded-md transition-colors ${p.is_published ? "text-primary hover:text-primary/80" : "text-muted-foreground hover:text-foreground"} hover:bg-muted`}
-                    title={p.is_published ? "Unpublish" : "Publish"}
+                    title={p.is_published ? frenchCopy("Unpublish") : frenchCopy("Publish")}
                   >
                     {p.is_published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                   </button>
                   <button
                     onClick={() => navigate(`/trade/presentations/${p.id}`)}
                     className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title="Edit"
+                    title={frenchCopy("Edit")}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => navigate(`/trade/presentations/${p.id}/view`)}
                     className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title="Preview"
+                    title={frenchCopy("Preview")}
                   >
                     <FileText className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(p)}
                     className="p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    title="Delete"
+                    title={frenchCopy("Delete")}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -188,19 +186,17 @@ const TradePresentations = () => {
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Delete Presentation</AlertDialogTitle>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Delete Presentation"} /></AlertDialogTitle>
             <AlertDialogDescription className="font-body">
-              Delete "<span className="font-medium text-foreground">{deleteTarget?.title}</span>"? This cannot be undone.
-            </AlertDialogDescription>
+              <FrenchText text={"Delete \""} /><span className="font-medium text-foreground">{deleteTarget?.title}</span><FrenchText text={"\"? This cannot be undone."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="font-body text-xs">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="font-body text-xs"><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction
               className="font-body text-xs bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={handleDelete}
             >
-              Delete
-            </AlertDialogAction>
+              <FrenchText text={"Delete"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

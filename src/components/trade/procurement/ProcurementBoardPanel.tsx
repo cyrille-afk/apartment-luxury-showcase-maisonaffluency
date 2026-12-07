@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { uniqueCollaborators } from "@/lib/uniqueCollaborators";
 import { invitationEmailState, latestInvitationEmail, type InvitationEmailStatus } from "@/lib/invitationEmailStatus";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -75,6 +77,8 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
   finishOverrides?: Record<string, { label: string; price_cents: number | null; image_url: string | null; top?: string | null; base?: string | null; top_image?: string | null; base_image?: string | null; extra?: { name: string; img: string | null }[] }>;
   items: Array<{ id: string; product_id: string; approval_status: string; product?: { product_name: string; brand_name: string; image_url: string | null } }>;
 }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { clientSafe, setClientSafe } = useClientSafeMode();
   const { currentStudio } = useStudio();
   const [pricing, setPricing] = useState<Map<string, any>>(new Map());
@@ -120,7 +124,7 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
   const saveNote = async (id: string, value: string) => {
     const v = value.trim().slice(0, 2000);
     const { error } = await supabase.from("client_board_items").update({ notes: v || null }).eq("id", id);
-    if (error) { toast({ title: "Could not save note", variant: "destructive" }); return false; }
+    if (error) { toast({ title: frenchCopy("Could not save note"), variant: "destructive" }); return false; }
     setNotes((n) => ({ ...n, [id]: v }));
     return true;
   };
@@ -255,7 +259,7 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
     setSavingStatus(true);
     setStatusOverride((s) => ({ ...s, [id]: status }));
     const { error } = await supabase.from("client_board_items").update({ approval_status: status }).eq("id", id);
-    if (error) { setStatusOverride((s) => { const next = { ...s }; delete next[id]; return next; }); toast({ title: "Could not update status", variant: "destructive" }); }
+    if (error) { setStatusOverride((s) => { const next = { ...s }; delete next[id]; return next; }); toast({ title: frenchCopy("Could not update status"), variant: "destructive" }); }
     else { onStatusChange?.(id, status); void loadCollab(); toast({ title: status === "approved" ? "Selection approved" : `Status set to ${status}` }); }
     setSavingStatus(false);
   };
@@ -275,9 +279,9 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
       {/* Master toggle + collaborators */}
       <div className="flex flex-col gap-4 border-b border-border/60 px-5 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3" data-felix-target="client-view-toggle">
-           <span className={`font-body text-[10px] uppercase tracking-[0.2em] ${!clientSafe ? "text-foreground" : "text-muted-foreground"}`}>{clientSafe ? "Studio View" : "Studio Internal Matrix"}</span>
-          <Switch checked={clientSafe} onCheckedChange={setClientSafe} aria-label="Toggle client editorial presentation" />
-          <span className={`font-body text-[10px] uppercase tracking-[0.2em] ${clientSafe ? "text-foreground" : "text-muted-foreground"}`}>Client Editorial Presentation</span>
+           <span className={`font-body text-[10px] uppercase tracking-[0.2em] ${!clientSafe ? "text-foreground" : "text-muted-foreground"}`}>{clientSafe ? frenchCopy("Studio View") : frenchCopy("Studio Internal Matrix")}</span>
+          <Switch data-client-editorial-switch checked={clientSafe} onCheckedChange={setClientSafe} aria-label={frenchCopy("Toggle client editorial presentation")} />
+          <span className={`font-body text-[10px] uppercase tracking-[0.2em] ${clientSafe ? "text-foreground" : "text-muted-foreground"}`}><FrenchText text={"Client Editorial Presentation"} /></span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {uniqueCollaborators(invites).map((inv) => {
@@ -286,15 +290,14 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
             return (
             <Badge key={inv.id} variant="outline" className="gap-1.5 rounded-none font-body text-[10px] font-normal">
               <span className={`h-1.5 w-1.5 rounded-full ${inv.status === "accepted" || inv.last_seen_at ? "bg-primary" : "bg-muted-foreground/50"}`} />
-              {inv.email} · {inv.role === "client" ? "Client" : "Contractor"} · {inv.status === "accepted" ? "joined" : inv.last_seen_at ? "viewed" : "pending"}
-              <span className={emailState.tone} title={`${emailState.detail}${delivery?.updated_at ? ` Last update: ${new Date(delivery.updated_at).toLocaleString()}` : ""}`} aria-live="polite">· {emailState.label}</span>
-              <Button type="button" variant="ghost" size="icon" onClick={() => revoke(inv.ids)} aria-label={`Revoke ${inv.email}`} className="ml-1 h-5 w-5 shrink-0 cursor-pointer opacity-60 hover:opacity-100"><X className="h-3 w-3" /></Button>
+              {inv.email} · {inv.role === "client" ? frenchCopy("Client") : frenchCopy("Contractor")} · {inv.status === "accepted" ? frenchCopy("joined") : inv.last_seen_at ? frenchCopy("viewed") : frenchCopy("pending")}
+              <span className={emailState.tone} title={`${emailState.detail}${delivery?.updated_at ? frenchTemplate(" Last update: __MA_VALUE_0__", [new Date(delivery.updated_at).toLocaleString()]) : ""}`} aria-live="polite">· {emailState.label}</span>
+              <Button type="button" variant="ghost" size="icon" onClick={() => revoke(inv.ids)} aria-label={frenchTemplate("Revoke __MA_VALUE_0__", [inv.email])} className="ml-1 h-5 w-5 shrink-0 cursor-pointer opacity-60 hover:opacity-100"><X className="h-3 w-3" /></Button>
             </Badge>
           ); })}
           <BoardInviteEmailPreview boardTitle={boardTitle} projectId={projectId} studioName={currentStudio?.name} itemCount={items.length} />
           <Button size="sm" variant="outline" className="gap-1.5 rounded-none" data-felix-target="invite-collaborator" onClick={() => setInviteOpen(true)}>
-            <UserPlus className="h-3.5 w-3.5" /> Invite Collaborator
-          </Button>
+            <UserPlus className="h-3.5 w-3.5" /> <FrenchText text={" Invite Collaborator"} /></Button>
         </div>
       </div>
 
@@ -307,9 +310,9 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
               </colgroup>
               <thead className="border-b border-border/60 text-left text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
                 <tr>
-                  <th className="px-2 py-1.5" /><th className="px-2">Product</th><th className="px-2">Manufacturer</th>
-                  <th className="px-2 text-right">Trade Price</th><th className="px-2 text-right">Margin</th><th className="px-2 text-right">Client Price</th>
-                  <th className="px-2">Lead Time</th><th className="px-2">Shipping</th><th className="px-2">Status</th><th className="px-2"><span className="sr-only">Messages</span></th>
+                  <th className="px-2 py-1.5" /><th className="px-2"><FrenchText text={"Product"} /></th><th className="px-2"><FrenchText text={"Manufacturer"} /></th>
+                  <th className="px-2 text-right"><FrenchText text={"Trade Price"} /></th><th className="px-2 text-right"><FrenchText text={"Margin"} /></th><th className="px-2 text-right"><FrenchText text={"Client Price"} /></th>
+                  <th className="px-2"><FrenchText text={"Lead Time"} /></th><th className="px-2"><FrenchText text={"Shipping"} /></th><th className="px-2"><FrenchText text={"Status"} /></th><th className="px-2"><span className="sr-only"><FrenchText text={"Messages"} /></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -319,30 +322,30 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
                   const fb = fbFor(r.id);
                   return (
                     <tr key={r.id} className="border-b border-border/40 align-middle">
-                      <td className="px-2 py-1">{r.image_url ? (onOpenFinishes ? <button type="button" onClick={() => onOpenFinishes(r.id)} aria-label={`Open ${r.product_name}`} className="block cursor-pointer"><img src={r.image_url} alt="" className="h-8 w-8 bg-[hsl(var(--product-canvas))] object-contain" loading="lazy" /></button> : <img src={r.image_url} alt="" className="h-8 w-8 bg-[hsl(var(--product-canvas))] object-contain" loading="lazy" />) : <div className="h-8 w-8 bg-muted" />}</td>
-                      <td className="px-2 py-1 text-foreground" title={r.product_name}><span className="block truncate">{r.product_name}</span>{effectiveFinishes[r.id] && <span className="flex flex-wrap items-center gap-1.5"><FinishChips fo={effectiveFinishes[r.id]} size="h-5 w-5" /><span className="min-w-0 text-[10px] text-muted-foreground">{effectiveFinishes[r.id].label}</span>{requests[r.id] && <span className="border-l border-primary/40 pl-1.5 text-[9px] text-primary">Client requested</span>}</span>}</td>
+                      <td className="px-2 py-1">{r.image_url ? (onOpenFinishes ? <button type="button" onClick={() => onOpenFinishes(r.id)} aria-label={frenchTemplate("Open __MA_VALUE_0__", [r.product_name])} className="block cursor-pointer"><img src={r.image_url} alt="" className="h-8 w-8 bg-[hsl(var(--product-canvas))] object-contain" loading="lazy" /></button> : <img src={r.image_url} alt="" className="h-8 w-8 bg-[hsl(var(--product-canvas))] object-contain" loading="lazy" />) : <div className="h-8 w-8 bg-muted" />}</td>
+                      <td className="px-2 py-1 text-foreground" title={r.product_name}><span className="block truncate">{r.product_name}</span>{effectiveFinishes[r.id] && <span className="flex flex-wrap items-center gap-1.5"><FinishChips fo={effectiveFinishes[r.id]} size="h-5 w-5" /><span className="min-w-0 text-[10px] text-muted-foreground">{effectiveFinishes[r.id].label}</span>{requests[r.id] && <span className="border-l border-primary/40 pl-1.5 text-[9px] text-primary"><FrenchText text={"Client requested"} /></span>}</span>}</td>
                       <td className="truncate px-2 text-muted-foreground" title={r.brand_name ?? ""}>{r.brand_name ?? "—"}</td>
-                      <td className="px-2 text-right tabular-nums">{r.price_from && "From "}{formatMoneyIn(trade, r.currency, requests[r.id] ? "Price verification needed" : "On request")}</td>
+                      <td className="px-2 text-right tabular-nums">{r.price_from && frenchCopy("From ")}{formatMoneyIn(trade, r.currency, requests[r.id] ? "Price verification needed" : "On request")}</td>
                       <td className="px-2 text-right tabular-nums">{r.msrp_cents ? discountPercentLabel(discountPct) : "—"}</td>
-                      <td className="px-2 text-right tabular-nums">{r.price_from && "From "}{formatMoneyIn(client, r.currency, "On request")}</td>
+                      <td className="px-2 text-right tabular-nums">{r.price_from && frenchCopy("From ")}{formatMoneyIn(client, r.currency, "On request")}</td>
                       <td className="truncate px-2">{r.lead_time ?? "—"}</td>
                       <td className="truncate px-2 capitalize">{r.ship_mode ?? "—"}</td>
                       <td className="px-2">
-                        <select value={r.approval_status} disabled={lockedItemIds.includes(r.id)} title={lockedItemIds.includes(r.id) ? "Locked in procurement review" : undefined} onChange={(e) => setStatus(r.id, e.target.value)} className={`h-6 w-full border px-1 text-[10px] capitalize ${r.approval_status === "approved" ? "border-emerald-700 bg-emerald-600 font-semibold text-white" : r.approval_status === "rejected" ? "border-destructive bg-destructive font-semibold text-destructive-foreground" : "border-border/60 bg-background"}`} aria-label={`Status for ${r.product_name}`}>
+                        <select value={r.approval_status} disabled={lockedItemIds.includes(r.id)} title={lockedItemIds.includes(r.id) ? frenchCopy("Locked in procurement review") : undefined} onChange={(e) => setStatus(r.id, e.target.value)} className={`h-6 w-full border px-1 text-[10px] capitalize ${r.approval_status === "approved" ? "border-emerald-700 bg-emerald-600 font-semibold text-white" : r.approval_status === "rejected" ? "border-destructive bg-destructive font-semibold text-destructive-foreground" : "border-border/60 bg-background"}`} aria-label={frenchTemplate("Status for __MA_VALUE_0__", [r.product_name])}>
                           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
                       </td>
                       <td className="px-2 text-center">
                         <TooltipProvider delayDuration={200}><Tooltip><TooltipTrigger asChild>
-                          <Button type="button" size="icon" variant="ghost" onClick={() => setFeedbackFor(r.id)} aria-label={`Feedback and notes for ${r.product_name}`} className={`h-8 w-8 cursor-pointer rounded-none ${fb.length ? "bg-primary/10 text-primary hover:bg-primary/15" : "text-muted-foreground hover:text-foreground"}`}>
+                          <Button type="button" size="icon" variant="ghost" onClick={() => setFeedbackFor(r.id)} aria-label={frenchTemplate("Feedback and notes for __MA_VALUE_0__", [r.product_name])} className={`h-8 w-8 cursor-pointer rounded-none ${fb.length ? "bg-primary/10 text-primary hover:bg-primary/15" : "text-muted-foreground hover:text-foreground"}`}>
                             <MessageSquare className="h-4 w-4" strokeWidth={1.5} />
                           </Button>
-                        </TooltipTrigger><TooltipContent>Client feedback &amp; private notes</TooltipContent></Tooltip></TooltipProvider>
+                        </TooltipTrigger><TooltipContent><FrenchText text={"Client feedback & private notes"} /></TooltipContent></Tooltip></TooltipProvider>
                       </td>
                     </tr>
                   );
                 })}
-                {!rows.length && <tr><td colSpan={10} className="px-3 py-8 text-center text-muted-foreground">Add products to start the matrix.</td></tr>}
+                {!rows.length && <tr><td colSpan={10} className="px-3 py-8 text-center text-muted-foreground"><FrenchText text={"Add products to start the matrix."} /></td></tr>}
               </tbody>
             </table>
           </motion.div>
@@ -372,9 +375,9 @@ export default function ProcurementBoardPanel({ lockedItemIds = [], boardId, boa
                     )}
                   </div>
                   <div>
-                    {r.approval_status === "approved" && <p className="mb-1 flex items-center gap-1 font-body text-[10px] uppercase tracking-[0.18em] text-primary"><Heart className="h-3 w-3 fill-current" /> Approved</p>}
-                     <p className="font-body text-sm text-foreground">{r.price_from && "From "}{formatMoneyIn(clientUnitCents(r.msrp_cents, discountPct, multiplier), r.currency, "Price upon Request")}</p>
-                    {r.lead_time && <p className="mt-0.5 font-body text-xs text-muted-foreground">Lead time {r.lead_time}</p>}
+                    {r.approval_status === "approved" && <p className="mb-1 flex items-center gap-1 font-body text-[10px] uppercase tracking-[0.18em] text-primary"><Heart className="h-3 w-3 fill-current" /> <FrenchText text={" Approved"} /></p>}
+                     <p className="font-body text-sm text-foreground">{r.price_from && frenchCopy("From ")}{formatMoneyIn(clientUnitCents(r.msrp_cents, discountPct, multiplier), r.currency, "Price upon Request")}</p>
+                    {r.lead_time && <p className="mt-0.5 font-body text-xs text-muted-foreground"><FrenchText text={"Lead time "} />{r.lead_time}</p>}
                   </div>
                 </div>
               </article>

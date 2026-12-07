@@ -1,3 +1,6 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { toDiscountFraction } from "@/lib/tradePricing";
 import { felixThreadActivity, felixActivityTimestamp, type FelixThreadActivity } from "@/lib/felixThreadActivity";
 import { shouldOfferArchitecturalIntake } from "@/lib/felixLayoutHandoff";
@@ -787,6 +790,8 @@ export function AIConcierge({
   /** Embedded only: open a brand-new thread instead of restoring the last one. */
   startFresh?: boolean;
 } = {}) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   // Per-tab keys: the embedded workspace namespaces its tab state by project so
   // it never shares drafts/transcripts with the floating Felix or another project.
   const ssKey = (k: string) => (embedded ? `${k}:ws:${projectId || "none"}` : k);
@@ -831,7 +836,9 @@ export function AIConcierge({
     try { sessionStorage.removeItem("concierge:dismissed"); } catch { /* ignore */ }
   }, []);
   const [tone, setTone] = useState<Tone>(() => loadTone());
+  const { language: workspaceLanguage } = usePublicLanguage();
   const [lang, setLang] = useState<Lang>(() => loadLang());
+  useEffect(() => { if (workspaceLanguage === "fr") { setLang("fr"); saveLang("fr"); } else if (workspaceLanguage === "en" && lang === "fr") { setLang("en"); saveLang("en"); } }, [workspaceLanguage]);
   const [name, setName] = useState<string>(() => loadName());
   const { tierLabel, discountLabel } = useTradeDiscount();
   const greetingMeta = {
@@ -936,7 +943,7 @@ export function AIConcierge({
       }
     } catch {}
     return [
-      { kind: "msg", role: "assistant", content: surface === "public" ? (initialGreeting || PUBLIC_GREETING) : greetingForContext(stageFromPath(pathname), pathname, loadTone(), loadLang(), greetingMeta) },
+      { kind: "msg", role: "assistant", content: surface === "public" ? (frenchCopy(initialGreeting || PUBLIC_GREETING)) : greetingForContext(stageFromPath(pathname), pathname, loadTone(), loadLang(), greetingMeta) },
     ];
   });
   /** Thread the in-memory transcript belongs to (null = unknown/foreign). */
@@ -1098,7 +1105,7 @@ export function AIConcierge({
   const stage: Stage = effectiveOnboardingGate.completed ? requestedStage : "Discover";
   const currentGreeting = useCallback((targetLang: Lang = lang) => (
     surface === "public"
-      ? (initialGreeting || PUBLIC_GREETING)
+      ? (frenchCopy(initialGreeting || PUBLIC_GREETING))
       : greetingForContext(stage, contextualPath, tone, targetLang, greetingMeta)
   ), [surface, initialGreeting, stage, contextualPath, tone, lang, greetingMeta]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -1683,10 +1690,10 @@ export function AIConcierge({
         studio: currentStudio ? { name: currentStudio.name, display_name: currentStudio.display_name, logo_url: currentStudio.logo_url, primary_brand_font: currentStudio.primary_brand_font, default_project_markup_percentage: currentStudio.default_project_markup_percentage } : null,
       });
       await renderSpecSchedulePdf(ds);
-      toast.success("Specification Schedule ready");
+      toast.success(frenchCopy("Specification Schedule ready"));
     } catch (err) {
       console.error("[concierge] spec schedule export failed", err);
-      toast.error("Couldn't compile the Specification Schedule — please try again.");
+      toast.error(frenchCopy("Couldn't compile the Specification Schedule — please try again."));
     } finally {
       setExportingSchedule(false);
     }
@@ -1706,7 +1713,7 @@ export function AIConcierge({
   const saveChainRef = useRef<Promise<void>>(Promise.resolve());
 
   const buildInitialTimeline = useCallback((): TimelineItem[] => [
-    { kind: "msg", role: "assistant", content: surface === "public" ? (initialGreeting || PUBLIC_GREETING) : greetingForContext(stageFromPath(pathname), pathname, loadTone(), loadLang(), greetingMeta) },
+    { kind: "msg", role: "assistant", content: surface === "public" ? (frenchCopy(initialGreeting || PUBLIC_GREETING)) : greetingForContext(stageFromPath(pathname), pathname, loadTone(), loadLang(), greetingMeta) },
   ], [surface, initialGreeting, pathname, greetingMeta]);
 
   const deriveThreadTitle = useCallback((items: TimelineItem[]): string => {
@@ -1915,7 +1922,7 @@ export function AIConcierge({
             if (activeThreadKey) try { localStorage.setItem(activeThreadKey, forked.id); } catch {}
             setHydratedThreadId(forked.id);
             setThreads((prev) => [forked as ConciergeThread, ...prev]);
-            toast.info("This curation was open in another tab — your latest turns were saved as a separate curation.");
+            toast.info(frenchCopy("This curation was open in another tab — your latest turns were saved as a separate curation."));
           }
           return;
         }
@@ -2472,7 +2479,7 @@ export function AIConcierge({
     }
     const { data, error } = await query.maybeSingle();
     if (error || !data?.id) {
-      toast.error("I couldn't find a quote to open.");
+      toast.error(frenchCopy("I couldn't find a quote to open."));
       return false;
     }
     navigate(`/trade/quotes?quote=${data.id}`);
@@ -2885,7 +2892,7 @@ export function AIConcierge({
     // member. Block the stream client-side too so the UI never fires a request
     // that will 401.
     if (!user) {
-      toast.error("Access restricted", {
+      toast.error(frenchCopy("Access restricted"), {
         description: "The Concierge is available to Maison Affluency members only.",
       });
       setTimeline((prev) => [
@@ -3768,7 +3775,7 @@ export function AIConcierge({
 
         onReconnect: (ev) => {
           armStall();
-          toast.message("Reconnecting to the concierge…", {
+          toast.message(frenchCopy("Reconnecting to the concierge…"), {
             description: `Connection ${ev.reason === "stream_truncated" ? "dropped" : "hiccup"} — retrying (${ev.attempt}/${ev.maxAttempts}).`,
             duration: Math.max(1500, ev.delayMs),
           });
@@ -3876,7 +3883,7 @@ export function AIConcierge({
           turnFailed = true;
           clearStallTimer();
           if (msg === "UNAUTHORIZED") {
-            toast.error("Access restricted", {
+            toast.error(frenchCopy("Access restricted"), {
               description: "The Concierge is available to Maison Affluency members only.",
             });
             setTimeline((prev) => [
@@ -3905,7 +3912,7 @@ export function AIConcierge({
             const payload = msg.slice("CORS_LIKELY:".length);
             const [headersPart] = payload.split("|");
             const suspects = headersPart.split(",").filter(Boolean);
-            toast.error("Connection blocked by browser (CORS)", {
+            toast.error(frenchCopy("Connection blocked by browser (CORS)"), {
               description: suspects.length
                 ? `The request was rejected before it reached the concierge. Likely cause: header "${suspects[0]}"${suspects.length > 1 ? ` (or one of: ${suspects.slice(1).join(", ")})` : ""} isn't in the edge function's Access-Control-Allow-Headers list.`
                 : "The browser blocked the request before it reached the concierge.",
@@ -4177,11 +4184,11 @@ export function AIConcierge({
     return false;
   }, [timeline]);
   const composerPlaceholder = cityKnown
-    ? (lang === "zh" ? "描述您的项目或需求…"
+    ? (lang === "fr" ? "Décrivez votre projet ou votre cahier des charges…" : lang === "zh" ? "描述您的项目或需求…"
       : lang === "th" ? "อธิบายโครงการหรือบรีฟของคุณ…"
       : lang === "id" ? "Jelaskan proyek atau brief Anda…"
       : "Describe your project or brief…")
-    : (lang === "zh" ? "输入您的项目所在城市…"
+    : (lang === "fr" ? "Indiquez la ville de votre projet…" : lang === "zh" ? "输入您的项目所在城市…"
       : lang === "th" ? "พิมพ์เมืองของโปรเจกต์ของคุณ…"
       : lang === "id" ? "Ketik kota proyek Anda…"
       : "Type your project city…");
@@ -4260,7 +4267,8 @@ export function AIConcierge({
         <button
           onClick={() => { clearDismissed(); setOpen(true); }}
           className="sr-only"
-          aria-label="Open AI Concierge"
+          data-concierge-open
+          aria-label={frenchCopy("Open AI Concierge")}
         />
       )}
 
@@ -4270,8 +4278,8 @@ export function AIConcierge({
           onClick={() => setDockCollapsed(true)}
           style={{ right: DOCK_W }}
           className="fixed top-1/2 -translate-y-1/2 -translate-x-1/2 z-[10000] flex h-16 w-7 items-center justify-center rounded-l-lg border border-r-0 border-border bg-background shadow-md hover:bg-muted transition-colors print:hidden"
-          aria-label={`Collapse ${name} panel`}
-          title={`Collapse ${name}`}
+          aria-label={frenchTemplate("Collapse __MA_VALUE_0__ panel", [name])}
+          title={frenchTemplate("Collapse __MA_VALUE_0__", [name])}
         >
           <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
@@ -4282,8 +4290,8 @@ export function AIConcierge({
         <button
           onClick={() => { setDockCollapsed(false); setMinimized(false); }}
           className="fixed right-0 top-1/2 -translate-y-1/2 z-[10000] flex flex-col items-center gap-2 rounded-l-lg border border-r-0 border-border bg-background px-1.5 py-4 shadow-lg hover:bg-muted transition-colors print:hidden"
-          aria-label={`Open ${name} panel`}
-          title={`Open ${name}`}
+          aria-label={frenchTemplate("Open __MA_VALUE_0__ panel", [name])}
+          title={frenchTemplate("Open __MA_VALUE_0__", [name])}
         >
           <ChevronLeft className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="font-display text-[9px] uppercase tracking-[0.2em] text-muted-foreground [writing-mode:vertical-rl]">
@@ -4359,7 +4367,7 @@ export function AIConcierge({
                 ? "bg-jade text-cream border-jade [&_.text-muted-foreground]:text-cream/70 [&_.text-accent]:text-cream [&_button:hover]:bg-cream/10 [&_button:hover]:text-cream"
                 : "border-border"
             )}
-            title={dockedMode ? "Double-click to collapse" : "Drag to move · double-click to collapse"}
+            title={dockedMode ? frenchCopy("Double-click to collapse") : frenchCopy("Drag to move · double-click to collapse")}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -4426,8 +4434,8 @@ export function AIConcierge({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setThreadsOpen(true)}
                   className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                  aria-label="Past conversations"
-                  title="Past conversations"
+                  aria-label={frenchCopy("Past conversations")}
+                  title={frenchCopy("Past conversations")}
                 >
                   <MessagesSquare className="h-3.5 w-3.5" />
                 </button>
@@ -4440,10 +4448,10 @@ export function AIConcierge({
                     setNameMenuOpen((v) => !v);
                   }}
                   className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                  aria-label="Rename your concierge"
+                  aria-label={frenchCopy("Rename your concierge")}
                   aria-haspopup="dialog"
                   aria-expanded={nameMenuOpen}
-                  title={`Name: ${name}`}
+                  title={frenchTemplate("Name: __MA_VALUE_0__", [name])}
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -4517,10 +4525,10 @@ export function AIConcierge({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setToneMenuOpen((v) => !v)}
                   className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                  aria-label="Choose concierge tone"
+                  aria-label={frenchCopy("Choose concierge tone")}
                   aria-haspopup="menu"
                   aria-expanded={toneMenuOpen}
-                  title={`Tone: ${TONES.find((t) => t.id === tone)?.label ?? tone}`}
+                  title={frenchTemplate("Tone: __MA_VALUE_0__", [TONES.find((t) => t.id === tone)?.label ?? tone])}
                 >
                   <Palette className="h-3.5 w-3.5" />
                 </button>
@@ -4579,7 +4587,7 @@ export function AIConcierge({
                     : "border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 )}
                 aria-pressed={lang === "zh"}
-                title="Toggle Mandarin (QA)"
+                title={frenchCopy("Toggle Mandarin (QA)")}
               >
                 🇨🇳 中文
               </button>}
@@ -4588,7 +4596,7 @@ export function AIConcierge({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setCnViewingOpen(true)}
                   className="text-[11px] px-2 py-1 rounded-md border border-accent/60 text-accent bg-accent/5 hover:bg-accent/10 transition-colors font-body whitespace-nowrap"
-                  title="Book Singapore District 9 viewing"
+                  title={frenchCopy("Book Singapore District 9 viewing")}
                 >
                   预约鉴赏
                 </button>
@@ -4598,10 +4606,10 @@ export function AIConcierge({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setLangMenuOpen((v) => !v)}
                   className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                  aria-label="Choose concierge language"
+                  aria-label={frenchCopy("Choose concierge language")}
                   aria-haspopup="menu"
                   aria-expanded={langMenuOpen}
-                  title={`Language: ${LANGUAGES.find((l) => l.id === lang)?.native ?? lang}`}
+                  title={frenchTemplate("Language: __MA_VALUE_0__", [LANGUAGES.find((l) => l.id === lang)?.native ?? lang])}
                 >
                   <Languages className="h-3.5 w-3.5" />
                 </button>
@@ -4648,8 +4656,8 @@ export function AIConcierge({
                   "transition-colors p-1 rounded-md hover:bg-muted",
                   factsEditorOpen ? "text-accent" : "text-muted-foreground hover:text-foreground",
                 )}
-                aria-label="Review project details"
-                title={`Review project details ${name} has picked up`}
+                aria-label={frenchCopy("Review project details")}
+                title={frenchTemplate("Review project details __MA_VALUE_0__ has picked up", [name])}
               >
                 <ListChecks className="h-3.5 w-3.5" />
               </button>
@@ -4697,8 +4705,8 @@ export function AIConcierge({
                   }
                 }}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label="Download conversation"
-                title="Download conversation for audit"
+                aria-label={frenchCopy("Download conversation")}
+                title={frenchCopy("Download conversation for audit")}
               >
                 <Download className="h-3.5 w-3.5" />
               </button>
@@ -4781,8 +4789,8 @@ export function AIConcierge({
                   }
                 }}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label="Download conversation as PDF"
-                title="Download audit PDF"
+                aria-label={frenchCopy("Download conversation as PDF")}
+                title={frenchCopy("Download audit PDF")}
               >
                 <FileDown className="h-3.5 w-3.5" />
               </button>
@@ -4797,8 +4805,8 @@ export function AIConcierge({
                   setTimeline([{ kind: "msg", role: "assistant", content: currentGreeting(lang) }]);
                 }}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label="Start a new conversation"
-                title="Start a new conversation"
+                aria-label={frenchCopy("Start a new conversation")}
+                title={frenchCopy("Start a new conversation")}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -4812,8 +4820,8 @@ export function AIConcierge({
                   });
                 }}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label={expanded ? "Shrink" : "Expand"}
-                title={expanded ? "Shrink" : "Expand"}
+                aria-label={expanded ? frenchCopy("Shrink") : frenchCopy("Expand")}
+                title={expanded ? frenchCopy("Shrink") : frenchCopy("Expand")}
               >
                 {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
               </button>
@@ -4827,8 +4835,8 @@ export function AIConcierge({
                   });
                 }}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label={fullscreen ? "Exit full screen" : "Full screen"}
-                title={fullscreen ? "Exit full screen" : "Full screen"}
+                aria-label={fullscreen ? frenchCopy("Exit full screen") : frenchCopy("Full screen")}
+                title={fullscreen ? frenchCopy("Exit full screen") : frenchCopy("Full screen")}
               >
                 {fullscreen ? <Shrink className="h-3.5 w-3.5" /> : <Expand className="h-3.5 w-3.5" />}
               </button>
@@ -4836,8 +4844,8 @@ export function AIConcierge({
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => (dockedMode ? setDockCollapsed(true) : setMinimized((m) => !m))}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label={minimized ? "Expand" : "Collapse"}
-                title={minimized ? "Expand" : "Collapse"}
+                aria-label={minimized ? frenchCopy("Expand") : frenchCopy("Collapse")}
+                title={minimized ? frenchCopy("Expand") : frenchCopy("Collapse")}
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -4858,7 +4866,7 @@ export function AIConcierge({
                   window.dispatchEvent(new CustomEvent("ma:welcome-dismissed"));
                 }}
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                aria-label="Close"
+                aria-label={frenchCopy("Close")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -4873,15 +4881,14 @@ export function AIConcierge({
                 onPointerDown={(e) => e.stopPropagation()}
               >
                 <p className={cn("font-body text-[10px] uppercase tracking-[0.14em]", modalMode ? "text-cream/70" : "text-muted-foreground")}>
-                  Project details {name} is working from — correct anything and save
-                </p>
+                  <FrenchText text={"Project details "} />{name} <FrenchText text={" is working from — correct anything and save"} /></p>
                 {([
                   { key: "projectProfile" as const, label: "Project profile", placeholder: "e.g. Good Class Bungalow, Sentosa" },
                   { key: "zone" as const, label: "Zone", placeholder: "e.g. Living room" },
                   { key: "budget" as const, label: "Budget", placeholder: "e.g. SGD 250k or open budget" },
                 ]).map(({ key, label, placeholder }) => (
                   <label key={key} className="block">
-                    <span className={cn("font-body text-[10px] uppercase tracking-[0.1em]", modalMode ? "text-cream/60" : "text-muted-foreground")}>{label}</span>
+                    <span className={cn("font-body text-[10px] uppercase tracking-[0.1em]", modalMode ? "text-cream/60" : "text-muted-foreground")}>{frenchCopy(label)}</span>
                     <input
                       value={factDrafts[key]}
                       onChange={(e) => setFactDrafts((d) => ({ ...d, [key]: e.target.value }))}
@@ -4898,14 +4905,12 @@ export function AIConcierge({
                     onClick={saveFactsEditor}
                     className="rounded-md bg-accent px-3 py-1.5 font-body text-[11px] font-medium text-accent-foreground hover:opacity-90 transition-opacity"
                   >
-                    Save corrections
-                  </button>
+                    <FrenchText text={"Save corrections"} /></button>
                   <button
                     onClick={resetFactsEditor}
                     className={cn("rounded-md border px-3 py-1.5 font-body text-[11px] transition-colors", modalMode ? "border-cream/25 text-cream/80 hover:bg-cream/10" : "border-border text-muted-foreground hover:bg-muted")}
                   >
-                    Reset to detected
-                  </button>
+                    <FrenchText text={"Reset to detected"} /></button>
                 </div>
               </div>
             )}
@@ -4915,13 +4920,13 @@ export function AIConcierge({
                   "flex items-center gap-2 pl-6 font-body text-[10px] tracking-wide",
                   modalMode ? "text-cream/80" : "text-muted-foreground",
                 )}
-                title={`Ticket ${handoffTicket.id} · ${handoffTicket.summary}`}
+                title={frenchTemplate("Ticket __MA_VALUE_0__ · __MA_VALUE_1__", [handoffTicket.id, handoffTicket.summary])}
               >
                 <span className={cn(
                   "inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono uppercase tracking-[0.08em]",
                   modalMode ? "border-cream/25 bg-cream/10 text-cream" : "border-border bg-muted/60 text-foreground",
                 )}>
-                  Ticket #{handoffTicket.id}
+                  <FrenchText text={"Ticket #"} />{handoffTicket.id}
                 </span>
                 <span className="truncate">{handoffTicket.summary}</span>
               </div>
@@ -4930,9 +4935,9 @@ export function AIConcierge({
               <div
                 className="w-full overflow-hidden pl-6 pr-1"
                 role="list"
-                aria-label={`${name} workflow progress`}
+                aria-label={frenchTemplate("__MA_VALUE_0__ workflow progress", [name])}
               >
-                <div className="flex w-full items-center" title={`Current workflow stage: ${pipelineSteps[pipelineActiveStep - 1]}`}>
+                <div className="flex w-full items-center" title={frenchTemplate("Current workflow stage: __MA_VALUE_0__", [pipelineSteps[pipelineActiveStep - 1]])}>
                   {pipelineSteps.map((label, index) => {
                     const step = index + 1;
                     const active = step === pipelineActiveStep;
@@ -4964,7 +4969,7 @@ export function AIConcierge({
                         >
                           {complete && <Check className="h-2.5 w-2.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
                           <span className="tabular-nums">{String(step).padStart(2, "0")}</span>
-                          <span>{label}</span>
+                          <span>{frenchCopy(label)}</span>
                           {active && (
                             <span
                               className={cn(
@@ -4992,10 +4997,9 @@ export function AIConcierge({
             return (
               <div className="shrink-0 border-b border-border px-4 py-2 flex items-center gap-2 min-w-0 animate-[fade-in_700ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
                 <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground shrink-0">
-                  Active Context
-                </span>
+                  <FrenchText text={"Active Context"} /></span>
                 <span className="font-body text-[11px] text-foreground truncate">
-                  {ctx || "New architectural brief"}
+                  {ctx || frenchCopy("New architectural brief")}
                 </span>
               </div>
             );
@@ -5160,7 +5164,7 @@ export function AIConcierge({
                                 let projectId: string | null = null;
                                 try { projectId = sessionStorage.getItem("trade:lastProjectFilter"); } catch { /* ignore */ }
                                 if (!projectId) {
-                                  toast.error("Select an active project first to save this palette.");
+                                  toast.error(frenchCopy("Select an active project first to save this palette."));
                                   return;
                                 }
                                 const { error } = await supabase
@@ -5168,7 +5172,7 @@ export function AIConcierge({
                                   .update({ style, tags })
                                   .eq("id", projectId);
                                 if (error) {
-                                  toast.error("Couldn't save palette to project.");
+                                  toast.error(frenchCopy("Couldn't save palette to project."));
                                   return;
                                 }
                                 setSavedPaletteTags(tags);
@@ -5177,7 +5181,7 @@ export function AIConcierge({
                                   next.add(i);
                                   return next;
                                 });
-                                toast.success("Palette saved to Project Log");
+                                toast.success(frenchCopy("Palette saved to Project Log"));
                               })();
                               return;
                             }
@@ -5294,8 +5298,7 @@ export function AIConcierge({
                                       aria-live="polite"
                                     >
                                       <Check className="h-3 w-3" strokeWidth={2.5} />
-                                      Saved to Project Log
-                                    </span>
+                                      <FrenchText text={"Saved to Project Log"} /></span>
                                   );
                                 }
                                 return (
@@ -5305,7 +5308,7 @@ export function AIConcierge({
                                     onClick={() => dispatchCta(label)}
                                     className="inline-flex items-center whitespace-nowrap rounded-full border border-border/80 bg-background/80 px-3 py-1.5 font-body text-[11px] sm:text-xs leading-none text-foreground hover:bg-muted hover:border-foreground/30 transition-colors"
                                   >
-                                    [ {label} ]
+                                    [ {frenchCopy(label)} ]
                                   </button>
                                 );
                               })}
@@ -5336,9 +5339,9 @@ export function AIConcierge({
                             "flex flex-wrap items-center gap-1.5 text-[10px] font-body uppercase tracking-[0.14em] text-muted-foreground",
                             expanded ? "max-w-[92%]" : "max-w-[88%]",
                           )}
-                          title="Hard-constraint pre-filter applied to the Maison Affluency Curation for this turn"
+                          title={frenchCopy("Hard-constraint pre-filter applied to the Maison Affluency Curation for this turn")}
                         >
-                          <span className="text-muted-foreground/70">Filtered by:</span>
+                          <span className="text-muted-foreground/70"><FrenchText text={"Filtered by:"} /></span>
                           {item.appliedConstraints.colors.map((c) => (
                             <span key={`c-${c}`} className="inline-flex items-center rounded-full border border-border/80 bg-background/60 px-2 py-0.5">
                               <span className="mr-1">◆</span>{c}
@@ -5414,8 +5417,8 @@ export function AIConcierge({
                             <span className="text-base leading-none mt-0.5">◈</span>
                             <div className="text-xs font-body text-foreground/85 leading-relaxed">
                               {ac?.empty
-                                ? "These are the closest matches — not exact. Refine any axis to steer the edit."
-                                : "Want to steer the edit? Refine any axis of the detected brief."}
+                                ? frenchCopy("These are the closest matches — not exact. Refine any axis to steer the edit.")
+                                : frenchCopy("Want to steer the edit? Refine any axis of the detected brief.")}
                             </div>
                           </div>
                           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -5425,8 +5428,7 @@ export function AIConcierge({
                               onClick={() => prefill()}
                               className="rounded-full border border-foreground/70 bg-foreground text-background hover:opacity-90 px-3 py-1 text-[11px] font-body disabled:opacity-40"
                             >
-                              Refine my constraints
-                            </button>
+                              <FrenchText text={"Refine my constraints"} /></button>
                             {axes.map((a) => (
                               <button
                                 key={`refine-${a.key}`}
@@ -5434,7 +5436,7 @@ export function AIConcierge({
                                 disabled={streaming}
                                 onClick={() => prefill(a.key)}
                                 className="rounded-full border border-border bg-background hover:bg-accent/10 hover:border-accent/40 px-3 py-1 text-[11px] font-body text-foreground disabled:opacity-40"
-                                title={detected[a.key].length ? `Currently: ${detected[a.key].join(", ")}` : `Add a ${a.label.toLowerCase()} constraint`}
+                                title={detected[a.key].length ? frenchTemplate("Currently: __MA_VALUE_0__", [detected[a.key].join(", ")]) : frenchTemplate("Add a __MA_VALUE_0__ constraint", [a.label.toLowerCase()])}
                               >
                                 {a.label}
                                 {detected[a.key].length > 0 && (
@@ -5493,7 +5495,7 @@ export function AIConcierge({
                       onSelect={(option) => {
                         if (item.selected != null || streaming) return;
                         if (!layoutProjectId) {
-                          toast.error("Choose or create your project above the layouts before generating its schedule and quote.");
+                          toast.error(frenchCopy("Choose or create your project above the layouts before generating its schedule and quote."));
                           return;
                         }
                         setTimeline((prev) =>
@@ -5553,8 +5555,7 @@ export function AIConcierge({
                         className="rounded-full border border-foreground bg-foreground px-4 py-1.5 text-[13px] text-background shadow-sm inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-40"
                       >
                         <Sparkles className="h-3 w-3" />
-                        Continue
-                      </button>
+                        <FrenchText text={"Continue"} /></button>
                       {(() => {
                         const sess = getConciergeSession();
                         const brief = sess?.briefText?.trim();
@@ -5604,10 +5605,9 @@ export function AIConcierge({
                               send(resumeText, { displayText: "Resuming where we left off." });
                             }}
                             className="rounded-full border border-accent/50 bg-accent/10 px-4 py-1.5 text-[13px] text-foreground inline-flex items-center gap-1.5 hover:bg-accent/20 disabled:opacity-40"
-                            title="Continue from the last saved brief without repeating earlier questions"
+                            title={frenchCopy("Continue from the last saved brief without repeating earlier questions")}
                           >
-                            Resume brief
-                          </button>
+                            <FrenchText text={"Resume brief"} /></button>
                         );
                       })()}
                       <button
@@ -5615,8 +5615,7 @@ export function AIConcierge({
                         onClick={() => setTimeline((prev) => prev.filter((_, idx) => idx !== i))}
                         className="rounded-full border border-border bg-background px-3 py-1 font-body text-xs text-foreground hover:bg-accent/10 hover:border-accent/40"
                       >
-                        Dismiss
-                      </button>
+                        <FrenchText text={"Dismiss"} /></button>
                     </div>
                   </div>
                 );
@@ -5643,7 +5642,7 @@ export function AIConcierge({
                         const { data: sess } = await supabase.auth.getSession();
                         const token = sess.session?.access_token;
                         if (!token) {
-                          toast.error("Please sign in to request a human concierge.");
+                          toast.error(frenchCopy("Please sign in to request a human concierge."));
                           return;
                         }
                         const resp = await fetch(
@@ -5659,7 +5658,7 @@ export function AIConcierge({
                           },
                         );
                         if (!resp.ok) throw new Error(`Error ${resp.status}`);
-                        toast.success("A concierge has been notified — they'll be in touch shortly.");
+                        toast.success(frenchCopy("A concierge has been notified — they'll be in touch shortly."));
                         setTimeline((prev) => {
                           const copy = prev.slice();
                           const t = copy[i];
@@ -5667,7 +5666,7 @@ export function AIConcierge({
                           return copy;
                         });
                       } catch (e) {
-                        toast.error("Could not reach the concierge — please try again.");
+                        toast.error(frenchCopy("Could not reach the concierge — please try again."));
                       }
                     }}
                   />
@@ -5822,9 +5821,9 @@ export function AIConcierge({
                     onDismiss={() => resolveAt("dismissed")}
                   />
                   {isLastQuoteCard && totals.length > 0 && (
-                    <div data-trade-sensitive className="border-t border-border px-3 py-2 font-body text-xs space-y-1" aria-label={`${name} quote total`} aria-live="polite">
-                      {totals.map((total) => <div key={total.currency} className="flex justify-between gap-3"><span className="text-muted-foreground">{total.incomplete ? "Priced subtotal" : "Quote total"}{totals.length > 1 ? ` (${total.currency})` : ""}</span><span className="text-foreground tabular-nums">{formatFelixMoney(total.cents, total.currency)}</span></div>)}
-                      {(totals.some((total) => total.incomplete) || quoteCards.some((entry) => entry.kind === "proactive_tearsheet" && !entry.data.priceCurrency)) && <p className="text-muted-foreground text-[10px]">Additional pieces: Price upon Request</p>}
+                    <div data-trade-sensitive className="border-t border-border px-3 py-2 font-body text-xs space-y-1" aria-label={frenchTemplate("__MA_VALUE_0__ quote total", [name])} aria-live="polite">
+                      {totals.map((total) => <div key={total.currency} className="flex justify-between gap-3"><span className="text-muted-foreground">{total.incomplete ? frenchCopy("Priced subtotal") : frenchCopy("Quote total")}{totals.length > 1 ? ` (${total.currency})` : ""}</span><span className="text-foreground tabular-nums">{formatFelixMoney(total.cents, total.currency)}</span></div>)}
+                      {(totals.some((total) => total.incomplete) || quoteCards.some((entry) => entry.kind === "proactive_tearsheet" && !entry.data.priceCurrency)) && <p className="text-muted-foreground text-[10px]"><FrenchText text={"Additional pieces: Price upon Request"} /></p>}
                     </div>
                   )}
                   {isLastQuoteCard && <FelixQuoteDownload cards={quoteCards.flatMap((entry) => entry.kind === "proactive_tearsheet" ? [entry.data] : [])} studioName={currentStudio?.display_name || currentStudio?.name} locale={currentStudio?.pdf_locale} />}
@@ -5866,7 +5865,7 @@ export function AIConcierge({
                     />
                     {item.resolved && (
                       <div className="mt-1 px-1 text-[11px] text-muted-foreground italic">
-                        {item.resolved === "downloaded" ? `PDF requested — ${name} is preparing it.` : `Sent — ${name} will confirm delivery.`}
+                        {item.resolved === "downloaded" ? frenchTemplate("PDF requested — __MA_VALUE_0__ is preparing it.", [name]) : frenchTemplate("Sent — __MA_VALUE_0__ will confirm delivery.", [name])}
                       </div>
                     )}
                   </div>
@@ -5893,8 +5892,7 @@ export function AIConcierge({
                     >
                       <DotCircleLoader size="sm" className="text-muted-foreground" />
                       <span className="italic text-muted-foreground">
-                        Compiling {item.projectName} trade specifications…
-                      </span>
+                        <FrenchText text={"Compiling "} />{item.projectName} <FrenchText text={" trade specifications…"} /></span>
                     </div>
                   );
                 }
@@ -5910,16 +5908,16 @@ export function AIConcierge({
                     )}
                   >
                     <div className="px-4 py-3 border-b border-border/60">
-                      <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Project</div>
+                      <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Project"} /></div>
                       <div className="font-display text-base text-foreground leading-tight mt-0.5">{item.projectName}</div>
                       {item.concept && (
                         <div className="text-xs text-muted-foreground mt-1">
-                          <span className="uppercase tracking-[0.14em] text-[10px]">Concept</span> · {item.concept}
+                          <span className="uppercase tracking-[0.14em] text-[10px]"><FrenchText text={"Concept"} /></span> · {item.concept}
                         </div>
                       )}
                     </div>
                     <div className="px-4 py-3 space-y-3">
-                      <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Sourcing Allocation</div>
+                      <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><FrenchText text={"Sourcing Allocation"} /></div>
                       {groupOrder.filter((g) => grouped[g]?.length).map((g) => (
                         <div key={g} className="space-y-1">
                           <div className="text-[11px] font-medium text-foreground/80 uppercase tracking-wide">{g}</div>
@@ -5934,12 +5932,12 @@ export function AIConcierge({
                     </div>
                     {item.logistics && item.logistics.length > 0 && (
                       <div className="px-4 py-3 border-t border-border/60 space-y-1.5">
-                        <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-1">Logistics &amp; Delivery</div>
+                        <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-1"><FrenchText text={"Logistics & Delivery"} /></div>
                         {item.logistics.map((l, idx) => (
                           <div key={idx} className="flex items-baseline justify-between gap-3 text-sm">
                             <span className="text-foreground/90 leading-snug">{l.label}</span>
                             <span className="tabular-nums text-foreground shrink-0">
-                              {l.amount === "included" ? <em className="not-italic text-muted-foreground">Included</em> : fmt(l.amount)}
+                              {l.amount === "included" ? <em className="not-italic text-muted-foreground"><FrenchText text={"Included"} /></em> : fmt(l.amount)}
                             </span>
                           </div>
                         ))}
@@ -5947,7 +5945,7 @@ export function AIConcierge({
                     )}
                     {typeof item.totalCents === "number" && (
                       <div className="px-4 py-3 border-t border-border/60 flex items-baseline justify-between gap-3 bg-muted/30">
-                        <span className="font-display text-sm uppercase tracking-[0.14em] text-foreground">Estimated Total Specification</span>
+                        <span className="font-display text-sm uppercase tracking-[0.14em] text-foreground"><FrenchText text={"Estimated Total Specification"} /></span>
                         <span className="font-display text-lg tabular-nums text-foreground">{fmt(item.totalCents / 100)}</span>
                       </div>
                     )}
@@ -5964,8 +5962,7 @@ export function AIConcierge({
                         }}
                         className="inline-flex items-center whitespace-nowrap rounded-full bg-foreground text-background px-3.5 py-1.5 font-body text-xs hover:bg-foreground/90 transition-colors disabled:opacity-60"
                       >
-                        [ Download Official PDF Tear Sheet ]
-                      </button>
+                        <FrenchText text={"[ Download Official PDF Tear Sheet ]"} /></button>
                       <button
                         type="button"
                         disabled={item.resolved === "sent"}
@@ -5978,11 +5975,10 @@ export function AIConcierge({
                         }}
                         className="inline-flex items-center whitespace-nowrap rounded-full bg-foreground text-background px-3.5 py-1.5 font-body text-xs hover:bg-foreground/90 transition-colors disabled:opacity-60"
                       >
-                        [ Send to Client for Approval ]
-                      </button>
+                        <FrenchText text={"[ Send to Client for Approval ]"} /></button>
                       {item.resolved && (
                         <span className="text-[11px] text-muted-foreground italic ml-1">
-                          {item.resolved === "downloaded" ? `PDF requested — ${name} is preparing it.` : `Sent — ${name} will confirm delivery.`}
+                          {item.resolved === "downloaded" ? frenchTemplate("PDF requested — __MA_VALUE_0__ is preparing it.", [name]) : frenchTemplate("Sent — __MA_VALUE_0__ will confirm delivery.", [name])}
                         </span>
                       )}
                     </div>
@@ -6043,8 +6039,7 @@ export function AIConcierge({
                           onClick={backToGrid}
                           className="inline-flex items-center whitespace-nowrap rounded-full border border-border bg-background px-3.5 py-1.5 font-body text-xs uppercase tracking-[0.14em] text-foreground hover:bg-muted transition-colors"
                         >
-                          [ Back to Grid ]
-                        </button>
+                          <FrenchText text={"[ Back to Grid ]"} /></button>
                       </div>
                     )}
                     <TearsheetProposalCard
@@ -6084,8 +6079,7 @@ export function AIConcierge({
               && (
               <div className="flex flex-col items-center gap-3 py-2">
                 <span className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                  Begin with a question
-                </span>
+                  <FrenchText text={"Begin with a question"} /></span>
                 <div className="flex flex-wrap justify-center gap-2 max-w-[26rem]">
                   {PUBLIC_CONCIERGE_STARTERS.map((starter) => (
                     <button
@@ -6094,7 +6088,7 @@ export function AIConcierge({
                       onClick={() => void send(starter)}
                       className="rounded-full border border-border bg-background px-3.5 py-1.5 font-body text-xs text-foreground transition-colors hover:bg-accent/10 hover:border-accent/40"
                     >
-                      {starter}
+                      {frenchCopy(starter)}
                     </button>
                   ))}
                 </div>
@@ -6107,7 +6101,7 @@ export function AIConcierge({
               <div className="flex justify-start">
                 <div role="status" aria-live="polite" className="bg-muted rounded-md px-3.5 py-2.5 flex items-center gap-2 text-muted-foreground">
                   <Loader2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" />
-                  <span className="font-body text-xs">Working on your question…</span>
+                  <span className="font-body text-xs"><FrenchText text={"Working on your question…"} /></span>
                 </div>
               </div>
             )}
@@ -6137,10 +6131,10 @@ export function AIConcierge({
                     ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-accent" />
                     : <FileDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                   <span className={cn("truncate", exportingSchedule && "font-display italic")}>
-                    {exportingSchedule ? "Compiling Specification Schedule…" : `Export Specification Schedule · ${schedulePicks.length} ${schedulePicks.length === 1 ? "piece" : "pieces"}`}
+                    {exportingSchedule ? frenchCopy("Compiling Specification Schedule…") : frenchTemplate("Export Specification Schedule · __MA_VALUE_0__ __MA_VALUE_1__", [schedulePicks.length, schedulePicks.length === 1 ? frenchCopy("piece") : frenchCopy("pieces")])}
                   </span>
                 </span>
-                {!exportingSchedule && <span aria-hidden className="shrink-0 text-muted-foreground">PDF</span>}
+                {!exportingSchedule && <span aria-hidden className="shrink-0 text-muted-foreground"><FrenchText text={"PDF"} /></span>}
               </button>
             )}
             {projectLink && (
@@ -6159,7 +6153,7 @@ export function AIConcierge({
                 }}
                 className="mb-2 flex w-full items-center justify-between gap-2 rounded-sm border border-accent/50 bg-accent/10 px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-accent/20"
               >
-                <span className="min-w-0 truncate">Continue curating for <span className="font-medium">{projectLink.name}</span> in Trade Concierge</span>
+                <span className="min-w-0 truncate"><FrenchText text={"Continue curating for "} /><span className="font-medium">{projectLink.name}</span> <FrenchText text={" in Trade Concierge"} /></span>
                 <span aria-hidden className="shrink-0 text-muted-foreground">→</span>
               </button>
             )}
@@ -6175,20 +6169,20 @@ export function AIConcierge({
                     } catch { /* ignore */ }
                   }}
                   className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-1.5 py-0.5 font-mono hover:bg-muted transition-colors"
-                  title="Copy request_id — paste into server logs to trace this run"
-                  aria-label={`Copy request id ${lastRequestId}`}
+                  title={frenchCopy("Copy request_id — paste into server logs to trace this run")}
+                  aria-label={frenchTemplate("Copy request id __MA_VALUE_0__", [lastRequestId])}
                 >
-                  <span className="opacity-70">id</span>
+                  <span className="opacity-70"><FrenchText text={"id"} /></span>
                   <span className="tabular-nums">{lastRequestId.slice(0, 8)}</span>
                   {reqIdCopied ? <Check className="h-2.5 w-2.5 text-emerald-600" /> : <Copy className="h-2.5 w-2.5" />}
                 </button>
                 {lastInspectorCount > 0 && (
                   <span
                     className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-1.5 py-0.5"
-                    title={`Inspector Agent ran ${lastInspectorCount} time${lastInspectorCount === 1 ? "" : "s"} this turn`}
+                    title={frenchTemplate("Inspector Agent ran __MA_VALUE_0__ time__MA_VALUE_1__ this turn", [lastInspectorCount, lastInspectorCount === 1 ? "" : "s"])}
                   >
                     <ShieldCheck className="h-2.5 w-2.5" />
-                    inspector×{lastInspectorCount}
+                    <FrenchText text={"inspector×"} />{lastInspectorCount}
                   </span>
                 )}
               </div>
@@ -6227,15 +6221,14 @@ export function AIConcierge({
                       <span className="font-body max-w-[140px] truncate text-foreground">{a.name}</span>
                       {a.role === "moodboard" && (
                         <span className="font-body text-[9px] uppercase tracking-[0.1em] text-accent">
-                          Mood board · Block 3
-                        </span>
+                          <FrenchText text={"Mood board · Block 3"} /></span>
                       )}
                     </div>
                     <button
                       type="button"
                       onClick={() => removeAttachment(a.id)}
                       className="rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-foreground/10"
-                      aria-label={`Remove ${a.name}`}
+                      aria-label={frenchTemplate("Remove __MA_VALUE_0__", [a.name])}
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -6303,8 +6296,7 @@ export function AIConcierge({
                 <div className="mb-2 rounded-xl border border-accent/40 bg-muted/30 p-3 max-h-[45vh] overflow-y-auto">
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-body text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                      Brief preview
-                    </span>
+                      <FrenchText text={"Brief preview"} /></span>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
@@ -6316,8 +6308,8 @@ export function AIConcierge({
                           } catch { /* ignore */ }
                         }}
                         className="rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-foreground/10"
-                        title="Copy formatted brief"
-                        aria-label="Copy formatted brief"
+                        title={frenchCopy("Copy formatted brief")}
+                        aria-label={frenchCopy("Copy formatted brief")}
                       >
                         {previewCopied ? (
                           <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -6329,7 +6321,7 @@ export function AIConcierge({
                         type="button"
                         onClick={() => setShowBriefPreview(false)}
                         className="rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-foreground/10"
-                        aria-label="Close preview"
+                        aria-label={frenchCopy("Close preview")}
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -6371,7 +6363,7 @@ export function AIConcierge({
                   {attachments.length > 0 && (
                     <div className="mt-3 pt-2 border-t border-border/60">
                       <div className="font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground mb-1">
-                        Attachments ({attachments.length})
+                        <FrenchText text={"Attachments ("} />{attachments.length})
                       </div>
                       <ul className="font-body text-[11px] text-muted-foreground space-y-0.5">
                         {attachments.map((a) => (
@@ -6393,11 +6385,10 @@ export function AIConcierge({
                 onClick={() => moodInputRef.current?.click()}
                 disabled={streaming || attachments.length >= MAX_ATTACHMENTS}
                 className="h-11 w-full justify-center rounded-none border-border/70 bg-background/60 px-4 font-body text-xs uppercase tracking-wider hover:bg-muted/40"
-                aria-label="Upload mood board"
-                title="Upload a mood board image to Block 3"
+                aria-label={frenchCopy("Upload mood board")}
+                title={frenchCopy("Upload a mood board image to Block 3")}
                >
-                Upload Moodboard
-              </Button>
+                <FrenchText text={"Upload Moodboard"} /></Button>
               <Button
                 type="button"
                 variant="outline"
@@ -6406,22 +6397,20 @@ export function AIConcierge({
                 }}
                 disabled={streaming}
                  className="h-11 w-full justify-center rounded-none border-border/70 bg-background/60 px-4 font-body text-xs uppercase tracking-wider hover:bg-muted/40"
-                aria-label="Request custom quote"
-                title="Open the Architectural Brief Builder for a custom quote"
+                aria-label={frenchCopy("Request custom quote")}
+                title={frenchCopy("Open the Architectural Brief Builder for a custom quote")}
               >
-                Request Custom Quote
-              </Button>
+                <FrenchText text={"Request Custom Quote"} /></Button>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => send("What are the current lead times for your pieces?")}
                  disabled={streaming}
                 className="h-11 w-full justify-center rounded-none border-border/70 bg-background/60 px-4 font-body text-xs uppercase tracking-wider hover:bg-muted/40"
-                aria-label="Check lead times"
-                title={`Ask ${name} about current lead times`}
+                aria-label={frenchCopy("Check lead times")}
+                title={frenchTemplate("Ask __MA_VALUE_0__ about current lead times", [name])}
               >
-                Check Lead Times
-              </Button>
+                <FrenchText text={"Check Lead Times"} /></Button>
             </div>
 
 
@@ -6454,25 +6443,24 @@ export function AIConcierge({
                   }`}
                   title={
                     briefValidation.valid
-                      ? "Structured brief ready — press Send"
-                      : `Required fields missing: ${briefValidation.missing.join(", ")}`
+                      ? frenchCopy("Structured brief ready — press Send")
+                      : frenchTemplate("Required fields missing: __MA_VALUE_0__", [briefValidation.missing.join(", ")])
                   }
                 >
                   <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground">
                     <span className={`h-1.5 w-1.5 rounded-full ${briefValidation.valid ? "bg-accent" : "bg-amber-500 animate-pulse"}`} />
-                    Brief Builder Open
-                  </span>
+                    <FrenchText text={"Brief Builder Open"} /></span>
                   <span className="truncate flex-1">
                     {briefValidation.valid
-                      ? "Structured brief ready · press Send"
-                      : `Required: ${briefValidation.missing.join(", ")}`}
+                      ? frenchCopy("Structured brief ready · press Send")
+                      : frenchTemplate("Required: __MA_VALUE_0__", [briefValidation.missing.join(", ")])}
                   </span>
                   <button
                     type="button"
                     onClick={closeBriefBuilder}
                     className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    aria-label="Close Brief Builder"
-                    title="Close Brief Builder"
+                    aria-label={frenchCopy("Close Brief Builder")}
+                    title={frenchCopy("Close Brief Builder")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -6495,8 +6483,8 @@ export function AIConcierge({
                   onClick={() => fileInputRef.current?.click()}
                   disabled={streaming || attachments.length >= MAX_ATTACHMENTS}
                   className="h-11 w-11 sm:h-8 sm:w-8 shrink-0 rounded-full p-2.5 sm:p-2 text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
-                  aria-label="Attach room plan, image or PDF"
-                  title="Attach a room plan, photo or PDF"
+                  aria-label={frenchCopy("Attach room plan, image or PDF")}
+                  title={frenchCopy("Attach a room plan, photo or PDF")}
                 >
                   <Paperclip className="h-4 w-4" />
                 </button>
@@ -6505,8 +6493,8 @@ export function AIConcierge({
                   onClick={() => moodInputRef.current?.click()}
                   disabled={streaming || attachments.length >= MAX_ATTACHMENTS}
                   className="h-11 w-11 sm:h-8 sm:w-8 shrink-0 rounded-full p-2.5 sm:p-2 text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
-                  aria-label="Attach mood board images to Block 3"
-                  title="Attach mood board (images bound to Block 3)"
+                  aria-label={frenchCopy("Attach mood board images to Block 3")}
+                  title={frenchCopy("Attach mood board (images bound to Block 3)")}
                 >
                   <Palette className="h-4 w-4" />
                 </button>
@@ -6518,8 +6506,8 @@ export function AIConcierge({
                     }}
                     disabled={streaming}
                     className="h-11 w-11 sm:h-8 sm:w-8 shrink-0 rounded-full p-2.5 sm:p-2 text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
-                    aria-label="Open Architectural Brief Builder"
-                    title="Open Architectural Brief Builder"
+                    aria-label={frenchCopy("Open Architectural Brief Builder")}
+                    title={frenchCopy("Open Architectural Brief Builder")}
                   >
                     <LayoutList className="h-4 w-4" />
                   </button>
@@ -6533,9 +6521,9 @@ export function AIConcierge({
                       ? "bg-accent/10 text-accent"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
-                  aria-label={showBriefPreview ? "Hide brief preview" : "Preview brief"}
+                  aria-label={showBriefPreview ? frenchCopy("Hide brief preview") : frenchCopy("Preview brief")}
                   aria-pressed={showBriefPreview}
-                  title={showBriefPreview ? "Hide brief preview" : "Preview formatted brief before sending"}
+                  title={showBriefPreview ? frenchCopy("Hide brief preview") : frenchCopy("Preview formatted brief before sending")}
                 >
                   <Eye className="h-4 w-4" />
                 </button>
@@ -6556,13 +6544,13 @@ export function AIConcierge({
                     briefSubmitting
                   }
                   className="ml-auto h-11 w-11 sm:h-9 sm:w-9 shrink-0 rounded-full bg-foreground text-background p-3 sm:p-2.5 disabled:opacity-40 hover:opacity-90 transition-opacity"
-                  aria-label={briefBuilderOpen ? "Submit brief" : "Send"}
+                  aria-label={briefBuilderOpen ? frenchCopy("Submit brief") : frenchCopy("Send")}
                   title={
                     briefBuilderOpen && briefValidation.valid
-                      ? "Submit brief"
+                      ? frenchCopy("Submit brief")
                       : briefBuilderOpen && !briefValidation.valid
-                        ? "Complete required brief fields before sending"
-                        : "Send"
+                        ? frenchCopy("Complete required brief fields before sending")
+                        : frenchCopy("Send")
                   }
                 >
                   <Send className="h-4 w-4" />
@@ -6674,7 +6662,7 @@ export function AIConcierge({
                     <button
                       type="button"
                       onClick={() => setNextStepPanel(null)}
-                      aria-label="Close"
+                      aria-label={frenchCopy("Close")}
                       className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                     >
                       <X className="h-4 w-4" />
@@ -6710,14 +6698,13 @@ export function AIConcierge({
                       onClick={() => setNextStepPanel(null)}
                       className="rounded-full border border-border/80 bg-background px-3.5 py-1.5 font-body text-xs text-foreground hover:bg-muted transition-colors"
                     >
-                      Cancel
-                    </button>
+                      <FrenchText text={"Cancel"} /></button>
                     <button
                       type="button"
                       onClick={submit}
                       className="rounded-full bg-foreground text-background px-3.5 py-1.5 font-body text-xs hover:bg-foreground/90 transition-colors"
                     >
-                      Send to {name}
+                      <FrenchText text={"Send to "} />{name}
                     </button>
                   </div>
                 </div>
@@ -6758,25 +6745,23 @@ export function AIConcierge({
       />
       <Sheet open={threadsOpen} onOpenChange={setThreadsOpen}>
         <SheetContent side="left" className="w-[320px] sm:w-[360px] p-0 flex flex-col z-[10020]" aria-describedby={undefined}>
-          <div className="sr-only"><h2>Past conversations</h2></div>
+          <div className="sr-only"><h2><FrenchText text={"Past conversations"} /></h2></div>
           <div className="px-4 py-3 border-b border-border flex items-center justify-between shrink-0">
-            <div className="font-display text-[11px] uppercase tracking-[0.15em] text-muted-foreground">Conversations</div>
+            <div className="font-display text-[11px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Conversations"} /></div>
             <button
               type="button"
               onClick={async () => { await createNewThread(); setThreadsOpen(false); }}
               className="inline-flex items-center gap-1.5 rounded-md bg-foreground text-background px-2.5 py-1 font-body text-[11px] hover:opacity-90"
-              aria-label="Start a new conversation"
+              aria-label={frenchCopy("Start a new conversation")}
             >
               <Plus className="h-3.5 w-3.5" />
-              New
-            </button>
+              <FrenchText text={"New"} /></button>
           </div>
           <div className="flex-1 overflow-y-auto">
             <FelixQuoteSave onRestore={(cards) => { setTimeline(previous => [...previous.filter(entry => !(entry.kind === "proactive_tearsheet" && !entry.resolved)), ...cards.map(data => ({ kind: "proactive_tearsheet" as const, data }))]); setThreadsOpen(false); setOpen(true); setMinimized(false); }} />
             {threads.length === 0 && (
               <div className="p-4 font-body text-xs text-muted-foreground">
-                No past conversations yet.
-              </div>
+                <FrenchText text={"No past conversations yet."} /></div>
             )}
             <ul className="flex flex-col">
               {threads.map((t) => {
@@ -6792,21 +6777,21 @@ export function AIConcierge({
                       onClick={() => selectThread(t.id)}
                       className="flex-1 min-w-0 h-auto p-0 flex-col items-start whitespace-normal text-left hover:bg-transparent"
                     >
-                      <div className="font-body text-[13px] text-foreground truncate max-w-full">{t.title || "New conversation"}</div>
+                      <div className="font-body text-[13px] text-foreground truncate max-w-full">{t.title || frenchCopy("New conversation")}</div>
                       <div className="font-body text-[11px] font-normal text-muted-foreground mt-0.5">
-                        Last active: {when ? <time dateTime={t.last_active_at}>{when}</time> : "Not recorded"}
+                        <FrenchText text={"Last active: "} />{when ? <time dateTime={t.last_active_at}>{when}</time> : frenchCopy("Not recorded")}
                       </div>
                       {activity && <div className="font-body text-[11px] font-normal text-muted-foreground mt-1 leading-relaxed">
-                        {activity.userMessages} user {activity.userMessages === 1 ? "message" : "messages"} · {activity.felixMessages} Felix {activity.felixMessages === 1 ? "message" : "messages"}
-                        <span className="block">Felix includes automatic messages{activity.savedCards > 0 ? ` · ${activity.savedCards} saved ${activity.savedCards === 1 ? "card" : "cards"}` : ""}</span>
+                        {activity.userMessages} <FrenchText text={" user "} />{activity.userMessages === 1 ? frenchCopy("message") : frenchCopy("messages")} · {activity.felixMessages} <FrenchText text={" Felix "} />{activity.felixMessages === 1 ? frenchCopy("message") : frenchCopy("messages")}
+                        <span className="block"><FrenchText text={"Felix includes automatic messages"} />{activity.savedCards > 0 ? frenchTemplate(" · __MA_VALUE_0__ saved __MA_VALUE_1__", [activity.savedCards, activity.savedCards === 1 ? frenchCopy("card") : frenchCopy("cards")]) : ""}</span>
                       </div>}
                     </Button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); if (confirm("Delete this conversation?")) void deleteThread(t.id); }}
                       className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive p-1 rounded-md transition-all"
-                      aria-label="Delete conversation"
-                      title="Delete conversation"
+                      aria-label={frenchCopy("Delete conversation")}
+                      title={frenchCopy("Delete conversation")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

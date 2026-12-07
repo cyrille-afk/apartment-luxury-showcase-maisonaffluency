@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -61,7 +62,7 @@ export function RegionalCurationBanner() {
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="h-4 w-4 text-muted-foreground" />
         <h2 className="font-body text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
-          Exclusive Regional Curation · {regionTier}
+          <FrenchText text={"Exclusive Regional Curation · "} />{regionTier}
         </h2>
       </div>
 
@@ -113,7 +114,7 @@ export function RegionalCurationBanner() {
                   to="/trade/designers"
                   className="inline-flex items-center gap-1.5 font-body text-xs uppercase tracking-[0.18em] mt-5 hover:opacity-70 transition-opacity"
                 >
-                  Explore the curation <ArrowRight className="h-3.5 w-3.5" />
+                  <FrenchText text={"Explore the curation "} /><ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </article>

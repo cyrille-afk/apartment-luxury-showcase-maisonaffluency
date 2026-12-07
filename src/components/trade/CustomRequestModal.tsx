@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Custom / bespoke product request modal — opened from any TradeProductPage.
  * Captures dimension changes, COM/COL fabric (free-text), finish notes,
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export default function CustomRequestModal({ open, onClose, product }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -42,11 +44,11 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      toast({ title: "Please sign in", description: "Trade login required to submit custom requests.", variant: "destructive" });
+      toast({ title: frenchCopy("Please sign in"), description: frenchCopy("Trade login required to submit custom requests."), variant: "destructive" });
       return;
     }
     if (!dimensionChanges && !finishNotes && !comColFabric && !notes) {
-      toast({ title: "Add at least one detail", description: "Describe the customisation you need.", variant: "destructive" });
+      toast({ title: frenchCopy("Add at least one detail"), description: frenchCopy("Describe the customisation you need."), variant: "destructive" });
       return;
     }
     setSubmitting(true);
@@ -67,7 +69,7 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
     } as any).select("id").single();
     if (error) {
       setSubmitting(false);
-      toast({ title: "Submission failed", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Submission failed"), description: error.message, variant: "destructive" });
       return;
     }
     const { data: notification, error: notificationError } = await supabase.functions.invoke("notify-sample-request", {
@@ -89,11 +91,10 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
             <div className="flex items-center gap-2 mb-1.5">
               <Wand2 className="h-4 w-4 text-foreground" />
               <span className="font-body text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
-                Bespoke Request
-              </span>
+                <FrenchText text={"Bespoke Request"} /></span>
             </div>
             <h2 className="font-display text-xl md:text-2xl text-foreground tracking-wide">
-              Customise {product.product_name}
+              <FrenchText text={"Customise "} />{product.product_name}
             </h2>
             {product.brand_name && (
               <p className="font-body text-xs text-muted-foreground mt-1">{product.brand_name}</p>
@@ -109,23 +110,20 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
             <div className="w-12 h-12 rounded-full bg-emerald-500/15 mx-auto flex items-center justify-center mb-4">
               <Check className="h-6 w-6 text-emerald-600" />
             </div>
-            <h3 className="font-display text-lg text-foreground tracking-wide mb-2">Request received</h3>
+            <h3 className="font-display text-lg text-foreground tracking-wide mb-2"><FrenchText text={"Request received"} /></h3>
             <p className="font-body text-sm text-muted-foreground max-w-md mx-auto">
-              Our concierge will respond within one business day with feasibility, lead time and pricing for your customisation.
-            </p>
+              <FrenchText text={"Our concierge will respond within one business day with feasibility, lead time and pricing for your customisation."} /></p>
             <div className="flex items-center justify-center gap-3 mt-6">
               <button
                 onClick={() => navigate("/trade/custom-requests")}
                 className="px-4 py-2 border border-border rounded-md font-body text-xs uppercase tracking-[0.12em] hover:bg-muted transition-colors"
               >
-                View all requests
-              </button>
+                <FrenchText text={"View all requests"} /></button>
               <button
                 onClick={onClose}
                 className="px-4 py-2 bg-foreground text-background rounded-md font-body text-xs uppercase tracking-[0.12em] hover:bg-foreground/90 transition-colors"
               >
-                Done
-              </button>
+                <FrenchText text={"Done"} /></button>
             </div>
           </div>
         ) : (
@@ -136,7 +134,7 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
                 onChange={(e) => setDimensionChanges(e.target.value)}
                 rows={2}
                 className="w-full px-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:border-foreground/50 outline-hidden resize-y"
-                placeholder="Describe the dimension or proportion changes you need…"
+                placeholder={frenchCopy("Describe the dimension or proportion changes you need…")}
               />
             </Field>
 
@@ -146,7 +144,7 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
                 onChange={(e) => setFinishNotes(e.target.value)}
                 rows={2}
                 className="w-full px-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:border-foreground/50 outline-hidden resize-y"
-                placeholder="Describe finish or material substitutions…"
+                placeholder={frenchCopy("Describe finish or material substitutions…")}
               />
             </Field>
 
@@ -157,7 +155,7 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
                   value={comColFabric}
                   onChange={(e) => setComColFabric(e.target.value)}
                   className="w-full px-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:border-foreground/50 outline-hidden"
-                  placeholder="e.g. Dedar Karakorum 014"
+                  placeholder={frenchCopy("e.g. Dedar Karakorum 014")}
                 />
               </Field>
               <Field label="COM yardage (m)">
@@ -210,7 +208,7 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
                 className="w-full px-3 py-2 border border-border rounded-md bg-background font-body text-sm focus:border-foreground/50 outline-hidden resize-y"
-                placeholder="Project context, deadlines, anything else our concierge should know…"
+                placeholder={frenchCopy("Project context, deadlines, anything else our concierge should know…")}
               />
             </Field>
 
@@ -220,16 +218,14 @@ export default function CustomRequestModal({ open, onClose, product }: Props) {
                 onClick={onClose}
                 className="px-4 py-2 font-body text-xs uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
               >
-                Cancel
-              </button>
+                <FrenchText text={"Cancel"} /></button>
               <button
                 type="submit"
                 disabled={submitting}
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background rounded-md font-body text-xs uppercase tracking-[0.12em] hover:bg-foreground/90 transition-colors disabled:opacity-50"
               >
                 {submitting ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Wand2 className="h-3.5 w-3.5" />}
-                Submit Request
-              </button>
+                <FrenchText text={"Submit Request"} /></button>
             </div>
           </form>
         )}

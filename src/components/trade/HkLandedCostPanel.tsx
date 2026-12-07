@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Hong Kong Landed Cost Panel (DAP, HKD)
  * --------------------------------------
@@ -72,6 +74,8 @@ export const HkLandedCostPanel = ({
   shipmentOrigins = null,
   extrasQuoteCents = 0,
 }: Props) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const useOverride = !!overrideShipping;
   const resolvedInitialMode: HkMode = initialMode ?? "sea_lcl";
   const resolvedInitialCbm = initialCbm ?? DEFAULT_HKD_LANDED_CBM;
@@ -122,7 +126,7 @@ export const HkLandedCostPanel = ({
           <Truck className="w-3.5 h-3.5 text-muted-foreground" />
           <span className="font-display text-xs uppercase tracking-wider text-foreground/80">{title}</span>
           {ratesReady && totalHkd > 0 && (
-            <span className="font-body text-xs text-muted-foreground">· {fmtHkd(totalHkd)} all-in</span>
+            <span className="font-body text-xs text-muted-foreground">· {fmtHkd(totalHkd)} <FrenchText text={" all-in"} /></span>
           )}
         </div>
         {expanded ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
@@ -134,7 +138,7 @@ export const HkLandedCostPanel = ({
           {!useOverride && (
             <div className="grid grid-cols-3 gap-2">
               <label className="block">
-                <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">CBM</span>
+                <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"CBM"} /></span>
                 <input
                   type="number" min={0.1} step={0.1} value={cbm}
                   onChange={(e) => {
@@ -149,7 +153,7 @@ export const HkLandedCostPanel = ({
               </label>
               <label className="block">
                 <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Weight (kg){!kgEditedRef.current && <span className="ml-1 normal-case tracking-normal text-muted-foreground/60">· auto</span>}
+                  <FrenchText text={"Weight (kg)"} />{!kgEditedRef.current && <span className="ml-1 normal-case tracking-normal text-muted-foreground/60"><FrenchText text={"· auto"} /></span>}
                 </span>
                 <input
                   type="number" min={0} step={10} value={kg}
@@ -163,7 +167,7 @@ export const HkLandedCostPanel = ({
                 />
               </label>
               <label className="block">
-                <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Mode</span>
+                <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Mode"} /></span>
                 <select
                   value={mode}
                   onChange={(e) => {
@@ -175,34 +179,29 @@ export const HkLandedCostPanel = ({
                   }}
                   className="mt-0.5 w-full bg-background border border-border rounded px-2 py-1 font-body text-xs"
                 >
-                  <option value="sea_lcl">Sea LCL · standard</option>
-                  <option value="air">Air freight · express</option>
+                  <option value="sea_lcl"><FrenchText text={"Sea LCL · standard"} /></option>
+                  <option value="air"><FrenchText text={"Air freight · express"} /></option>
                 </select>
               </label>
             </div>
           )}
           {useOverride && (
             <p className="font-body text-[10px] text-muted-foreground leading-relaxed">
-              Freight is summed from the per-line packing
-              {overrideShipping?.shipmentCount ? ` (${overrideShipping.shipmentCount} shipment${overrideShipping.shipmentCount > 1 ? "s" : ""})` : ""}
+              <FrenchText text={"Freight is summed from the per-line packing"} />{overrideShipping?.shipmentCount ? frenchTemplate(" (__MA_VALUE_0__ shipment__MA_VALUE_1__)", [overrideShipping.shipmentCount, overrideShipping.shipmentCount > 1 ? "s" : ""]) : ""}
               {overrideShipping?.totalCbm ? ` — ${overrideShipping.totalCbm.toFixed(2)} m³` : ""}
-              {overrideShipping?.totalKg ? ` · ${Math.round(overrideShipping.totalKg)} kg` : ""}.
-              Edit a line's origin / CBM / kg in the items table to refine.
-            </p>
+              {overrideShipping?.totalKg ? frenchTemplate(" · __MA_VALUE_0__ kg", [Math.round(overrideShipping.totalKg)]) : ""}<FrenchText text={". Edit a line's origin / CBM / kg in the items table to refine."} /></p>
           )}
 
           {/* Breakdown */}
           {!ratesReady ? (
             <div className="flex items-center gap-2 text-muted-foreground font-body text-xs">
-              <DotCircleLoader size="sm" /> Loading FX rates…
-            </div>
+              <DotCircleLoader size="sm" /> <FrenchText text={" Loading FX rates…"} /></div>
           ) : loading ? (
             <div className="flex items-center gap-2 text-muted-foreground font-body text-xs">
-              <DotCircleLoader size="sm" /> Calculating…
-            </div>
+              <DotCircleLoader size="sm" /> <FrenchText text={" Calculating…"} /></div>
           ) : (!useOverride && !breakdown?.available) ? (
             <p className="font-body text-xs text-amber-700">
-              {breakdown?.reason || "No shipping rate available."}
+              {breakdown?.reason || frenchCopy("No shipping rate available.")}
             </p>
           ) : (
             <div className="space-y-2">
@@ -214,8 +213,8 @@ export const HkLandedCostPanel = ({
                 <div className="flex justify-between font-body text-[11px] uppercase tracking-wider text-foreground/70">
                   <span>
                     {useOverride
-                      ? `Freight — per-line aggregate${overrideShipping?.shipmentCount && overrideShipping.shipmentCount > 1 ? ` · ${overrideShipping.shipmentCount} shipments` : ""}`
-                      : `Freight — ${breakdown?.selected_carrier} · ${mode === "air" ? "Air" : "Sea LCL"}${breakdown?.transit_days_min ? ` (${breakdown.transit_days_min}–${breakdown.transit_days_max} days)` : ""}`}
+                      ? frenchTemplate("Freight — per-line aggregate__MA_VALUE_0__", [overrideShipping?.shipmentCount && overrideShipping.shipmentCount > 1 ? ` · ${overrideShipping.shipmentCount} shipments` : ""])
+                      : frenchTemplate("Freight — __MA_VALUE_0__ · __MA_VALUE_1____MA_VALUE_2__", [breakdown?.selected_carrier, mode === "air" ? frenchCopy("Air") : frenchCopy("Sea LCL"), breakdown?.transit_days_min ? ` (${breakdown.transit_days_min}–${breakdown.transit_days_max} days)` : ""])}
                   </span>
                   <span className="tabular-nums">
                     {fmtHkd(shippingHkd)}
@@ -230,15 +229,14 @@ export const HkLandedCostPanel = ({
                 {!useOverride && lastMileHkd > 0 && <Row label="· Last-mile delivery (Hong Kong)" value={fmtHkd(lastMileHkd)} indent />}
                 {useOverride && (
                   <p className="pl-2 font-body text-[10px] text-muted-foreground/80 leading-snug">
-                    Detailed cost components are shown per origin in the Shipments-by-origin recap above.
-                  </p>
+                    <FrenchText text={"Detailed cost components are shown per origin in the Shipments-by-origin recap above."} /></p>
                 )}
               </div>
 
 
               <div className="space-y-1 border-t border-border/40 pt-2">
                 <div className="flex justify-between font-body text-[11px] uppercase tracking-wider text-foreground/70">
-                  <span>HK Import Taxes (DAP)</span>
+                  <span><FrenchText text={"HK Import Taxes (DAP)"} /></span>
                 </div>
                 <Row label="· Import duty (Hong Kong free port — 0%)" value={fmtHkd(dutyHkd)} indent />
                 <Row label="· Sales tax / VAT (none in Hong Kong)" value={fmtHkd(vatHkd)} indent />
@@ -247,21 +245,20 @@ export const HkLandedCostPanel = ({
               {extrasQuoteCents > 0 && (
                 <div className="space-y-1 border-t border-border/40 pt-2">
                   <div className="flex justify-between font-body text-[11px] uppercase tracking-wider text-foreground/70">
-                    <span>Additional charges</span>
+                    <span><FrenchText text={"Additional charges"} /></span>
                     <span className="tabular-nums">
                       {fmtHkd(extrasHkdCents)}
                       <span className="ml-2 normal-case tracking-normal text-muted-foreground">≈ {fmtEur(extrasEurCents)}</span>
                     </span>
                   </div>
                   <p className="pl-2 font-body text-[10px] text-muted-foreground/80 leading-snug">
-                    Crating, hand-loading, or other manual fees added on the quote. Not subject to duty or VAT.
-                  </p>
+                    <FrenchText text={"Crating, hand-loading, or other manual fees added on the quote. Not subject to duty or VAT."} /></p>
                 </div>
               )}
 
 
               <div className="flex justify-between border-t-2 border-foreground/20 pt-2 mt-1 font-display text-sm uppercase tracking-wider text-foreground">
-                <span>DAP delivered Hong Kong — all in</span>
+                <span><FrenchText text={"DAP delivered Hong Kong — all in"} /></span>
                 <span className="font-medium tabular-nums">
                   {fmtHkd(totalHkd)}
                   <span className="ml-2 normal-case tracking-normal text-muted-foreground text-xs">≈ {fmtEur(totalEur)}</span>
@@ -272,38 +269,27 @@ export const HkLandedCostPanel = ({
                 <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-50/60 px-2.5 py-2 mt-2">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                   <p className="font-body text-[10px] leading-snug text-amber-900">
-                    <span className="font-medium">Live FX unavailable</span> — using fallback indicative rate.
-                    Treat the HKD figure as approximate; final invoice issued at the rate of the day.
-                  </p>
+                    <span className="font-medium"><FrenchText text={"Live FX unavailable"} /></span> <FrenchText text={" — using fallback indicative rate. Treat the HKD figure as approximate; final invoice issued at the rate of the day."} /></p>
                 </div>
               )}
 
               <div className="border-t border-border/40 pt-2 mt-2 space-y-1.5">
                 <p className="font-body text-[10px] text-muted-foreground/90 leading-relaxed">
-                  <span className="font-medium text-foreground/80">Indicative estimate.</span>{" "}
+                  <span className="font-medium text-foreground/80"><FrenchText text={"Indicative estimate."} /></span>{" "}
                   {useOverride
-                    ? `Freight is summed from per-line packing across ${overrideShipping?.shipmentCount ?? 1} shipment${(overrideShipping?.shipmentCount ?? 1) > 1 ? "s" : ""}${overrideShipping?.totalCbm ? ` (${overrideShipping.totalCbm.toFixed(2)} CBM` : ""}${overrideShipping?.totalKg ? ` · ${Math.round(overrideShipping.totalKg)} kg)` : (overrideShipping?.totalCbm ? ")" : "")} — actual crating`
-                    : `Freight is calculated on declared volume (${cbm} CBM) and weight (${kg} kg) — actual crating`}
-                  may vary on confirmation. Hong Kong is a free port — DAP terms cover origin handling,
-                  international freight, HK customs clearance and inland delivery. Building access /
-                  installation fees are receiver-side.
-                </p>
+                    ? frenchTemplate("Freight is summed from per-line packing across __MA_VALUE_0__ shipment__MA_VALUE_1____MA_VALUE_2____MA_VALUE_3__ — actual crating", [overrideShipping?.shipmentCount ?? 1, (overrideShipping?.shipmentCount ?? 1) > 1 ? "s" : "", overrideShipping?.totalCbm ? ` (${overrideShipping.totalCbm.toFixed(2)} CBM` : "", overrideShipping?.totalKg ? ` · ${Math.round(overrideShipping.totalKg)} kg)` : (overrideShipping?.totalCbm ? ")" : "")])
+                    : frenchTemplate("Freight is calculated on declared volume (__MA_VALUE_0__ CBM) and weight (__MA_VALUE_1__ kg) — actual crating", [cbm, kg])}
+                  <FrenchText text={"may vary on confirmation. Hong Kong is a free port — DAP terms cover origin handling, international freight, HK customs clearance and inland delivery. Building access / installation fees are receiver-side."} /></p>
                 <p className="font-body text-[10px] text-muted-foreground/90 leading-relaxed">
-                  <span className="font-medium text-foreground/80">FX:</span>{" "}
-                  EUR→HKD @ {fxEurHkd?.toFixed(4)} including a +{(FX_BUFFER * 100).toFixed(0)}% buffer to
-                  cushion currency movement between quote and invoice. Final HKD invoice issued on order
-                  confirmation at the rate of the day; the buffer protects the quoted figure for ~30 days.
-                </p>
+                  <span className="font-medium text-foreground/80"><FrenchText text={"FX:"} /></span>{" "}
+                  <FrenchText text={"EUR→HKD @ "} />{fxEurHkd?.toFixed(4)} <FrenchText text={" including a +"} />{(FX_BUFFER * 100).toFixed(0)}<FrenchText text={"% buffer to cushion currency movement between quote and invoice. Final HKD invoice issued on order confirmation at the rate of the day; the buffer protects the quoted figure for ~30 days."} /></p>
                 <p className="font-body text-[10px] text-muted-foreground/70 leading-relaxed italic">
-                  Quote remains in {quoteCurrency} as the working currency. This panel is a courtesy
-                  landed-cost view for the Hong Kong end-client.
-                </p>
+                  <FrenchText text={"Quote remains in "} />{quoteCurrency} <FrenchText text={" as the working currency. This panel is a courtesy landed-cost view for the Hong Kong end-client."} /></p>
               </div>
 
               <div className="pt-2">
                 <p className="font-body text-[10px] text-muted-foreground/80 italic leading-snug">
-                  This Hong Kong DAP breakdown is appended automatically as a dedicated page to the main Quote PDF — no separate download needed.
-                </p>
+                  <FrenchText text={"This Hong Kong DAP breakdown is appended automatically as a dedicated page to the main Quote PDF — no separate download needed."} /></p>
               </div>
             </div>
           )}

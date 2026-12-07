@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Smartphone, Share, Plus, MoreVertical, Loader2, Check, Copy, RefreshCw } from "lucide-react";
@@ -21,6 +22,7 @@ interface MobileHandoffDialogProps {
  * an already-authenticated session, landing on the exact page they were on.
  */
 export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabel }: MobileHandoffDialogProps) {
+  const frenchCopy = useFrenchCopy();
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -77,11 +79,10 @@ export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabe
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Take it on the go</DialogTitle>
+          <DialogTitle className="font-display text-2xl"><FrenchText text={"Take it on the go"} /></DialogTitle>
           <DialogDescription className="font-body text-sm text-muted-foreground">
-            Scan with your phone to open{" "}
-            <span className="text-foreground">{targetLabel || "this page"}</span> with your session already signed in.
-          </DialogDescription>
+            <FrenchText text={"Scan with your phone to open"} />{" "}
+            <span className="text-foreground">{targetLabel || frenchCopy("this page")}</span> <FrenchText text={" with your session already signed in."} /></DialogDescription>
         </DialogHeader>
 
         <div className="grid md:grid-cols-[240px_1fr] gap-6 mt-2">
@@ -89,7 +90,7 @@ export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabe
           <div className="flex flex-col items-center gap-3">
             <div className="w-[240px] h-[240px] rounded-lg border border-border bg-white flex items-center justify-center overflow-hidden">
               {state === "ready" && dataUrl ? (
-                <img src={dataUrl} alt="Scan to open on phone" className="w-full h-full" />
+                <img src={dataUrl} alt={frenchCopy("Scan to open on phone")} className="w-full h-full" />
               ) : state === "error" ? (
                 <div className="text-center px-4">
                   <p className="font-body text-xs text-destructive mb-3">{error}</p>
@@ -97,8 +98,7 @@ export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabe
                     onClick={mint}
                     className="inline-flex items-center gap-1.5 text-xs font-body text-foreground hover:underline"
                   >
-                    <RefreshCw className="h-3 w-3" /> Try again
-                  </button>
+                    <RefreshCw className="h-3 w-3" /> <FrenchText text={" Try again"} /></button>
                 </div>
               ) : (
                 <Loader2 className="h-6 w-6 text-muted-foreground animate-spin" />
@@ -106,8 +106,7 @@ export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabe
               <canvas ref={canvasRef} className="hidden" />
             </div>
             <p className="font-body text-[11px] text-muted-foreground text-center leading-snug">
-              Signed link · expires in 60 minutes. Anyone with the code can sign in as you — keep it private.
-            </p>
+              <FrenchText text={"Signed link · expires in 60 minutes. Anyone with the code can sign in as you — keep it private."} /></p>
             {state === "ready" && url && (
               <div className="flex items-center gap-2">
                 <button
@@ -115,15 +114,14 @@ export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabe
                   className="inline-flex items-center gap-1.5 text-[11px] font-body text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                  {copied ? "Copied" : "Copy link"}
+                  {copied ? frenchCopy("Copied") : frenchCopy("Copy link")}
                 </button>
                 <span className="text-muted-foreground/40">·</span>
                 <button
                   onClick={mint}
                   className="inline-flex items-center gap-1.5 text-[11px] font-body text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  <RefreshCw className="h-3 w-3" /> New code
-                </button>
+                  <RefreshCw className="h-3 w-3" /> <FrenchText text={" New code"} /></button>
               </div>
             )}
           </div>
@@ -132,27 +130,24 @@ export function MobileHandoffDialog({ open, onOpenChange, redirectTo, targetLabe
           <div className="space-y-5">
             <section>
               <h3 className="font-display text-sm text-foreground flex items-center gap-2 mb-2">
-                <Smartphone className="h-3.5 w-3.5" /> iPhone &amp; iPad (Safari)
-              </h3>
+                <Smartphone className="h-3.5 w-3.5" /> <FrenchText text={" iPhone & iPad (Safari)"} /></h3>
               <ol className="space-y-1.5 font-body text-xs text-foreground/80">
-                <li className="flex gap-2"><span className="text-accent">1.</span><span>Scan the QR with Camera — tap the banner to open in Safari.</span></li>
-                <li className="flex gap-2"><span className="text-accent">2.</span><span className="flex items-center gap-1 flex-wrap">Tap <Share className="inline h-3 w-3" /> <strong>Share</strong> at the bottom.</span></li>
-                <li className="flex gap-2"><span className="text-accent">3.</span><span>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li>
+                <li className="flex gap-2"><span className="text-accent">1.</span><span><FrenchText text={"Scan the QR with Camera — tap the banner to open in Safari."} /></span></li>
+                <li className="flex gap-2"><span className="text-accent">2.</span><span className="flex items-center gap-1 flex-wrap"><FrenchText text={"Tap "} /><Share className="inline h-3 w-3" /> <strong><FrenchText text={"Share"} /></strong> <FrenchText text={" at the bottom."} /></span></li>
+                <li className="flex gap-2"><span className="text-accent">3.</span><span><FrenchText text={"Choose "} /><strong><FrenchText text={"Add to Home Screen"} /></strong><FrenchText text={", then "} /><strong><FrenchText text={"Add"} /></strong>.</span></li>
               </ol>
             </section>
             <section>
               <h3 className="font-display text-sm text-foreground flex items-center gap-2 mb-2">
-                <Smartphone className="h-3.5 w-3.5" /> Android (Chrome)
-              </h3>
+                <Smartphone className="h-3.5 w-3.5" /> <FrenchText text={" Android (Chrome)"} /></h3>
               <ol className="space-y-1.5 font-body text-xs text-foreground/80">
-                <li className="flex gap-2"><span className="text-accent">1.</span><span>Scan with the Camera app or Google Lens.</span></li>
-                <li className="flex gap-2"><span className="text-accent">2.</span><span className="flex items-center gap-1 flex-wrap">Open the <MoreVertical className="inline h-3 w-3" /> menu.</span></li>
-                <li className="flex gap-2"><span className="text-accent">3.</span><span className="flex items-center gap-1 flex-wrap">Tap <Plus className="inline h-3 w-3" /> <strong>Add to Home screen</strong> or <em>Install app</em>.</span></li>
+                <li className="flex gap-2"><span className="text-accent">1.</span><span><FrenchText text={"Scan with the Camera app or Google Lens."} /></span></li>
+                <li className="flex gap-2"><span className="text-accent">2.</span><span className="flex items-center gap-1 flex-wrap"><FrenchText text={"Open the "} /><MoreVertical className="inline h-3 w-3" /> <FrenchText text={" menu."} /></span></li>
+                <li className="flex gap-2"><span className="text-accent">3.</span><span className="flex items-center gap-1 flex-wrap"><FrenchText text={"Tap "} /><Plus className="inline h-3 w-3" /> <strong><FrenchText text={"Add to Home screen"} /></strong> <FrenchText text={" or "} /><em><FrenchText text={"Install app"} /></em>.</span></li>
               </ol>
             </section>
             <p className="font-body text-[11px] text-muted-foreground border-t border-border pt-3">
-              Once installed, launching from the icon opens Maison Affluency fullscreen — perfect for on-site client presentations.
-            </p>
+              <FrenchText text={"Once installed, launching from the icon opens Maison Affluency fullscreen — perfect for on-site client presentations."} /></p>
           </div>
         </div>
       </DialogContent>

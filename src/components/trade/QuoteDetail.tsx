@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -343,6 +345,7 @@ const resolveQuoteLineImageFromPick = (item: QuoteItemWithProduct, pick: any): s
 };
 
 const QuotePdfPreviewPages = ({ blobUrl }: { blobUrl: string | null }) => {
+  const frenchCopy = useFrenchCopy();
   const hostRef = useRef<HTMLDivElement>(null);
   const renderTokenRef = useRef(0);
   const [rendering, setRendering] = useState(false);
@@ -427,13 +430,12 @@ const QuotePdfPreviewPages = ({ blobUrl }: { blobUrl: string | null }) => {
       {(!blobUrl || rendering) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
           <DotCircleLoader size="sm" />
-          <p className="font-body text-xs">{blobUrl ? "Rendering pages…" : "Generating PDF…"}</p>
+          <p className="font-body text-xs">{blobUrl ? frenchCopy("Rendering pages…") : frenchCopy("Generating PDF…")}</p>
         </div>
       )}
       {renderError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center font-body text-xs text-muted-foreground">
-          Preview could not render here. Use Download to open the PDF.
-        </div>
+          <FrenchText text={"Preview could not render here. Use Download to open the PDF."} /></div>
       )}
       <div ref={hostRef} className="flex flex-col items-center gap-8 px-4 py-8" />
     </div>
@@ -441,6 +443,8 @@ const QuotePdfPreviewPages = ({ blobUrl }: { blobUrl: string | null }) => {
 };
 
 const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt, quoteNotes, onBack, onStatusChange }: QuoteDetailProps) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const procurement = useProcurementStatus(quoteId);
   const quoteStatus = procurement.data?.status ?? initialQuoteStatus;
   const { user, isAdmin, isSuperAdmin } = useAuth();
@@ -1196,8 +1200,8 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     // wrong prices into quotes.
     if (pendingNeedsVariant && pendingVariantIdx === null) {
       toast({
-        title: "Choose a size / finish first",
-        description: "This piece has multiple variants — pick one so the correct price and specs load.",
+        title: frenchCopy("Choose a size / finish first"),
+        description: frenchCopy("This piece has multiple variants — pick one so the correct price and specs load."),
         variant: "destructive",
       });
       return;
@@ -1252,7 +1256,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if (insertedRow?.id) await prefillLineShippingFromCatalog([insertedRow.id]);
       const picked = productOptions.find((p) => p.id === productId);
       toast({
-        title: "Added to quote",
+        title: frenchCopy("Added to quote"),
         description: picked ? `${picked.label} — ${picked.group}${variantRow ? ` · ${variantRow.label}` : ""}` : undefined,
       });
       setPendingProductId("");
@@ -1260,7 +1264,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       setReloadKey((k) => k + 1);
     } catch (err: any) {
       toast({
-        title: "Couldn't add product",
+        title: frenchCopy("Couldn't add product"),
         description: err?.message ?? "Please try again.",
         variant: "destructive",
       });
@@ -1413,7 +1417,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     setEditingPriceId(null);
     const cents = raw === "" ? null : Math.round(parseFloat(raw) * 100);
     if (raw !== "" && (cents == null || Number.isNaN(cents) || cents < 0)) {
-      toast({ title: "Invalid price", description: "Enter a number, or leave blank to clear.", variant: "destructive" });
+      toast({ title: frenchCopy("Invalid price"), description: frenchCopy("Enter a number, or leave blank to clear."), variant: "destructive" });
       return;
     }
     const patch = {
@@ -1422,7 +1426,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     };
     setItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, ...patch } as any : i)));
     const { error } = await supabase.from("trade_quote_items").update(patch as any).eq("id", itemId);
-    if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
+    if (error) toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
   };
 
   const startEditNotes = (itemId: string, currentNotes: string | null) => {
@@ -1484,7 +1488,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     if (newQty < 1) return;
     const { error } = await supabase.from("trade_quote_items").update({ quantity: newQty }).eq("id", itemId);
     if (error) {
-      toast({ title: "Could not update quantity", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not update quantity"), description: error.message, variant: "destructive" });
       return;
     }
     setItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, quantity: newQty } : i)));
@@ -1494,11 +1498,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     if (isReadOnly) return;
     const { error } = await supabase.from("trade_quote_items").delete().eq("id", itemId);
     if (error) {
-      toast({ title: "Could not remove item", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Could not remove item"), description: error.message, variant: "destructive" });
       return;
     }
     setItems((prev) => prev.filter((i) => i.id !== itemId));
-    toast({ title: "Item removed" });
+    toast({ title: frenchCopy("Item removed") });
   };
 
   const handleSubmit = async () => {
@@ -1514,7 +1518,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         .maybeSingle();
 
       if (latestQuoteError) {
-        toast({ title: "Could not verify quote", description: latestQuoteError.message, variant: "destructive" });
+        toast({ title: frenchCopy("Could not verify quote"), description: latestQuoteError.message, variant: "destructive" });
         return;
       }
 
@@ -1526,8 +1530,8 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
       if (latestBillingMode === "agent_commission" && (!endClientName || !hasValidEndClientEmail)) {
         toast({
-          title: "End-client billing required",
-          description: "Add the client legal name and invoice email in Billing mode, then submit again.",
+          title: frenchCopy("End-client billing required"),
+          description: frenchCopy("Add the client legal name and invoice email in Billing mode, then submit again."),
           variant: "destructive",
         });
         document.getElementById("quote-billing-mode")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1555,7 +1559,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         const description = updateError.message.includes("end-client billing")
           ? "Add the client legal name and invoice email in Billing mode, then submit again."
           : updateError.message;
-        toast({ title: "Could not submit quote", description, variant: "destructive" });
+        toast({ title: frenchCopy("Could not submit quote"), description, variant: "destructive" });
         if (updateError.message.includes("end-client billing")) {
           document.getElementById("quote-billing-mode")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -1564,8 +1568,8 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if (!updated || updated.length === 0 || updated[0].status !== "submitted" || !updated[0].procurement_issued_at) {
         console.error("Quote submit update matched 0 rows — likely RLS or missing quote id", { quoteId });
         toast({
-          title: "Quote not submitted",
-          description: "The update didn't reach the database. Reload the page and try again — if it persists, this is a permissions issue.",
+          title: frenchCopy("Quote not submitted"),
+          description: frenchCopy("The update didn't reach the database. Reload the page and try again — if it persists, this is a permissions issue."),
           variant: "destructive",
         });
         return;
@@ -1577,7 +1581,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       try {
         const { data: applied } = await supabase.rpc("apply_available_credit_to_quote", { _quote_id: quoteId });
         if (applied && (applied as number) > 0) {
-          toast({ title: "Credit applied", description: `$${((applied as number) / 100).toLocaleString()} credit applied to this quote.` });
+          toast({ title: frenchCopy("Credit applied"), description: `$${((applied as number) / 100).toLocaleString()} credit applied to this quote.` });
         }
       } catch (err) { console.error("Credit apply failed:", err); }
 
@@ -1586,7 +1590,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         body: { quoteId },
       }).catch((err) => console.error("Quote notification email failed:", err));
 
-      toast({ title: "In procurement review", description: "The issued quote is now a read-only document." });
+      toast({ title: frenchCopy("In procurement review"), description: frenchCopy("The issued quote is now a read-only document.") });
       onStatusChange();
     } finally {
       setSubmittingQuote(false);
@@ -1605,7 +1609,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       body: { quoteId },
     }).catch((err) => console.error("Order confirmation email failed:", err));
 
-    toast({ title: "Order confirmed!", description: "We'll be in touch with next steps." });
+    toast({ title: frenchCopy("Order confirmed!"), description: frenchCopy("We'll be in touch with next steps.") });
     onStatusChange();
   };
 
@@ -1614,7 +1618,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     await supabase.from("trade_quotes").update({
       status: "cancelled",
     } as any).eq("id", quoteId);
-    toast({ title: "Order cancelled", description: "This quote has been marked as cancelled." });
+    toast({ title: frenchCopy("Order cancelled"), description: frenchCopy("This quote has been marked as cancelled.") });
     onStatusChange();
   };
 
@@ -1627,7 +1631,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
   const handleSubmitRevise = async () => {
     const reason = reviseReason.trim();
     if (!isSuperAdmin && !reason) {
-      toast({ title: "Reason required", description: "Please describe what you'd like changed.", variant: "destructive" });
+      toast({ title: frenchCopy("Reason required"), description: frenchCopy("Please describe what you'd like changed."), variant: "destructive" });
       return;
     }
     const header = isSuperAdmin ? "Reopened as draft by admin" : "Client requested changes";
@@ -1646,7 +1650,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         if (error || !data) throw error || new Error("Quote was not reopened");
       }
     } catch {
-      toast({ title: "Could not open draft", description: "The issued quote is unchanged. Please ask your administrator for a draft revision.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not open draft"), description: frenchCopy("The issued quote is unchanged. Please ask your administrator for a draft revision."), variant: "destructive" });
       return;
     }
     if (isSuperAdmin) {
@@ -1667,7 +1671,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
   const handleSubmitCancel = async () => {
     const reason = cancelReason.trim();
     if (!reason) {
-      toast({ title: "Reason required", description: "Please add a brief reason for cancellation.", variant: "destructive" });
+      toast({ title: frenchCopy("Reason required"), description: frenchCopy("Please add a brief reason for cancellation."), variant: "destructive" });
       return;
     }
     const newNotes = appendAdminNote(adminNotes, "Cancelled by client", reason);
@@ -1678,7 +1682,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     setAdminNotes(newNotes);
     setCancelOpen(false);
     setCancelReason("");
-    toast({ title: "Quote cancelled", description: "Your reason has been recorded." });
+    toast({ title: frenchCopy("Quote cancelled"), description: frenchCopy("Your reason has been recorded.") });
     onStatusChange();
   };
 
@@ -1745,7 +1749,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       const newSrcNotes = appendAdminNote(adminNotes, "Cancelled & recreated", `Replaced by draft QU-${newId.slice(0, 6).toUpperCase()}`);
       await supabase.from("trade_quotes").update({ status: "cancelled", admin_notes: newSrcNotes } as any).eq("id", quoteId);
 
-      toast({ title: "New draft created", description: `${lines.length} line${lines.length === 1 ? "" : "s"} carried over. Original quote cancelled.` });
+      toast({ title: frenchCopy("New draft created"), description: `${lines.length} line${lines.length === 1 ? "" : "s"} carried over. Original quote cancelled.` });
 
       // 5) Navigate to the new draft (parent re-syncs from ?quote=)
       const sp = new URLSearchParams();
@@ -1753,7 +1757,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if (src.project_id) sp.set("project", src.project_id);
       navigate(`/trade/quotes?${sp.toString()}`, { replace: true });
     } catch (err: any) {
-      toast({ title: "Could not recreate", description: err?.message || "Please try again.", variant: "destructive" });
+      toast({ title: frenchCopy("Could not recreate"), description: err?.message || "Please try again.", variant: "destructive" });
     } finally {
       setRecreating(false);
     }
@@ -1764,14 +1768,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
   const handleSaveNotes = async () => {
     if (isReadOnly) return;
     await supabase.from("trade_quotes").update({ notes: notes || null }).eq("id", quoteId);
-    toast({ title: "Notes saved" });
+    toast({ title: frenchCopy("Notes saved") });
   };
 
   const handleDelete = async () => {
     await supabase.from("trade_quotes").delete().eq("id", quoteId);
     window.dispatchEvent(new Event("concierge:artifacts-changed"));
     await queryClient.invalidateQueries({ queryKey: ["sales-funnel"] });
-    toast({ title: "Quote deleted" });
+    toast({ title: frenchCopy("Quote deleted") });
     onStatusChange();
   };
 
@@ -1790,7 +1794,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         window.open(data.url, "_blank");
       }
     } catch (err: any) {
-      toast({ title: "Payment error", description: err.message || "Could not initiate payment", variant: "destructive" });
+      toast({ title: frenchCopy("Payment error"), description: err.message || "Could not initiate payment", variant: "destructive" });
     } finally {
       setPayingStripe(false);
     }
@@ -2218,7 +2222,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
   const handleDownloadInvoice = async () => {
     if (!billingMeta) {
-      toast({ title: "Loading billing details…", description: "Please retry in a moment.", variant: "destructive" });
+      toast({ title: frenchCopy("Loading billing details…"), description: frenchCopy("Please retry in a moment."), variant: "destructive" });
       return;
     }
     setInvoiceBusy(true);
@@ -2232,7 +2236,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if (!isNet) {
         const ec = billingMeta.end_client_billing ?? {};
         if (!ec.email && !ec.name) {
-          toast({ title: "End-client billing missing", description: "Capture the client's billing details on the quote before issuing a tax invoice.", variant: "destructive" });
+          toast({ title: frenchCopy("End-client billing missing"), description: frenchCopy("Capture the client's billing details on the quote before issuing a tax invoice."), variant: "destructive" });
           setInvoiceBusy(false);
           return;
         }
@@ -2294,7 +2298,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           : "Tax invoice saved — addressed to the end client at full MSRP.",
       });
     } catch (err: any) {
-      toast({ title: "Invoice failed", description: err?.message || "Could not generate invoice.", variant: "destructive" });
+      toast({ title: frenchCopy("Invoice failed"), description: err?.message || "Could not generate invoice.", variant: "destructive" });
     } finally {
       setInvoiceBusy(false);
     }
@@ -2312,11 +2316,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         console.warn("Could not publish quote PDF", pubErr);
       }
       toast({
-        title: "PDF downloaded",
-        description: "Saved to your device and published securely — client emails can now include its download link.",
+        title: frenchCopy("PDF downloaded"),
+        description: frenchCopy("Saved to your device and published securely — client emails can now include its download link."),
       });
     } catch (err: any) {
-      toast({ title: "PDF failed", description: err?.message || "Could not generate PDF.", variant: "destructive" });
+      toast({ title: frenchCopy("PDF failed"), description: err?.message || "Could not generate PDF.", variant: "destructive" });
     }
   };
 
@@ -2340,7 +2344,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     } catch (err: any) {
       const message = err?.message || "Could not generate preview.";
       setPreviewError(message);
-      toast({ title: "Preview failed", description: message, variant: "destructive" });
+      toast({ title: frenchCopy("Preview failed"), description: message, variant: "destructive" });
     } finally {
       setPreviewLoading(false);
     }
@@ -2357,7 +2361,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
   const persistInsurance = async (patch: Partial<{ insurance_enabled: boolean; insurance_tier: InsuranceTier; insurance_rate_bps: number; insurance_notes: string | null }>) => {
     if (isReadOnly) return;
     const { error } = await supabase.from("trade_quotes").update(patch as any).eq("id", quoteId);
-    if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
+    if (error) toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
   };
 
   /** Insured goods base: subtotal minus any actually-applicable trade discount. */
@@ -2490,7 +2494,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         );
         if (!manualFreight) {
           toast({
-            title: "Freight missing — nothing sent",
+            title: frenchCopy("Freight missing — nothing sent"),
             description: `${freightRouteLabel}. Add the forwarder's freight amount under Additional charges (label it "Freight") before sending.`,
             variant: "destructive",
           });
@@ -2545,13 +2549,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       const blocking = result.issues.filter((i) => i.severity === "error");
       if (blocking.length > 0) {
         toast({
-          title: "Quote checks failed — nothing sent",
+          title: frenchCopy("Quote checks failed — nothing sent"),
           description: summariseIssues(blocking),
           variant: "destructive",
         });
         return false;
       }
-      toast({ title: "Quote checks — please review", description: summariseIssues(result.issues) });
+      toast({ title: frenchCopy("Quote checks — please review"), description: summariseIssues(result.issues) });
       return true;
     } catch (err) {
       console.warn("Quote consistency check could not run", err);
@@ -2666,7 +2670,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       const result = await checkPaymentAmounts();
       if (currentPaymentKey.current !== paymentCheckKey) return false;
       setPaymentCheck({ key: paymentCheckKey, ...result });
-      if (!result.ok) toast({ title: "Payment paused — quote mismatch", description: result.issues.join(" "), variant: "destructive" });
+      if (!result.ok) toast({ title: frenchCopy("Payment paused — quote mismatch"), description: result.issues.join(" "), variant: "destructive" });
       return result.ok;
     } catch {
       setPaymentCheck({ key: paymentCheckKey, ok: false, issues: ["Quote amounts could not be verified. Reload the quote or contact Maison Affluency."] });
@@ -2758,7 +2762,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     if (isReadOnly) return;
     setItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, ...patch } : i)));
     const { error } = await supabase.from("trade_quote_items").update(patch as any).eq("id", itemId);
-    if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
+    if (error) toast({ title: frenchCopy("Save failed"), description: error.message, variant: "destructive" });
   };
 
   const parseLeadWeeks = (text: string | null): number | null => {
@@ -2815,9 +2819,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         lines,
         fileName: `${quoteNumber}-procurement-${new Date().toISOString().slice(0, 10)}.xlsx`,
       });
-      toast({ title: "Excel export ready", description: "Procurement workbook downloaded." });
+      toast({ title: frenchCopy("Excel export ready"), description: frenchCopy("Procurement workbook downloaded.") });
     } catch (err: any) {
-      toast({ title: "Export failed", description: err?.message || "Unable to generate workbook.", variant: "destructive" });
+      toast({ title: frenchCopy("Export failed"), description: err?.message || "Unable to generate workbook.", variant: "destructive" });
     } finally {
       setExportingExcel(false);
     }
@@ -2830,8 +2834,8 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       <div className="flex items-center justify-between gap-3 mb-4 md:mb-6 print:hidden">
         <button data-felix-target="quote-back" onClick={onBack} className="inline-flex items-center gap-1.5 font-body text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0">
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">All Quotes</span>
-          <span className="sm:hidden">Back</span>
+          <span className="hidden sm:inline"><FrenchText text={"All Quotes"} /></span>
+          <span className="sm:hidden"><FrenchText text={"Back"} /></span>
         </button>
         <div data-felix-target="quote-document-actions" className="flex items-center gap-2 flex-wrap justify-end">
           {canEditLines && (
@@ -2849,45 +2853,45 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             onClick={handleExportExcel}
             disabled={exportingExcel || items.length === 0}
             className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 border border-border rounded-md font-body text-xs text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-            title="Procurement-grade Excel with PO numbers, lead times, deposit schedule and cost codes"
+            title={frenchCopy("Procurement-grade Excel with PO numbers, lead times, deposit schedule and cost codes")}
           >
             {exportingExcel ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">Export Excel</span>
-            <span className="sm:hidden">Excel</span>
+            <span className="hidden sm:inline"><FrenchText text={"Export Excel"} /></span>
+            <span className="sm:hidden"><FrenchText text={"Excel"} /></span>
           </button>
           <button
             onClick={handlePreviewPdf}
             disabled={items.length === 0 || previewLoading}
             className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 border border-border rounded-md font-body text-xs text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-            title="Preview the branded PDF before downloading"
+            title={frenchCopy("Preview the branded PDF before downloading")}
           >
             {previewLoading ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">Preview PDF</span>
-            <span className="sm:hidden">Preview</span>
+            <span className="hidden sm:inline"><FrenchText text={"Preview PDF"} /></span>
+            <span className="sm:hidden"><FrenchText text={"Preview"} /></span>
           </button>
           <button
             onClick={handleDownloadPdf}
             disabled={items.length === 0}
             className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 border border-border rounded-md font-body text-xs text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-            title="Download a branded PDF — clean, no browser headers/footers"
+            title={frenchCopy("Download a branded PDF — clean, no browser headers/footers")}
           >
             <Printer className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Download PDF</span>
-            <span className="sm:hidden">PDF</span>
+            <span className="hidden sm:inline"><FrenchText text={"Download PDF"} /></span>
+            <span className="sm:hidden"><FrenchText text={"PDF"} /></span>
           </button>
           {pdfSyncState !== "idle" && (
             <span
               className={`inline-flex items-center gap-1.5 px-2 py-1 font-body text-[11px] ${
                 pdfSyncState === "error" ? "text-destructive" : "text-muted-foreground"
               }`}
-              title="The client's emailed download link always serves the latest version of this quote"
+              title={frenchCopy("The client's emailed download link always serves the latest version of this quote")}
             >
               {pdfSyncState === "syncing" && <DotCircleLoader size="sm" className="h-3 w-3" />}
               {pdfSyncState === "syncing"
-                ? "Updating client PDF…"
+                ? frenchCopy("Updating client PDF…")
                 : pdfSyncState === "synced"
-                  ? "Client PDF up to date"
-                  : "Client PDF not updated"}
+                  ? frenchCopy("Client PDF up to date")
+                  : frenchCopy("Client PDF not updated")}
             </span>
           )}
           {(() => {
@@ -2934,7 +2938,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 );
                 setQuoteReviewOpen(true);
               } catch (err: any) {
-                toast({ title: "Preview failed", description: err?.message || "Could not build preview.", variant: "destructive" });
+                toast({ title: frenchCopy("Preview failed"), description: err?.message || "Could not build preview.", variant: "destructive" });
               } finally {
                 setEmailPreviewLoading(false);
               }
@@ -2944,21 +2948,20 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 onClick={openPreview}
                 disabled={items.length === 0 || sendingEmail || emailPreviewLoading}
                 className="font-body text-xs"
-                title="Review selected pieces, quantities and pricing"
+                title={frenchCopy("Review selected pieces, quantities and pricing")}
               >
                 {emailPreviewLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
-                Review quote
-              </Button>
+                <FrenchText text={"Review quote"} /></Button>
             );
           })()}
           {emailLog.length > 0 && (
             <button
               onClick={() => setEmailLogOpen((v) => !v)}
               className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 border border-border rounded-md font-body text-xs text-muted-foreground hover:bg-muted transition-colors"
-              title="View email send history"
+              title={frenchCopy("View email send history")}
             >
               <HistoryIcon className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Email log ({emailLog.length})</span>
+              <span className="hidden sm:inline"><FrenchText text={"Email log ("} />{emailLog.length})</span>
               <span className="sm:hidden">{emailLog.length}</span>
             </button>
           )}
@@ -2969,13 +2972,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
       {emailLogOpen && emailLog.length > 0 && (
         <div className="mb-4 md:mb-6 rounded-md border border-border bg-muted/30 px-4 py-3 print:hidden">
-          <p className="font-body text-xs uppercase tracking-[0.12em] text-foreground mb-2">Email send history</p>
+          <p className="font-body text-xs uppercase tracking-[0.12em] text-foreground mb-2"><FrenchText text={"Email send history"} /></p>
           <ul className="space-y-1.5">
             {emailLog.map((row) => (
               <li key={row.id} className="font-body text-xs text-muted-foreground flex flex-wrap gap-x-2">
                 <span className="text-foreground">{new Date(row.created_at).toLocaleString()}</span>
                 <span>→ {row.recipient_email}</span>
-                <span>· by {row.sent_by_email ?? "unknown admin"}</span>
+                <span><FrenchText text={"· by "} />{row.sent_by_email ?? frenchCopy("unknown admin")}</span>
                 {row.note && <span className="italic">— {row.note}</span>}
               </li>
             ))}
@@ -2993,20 +2996,19 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <Lock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" aria-hidden="true" />
           <div className="flex-1 min-w-0">
             <p className="font-body text-xs uppercase tracking-[0.12em] text-foreground">
-              Read-only mode
-            </p>
+              <FrenchText text={"Read-only mode"} /></p>
             <p className="font-body text-xs text-muted-foreground mt-1 leading-relaxed">
               {isCancelled
-                ? "This quote has been cancelled and can no longer be edited."
+                ? frenchCopy("This quote has been cancelled and can no longer be edited.")
                 : isFullyPaid
-                ? "This quote is fully paid and locked. Procurement fields are preserved as a record."
+                ? frenchCopy("This quote is fully paid and locked. Procurement fields are preserved as a record.")
                 : isDepositPaid
-                ? "Deposit has been paid — line items, PO #, cost codes, lead times and deposit % are locked."
+                ? frenchCopy("Deposit has been paid — line items, PO #, cost codes, lead times and deposit % are locked.")
                 : isConfirmed
-                ? "This quote has been confirmed. Edits are no longer permitted to keep procurement records consistent."
+                ? frenchCopy("This quote has been confirmed. Edits are no longer permitted to keep procurement records consistent.")
                 : isPriced
-                ? "This quote has been priced and sent. Contact your concierge to request changes."
-                : "Editing is disabled for this quote."}
+                ? frenchCopy("This quote has been priced and sent. Contact your concierge to request changes.")
+                : frenchCopy("Editing is disabled for this quote.")}
             </p>
           </div>
         </div>
@@ -3020,12 +3022,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             {/* Left: Title + Project + Client Name */}
             <div className="min-w-0">
               <h1 className="font-display text-2xl md:text-3xl lg:text-4xl text-foreground tracking-wide uppercase mb-2 md:mb-3">
-                Quote
-              </h1>
+                <FrenchText text={"Quote"} /></h1>
               <ProcurementStatusBadge state={procurement.state} />
               {projectName && (
                 <div className="mb-2">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-widest block">Project</span>
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-widest block"><FrenchText text={"Project"} /></span>
                   <p className="font-display text-sm text-foreground uppercase tracking-wider">{projectName}</p>
                   <QuoteWorkspaceClient quoteId={quoteId} projectId={projectId} onClientProfileChange={setWorkspaceClientProfile} />
                 </div>
@@ -3037,7 +3038,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               {!isDraft && (
                 clientName && (
                   <div>
-                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest block">Client</span>
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest block"><FrenchText text={"Client"} /></span>
                     <p className="font-display text-sm text-foreground uppercase tracking-wider">
                       {displayNameForContact(clientName, shipTo.email)}
                     </p>
@@ -3048,7 +3049,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               {!isDraft && shipToSameAsBill && (shipTo.email || shipTo.phone) && (
                 <div className="mt-1 space-y-0.5 font-body text-xs text-foreground leading-relaxed break-words">
                   {shipTo.email && <p>{shipTo.email}</p>}
-                  {shipTo.phone && <p>Tel: {shipTo.phone}</p>}
+                  {shipTo.phone && <p><FrenchText text={"Tel: "} />{shipTo.phone}</p>}
                 </div>
               )}
             </div>
@@ -3088,7 +3089,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           setShipTo(previousAddress);
                           setShipToSameAsBill(previousSame);
                           setIncoterm(previousIncoterm);
-                          toast({ title: "Delivery details not saved", description: "Please try again.", variant: "destructive" });
+                          toast({ title: frenchCopy("Delivery details not saved"), description: frenchCopy("Please try again."), variant: "destructive" });
                         } finally {
                           setShippingAddressSaving(false);
                         }
@@ -3096,14 +3097,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       className="h-3.5 w-3.5"
                     />
                     <span className="text-[10px] text-muted-foreground uppercase tracking-widest">
-                      Use client corporate address
-                    </span>
+                      <FrenchText text={"Use client corporate address"} /></span>
                   </label>
 
                   {(
                     <div className="grid grid-cols-3 gap-x-4 gap-y-3">
                       <div className="min-w-0 col-span-3">
-                        <span className="text-[10px] text-muted-foreground uppercase tracking-widest block mb-1">Incoterm</span>
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-widest block mb-1"><FrenchText text={"Incoterm"} /></span>
                         <select
                           value={incoterm}
                           onChange={async (e) => {
@@ -3167,7 +3167,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                   .eq("id", quoteId);
                                 if (error) {
                                   console.error("ship_to save failed", dbCol, error);
-                                  toast({ title: "Delivery details not saved", description: error.message, variant: "destructive" });
+                                  toast({ title: frenchCopy("Delivery details not saved"), description: error.message, variant: "destructive" });
                                 }
                               }}
                               className="min-w-0 w-full h-8 rounded-sm border border-input bg-background px-2 text-xs font-body"
@@ -3182,7 +3182,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 !shipToSameAsBill && (
                   <div className="min-w-0 pt-3 border-t border-border/60 md:col-span-3 md:order-4">
                     <span className="text-[10px] text-muted-foreground uppercase tracking-widest block">
-                      Ship to {incoterm ? `· ${incoterm}` : ""}
+                      <FrenchText text={"Ship to "} />{incoterm ? `· ${incoterm}` : ""}
                     </span>
                     <p className="font-body text-xs text-foreground leading-relaxed">
                       {[displayNameForContact(shipTo.name, shipTo.email), shipTo.attention].filter(Boolean).join(" — ")}
@@ -3190,7 +3190,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       {shipTo.address2 && <><br />{shipTo.address2}</>}
                       {(shipTo.city || shipTo.postal_code) && <><br />{[shipTo.postal_code, shipTo.city].filter(Boolean).join(" ")}{shipTo.state ? `, ${shipTo.state}` : ""}</>}
                       {shipTo.country && <><br />{shipTo.country}</>}
-                      {shipTo.phone && <><br />Tel: {shipTo.phone}</>}
+                      {shipTo.phone && <><br /><FrenchText text={"Tel: "} />{shipTo.phone}</>}
                       {shipTo.email && <><br />{shipTo.email}</>}
                     </p>
                     {shipTo.notes && (
@@ -3202,7 +3202,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             {/* Middle: Date / Expiry / Number */}
             <div className="flex flex-wrap gap-x-6 gap-y-2 md:block md:space-y-2 text-sm font-body">
               <div>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-widest block">Date</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest block"><FrenchText text={"Date"} /></span>
                 {isDraft ? (
                   <input
                     type="date"
@@ -3219,24 +3219,24 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 )}
               </div>
               <div>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-widest block">Expiry</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest block"><FrenchText text={"Expiry"} /></span>
                 <span className="text-foreground">{formatDate(expiryDate)}</span>
               </div>
               <div>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-widest block">Quote Number</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest block"><FrenchText text={"Quote Number"} /></span>
                 <span className="text-foreground">{quoteNumber}</span>
               </div>
               <StatusBadge className="mt-1" />
               {(submittedAt || respondedAt || confirmedAtTs) && (
                 <div className="mt-2 space-y-0.5 text-[10px] font-body text-muted-foreground print:hidden">
                   {submittedAt && (
-                    <div><span className="uppercase tracking-widest">Submitted</span> · {formatDate(new Date(submittedAt))}</div>
+                    <div><span className="uppercase tracking-widest"><FrenchText text={"Submitted"} /></span> · {formatDate(new Date(submittedAt))}</div>
                   )}
                   {respondedAt && (
-                    <div><span className="uppercase tracking-widest">Priced</span> · {formatDate(new Date(respondedAt))}</div>
+                    <div><span className="uppercase tracking-widest"><FrenchText text={"Priced"} /></span> · {formatDate(new Date(respondedAt))}</div>
                   )}
                   {confirmedAtTs && (
-                    <div><span className="uppercase tracking-widest">Confirmed</span> · {formatDate(new Date(confirmedAtTs))}</div>
+                    <div><span className="uppercase tracking-widest"><FrenchText text={"Confirmed"} /></span> · {formatDate(new Date(confirmedAtTs))}</div>
                   )}
                 </div>
               )}
@@ -3251,7 +3251,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         {isDraft && (
           <div className="border-b border-border px-4 md:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-3 md:gap-6 print:hidden">
             <div className="flex items-center gap-3">
-              <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest">Currency</span>
+              <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest"><FrenchText text={"Currency"} /></span>
               <div className="relative">
                 <button
                   data-testid="quote-currency-trigger"
@@ -3286,11 +3286,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 onClick={refreshFxRates}
                 disabled={fxRefreshing}
                 className="mt-1 inline-flex items-center gap-1.5 font-body text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                title="Fetch the latest live FX rate and recalculate converted prices, shipping and totals"
-                aria-label="Refresh FX rate and recalculate totals"
+                title={frenchCopy("Fetch the latest live FX rate and recalculate converted prices, shipping and totals")}
+                aria-label={frenchCopy("Refresh FX rate and recalculate totals")}
               >
                 <RefreshCw className={`h-3 w-3 ${fxRefreshing ? "animate-spin" : ""}`} />
-                {fxRefreshing ? "Refreshing FX…" : "Refresh FX rate"}
+                {fxRefreshing ? frenchCopy("Refreshing FX…") : frenchCopy("Refresh FX rate")}
               </button>
             )}
 
@@ -3300,17 +3300,16 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               <button
                 onClick={() => !isMsrpOnly && setTradeDiscount(!tradeDiscount)}
                 disabled={isMsrpOnly}
-                title={isMsrpOnly ? "Trade discount is disabled on MSRP-only quotes" : undefined}
+                title={isMsrpOnly ? frenchCopy("Trade discount is disabled on MSRP-only quotes") : undefined}
                 className={`flex items-center gap-2 ${isMsrpOnly ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <div className={`relative w-8 h-[18px] rounded-full transition-colors ${discountApplies ? "bg-foreground" : "bg-border"}`}>
                   <div className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-background shadow-sm transition-transform ${discountApplies ? "translate-x-[14px]" : "translate-x-[2px]"}`} />
                 </div>
                 <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest">
-                  Trade discount
-                </span>
+                  <FrenchText text={"Trade discount"} /></span>
                 {discountApplies && <span className="font-body text-[10px] text-foreground uppercase tracking-widest">
-                  · {isMsrpOnly ? "n/a — MSRP only" : `${tierLabel} ${tradeDiscountLabel}`}
+                  · {isMsrpOnly ? frenchCopy("n/a — MSRP only") : `${tierLabel} ${tradeDiscountLabel}`}
                 </span>}
               </button>
 
@@ -3339,7 +3338,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     <button
                       onClick={() => setEditingGstRate(true)}
                       className="font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                      title="Click to edit tax rate"
+                      title={frenchCopy("Click to edit tax rate")}
                     >
                       ({gstRate}%)
                     </button>
@@ -3350,7 +3349,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
             {!clientSafe && discountApplies && tierConfig && (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-[10px] text-muted-foreground">
-                <span className="uppercase tracking-widest">Tiers:</span>
+                <span className="uppercase tracking-widest"><FrenchText text={"Tiers:"} /></span>
                 {(["silver","gold","platinum"] as const).map((t) => {
                   const c = tierConfig[t];
                   const pct = `${(c.discount_pct * 100).toFixed(c.discount_pct * 100 % 1 === 0 ? 0 : 1)}%`;
@@ -3362,7 +3361,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     <span key={t} className={active ? "text-foreground" : ""}>
                       <span className={active ? "font-medium" : ""}>{c.label}</span>{" "}
                       <span className="opacity-70">{pct} · {min}</span>
-                      {active && <span className="ml-1 uppercase tracking-widest">(you)</span>}
+                      {active && <span className="ml-1 uppercase tracking-widest"><FrenchText text={"(you)"} /></span>}
                     </span>
                   );
                 })}
@@ -3375,7 +3374,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div className="border-b border-border px-4 py-4 md:px-6 lg:px-8 print:hidden">
             <div className="flex flex-wrap items-end gap-4">
               <label className="space-y-1">
-                <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground">PDF locale</span>
+                <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"PDF locale"} /></span>
                 <select
                   value={quotePdfLocale ?? "inherit"}
                   onChange={async (event) => {
@@ -3385,12 +3384,12 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   }}
                   className="h-9 min-w-56 rounded-md border border-input bg-background px-3 font-body text-xs text-foreground"
                 >
-                  <option value="inherit">Studio default — {PDF_LOCALE_LABELS[normalizePdfLocale(currentStudio?.pdf_locale)]}</option>
+                  <option value="inherit"><FrenchText text={"Studio default — "} />{PDF_LOCALE_LABELS[normalizePdfLocale(currentStudio?.pdf_locale)]}</option>
                   {PDF_LOCALE_PRESETS.map((preset) => <option key={preset} value={preset}>{PDF_LOCALE_LABELS[preset]}</option>)}
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground">Proforma ledger</span>
+                <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Proforma ledger"} /></span>
                 <select
                   value={ceilingMode}
                   onChange={async (event) => {
@@ -3400,15 +3399,15 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   }}
                   className="h-9 min-w-44 rounded-md border border-input bg-background px-3 font-body text-xs text-foreground"
                 >
-                  <option value="inherit">Project default</option>
-                  <option value="itemized">Itemized products</option>
-                  <option value="target_ceiling">Target ceiling</option>
+                  <option value="inherit"><FrenchText text={"Project default"} /></option>
+                  <option value="itemized"><FrenchText text={"Itemized products"} /></option>
+                  <option value="target_ceiling"><FrenchText text={"Target ceiling"} /></option>
                 </select>
               </label>
               {ceilingBudgetActive && (
                 <>
                   <label className="space-y-1">
-                    <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground">Target ceiling ({currency})</span>
+                    <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Target ceiling ("} />{currency})</span>
                     <input
                       type="number"
                       min="0"
@@ -3422,7 +3421,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground">Client markup %</span>
+                    <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Client markup %"} /></span>
                     <input
                       type="number"
                       min="0"
@@ -3436,7 +3435,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground">Trade discount %</span>
+                    <span className="block font-body text-[10px] uppercase tracking-widest text-muted-foreground"><FrenchText text={"Trade discount %"} /></span>
                     <input
                       type="number"
                       min="0"
@@ -3463,7 +3462,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           ceiling_tier_label: effectiveCeilingTierLabel,
                         }).eq("id", projectId);
                         if (error) {
-                          toast({ title: "Project default not saved", description: error.message, variant: "destructive" });
+                          toast({ title: frenchCopy("Project default not saved"), description: error.message, variant: "destructive" });
                           return;
                         }
                         setProjectCeilingDefaults({
@@ -3473,12 +3472,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           discountPct: effectiveCeilingDiscountPct,
                           tierLabel: effectiveCeilingTierLabel,
                         });
-                        toast({ title: "Project ceiling default saved" });
+                        toast({ title: frenchCopy("Project ceiling default saved") });
                       }}
                       className="h-9 rounded-md border border-border px-3 font-body text-[10px] uppercase tracking-widest text-foreground transition-colors hover:bg-muted"
                     >
-                      Save as project default
-                    </button>
+                      <FrenchText text={"Save as project default"} /></button>
                   )}
                 </>
               )}
@@ -3490,11 +3488,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div className="border-b border-border bg-muted/20 px-4 py-6 md:px-6 lg:px-8 print:hidden" aria-live="polite">
             <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-3">
-                <h2 className="font-body text-[11px] uppercase tracking-widest text-foreground">Target Ceiling Budget Summary</h2>
+                <h2 className="font-body text-[11px] uppercase tracking-widest text-foreground"><FrenchText text={"Target Ceiling Budget Summary"} /></h2>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 font-body text-[9px] uppercase tracking-widest text-muted-foreground">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-                  Live PDF preview
-                </span>
+                  <FrenchText text={"Live PDF preview"} /></span>
               </div>
               <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">{effectiveCeilingTierLabel} {effectiveCeilingDiscountPct.toFixed(2)}%</span>
             </div>
@@ -3514,17 +3511,17 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 ))}
                 <div className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-3 text-muted-foreground">
                   <div className="flex justify-between gap-4">
-                    <span>Deposit (60%)</span>
+                    <span><FrenchText text={"Deposit (60%)"} /></span>
                     <span className="tabular-nums text-foreground">{formatPdfMoney(Math.round(ceilingBudget.targetCeilingCents * 0.6), currency, effectivePdfLocale)}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span>Balance (40%)</span>
+                    <span><FrenchText text={"Balance (40%)"} /></span>
                     <span className="tabular-nums text-foreground">{formatPdfMoney(ceilingBudget.targetCeilingCents - Math.round(ceilingBudget.targetCeilingCents * 0.6), currency, effectivePdfLocale)}</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="font-body text-xs text-muted-foreground">Enter a target ceiling above to preview the ledger.</p>
+              <p className="font-body text-xs text-muted-foreground"><FrenchText text={"Enter a target ceiling above to preview the ledger."} /></p>
             )}
           </div>
         )}
@@ -3538,10 +3535,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           ) : items.length === 0 ? (
             <div className="border border-dashed border-border rounded-lg p-8 md:p-12 text-center">
               <Package className="h-6 w-6 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="font-body text-sm text-muted-foreground mb-1">No items in this quote</p>
+              <p className="font-body text-sm text-muted-foreground mb-1"><FrenchText text={"No items in this quote"} /></p>
               <p className="font-body text-[10px] text-muted-foreground mb-4">
-                Add a product below, or pick more from the Trade Gallery.
-              </p>
+                <FrenchText text={"Add a product below, or pick more from the Trade Gallery."} /></p>
               <div className="max-w-sm mx-auto print:hidden">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="flex-1 min-w-0">
@@ -3549,7 +3545,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       items={productOptions}
                       value={pendingProductId}
                       onChange={setPendingProductId}
-                      placeholder={productOptions.length === 0 ? "Loading catalogue…" : "Pick a product (A → Designer → Item)"}
+                      placeholder={productOptions.length === 0 ? frenchCopy("Loading catalogue…") : frenchCopy("Pick a product (A → Designer → Item)")}
                     />
                   </div>
                   <button
@@ -3559,20 +3555,18 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-foreground text-background rounded-md font-body text-xs uppercase tracking-wider hover:bg-foreground/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                   >
                     {addingProduct ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                    Add
-                  </button>
+                    <FrenchText text={"Add"} /></button>
                 </div>
                 {pendingNeedsVariant && (
                   <div className="mt-2 text-left">
                     <label className="block font-body text-[10px] text-muted-foreground uppercase tracking-widest mb-1">
-                      Size / finish
-                    </label>
+                      <FrenchText text={"Size / finish"} /></label>
                     <select
                       value={pendingVariantIdx === null ? "" : String(pendingVariantIdx)}
                       onChange={(e) => setPendingVariantIdx(e.target.value === "" ? null : Number(e.target.value))}
                       className="w-full rounded-md border border-border bg-background px-3 py-2 font-body text-xs"
                     >
-                      <option value="">Select a variant…</option>
+                      <option value=""><FrenchText text={"Select a variant…"} /></option>
                       {pendingVariants!.variants.map((v, i) => (
                         <option key={`${v.label}-${i}`} value={i}>
                           {v.label}
@@ -3587,7 +3581,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         return (
                           <div className="mt-2 flex items-center gap-2 text-muted-foreground">
                             <DotCircleLoader size="sm" />
-                            <span className="font-body text-[10px] italic">Loading swatches…</span>
+                            <span className="font-body text-[10px] italic"><FrenchText text={"Loading swatches…"} /></span>
                           </div>
                         );
                       }
@@ -3612,8 +3606,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             </div>
                           ) : (
                             <p className="font-body text-[10px] text-muted-foreground/80 italic">
-                              No swatch thumbnails available for this finish.
-                            </p>
+                              <FrenchText text={"No swatch thumbnails available for this finish."} /></p>
                           )}
                         </div>
                       );
@@ -3627,10 +3620,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             <>
               {/* Table header */}
                <div className="hidden md:grid grid-cols-[minmax(0,1fr)_100px_120px_130px] gap-4 pb-3 border-b border-border">
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest">Description</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-center">Qty</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right">Unit Price</span>
-                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right">Amount {currency}</span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest"><FrenchText text={"Description"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-center"><FrenchText text={"Qty"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right"><FrenchText text={"Unit Price"} /></span>
+                <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest text-right"><FrenchText text={"Amount "} />{currency}</span>
               </div>
 
               {/* Datalist of existing rooms in this quote, for the per-line input. */}
@@ -3667,9 +3660,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     <div key={roomKey} className="border-t border-border first:border-t-0">
                       {!roomless && <div className="flex items-center justify-between gap-3 pt-4 pb-2">
                         <h3 className="font-display text-[11px] md:text-xs text-foreground uppercase tracking-widest">
-                          {roomKey === "Unassigned" ? "Other items" : roomKey}
+                          {roomKey === "Unassigned" ? frenchCopy("Other items") : roomKey}
                           <span className="ml-2 font-body text-[10px] text-muted-foreground normal-case tracking-normal">
-                            · {groupItems.length} {groupItems.length === 1 ? "item" : "items"}
+                            · {groupItems.length} {groupItems.length === 1 ? frenchCopy("item") : frenchCopy("items")}
                           </span>
                         </h3>
                         <span className="font-body text-[10px] md:text-[11px] text-muted-foreground tabular-nums">
@@ -3693,7 +3686,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         <div className="shrink-0 flex w-28 md:w-36 flex-col gap-2">
                           <div className="w-28 h-28 md:w-36 md:h-36 rounded bg-muted/30 overflow-hidden shrink-0">
                             {lineImageUrl ? (
-                              <img src={lineImageUrl} alt={product?.product_name || "Quote item"} className="w-full h-full object-cover" loading="lazy" />
+                              <img src={lineImageUrl} alt={product?.product_name || frenchCopy("Quote item")} className="w-full h-full object-cover" loading="lazy" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
                                 <Package className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground/30" />
@@ -3719,8 +3712,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             if (swatchList.length === 0 && !hasFabricTile) return null;
                              return (
                                <p className="font-body text-[10px] text-muted-foreground">
-                                 Finishes:
-                               </p>
+                                 <FrenchText text={"Finishes:"} /></p>
                              );
                           })()}
                           <div className="grid w-28 md:w-36 grid-cols-2 gap-2 pb-3">
@@ -3731,7 +3723,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               <div className="relative group min-w-0" key={swatch.image_url || swatch.name}>
                                 <img
                                   src={swatch.image_url}
-                                  alt={swatch.name || "Finish"}
+                                  alt={swatch.name || frenchCopy("Finish")}
                                   className="w-full aspect-square rounded object-cover ring-1 ring-border"
                                   loading="lazy"
                                 />
@@ -3760,7 +3752,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                 <div className="relative group min-w-0">
                                   <img
                                     src={fabric.image_url}
-                                    alt={fabric?.name || "Fabric"}
+                                    alt={fabric?.name || frenchCopy("Fabric")}
                                     className="w-full aspect-square rounded object-cover ring-1 ring-border"
                                     loading="lazy"
                                   />
@@ -3794,12 +3786,12 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               <>
                                 {finishOnly && (
                                   <p className="font-body text-[10px] md:text-[11px] text-foreground/90 mt-1 break-words">
-                                    <span className="text-muted-foreground">Finish:</span> {finishOnly}
+                                    <span className="text-muted-foreground"><FrenchText text={"Finish:"} /></span> {finishOnly}
                                   </p>
                                 )}
                                 {dimsMetric && (
                                   <p className="font-body text-[10px] md:text-[11px] text-muted-foreground mt-1 break-words">
-                                    <span className="text-muted-foreground">Dimensions:</span>{" "}
+                                    <span className="text-muted-foreground"><FrenchText text={"Dimensions:"} /></span>{" "}
                                     <span className="whitespace-nowrap">{dimsMetric}</span>
                                     {dimsImp ? (
                                       <>
@@ -3820,22 +3812,22 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             if (!upcharge) return null;
                             return (
                               <p className="font-body text-[10px] md:text-[11px] text-foreground/90 mt-1 break-words">
-                                <span className="text-muted-foreground">Fabric upcharge:</span>{" "}
+                                <span className="text-muted-foreground"><FrenchText text={"Fabric upcharge:"} /></span>{" "}
                                 <span className="text-primary font-medium">+{sym}{(upcharge / 100).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                                 {meters ? <span className="text-muted-foreground"> ({meters} m)</span> : null}
-                                {f?.tier ? <span className="text-muted-foreground"> · CAT {f.tier}</span> : null}
+                                {f?.tier ? <span className="text-muted-foreground"> <FrenchText text={" · CAT "} />{f.tier}</span> : null}
                               </p>
                             );
                           })()}
 
                           {!item.variant_label && product?.materials && <p className="font-body text-[10px] md:text-[11px] text-muted-foreground break-words">{product.materials}</p>}
-                          {item.edition && <p className="font-body text-[10px] md:text-[11px] text-foreground/80 italic mt-0.5 break-words">Edition: {String(item.edition).replace(/^edition\s*[:\-—]?\s*/i, "").trim()}</p>}
+                          {item.edition && <p className="font-body text-[10px] md:text-[11px] text-foreground/80 italic mt-0.5 break-words"><FrenchText text={"Edition: "} />{String(item.edition).replace(/^edition\s*[:\-—]?\s*/i, "").trim()}</p>}
                           {(() => {
                             const ov = getLeadWeeksOverride(item.lead_time_weeks_override);
                             const cls = "font-body text-[10px] md:text-[11px] text-muted-foreground break-words mt-2";
-                            if (ov === 0) return <p className="font-body text-[10px] md:text-[11px] text-emerald-700 font-medium break-words mt-2">In stock</p>;
-                            if (ov && ov > 0) return <p className={cls}>Product Lead Time: {ov} weeks</p>;
-                            return product?.lead_time ? <p className={cls}>Product Lead Time: {product.lead_time}</p> : null;
+                            if (ov === 0) return <p className="font-body text-[10px] md:text-[11px] text-emerald-700 font-medium break-words mt-2"><FrenchText text={"In stock"} /></p>;
+                            if (ov && ov > 0) return <p className={cls}><FrenchText text={"Product Lead Time: "} />{ov} <FrenchText text={" weeks"} /></p>;
+                            return product?.lead_time ? <p className={cls}><FrenchText text={"Product Lead Time: "} />{product.lead_time}</p> : null;
                           })()}
                           {editingNotesId === item.id ? (
                             <div className="mt-1.5" onClick={(e) => e.stopPropagation()}>
@@ -3853,11 +3845,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                     cancelEditNotes();
                                   }
                                 }}
-                                placeholder="Exception or spec note…"
+                                placeholder={frenchCopy("Exception or spec note…")}
                                 className="w-full font-body text-[11px] text-foreground bg-background border border-border rounded px-2 py-1.5 focus:border-foreground/50 outline-hidden resize-y"
                                 autoFocus
                               />
-                              <span className="font-body text-[9px] text-muted-foreground/60">Ctrl+Enter to save · Esc to cancel</span>
+                              <span className="font-body text-[9px] text-muted-foreground/60"><FrenchText text={"Ctrl+Enter to save · Esc to cancel"} /></span>
                             </div>
                           ) : (
                             <>
@@ -3865,7 +3857,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                 <button
                                   onClick={() => canEditLines ? startEditNotes(item.id, item.notes) : undefined}
                                   className={`block text-left w-full font-body text-[10px] md:text-[11px] text-muted-foreground/70 italic mt-1 break-words ${canEditLines ? "cursor-text hover:text-muted-foreground" : ""}`}
-                                  title={canEditLines ? "Click to edit notes" : undefined}
+                                  title={canEditLines ? frenchCopy("Click to edit notes") : undefined}
                                 >
                                   {item.notes}
                                 </button>
@@ -3874,8 +3866,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                   onClick={() => startEditNotes(item.id, item.notes)}
                                   className="inline-flex items-center gap-1 font-body text-[10px] text-muted-foreground/60 hover:text-muted-foreground mt-1.5 transition-colors"
                                 >
-                                  <Edit3 className="h-3 w-3" /> Add notes
-                                </button>
+                                  <Edit3 className="h-3 w-3" /> <FrenchText text={" Add notes"} /></button>
                               ) : null}
                             </>
                           )}
@@ -3886,7 +3877,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                 <div className="mt-1.5 rounded border border-amber-500/30 bg-amber-500/5 p-1.5" onClick={(e) => e.stopPropagation()}>
                                   <div className="flex items-center gap-1 mb-1">
                                     <Lock className="h-2.5 w-2.5 text-amber-600" />
-                                    <span className="font-body text-[9px] uppercase tracking-wider text-amber-700">Internal note · not shown to client</span>
+                                    <span className="font-body text-[9px] uppercase tracking-wider text-amber-700"><FrenchText text={"Internal note · not shown to client"} /></span>
                                   </div>
                                   <textarea
                                     ref={internalNotesTextareaRef}
@@ -3902,11 +3893,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                         cancelEditInternalNotes();
                                       }
                                     }}
-                                    placeholder="Private exception, margin note, supplier issue…"
+                                    placeholder={frenchCopy("Private exception, margin note, supplier issue…")}
                                     className="w-full font-body text-[11px] text-foreground bg-background border border-amber-500/30 rounded px-2 py-1.5 focus:border-amber-500/60 outline-hidden resize-y"
                                     autoFocus
                                   />
-                                  <span className="font-body text-[9px] text-muted-foreground/60">Ctrl+Enter to save · Esc to cancel</span>
+                                  <span className="font-body text-[9px] text-muted-foreground/60"><FrenchText text={"Ctrl+Enter to save · Esc to cancel"} /></span>
                                 </div>
                               );
                             }
@@ -3915,7 +3906,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                 <button
                                   onClick={() => canEditLines ? startEditInternalNotes(item.id, internalNotes) : undefined}
                                   className={`mt-1.5 flex items-start gap-1 text-left w-full rounded border border-amber-500/30 bg-amber-500/5 px-1.5 py-1 ${canEditLines ? "cursor-text hover:bg-amber-500/10" : ""}`}
-                                  title={canEditLines ? "Internal note — click to edit" : "Internal note"}
+                                  title={canEditLines ? frenchCopy("Internal note — click to edit") : frenchCopy("Internal note")}
                                 >
                                   <Lock className="h-2.5 w-2.5 text-amber-600 mt-0.5 shrink-0" />
                                   <span className="font-body text-[10px] md:text-[11px] text-amber-900/80 italic break-words">{internalNotes}</span>
@@ -3928,16 +3919,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                   onClick={() => startEditInternalNotes(item.id, null)}
                                   className="inline-flex items-center gap-1 font-body text-[10px] text-amber-700/70 hover:text-amber-700 mt-1.5 transition-colors"
                                 >
-                                  <Lock className="h-3 w-3" /> Add internal note
-                                </button>
+                                  <Lock className="h-3 w-3" /> <FrenchText text={" Add internal note"} /></button>
                               );
                             }
                             return null;
                           })()}
                           {canEditLines && (
                             <button onClick={() => handleRemoveItem(item.id)} className="inline-flex items-center gap-1 font-body text-[10px] text-destructive hover:text-destructive/80 mt-1.5 md:mt-2 transition-colors">
-                              <Trash2 className="h-3 w-3" /> Remove
-                            </button>
+                              <Trash2 className="h-3 w-3" /> <FrenchText text={" Remove"} /></button>
                           )}
                         </div>
                       </div>
@@ -3946,7 +3935,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         <div className="flex items-center gap-1">
                           {canEditLines ? (
                             <>
-                              <button onClick={() => item.quantity <= 1 ? handleRemoveItem(item.id) : handleUpdateQuantity(item.id, item.quantity - 1)} className="p-1 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.quantity <= 1 ? "Remove item" : "Decrease quantity"} title={item.quantity <= 1 ? "Remove item" : "Decrease quantity"}>
+                              <button onClick={() => item.quantity <= 1 ? handleRemoveItem(item.id) : handleUpdateQuantity(item.id, item.quantity - 1)} className="p-1 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.quantity <= 1 ? frenchCopy("Remove item") : frenchCopy("Decrease quantity")} title={item.quantity <= 1 ? frenchCopy("Remove item") : frenchCopy("Decrease quantity")}>
                                 {item.quantity <= 1 ? <Trash2 className="h-3 w-3 text-destructive" /> : <Minus className="h-3 w-3" />}
                               </button>
                               {editingQtyId === item.id ? (
@@ -3965,7 +3954,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                   {editingQtyError && <span className="font-body text-[9px] text-destructive mt-0.5">{editingQtyError}</span>}
                                 </div>
                               ) : (
-                                <button onClick={() => startEditQty(item.id, item.quantity)} className="font-body text-xs text-foreground w-6 text-center cursor-text" title="Click to edit quantity">
+                                <button onClick={() => startEditQty(item.id, item.quantity)} className="font-body text-xs text-foreground w-6 text-center cursor-text" title={frenchCopy("Click to edit quantity")}>
                                   {item.quantity}
                                 </button>
                               )}
@@ -3974,7 +3963,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               </button>
                             </>
                           ) : (
-                            <span className="font-body text-xs text-muted-foreground">Qty: {item.quantity}</span>
+                            <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Qty: "} />{item.quantity}</span>
                           )}
                         </div>
                         <div className="text-right">
@@ -3998,12 +3987,12 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             <button
                               type="button"
                               onClick={() => canEditLines && startEditPrice(item.id, item.unit_price_cents ?? unitPrice)}
-                              title={canEditLines ? "Tap to enter unit price" : undefined}
+                              title={canEditLines ? frenchCopy("Tap to enter unit price") : undefined}
                               className={`font-body text-xs text-foreground font-medium ${canEditLines ? "underline decoration-dotted decoration-border underline-offset-4" : ""}`}
                             >
                               {lineTotal
                                 ? `${currencySymbol(currency)} ${formatPriceRaw(lineTotal, currency)}`
-                                : canEditLines ? "Set price" : "TBD"}
+                                : canEditLines ? frenchCopy("Set price") : frenchCopy("TBD")}
                             </button>
                           )}
                           {marginCapped && (
@@ -4012,8 +4001,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               aria-label={MARGIN_CAP_TOOLTIP}
                               className="mt-1 inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 font-body text-[9px] uppercase tracking-wider text-muted-foreground print:hidden"
                             >
-                              <Info className="h-2.5 w-2.5" /> Margin cap
-                            </span>
+                              <Info className="h-2.5 w-2.5" /> <FrenchText text={" Margin cap"} /></span>
                           )}
                         </div>
                       </div>
@@ -4021,7 +4009,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       <div className="hidden md:flex items-center justify-center gap-1">
                         {canEditLines ? (
                           <>
-                            <button onClick={() => item.quantity <= 1 ? handleRemoveItem(item.id) : handleUpdateQuantity(item.id, item.quantity - 1)} className="p-1 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.quantity <= 1 ? "Remove item" : "Decrease quantity"} title={item.quantity <= 1 ? "Remove item" : "Decrease quantity"}>
+                            <button onClick={() => item.quantity <= 1 ? handleRemoveItem(item.id) : handleUpdateQuantity(item.id, item.quantity - 1)} className="p-1 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.quantity <= 1 ? frenchCopy("Remove item") : frenchCopy("Decrease quantity")} title={item.quantity <= 1 ? frenchCopy("Remove item") : frenchCopy("Decrease quantity")}>
                               {item.quantity <= 1 ? <Trash2 className="h-3 w-3 text-destructive" /> : <Minus className="h-3 w-3" />}
                             </button>
                             {editingQtyId === item.id ? (
@@ -4040,7 +4028,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                 {editingQtyError && <span className="font-body text-[9px] text-destructive mt-0.5">{editingQtyError}</span>}
                               </div>
                             ) : (
-                              <button onClick={() => startEditQty(item.id, item.quantity)} className="font-body text-sm text-foreground w-8 text-center cursor-text" title="Click to edit quantity">
+                              <button onClick={() => startEditQty(item.id, item.quantity)} className="font-body text-sm text-foreground w-8 text-center cursor-text" title={frenchCopy("Click to edit quantity")}>
                                 {item.quantity}
                               </button>
                             )}
@@ -4080,14 +4068,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               <button
                                 type="button"
                                 onClick={() => canEditLines && startEditPrice(item.id, item.unit_price_cents ?? (showOrigin ? null : unitPrice))}
-                                title={canEditLines ? "Click to enter unit price" : undefined}
+                                title={canEditLines ? frenchCopy("Click to enter unit price") : undefined}
                                 className={`font-body text-sm text-foreground tabular-nums ${canEditLines ? "cursor-text hover:text-foreground/70 underline decoration-dotted decoration-border underline-offset-4" : ""}`}
                               >
                                 {showOrigin
                                   ? `${srcCur} ${formatPriceRaw(rawUnitPrice, srcCur)}`
                                   : unitPrice
                                     ? `${currencySymbol(currency)} ${formatPriceRaw(unitPrice, currency)}`
-                                    : canEditLines ? "Set price" : "TBD"}
+                                    : canEditLines ? frenchCopy("Set price") : frenchCopy("TBD")}
                               </button>
                               {showOrigin && unitPrice ? (
                                 <span className="block font-body text-[10px] text-muted-foreground tabular-nums">
@@ -4102,7 +4090,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
                       <div className="hidden md:block text-right">
                         <span className="font-body text-sm text-foreground font-medium tabular-nums">
-                          {lineTotal ? `${currencySymbol(currency)} ${formatPriceRaw(lineTotal, currency)}` : "TBD"}
+                          {lineTotal ? `${currencySymbol(currency)} ${formatPriceRaw(lineTotal, currency)}` : frenchCopy("TBD")}
                         </span>
                         {marginCapped && (
                           <span
@@ -4110,19 +4098,18 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             aria-label={MARGIN_CAP_TOOLTIP}
                             className="mt-1 inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 font-body text-[9px] uppercase tracking-wider text-muted-foreground print:hidden"
                           >
-                            <Info className="h-2.5 w-2.5" /> Margin cap
-                          </span>
+                            <Info className="h-2.5 w-2.5" /> <FrenchText text={" Margin cap"} /></span>
                         )}
                       </div>
 
                       {/* Procurement metadata — editable on draft/priced quotes, read-only otherwise */}
                       <div className="md:col-span-4 mt-2 md:mt-3 grid grid-cols-2 md:grid-cols-5 gap-2 md:gap-3 print:hidden">
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Room</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Room"} /></span>
                           <input
                             type="text"
                             defaultValue={item.room || ""}
-                            placeholder="e.g. Living Room"
+                            placeholder={frenchCopy("e.g. Living Room")}
                             disabled={isReadOnly}
                             readOnly={isReadOnly}
                             tabIndex={isReadOnly ? -1 : 0}
@@ -4137,11 +4124,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           />
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">PO #</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"PO #"} /></span>
                           <input
                             type="text"
                             defaultValue={item.po_number || ""}
-                            placeholder={`${quoteNumber}-auto`}
+                            placeholder={frenchTemplate("__MA_VALUE_0__-auto", [quoteNumber])}
                             disabled={isReadOnly}
                             readOnly={isReadOnly}
                             tabIndex={isReadOnly ? -1 : 0}
@@ -4155,11 +4142,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           />
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Cost Code</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Cost Code"} /></span>
                           <input
                             type="text"
                             defaultValue={item.cost_code || ""}
-                            placeholder="e.g. FF-LIV-001"
+                            placeholder={frenchCopy("e.g. FF-LIV-001")}
                             disabled={isReadOnly}
                             readOnly={isReadOnly}
                             tabIndex={isReadOnly ? -1 : 0}
@@ -4173,7 +4160,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           />
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Lead (wks · 0 = stock)</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Lead (wks · 0 = stock)"} /></span>
                           <div className="flex items-center gap-1">
                             <input
                               type="number"
@@ -4203,7 +4190,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                 const next = item.lead_time_weeks_override === 0 ? null : 0;
                                 updateItemField(item.id, { lead_time_weeks_override: next });
                               }}
-                              title="Mark as in stock"
+                              title={frenchCopy("Mark as in stock")}
                               className={cn(
                                 "shrink-0 font-body text-[9px] uppercase tracking-widest px-1.5 py-1 rounded border transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
                                 item.lead_time_weeks_override === 0
@@ -4211,12 +4198,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                   : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground",
                               )}
                             >
-                              Stock
-                            </button>
+                              <FrenchText text={"Stock"} /></button>
                           </div>
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Deposit %</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Deposit %"} /></span>
                           <input
                             type="number"
                             min={0}
@@ -4242,7 +4228,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       {/* Per-line shipping — origin / mode / CBM / weight. Defaults inherit from product.origin and destination mode. */}
                       <div className="md:col-span-4 mt-2 grid grid-cols-2 md:grid-cols-5 gap-2 md:gap-3 print:hidden">
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Ship From</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Ship From"} /></span>
                           <input
                             type="text"
                             maxLength={2}
@@ -4260,7 +4246,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           />
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Mode</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Mode"} /></span>
                           <select
                             value={item.ship_mode || ""}
                             disabled={isReadOnly}
@@ -4271,16 +4257,16 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             }}
                             className="font-body text-[11px] text-foreground bg-transparent border border-border rounded px-2 py-1 focus:border-foreground/50 outline-hidden disabled:opacity-60 disabled:cursor-not-allowed"
                           >
-                            <option value="">Auto</option>
-                            <option value="road">Road</option>
-                            <option value="sea_lcl">Sea LCL</option>
-                            <option value="sea_fcl">Sea FCL</option>
-                            <option value="air">Air freight</option>
-                            <option value="courier">Courier</option>
+                            <option value=""><FrenchText text={"Auto"} /></option>
+                            <option value="road"><FrenchText text={"Road"} /></option>
+                            <option value="sea_lcl"><FrenchText text={"Sea LCL"} /></option>
+                            <option value="sea_fcl"><FrenchText text={"Sea FCL"} /></option>
+                            <option value="air"><FrenchText text={"Air freight"} /></option>
+                            <option value="courier"><FrenchText text={"Courier"} /></option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">CBM / unit</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"CBM / unit"} /></span>
                           <input
                             type="number"
                             min={0}
@@ -4299,13 +4285,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           />
                         </label>
                         <label className="flex flex-col gap-0.5">
-                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">Kg / unit</span>
+                          <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest"><FrenchText text={"Kg / unit"} /></span>
                           <input
                             type="number"
                             min={0}
                             step={1}
                             defaultValue={item.ship_weight_kg != null ? Number(item.ship_weight_kg) : ""}
-                            placeholder="auto"
+                            placeholder={frenchCopy("auto")}
                             disabled={isReadOnly}
                             readOnly={isReadOnly}
                             onBlur={(e) => {
@@ -4326,7 +4312,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           return (
                             <label className="flex flex-col gap-0.5">
                               <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-widest">
-                                Crate / unit ({crateCcy})
+                                <FrenchText text={"Crate / unit ("} />{crateCcy})
                               </span>
                               <input
                                 type="number"
@@ -4349,7 +4335,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               <span className="font-body text-[9px] text-muted-foreground/70 tabular-nums">
                                 {convertedTotal > 0
                                   ? `= ${formatPriceRaw(convertedTotal, currency)}${item.quantity > 1 ? ` (${item.quantity} ×)` : ""}`
-                                  : "From product crate specs"}
+                                  : frenchCopy("From product crate specs")}
                               </span>
                             </label>
                           );
@@ -4365,13 +4351,12 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         return (
                           <div className="md:col-span-4 mt-1.5 flex flex-wrap items-center justify-between gap-2 border border-border/60 bg-muted/30 rounded px-3 py-2">
                             <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                              Crating &amp; packing
-                            </span>
+                              <FrenchText text={"Crating & packing"} /></span>
                             <span className="font-body text-[11px] text-foreground tabular-nums">
                               {crateCcy} {formatPriceRaw(crateCents * qty, crateCcy)}
                               {qty > 1 && <span className="text-muted-foreground/70"> ({qty} × {crateCcy} {formatPriceRaw(crateCents, crateCcy)})</span>}
                               {totalConverted != null && crateCcy !== currency && (
-                                <span className="text-muted-foreground"> &nbsp;=&nbsp; {currency} {formatPriceRaw(totalConverted, currency)}</span>
+                                <span className="text-muted-foreground"> <FrenchText text={"  =  "} />{currency} {formatPriceRaw(totalConverted, currency)}</span>
                               )}
                             </span>
                           </div>
@@ -4401,26 +4386,24 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 <div className="flex flex-col sm:flex-row sm:items-end gap-2 sm:gap-3">
                   <div className="flex-1 min-w-0">
                     <label className="block font-body text-[10px] text-muted-foreground uppercase tracking-widest mb-1">
-                      Add another product
-                    </label>
+                      <FrenchText text={"Add another product"} /></label>
                     <AlphabetProductPicker
                       items={productOptions}
                       value={pendingProductId}
                       onChange={setPendingProductId}
-                      placeholder={productOptions.length === 0 ? "Loading catalogue…" : "Pick a product (A → Designer → Item)"}
+                      placeholder={productOptions.length === 0 ? frenchCopy("Loading catalogue…") : frenchCopy("Pick a product (A → Designer → Item)")}
                     />
                   </div>
                   {pendingNeedsVariant && (
                     <div className="flex-1 min-w-0">
                       <label className="block font-body text-[10px] text-muted-foreground uppercase tracking-widest mb-1">
-                        Size / finish
-                      </label>
+                        <FrenchText text={"Size / finish"} /></label>
                       <select
                         value={pendingVariantIdx === null ? "" : String(pendingVariantIdx)}
                         onChange={(e) => setPendingVariantIdx(e.target.value === "" ? null : Number(e.target.value))}
                         className="w-full rounded-md border border-border bg-background px-3 py-2 font-body text-xs"
                       >
-                        <option value="">Select a variant…</option>
+                        <option value=""><FrenchText text={"Select a variant…"} /></option>
                         {pendingVariants!.variants.map((v, i) => (
                           <option key={`${v.label}-${i}`} value={i}>
                             {v.label}
@@ -4436,7 +4419,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           return (
                             <div className="mt-2 flex items-center gap-2 text-muted-foreground">
                               <DotCircleLoader size="sm" />
-                              <span className="font-body text-[10px] italic">Loading swatches…</span>
+                              <span className="font-body text-[10px] italic"><FrenchText text={"Loading swatches…"} /></span>
                             </div>
                           );
                         }
@@ -4461,8 +4444,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                               </div>
                             ) : (
                               <p className="font-body text-[10px] text-muted-foreground/80 italic">
-                                No swatch thumbnails available for this finish.
-                              </p>
+                                <FrenchText text={"No swatch thumbnails available for this finish."} /></p>
                             )}
                           </div>
                         );
@@ -4476,12 +4458,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-foreground text-background rounded-md font-body text-xs uppercase tracking-wider hover:bg-foreground/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                   >
                     {addingProduct ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                    Add to quote
-                  </button>
+                    <FrenchText text={"Add to quote"} /></button>
                 </div>
                 <p className="font-body text-[10px] text-muted-foreground/70 mt-1.5">
-                  Forgot a piece? Add it here without leaving the quote — quantity, price and PO can be edited above.
-                  {pendingNeedsVariant && " This piece has multiple sizes/finishes — pick one so the correct price and specs load."}
+                  <FrenchText text={"Forgot a piece? Add it here without leaving the quote — quantity, price and PO can be edited above."} />{pendingNeedsVariant && frenchCopy(" This piece has multiple sizes/finishes — pick one so the correct price and specs load.")}
                 </p>
               </div>
 
@@ -4490,11 +4470,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               <div className="border-t border-border mt-2 pt-4">
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div>
-                    <div className="font-display text-xs uppercase tracking-[0.15em] text-foreground">Coverage & Insurance</div>
+                    <div className="font-display text-xs uppercase tracking-[0.15em] text-foreground"><FrenchText text={"Coverage & Insurance"} /></div>
                     <div className="font-body text-[11px] text-muted-foreground mt-0.5">
                       {isMsrpOnly
-                        ? "Bundle transit & all-risk coverage with this quote. Premium is calculated on full MSRP."
-                        : "Bundle transit & all-risk coverage with this quote. Premium is calculated on net value after trade discount."}
+                        ? frenchCopy("Bundle transit & all-risk coverage with this quote. Premium is calculated on full MSRP.")
+                        : frenchCopy("Bundle transit & all-risk coverage with this quote. Premium is calculated on net value after trade discount.")}
                     </div>
                   </div>
                   <label className="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
@@ -4509,7 +4489,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       }}
                       className="h-4 w-4 accent-foreground"
                     />
-                    <span className="font-body text-xs text-foreground">Include</span>
+                    <span className="font-body text-xs text-foreground"><FrenchText text={"Include"} /></span>
                   </label>
                 </div>
 
@@ -4548,16 +4528,15 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         value={insuranceNotes}
                         onChange={(e) => setInsuranceNotes(e.target.value)}
                         onBlur={() => persistInsurance({ insurance_notes: insuranceNotes || null })}
-                        placeholder="Coverage notes — declared value, certificate holder, named insured, installation site…"
+                        placeholder={frenchCopy("Coverage notes — declared value, certificate holder, named insured, installation site…")}
                         rows={2}
                         className="w-full px-3 py-2 bg-background border border-border rounded-md font-body text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden focus:ring-1 focus:ring-primary/30 resize-none transition-colors"
                       />
                     ) : insuranceNotes ? (
-                      <p className="font-body text-[11px] text-muted-foreground italic">Coverage notes: {insuranceNotes}</p>
+                      <p className="font-body text-[11px] text-muted-foreground italic"><FrenchText text={"Coverage notes: "} />{insuranceNotes}</p>
                     ) : null}
                     <p className="font-body text-[10px] text-muted-foreground/80 leading-relaxed">
-                      Indicative premiums underwritten by Maison Affluency partner brokers. Final certificate issued upon order confirmation.
-                    </p>
+                      <FrenchText text={"Indicative premiums underwritten by Maison Affluency partner brokers. Final certificate issued upon order confirmation."} /></p>
                   </div>
                 )}
               </div>
@@ -4567,7 +4546,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
                   <div className="font-body text-xs text-foreground">
                     <p className="font-medium">{freightRouteLabel}</p>
-                    <p className="text-muted-foreground">Shipping is not included in this total. Request a freight quote and add the amount below as a "Freight" charge — sending is blocked until then.</p>
+                    <p className="text-muted-foreground"><FrenchText text={"Shipping is not included in this total. Request a freight quote and add the amount below as a \"Freight\" charge — sending is blocked until then."} /></p>
                   </div>
                 </div>
               )}
@@ -4601,52 +4580,51 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   {displayCcy === "gbp" && subtotalCents > 0 && isUkDestination ? (
                     <div className="w-72 space-y-1">
                       <div className="flex justify-between font-body text-xs text-muted-foreground">
-                        <span>{discountApplies ? "Goods (after discount)" : "Goods (MSRP)"}</span>
+                        <span>{discountApplies ? frenchCopy("Goods (after discount)") : frenchCopy("Goods (MSRP)")}</span>
                         <span>{gbp.ready ? fmtGbp(gbp.goodsGbpCents) : "…"}</span>
                       </div>
                       <div className="flex justify-between font-body text-xs text-muted-foreground">
-                        <span>Shipping FR → GB</span>
+                        <span><FrenchText text={"Shipping FR → GB"} /></span>
                         <span>{gbp.ready ? fmtGbp(gbp.shippingGbpCents) : "…"}</span>
                       </div>
                       {gbp.dutyGbpCents > 0 && (
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span>Import duty</span>
+                          <span><FrenchText text={"Import duty"} /></span>
                           <span>{fmtGbp(gbp.dutyGbpCents)}</span>
                         </div>
                       )}
                       {gbp.vatGbpCents > 0 && (
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span>UK VAT</span>
+                          <span><FrenchText text={"UK VAT"} /></span>
                           <span>{fmtGbp(gbp.vatGbpCents)}</span>
                         </div>
                       )}
                       <div className="flex justify-between font-display text-sm text-foreground pt-2 border-t border-border">
-                        <span className="uppercase tracking-wider">Total GBP · DDP London</span>
+                        <span className="uppercase tracking-wider"><FrenchText text={"Total GBP · DDP London"} /></span>
                         <span className="font-medium">{gbp.ready ? fmtGbp(gbp.totalGbpCents) : "…"}</span>
                       </div>
                       <p className="font-body text-[10px] text-muted-foreground/80 leading-relaxed pt-1">
-                        Indicative. EUR→GBP @ {gbp.fxEurGbp?.toFixed(4)} (+2% FX buffer). DDP — UK customs, duty &amp; VAT included. Payments &amp; deposits remain in {currency}.
+                        <FrenchText text={"Indicative. EUR→GBP @ "} />{gbp.fxEurGbp?.toFixed(4)} <FrenchText text={" (+2% FX buffer). DDP — UK customs, duty & VAT included. Payments & deposits remain in "} />{currency}.
                       </p>
                       {gbp.fxIsFallback && (
                         <p className="font-body text-[10px] text-amber-700 leading-relaxed">
-                          ⚠ Live FX unavailable — figures use a fallback indicative rate. Treat the GBP total as approximate (≈).
-                        </p>
+                          <FrenchText text={"⚠ Live FX unavailable — figures use a fallback indicative rate. Treat the GBP total as approximate (≈)."} /></p>
                       )}
                     </div>
                   ) : (
                   <div className="w-72 space-y-1">
                     <div className="flex justify-between font-body text-xs text-muted-foreground">
-                      <span>Subtotal</span>
-                      <span>{formatPriceRaw(subtotalCents, currency) || "TBD"}</span>
+                      <span><FrenchText text={"Subtotal"} /></span>
+                      <span>{formatPriceRaw(subtotalCents, currency) || frenchCopy("TBD")}</span>
                     </div>
                     {discountApplies && subtotalCents > 0 && (
                       <>
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span>Trade Discount{tierLabel ? ` — ${tierLabel}` : ""} ({tradeDiscountLabel})</span>
+                          <span><FrenchText text={"Trade Discount"} />{tierLabel ? ` — ${tierLabel}` : ""} ({tradeDiscountLabel})</span>
                           <span>-{formatPriceRaw(tradeDiscountCents, currency)}</span>
                         </div>
                         <div className="flex justify-between font-body text-xs text-foreground/80">
-                          <span>Net subtotal</span>
+                          <span><FrenchText text={"Net subtotal"} /></span>
                           <span>{formatPriceRaw(goodsAfterDiscountCents, currency)}</span>
                         </div>
                       </>
@@ -4655,7 +4633,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     {insuranceEnabled && insurancePremiumCents > 0 && (
                       <div className="flex justify-between font-body text-xs text-muted-foreground">
                         <span>
-                          Insurance ({INSURANCE_TIERS.find((t) => t.value === insuranceTier)?.label} · {(insuranceRateBps / 100).toFixed(2)}%)
+                          <FrenchText text={"Insurance ("} />{INSURANCE_TIERS.find((t) => t.value === insuranceTier)?.label} · {(insuranceRateBps / 100).toFixed(2)}%)
                         </span>
                         <span>{formatPriceRaw(insurancePremiumCents, currency)}</span>
                       </div>
@@ -4675,27 +4653,27 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         <>
                           {cratingTotalCents > 0 && (
                             <div className="flex justify-between font-body text-xs text-muted-foreground">
-                              <span>Crating &amp; packing</span>
+                              <span><FrenchText text={"Crating & packing"} /></span>
                               <span>{formatPriceRaw(cratingTotalCents, currency)}</span>
                             </div>
                           )}
                           {shippingQuoteCents > 0 && (
                             <div className="flex justify-between font-body text-xs text-muted-foreground">
-                              <span>Shipping (estimate, {perLine.shipments.length} shipment{perLine.shipments.length > 1 ? "s" : ""})</span>
+                              <span><FrenchText text={"Shipping (estimate, "} />{perLine.shipments.length} <FrenchText text={" shipment"} />{perLine.shipments.length > 1 ? "s" : ""})</span>
                               <span>{formatPriceRaw(shippingQuoteCents, currency)}</span>
                             </div>
                           )}
                           {extrasTotalCents > 0 && (
                             <div className="flex justify-between font-body text-xs text-muted-foreground">
-                              <span>Additional charges</span>
+                              <span><FrenchText text={"Additional charges"} /></span>
                               <span>{formatPriceRaw(extrasTotalCents, currency)}</span>
                             </div>
                           )}
                           <div className="flex justify-between font-display text-sm text-foreground pt-2 border-t border-border">
-                            <span className="uppercase tracking-wider">Total {currency}</span>
+                            <span className="uppercase tracking-wider"><FrenchText text={"Total "} />{currency}</span>
                             <span className="font-medium">
                               {currencySymbol(currency)}{" "}
-                              {formatPriceRaw(total, currency) || "TBD"}
+                              {formatPriceRaw(total, currency) || frenchCopy("TBD")}
                             </span>
                           </div>
 
@@ -4722,24 +4700,21 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                             <div className="mt-3 pt-3 border-t border-dashed border-border space-y-1.5">
                               <div className="flex justify-between font-body text-xs">
                                 <span className={isDepositPaid || isFullyPaid ? "text-emerald-600" : "text-foreground"}>
-                                  {isDepositPaid || isFullyPaid ? "✓ " : ""}{Math.round(depositPctLive * 100)}% Deposit Due Now
-                                </span>
+                                  {isDepositPaid || isFullyPaid ? "✓ " : ""}{Math.round(depositPctLive * 100)}<FrenchText text={"% Deposit Due Now"} /></span>
                                 <span className={isDepositPaid || isFullyPaid ? "text-emerald-600 font-medium" : "text-foreground font-medium"}>
                                   {currencySymbol(currency)} {formatPriceRaw(depositCents, currency)}
                                 </span>
                               </div>
                               <div className="flex justify-between font-body text-xs">
                                 <span className={isFullyPaid ? "text-emerald-600" : "text-muted-foreground"}>
-                                  {isFullyPaid ? "✓ " : "🔒 "}{Math.round((1 - depositPctLive) * 100)}% Balance Before Shipment
-                                </span>
+                                  {isFullyPaid ? "✓ " : "🔒 "}{Math.round((1 - depositPctLive) * 100)}<FrenchText text={"% Balance Before Shipment"} /></span>
                                 <span className={isFullyPaid ? "text-emerald-600 font-medium" : "text-muted-foreground"}>
                                   {currencySymbol(currency)} {formatPriceRaw(balanceCents, currency)}
                                 </span>
                               </div>
                               {shippingQuoteCents > 0 && (
                                 <p className="font-body text-[10px] text-muted-foreground leading-relaxed pt-1.5 italic">
-                                  Shipping &amp; FX are estimates valid today. Final freight is re-quoted with live carrier rates and FX ~2 weeks before delivery; any variance is settled with the balance invoice.
-                                </p>
+                                  <FrenchText text={"Shipping & FX are estimates valid today. Final freight is re-quoted with live carrier rates and FX ~2 weeks before delivery; any variance is settled with the balance invoice."} /></p>
                               )}
                             </div>
                           )}
@@ -4813,16 +4788,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 )}
                 {subtotalCents > 0 && !clientCountry && !isHkDestination && !isUkDestination && (
                   <div className="mt-4 rounded-md border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-                    <p className="font-medium text-foreground">Select a delivery country</p>
+                    <p className="font-medium text-foreground"><FrenchText text={"Select a delivery country"} /></p>
                     <p className="mt-1">
-                      Set a ship-to country to calculate landed costs (UK DDP in GBP, HK DAP in HKD, …).
-                      Until then, destination-specific duties and taxes can't be estimated.
-                    </p>
+                      <FrenchText text={"Set a ship-to country to calculate landed costs (UK DDP in GBP, HK DAP in HKD, …). Until then, destination-specific duties and taxes can't be estimated."} /></p>
                     {isDraft ? (
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                          Delivery country
-                        </label>
+                          <FrenchText text={"Delivery country"} /></label>
                         <select
                           value={(shipTo.country || "").toUpperCase()}
                           onChange={async (e) => {
@@ -4842,26 +4814,25 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           }}
                           className="h-8 rounded-md border border-input bg-background px-2 text-xs font-body text-foreground"
                         >
-                          <option value="">— Select —</option>
-                          <option value="GB">United Kingdom (UK DDP, GBP)</option>
-                          <option value="HK">Hong Kong (DAP, HKD)</option>
-                          <option value="FR">France</option>
-                          <option value="DE">Germany</option>
-                          <option value="IT">Italy</option>
-                          <option value="ES">Spain</option>
-                          <option value="BE">Belgium</option>
-                          <option value="NL">Netherlands</option>
-                          <option value="CH">Switzerland</option>
-                          <option value="US">United States</option>
-                          <option value="CA">Canada</option>
-                          <option value="AE">United Arab Emirates</option>
-                          <option value="SG">Singapore</option>
-                          <option value="AU">Australia</option>
-                          <option value="JP">Japan</option>
+                          <option value=""><FrenchText text={"— Select —"} /></option>
+                          <option value="GB"><FrenchText text={"United Kingdom (UK DDP, GBP)"} /></option>
+                          <option value="HK"><FrenchText text={"Hong Kong (DAP, HKD)"} /></option>
+                          <option value="FR"><FrenchText text={"France"} /></option>
+                          <option value="DE"><FrenchText text={"Germany"} /></option>
+                          <option value="IT"><FrenchText text={"Italy"} /></option>
+                          <option value="ES"><FrenchText text={"Spain"} /></option>
+                          <option value="BE"><FrenchText text={"Belgium"} /></option>
+                          <option value="NL"><FrenchText text={"Netherlands"} /></option>
+                          <option value="CH"><FrenchText text={"Switzerland"} /></option>
+                          <option value="US"><FrenchText text={"United States"} /></option>
+                          <option value="CA"><FrenchText text={"Canada"} /></option>
+                          <option value="AE"><FrenchText text={"United Arab Emirates"} /></option>
+                          <option value="SG"><FrenchText text={"Singapore"} /></option>
+                          <option value="AU"><FrenchText text={"Australia"} /></option>
+                          <option value="JP"><FrenchText text={"Japan"} /></option>
                         </select>
                         <span className="text-[11px] text-muted-foreground">
-                          Or open the Ship-to panel above for a full address.
-                        </span>
+                          <FrenchText text={"Or open the Ship-to panel above for a full address."} /></span>
                       </div>
                     ) : null}
                   </div>
@@ -4875,24 +4846,22 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         {/* Notes */}
         <div className="border-t border-border p-4 md:p-6 lg:p-8">
           <label className="font-body text-[10px] text-muted-foreground uppercase tracking-widest block mb-2">
-            Notes / Special Instructions
-          </label>
+            <FrenchText text={"Notes / Special Instructions"} /></label>
           {isDraft ? (
             <div className="space-y-2">
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 onBlur={handleSaveNotes}
-                placeholder="Add any special requirements…"
+                placeholder={frenchCopy("Add any special requirements…")}
                 rows={3}
                 className="w-full px-3 py-2 bg-background border border-border rounded-md font-body text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden focus:ring-1 focus:ring-primary/30 resize-none transition-colors text-[16px] sm:text-sm"
               />
               <button onClick={handleSaveNotes} className="font-body text-[10px] text-muted-foreground hover:text-foreground uppercase tracking-wider transition-colors">
-                Save Notes
-              </button>
+                <FrenchText text={"Save Notes"} /></button>
             </div>
           ) : (
-            <p className="font-body text-sm text-muted-foreground italic">{notes || "No notes"}</p>
+            <p className="font-body text-sm text-muted-foreground italic">{notes || frenchCopy("No notes")}</p>
           )}
         </div>
 
@@ -4900,14 +4869,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         <div className="border-t border-border p-4 md:p-6 lg:p-8 space-y-5 md:space-y-6">
           <details className="group" open>
             <summary className="flex items-center justify-between cursor-pointer list-none">
-              <h3 className="font-display text-xs uppercase tracking-[0.15em] text-foreground">Payment Terms</h3>
-              <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground group-open:hidden">Open</span>
-              <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hidden group-open:inline">Close</span>
+              <h3 className="font-display text-xs uppercase tracking-[0.15em] text-foreground"><FrenchText text={"Payment Terms"} /></h3>
+              <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground group-open:hidden"><FrenchText text={"Open"} /></span>
+              <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground hidden group-open:inline"><FrenchText text={"Close"} /></span>
             </summary>
 
             <div className="mt-4 space-y-5">
               {discountApplies && <div>
-                <p className="font-body text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">Trade Tiers</p>
+                <p className="font-body text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2"><FrenchText text={"Trade Tiers"} /></p>
                 <div className="font-body text-[10px] md:text-[11px] leading-relaxed text-muted-foreground space-y-1">
                   {(["silver", "gold", "platinum"] as const).map((t, i) => {
                     const c = tierConfig?.[t];
@@ -4917,9 +4886,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     const isCurrent = tierLabel === label;
                     return (
                       <div key={t} className={`flex justify-between${i < 2 ? " border-b border-border/50 pb-1" : ""}`}>
-                        <span className={isCurrent ? "text-foreground" : ""}>{label}{isCurrent ? " • current" : ""}</span>
+                        <span className={isCurrent ? "text-foreground" : ""}>{label}{isCurrent ? frenchCopy(" • current") : ""}</span>
                         <span>
-                          {pct}% · {min > 0 ? `from ${(min / 100).toLocaleString("en-US")} EUR rolling 12 months` : "entry"}
+                          {pct}% · {min > 0 ? frenchTemplate("from __MA_VALUE_0__ EUR rolling 12 months", [(min / 100).toLocaleString("en-US")]) : frenchCopy("entry")}
                         </span>
                       </div>
                     );
@@ -4928,22 +4897,22 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               </div>}
 
               <ul className="font-body text-[10px] md:text-[11px] leading-relaxed text-muted-foreground space-y-1.5 list-disc list-inside">
-                <li>60% deposit due on order confirmation; 40% balance due before shipment. Both instalments are calculated on the order total including the current shipping estimate.</li>
-                <li>Shipping and FX are estimates at quote date and are locked in if the deposit is received within 7 days of issue. Otherwise, around 2 weeks before the end of the lead time, Maison Affluency re-quotes freight at live carrier rates and FX, then emails the balance invoice unless the admin overrides the schedule.</li>
-                <li>Payment by bank transfer (no fee) or by card via Stripe (processing fee applies).</li>
-                <li>Lead times start from receipt of cleared deposit and finalised specifications.</li>
-                <li>Quote valid until {formatDate(expiryDate)}. Pricing in {currency} unless otherwise stated.</li>
-                <li>Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase.</li>
+                <li><FrenchText text={"60% deposit due on order confirmation; 40% balance due before shipment. Both instalments are calculated on the order total including the current shipping estimate."} /></li>
+                <li><FrenchText text={"Shipping and FX are estimates at quote date and are locked in if the deposit is received within 7 days of issue. Otherwise, around 2 weeks before the end of the lead time, Maison Affluency re-quotes freight at live carrier rates and FX, then emails the balance invoice unless the admin overrides the schedule."} /></li>
+                <li><FrenchText text={"Payment by bank transfer (no fee) or by card via Stripe (processing fee applies)."} /></li>
+                <li><FrenchText text={"Lead times start from receipt of cleared deposit and finalised specifications."} /></li>
+                <li><FrenchText text={"Quote valid until "} />{formatDate(expiryDate)}<FrenchText text={". Pricing in "} />{currency} <FrenchText text={" unless otherwise stated."} /></li>
+                <li><FrenchText text={"Quotes are valid for 30 days based on live manufacturer data. Final verification required before purchase."} /></li>
               </ul>
             </div>
           </details>
 
 
           <div>
-            <p className="font-body text-[10px] md:text-[11px] text-muted-foreground mb-2">Payment by bank transfer to:</p>
+            <p className="font-body text-[10px] md:text-[11px] text-muted-foreground mb-2"><FrenchText text={"Payment by bank transfer to:"} /></p>
             <div className="font-body text-[10px] md:text-[11px] leading-relaxed text-foreground/80 space-y-0.5">
-              <p className="font-medium text-foreground">AFFLUENCY ETC PTE LTD</p>
-              <p>1 Grange Garden, #16-05, Singapore, 249631, Singapore</p>
+              <p className="font-medium text-foreground"><FrenchText text={"AFFLUENCY ETC PTE LTD"} /></p>
+              <p><FrenchText text={"1 Grange Garden, #16-05, Singapore, 249631, Singapore"} /></p>
             </div>
             <div className={cn("grid grid-cols-1 gap-4 mt-3", bankTransfer.blocks.length > 1 && "md:grid-cols-2")}>
               {bankTransfer.blocks.map((block) => (
@@ -4959,17 +4928,16 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           </div>
 
           <div className="border-t border-border pt-4">
-            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-foreground mb-2">Terms &amp; Conditions</h3>
+            <h3 className="font-display text-xs uppercase tracking-[0.15em] text-foreground mb-2"><FrenchText text={"Terms & Conditions"} /></h3>
             <p className="font-body text-[10px] md:text-[11px] text-muted-foreground leading-relaxed">
-              The terms and conditions will be given separately and shall apply to the quotation given for the supply of any items detailed herein. Please read carefully.
-            </p>
+              <FrenchText text={"The terms and conditions will be given separately and shall apply to the quotation given for the supply of any items detailed herein. Please read carefully."} /></p>
           </div>
         </div>
 
         {/* Admin notes (shown when priced/confirmed) */}
         {adminNotes && (isPriced || isConfirmed) && (
           <div className="border-t border-border p-4 md:p-6 lg:p-8">
-            <label className="font-body text-[10px] text-muted-foreground uppercase tracking-widest block mb-2">Notes from Maison Affluency</label>
+            <label className="font-body text-[10px] text-muted-foreground uppercase tracking-widest block mb-2"><FrenchText text={"Notes from Maison Affluency"} /></label>
             <p className="font-body text-sm text-foreground/80 italic whitespace-pre-wrap">"{adminNotes}"</p>
           </div>
         )}
@@ -4979,30 +4947,29 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div className="border-t border-border p-4 md:p-6 lg:p-8 flex flex-wrap items-center justify-between gap-3 print:hidden">
             <p className="font-body text-[10px] text-muted-foreground max-w-xs">
               {isSuperAdmin
-                ? "Reopen as draft to edit lines directly on the client's behalf — the quote returns to draft and can be re-priced after."
-                : "Need adjustments? Request changes reopens the quote as a draft with your note attached for our team."}
+                ? frenchCopy("Reopen as draft to edit lines directly on the client's behalf — the quote returns to draft and can be re-priced after.")
+                : frenchCopy("Need adjustments? Request changes reopens the quote as a draft with your note attached for our team.")}
             </p>
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={() => setCancelOpen(true)}
                 className="inline-flex items-center gap-2 px-3 py-2 border border-destructive/30 text-destructive font-body text-[10px] uppercase tracking-[0.1em] rounded-md hover:bg-destructive/10 transition-colors"
               >
-                <XCircle className="h-3.5 w-3.5" /> Cancel Quote
-              </button>
+                <XCircle className="h-3.5 w-3.5" /> <FrenchText text={" Cancel Quote"} /></button>
               <button
                 onClick={handleCancelAndRecreate}
                 disabled={recreating}
-                title="Cancel this quote and open a fresh draft pre-filled with the same lines, client, ship-to and Incoterm."
+                title={frenchCopy("Cancel this quote and open a fresh draft pre-filled with the same lines, client, ship-to and Incoterm.")}
                 className="inline-flex items-center gap-2 px-3 py-2 border border-border font-body text-[10px] uppercase tracking-[0.1em] rounded-md hover:bg-muted transition-colors text-foreground disabled:opacity-50"
               >
                 {recreating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Copy className="h-3.5 w-3.5" />}
-                {recreating ? "Recreating…" : "Cancel & Recreate"}
+                {recreating ? frenchCopy("Recreating…") : frenchCopy("Cancel & Recreate")}
               </button>
               <button
                 onClick={() => setReviseOpen(true)}
                 className="inline-flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border border-border font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-muted transition-colors text-foreground"
               >
-                <Edit3 className="h-3.5 w-3.5" /> {isSuperAdmin ? "Reopen as Draft" : "Request Changes"}
+                <Edit3 className="h-3.5 w-3.5" /> {isSuperAdmin ? frenchCopy("Reopen as Draft") : frenchCopy("Request Changes")}
               </button>
             </div>
           </div>
@@ -5048,11 +5015,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         {isDraft && (
           <div className="border-t border-border p-4 md:p-6 lg:p-8 flex items-center justify-between print:hidden">
             <button onClick={handleDelete} className="inline-flex items-center gap-1.5 font-body text-[10px] text-destructive hover:text-destructive/80 uppercase tracking-wider transition-colors">
-              <Trash2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Delete Quote</span><span className="sm:hidden">Delete</span>
+              <Trash2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline"><FrenchText text={"Delete Quote"} /></span><span className="sm:hidden"><FrenchText text={"Delete"} /></span>
             </button>
             <Button onClick={handleSubmit} disabled={items.length === 0 || submittingQuote || isReadOnly} className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground/90 transition-colors disabled:opacity-40">
               {submittingQuote ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-              {submittingQuote ? "Finalizing…" : "Finalize & Issue Proforma"}
+              {submittingQuote ? frenchCopy("Finalizing…") : frenchCopy("Finalize & Issue Proforma")}
             </Button>
           </div>
         )}
@@ -5061,17 +5028,17 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div role="alert" className="border-t border-border p-4 md:p-6 lg:p-8 print:hidden font-body text-xs">
             <p className="font-medium text-destructive flex items-center gap-2"><AlertTriangle className="h-4 w-4" />
               {chargesVerification === "error" || (paymentCheck?.key === paymentCheckKey && !paymentCheck.ok)
-                ? "Payment paused — quote amounts need review" : "Checking quote amounts before payment…"}
+                ? frenchCopy("Payment paused — quote amounts need review") : frenchCopy("Checking quote amounts before payment…")}
             </p>
             <p className="text-muted-foreground mt-2">{chargesVerification === "error"
-              ? "Additional charges could not be verified. Reload the quote or contact Maison Affluency."
-              : paymentCheck?.key === paymentCheckKey ? paymentCheck.issues.join(" ") : "Charges, GST, deposit and balance must match the quote exactly."}</p>
+              ? frenchCopy("Additional charges could not be verified. Reload the quote or contact Maison Affluency.")
+              : paymentCheck?.key === paymentCheckKey ? paymentCheck.issues.join(" ") : frenchCopy("Charges, GST, deposit and balance must match the quote exactly.")}</p>
             {paymentDataReady && chargesVerification === "ready" && paymentCheck?.key === paymentCheckKey && !!paymentCheck.mismatches?.length && (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <caption className="text-left text-muted-foreground mb-2">Reconciliation differences · {currency}</caption>
+                  <caption className="text-left text-muted-foreground mb-2"><FrenchText text={"Reconciliation differences · "} />{currency}</caption>
                   <thead className="border-b border-border text-muted-foreground">
-                    <tr><th scope="col" className="py-2 pr-4 font-medium">Value</th><th scope="col" className="py-2 px-2 text-right font-medium">Expected (quote)</th><th scope="col" className="py-2 pl-2 text-right font-medium">Displayed</th></tr>
+                    <tr><th scope="col" className="py-2 pr-4 font-medium"><FrenchText text={"Value"} /></th><th scope="col" className="py-2 px-2 text-right font-medium"><FrenchText text={"Expected (quote)"} /></th><th scope="col" className="py-2 pl-2 text-right font-medium"><FrenchText text={"Displayed"} /></th></tr>
                   </thead>
                   <tbody>
                     {paymentCheck.mismatches.map((mismatch, index) => (
@@ -5101,12 +5068,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <p className="font-display text-xs uppercase tracking-[0.15em] text-foreground">Confirm &amp; Pay</p>
+                    <p className="font-display text-xs uppercase tracking-[0.15em] text-foreground"><FrenchText text={"Confirm & Pay"} /></p>
                     <StatusBadge />
                   </div>
                   <p className="font-body text-[11px] text-muted-foreground">
-                    Pay your 60% deposit by card to confirm this order, or click Confirm Order to pay later by bank transfer.
-                  </p>
+                    <FrenchText text={"Pay your 60% deposit by card to confirm this order, or click Confirm Order to pay later by bank transfer."} /></p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                   {subtotalCents > 0 && (
@@ -5116,15 +5082,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground/90 transition-colors disabled:opacity-50"
                     >
                       {payingStripe ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <CreditCard className="h-3.5 w-3.5" />}
-                      {payingStripe ? "Redirecting…" : "Pay 60% Deposit"}
+                      {payingStripe ? frenchCopy("Redirecting…") : frenchCopy("Pay 60% Deposit")}
                     </button>
                   )}
                   <button
                     onClick={handleConfirmOrder}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-foreground text-foreground font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground/5 transition-colors"
                   >
-                    <CheckCircle className="h-3.5 w-3.5" /> Confirm Order
-                  </button>
+                    <CheckCircle className="h-3.5 w-3.5" /> <FrenchText text={" Confirm Order"} /></button>
                 </div>
               </div>
               {subtotalCents > 0 && (() => {
@@ -5141,7 +5106,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 );
                 return (
                   <div className="rounded-md border border-border bg-muted/30 px-4 py-3">
-                    <p className="font-display text-[10px] uppercase tracking-[0.15em] text-foreground/70 mb-2">60% Deposit Breakdown</p>
+                    <p className="font-display text-[10px] uppercase tracking-[0.15em] text-foreground/70 mb-2"><FrenchText text={"60% Deposit Breakdown"} /></p>
                     <div className="font-body text-[11px] space-y-1">
                       <Row label="Item subtotal" value={`${fmt(subtotalCents)} ${currency}`} />
                       {discountApplies && discountCents > 0 && (
@@ -5173,12 +5138,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     </div>
                     {shippingQuoteCents > 0 && (
                       <p className="font-body text-[10px] text-muted-foreground mt-2 leading-relaxed">
-                        <strong className="text-foreground/70">Note on shipping &amp; FX:</strong> the freight figure above reflects today's carrier rates and FX. Production lead times run 18–20 weeks, during which rates and exchange rates will move. Two weeks before delivery we'll re-quote freight at the live rate and email you a balance invoice reflecting any difference. The 40% balance is therefore indicative until that point.
-                      </p>
+                        <strong className="text-foreground/70"><FrenchText text={"Note on shipping & FX:"} /></strong> <FrenchText text={" the freight figure above reflects today's carrier rates and FX. Production lead times run 18–20 weeks, during which rates and exchange rates will move. Two weeks before delivery we'll re-quote freight at the live rate and email you a balance invoice reflecting any difference. The 40% balance is therefore indicative until that point."} /></p>
                     )}
                     <p className="font-body text-[10px] text-muted-foreground mt-2 leading-relaxed">
-                      Card-denominated foreign transaction fees (~1–2%) may apply separately. To avoid the processing fee, pay {fmt(depositCents)} {currency} via bank transfer using the details above.
-                    </p>
+                      <FrenchText text={"Card-denominated foreign transaction fees (~1–2%) may apply separately. To avoid the processing fee, pay "} />{fmt(depositCents)} {currency} <FrenchText text={" via bank transfer using the details above."} /></p>
                     <div className="mt-4"><PaymentSummaryDownload input={paymentSummary} /></div>
                   </div>
                 );
@@ -5208,13 +5171,12 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 font-body text-sm text-emerald-600">
                     <CheckCircle className="h-4 w-4" />
-                    <span>{isPayingBalance ? "Deposit paid — balance due" : "Order confirmed"}</span>
+                    <span>{isPayingBalance ? frenchCopy("Deposit paid — balance due") : frenchCopy("Order confirmed")}</span>
                     <StatusBadge />
                   </div>
                   {isPayingBalance && (
                     <p className="font-body text-[10px] text-muted-foreground">
-                      60% deposit received. Please pay the remaining 40% balance to complete your order.
-                      {shippingQuoteCents > 0 && " Freight has been re-quoted at live rates; the balance below reflects the final figure."}
+                      <FrenchText text={"60% deposit received. Please pay the remaining 40% balance to complete your order."} />{shippingQuoteCents > 0 && frenchCopy(" Freight has been re-quoted at live rates; the balance below reflects the final figure.")}
                     </p>
                   )}
                 </div>
@@ -5225,19 +5187,18 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] rounded-md hover:bg-foreground/90 transition-colors disabled:opacity-50"
                   >
                     {payingStripe ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <CreditCard className="h-3.5 w-3.5" />}
-                    {payingStripe ? "Redirecting…" : paymentLabel}
+                    {payingStripe ? frenchCopy("Redirecting…") : paymentLabel}
                   </button>
                   {subtotalCents > 0 && (
                     <span className="font-body text-[10px] text-muted-foreground">
-                      Stripe charge: {currencySymbol(currency)}{formatPriceRaw(chargeTotal, currency)} {currency} (incl.{gstEnabled ? ` ${gstRate}% ${taxLabel} +` : ""} processing fee)
-                    </span>
+                      <FrenchText text={"Stripe charge: "} />{currencySymbol(currency)}{formatPriceRaw(chargeTotal, currency)} {currency} <FrenchText text={" (incl."} />{gstEnabled ? ` ${gstRate}% ${taxLabel} +` : ""} <FrenchText text={" processing fee)"} /></span>
                   )}
                 </div>
               </div>
 
               {subtotalCents > 0 && (
                 <div className="mt-4 rounded-md border border-border bg-muted/30 px-4 py-3 space-y-1.5">
-                  <p className="font-body text-[11px] text-foreground/80 font-medium">Payment Information</p>
+                  <p className="font-body text-[11px] text-foreground/80 font-medium"><FrenchText text={"Payment Information"} /></p>
                   <QuoteChargeBreakdown
                     charges={paymentItemizedCharges}
                     goodsCents={afterDiscount}
@@ -5248,14 +5209,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     format={(cents) => `${currencySymbol(currency)}${formatPriceRaw(cents, currency)} ${currency}`}
                   />
                   <ul className="font-body text-[10px] text-muted-foreground space-y-1 list-disc list-inside">
-                    <li>You are paying the <span className="font-medium text-foreground/70">{isPayingDeposit ? "60% deposit" : "40% balance"}</span> of {currencySymbol(currency)}{formatPriceRaw(portionCents, currency)} {currency} (on an order total of {currencySymbol(currency)}{formatPriceRaw(orderTotal, currency)} {currency}{shippingQuoteCents > 0 ? ", goods + shipping" : ""}).</li>
-                    <li>A processing fee of 3.4% + {feeDisplay} is included in the Stripe charge above.</li>
-                    {gstEnabled && <li>{gstRate}% {taxLabel} is included.</li>}
+                    <li><FrenchText text={"You are paying the "} /><span className="font-medium text-foreground/70">{isPayingDeposit ? frenchCopy("60% deposit") : frenchCopy("40% balance")}</span> <FrenchText text={" of "} />{currencySymbol(currency)}{formatPriceRaw(portionCents, currency)} {currency} <FrenchText text={" (on an order total of "} />{currencySymbol(currency)}{formatPriceRaw(orderTotal, currency)} {currency}{shippingQuoteCents > 0 ? frenchCopy(", goods + shipping") : ""}).</li>
+                    <li><FrenchText text={"A processing fee of 3.4% + "} />{feeDisplay} <FrenchText text={" is included in the Stripe charge above."} /></li>
+                    {gstEnabled && <li>{gstRate}% {taxLabel} <FrenchText text={" is included."} /></li>}
                     {isPayingDeposit && shippingQuoteCents > 0 && (
-                      <li>Shipping &amp; FX shown are estimates. Two weeks before delivery we'll re-quote freight at live carrier rates and FX, then email you the adjusted balance invoice.</li>
+                      <li><FrenchText text={"Shipping & FX shown are estimates. Two weeks before delivery we'll re-quote freight at live carrier rates and FX, then email you the adjusted balance invoice."} /></li>
                     )}
                     <li>
-                      If your card is denominated in a different currency, your bank may apply a foreign transaction fee of approximately <span className="font-medium text-foreground/70">1–2%</span>.
+                      <FrenchText text={"If your card is denominated in a different currency, your bank may apply a foreign transaction fee of approximately "} /><span className="font-medium text-foreground/70">1–2%</span>.
                     </li>
                   </ul>
                   <div className="pt-3"><PaymentSummaryDownload input={paymentSummary} /></div>
@@ -5263,8 +5224,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               )}
 
               <p className="font-body text-[10px] text-muted-foreground mt-3">
-                Or pay via bank transfer using the details above to avoid card processing fees.
-              </p>
+                <FrenchText text={"Or pay via bank transfer using the details above to avoid card processing fees."} /></p>
             </div>
           );
         })()}
@@ -5273,7 +5233,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div className="border-t border-border p-4 md:p-6 lg:p-8 print:hidden">
             <div className="flex items-center gap-2 font-body text-sm text-emerald-600">
               <CheckCircle className="h-4 w-4" />
-              <span>Fully paid</span>
+              <span><FrenchText text={"Fully paid"} /></span>
               <StatusBadge />
             </div>
           </div>
@@ -5283,7 +5243,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div className="border-t border-border p-4 md:p-6 lg:p-8 print:hidden">
             <div className="flex items-center gap-2 font-body text-sm text-destructive">
               <XCircle className="h-4 w-4" />
-              <span>This order has been cancelled</span>
+              <span><FrenchText text={"This order has been cancelled"} /></span>
             </div>
           </div>
         )}
@@ -5295,8 +5255,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               onClick={handleCancelOrder}
               className="inline-flex items-center gap-2 px-4 py-2 border border-destructive/30 text-destructive font-body text-[10px] uppercase tracking-[0.1em] rounded-md hover:bg-destructive/10 transition-colors"
             >
-              <XCircle className="h-3.5 w-3.5" /> Cancel Order
-            </button>
+              <XCircle className="h-3.5 w-3.5" /> <FrenchText text={" Cancel Order"} /></button>
           </div>
         )}
       </fieldset>
@@ -5305,7 +5264,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
       {isArchive && isSuperAdmin && (quoteStatus === "submitted" || quoteStatus === "priced") && (
         <div className="flex justify-end py-4 print:hidden">
-          <Button variant="outline" onClick={() => setReviseOpen(true)}><Edit3 className="h-3.5 w-3.5" />Open draft revision</Button>
+          <Button variant="outline" onClick={() => setReviseOpen(true)}><Edit3 className="h-3.5 w-3.5" /><FrenchText text={"Open draft revision"} /></Button>
         </div>
       )}
 
@@ -5313,25 +5272,25 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       <Dialog open={reviseOpen} onOpenChange={setReviseOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-base">{isSuperAdmin ? isArchive ? "Open draft revision" : "Reopen as draft" : "Request changes"}</DialogTitle>
+            <DialogTitle className="font-display text-base">{isSuperAdmin ? isArchive ? frenchCopy("Open draft revision") : frenchCopy("Reopen as draft") : frenchCopy("Request changes")}</DialogTitle>
           </DialogHeader>
           <p className="font-body text-xs text-muted-foreground">
             {isSuperAdmin
-              ? "Open an editable draft on the client's behalf. Issued quotes remain unchanged; their selections carry into a linked revision."
-              : "Tell our team what you'd like adjusted. The quote will be reopened as a draft and your note attached for the concierge."}
+              ? frenchCopy("Open an editable draft on the client's behalf. Issued quotes remain unchanged; their selections carry into a linked revision.")
+              : frenchCopy("Tell our team what you'd like adjusted. The quote will be reopened as a draft and your note attached for the concierge.")}
           </p>
           <textarea
             value={reviseReason}
             onChange={(e) => setReviseReason(e.target.value)}
             rows={5}
             placeholder={isSuperAdmin
-              ? "Optional — e.g. Client called to remove all items except Lady Bud side table."
-              : "e.g. Please swap the sofa for the linen variant and remove item 3…"}
+              ? frenchCopy("Optional — e.g. Client called to remove all items except Lady Bud side table.")
+              : frenchCopy("e.g. Please swap the sofa for the linen variant and remove item 3…")}
             className="w-full border border-border rounded-md p-3 font-body text-sm focus:outline-hidden focus:border-primary"
           />
           <div className="flex justify-end gap-2 pt-2">
-            <button onClick={() => setReviseOpen(false)} className="px-3 py-1.5 border border-border rounded-md font-body text-xs hover:bg-muted">Cancel</button>
-            <button onClick={handleSubmitRevise} className="px-3 py-1.5 bg-foreground text-background rounded-md font-body text-xs hover:opacity-90">{isSuperAdmin ? "Reopen as draft" : "Send & reopen as draft"}</button>
+            <button onClick={() => setReviseOpen(false)} className="px-3 py-1.5 border border-border rounded-md font-body text-xs hover:bg-muted"><FrenchText text={"Cancel"} /></button>
+            <button onClick={handleSubmitRevise} className="px-3 py-1.5 bg-foreground text-background rounded-md font-body text-xs hover:opacity-90">{isSuperAdmin ? frenchCopy("Reopen as draft") : frenchCopy("Send & reopen as draft")}</button>
           </div>
         </DialogContent>
       </Dialog>
@@ -5341,21 +5300,20 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-base">Cancel this quote?</DialogTitle>
+            <DialogTitle className="font-display text-base"><FrenchText text={"Cancel this quote?"} /></DialogTitle>
           </DialogHeader>
           <p className="font-body text-xs text-muted-foreground">
-            This marks the quote as cancelled. Please share a brief reason so our team can follow up appropriately.
-          </p>
+            <FrenchText text={"This marks the quote as cancelled. Please share a brief reason so our team can follow up appropriately."} /></p>
           <textarea
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
             rows={4}
-            placeholder="e.g. Project on hold, client changed direction…"
+            placeholder={frenchCopy("e.g. Project on hold, client changed direction…")}
             className="w-full border border-border rounded-md p-3 font-body text-sm focus:outline-hidden focus:border-primary"
           />
           <div className="flex justify-end gap-2 pt-2">
-            <button onClick={() => setCancelOpen(false)} className="px-3 py-1.5 border border-border rounded-md font-body text-xs hover:bg-muted">Keep quote</button>
-            <button onClick={handleSubmitCancel} className="px-3 py-1.5 bg-destructive text-destructive-foreground rounded-md font-body text-xs hover:opacity-90">Cancel quote</button>
+            <button onClick={() => setCancelOpen(false)} className="px-3 py-1.5 border border-border rounded-md font-body text-xs hover:bg-muted"><FrenchText text={"Keep quote"} /></button>
+            <button onClick={handleSubmitCancel} className="px-3 py-1.5 bg-destructive text-destructive-foreground rounded-md font-body text-xs hover:opacity-90"><FrenchText text={"Cancel quote"} /></button>
           </div>
         </DialogContent>
       </Dialog>
@@ -5364,11 +5322,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       <Dialog open={previewOpen} onOpenChange={(o) => { if (!o) closePreview(); else setPreviewOpen(true); }}>
         <DialogContent className="max-w-5xl w-[95vw] h-[90vh] p-0 flex flex-col">
           <DialogHeader className="px-4 py-3 border-b border-border">
-            <DialogTitle className="font-body text-sm">PDF preview · {quoteNumber}</DialogTitle>
+            <DialogTitle className="font-body text-sm"><FrenchText text={"PDF preview · "} />{quoteNumber}</DialogTitle>
           </DialogHeader>
           {previewError ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-2 px-6 text-center font-body text-xs text-muted-foreground bg-muted/20">
-              <p className="text-destructive">Preview failed.</p>
+              <p className="text-destructive"><FrenchText text={"Preview failed."} /></p>
               <p>{previewError}</p>
             </div>
           ) : (
@@ -5379,14 +5337,12 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               onClick={closePreview}
               className="px-3 py-1.5 border border-border rounded-md font-body text-xs text-foreground hover:bg-muted"
             >
-              Close
-            </button>
+              <FrenchText text={"Close"} /></button>
             <button
               onClick={async () => { await handleDownloadPdf(); }}
               className="px-3 py-1.5 bg-foreground text-background rounded-md font-body text-xs hover:opacity-90"
             >
-              Download
-            </button>
+              <FrenchText text={"Download"} /></button>
           </div>
         </DialogContent>
       </Dialog>
@@ -5394,7 +5350,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       <Dialog open={quoteReviewOpen} onOpenChange={setQuoteReviewOpen}>
         <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] p-0 flex flex-col">
           <DialogHeader className="px-5 py-4 border-b border-border">
-            <DialogTitle className="font-display text-xl">Review quote · {quoteNumber}</DialogTitle>
+            <DialogTitle className="font-display text-xl"><FrenchText text={"Review quote · "} />{quoteNumber}</DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
             {quoteReviewArgs && <QuoteReviewSummary args={quoteReviewArgs} lineDiscounts={reviewLineDiscounts} clientSafe={clientSafe} />}
@@ -5402,11 +5358,11 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           <div className="px-5 py-4 border-t border-border space-y-3">
             {(!clientId || !clientApproval.email || !clientApproval.approved) && (
               <p role="status" className="font-body text-xs text-muted-foreground">
-                {!clientId ? "Select a client in the quote editor before sending." : !clientApproval.email ? "Add a contact email for this client before sending." : "This client's Trade application must be approved before sending."}
+                {!clientId ? frenchCopy("Select a client in the quote editor before sending.") : !clientApproval.email ? frenchCopy("Add a contact email for this client before sending.") : frenchCopy("This client's Trade application must be approved before sending.")}
               </p>
             )}
             <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setQuoteReviewOpen(false)}><Edit3 className="h-3.5 w-3.5" />Back to editing</Button>
+              <Button variant="outline" size="sm" onClick={() => setQuoteReviewOpen(false)}><Edit3 className="h-3.5 w-3.5" /><FrenchText text={"Back to editing"} /></Button>
               {quoteReviewArgs && <ReviewedQuotePdfDownload args={quoteReviewArgs} validate={runPreSendChecks} />}
               <Button size="sm" disabled={!quoteReviewArgs || !clientId || !clientApproval.email || !clientApproval.approved || emailPreviewLoading} onClick={async () => {
                 if (!quoteReviewArgs || emailPreviewLoading) return;
@@ -5419,11 +5375,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   setQuoteReviewOpen(false);
                   setEmailPreviewOpen(true);
                 } catch (error) {
-                  toast({ title: "Preview failed", description: error instanceof Error ? error.message : "Could not build preview.", variant: "destructive" });
+                  toast({ title: frenchCopy("Preview failed"), description: error instanceof Error ? error.message : "Could not build preview.", variant: "destructive" });
                 } finally { setEmailPreviewLoading(false); }
               }}>
-                {emailPreviewLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}Continue to client email
-              </Button>
+                {emailPreviewLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}<FrenchText text={"Continue to client email"} /></Button>
             </div>
           </div>
         </DialogContent>
@@ -5442,51 +5397,50 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       >
         <DialogContent className="max-w-3xl w-[95vw] max-h-[90vh] p-0 flex flex-col">
           <DialogHeader className="px-4 py-3 border-b border-border">
-            <DialogTitle className="font-body text-sm">Send quote · {quoteNumber}</DialogTitle>
+            <DialogTitle className="font-body text-sm"><FrenchText text={"Send quote · "} />{quoteNumber}</DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
             <div className="grid grid-cols-[80px_1fr] gap-y-2 gap-x-3 items-baseline font-body text-xs">
-              <span className="uppercase tracking-[0.12em] text-muted-foreground">From</span>
-              <span className="text-foreground">Maison Affluency &lt;notify@maisonaffluency.com&gt;</span>
-              <span className="uppercase tracking-[0.12em] text-muted-foreground">To</span>
+              <span className="uppercase tracking-[0.12em] text-muted-foreground"><FrenchText text={"From"} /></span>
+              <span className="text-foreground"><FrenchText text={"Maison Affluency <notify@maisonaffluency.com>"} /></span>
+              <span className="uppercase tracking-[0.12em] text-muted-foreground"><FrenchText text={"To"} /></span>
               <div>
                 <span className="text-foreground">{clientName ? `${displayNameForContact(clientName, clientApproval.email)} <${clientApproval.email ?? "—"}>` : (clientApproval.email ?? "—")}</span>
                 {(() => {
                   const email = (clientApproval.email ?? "").trim();
                   const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 255;
-                  if (!email) return <p className="mt-1 text-destructive text-[11px]">No recipient email on file for this client.</p>;
-                  if (!ok) return <p className="mt-1 text-destructive text-[11px]">Recipient email is not a valid address.</p>;
+                  if (!email) return <p className="mt-1 text-destructive text-[11px]"><FrenchText text={"No recipient email on file for this client."} /></p>;
+                  if (!ok) return <p className="mt-1 text-destructive text-[11px]"><FrenchText text={"Recipient email is not a valid address."} /></p>;
                   return null;
                 })()}
               </div>
-              <span className="uppercase tracking-[0.12em] text-muted-foreground">Subject</span>
+              <span className="uppercase tracking-[0.12em] text-muted-foreground"><FrenchText text={"Subject"} /></span>
               <input
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
                 className="w-full border border-border rounded-md px-2 py-1.5 text-foreground bg-background focus:outline-hidden focus:ring-1 focus:ring-ring"
               />
-              <span className="uppercase tracking-[0.12em] text-muted-foreground pt-1">Message</span>
+              <span className="uppercase tracking-[0.12em] text-muted-foreground pt-1"><FrenchText text={"Message"} /></span>
               <textarea
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
                 rows={7}
                 className="w-full border border-border rounded-md px-2 py-1.5 text-foreground bg-background focus:outline-hidden focus:ring-1 focus:ring-ring font-body text-xs leading-relaxed resize-y"
               />
-              <span className="uppercase tracking-[0.12em] text-muted-foreground">Attachment</span>
+              <span className="uppercase tracking-[0.12em] text-muted-foreground"><FrenchText text={"Attachment"} /></span>
               <a
                 href={emailPreviewUrl ?? "#"}
                 target="_blank"
                 rel="noreferrer"
                 className="text-foreground underline underline-offset-2 hover:opacity-80 inline-flex items-center gap-1"
               >
-                <Printer className="h-3.5 w-3.5" /> {quoteNumber}.pdf
-              </a>
+                <Printer className="h-3.5 w-3.5" /> {quoteNumber}<FrenchText text={".pdf"} /></a>
             </div>
             <div className="border border-border rounded-md overflow-hidden bg-muted/20" style={{ height: "45vh" }}>
               {emailPreviewUrl ? (
-                <iframe src={emailPreviewUrl} title="Quote PDF preview" className="w-full h-full" />
+                <iframe src={emailPreviewUrl} title={frenchCopy("Quote PDF preview")} className="w-full h-full" />
               ) : (
-                <div className="flex items-center justify-center h-full text-xs text-muted-foreground">Loading preview…</div>
+                <div className="flex items-center justify-center h-full text-xs text-muted-foreground"><FrenchText text={"Loading preview…"} /></div>
               )}
             </div>
           </div>
@@ -5499,8 +5453,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               }}
               className="px-3 py-1.5 border border-border rounded-md font-body text-xs text-foreground hover:bg-muted"
             >
-              Cancel
-            </button>
+              <FrenchText text={"Cancel"} /></button>
             <button
               disabled={(() => {
                 const email = (clientApproval.email ?? "").trim();
@@ -5526,14 +5479,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   if (error) throw error;
                   await loadEmailLog();
                   toast({
-                    title: "Logged email send",
+                    title: frenchCopy("Logged email send"),
                     description: `Recorded send of ${quoteNumber} to ${clientApproval.email}.`,
                   });
                   setEmailPreviewOpen(false);
                   if (emailPreviewUrl) URL.revokeObjectURL(emailPreviewUrl);
                   setEmailPreviewUrl(null);
                 } catch (err: any) {
-                  toast({ title: "Could not log email", description: err?.message ?? "Unknown error", variant: "destructive" });
+                  toast({ title: frenchCopy("Could not log email"), description: err?.message ?? "Unknown error", variant: "destructive" });
                 } finally {
                   setSendingEmail(false);
                 }
@@ -5541,8 +5494,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               className="px-3 py-1.5 bg-foreground text-background rounded-md font-body text-xs hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-2"
             >
               {sendingEmail ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-              Send
-            </button>
+              <FrenchText text={"Send"} /></button>
           </div>
         </DialogContent>
       </Dialog>
@@ -5553,10 +5505,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       {typeof window !== "undefined" && new URLSearchParams(window.location.search).get("debug") === "1" && (
         <details className="mt-8 print:hidden border border-dashed border-border rounded-md bg-muted/30" open>
           <summary className="cursor-pointer px-3 py-2 font-body text-[11px] uppercase tracking-wider text-muted-foreground">
-            Debug · resolved swatch IDs (PDF pipeline)
-          </summary>
+            <FrenchText text={"Debug · resolved swatch IDs (PDF pipeline)"} /></summary>
           <div className="p-3 space-y-3 font-mono text-[10px] leading-relaxed text-foreground/80 overflow-x-auto">
-            {items.length === 0 && <div className="text-muted-foreground">No items on this quote.</div>}
+            {items.length === 0 && <div className="text-muted-foreground"><FrenchText text={"No items on this quote."} /></div>}
             {items.map((item, idx) => {
               const product = item.trade_products;
               const variantSwatches = ((item as any).variant_swatches || []) as Array<{ name: string; image_url: string; fabric_id?: string | null }>;
@@ -5566,26 +5517,26 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               return (
                 <div key={item.id || idx} className="border-l-2 border-border pl-2">
                   <div className="text-foreground">
-                    <span className="text-muted-foreground">line {idx + 1}:</span> {product?.brand_name || "—"} — {product?.product_name || "—"}
+                    <span className="text-muted-foreground"><FrenchText text={"line "} />{idx + 1}:</span> {product?.brand_name || "—"} — {product?.product_name || "—"}
                   </div>
-                  <div><span className="text-muted-foreground">item.id:</span> {item.id || "(unsaved)"}</div>
-                  <div><span className="text-muted-foreground">variant_label:</span> {item.variant_label || "∅"}</div>
-                  <div><span className="text-muted-foreground">fabric_id:</span> {(item as any).fabric_id || "∅"} {fabric?.name ? `→ ${fabric.name}` : ""}</div>
-                  <div><span className="text-muted-foreground">wood_fabric_id:</span> {(item as any).wood_fabric_id || "∅"} {wood?.name ? `→ ${wood.name}` : ""}</div>
-                  <div><span className="text-muted-foreground">variant_swatches ({variantSwatches.length}):</span></div>
+                  <div><span className="text-muted-foreground"><FrenchText text={"item.id:"} /></span> {item.id || frenchCopy("(unsaved)")}</div>
+                  <div><span className="text-muted-foreground"><FrenchText text={"variant_label:"} /></span> {item.variant_label || "∅"}</div>
+                  <div><span className="text-muted-foreground"><FrenchText text={"fabric_id:"} /></span> {(item as any).fabric_id || "∅"} {fabric?.name ? `→ ${fabric.name}` : ""}</div>
+                  <div><span className="text-muted-foreground"><FrenchText text={"wood_fabric_id:"} /></span> {(item as any).wood_fabric_id || "∅"} {wood?.name ? `→ ${wood.name}` : ""}</div>
+                  <div><span className="text-muted-foreground"><FrenchText text={"variant_swatches ("} />{variantSwatches.length}):</span></div>
                   {variantSwatches.length === 0 ? (
                     <div className="pl-3 text-muted-foreground">∅</div>
                   ) : (
                     <ul className="pl-3">
                       {variantSwatches.map((s, i) => (
                         <li key={i}>
-                          [{i}] id={s.fabric_id || "∅"} · name={s.name || "∅"}
+                          [{i}<FrenchText text={"] id="} />{s.fabric_id || "∅"} <FrenchText text={" · name="} />{s.name || "∅"}
                         </li>
                       ))}
                     </ul>
                   )}
                   <div>
-                    <span className="text-muted-foreground">→ PDF woodFinishLabel:</span> {woodLabel ?? <span className="text-emerald-600">null (suppressed)</span>}
+                    <span className="text-muted-foreground"><FrenchText text={"→ PDF woodFinishLabel:"} /></span> {woodLabel ?? <span className="text-emerald-600"><FrenchText text={"null (suppressed)"} /></span>}
                   </div>
                 </div>
               );

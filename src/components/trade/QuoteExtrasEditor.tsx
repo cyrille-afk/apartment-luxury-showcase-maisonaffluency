@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Quote Extras Editor
  * -------------------
@@ -53,6 +54,7 @@ interface Props {
 }
 
 export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTotalChange, onChargesChange, onVerificationStateChange, convertCents }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [extras, setExtras] = useState<Extra[]>([]);
   const [loading, setLoading] = useState(true);
@@ -144,7 +146,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
     const label = draftLabel.trim();
     const amountEur = parseFloat(draftAmount);
     if (!label || !Number.isFinite(amountEur)) {
-      toast({ title: "Add an extra", description: "Provide a label and amount.", variant: "destructive" });
+      toast({ title: frenchCopy("Add an extra"), description: frenchCopy("Provide a label and amount."), variant: "destructive" });
       return;
     }
     const amountCents = Math.round(amountEur * 100);
@@ -156,7 +158,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
       .select("id, label, amount_cents, currency, quantity, sort_order")
       .single();
     if (error || !data) {
-      toast({ title: "Error", description: error?.message ?? "Could not add extra", variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error?.message ?? "Could not add extra", variant: "destructive" });
       return;
     }
     setExtras((prev) => [...prev, data as unknown as Extra]);
@@ -171,14 +173,14 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
     const { error } = await supabase.from("trade_quote_extras" as any).delete().eq("id", id);
     if (error) {
       setExtras(prev);
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
     }
   };
 
   const handleEdit = async (id: string, patch: Partial<Pick<Extra, "label" | "amount_cents" | "currency" | "quantity">>) => {
     setExtras((curr) => curr.map((e) => (e.id === id ? { ...e, ...patch } : e)));
     const { error } = await supabase.from("trade_quote_extras" as any).update(patch).eq("id", id);
-    if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
+    if (error) toast({ title: frenchCopy("Error"), description: error.message, variant: "destructive" });
   };
 
   if (loading) return null;
@@ -188,11 +190,10 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
     <div className="border border-border rounded-md bg-background/40 p-3 mt-4">
       <div className="flex items-center justify-between mb-2">
         <span className="font-display text-[11px] uppercase tracking-wider text-foreground/80">
-          Additional charges
-        </span>
+          <FrenchText text={"Additional charges"} /></span>
         {total > 0 && (
           <span className="font-body text-xs text-muted-foreground tabular-nums">
-            Total: {currencySymbol(currency)}{formatPriceRaw(total, currency)}
+            <FrenchText text={"Total: "} />{currencySymbol(currency)}{formatPriceRaw(total, currency)}
           </span>
         )}
       </div>
@@ -201,17 +202,11 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
         <div className="mb-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">
           {totalMismatch && (
             <p>
-              Extras total doesn't match the sum of converted rows
-              ({currencySymbol(currency)}{formatPriceRaw(total, currency)} vs
-              {" "}{currencySymbol(currency)}{formatPriceRaw(verifiedTotal, currency)}).
-              Refresh the quote or re-enter the row.
-            </p>
+              <FrenchText text={"Extras total doesn't match the sum of converted rows ("} />{currencySymbol(currency)}{formatPriceRaw(total, currency)} <FrenchText text={" vs"} />{" "}{currencySymbol(currency)}{formatPriceRaw(verifiedTotal, currency)}<FrenchText text={"). Refresh the quote or re-enter the row."} /></p>
           )}
           {missingRateRows.length > 0 && (
             <p>
-              Missing FX rate for {missingRateRows.map((r) => r.rowCcy).join(", ")} → {currency.toUpperCase()};
-              those rows are being summed at 1:1. Totals may be inaccurate until rates load.
-            </p>
+              <FrenchText text={"Missing FX rate for "} />{missingRateRows.map((r) => r.rowCcy).join(", ")} → {currency.toUpperCase()}<FrenchText text={"; those rows are being summed at 1:1. Totals may be inaccurate until rates load."} /></p>
           )}
         </div>
       )}
@@ -235,7 +230,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
                       {currencySymbol(currency)}{formatPriceRaw(displayCents, currency)}
                       {showConversion && (
                         <span className="ml-1 text-[10px] text-muted-foreground">
-                          (entered {currencySymbol(rowCcy)}{formatPriceRaw(e.amount_cents * qty, rowCcy)})
+                          <FrenchText text={"(entered "} />{currencySymbol(rowCcy)}{formatPriceRaw(e.amount_cents * qty, rowCcy)})
                         </span>
                       )}
                     </span>
@@ -259,7 +254,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
                           setExtras((curr) => curr.map((x) => (x.id === e.id ? { ...x, currency: next } : x)));
                           handleEdit(e.id, { currency: next });
                         }}
-                        aria-label="Charge currency"
+                        aria-label={frenchCopy("Charge currency")}
                         className="bg-background border border-border rounded px-1 py-1 font-body text-[11px] text-foreground"
                       >
                         {Array.from(new Set([currency.toUpperCase(), ...EXTRA_CURRENCIES, rowCcy])).map((c) => (
@@ -287,7 +282,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
                         min={1}
                         step={1}
                         value={qty.toString()}
-                        aria-label="Charge quantity"
+                        aria-label={frenchCopy("Charge quantity")}
                         onChange={(ev) => {
                           const q = Math.max(1, Math.round(parseFloat(ev.target.value) || 1));
                           setExtras((curr) => curr.map((x) => (x.id === e.id ? { ...x, quantity: q } : x)));
@@ -313,7 +308,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
                       type="button"
                       onClick={() => handleRemove(e.id)}
                       className="p-1 text-muted-foreground hover:text-destructive transition-colors"
-                      aria-label="Remove charge"
+                      aria-label={frenchCopy("Remove charge")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -332,14 +327,14 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
             type="text"
             value={draftLabel}
             onChange={(e) => setDraftLabel(e.target.value)}
-            placeholder="e.g. Crating, hand-loading, rush surcharge…"
+            placeholder={frenchCopy("e.g. Crating, hand-loading, rush surcharge…")}
             className="flex-1 bg-background border border-border rounded px-2 py-1 font-body text-xs text-foreground"
           />
           <div className="flex items-center gap-1">
             <select
               value={draftCurrency}
               onChange={(e) => setDraftCurrency(e.target.value)}
-              aria-label="New charge currency"
+              aria-label={frenchCopy("New charge currency")}
               className="bg-background border border-border rounded px-1 py-1 font-body text-[11px] text-foreground"
             >
               {Array.from(new Set([currency.toUpperCase(), ...EXTRA_CURRENCIES])).map((c) => (
@@ -361,8 +356,8 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
               step={1}
               value={draftQty}
               onChange={(e) => setDraftQty(e.target.value)}
-              aria-label="New charge quantity"
-              title="Quantity"
+              aria-label={frenchCopy("New charge quantity")}
+              title={frenchCopy("Quantity")}
               className="w-12 bg-background border border-border rounded px-1 py-1 font-body text-xs text-foreground tabular-nums text-right"
             />
           </div>
@@ -371,8 +366,7 @@ export const QuoteExtrasEditor = ({ quoteId, currency, isReadOnly = false, onTot
             onClick={handleAdd}
             className="flex items-center gap-1 px-2 py-1 border border-border rounded font-body text-[11px] uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background transition-colors"
           >
-            <Plus className="w-3 h-3" /> Add
-          </button>
+            <Plus className="w-3 h-3" /> <FrenchText text={" Add"} /></button>
         </div>
       )}
     </div>

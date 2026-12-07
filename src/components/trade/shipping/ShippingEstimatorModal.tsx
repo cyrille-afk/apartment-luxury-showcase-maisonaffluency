@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ShippingEstimatorForm from "./ShippingEstimatorForm";
 
@@ -17,7 +18,7 @@ export default function ShippingEstimatorModal(props: Props) {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl">Shipping estimate</DialogTitle>
+          <DialogTitle className="font-display text-xl"><FrenchText text={"Shipping estimate"} /></DialogTitle>
         </DialogHeader>
         <ShippingEstimatorForm {...props} onSaved={(id) => { props.onSaved?.(id); props.onOpenChange(false); }} />
       </DialogContent>

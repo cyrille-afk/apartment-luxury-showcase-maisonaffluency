@@ -1,3 +1,4 @@
+import { sanitizeBiographyCitations } from "@/lib/sanitizeBiographyCitations";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,12 +18,19 @@ export function useDesignerContentTranslation(designer: DesignerContentSource | 
   const { language } = usePublicLanguage();
   const sourceHash = designer ? designerContentSourceHash(designer) : "";
   const query = useQuery({
-    queryKey: ["designer-content-translation", designer?.id, sourceHash],
-    enabled: language === "zh-CN" && Boolean(designer?.id),
+    queryKey: ["designer-content-translation", language, designer?.id, sourceHash],
+    enabled: (language === "zh-CN" || language === "fr") && Boolean(designer?.id),
     staleTime: Infinity,
     retry: 1,
     queryFn: async () => {
       if (!designer) return null;
+      if (language === "fr") {
+        const { data, error } = await supabase.from("designer_content_fr")
+          .select("biography, philosophy, notable_works, specialty, source_hash")
+          .eq("designer_id", designer.id).maybeSingle();
+        if (error) throw error;
+        return data;
+      }
       const { data, error } = await supabase
         .from("designer_content_translations")
         .select("biography, philosophy, notable_works, specialty, source_hash")
@@ -42,7 +50,7 @@ export function useDesignerContentTranslation(designer: DesignerContentSource | 
     if (!translated) return { content: original, isLoading: false, isTranslated: false };
     return {
       content: {
-        biography: translated.biography ?? original.biography,
+        biography: language === "fr" ? sanitizeBiographyCitations(translated.biography ?? original.biography) : translated.biography ?? original.biography,
         philosophy: translated.philosophy ?? original.philosophy,
         notable_works: translated.notable_works ?? original.notable_works,
         specialty: translated.specialty ?? original.specialty,

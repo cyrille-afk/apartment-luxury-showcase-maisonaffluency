@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, KeyboardEvent } from "react";
 import { useProjectFilter } from "@/hooks/useProjectFilter";
@@ -27,6 +29,7 @@ export default function ActiveFilterChips({
   /** When true, "Clear all" prompts the user before wiping both filters. */
   confirmClearAll?: boolean;
 }) {
+  const frenchCopy = useFrenchCopy();
   const {
     projectFilter,
     designerFilter,
@@ -133,14 +136,13 @@ export default function ActiveFilterChips({
     <div
       ref={regionRef}
       role="region"
-      aria-label="Active filters"
+      aria-label={frenchCopy("Active filters")}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
       className={`flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 outline-hidden ${className}`}
     >
       <span className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-        Filters:
-      </span>
+        <FrenchText text={"Filters:"} /></span>
 
       {projectFilter && (
         <Chip
@@ -167,8 +169,7 @@ export default function ActiveFilterChips({
         onClick={() => (confirmClearAll ? setConfirmOpen(true) : handleClearAll())}
           className="ml-auto font-body text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground rounded-sm px-1.5 py-0.5 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:bg-primary focus-visible:text-primary-foreground"
         >
-          Clear all
-        </button>
+          <FrenchText text={"Clear all"} /></button>
       )}
 
       <span aria-live="polite" aria-atomic="true" className="sr-only">
@@ -178,16 +179,14 @@ export default function ActiveFilterChips({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear all filters?</AlertDialogTitle>
+            <AlertDialogTitle><FrenchText text={"Clear all filters?"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove both the project and designer filters across the Trade portal.
-            </AlertDialogDescription>
+              <FrenchText text={"This will remove both the project and designer filters across the Trade portal."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction onClick={() => { handleClearAll(); setConfirmOpen(false); }}>
-              Clear all
-            </AlertDialogAction>
+              <FrenchText text={"Clear all"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -206,6 +205,7 @@ function Chip({
   onClear: () => void;
   buttonRef?: (el: HTMLButtonElement | null) => void;
 }) {
+  const frenchTemplate = useFrenchTemplate();
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-body text-xs text-foreground">
       <span className="text-muted-foreground uppercase tracking-wider text-[10px]">{label}:</span>
@@ -214,7 +214,7 @@ function Chip({
         ref={buttonRef}
         type="button"
         onClick={onClear}
-        aria-label={`Clear ${label.toLowerCase()} filter: ${value}`}
+        aria-label={frenchTemplate("Clear __MA_VALUE_0__ filter: __MA_VALUE_1__", [label.toLowerCase(), value])}
         className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:scale-110"
       >
         <X className="h-3 w-3" aria-hidden="true" />

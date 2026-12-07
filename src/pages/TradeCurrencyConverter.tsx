@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useState } from "react";
 import { ArrowRightLeft } from "lucide-react";
@@ -36,15 +37,14 @@ export default function TradeCurrencyConverter() {
       <Helmet><title>Currency Converter — Trade Portal</title></Helmet>
       <div className="max-w-lg mx-auto space-y-6">
         <div className="text-center">
-          <h1 className="font-display text-2xl text-foreground">Currency Converter</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Currency Converter"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
-            Instant trade price conversion for international projects.
-          </p>
+            <FrenchText text={"Instant trade price conversion for international projects."} /></p>
         </div>
 
         <div className="border border-border rounded-lg p-6 space-y-5">
           <div>
-            <label className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block">Amount</label>
+            <label className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block"><FrenchText text={"Amount"} /></label>
             <Input
               type="number"
               value={amount}
@@ -55,7 +55,7 @@ export default function TradeCurrencyConverter() {
 
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <label className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block">From</label>
+              <label className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block"><FrenchText text={"From"} /></label>
               <select
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
@@ -70,7 +70,7 @@ export default function TradeCurrencyConverter() {
             </button>
 
             <div className="flex-1">
-              <label className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block">To</label>
+              <label className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block"><FrenchText text={"To"} /></label>
               <select
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
@@ -89,8 +89,7 @@ export default function TradeCurrencyConverter() {
               {converted.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {to}
             </p>
             <p className="font-body text-[10px] text-muted-foreground/60 mt-2">
-              Indicative rates only · Updated periodically
-            </p>
+              <FrenchText text={"Indicative rates only · Updated periodically"} /></p>
           </div>
         </div>
 
@@ -99,9 +98,9 @@ export default function TradeCurrencyConverter() {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="px-4 py-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground">Currency</th>
-                <th className="px-4 py-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground text-right">Rate (vs EUR)</th>
-                <th className="px-4 py-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground text-right">Equivalent</th>
+                <th className="px-4 py-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Currency"} /></th>
+                <th className="px-4 py-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground text-right"><FrenchText text={"Rate (vs EUR)"} /></th>
+                <th className="px-4 py-2 font-body text-[10px] uppercase tracking-wider text-muted-foreground text-right"><FrenchText text={"Equivalent"} /></th>
               </tr>
             </thead>
             <tbody>

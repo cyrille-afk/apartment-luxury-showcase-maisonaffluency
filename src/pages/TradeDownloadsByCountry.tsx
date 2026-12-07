@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link } from "@/lib/router-compat";
@@ -189,10 +190,9 @@ export default function TradeDownloadsByCountry() {
             <ArrowLeft className="h-4 w-4 text-muted-foreground" />
           </Link>
           <div>
-            <h1 className="font-display text-2xl text-foreground">Download Analytics</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Download Analytics"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-0.5">
-              {total} total download{total !== 1 ? "s" : ""} tracked
-            </p>
+              {total} <FrenchText text={" total download"} />{total !== 1 ? "s" : ""} <FrenchText text={" tracked"} /></p>
           </div>
         </div>
 
@@ -205,18 +205,17 @@ export default function TradeDownloadsByCountry() {
         ) : rows.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground font-body text-sm">
             <Download className="h-8 w-8 mx-auto mb-3 opacity-40" />
-            No downloads recorded yet
-          </div>
+            <FrenchText text={"No downloads recorded yet"} /></div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* By Country */}
             <div>
-              <h2 className="font-display text-lg text-foreground mb-3">By Country</h2>
+              <h2 className="font-display text-lg text-foreground mb-3"><FrenchText text={"By Country"} /></h2>
               <div className="border border-border rounded-lg overflow-hidden">
                 <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-4 py-2.5 bg-muted/50 border-b border-border">
-                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Country</span>
-                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground text-right">Downloads</span>
-                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground text-right w-12">Share</span>
+                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Country"} /></span>
+                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground text-right"><FrenchText text={"Downloads"} /></span>
+                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground text-right w-12"><FrenchText text={"Share"} /></span>
                 </div>
                 {rows.map((row) => (
                   <div key={row.country}>
@@ -261,11 +260,11 @@ export default function TradeDownloadsByCountry() {
 
             {/* By Document */}
             <div>
-              <h2 className="font-display text-lg text-foreground mb-3">By Document</h2>
+              <h2 className="font-display text-lg text-foreground mb-3"><FrenchText text={"By Document"} /></h2>
               <div className="border border-border rounded-lg overflow-hidden">
                 <div className="grid grid-cols-[1fr_auto] gap-4 px-4 py-2.5 bg-muted/50 border-b border-border">
-                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Document</span>
-                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground text-right">Downloads</span>
+                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Document"} /></span>
+                  <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground text-right"><FrenchText text={"Downloads"} /></span>
                 </div>
                 {docRows.map((doc) => (
                   <div key={doc.name} className="border-b border-border last:border-b-0">
@@ -296,16 +295,16 @@ export default function TradeDownloadsByCountry() {
 
             {/* Download Log */}
             <div className="lg:col-span-2">
-              <h2 className="font-display text-lg text-foreground mb-3">Download Log</h2>
+              <h2 className="font-display text-lg text-foreground mb-3"><FrenchText text={"Download Log"} /></h2>
               <div className="border border-border rounded-lg overflow-hidden overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
                     <tr className="bg-muted/50 border-b border-border">
-                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5">User</th>
-                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5">Company</th>
-                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5">Country</th>
-                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5">Document</th>
-                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5 text-right">Date</th>
+                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5"><FrenchText text={"User"} /></th>
+                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5"><FrenchText text={"Company"} /></th>
+                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5"><FrenchText text={"Country"} /></th>
+                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5"><FrenchText text={"Document"} /></th>
+                      <th className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground px-4 py-2.5 text-right"><FrenchText text={"Date"} /></th>
                     </tr>
                   </thead>
                   <tbody>

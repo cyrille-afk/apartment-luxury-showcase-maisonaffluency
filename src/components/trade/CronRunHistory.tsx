@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -45,15 +46,16 @@ function fmtDur(ms: number | null) {
 }
 
 function StatusBadge({ status, code }: { status: string | null; code?: number | null }) {
+  const frenchCopy = useFrenchCopy();
   const ok = status === "succeeded" && (code == null || (code >= 200 && code < 300));
   if (ok) {
     return (
       <Badge variant="outline" className="text-[10px] gap-1 border-emerald-500/30 text-emerald-600">
-        <CheckCircle2 className="w-3 h-3" /> {code ?? "ok"}
+        <CheckCircle2 className="w-3 h-3" /> {code ?? frenchCopy("ok")}
       </Badge>
     );
   }
-  if (!status) return <Badge variant="outline" className="text-[10px]">no runs</Badge>;
+  if (!status) return <Badge variant="outline" className="text-[10px]"><FrenchText text={"no runs"} /></Badge>;
   return (
     <Badge variant="outline" className="text-[10px] gap-1 border-red-500/30 text-red-600">
       <XCircle className="w-3 h-3" /> {code ?? status}
@@ -62,6 +64,7 @@ function StatusBadge({ status, code }: { status: string | null; code?: number | 
 }
 
 export default function CronRunHistory() {
+  const frenchCopy = useFrenchCopy();
   const [summary, setSummary] = useState<Summary[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,7 +103,7 @@ export default function CronRunHistory() {
   }, []);
 
   if (loading) {
-    return <div className="p-6 text-xs text-muted-foreground font-body">Loading cron history…</div>;
+    return <div className="p-6 text-xs text-muted-foreground font-body"><FrenchText text={"Loading cron history…"} /></div>;
   }
 
   if (error || !summary.length) {
@@ -109,11 +112,10 @@ export default function CronRunHistory() {
         <p className="font-body text-xs text-muted-foreground">
           {error
             ? error
-            : "No cron job data visible. This view is admin-only — confirm your account has the admin role."}
+            : frenchCopy("No cron job data visible. This view is admin-only — confirm your account has the admin role.")}
         </p>
         <Button size="sm" variant="outline" onClick={load} className="text-xs gap-1.5">
-          <RefreshCw className="w-3 h-3" /> Retry
-        </Button>
+          <RefreshCw className="w-3 h-3" /> <FrenchText text={" Retry"} /></Button>
       </Card>
     );
   }
@@ -122,14 +124,12 @@ export default function CronRunHistory() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display text-sm text-foreground">Cron Jobs Health</h2>
+          <h2 className="font-display text-sm text-foreground"><FrenchText text={"Cron Jobs Health"} /></h2>
           <p className="font-body text-[11px] text-muted-foreground mt-0.5">
-            Last run, status code and rows scraped per scheduled job.
-          </p>
+            <FrenchText text={"Last run, status code and rows scraped per scheduled job."} /></p>
         </div>
         <Button size="sm" variant="outline" onClick={load} className="text-xs gap-1.5">
-          <RefreshCw className="w-3 h-3" /> Refresh
-        </Button>
+          <RefreshCw className="w-3 h-3" /> <FrenchText text={" Refresh"} /></Button>
       </div>
 
       {/* Per-job summary */}
@@ -149,18 +149,18 @@ export default function CronRunHistory() {
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border">
                 <div>
-                  <p className="font-body text-[9px] uppercase text-muted-foreground">Last run</p>
+                  <p className="font-body text-[9px] uppercase text-muted-foreground"><FrenchText text={"Last run"} /></p>
                   <p className="font-body text-[11px] text-foreground flex items-center gap-1">
                     <Clock className="w-2.5 h-2.5" /> {fmtAgo(s.last_run_at)}
                   </p>
                 </div>
                 <div>
-                  <p className="font-body text-[9px] uppercase text-muted-foreground">Duration</p>
+                  <p className="font-body text-[9px] uppercase text-muted-foreground"><FrenchText text={"Duration"} /></p>
                   <p className="font-body text-[11px] text-foreground">{fmtDur(s.last_duration_ms)}</p>
                 </div>
                 <div>
                   <p className="font-body text-[9px] uppercase text-muted-foreground">
-                    {s.rows_label ? s.rows_label : "Rows"}
+                    {s.rows_label ? s.rows_label : frenchCopy("Rows")}
                   </p>
                   <p className="font-body text-[11px] text-foreground">
                     {s.rows_7d != null ? (
@@ -181,17 +181,17 @@ export default function CronRunHistory() {
       {/* Full run log */}
       <Card className="p-0 overflow-hidden">
         <div className="p-4 border-b border-border">
-          <h3 className="font-display text-xs text-foreground">Recent Runs (last 50)</h3>
+          <h3 className="font-display text-xs text-foreground"><FrenchText text={"Recent Runs (last 50)"} /></h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[11px] font-body">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
-                <th className="text-left px-3 py-2 font-normal">Job</th>
-                <th className="text-left px-3 py-2 font-normal">Started</th>
-                <th className="text-left px-3 py-2 font-normal">Duration</th>
-                <th className="text-left px-3 py-2 font-normal">Status</th>
-                <th className="text-left px-3 py-2 font-normal">Message</th>
+                <th className="text-left px-3 py-2 font-normal"><FrenchText text={"Job"} /></th>
+                <th className="text-left px-3 py-2 font-normal"><FrenchText text={"Started"} /></th>
+                <th className="text-left px-3 py-2 font-normal"><FrenchText text={"Duration"} /></th>
+                <th className="text-left px-3 py-2 font-normal"><FrenchText text={"Status"} /></th>
+                <th className="text-left px-3 py-2 font-normal"><FrenchText text={"Message"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -213,8 +213,7 @@ export default function CronRunHistory() {
               {!runs.length && (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
-                    No runs recorded yet.
-                  </td>
+                    <FrenchText text={"No runs recorded yet."} /></td>
                 </tr>
               )}
             </tbody>

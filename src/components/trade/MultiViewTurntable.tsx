@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -44,6 +46,8 @@ interface MultiViewTurntableProps {
 }
 
 export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View", initialZone = null, pieces = [], shellUrl = null, lockedRoomUrl = null, masterFilters, shellFilters }: MultiViewTurntableProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const shellInputRef = useRef<HTMLInputElement>(null);
@@ -145,9 +149,9 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
       const rejected = outcomes.filter(o => o.status === "rejected");
       if (rejected.length) {
         const message = `${rejected.map(r => r.label).join(" and ")} failed automated checks after regeneration and cannot be published.`;
-        setFeedback(message);toast({ title: "Angle rejected by automated checks",description: message,variant: "destructive" });
+        setFeedback(message);toast({ title: frenchCopy("Angle rejected by automated checks"),description: message,variant: "destructive" });
       }
-    } catch(e) { const message = e instanceof Error ? e.message : "Try again.";setFeedback(message);toast({ title: "Room generation stopped",description: message,variant: "destructive" }); }
+    } catch(e) { const message = e instanceof Error ? e.message : "Try again.";setFeedback(message);toast({ title: frenchCopy("Room generation stopped"),description: message,variant: "destructive" }); }
     finally { setLoading(false); }
   }
 
@@ -164,7 +168,7 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
       setResult(prev => prev ? { ...prev,sideAngles: prev.sideAngles.map(a => a.label === targetLabel ? outcome : a) } : prev);
       if (outcome.status === "rejected") {
         const message = `${targetLabel} was rejected again after ${outcome.attempts} attempts.`;
-        setFeedback(message);toast({ title: "Angle rejected",description: message,variant: "destructive" });
+        setFeedback(message);toast({ title: frenchCopy("Angle rejected"),description: message,variant: "destructive" });
       }
     } catch(e) {
       const message = e instanceof Error ? e.message : "Retry failed.";
@@ -199,48 +203,48 @@ export function MultiViewTurntable({ sourceImageUrl, triggerLabel = "Multi-View"
     } catch { setFeedback("The verified angles could not download. Please retry."); }
   }
   return <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}><DialogTrigger asChild><Button variant="outline" size="sm" disabled={!sourceImageUrl}><Orbit className="size-4" />{triggerLabel}</Button></DialogTrigger>
-    <DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Multi-View Turntable</DialogTitle></DialogHeader>
+    <DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle><FrenchText text={"Multi-View Turntable"} /></DialogTitle></DialogHeader>
       <div className="space-y-5">
-        <figure className="space-y-2">{lockedRoomUrl ? <img src={lockedRoomUrl} alt="Master Eye-Level Furniture Proposal" className="max-h-[50dvh] w-full object-contain" style={renderFilterStyle(masterFilters)} /> : <p role="status" className="text-sm text-muted-foreground">Generate an Eye-Level Furniture Proposal for this room first.</p>}<figcaption className="text-sm">01 · Master Perspective · {zone.room_name}</figcaption></figure>
-        <label className="flex items-center gap-3 text-sm"><Checkbox checked={verified} disabled={busy || !lockedRoomUrl} onCheckedChange={value => setVerified(value === true)} />Master furniture count, console position and walls verified</label>
-        <fieldset className="space-y-2"><legend className="text-sm font-medium">Locked catalogue references · {selected.length}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{pieces.map(p => <label key={p.id} className="flex min-w-0 items-center gap-3"><img src={p.image_url} alt={p.product_name} className="size-12 object-contain" /><span className="min-w-0 text-sm">{p.product_name}{p.room_section && p.room_section !== zone.room_name && <span className="block text-xs text-muted-foreground">{p.room_section} · excluded from this room</span>}</span></label>)}</div></fieldset>
-        <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{zone.room_name} · Master / −25° / +25° · Auto-checked</span><Button onClick={() => void generate()} disabled={busy || !lockedRoomUrl || !verified || !selected.length}>{loading ? <Loader2 className="size-4 animate-spin" /> : <Orbit className="size-4" />}{loading ? "Generating & checking…" : "Generate 3 Room Angles"}</Button></div>
+        <figure className="space-y-2">{lockedRoomUrl ? <img src={lockedRoomUrl} alt={frenchCopy("Master Eye-Level Furniture Proposal")} className="max-h-[50dvh] w-full object-contain" style={renderFilterStyle(masterFilters)} /> : <p role="status" className="text-sm text-muted-foreground"><FrenchText text={"Generate an Eye-Level Furniture Proposal for this room first."} /></p>}<figcaption className="text-sm"><FrenchText text={"01 · Master Perspective · "} />{zone.room_name}</figcaption></figure>
+        <label className="flex items-center gap-3 text-sm"><Checkbox checked={verified} disabled={busy || !lockedRoomUrl} onCheckedChange={value => setVerified(value === true)} /><FrenchText text={"Master furniture count, console position and walls verified"} /></label>
+        <fieldset className="space-y-2"><legend className="text-sm font-medium"><FrenchText text={"Locked catalogue references · "} />{selected.length}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{pieces.map(p => <label key={p.id} className="flex min-w-0 items-center gap-3"><img src={p.image_url} alt={p.product_name} className="size-12 object-contain" /><span className="min-w-0 text-sm">{p.product_name}{p.room_section && p.room_section !== zone.room_name && <span className="block text-xs text-muted-foreground">{p.room_section} <FrenchText text={" · excluded from this room"} /></span>}</span></label>)}</div></fieldset>
+        <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{zone.room_name} <FrenchText text={" · Master / −25° / +25° · Auto-checked"} /></span><Button onClick={() => void generate()} disabled={busy || !lockedRoomUrl || !verified || !selected.length}>{loading ? <Loader2 className="size-4 animate-spin" /> : <Orbit className="size-4" />}{loading ? frenchCopy("Generating & checking…") : frenchCopy("Generate 3 Room Angles")}</Button></div>
         {result && <>
           <div className="grid gap-4 sm:grid-cols-3">
-            <figure className="space-y-1.5"><div className="aspect-[16/10] overflow-hidden bg-muted/20"><img src={result.masterUrl} alt={ROOM_MASTER_VIEWS[0].label} className="size-full object-contain" /></div><figcaption className="text-xs font-medium">{ROOM_MASTER_VIEWS[0].label}</figcaption><p className="text-xs text-muted-foreground">Verified master (unchanged)</p></figure>
+            <figure className="space-y-1.5"><div className="aspect-[16/10] overflow-hidden bg-muted/20"><img src={result.masterUrl} alt={ROOM_MASTER_VIEWS[0].label} className="size-full object-contain" /></div><figcaption className="text-xs font-medium">{ROOM_MASTER_VIEWS[0].label}</figcaption><p className="text-xs text-muted-foreground"><FrenchText text={"Verified master (unchanged)"} /></p></figure>
             {result.sideAngles.map(angle => (
               <figure key={angle.label} className="space-y-1.5">
                 <div className="flex aspect-[16/10] items-center justify-center overflow-hidden bg-muted/20 p-3 text-center">
-                  {angle.status === "checking" && <span className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-4 animate-spin" />Generating & checking…</span>}
+                  {angle.status === "checking" && <span className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-4 animate-spin" /><FrenchText text={"Generating & checking…"} /></span>}
                   {angle.status === "passed" && angle.url && <img src={angle.url} alt={angle.label} className="size-full object-contain" />}
-                  {angle.status === "rejected" && <div className="space-y-2 text-left text-xs text-destructive"><p className="flex items-center gap-1.5 font-medium"><AlertTriangle className="size-3.5 shrink-0" />Rejected after {angle.attempts} attempts</p><ul className="list-disc space-y-1 pl-4">{angle.violations.map((v, idx) => <li key={`${v.code}-${idx}`}>{v.message}</li>)}</ul></div>}
+                  {angle.status === "rejected" && <div className="space-y-2 text-left text-xs text-destructive"><p className="flex items-center gap-1.5 font-medium"><AlertTriangle className="size-3.5 shrink-0" /><FrenchText text={"Rejected after "} />{angle.attempts} <FrenchText text={" attempts"} /></p><ul className="list-disc space-y-1 pl-4">{angle.violations.map((v, idx) => <li key={`${v.code}-${idx}`}>{v.message}</li>)}</ul></div>}
                 </div>
                 <figcaption className="text-xs font-medium">{angle.label}</figcaption>
-                {angle.status === "passed" && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" />{angle.rejectedAttempts > 0 ? `Passed on attempt ${angle.attempts} (${angle.rejectedAttempts} rejected)` : "Passed checks"}</p>}
-                {angle.status === "rejected" && <Button variant="outline" size="sm" disabled={busy} onClick={() => void retryAngle(angle.label)}><RotateCcw className="size-3.5" />Retry angle</Button>}
+                {angle.status === "passed" && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" />{angle.rejectedAttempts > 0 ? frenchTemplate("Passed on attempt __MA_VALUE_0__ (__MA_VALUE_1__ rejected)", [angle.attempts, angle.rejectedAttempts]) : frenchCopy("Passed checks")}</p>}
+                {angle.status === "rejected" && <Button variant="outline" size="sm" disabled={busy} onClick={() => void retryAngle(angle.label)}><RotateCcw className="size-3.5" /><FrenchText text={"Retry angle"} /></Button>}
               </figure>
             ))}
           </div>
-          {result.sideAngles.some(a => a.status === "passed") && <Button variant="outline" onClick={() => void download()}><Download className="size-4" />Download verified angles</Button>}
-          <div className="space-y-3 border-t border-border pt-4"><Label>Publish {result.zone.room_name}</Label>
-            {!allPassed && <p role="status" className="text-sm text-muted-foreground">All side angles must pass automated armchair, console and wall checks before publishing.</p>}
-            {allPassed && matchingRooms.isFetching && <p className="text-sm text-muted-foreground">Checking saved room packages…</p>}
-            {allPassed && !!matchingRooms.data?.length && <Select value={savedRoomId} disabled={busy} onValueChange={value => { setSavedRoomId(value);const room = matchingRooms.data?.find(r => r.id === value);if (room) { setLayoutId(room.residence_layout_id);setPackageId(room.furniture_package_id); } }}><SelectTrigger aria-label="Matching saved room package"><SelectValue placeholder="Select matching saved room package" /></SelectTrigger><SelectContent>{matchingRooms.data.map(room => <SelectItem key={room.id} value={room.id}>{room.residence_name} · {room.tier_name} · {room.room_name}</SelectItem>)}</SelectContent></Select>}
-            {allPassed && savedRoom && <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" />Saved room shell &amp; {savedRoom.pin_count} persistent furniture pins ready.</p>}
-            {allPassed && matchingRooms.isError && <Button variant="outline" onClick={() => void matchingRooms.refetch()}>Retry saved rooms</Button>}
+          {result.sideAngles.some(a => a.status === "passed") && <Button variant="outline" onClick={() => void download()}><Download className="size-4" /><FrenchText text={"Download verified angles"} /></Button>}
+          <div className="space-y-3 border-t border-border pt-4"><Label><FrenchText text={"Publish "} />{result.zone.room_name}</Label>
+            {!allPassed && <p role="status" className="text-sm text-muted-foreground"><FrenchText text={"All side angles must pass automated armchair, console and wall checks before publishing."} /></p>}
+            {allPassed && matchingRooms.isFetching && <p className="text-sm text-muted-foreground"><FrenchText text={"Checking saved room packages…"} /></p>}
+            {allPassed && !!matchingRooms.data?.length && <Select value={savedRoomId} disabled={busy} onValueChange={value => { setSavedRoomId(value);const room = matchingRooms.data?.find(r => r.id === value);if (room) { setLayoutId(room.residence_layout_id);setPackageId(room.furniture_package_id); } }}><SelectTrigger aria-label={frenchCopy("Matching saved room package")}><SelectValue placeholder={frenchCopy("Select matching saved room package")} /></SelectTrigger><SelectContent>{matchingRooms.data.map(room => <SelectItem key={room.id} value={room.id}>{room.residence_name} · {room.tier_name} · {room.room_name}</SelectItem>)}</SelectContent></Select>}
+            {allPassed && savedRoom && <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" /><FrenchText text={"Saved room shell & "} />{savedRoom.pin_count} <FrenchText text={" persistent furniture pins ready."} /></p>}
+            {allPassed && matchingRooms.isError && <Button variant="outline" onClick={() => void matchingRooms.refetch()}><FrenchText text={"Retry saved rooms"} /></Button>}
             {allPassed && !matchingRooms.isFetching && matchingRooms.data?.length === 0 && <div className="space-y-3 border border-border p-3">
-              <p role="status" className="text-sm text-muted-foreground">{activeShellUrl ? `Room shell ready · ${placedPinCount} of ${result.pieces.length} furniture pins placed.` : "Attach an empty eye-level room shell and place pins for all pieces to save and publish."}</p>
+              <p role="status" className="text-sm text-muted-foreground">{activeShellUrl ? frenchTemplate("Room shell ready · __MA_VALUE_0__ of __MA_VALUE_1__ furniture pins placed.", [placedPinCount, result.pieces.length]) : frenchCopy("Attach an empty eye-level room shell and place pins for all pieces to save and publish.")}</p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => shellInputRef.current?.click()}><Upload className="size-3.5" />{uploadingShell ? "Uploading shell…" : activeShellUrl ? "Replace Room Shell" : "Upload Room Shell"}</Button>
+                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => shellInputRef.current?.click()}><Upload className="size-3.5" />{uploadingShell ? frenchCopy("Uploading shell…") : activeShellUrl ? frenchCopy("Replace Room Shell") : frenchCopy("Upload Room Shell")}</Button>
                 <input ref={shellInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => void uploadRoomShell(e.target.files?.[0])} />
-                {activeShellUrl && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setEditingPins(v => !v)}><MapPin className="size-3.5" />{editingPins ? "Hide Furniture Pins" : "Place / Edit Furniture Pins"}</Button>}
+                {activeShellUrl && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setEditingPins(v => !v)}><MapPin className="size-3.5" />{editingPins ? frenchCopy("Hide Furniture Pins") : frenchCopy("Place / Edit Furniture Pins")}</Button>}
               </div>
               {editingPins && activeShellUrl && <EyeLevelPlacementShell url={activeShellUrl} products={result.pieces} disabled={busy} onTarget={updateResultPin} />}
             </div>}
-            <div className="grid gap-3 sm:grid-cols-2"><Select value={layoutId} disabled={busy || !allPassed || !!savedRoom} onValueChange={value => { setLayoutId(value);setPackageId(""); }}><SelectTrigger aria-label="Residence"><SelectValue placeholder="Select residence" /></SelectTrigger><SelectContent>{layouts.data?.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select><Select value={packageId} disabled={busy || !allPassed || !layoutId || !!savedRoom} onValueChange={setPackageId}><SelectTrigger aria-label="Furniture package"><SelectValue placeholder="Select furniture package" /></SelectTrigger><SelectContent>{packages.data?.map(p => <SelectItem key={p.id} value={p.id}>{p.tier_name}</SelectItem>)}</SelectContent></Select></div>{(layouts.isError || packages.isError) && <Button variant="outline" onClick={() => { void layouts.refetch();void packages.refetch(); }}>Retry residences</Button>}
+            <div className="grid gap-3 sm:grid-cols-2"><Select value={layoutId} disabled={busy || !allPassed || !!savedRoom} onValueChange={value => { setLayoutId(value);setPackageId(""); }}><SelectTrigger aria-label={frenchCopy("Residence")}><SelectValue placeholder={frenchCopy("Select residence")} /></SelectTrigger><SelectContent>{layouts.data?.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select><Select value={packageId} disabled={busy || !allPassed || !layoutId || !!savedRoom} onValueChange={setPackageId}><SelectTrigger aria-label={frenchCopy("Furniture package")}><SelectValue placeholder={frenchCopy("Select furniture package")} /></SelectTrigger><SelectContent>{packages.data?.map(p => <SelectItem key={p.id} value={p.id}>{p.tier_name}</SelectItem>)}</SelectContent></Select></div>{(layouts.isError || packages.isError) && <Button variant="outline" onClick={() => { void layouts.refetch();void packages.refetch(); }}><FrenchText text={"Retry residences"} /></Button>}
             <div className="flex flex-wrap gap-2">
-              {allPassed && !savedRoom && !matchingRooms.isFetching && matchingRooms.data?.length === 0 && <Button type="button" variant="outline" disabled={busy || !packageId || !roomSetupReady} onClick={() => void saveRoomSetup()}>{savingRoom ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{savingRoom ? "Saving room…" : "Save Room Shell & Pins"}</Button>}
-              <Button disabled={busy || !allPassed || matchingRooms.isFetching || matchingRooms.isError || !packageId || !result.pieces.length || !roomSetupReady || (!!matchingRooms.data?.length && !savedRoom)} onClick={() => void publish()}>{publishing ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{publishing ? "Publishing…" : savedRoom ? "Publish 3-Angle Room Gallery" : "Save Room & Publish 3-Angle Gallery"}</Button>
+              {allPassed && !savedRoom && !matchingRooms.isFetching && matchingRooms.data?.length === 0 && <Button type="button" variant="outline" disabled={busy || !packageId || !roomSetupReady} onClick={() => void saveRoomSetup()}>{savingRoom ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{savingRoom ? frenchCopy("Saving room…") : frenchCopy("Save Room Shell & Pins")}</Button>}
+              <Button disabled={busy || !allPassed || matchingRooms.isFetching || matchingRooms.isError || !packageId || !result.pieces.length || !roomSetupReady || (!!matchingRooms.data?.length && !savedRoom)} onClick={() => void publish()}>{publishing ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{publishing ? frenchCopy("Publishing…") : savedRoom ? frenchCopy("Publish 3-Angle Room Gallery") : frenchCopy("Save Room & Publish 3-Angle Gallery")}</Button>
             </div></div></>}
         {feedback && <p role="status" className="text-sm">{feedback}</p>}
       </div>

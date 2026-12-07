@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Smartphone } from "lucide-react";
@@ -68,17 +69,19 @@ function useSyncQr(size: number, active: boolean) {
 }
 
 function PwaQr({ size, className, signedIn = false }: { size: number; className?: string; signedIn?: boolean }) {
+  const frenchCopy = useFrenchCopy();
   const fallback = usePwaQr(size * 2);
   const synced = useSyncQr(size * 2, signedIn);
   const src = synced ?? fallback;
   return src ? (
-    <img src={src} alt="QR code to install the Maison Affluency app" width={size} height={size} className={className} />
+    <img src={src} alt={frenchCopy("QR code to install the Maison Affluency app")} width={size} height={size} className={className} />
   ) : (
     <div style={{ width: size, height: size }} className={`animate-pulse bg-muted ${className ?? ""}`} />
   );
 }
 
 export function SidebarPwaBadge({ collapsed }: { collapsed: boolean }) {
+  const frenchCopy = useFrenchCopy();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -95,7 +98,7 @@ export function SidebarPwaBadge({ collapsed }: { collapsed: boolean }) {
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
           className={`mt-3 inline-flex items-center gap-2 rounded-lg border border-[hsl(var(--gold)/0.35)] border-l-2 border-l-[hsl(var(--gold))] bg-gradient-to-r from-[hsl(var(--gold)/0.16)] to-[hsl(var(--gold)/0.04)] px-2.5 py-1.5 font-body text-[9px] uppercase tracking-[0.18em] text-foreground shadow-sm transition-all hover:from-[hsl(var(--gold)/0.24)] hover:to-[hsl(var(--gold)/0.08)] ${collapsed ? "justify-center" : ""}`}
-          aria-label="Mobile app workspace"
+          aria-label={frenchCopy("Mobile app workspace")}
           data-felix-target="sidebar-pwa"
           data-tour-id="tour-pwa"
           data-tour-sidebar-anchor="pwa"
@@ -103,10 +106,9 @@ export function SidebarPwaBadge({ collapsed }: { collapsed: boolean }) {
           <Smartphone className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--gold))]" strokeWidth={1.75} shapeRendering="geometricPrecision" />
           {!collapsed && (
             <>
-              <span>Mobile App Workspace</span>
+              <span><FrenchText text={"Mobile App Workspace"} /></span>
               <span className="rounded-sm bg-[hsl(var(--gold))] px-1 py-px text-[7px] font-semibold leading-none tracking-[0.12em] text-background">
-                PWA
-              </span>
+                <FrenchText text={"PWA"} /></span>
             </>
           )}
         </button>
@@ -120,8 +122,7 @@ export function SidebarPwaBadge({ collapsed }: { collapsed: boolean }) {
       >
         <PwaQr size={160} className="mx-auto" signedIn={open} />
         <p className="mt-3 font-body text-[11px] leading-snug text-muted-foreground">
-          Scan to sign in on your phone instantly — code refreshes every 2 minutes
-        </p>
+          <FrenchText text={"Scan to sign in on your phone instantly — code refreshes every 2 minutes"} /></p>
       </PopoverContent>
     </Popover>
     </>
@@ -147,19 +148,15 @@ export function DashboardPwaBanner() {
       </div>
       <div className="text-center sm:text-left">
         <h2 className="font-body text-xs uppercase tracking-[0.2em] text-foreground">
-          Maison Affluency — Mobile Studio Concierge
-        </h2>
+          <FrenchText text={"Maison Affluency — Mobile Studio Concierge"} /></h2>
         <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-muted-foreground">
-          Install our Progressive Web App in 1 or 2 clicks to take your trade tools on site. Snap rendering photographs,
-          review wholesale pricing matrices, and stage collection pieces fluidly from any mobile device.
-        </p>
+          <FrenchText text={"Install our Progressive Web App in 1 or 2 clicks to take your trade tools on site. Snap rendering photographs, review wholesale pricing matrices, and stage collection pieces fluidly from any mobile device."} /></p>
         <button
           type="button"
           onClick={install}
           className="mt-4 font-body text-[11px] uppercase tracking-[0.2em] text-foreground underline underline-offset-4 hover:opacity-70"
         >
-          Install Applicable App
-        </button>
+          <FrenchText text={"Install Applicable App"} /></button>
       </div>
     </section>
   );

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Loader2, Upload, X } from "lucide-react";
@@ -30,6 +32,8 @@ const withTimeout = async <T,>(promise: Promise<T>, timeoutMs: number, timeoutMe
 
 /** Upload source image or PDF (with page selector for multi-page PDFs) */
 const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or PDF", onSourceReady }: SourceUploadProps) => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -150,7 +154,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
       }
       setPdfPreviews(previews);
     } catch (e: any) {
-      toast({ title: "Failed to read PDF", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to read PDF"), description: e.message, variant: "destructive" });
       setPdfFile(null);
     } finally {
       setLoadingPreviews(false);
@@ -189,7 +193,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
       const description = /row-level security|permission denied|jwt/i.test(rawMessage)
         ? "Your account doesn’t currently have upload permission. Sign out/in and retry; if it still fails, ask an admin to approve your trade access."
         : rawMessage;
-      toast({ title: "Upload failed", description, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description, variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -220,7 +224,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
           })();
       onSourceReady(signedUrl);
     } catch (e: any) {
-      toast({ title: "Upload failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: e.message, variant: "destructive" });
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -233,7 +237,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xs text-foreground">
-            Select page from PDF{pdfPageCount > 0 ? ` (${pdfPageCount} pages)` : ""}
+            <FrenchText text={"Select page from PDF"} />{pdfPageCount > 0 ? frenchTemplate(" (__MA_VALUE_0__ pages)", [pdfPageCount]) : ""}
           </h3>
           <button
             onClick={() => { setPdfFile(null); setPdfPreviews([]); setPdfPageCount(0); }}
@@ -246,11 +250,11 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
         {loadingPreviews ? (
           <div className="flex items-center justify-center py-8">
             <DotCircleLoader size="sm" className="text-muted-foreground" />
-            <span className="ml-2 font-body text-xs text-muted-foreground">Loading pages…</span>
+            <span className="ml-2 font-body text-xs text-muted-foreground"><FrenchText text={"Loading pages…"} /></span>
           </div>
         ) : (
           <>
-            <p className="font-body text-[11px] text-muted-foreground">Click a page to use it as your source drawing.</p>
+            <p className="font-body text-[11px] text-muted-foreground"><FrenchText text={"Click a page to use it as your source drawing."} /></p>
             <div className="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-1">
               {pdfPreviews.map((preview, i) => {
                 const pageNum = i + 1;
@@ -269,7 +273,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
                         : "border-border hover:border-foreground/30"
                     } ${uploading ? "opacity-70 pointer-events-none" : ""}`}
                   >
-                    <img src={preview} alt={`Page ${pageNum}`} className="w-full aspect-[3/4] object-contain bg-background" />
+                    <img src={preview} alt={frenchTemplate("Page __MA_VALUE_0__", [pageNum])} className="w-full aspect-[3/4] object-contain bg-background" />
                     <span className="absolute bottom-0 inset-x-0 bg-background/80 backdrop-blur-sm text-center font-body text-[9px] text-foreground py-0.5">
                       {pageNum}
                     </span>
@@ -280,7 +284,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
             {uploading && (
               <div className="flex items-center justify-center gap-1.5 py-1">
                 <DotCircleLoader size="sm" className="w-3.5 h-3.5 text-muted-foreground" />
-                <span className="font-body text-xs text-muted-foreground">Preparing page {selectedPage}…</span>
+                <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Preparing page "} />{selectedPage}…</span>
               </div>
             )}
           </>
@@ -301,7 +305,7 @@ const SourceUpload = ({ folder = "axonometric-sources", label = "Upload image or
         <Upload className="w-3.5 h-3.5 text-muted-foreground" />
       )}
       <span className="font-body text-xs text-muted-foreground">
-        {uploading ? "Processing…" : label}
+        {uploading ? frenchCopy("Processing…") : label}
       </span>
       <input
         ref={inputRef}

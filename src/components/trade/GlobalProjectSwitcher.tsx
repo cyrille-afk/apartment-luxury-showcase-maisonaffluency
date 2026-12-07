@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "@/lib/router-compat";
 import { Check, ChevronDown, FolderKanban, FolderOpen, Plus, X } from "lucide-react";
@@ -17,6 +18,7 @@ import { switchedStudioHref } from "@/lib/studioProjectRouting";
  * Per-tool overrides remain available because every tool reads `?project=` directly.
  */
 export function GlobalProjectSwitcher() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { projectFilter, setProjectFilter, clearProjectFilter } = useProjectFilter();
   const { projects, loading, refresh } = useProjects({ activeOnly: false });
@@ -77,10 +79,10 @@ export function GlobalProjectSwitcher() {
       .single();
     setCreating(false);
     if (error || !data) {
-      toast.error("Could not create project");
+      toast.error(frenchCopy("Could not create project"));
       return;
     }
-    toast.success("Project created");
+    toast.success(frenchCopy("Project created"));
     setNewName("");
     await refresh();
     choose((data as any).id);
@@ -95,11 +97,11 @@ export function GlobalProjectSwitcher() {
           type="button"
           data-felix-target="header-project-switcher"
           className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-border bg-background hover:bg-muted/40 transition-colors px-2.5 py-1.5 font-body text-[11px] text-foreground max-w-[220px]"
-          aria-label="Active project"
+          aria-label={frenchCopy("Active project")}
         >
           <FolderKanban className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <span className="truncate">
-            {selected ? selected.name : "All projects"}
+            {selected ? selected.name : frenchCopy("All projects")}
           </span>
           {selected ? (
             <X
@@ -120,7 +122,7 @@ export function GlobalProjectSwitcher() {
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Search projects…"
+            placeholder={frenchCopy("Search projects…")}
             className="h-8 text-xs"
           />
         </div>
@@ -130,17 +132,16 @@ export function GlobalProjectSwitcher() {
             onClick={() => choose(null)}
             className="flex items-center justify-between w-full px-3 py-2 text-left hover:bg-muted/40 transition-colors"
           >
-            <span className="font-body text-xs text-foreground">All projects (no filter)</span>
+            <span className="font-body text-xs text-foreground"><FrenchText text={"All projects (no filter)"} /></span>
             {!selected && <Check className="h-3.5 w-3.5 text-foreground shrink-0 ml-2" />}
           </button>
           {loading && (
-            <div className="px-3 py-2 text-xs text-muted-foreground">Loading…</div>
+            <div className="px-3 py-2 text-xs text-muted-foreground"><FrenchText text={"Loading…"} /></div>
           )}
           {recent.length > 0 && (
             <>
               <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                Recent
-              </div>
+                <FrenchText text={"Recent"} /></div>
               {recent.map((p) => (
                 <Row key={p.id} p={p} active={p.id === projectFilter} onSelect={() => choose(p.id)} />
               ))}
@@ -150,8 +151,7 @@ export function GlobalProjectSwitcher() {
             <>
               {recent.length > 0 && (
                 <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-                  All projects
-                </div>
+                  <FrenchText text={"All projects"} /></div>
               )}
               {others.map((p) => (
                 <Row key={p.id} p={p} active={p.id === projectFilter} onSelect={() => choose(p.id)} />
@@ -160,15 +160,14 @@ export function GlobalProjectSwitcher() {
           )}
           {!loading && filtered.length === 0 && (
             <div className="px-3 py-3 text-xs text-muted-foreground">
-              No projects yet — create one below.
-            </div>
+              <FrenchText text={"No projects yet — create one below."} /></div>
           )}
         </div>
         <div className="border-t border-border p-2 flex items-center gap-2">
           <Input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="New project name"
+            placeholder={frenchCopy("New project name")}
             className="h-8 text-xs"
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
           />
@@ -184,8 +183,7 @@ export function GlobalProjectSwitcher() {
               className="flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-muted/40 font-body text-[11px] text-foreground"
             >
               <FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
-              Open project workspace →
-            </Link>
+              <FrenchText text={"Open project workspace →"} /></Link>
           </div>
         )}
       </PopoverContent>

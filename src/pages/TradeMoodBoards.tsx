@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { loadMoodBoardSuggestions, type MoodBoardSuggestion } from "@/lib/moodBoardSuggestions";
 import { Helmet } from "react-helmet-async";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
@@ -48,6 +50,8 @@ function loadBoardFromStorage(projectId: string | null): any[] {
 type MoodRec = MoodBoardSuggestion;
 
 export default function TradeMoodBoards() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { discountPct } = useTradeDiscount();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -251,10 +255,10 @@ export default function TradeMoodBoards() {
         originalFolder.current = originalFolder.current.filter(row => row.folderItemId !== item.folderItemId);
       }
       window.dispatchEvent(new CustomEvent("concierge:artifacts-changed"));
-      try { if (user) localStorage.setItem(savedMoodBudgetKey(user.id, folderId), JSON.stringify(budgetSettings)); } catch { toast.error("Items saved, but this device couldn’t keep the budget settings."); }
-      toast.success("Folder items updated.");
+      try { if (user) localStorage.setItem(savedMoodBudgetKey(user.id, folderId), JSON.stringify(budgetSettings)); } catch { toast.error(frenchCopy("Items saved, but this device couldn’t keep the budget settings.")); }
+      toast.success(frenchCopy("Folder items updated."));
       return true;
-    } catch { toast.error("Folder updates couldn’t finish. Your changes are still here; please retry."); return false; }
+    } catch { toast.error(frenchCopy("Folder updates couldn’t finish. Your changes are still here; please retry.")); return false; }
     finally { folderSaveLock.current = false; setFolderSaving(false); }
   };
 
@@ -270,7 +274,7 @@ export default function TradeMoodBoards() {
   useEffect(() => {
     if (folderId || !draftReady || !user || (projectId && !restoredProjectRef.current && loadingProjectTearsheetProducts)) return;
     try { localStorage.setItem(draftKey, JSON.stringify({ items: board, settings: budgetSettings })); }
-    catch { toast.error("This browser couldn't save the mood board draft. Save to project to keep your pieces."); }
+    catch { toast.error(frenchCopy("This browser couldn't save the mood board draft. Save to project to keep your pieces.")); }
   }, [folderId, board, budgetSettings, draftReady, draftKey, user?.id, projectId, loadingProjectTearsheetProducts]);
 
   const fetchRecommendations = useCallback(async (productIds: string[]) => {
@@ -488,17 +492,16 @@ export default function TradeMoodBoards() {
 
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Mood Board Builder</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Mood Board Builder"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Curate product imagery into collages for early-stage concept pitches.
-            </p>
+              <FrenchText text={"Curate product imagery into collages for early-stage concept pitches."} /></p>
           </div>
           <MoodBoardActions items={board} defaultProjectId={projectId} targetFolderId={folderId} onSaveFolder={saveFolder} folderSaveDisabled={folderSaving || folderLoading || !!folderError || !folderEditable} anchorId={budgetSettings.anchors[0] ?? null} pdfContext={{ roomType: budgetSettings.roomType, currency: boardCurrency, allocated: ledger.allocated, target: ledger.total, unpriced: ledger.unpriced, pending: pricingPending || pricingFailed || ratePending }} />
         </div>
 
-        {!clientSafe && <div className="flex flex-wrap items-end gap-3 border-y border-border py-4"><div className="min-w-0 w-full sm:w-64"><p className="mb-2 text-xs text-muted-foreground">Target Project &amp; Folder</p><ProjectPicker value={projectId} onChange={project => setSearchParams(previous => { if (project) previous.set("project", project); else previous.delete("project"); previous.delete("board"); return previous; })} /></div><Select value={folderId ?? "draft"} disabled={!projectId || foldersLoading || folderSaving} onValueChange={value => setSearchParams(previous => { if (value === "draft") previous.delete("board"); else previous.set("board", value); return previous; })}><SelectTrigger className="w-full sm:w-80" aria-label="Target folder"><SelectValue placeholder="Choose folder" /></SelectTrigger><SelectContent><SelectItem value="draft">New Mood Board draft</SelectItem>{targetFolders.map((folder, index) => <SelectItem key={folder.id} value={folder.id}>{folder.title} · Folder {index + 1}</SelectItem>)}</SelectContent></Select>{folderId && <Button asChild variant="ghost"><Link to={`/trade/boards/${folderId}${projectId ? `?project=${projectId}` : ""}`}>Open folder</Link></Button>}</div>}
-        {folderLoading && <p role="status">Loading folder items…</p>}
-        {folderError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">{folderError}<Button variant="outline" onClick={() => setFolderRevision(value => value + 1)}>Retry folder</Button></div>}
+        {!clientSafe && <div className="flex flex-wrap items-end gap-3 border-y border-border py-4"><div className="min-w-0 w-full sm:w-64"><p className="mb-2 text-xs text-muted-foreground"><FrenchText text={"Target Project & Folder"} /></p><ProjectPicker value={projectId} onChange={project => setSearchParams(previous => { if (project) previous.set("project", project); else previous.delete("project"); previous.delete("board"); return previous; })} /></div><Select value={folderId ?? "draft"} disabled={!projectId || foldersLoading || folderSaving} onValueChange={value => setSearchParams(previous => { if (value === "draft") previous.delete("board"); else previous.set("board", value); return previous; })}><SelectTrigger className="w-full sm:w-80" aria-label={frenchCopy("Target folder")}><SelectValue placeholder={frenchCopy("Choose folder")} /></SelectTrigger><SelectContent><SelectItem value="draft"><FrenchText text={"New Mood Board draft"} /></SelectItem>{targetFolders.map((folder, index) => <SelectItem key={folder.id} value={folder.id}>{folder.title} <FrenchText text={" · Folder "} />{index + 1}</SelectItem>)}</SelectContent></Select>{folderId && <Button asChild variant="ghost"><Link to={`/trade/boards/${folderId}${projectId ? `?project=${projectId}` : ""}`}><FrenchText text={"Open folder"} /></Link></Button>}</div>}
+        {folderLoading && <p role="status"><FrenchText text={"Loading folder items…"} /></p>}
+        {folderError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">{folderError}<Button variant="outline" onClick={() => setFolderRevision(value => value + 1)}><FrenchText text={"Retry folder"} /></Button></div>}
         {folderId && !folderLoading && !folderError && <h2 className="font-display text-lg">{folderTitle}</h2>}
 
         {!clientSafe && <MoodBoardBudgetControls settings={budgetSettings} onChange={setBudgetSettings} onCurrencyChange={c => void changeBoardCurrency(c)} />}
@@ -507,10 +510,10 @@ export default function TradeMoodBoards() {
           {/* Board area */}
           <div className="min-w-0 flex-1 space-y-6">
             <MoodBoardBudgetBar ledger={ledger} pending={pricingPending || ratePending} currency={boardCurrency} />
-            {pricingFailed && <p role="alert" className="text-xs text-destructive">Catalogue prices couldn't load. Budget remains unconfirmed.</p>}
+            {pricingFailed && <p role="alert" className="text-xs text-destructive"><FrenchText text={"Catalogue prices couldn't load. Budget remains unconfirmed."} /></p>}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">{board.length} item{board.length !== 1 ? "s" : ""} on board</p>
+                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">{board.length} <FrenchText text={" item"} />{board.length !== 1 ? "s" : ""} <FrenchText text={" on board"} /></p>
               </div>
               {board.length === 0 ? (
                 <div className="border-2 border-dashed border-border rounded-lg flex min-h-[20rem] flex-col items-center justify-center py-20 px-6 text-center [@media(min-width:1440px)]:min-h-[34rem]">
@@ -522,10 +525,9 @@ export default function TradeMoodBoards() {
                       <Sparkles className="h-3 w-3 text-primary" />
                     </div>
                   </div>
-                  <p className="font-body text-sm text-foreground">Add an anchor piece from the catalog on the right to start your board.</p>
+                  <p className="font-body text-sm text-foreground"><FrenchText text={"Add an anchor piece from the catalog on the right to start your board."} /></p>
                   <p className="font-body text-xs text-muted-foreground mt-2 max-w-md">
-                    Once placed, the AI Curatorial Assistant will automatically suggest complementary furniture, tables, and finishes to build out the room.
-                  </p>
+                    <FrenchText text={"Once placed, the AI Curatorial Assistant will automatically suggest complementary furniture, tables, and finishes to build out the room."} /></p>
                 </div>
               ) : (
                 <div className={`grid gap-2 ${board.length <= 3 ? "grid-cols-3" : "grid-cols-3 lg:grid-cols-4"}`}>
@@ -536,22 +538,22 @@ export default function TradeMoodBoards() {
                         <div className={`p-3 ${projectId && !clientSafe ? "pb-11" : ""}`}>
                           <p className="font-display text-xs text-foreground truncate">{item.product_name}</p>
                           <p className="font-body text-[10px] text-muted-foreground">{item.brand_name}</p>
-                          <p className="mt-1 font-body text-[11px] leading-snug tabular-nums text-foreground" aria-label={`Price for ${item.product_name}`}>
-                            {pricingPending || ratePending ? <span className="text-muted-foreground">Loading price…</span>
-                              : prices.get(item.id)?.retail != null ? <>RRP {details.get(item.id)?.priceFrom ? "from " : ""}{money(prices.get(item.id)?.retail ?? 0)}</>
-                              : <span className="text-muted-foreground">Price unconfirmed</span>}
+                          <p className="mt-1 font-body text-[11px] leading-snug tabular-nums text-foreground" aria-label={frenchTemplate("Price for __MA_VALUE_0__", [item.product_name])}>
+                            {pricingPending || ratePending ? <span className="text-muted-foreground"><FrenchText text={"Loading price…"} /></span>
+                              : prices.get(item.id)?.retail != null ? <><FrenchText text={"RRP "} />{details.get(item.id)?.priceFrom ? frenchCopy("from ") : ""}{money(prices.get(item.id)?.retail ?? 0)}</>
+                              : <span className="text-muted-foreground"><FrenchText text={"Price unconfirmed"} /></span>}
                           </p>
                         </div>
                       </div>
                       {!clientSafe && <Button variant="outline" size="sm"
-                        aria-label={`${budgetSettings.anchors.includes(item.id) ? "Unpin" : "Pin"} ${item.product_name} as anchor`}
+                        aria-label={frenchTemplate("__MA_VALUE_0__ __MA_VALUE_1__ as anchor", [budgetSettings.anchors.includes(item.id) ? frenchCopy("Unpin") : frenchCopy("Pin"), item.product_name])}
                         aria-pressed={budgetSettings.anchors.includes(item.id)}
                         onClick={() => setBudgetSettings(s => ({ ...s, anchors: s.anchors.includes(item.id) ? s.anchors.filter(id => id !== item.id) : [...s.anchors, item.id] }))}
                         className="absolute left-2 top-2 h-7 gap-1 bg-background/90 text-foreground px-2 text-[10px] data-[state=on]:border-primary" data-state={budgetSettings.anchors.includes(item.id) ? "on" : "off"}>
-                        <Pin className="h-3 w-3" />{budgetSettings.anchors.includes(item.id) ? "Anchor" : "Pin as Anchor"}
+                        <Pin className="h-3 w-3" />{budgetSettings.anchors.includes(item.id) ? frenchCopy("Anchor") : frenchCopy("Pin as Anchor")}
                       </Button>}
                       {!clientSafe && (!folderId || folderEditable) && !item.locked && <Button variant="ghost" size="icon"
-                        aria-label={`Remove ${item.product_name} from board`}
+                        aria-label={frenchTemplate("Remove __MA_VALUE_0__ from board", [item.product_name])}
                         onClick={() => removeFromBoard(item.folderItemId ?? item.id)}
                         className="absolute top-2 right-2 w-6 h-6 rounded-full bg-background/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                       >
@@ -566,12 +568,11 @@ export default function TradeMoodBoards() {
 
             {/* AI Recommendations */}
             {!clientSafe && (
-              <section className="w-full min-w-0 border-t border-border pt-5" aria-label="Mood Board suggestions" aria-busy={recLoading || pricingPending}>
+              <section className="w-full min-w-0 border-t border-border pt-5" aria-label={frenchCopy("Mood Board suggestions")} aria-busy={recLoading || pricingPending}>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="font-display text-sm text-foreground flex items-center gap-2">
                     <Sparkles className="h-3.5 w-3.5 felix-mark" />
-                    Mood Board suggestions
-                  </h2>
+                    <FrenchText text={"Mood Board suggestions"} /></h2>
                   {shouldRecommendMoodBoard(board.length) && (
                     <Button
                       variant="ghost"
@@ -583,15 +584,13 @@ export default function TradeMoodBoards() {
                       className="text-[10px] text-muted-foreground h-7 px-2"
                     >
                       <RefreshCw className={`h-3 w-3 mr-1 ${recLoading ? "animate-spin" : ""}`} />
-                      Refresh
-                    </Button>
+                      <FrenchText text={"Refresh"} /></Button>
                   )}
                 </div>
 
                 {!shouldRecommendMoodBoard(board.length) ? (
                   <p className="font-body text-xs text-muted-foreground">
-                    Select your first piece from the right-hand panel to generate tailored pairings.
-                  </p>
+                    <FrenchText text={"Select your first piece from the right-hand panel to generate tailored pairings."} /></p>
                 ) : recLoading || pricingPending ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 w-full">
                     {Array.from({ length: COMPLEMENT_PAGE_SIZE }, (_, i) => (
@@ -605,7 +604,7 @@ export default function TradeMoodBoards() {
                 ) : recError ? (
                   <p className="font-body text-xs text-muted-foreground">{recError}</p>
                 ) : affordableRecommendations.length === 0 ? (
-                  <p className="font-body text-xs text-muted-foreground">{ledger.unpriced && ledger.total != null ? "Confirm all board prices before budget-aware pairing." : "No suitable complements within the remaining budget and category caps."}</p>
+                  <p className="font-body text-xs text-muted-foreground">{ledger.unpriced && ledger.total != null ? frenchCopy("Confirm all board prices before budget-aware pairing.") : frenchCopy("No suitable complements within the remaining budget and category caps.")}</p>
                 ) : (
                   <TooltipProvider delayDuration={120}>
                     <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 w-full" data-complement-grid>
@@ -615,7 +614,7 @@ export default function TradeMoodBoards() {
                           <TooltipTrigger asChild>
                             <Button variant="ghost"
                               onClick={() => addRecToBoard(rec)}
-                              aria-label={`Add ${rec.title} to mood board`}
+                              aria-label={frenchTemplate("Add __MA_VALUE_0__ to mood board", [rec.title])}
                               className="group h-auto min-w-0 w-full flex-col items-stretch whitespace-normal p-0 text-left"
                             >
                               <div className="relative aspect-square rounded-lg overflow-hidden bg-muted mb-1.5 border border-border group-hover:border-primary/40 transition-colors">
@@ -628,15 +627,14 @@ export default function TradeMoodBoards() {
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center text-muted-foreground text-[10px]">
-                                    No image
-                                  </div>
+                                    <FrenchText text={"No image"} /></div>
                                 )}
                               </div>
                               <p className="w-full font-body text-xs text-foreground truncate">{rec.title}</p>
                               <p className="w-full font-body text-[11px] text-muted-foreground truncate">{rec.brand}</p>
                               <div className="w-full text-[11px] text-foreground">
-                                {prices.get(rec.product_id)?.retail != null ? <>RRP {details.get(rec.product_id)?.priceFrom ? "from " : ""}{money(prices.get(rec.product_id)?.retail ?? 0)}
-                                  <span data-trade-sensitive className="block text-muted-foreground">Trade {money(prices.get(rec.product_id)?.trade ?? 0)}</span></> : <span className="text-muted-foreground">Price unconfirmed</span>}
+                                {prices.get(rec.product_id)?.retail != null ? <><FrenchText text={"RRP "} />{details.get(rec.product_id)?.priceFrom ? frenchCopy("from ") : ""}{money(prices.get(rec.product_id)?.retail ?? 0)}
+                                  <span data-trade-sensitive className="block text-muted-foreground"><FrenchText text={"Trade "} />{money(prices.get(rec.product_id)?.trade ?? 0)}</span></> : <span className="text-muted-foreground"><FrenchText text={"Price unconfirmed"} /></span>}
                               </div>
                               <p className="w-full font-body text-[11px] text-primary/80 leading-snug mt-1 line-clamp-4 break-words">
                                 {rec.reason}
@@ -648,10 +646,9 @@ export default function TradeMoodBoards() {
                           </TooltipContent>
                         </Tooltip>
                         <Button variant="ghost" size="sm" onClick={() => addRecToBoard(rec)}
-                          aria-label={`Quick add ${rec.title}`}
+                          aria-label={frenchTemplate("Quick add __MA_VALUE_0__", [rec.title])}
                           className="mt-auto h-7 self-start px-1 text-[11px] text-muted-foreground hover:text-primary">
-                          <Plus className="mr-1 h-3 w-3" /> Add
-                        </Button>
+                          <Plus className="mr-1 h-3 w-3" /> <FrenchText text={" Add"} /></Button>
                         </div>
                       ))}
                     </div>
@@ -664,7 +661,7 @@ export default function TradeMoodBoards() {
           {/* Product picker — hidden in Client View so the board presents cleanly */}
           <div hidden={clientSafe} className="w-full shrink-0 space-y-3 lg:w-72 [@media(min-width:1440px)]:w-80">
             {/* Filter toggle */}
-            <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">Source catalog</p>
+            <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground"><FrenchText text={"Source catalog"} /></p>
             <div className="flex gap-1 p-0.5 bg-muted/50 rounded-lg">
               {filterOptions.map((opt) => (
                 <Button variant="ghost"
@@ -684,10 +681,10 @@ export default function TradeMoodBoards() {
 
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products..." className="pl-10 font-body text-sm" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={frenchCopy("Search products...")} className="pl-10 font-body text-sm" />
             </div>
 
-            <div className="flex gap-1 overflow-x-auto pb-1" aria-label="Product categories">
+            <div className="flex gap-1 overflow-x-auto pb-1" aria-label={frenchCopy("Product categories")}>
               {moodBoardCategories.map(value => (
                 <Button key={value} size="sm" variant={category === value ? "secondary" : "ghost"}
                   aria-pressed={category === value} onClick={() => setCategory(value)}
@@ -697,7 +694,7 @@ export default function TradeMoodBoards() {
             <MakerAZPicker makers={makers} value={maker} onChange={setMaker} />
 
             <p className="font-body text-[10px] text-muted-foreground">
-              {filtered.length} product{filtered.length !== 1 ? "s" : ""}
+              {filtered.length} <FrenchText text={" product"} />{filtered.length !== 1 ? "s" : ""}
             </p>
 
             <div className="max-h-[500px] overflow-y-auto space-y-1.5 pr-1 [@media(min-width:1440px)]:max-h-[680px]">
@@ -705,7 +702,7 @@ export default function TradeMoodBoards() {
                 <div className="flex justify-center py-10"><DotCircleLoader size="sm" className="text-muted-foreground" /></div>
               ) : filtered.length === 0 ? (
                 <p className="font-body text-xs text-muted-foreground text-center py-8">
-                  {filter === "favourites" ? "No favourited products yet." : filter === "board" ? (projectId ? "No products in this project's tearsheet yet." : "No products in your project boards.") : "No products found."}
+                  {filter === "favourites" ? frenchCopy("No favourited products yet.") : filter === "board" ? (projectId ? frenchCopy("No products in this project's tearsheet yet.") : frenchCopy("No products in your project boards.")) : frenchCopy("No products found.")}
                 </p>
               ) : (
                 filtered.slice(0, visibleCount).map((p: any) => {
@@ -731,8 +728,7 @@ export default function TradeMoodBoards() {
               )}
               {!sourceLoading && visibleCount < filtered.length && (
                 <Button variant="outline" size="sm" className="w-full font-body text-xs" onClick={() => setVisibleCount(count => count + 40)}>
-                  Load more · {filtered.length - visibleCount} remaining
-                </Button>
+                  <FrenchText text={"Load more · "} />{filtered.length - visibleCount} <FrenchText text={" remaining"} /></Button>
               )}
             </div>
           </div>

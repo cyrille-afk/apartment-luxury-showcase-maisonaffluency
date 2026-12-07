@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * Editable Aesthetic Profile cell.
  *
@@ -17,6 +18,7 @@ type Props = {
 };
 
 const AestheticProfileInput = ({ leadId, studioName, value, onChange }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const [draft, setDraft] = useState(value ?? "");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,7 +75,7 @@ const AestheticProfileInput = ({ leadId, studioName, value, onChange }: Props) =
         onBlur={persist}
         onKeyDown={handleKeyDown}
         disabled={saving}
-        placeholder="Click to add material syntax notes…"
+        placeholder={frenchCopy("Click to add material syntax notes…")}
         rows={2}
         className="w-full resize-none rounded-none border border-border bg-background p-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-hidden focus:ring-0 disabled:opacity-60"
       />
@@ -83,8 +85,7 @@ const AestheticProfileInput = ({ leadId, studioName, value, onChange }: Props) =
           saved ? "opacity-100" : "opacity-0"
         }`}
       >
-        Saved
-      </span>
+        <FrenchText text={"Saved"} /></span>
     </div>
   );
 };

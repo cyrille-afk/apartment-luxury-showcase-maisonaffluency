@@ -1190,3 +1190,8 @@
 ## Dedicated Chinese search pages
 - [x] Add /zh designer, biography, product and catalogue addresses with Chinese initial metadata and content, preserving English addresses and exact names.
 - [x] Pair language links and navigation; generated sitemap verifies 967 Chinese addresses among 3,018 public URLs. Forty focused regressions, desktop/phone address and menu checks, six initial-response crawler checks and preview build pass. Live URLs require publishing; Google indexing is not yet verified.
+
+## French editorial and Trade localization
+- [x] Save French designer biographies and published articles with protected names and source revision checks (286 published profiles, five articles).
+- [x] Translate Trade workspace controls, Felix language settings and editorial labels without changing saved data, pricing or permissions.
+- [x] Verify French/English content, desktop/mobile layouts and 92 translation/pricing/privacy regressions. Signed-in shell checked; account without a studio prevented checking every populated private screen.

@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,10 +35,9 @@ export default function TradeShippingEstimator() {
 
       <div className="space-y-8">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Shipping estimator</h1>
+          <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Shipping estimator"} /></h1>
           <p className="font-body text-sm text-muted-foreground mt-1 max-w-2xl">
-            Get an indicative all-in landed-cost estimate covering freight, fuel, insurance, customs, duties, and last-mile delivery. Estimates lock to a confirmed rate the day balance of payment is settled.
-          </p>
+            <FrenchText text={"Get an indicative all-in landed-cost estimate covering freight, fuel, insurance, customs, duties, and last-mile delivery. Estimates lock to a confirmed rate the day balance of payment is settled."} /></p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -48,9 +48,9 @@ export default function TradeShippingEstimator() {
           </div>
 
           <aside className="lg:col-span-2 space-y-3">
-            <h2 className="font-display text-sm text-foreground">Your recent estimates</h2>
+            <h2 className="font-display text-sm text-foreground"><FrenchText text={"Your recent estimates"} /></h2>
             {recent.length === 0 ? (
-              <p className="font-body text-xs text-muted-foreground">No estimates yet.</p>
+              <p className="font-body text-xs text-muted-foreground"><FrenchText text={"No estimates yet."} /></p>
             ) : recent.map(r => (
               <div key={r.id} className="rounded-md border border-border bg-card p-3">
                 <div className="flex items-center justify-between">
@@ -62,8 +62,7 @@ export default function TradeShippingEstimator() {
                   </span>
                 </div>
                 <p className="font-body text-xs text-muted-foreground mt-1">
-                  {r.selected_carrier} · {r.total_volume_cbm} cbm
-                </p>
+                  {r.selected_carrier} · {r.total_volume_cbm} <FrenchText text={" cbm"} /></p>
                 <p className="font-display text-base text-foreground mt-1 tabular-nums">
                   {formatMoney(r.total_cents, r.currency)}
                 </p>

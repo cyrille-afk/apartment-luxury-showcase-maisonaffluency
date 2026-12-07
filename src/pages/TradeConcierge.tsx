@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
@@ -76,6 +78,8 @@ function extractWorkspacePreview(timeline: unknown): PreviewData {
 }
 
 export default function TradeConcierge() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
   const { threadId } = useParams<{ threadId?: string }>();
   const navigate = useNavigate();
@@ -368,26 +372,24 @@ export default function TradeConcierge() {
         <aside className="space-y-5 lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)] lg:overflow-y-auto">
           <section className="relative overflow-hidden rounded-sm border border-border/60 bg-muted/40 p-6">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-accent/0 via-accent/70 to-accent/0" />
-            <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground">Trade Concierge · Powered by {guideName}</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground"><FrenchText text={"Trade Concierge · Powered by "} />{guideName}</p>
             <h1 className="mt-3 font-display text-3xl italic leading-tight text-foreground">
               {greeting()}{firstName ? `, ${firstName}` : ""}.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {profile?.company ? `Curating for ${profile.company}` : "Your personal concierge"}
-              {activeProject ? ` · ${activeProject.name}` : ""}.
-              Ask for schemes, specifications or finish guidance.
-            </p>
+              {profile?.company ? frenchTemplate("Curating for __MA_VALUE_0__", [profile.company]) : frenchCopy("Your personal concierge")}
+              {activeProject ? ` · ${activeProject.name}` : ""}<FrenchText text={". Ask for schemes, specifications or finish guidance."} /></p>
           </section>
 
           <section>
-            <p className="mb-3 text-[10px] uppercase tracking-[0.28em] text-muted-foreground">Begin with</p>
+            <p className="mb-3 text-[10px] uppercase tracking-[0.28em] text-muted-foreground"><FrenchText text={"Begin with"} /></p>
             <div className="flex flex-wrap gap-2">
               {QUICK_STARTS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => fillComposer(q)}
-                  aria-label={`Add “${q}” to the composer`}
+                  aria-label={frenchTemplate("Add “__MA_VALUE_0__” to the composer", [q])}
                   className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-xs text-foreground transition-all hover:border-accent hover:bg-accent/10 active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-accent"
                 >
                   {q}
@@ -399,9 +401,9 @@ export default function TradeConcierge() {
 
           <section>
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground">Past curations</p>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground"><FrenchText text={"Past curations"} /></p>
               <Button asChild variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs">
-                <Link to="/trade/concierge" onClick={newCuration}><Plus className="h-3.5 w-3.5" /> New Curation</Link>
+                <Link to="/trade/concierge" onClick={newCuration}><Plus className="h-3.5 w-3.5" /> <FrenchText text={" New Curation"} /></Link>
               </Button>
             </div>
             {threadsLoaded && pastItems.length > 0 && (
@@ -410,11 +412,11 @@ export default function TradeConcierge() {
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name or product…"
+                  placeholder={frenchCopy("Search by name or product…")}
                   className="h-7 w-full rounded-sm border border-border/60 bg-background py-1 pl-8 pr-8 text-[11px] text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-hidden"
                 />
                 {search && (
-                  <button type="button" aria-label="Clear search" onClick={() => setSearch("")}
+                  <button type="button" aria-label={frenchCopy("Clear search")} onClick={() => setSearch("")}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground">
                     <X className="h-3 w-3" />
                   </button>
@@ -426,8 +428,7 @@ export default function TradeConcierge() {
                 <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen}
                   className="flex w-full items-center justify-between rounded-sm border border-border/60 bg-background px-2.5 py-1 text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-accent hover:text-foreground focus:outline-hidden">
                   <span className="flex items-center gap-1.5">
-                    Filter &amp; Sort
-                    {(filtersActive || sortBy !== "date-desc") && <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />}
+                    <FrenchText text={"Filter & Sort"} />{(filtersActive || sortBy !== "date-desc") && <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />}
                   </span>
                   <ChevronDown className={cn("h-3 w-3 transition-transform", filtersOpen && "rotate-180")} />
                 </button>
@@ -435,40 +436,40 @@ export default function TradeConcierge() {
                   <div className="mt-1.5 space-y-2 rounded-sm border border-border/60 bg-background p-2">
                     <div className="grid grid-cols-3 gap-1.5">
                       <div className="relative">
-                        <select value={dateRange} onChange={(e) => setDateRange(e.target.value as typeof dateRange)} aria-label="Filter by date"
+                        <select value={dateRange} onChange={(e) => setDateRange(e.target.value as typeof dateRange)} aria-label={frenchCopy("Filter by date")}
                           className="h-7 w-full appearance-none rounded-sm border border-border/60 bg-background py-1 pl-2 pr-5 text-[11px] text-foreground focus:border-accent focus:outline-hidden">
-                          <option value="all">All dates</option>
-                          <option value="7">Last 7 days</option>
-                          <option value="30">Last 30 days</option>
-                          <option value="90">Last 90 days</option>
+                          <option value="all"><FrenchText text={"All dates"} /></option>
+                          <option value="7"><FrenchText text={"Last 7 days"} /></option>
+                          <option value="30"><FrenchText text={"Last 30 days"} /></option>
+                          <option value="90"><FrenchText text={"Last 90 days"} /></option>
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
                       </div>
                       <div className="relative">
-                        <select value={designerSel} onChange={(e) => setDesignerSel(e.target.value)} aria-label="Filter by designer"
+                        <select value={designerSel} onChange={(e) => setDesignerSel(e.target.value)} aria-label={frenchCopy("Filter by designer")}
                           className="h-7 w-full appearance-none rounded-sm border border-border/60 bg-background py-1 pl-2 pr-5 text-[11px] text-foreground focus:border-accent focus:outline-hidden">
-                          <option value="all">All designers</option>
+                          <option value="all"><FrenchText text={"All designers"} /></option>
                           {designerNames.map((d) => <option key={d} value={d}>{d}</option>)}
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
                       </div>
                       <div className="relative">
-                        <select value={projectSel} onChange={(e) => setProjectSel(e.target.value)} aria-label="Filter by project"
+                        <select value={projectSel} onChange={(e) => setProjectSel(e.target.value)} aria-label={frenchCopy("Filter by project")}
                           className="h-7 w-full appearance-none rounded-sm border border-border/60 bg-background py-1 pl-2 pr-5 text-[11px] text-foreground focus:border-accent focus:outline-hidden">
-                          <option value="all">All projects</option>
-                          <option value="none">No project</option>
+                          <option value="all"><FrenchText text={"All projects"} /></option>
+                          <option value="none"><FrenchText text={"No project"} /></option>
                           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
                       </div>
                     </div>
                     <div className="relative">
-                      <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label="Sort curations"
+                      <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label={frenchCopy("Sort curations")}
                         className="h-7 w-full appearance-none rounded-sm border border-border/60 bg-background py-1 pl-2 pr-5 text-[11px] text-foreground focus:border-accent focus:outline-hidden">
-                        <option value="date-desc">Sort: Newest first</option>
-                        <option value="date-asc">Sort: Oldest first</option>
-                        <option value="designer">Sort: Designer A–Z</option>
-                        <option value="project">Sort: Project A–Z</option>
+                        <option value="date-desc"><FrenchText text={"Sort: Newest first"} /></option>
+                        <option value="date-asc"><FrenchText text={"Sort: Oldest first"} /></option>
+                        <option value="designer"><FrenchText text={"Sort: Designer A–Z"} /></option>
+                        <option value="project"><FrenchText text={"Sort: Project A–Z"} /></option>
                       </select>
                       <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
                     </div>
@@ -490,13 +491,12 @@ export default function TradeConcierge() {
             ) : filteredItems.length === 0 ? (
               <div className="space-y-1.5">
                 <p className="font-display text-sm italic text-muted-foreground">
-                  {filtersActive ? "No curations match your filters." : `No curations match “${search.trim()}”.`}
+                  {filtersActive ? frenchCopy("No curations match your filters.") : frenchTemplate("No curations match “__MA_VALUE_0__”.", [search.trim()])}
                 </p>
                 {filtersActive && (
                   <button type="button" onClick={clearFilters}
                     className="text-[11px] uppercase tracking-[0.16em] text-accent transition-colors hover:text-foreground">
-                    Clear filters
-                  </button>
+                    <FrenchText text={"Clear filters"} /></button>
                 )}
               </div>
             ) : (
@@ -525,17 +525,17 @@ export default function TradeConcierge() {
                             {new Date(t.updated_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
                           </span>
                         </Link>
-                        <button type="button" aria-label={`${expanded ? "Hide" : "Preview"} ${t.title}`} aria-expanded={expanded}
+                        <button type="button" aria-label={`${expanded ? frenchCopy("Hide") : frenchCopy("Preview")} ${t.title}`} aria-expanded={expanded}
                           onClick={() => setExpandedId(expanded ? null : t.id)}
                           className="rounded p-1.5 text-muted-foreground opacity-0 transition-colors group-hover:opacity-100 focus:opacity-100 hover:text-foreground">
                           <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")} />
                         </button>
-                        <button type="button" aria-label={`Export ${t.title} as PDF`} disabled={exportingId === t.id}
+                        <button type="button" aria-label={frenchTemplate("Export __MA_VALUE_0__ as PDF", [t.title])} disabled={exportingId === t.id}
                           onClick={() => void exportCuration(t)}
                           className="rounded p-1.5 text-muted-foreground opacity-0 transition-colors group-hover:opacity-100 focus:opacity-100 hover:text-foreground disabled:opacity-60">
                           {exportingId === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                         </button>
-                        <button type="button" aria-label={`Delete ${t.title}`} onClick={() => void removeThread(t.id, t.kind)}
+                        <button type="button" aria-label={frenchTemplate("Delete __MA_VALUE_0__", [t.title])} onClick={() => void removeThread(t.id, t.kind)}
                           className="mr-2 rounded p-1.5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus:opacity-100 group-hover:opacity-100">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -547,9 +547,9 @@ export default function TradeConcierge() {
                           ) : (
                             <div className="space-y-2.5">
                               <div>
-                                <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Saved products</p>
+                                <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Saved products"} /></p>
                                 {preview.picks.length === 0 ? (
-                                  <p className="font-display text-xs italic text-muted-foreground">No saved products.</p>
+                                  <p className="font-display text-xs italic text-muted-foreground"><FrenchText text={"No saved products."} /></p>
                                 ) : (
                                   <ul className="space-y-0.5">
                                     {preview.picks.slice(0, 8).map((p, i) => (
@@ -560,20 +560,20 @@ export default function TradeConcierge() {
                                       </li>
                                     ))}
                                     {preview.picks.length > 8 && (
-                                      <li className="text-[10px] text-muted-foreground">+{preview.picks.length - 8} more</li>
+                                      <li className="text-[10px] text-muted-foreground">+{preview.picks.length - 8} <FrenchText text={" more"} /></li>
                                     )}
                                   </ul>
                                 )}
                               </div>
                               {preview.turns.length > 0 && (
                                 <div>
-                                  <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Conversation</p>
+                                  <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Conversation"} /></p>
                                   <ul className="space-y-1.5">
                                     {preview.turns.map((turn, i) => (
                                       <li key={i} className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                                         <span className={cn("mr-1.5 text-[9px] uppercase tracking-[0.14em]",
                                           turn.role === "user" ? "text-foreground" : "text-accent")}>
-                                          {turn.role === "user" ? "You" : guideName}
+                                          {turn.role === "user" ? frenchCopy("You") : guideName}
                                         </span>
                                         {turn.text}
                                       </li>
@@ -609,8 +609,8 @@ export default function TradeConcierge() {
               <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-8 md:px-10">
                 {messages.length === 0 && phase !== "loading" && !busy ? (
                   <div className="flex h-full flex-col items-center justify-center text-center">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground">Curatorial Guide</p>
-                    <h2 className="mt-3 max-w-md font-display text-3xl italic text-foreground">What shall we curate today?</h2>
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground"><FrenchText text={"Curatorial Guide"} /></p>
+                    <h2 className="mt-3 max-w-md font-display text-3xl italic text-foreground"><FrenchText text={"What shall we curate today?"} /></h2>
                     <div className="mt-5 h-px w-24 bg-gradient-to-r from-accent/0 via-accent to-accent/0" />
                   </div>
                 ) : (
@@ -624,7 +624,7 @@ export default function TradeConcierge() {
                       ) : m.content ? (
                         <article key={m.id} className="space-y-2">
                           <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                            {m.route === "FLASH" ? "Swift answer" : "Deep curation"}
+                            {m.route === "FLASH" ? frenchCopy("Swift answer") : frenchCopy("Deep curation")}
                           </p>
                           <MessageResponse className="text-[15px] leading-relaxed text-foreground">{m.content}</MessageResponse>
                         </article>
@@ -633,7 +633,7 @@ export default function TradeConcierge() {
                     {awaitingFirstToken && (
                       phase === "streaming" && route === "FRONTIER" ? (
                         <div className="space-y-2">
-                          {fallback && <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Prioritising accuracy</p>}
+                          {fallback && <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Prioritising accuracy"} /></p>}
                           <FrontierSkeleton />
                         </div>
                       ) : <FlashSkeleton />
@@ -651,12 +651,12 @@ export default function TradeConcierge() {
                       value={prompt}
                       onChange={(e) => setPrompt(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); busy ? undefined : void submit(prompt); } }}
-                      placeholder="Ask your Personal Concierge…"
+                      placeholder={frenchCopy("Ask your Personal Concierge…")}
                       maxLength={4000}
                       rows={2}
                       className="resize-none rounded-sm pr-14"
                     />
-                    <Button type="submit" size="icon" aria-label={busy && threadId ? "Stop" : "Send"} disabled={!busy && !prompt.trim()}
+                    <Button type="submit" size="icon" aria-label={busy && threadId ? frenchCopy("Stop") : frenchCopy("Send")} disabled={!busy && !prompt.trim()}
                       className="absolute bottom-2.5 right-2.5 h-9 w-9 rounded-full">
                       {busy && threadId ? <Square className="h-3.5 w-3.5" /> : <ArrowUp className="h-4 w-4" />}
                     </Button>

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useCallback, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +32,7 @@ const inputClass =
   "w-full pb-2 border-b border-border bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors";
 
 const TradePresentationBuilder = () => {
+  const frenchCopy = useFrenchCopy();
   const { id } = useParams<{ id: string }>();
   const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
@@ -124,9 +126,9 @@ const TradePresentationBuilder = () => {
       .eq("id", id);
     setSaving(false);
     if (error) {
-      toast({ title: "Error saving", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error saving"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Presentation saved" });
+      toast({ title: frenchCopy("Presentation saved") });
       queryClient.invalidateQueries({ queryKey: ["presentation", id] });
     }
   };
@@ -136,7 +138,7 @@ const TradePresentationBuilder = () => {
     const existingIds = new Set(slides.map(s => s.gallery_item_id));
     const toAdd = galleryItems.filter(g => selectedGalleryIds.has(g.id) && !existingIds.has(g.id));
     if (toAdd.length === 0) {
-      toast({ title: "Selected items are already in the deck" });
+      toast({ title: frenchCopy("Selected items are already in the deck") });
       return;
     }
 
@@ -154,7 +156,7 @@ const TradePresentationBuilder = () => {
 
     const { error } = await (supabase as any).from("presentation_slides").insert(rows);
     if (error) {
-      toast({ title: "Error adding slides", description: error.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error adding slides"), description: error.message, variant: "destructive" });
     } else {
       toast({ title: `${toAdd.length} slide${toAdd.length > 1 ? "s" : ""} added` });
       setSelectedGalleryIds(new Set());
@@ -192,7 +194,7 @@ const TradePresentationBuilder = () => {
   const handleAddShare = async () => {
     const email = shareEmail.trim().toLowerCase();
     if (!email || !email.includes("@")) {
-      toast({ title: "Enter a valid email", variant: "destructive" });
+      toast({ title: frenchCopy("Enter a valid email"), variant: "destructive" });
       return;
     }
     const { data: profile } = await supabase.from("profiles").select("id").eq("email", email).single();
@@ -203,8 +205,8 @@ const TradePresentationBuilder = () => {
       role: "viewer",
     });
     if (error) {
-      if (error.code === "23505") toast({ title: "Already shared with this email" });
-      else toast({ title: "Error sharing", description: error.message, variant: "destructive" });
+      if (error.code === "23505") toast({ title: frenchCopy("Already shared with this email") });
+      else toast({ title: frenchCopy("Error sharing"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `Shared with ${email}` });
@@ -222,7 +224,7 @@ const TradePresentationBuilder = () => {
 
   return (
     <>
-      <Helmet><title>{title || "Presentation"} — Admin — Maison Affluency</title></Helmet>
+      <Helmet><title>{title || frenchCopy("Presentation")} — Admin — Maison Affluency</title></Helmet>
       <div className="max-w-5xl">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
@@ -230,45 +232,44 @@ const TradePresentationBuilder = () => {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="flex-1">
-            <h1 className="font-display text-2xl text-foreground">Edit Presentation</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Edit Presentation"} /></h1>
           </div>
           <button
             onClick={() => setShowSharePanel(!showSharePanel)}
             className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-body text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <Share2 className="w-3.5 h-3.5" />
-            Share {shares.length > 0 && `(${shares.length})`}
+            <FrenchText text={"Share "} />{shares.length > 0 && `(${shares.length})`}
           </button>
           <button
             onClick={() => navigate(`/trade/presentations/${id}/view`)}
             className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-body text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <Eye className="w-3.5 h-3.5" />
-            Preview
-          </button>
+            <FrenchText text={"Preview"} /></button>
           <button
             onClick={handleSaveMeta}
             disabled={saving}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
-            {saving ? "Saving…" : "Save"}
+            {saving ? frenchCopy("Saving…") : frenchCopy("Save")}
           </button>
         </div>
 
         {/* Metadata */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
           <div>
-            <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Title</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder="Presentation title" />
+            <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Title"} /></label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder={frenchCopy("Presentation title")} />
           </div>
           <div>
-            <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Client</label>
-            <input value={clientName} onChange={(e) => setClientName(e.target.value)} className={inputClass} placeholder="Client name" />
+            <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Client"} /></label>
+            <input value={clientName} onChange={(e) => setClientName(e.target.value)} className={inputClass} placeholder={frenchCopy("Client name")} />
           </div>
           <div>
-            <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1">Project</label>
-            <input value={projectName} onChange={(e) => setProjectName(e.target.value)} className={inputClass} placeholder="Project name" />
+            <label className="font-body text-xs text-muted-foreground uppercase tracking-wider block mb-1"><FrenchText text={"Project"} /></label>
+            <input value={projectName} onChange={(e) => setProjectName(e.target.value)} className={inputClass} placeholder={frenchCopy("Project name")} />
           </div>
         </div>
 
@@ -276,7 +277,7 @@ const TradePresentationBuilder = () => {
         {showSharePanel && (
           <div className="mb-8 border border-border rounded-lg p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-lg text-foreground">Share with Viewers</h2>
+              <h2 className="font-display text-lg text-foreground"><FrenchText text={"Share with Viewers"} /></h2>
               <button onClick={() => setShowSharePanel(false)} className="p-1 text-muted-foreground hover:text-foreground"><X className="w-4 h-4" /></button>
             </div>
             <div className="flex gap-3 mb-4">
@@ -285,15 +286,14 @@ const TradePresentationBuilder = () => {
                 onChange={(e) => setShareEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAddShare()}
                 className={inputClass + " flex-1"}
-                placeholder="Email address (e.g. gregoire@maisonaffluency.com)"
+                placeholder={frenchCopy("Email address (e.g. gregoire@maisonaffluency.com)")}
               />
               <button
                 onClick={handleAddShare}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                Share
-              </button>
+                <FrenchText text={"Share"} /></button>
             </div>
             {shares.length > 0 && (
               <div className="space-y-2">
@@ -301,7 +301,7 @@ const TradePresentationBuilder = () => {
                   <div key={s.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                     <div>
                       <p className="font-body text-sm text-foreground">{s.shared_with_email}</p>
-                      <p className="font-body text-[10px] text-muted-foreground">Viewer · Can comment</p>
+                      <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"Viewer · Can comment"} /></p>
                     </div>
                     <button onClick={() => handleRemoveShare(s.id)} className="p-1.5 text-muted-foreground hover:text-destructive transition-colors">
                       <Trash2 className="w-3.5 h-3.5" />
@@ -311,33 +311,31 @@ const TradePresentationBuilder = () => {
               </div>
             )}
             {shares.length === 0 && (
-              <p className="font-body text-xs text-muted-foreground">No one has been invited yet. Shared viewers can view slides and leave comments.</p>
+              <p className="font-body text-xs text-muted-foreground"><FrenchText text={"No one has been invited yet. Shared viewers can view slides and leave comments."} /></p>
             )}
           </div>
         )}
 
         {/* Slides */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-lg text-foreground">Slides ({slides.length})</h2>
+          <h2 className="font-display text-lg text-foreground"><FrenchText text={"Slides ("} />{slides.length})</h2>
           <button
             onClick={() => setShowGalleryPicker(true)}
             className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-body text-xs text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
-            Add from Gallery
-          </button>
+            <FrenchText text={"Add from Gallery"} /></button>
         </div>
 
         {slides.length === 0 ? (
           <div className="text-center py-12 border border-dashed border-border rounded-lg">
-            <p className="font-body text-sm text-muted-foreground mb-4">No slides yet — add illustrations from the gallery</p>
+            <p className="font-body text-sm text-muted-foreground mb-4"><FrenchText text={"No slides yet — add illustrations from the gallery"} /></p>
             <button
               onClick={() => setShowGalleryPicker(true)}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity"
             >
               <Plus className="w-3.5 h-3.5" />
-              Add Slides
-            </button>
+              <FrenchText text={"Add Slides"} /></button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -354,17 +352,17 @@ const TradePresentationBuilder = () => {
                     value={slide.title}
                     onChange={(e) => handleUpdateSlide(slide.id, "title", e.target.value)}
                     className="w-full font-display text-sm text-foreground bg-transparent outline-hidden border-b border-transparent focus:border-border transition-colors"
-                    placeholder="Slide title"
+                    placeholder={frenchCopy("Slide title")}
                   />
                   <input
                     value={slide.description || ""}
                     onChange={(e) => handleUpdateSlide(slide.id, "description", e.target.value)}
                     className="w-full font-body text-xs text-muted-foreground bg-transparent outline-hidden border-b border-transparent focus:border-border transition-colors"
-                    placeholder="Description"
+                    placeholder={frenchCopy("Description")}
                   />
                   <div className="flex gap-4 text-[10px] text-muted-foreground/60 font-body">
-                    {slide.project_name && <span>Project: {slide.project_name}</span>}
-                    {slide.style_preset && <span>Style: {slide.style_preset}</span>}
+                    {slide.project_name && <span><FrenchText text={"Project: "} />{slide.project_name}</span>}
+                    {slide.style_preset && <span><FrenchText text={"Style: "} />{slide.style_preset}</span>}
                   </div>
                 </div>
                 <button onClick={() => handleRemoveSlide(slide.id)} className="p-2 text-muted-foreground hover:text-destructive transition-colors shrink-0 self-start">
@@ -381,27 +379,24 @@ const TradePresentationBuilder = () => {
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-background border border-border rounded-xl max-w-4xl w-full max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between p-5 border-b border-border">
-              <h3 className="font-display text-lg text-foreground">Select Illustrations</h3>
+              <h3 className="font-display text-lg text-foreground"><FrenchText text={"Select Illustrations"} /></h3>
               <div className="flex items-center gap-3">
-                <span className="font-body text-xs text-muted-foreground">{selectedGalleryIds.size} selected</span>
+                <span className="font-body text-xs text-muted-foreground">{selectedGalleryIds.size} <FrenchText text={" selected"} /></span>
                 <button
                   onClick={handleAddSlides}
                   disabled={selectedGalleryIds.size === 0}
                   className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  Add Selected
-                </button>
+                  <FrenchText text={"Add Selected"} /></button>
                 <button onClick={() => { setShowGalleryPicker(false); setSelectedGalleryIds(new Set()); }} className="font-body text-xs text-muted-foreground hover:text-foreground">
-                  Cancel
-                </button>
+                  <FrenchText text={"Cancel"} /></button>
               </div>
             </div>
             <div className="overflow-y-auto p-5">
               {galleryItems.length === 0 ? (
                 <p className="text-center font-body text-sm text-muted-foreground py-8">
-                  No gallery items found. Create some in the Axonometric Studio first.
-                </p>
+                  <FrenchText text={"No gallery items found. Create some in the Axonometric Studio first."} /></p>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                   {galleryItems.map((item) => {
@@ -424,7 +419,7 @@ const TradePresentationBuilder = () => {
                       >
                         <img src={item.image_url} alt={item.title} className="w-full aspect-[4/3] object-cover" />
                         <div className="p-2">
-                          <p className="font-display text-[11px] text-foreground truncate">{item.title || "Untitled"}</p>
+                          <p className="font-display text-[11px] text-foreground truncate">{item.title || frenchCopy("Untitled")}</p>
                           {item.project_name && <p className="font-body text-[9px] text-muted-foreground truncate">{item.project_name}</p>}
                         </div>
                         {isSelected && (
@@ -433,7 +428,7 @@ const TradePresentationBuilder = () => {
                           </div>
                         )}
                         {alreadyAdded && (
-                          <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-muted rounded font-body text-[8px] text-muted-foreground">Added</div>
+                          <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-muted rounded font-body text-[8px] text-muted-foreground"><FrenchText text={"Added"} /></div>
                         )}
                       </button>
                     );

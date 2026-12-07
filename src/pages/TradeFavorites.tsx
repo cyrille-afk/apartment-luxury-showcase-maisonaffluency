@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { Helmet } from "react-helmet-async";
@@ -51,6 +52,7 @@ interface FolderItem {
 }
 
 export default function TradeFavorites() {
+  const frenchCopy = useFrenchCopy();
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -170,8 +172,8 @@ export default function TradeFavorites() {
     const name = window.prompt("Name your folder (a room, project or design concept)", "Living Room")?.trim();
     if (!name) return;
     const { data, error } = await supabase.from("favorite_folders").insert({ user_id: user.id, name: name.slice(0, 80) }).select("id").single();
-    if (error) { toast({ title: "Folder not created", description: error.message, variant: "destructive" }); return; }
-    toast({ title: "Folder created", description: name });
+    if (error) { toast({ title: frenchCopy("Folder not created"), description: error.message, variant: "destructive" }); return; }
+    toast({ title: frenchCopy("Folder created"), description: name });
     await fetchFolders(); notifyFolders();
     if (data?.id) setActiveFolder(data.id);
   };
@@ -180,7 +182,7 @@ export default function TradeFavorites() {
     const name = window.prompt("Rename folder", current)?.trim();
     if (!name || name === current) return;
     const { error } = await supabase.from("favorite_folders").update({ name: name.slice(0, 80) }).eq("id", id);
-    if (error) { toast({ title: "Folder not renamed", description: error.message, variant: "destructive" }); return; }
+    if (error) { toast({ title: frenchCopy("Folder not renamed"), description: error.message, variant: "destructive" }); return; }
     await fetchFolders(); notifyFolders();
   };
 
@@ -188,7 +190,7 @@ export default function TradeFavorites() {
     if (!window.confirm(`Delete the folder "${name}"? Saved pieces stay in your favorites.`)) return;
     await supabase.from("favorite_folder_items").delete().eq("folder_id", id);
     const { error } = await supabase.from("favorite_folders").delete().eq("id", id);
-    if (error) { toast({ title: "Folder not deleted", description: error.message, variant: "destructive" }); return; }
+    if (error) { toast({ title: frenchCopy("Folder not deleted"), description: error.message, variant: "destructive" }); return; }
     setActiveFolder(null);
     await fetchFolders(); notifyFolders();
   };
@@ -198,7 +200,7 @@ export default function TradeFavorites() {
     const { error } = inFolder
       ? await supabase.from("favorite_folder_items").delete().eq("folder_id", folderId).eq("favorite_id", favoriteId)
       : await supabase.from("favorite_folder_items").insert({ folder_id: folderId, favorite_id: favoriteId });
-    if (error) { toast({ title: "Could not update folder", description: error.message, variant: "destructive" }); return; }
+    if (error) { toast({ title: frenchCopy("Could not update folder"), description: error.message, variant: "destructive" }); return; }
     await fetchFolders(); notifyFolders();
   };
 
@@ -233,9 +235,9 @@ export default function TradeFavorites() {
       const { error } = await supabase.from("trade_favorites").delete().eq("id", favoriteId);
       if (error) throw error;
       setFavorites((prev) => prev.filter((f) => f.favoriteId !== favoriteId));
-      toast({ title: "Removed from favorites" });
+      toast({ title: frenchCopy("Removed from favorites") });
     } catch (err: any) {
-      toast({ title: "Error removing", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error removing"), description: err.message, variant: "destructive" });
     } finally {
       setRemoving(null);
     }
@@ -284,7 +286,7 @@ export default function TradeFavorites() {
 
       toast({ title: `${added} products added to quote`, description: `Quote QU-${quoteId.slice(0, 6).toUpperCase()}` });
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Error"), description: err.message, variant: "destructive" });
     }
   }, [user, favorites, toast]);
 
@@ -328,10 +330,9 @@ export default function TradeFavorites() {
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-10">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="font-display font-light text-2xl text-foreground tracking-tight">Saved Products</h1>
+              <h1 className="font-display font-light text-2xl text-foreground tracking-tight"><FrenchText text={"Saved Products"} /></h1>
               <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground mt-3">
-                YOUR CURATED SHORTLIST // SOURCED PIECES ACROSS ALL PORTFOLIOS
-              </p>
+                <FrenchText text={"YOUR CURATED SHORTLIST // SOURCED PIECES ACROSS ALL PORTFOLIOS"} /></p>
             </div>
           </div>
         </div>
@@ -346,7 +347,7 @@ export default function TradeFavorites() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search favorites…"
+              placeholder={frenchCopy("Search favorites…")}
               className="pl-9 font-body text-xs"
             />
           </div>
@@ -360,12 +361,12 @@ export default function TradeFavorites() {
                   currency === c && "text-foreground underline underline-offset-[6px] decoration-foreground"
                 )}
               >
-                {c === "original" ? "Original" : c}
+                {c === "original" ? frenchCopy("Original") : c}
               </button>
             ))}
           </div>
           <span className="hidden h-4 w-px bg-border lg:block" aria-hidden="true" />
-          <div className="flex items-center gap-5" role="group" aria-label="Favorites layout">
+          <div className="flex items-center gap-5" role="group" aria-label={frenchCopy("Favorites layout")}>
             <Button
               type="button"
               variant="ghost"
@@ -378,8 +379,7 @@ export default function TradeFavorites() {
                   : "text-muted-foreground/60 hover:text-foreground"
               )}
             >
-              [ ▦ Editorial Grid ]
-            </Button>
+              <FrenchText text={"[ ▦ Editorial Grid ]"} /></Button>
             <Button
               type="button"
               variant="ghost"
@@ -392,20 +392,17 @@ export default function TradeFavorites() {
                   : "text-muted-foreground/60 hover:text-foreground"
               )}
             >
-              [ ☰ Technical List ]
-            </Button>
+              <FrenchText text={"[ ☰ Technical List ]"} /></Button>
           </div>
           {favorites.length > 0 && (
             <Button variant="outline" size="sm" onClick={addAllToQuote} className="gap-1.5">
               <ShoppingCart className="w-3.5 h-3.5" />
-              Add All to Quote
-            </Button>
+              <FrenchText text={"Add All to Quote"} /></Button>
           )}
           {selectedFor3D.size > 0 && (
             <Button size="sm" onClick={sendTo3DStudio} className="gap-1.5 bg-[hsl(var(--gold))] text-white hover:bg-[hsl(var(--gold))]/90">
               <Wand2 className="w-3.5 h-3.5" />
-              Send {selectedFor3D.size} to 3D Studio
-            </Button>
+              <FrenchText text={"Send "} />{selectedFor3D.size} <FrenchText text={" to 3D Studio"} /></Button>
           )}
         </div>
 
@@ -421,7 +418,7 @@ export default function TradeFavorites() {
                   : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/40"
               )}
             >
-              All ({favorites.length})
+              <FrenchText text={"All ("} />{favorites.length})
             </button>
             {folders.map((f) => {
               const active = activeFolder === f.id;
@@ -444,15 +441,14 @@ export default function TradeFavorites() {
               onClick={createFolder}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-body text-[11px] uppercase tracking-[0.12em] border border-dashed border-border text-muted-foreground hover:text-foreground hover:border-foreground/40"
             >
-              <FolderPlus className="w-3 h-3" /> New folder
-            </button>
+              <FolderPlus className="w-3 h-3" /> <FrenchText text={" New folder"} /></button>
             {activeFolder && (() => {
               const f = folders.find((x) => x.id === activeFolder);
               if (!f) return null;
               return (
                 <span className="inline-flex items-center gap-1 ml-1">
-                  <button onClick={() => renameFolder(f.id, f.name)} title="Rename folder" aria-label="Rename folder" className="p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => deleteFolder(f.id, f.name)} title="Delete folder" aria-label="Delete folder" className="p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => renameFolder(f.id, f.name)} title={frenchCopy("Rename folder")} aria-label={frenchCopy("Rename folder")} className="p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => deleteFolder(f.id, f.name)} title={frenchCopy("Delete folder")} aria-label={frenchCopy("Delete folder")} className="p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                 </span>
               );
             })()}
@@ -472,22 +468,21 @@ export default function TradeFavorites() {
           <div className="flex min-h-[44vh] items-center justify-center px-6 text-center">
             <div>
             <p className="font-display font-light text-base text-foreground">
-              {search ? "No matches found in your archive." : activeFolder ? "This folder is currently empty." : "The archive is currently empty."}
+              {search ? frenchCopy("No matches found in your archive.") : activeFolder ? frenchCopy("This folder is currently empty.") : frenchCopy("The archive is currently empty.")}
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground mt-4 max-w-xl mx-auto leading-relaxed">
               {search
-                ? "TRY A DIFFERENT SEARCH TERM OR CLEAR FILTERS TO EXPLORE THE FULL ARCHIVE."
+                ? frenchCopy("TRY A DIFFERENT SEARCH TERM OR CLEAR FILTERS TO EXPLORE THE FULL ARCHIVE.")
                 : activeFolder
-                ? "SAVE PIECES TO THIS FOLDER USING THE HEART ICON AS YOU BROWSE THE CATALOGUE."
-                : "BROWSE THE CATALOGUE OR CONSULT THE AI CURATORIAL GUIDE TO BEGIN SHORTLISTING ARCHITECTURAL PIECES FOR YOUR ACTIVE WORKSPACES."}
+                ? frenchCopy("SAVE PIECES TO THIS FOLDER USING THE HEART ICON AS YOU BROWSE THE CATALOGUE.")
+                : frenchCopy("BROWSE THE CATALOGUE OR CONSULT THE AI CURATORIAL GUIDE TO BEGIN SHORTLISTING ARCHITECTURAL PIECES FOR YOUR ACTIVE WORKSPACES.")}
             </p>
             {!search && !activeFolder && (
               <button
                 onClick={() => navigate("/trade/the-collection")}
                 className="mt-8 font-mono text-[10px] uppercase tracking-[0.15em] text-foreground hover:text-muted-foreground transition-colors"
               >
-                [ BROWSE GALLERY COLLECTION → ]
-              </button>
+                <FrenchText text={"[ BROWSE GALLERY COLLECTION → ]"} /></button>
             )}
             </div>
           </div>
@@ -518,7 +513,7 @@ export default function TradeFavorites() {
                          ? "bg-background/90 text-foreground shadow-md"
                          : "bg-background/70 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-background/90 focus:opacity-100"
                     )}
-                    title="Select for 3D Studio"
+                    title={frenchCopy("Select for 3D Studio")}
                   >
                     <Wand2 className="w-3.5 h-3.5" />
                   </button>
@@ -526,15 +521,15 @@ export default function TradeFavorites() {
                     <DropdownMenuTrigger asChild>
                       <button
                         onClick={(e) => e.stopPropagation()}
-                        title="Add to folder"
-                        aria-label="Add to folder"
+                        title={frenchCopy("Add to folder")}
+                        aria-label={frenchCopy("Add to folder")}
                         className="absolute left-2 bottom-2 z-10 flex items-center justify-center rounded-full bg-background/70 p-1.5 text-muted-foreground opacity-0 transition-all hover:bg-background/90 hover:text-foreground group-hover:opacity-100 focus:opacity-100 data-[state=open]:opacity-100"
                       >
                         <FolderPlus className="w-3.5 h-3.5" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-                      <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.14em]">Folders</DropdownMenuLabel>
+                      <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.14em]"><FrenchText text={"Folders"} /></DropdownMenuLabel>
                       {folders.map((f) => (
                         <DropdownMenuCheckboxItem
                           key={f.id}
@@ -546,8 +541,7 @@ export default function TradeFavorites() {
                       ))}
                       {folders.length > 0 && <DropdownMenuSeparator />}
                       <DropdownMenuItem onSelect={() => createFolder()}>
-                        <FolderPlus className="w-3.5 h-3.5 mr-2" /> New folder
-                      </DropdownMenuItem>
+                        <FolderPlus className="w-3.5 h-3.5 mr-2" /> <FrenchText text={" New folder"} /></DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <button
@@ -564,7 +558,7 @@ export default function TradeFavorites() {
                     <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-muted-foreground shrink-0 text-right" data-trade-sensitive>
                       {displayPriceCents(fav)
                         ? formatPriceConverted(displayPriceCents(fav) as number, fav.currency, currency, rates)
-                        : "Price upon Request"}
+                        : frenchCopy("Price upon Request")}
                     </span>
                   </div>
                   <h3 className="mt-1.5 min-h-[2.5rem] font-display text-[14px] leading-snug text-foreground sm:text-[15px] line-clamp-2">{fav.product_name}</h3>
@@ -577,12 +571,12 @@ export default function TradeFavorites() {
             <div className="min-w-[980px]">
             <div className="grid grid-cols-[40px_minmax(100px,0.75fr)_minmax(170px,1.45fr)_minmax(140px,1.1fr)_minmax(155px,1fr)_minmax(110px,0.8fr)_minmax(105px,0.8fr)_28px] items-center gap-x-5 border-y border-border py-3 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
               <span aria-hidden="true" />
-              <span>SKU / Item ID</span>
-              <span>Product Name</span>
-              <span>Designer / Maker</span>
-              <span>Dimensions W × D × H</span>
-              <span>Lead Time</span>
-              <span>{showTradePrice ? "Trade Price" : "MSRP / Price"}</span>
+              <span><FrenchText text={"SKU / Item ID"} /></span>
+              <span><FrenchText text={"Product Name"} /></span>
+              <span><FrenchText text={"Designer / Maker"} /></span>
+              <span><FrenchText text={"Dimensions W × D × H"} /></span>
+              <span><FrenchText text={"Lead Time"} /></span>
+              <span>{showTradePrice ? frenchCopy("Trade Price") : frenchCopy("MSRP / Price")}</span>
               <span aria-hidden="true" />
             </div>
             {filtered.map((fav) => (
@@ -598,11 +592,11 @@ export default function TradeFavorites() {
                 <span className="font-display text-sm font-light text-foreground">{fav.product_name}</span>
                 <span className="font-body text-[11px] text-muted-foreground">{fav.brand_name}</span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">{dimensionBadgeLabel(fav)}</span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{fav.lead_time || "On request"}</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{fav.lead_time || frenchCopy("On request")}</span>
                 <span className="font-mono text-[11px] text-foreground">
                   {displayPriceCents(fav)
                     ? formatPriceConverted(displayPriceCents(fav) as number, fav.currency, currency, rates)
-                    : "Price upon Request"}
+                    : frenchCopy("Price upon Request")}
                 </span>
                 <button
                   onClick={(e) => { e.stopPropagation(); removeFavorite(fav.favoriteId); }}

@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP } from "@/lib/productTaxonomy";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
@@ -41,6 +42,7 @@ interface SavedAnnotation {
 }
 
 export default function TradeAnnotations() {
+  const frenchCopy = useFrenchCopy();
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [pins, setPins] = useState<Pin[]>([]);
   const [activePin, setActivePin] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export default function TradeAnnotations() {
   // Save current annotation
   const handleSave = async () => {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { toast.error("Please log in to save annotations"); return; }
+    if (!user) { toast.error(frenchCopy("Please log in to save annotations")); return; }
     if (!imageUrl) return;
     setSaving(true);
     try {
@@ -86,7 +88,7 @@ export default function TradeAnnotations() {
           .from("markup_annotations")
           .update({ title: annotationTitle, image_url: imageUrl, pins: pins as any, updated_at: new Date().toISOString() })
           .eq("id", currentAnnotationId);
-        toast.success("Annotation saved");
+        toast.success(frenchCopy("Annotation saved"));
       } else {
         const { data } = await supabase
           .from("markup_annotations")
@@ -94,10 +96,10 @@ export default function TradeAnnotations() {
           .select("id")
           .single();
         if (data) setCurrentAnnotationId(data.id);
-        toast.success("Annotation created");
+        toast.success(frenchCopy("Annotation created"));
       }
       loadSavedAnnotations();
-    } catch { toast.error("Failed to save"); }
+    } catch { toast.error(frenchCopy("Failed to save")); }
     setSaving(false);
   };
 
@@ -120,7 +122,7 @@ export default function TradeAnnotations() {
       setPins([]);
       setAnnotationTitle("Untitled");
     }
-    toast.success("Annotation deleted");
+    toast.success(frenchCopy("Annotation deleted"));
     loadSavedAnnotations();
   };
 
@@ -244,21 +246,20 @@ export default function TradeAnnotations() {
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-display text-2xl text-foreground">Markup & Annotation</h1>
+            <h1 className="font-display text-2xl text-foreground"><FrenchText text={"Markup & Annotation"} /></h1>
             <p className="font-body text-sm text-muted-foreground mt-1">
-              Pin comments directly on floor plans, renders, or product photos for team and client review.
-            </p>
+              <FrenchText text={"Pin comments directly on floor plans, renders, or product photos for team and client review."} /></p>
           </div>
           <div className="flex items-center gap-2">
             {imageUrl && (
               <>
                 <Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
                   <Save className="h-4 w-4 mr-2" />
-                  {saving ? "Saving…" : "Save"}
+                  {saving ? frenchCopy("Saving…") : frenchCopy("Save")}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setIsPlacing(!isPlacing)} className={isPlacing ? "border-primary text-primary" : ""}>
                   <Plus className="h-4 w-4 mr-2" />
-                  {isPlacing ? "Click image to place pin" : "Add Pin"}
+                  {isPlacing ? frenchCopy("Click image to place pin") : frenchCopy("Add Pin")}
                 </Button>
               </>
             )}
@@ -269,8 +270,7 @@ export default function TradeAnnotations() {
         {!loadingList && savedAnnotations.length > 0 && !imageUrl && (
           <div className="space-y-2">
             <p className="font-display text-xs uppercase tracking-wider text-muted-foreground">
-              Your saved annotations
-            </p>
+              <FrenchText text={"Your saved annotations"} /></p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [@media(min-width:1440px)]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
               {savedAnnotations.map(ann => (
                 <div key={ann.id} className="border border-border rounded-lg p-3 hover:border-foreground/30 transition-colors group">
@@ -281,12 +281,11 @@ export default function TradeAnnotations() {
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-sm text-foreground truncate">{ann.title}</p>
                       <p className="font-body text-xs text-muted-foreground mt-0.5">
-                        {ann.pins.length} pin{ann.pins.length !== 1 ? "s" : ""} · {new Date(ann.updated_at).toLocaleDateString()}
+                        {ann.pins.length} <FrenchText text={" pin"} />{ann.pins.length !== 1 ? "s" : ""} · {new Date(ann.updated_at).toLocaleDateString()}
                       </p>
                       <div className="flex gap-1.5 mt-2">
                         <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => openAnnotation(ann)}>
-                          <FolderOpen className="h-3 w-3 mr-1" /> Open
-                        </Button>
+                          <FolderOpen className="h-3 w-3 mr-1" /> <FrenchText text={" Open"} /></Button>
                         <Button variant="ghost" size="sm" className="h-7 text-xs text-destructive opacity-0 group-hover:opacity-100" onClick={() => deleteAnnotation(ann.id)}>
                           <Trash2 className="h-3 w-3" />
                         </Button>
@@ -304,8 +303,8 @@ export default function TradeAnnotations() {
           <div className="grid gap-4 sm:grid-cols-2 [@media(min-width:1440px)]:gap-6">
             <label className="flex min-h-[18rem] flex-col items-center justify-center border-2 border-dashed border-border rounded-lg cursor-pointer py-16 transition-colors hover:border-foreground/30 [@media(min-width:1440px)]:min-h-[30rem]">
               <Upload className="h-10 w-10 text-muted-foreground/40 mb-3" />
-              <p className="font-body text-sm text-muted-foreground">Upload from your device</p>
-              <p className="font-body text-xs text-muted-foreground/60 mt-1">JPG, PNG up to 20MB</p>
+              <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Upload from your device"} /></p>
+              <p className="font-body text-xs text-muted-foreground/60 mt-1"><FrenchText text={"JPG, PNG up to 20MB"} /></p>
               <input type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
             </label>
             <button
@@ -313,8 +312,8 @@ export default function TradeAnnotations() {
               className="flex min-h-[18rem] flex-col items-center justify-center border-2 border-dashed border-border rounded-lg cursor-pointer py-16 transition-colors hover:border-foreground/30 [@media(min-width:1440px)]:min-h-[30rem]"
             >
               <ImageIcon className="h-10 w-10 text-muted-foreground/40 mb-3" />
-              <p className="font-body text-sm text-muted-foreground">Browse product photos</p>
-              <p className="font-body text-xs text-muted-foreground/60 mt-1">From your Gallery database</p>
+              <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Browse product photos"} /></p>
+              <p className="font-body text-xs text-muted-foreground/60 mt-1"><FrenchText text={"From your Gallery database"} /></p>
             </button>
           </div>
         ) : (
@@ -325,21 +324,19 @@ export default function TradeAnnotations() {
                   value={annotationTitle}
                   onChange={(e) => setAnnotationTitle(e.target.value)}
                   className="font-display text-sm h-8 w-48"
-                  placeholder="Annotation title…"
+                  placeholder={frenchCopy("Annotation title…")}
                 />
                 <Button variant="ghost" size="sm" onClick={startNew} className="text-xs text-muted-foreground">
-                  ← New
-                </Button>
+                  <FrenchText text={"← New"} /></Button>
                 <Button variant="ghost" size="sm" onClick={() => setBrowseOpen(true)} className="text-xs text-muted-foreground">
-                  <ImageIcon className="h-3 w-3 mr-1" /> Browse database
-                </Button>
+                  <ImageIcon className="h-3 w-3 mr-1" /> <FrenchText text={" Browse database"} /></Button>
               </div>
               <div
                 ref={imgRef}
                 onClick={handleImageClick}
                 className={`relative border border-border rounded-lg overflow-hidden ${isPlacing ? "cursor-crosshair" : ""}`}
               >
-                <img src={imageUrl} alt="Annotated" className="w-full h-auto" />
+                <img src={imageUrl} alt={frenchCopy("Annotated")} className="w-full h-auto" />
                 {pins.map((pin, i) => (
                   <button
                     key={pin.id}
@@ -355,10 +352,10 @@ export default function TradeAnnotations() {
 
             <div className="w-full shrink-0 space-y-2 lg:w-80 [@media(min-width:1440px)]:w-96">
               <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
-                {pins.length} annotation{pins.length !== 1 ? "s" : ""}
+                {pins.length} <FrenchText text={" annotation"} />{pins.length !== 1 ? "s" : ""}
               </p>
               {pins.length === 0 && (
-                <p className="font-body text-xs text-muted-foreground/70">Click "Add Pin" then click on the image to place annotations.</p>
+                <p className="font-body text-xs text-muted-foreground/70"><FrenchText text={"Click \"Add Pin\" then click on the image to place annotations."} /></p>
               )}
               {pins.map((pin, i) => (
                 <div
@@ -367,13 +364,13 @@ export default function TradeAnnotations() {
                   onClick={() => setActivePin(pin.id)}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-display text-xs text-foreground">Pin {i + 1}</span>
+                    <span className="font-display text-xs text-foreground"><FrenchText text={"Pin "} />{i + 1}</span>
                     <button onClick={() => removePin(pin.id)} className="text-muted-foreground hover:text-foreground"><X className="h-3.5 w-3.5" /></button>
                   </div>
                   <Textarea
                     value={pin.text}
                     onChange={(e) => updatePinText(pin.id, e.target.value)}
-                    placeholder="Add a note..."
+                    placeholder={frenchCopy("Add a note...")}
                     className="font-body text-xs min-h-[60px] resize-none"
                   />
                 </div>
@@ -387,14 +384,14 @@ export default function TradeAnnotations() {
       <Dialog open={browseOpen} onOpenChange={setBrowseOpen}>
         <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle className="font-display">Browse Product Photos</DialogTitle>
+            <DialogTitle className="font-display"><FrenchText text={"Browse Product Photos"} /></DialogTitle>
           </DialogHeader>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               value={dbSearch}
               onChange={e => setDbSearch(e.target.value)}
-              placeholder="Search by product or brand…"
+              placeholder={frenchCopy("Search by product or brand…")}
               className="pl-9"
             />
           </div>
@@ -402,10 +399,10 @@ export default function TradeAnnotations() {
             <select
               value={dbCategory}
               onChange={(e) => { setDbCategory(e.target.value); setDbSubcategory("all"); }}
-              aria-label="Filter by category"
+              aria-label={frenchCopy("Filter by category")}
               className="h-8 flex-1 min-w-0 rounded-md border border-border bg-background px-2 font-body text-xs text-foreground focus:outline-hidden focus:border-foreground/40"
             >
-              <option value="all">All categories</option>
+              <option value="all"><FrenchText text={"All categories"} /></option>
               {dbCategories.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
@@ -413,11 +410,11 @@ export default function TradeAnnotations() {
             <select
               value={dbSubcategory}
               onChange={(e) => setDbSubcategory(e.target.value)}
-              aria-label="Filter by subcategory"
+              aria-label={frenchCopy("Filter by subcategory")}
               disabled={dbCategory === "all"}
               className="h-8 flex-1 min-w-0 rounded-md border border-border bg-background px-2 font-body text-xs text-foreground focus:outline-hidden focus:border-foreground/40 disabled:opacity-40"
             >
-              <option value="all">All subcategories</option>
+              <option value="all"><FrenchText text={"All subcategories"} /></option>
               {dbSubcategories.map((sub) => (
                 <option key={sub} value={sub}>{sub}</option>
               ))}
@@ -425,7 +422,7 @@ export default function TradeAnnotations() {
           </div>
           <div className="flex-1 overflow-y-auto min-h-0 mt-2">
             {dbImages.length === 0 ? (
-              <p className="text-center text-muted-foreground text-sm py-8">No images found</p>
+              <p className="text-center text-muted-foreground text-sm py-8"><FrenchText text={"No images found"} /></p>
             ) : (
               (() => {
                 const byCat: Record<string, Record<string, DbImage[]>> = {};

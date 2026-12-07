@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { FileText, Loader2 } from "lucide-react";
@@ -72,6 +73,7 @@ const COMMON_ROOMS = [
 ];
 
 export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [existingQuote, setExistingQuote] = useState<{ id: string } | null>(null);
@@ -103,7 +105,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
   /** Open the review dialog: fetch product metadata + infer rooms. */
   const openReview = async () => {
     if (eligibleItems.length === 0) {
-      toast.error("No eligible items", { description: "All items are rejected — nothing to quote." });
+      toast.error(frenchCopy("No eligible items"), { description: "All items are rejected — nothing to quote." });
       return;
     }
     setReviewOpen(true);
@@ -132,7 +134,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
       }
       setReviewRows(rows);
     } catch (err: any) {
-      toast.error("Couldn't load items", { description: err?.message });
+      toast.error(frenchCopy("Couldn't load items"), { description: err?.message });
       setReviewOpen(false);
     } finally {
       setReviewLoading(false);
@@ -311,7 +313,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
 
   const createNewQuote = async (skipMergeCheck = false) => {
     if (eligibleItems.length === 0) {
-      toast.error("No eligible items", { description: "All items are rejected — nothing to quote." });
+      toast.error(frenchCopy("No eligible items"), { description: "All items are rejected — nothing to quote." });
       return;
     }
 
@@ -347,7 +349,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
         .single();
 
       if (error || !quote) {
-        toast.error("Couldn't create quote", { description: error?.message });
+        toast.error(frenchCopy("Couldn't create quote"), { description: error?.message });
         return;
       }
 
@@ -357,7 +359,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
         .sort((a, b) => b[1] - a[1])
         .map(([r, n]) => `${r} (${n})`)
         .join(", ");
-      toast.success("Quote created", {
+      toast.success(frenchCopy("Quote created"), {
         description: `Pre-filled with ${added} ${added === 1 ? "item" : "items"} from this tearsheet.`,
       });
       window.dispatchEvent(new CustomEvent("concierge:stage", {
@@ -374,7 +376,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
       }));
       navigate(`/trade/quotes?quote=${quote.id}`);
     } catch (err: any) {
-      toast.error("Couldn't create quote", { description: err?.message });
+      toast.error(frenchCopy("Couldn't create quote"), { description: err?.message });
     } finally {
       setBusy(false);
     }
@@ -415,7 +417,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
       }));
       navigate(`/trade/quotes?quote=${existingQuote.id}`);
     } catch (err: any) {
-      toast.error("Couldn't add to existing quote", { description: err?.message });
+      toast.error(frenchCopy("Couldn't add to existing quote"), { description: err?.message });
     } finally {
       setBusy(false);
       setExistingQuote(null);
@@ -439,37 +441,33 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
         className="gap-1.5"
       >
         {busy ? <DotCircleLoader size="sm" className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
-        Create Quote
-      </Button>
+        <FrenchText text={"Create Quote"} /></Button>
 
       {/* Room review step */}
       <Dialog open={reviewOpen} onOpenChange={(open) => !open && !busy && setReviewOpen(false)}>
         <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle className="font-display">Assign rooms</DialogTitle>
+            <DialogTitle className="font-display"><FrenchText text={"Assign rooms"} /></DialogTitle>
             <DialogDescription>
-              Review the suggested room for each piece before saving the quote. You can edit again on the quote page.
-            </DialogDescription>
+              <FrenchText text={"Review the suggested room for each piece before saving the quote. You can edit again on the quote page."} /></DialogDescription>
           </DialogHeader>
 
           {/* Bulk apply */}
           <div className="flex items-end gap-2 pt-1">
             <div className="flex-1 min-w-0">
               <label className="block font-body text-[10px] text-muted-foreground uppercase tracking-widest mb-1">
-                Apply a room to all items
-              </label>
+                <FrenchText text={"Apply a room to all items"} /></label>
               <input
                 type="text"
                 list={datalistId}
                 value={bulkRoom}
                 onChange={(e) => setBulkRoom(e.target.value)}
-                placeholder="e.g. Living Room"
+                placeholder={frenchCopy("e.g. Living Room")}
                 className="w-full font-body text-xs text-foreground bg-background border border-border rounded px-2 py-1.5 focus:border-foreground/50 outline-hidden"
               />
             </div>
             <Button variant="outline" size="sm" onClick={applyBulk} disabled={!bulkRoom.trim()}>
-              Apply to all
-            </Button>
+              <FrenchText text={"Apply to all"} /></Button>
           </div>
 
           <datalist id={datalistId}>
@@ -481,8 +479,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
           <div className="flex-1 overflow-y-auto -mx-6 px-6 py-2 border-y border-border">
             {reviewLoading ? (
               <div className="flex items-center justify-center py-10 text-muted-foreground">
-                <DotCircleLoader size="sm" className="mr-2" /> Loading items…
-              </div>
+                <DotCircleLoader size="sm" className="mr-2" /> <FrenchText text={" Loading items…"} /></div>
             ) : (
               <ul className="divide-y divide-border">
                 {reviewRows.map((row) => (
@@ -506,7 +503,7 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
                       list={datalistId}
                       value={row.room}
                       onChange={(e) => updateRoom(row.product_id, e.target.value)}
-                      placeholder="Room"
+                      placeholder={frenchCopy("Room")}
                       className="w-40 shrink-0 font-body text-xs text-foreground bg-background border border-border rounded px-2 py-1 focus:border-foreground/50 outline-hidden"
                     />
                   </li>
@@ -517,12 +514,10 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
 
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setReviewOpen(false)} disabled={busy}>
-              Cancel
-            </Button>
+              <FrenchText text={"Cancel"} /></Button>
             <Button onClick={confirmReview} disabled={busy || reviewLoading || reviewRows.length === 0}>
               {busy ? <DotCircleLoader size="sm" className="h-3.5 w-3.5 mr-1.5" /> : null}
-              Create quote
-            </Button>
+              <FrenchText text={"Create quote"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -530,14 +525,13 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
       <AlertDialog open={!!existingQuote} onOpenChange={(open) => !open && setExistingQuote(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display">Existing draft quote found</AlertDialogTitle>
+            <AlertDialogTitle className="font-display"><FrenchText text={"Existing draft quote found"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              A draft quote already exists for this project. Add these {pendingItems.length}{" "}
-              {pendingItems.length === 1 ? "item" : "items"} to it, or start a fresh quote?
-            </AlertDialogDescription>
+              <FrenchText text={"A draft quote already exists for this project. Add these "} />{pendingItems.length}{" "}
+              {pendingItems.length === 1 ? frenchCopy("item") : frenchCopy("items")} <FrenchText text={" to it, or start a fresh quote?"} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}><FrenchText text={"Cancel"} /></AlertDialogCancel>
             <Button
               variant="outline"
               disabled={busy}
@@ -546,10 +540,9 @@ export const CreateQuoteFromBoard = ({ board, items, userId, disabled }: Props) 
                 createNewQuote(true);
               }}
             >
-              Create new quote
-            </Button>
+              <FrenchText text={"Create new quote"} /></Button>
             <AlertDialogAction disabled={busy} onClick={mergeIntoExisting}>
-              {busy ? <DotCircleLoader size="sm" /> : "Add to existing"}
+              {busy ? <DotCircleLoader size="sm" /> : frenchCopy("Add to existing")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

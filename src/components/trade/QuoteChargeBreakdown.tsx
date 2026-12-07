@@ -1,3 +1,4 @@
+import { useFrenchCopy } from "@/components/FrenchText";
 import { quoteChargeBreakdown, type QuoteCharge } from "@/lib/quoteChargeBreakdown";
 
 type Props = {
@@ -11,10 +12,11 @@ type Props = {
 };
 
 export default function QuoteChargeBreakdown({ charges, goodsCents, taxRate, taxLabel, nonTaxableCents, depositPct = 0.6, format }: Props) {
+  const frenchCopy = useFrenchCopy();
   if (!charges.length) return null;
   const rows = quoteChargeBreakdown(charges, goodsCents, taxRate, nonTaxableCents, depositPct);
   return (
-    <section aria-label="Additional charge payment breakdown" className="font-body text-[11px] border-y border-border py-3 my-3 space-y-3">
+    <section aria-label={frenchCopy("Additional charge payment breakdown")} className="font-body text-[11px] border-y border-border py-3 my-3 space-y-3">
       {rows.map((row) => (
         <div key={row.id} className="space-y-1">
           <div className="flex justify-between gap-4 text-foreground">

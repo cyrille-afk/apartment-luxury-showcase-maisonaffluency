@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { BellOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ interface Props {
  * skips this client entirely, no matter how many days have passed.
  */
 export default function FunnelReminderPauseToggle({ entityType, entityId }: Props) {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -53,7 +55,7 @@ export default function FunnelReminderPauseToggle({ entityType, entityId }: Prop
     if (error) {
       setPaused(previous);
       toast({
-        title: "Could not update reminders",
+        title: frenchCopy("Could not update reminders"),
         description: error.message,
         variant: "destructive",
       });
@@ -70,13 +72,12 @@ export default function FunnelReminderPauseToggle({ entityType, entityId }: Prop
   return (
     <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-border/70 pt-2.5">
       <span className="flex items-center gap-1.5 font-body text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-        <BellOff className="h-3 w-3" /> Pause reminders
-      </span>
+        <BellOff className="h-3 w-3" /> <FrenchText text={" Pause reminders"} /></span>
       <Switch
         checked={paused}
         disabled={busy}
         onCheckedChange={toggle}
-        aria-label="Pause automatic reminders for this quote"
+        aria-label={frenchCopy("Pause automatic reminders for this quote")}
         className="scale-75"
       />
     </div>

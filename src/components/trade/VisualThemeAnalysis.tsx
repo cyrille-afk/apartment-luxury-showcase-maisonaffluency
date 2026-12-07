@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { Check, ImageOff, Loader2, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
@@ -60,20 +62,21 @@ function InsightBlock({ title, values, kind = "neutral" }: { title: string; valu
           ))}
         </div>
       ) : (
-        <p className="mt-2 font-body text-xs text-muted-foreground">Not identified</p>
+        <p className="mt-2 font-body text-xs text-muted-foreground"><FrenchText text={"Not identified"} /></p>
       )}
     </div>
   );
 }
 
 function EvidenceImage({ src, index }: { src?: string; index: number }) {
+  const frenchTemplate = useFrenchTemplate();
   const [failed, setFailed] = useState(false);
   return (
     <div className="relative aspect-square overflow-hidden bg-visual-evidence">
       {src && !failed ? (
         <img
           src={src}
-          alt={`Scraped studio portfolio evidence ${index + 1}`}
+          alt={frenchTemplate("Scraped studio portfolio evidence __MA_VALUE_0__", [index + 1])}
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
@@ -82,7 +85,7 @@ function EvidenceImage({ src, index }: { src?: string; index: number }) {
       ) : (
         <div className="flex h-full w-full items-center justify-center border border-border/60 text-muted-foreground/50">
           <ImageOff className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only">Portfolio image unavailable</span>
+          <span className="sr-only"><FrenchText text={"Portfolio image unavailable"} /></span>
         </div>
       )}
     </div>
@@ -120,6 +123,7 @@ function loadCatalogMaterials() {
 }
 
 function EditableBlock({ title, values, onChange, placeholder, suggestions, onPick, kind = "neutral" }: { title: string; values: string[]; onChange: (v: string[]) => void; placeholder: string; suggestions?: string[]; onPick?: (next: string[]) => void; kind?: ChipKind }) {
+  const frenchTemplate = useFrenchTemplate();
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
@@ -146,7 +150,7 @@ function EditableBlock({ title, values, onChange, placeholder, suggestions, onPi
         {values.map((value, index) => (
           <span key={`${value}-${index}`} className={chipClass(kind, true)}>
             {value}
-            <button type="button" aria-label={`Remove ${value}`} onClick={() => onChange(values.filter((_, i) => i !== index))} className={chipCloseClass(kind)}>
+            <button type="button" aria-label={frenchTemplate("Remove __MA_VALUE_0__", [value])} onClick={() => onChange(values.filter((_, i) => i !== index))} className={chipCloseClass(kind)}>
               <X className="h-3 w-3" />
             </button>
           </span>
@@ -165,7 +169,7 @@ function EditableBlock({ title, values, onChange, placeholder, suggestions, onPi
             }}
             onBlur={() => { setOpen(false); add(); }}
             maxLength={60}
-            placeholder={`+ Add ${placeholder}`}
+            placeholder={frenchTemplate("+ Add __MA_VALUE_0__", [placeholder])}
             role={suggestions ? "combobox" : undefined}
             aria-expanded={suggestions ? showList : undefined}
             className="w-full border-b border-dashed border-border bg-transparent px-1 py-1 font-body text-[11px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-hidden"
@@ -194,6 +198,7 @@ function EditableBlock({ title, values, onChange, placeholder, suggestions, onPi
 }
 
 export default function VisualThemeAnalysis({ dna, accountId, onSaved }: { dna: VisualThemeDna; accountId?: string; onSaved?: () => void }) {
+  const frenchCopy = useFrenchCopy();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState({ tones: [] as string[], affinities: [] as string[], materials: [] as string[] });
@@ -245,26 +250,25 @@ export default function VisualThemeAnalysis({ dna, accountId, onSaved }: { dna: 
       .select("trade_account_id");
     setSaving(false);
     if (error || !data?.length) { toast.error(error?.message ?? "Could not save tags."); return; }
-    toast.success("Tags saved.");
+    toast.success(frenchCopy("Tags saved."));
     setEditing(false);
     onSaved?.();
   };
 
   return (
-    <section className="border-t border-border bg-card" aria-label="Visual theme analysis">
+    <section className="border-t border-border bg-card" aria-label={frenchCopy("Visual theme analysis")}>
       <div className="grid min-w-0 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
         <div className="min-w-0 space-y-6 border-b border-border p-5 md:p-7 lg:border-b-0 lg:border-r">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-body text-[9px] uppercase tracking-[0.3em] text-muted-foreground">Curatorial Insights</p>
-              <h3 className="mt-2 font-serif text-xl text-foreground">{dna.aesthetic_label || "Studio Visual Language"}</h3>
+              <p className="font-body text-[9px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Curatorial Insights"} /></p>
+              <h3 className="mt-2 font-serif text-xl text-foreground">{dna.aesthetic_label || frenchCopy("Studio Visual Language")}</h3>
             </div>
             {accountId && (
               <div className="flex shrink-0 items-center gap-3">
                 {editing && (
                   <button type="button" onClick={() => setEditing(false)} disabled={saving} className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground">
-                    Cancel
-                  </button>
+                    <FrenchText text={"Cancel"} /></button>
                 )}
                 <button
                   type="button"
@@ -274,7 +278,7 @@ export default function VisualThemeAnalysis({ dna, accountId, onSaved }: { dna: 
                   className="inline-flex items-center gap-1.5 font-body text-[10px] uppercase tracking-[0.2em] text-foreground hover:text-primary disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : editing ? <Check className="h-3 w-3" /> : <Pencil className="h-3 w-3" />}
-                  {editing ? "[ Save Tags ]" : "[ Edit Tags ]"}
+                  {editing ? frenchCopy("[ Save Tags ]") : frenchCopy("[ Edit Tags ]")}
                 </button>
               </div>
             )}
@@ -282,23 +286,23 @@ export default function VisualThemeAnalysis({ dna, accountId, onSaved }: { dna: 
 
           {editing ? (
             <>
-              <EditableBlock title="Design Dialect" placeholder="Tag" values={draft.tones} onChange={(tones) => setDraft((d) => ({ ...d, tones }))} />
-              <EditableBlock title="Historical Affinities" placeholder="Tag" values={draft.affinities} onChange={(affinities) => setDraft((d) => ({ ...d, affinities }))} suggestions={catalog} onPick={persistAffinities} kind="affinity" />
-              <EditableBlock title="Materiality Profile" placeholder="Tag" values={draft.materials} onChange={(materials) => setDraft((d) => ({ ...d, materials }))} suggestions={materialCatalog} onPick={persistMaterials} kind="material" />
+              <EditableBlock title={frenchCopy("Design Dialect")} placeholder={frenchCopy("Tag")} values={draft.tones} onChange={(tones) => setDraft((d) => ({ ...d, tones }))} />
+              <EditableBlock title={frenchCopy("Historical Affinities")} placeholder={frenchCopy("Tag")} values={draft.affinities} onChange={(affinities) => setDraft((d) => ({ ...d, affinities }))} suggestions={catalog} onPick={persistAffinities} kind="affinity" />
+              <EditableBlock title={frenchCopy("Materiality Profile")} placeholder={frenchCopy("Tag")} values={draft.materials} onChange={(materials) => setDraft((d) => ({ ...d, materials }))} suggestions={materialCatalog} onPick={persistMaterials} kind="material" />
             </>
           ) : (
             <>
-              <InsightBlock title="Design Dialect" values={dialect} />
-              <InsightBlock title="Historical Affinities" values={affinities} kind="affinity" />
-              <InsightBlock title="Materiality Profile" values={materials} kind="material" />
+              <InsightBlock title={frenchCopy("Design Dialect")} values={dialect} />
+              <InsightBlock title={frenchCopy("Historical Affinities")} values={affinities} kind="affinity" />
+              <InsightBlock title={frenchCopy("Materiality Profile")} values={materials} kind="material" />
             </>
           )}
 
           <div className="border-t border-border pt-4">
-            <h4 className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground">AI Summary Notes</h4>
+            <h4 className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground"><FrenchText text={"AI Summary Notes"} /></h4>
             <div className="mt-3 min-h-24 border-l-2 border-primary/60 pl-4">
               <p className="font-serif text-sm leading-6 text-foreground/80">
-                {dna.aesthetic_summary || "No summary notes were returned for this analysis."}
+                {dna.aesthetic_summary || frenchCopy("No summary notes were returned for this analysis.")}
               </p>
             </div>
           </div>
@@ -307,14 +311,14 @@ export default function VisualThemeAnalysis({ dna, accountId, onSaved }: { dna: 
         <div className="min-w-0 overflow-hidden p-5 md:p-7">
           <div className="flex min-w-0 flex-col gap-2 xs:flex-row xs:items-end xs:justify-between xs:gap-4">
             <div>
-              <p className="font-body text-[9px] uppercase tracking-[0.3em] text-muted-foreground">Source Review</p>
-              <h3 className="mt-2 font-serif text-xl text-foreground">Visual Evidence Matrix</h3>
+              <p className="font-body text-[9px] uppercase tracking-[0.3em] text-muted-foreground"><FrenchText text={"Source Review"} /></p>
+              <h3 className="mt-2 font-serif text-xl text-foreground"><FrenchText text={"Visual Evidence Matrix"} /></h3>
             </div>
-            <span className="shrink-0 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{images.length}/6 assets</span>
+            <span className="shrink-0 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{images.length}<FrenchText text={"/6 assets"} /></span>
           </div>
 
           {images.length === 0 ? (
-            <p className="mt-5 font-body text-xs text-muted-foreground">No portfolio images were captured for this analysis.</p>
+            <p className="mt-5 font-body text-xs text-muted-foreground"><FrenchText text={"No portfolio images were captured for this analysis."} /></p>
           ) : (
             <div className="mt-5 grid grid-cols-3 gap-1.5 md:gap-2">
               {images.map((src, index) => (
@@ -324,7 +328,7 @@ export default function VisualThemeAnalysis({ dna, accountId, onSaved }: { dna: 
           )}
 
           <div className="mt-6 border-t border-border pt-4">
-            <p className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground">Derived Palette</p>
+            <p className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground"><FrenchText text={"Derived Palette"} /></p>
             <div className="mt-3 flex min-w-0">
               {palette.map((tone, index) => (
                 <div key={`${tone}-${index}`} className="min-w-0 flex-1">

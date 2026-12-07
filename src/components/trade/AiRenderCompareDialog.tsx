@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { format } from "date-fns";
 import { ArrowLeftRight, Columns2, RotateCcw, SlidersHorizontal } from "lucide-react";
@@ -52,7 +54,7 @@ const EntryMeta = ({
       )}
     </div>
     <Button variant="outline" size="sm" onClick={() => onReopen(entry)}>
-      <RotateCcw className="w-3.5 h-3.5 mr-1.5" />Reopen {label}
+      <RotateCcw className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Reopen "} />{label}
     </Button>
   </div>
 );
@@ -63,6 +65,8 @@ export function AiRenderCompareDialog({
   pair,
   onReopen,
 }: AiRenderCompareDialogProps) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [viewMode, setViewMode] = useState<"side-by-side" | "slider">("side-by-side");
   const [swapped, setSwapped] = useState(false);
   const [splitPct, setSplitPct] = useState(50);
@@ -82,10 +86,9 @@ export function AiRenderCompareDialog({
         <DialogHeader>
           <div className="flex flex-wrap items-center justify-between gap-3 pr-6">
             <div>
-              <DialogTitle className="font-display text-lg">Compare Renders</DialogTitle>
+              <DialogTitle className="font-display text-lg"><FrenchText text={"Compare Renders"} /></DialogTitle>
               <DialogDescription className="font-body text-xs">
-                Inspect two saved renders side-by-side or drag the split slider, then reopen either version into the studio.
-              </DialogDescription>
+                <FrenchText text={"Inspect two saved renders side-by-side or drag the split slider, then reopen either version into the studio."} /></DialogDescription>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Button
@@ -93,18 +96,15 @@ export function AiRenderCompareDialog({
                 size="sm"
                 onClick={() => setViewMode("side-by-side")}
               >
-                <Columns2 className="w-3.5 h-3.5 mr-1.5" />Side-by-Side
-              </Button>
+                <Columns2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Side-by-Side"} /></Button>
               <Button
                 variant={viewMode === "slider" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setViewMode("slider")}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" />Split Slider
-              </Button>
+                <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Split Slider"} /></Button>
               <Button variant="outline" size="sm" onClick={() => setSwapped((prev) => !prev)}>
-                <ArrowLeftRight className="w-3.5 h-3.5 mr-1.5" />Swap A / B
-              </Button>
+                <ArrowLeftRight className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Swap A / B"} /></Button>
             </div>
           </div>
         </DialogHeader>
@@ -115,12 +115,11 @@ export function AiRenderCompareDialog({
               <div className="relative overflow-hidden rounded-lg border border-border bg-muted/20">
                 <img
                   src={left.result_image_url}
-                  alt={`Render A — ${renderModeLabel(left.mode)}`}
+                  alt={frenchTemplate("Render A — __MA_VALUE_0__", [renderModeLabel(left.mode)])}
                   className="w-full max-h-[55vh] object-contain"
                 />
                 <span className="absolute top-2 left-2 rounded bg-foreground/85 px-2 py-0.5 font-body text-[10px] font-medium text-background">
-                  Render A
-                </span>
+                  <FrenchText text={"Render A"} /></span>
               </div>
               <EntryMeta label="A" entry={left} onReopen={handleReopen} />
             </div>
@@ -128,12 +127,11 @@ export function AiRenderCompareDialog({
               <div className="relative overflow-hidden rounded-lg border border-border bg-muted/20">
                 <img
                   src={right.result_image_url}
-                  alt={`Render B — ${renderModeLabel(right.mode)}`}
+                  alt={frenchTemplate("Render B — __MA_VALUE_0__", [renderModeLabel(right.mode)])}
                   className="w-full max-h-[55vh] object-contain"
                 />
                 <span className="absolute top-2 left-2 rounded bg-foreground/85 px-2 py-0.5 font-body text-[10px] font-medium text-background">
-                  Render B
-                </span>
+                  <FrenchText text={"Render B"} /></span>
               </div>
               <EntryMeta label="B" entry={right} onReopen={handleReopen} />
             </div>
@@ -143,12 +141,12 @@ export function AiRenderCompareDialog({
             <div className="relative overflow-hidden rounded-lg border border-border bg-muted/20 select-none">
               <img
                 src={right.result_image_url}
-                alt={`Render B — ${renderModeLabel(right.mode)}`}
+                alt={frenchTemplate("Render B — __MA_VALUE_0__", [renderModeLabel(right.mode)])}
                 className="w-full max-h-[58vh] object-contain block"
               />
               <img
                 src={left.result_image_url}
-                alt={`Render A — ${renderModeLabel(left.mode)}`}
+                alt={frenchTemplate("Render A — __MA_VALUE_0__", [renderModeLabel(left.mode)])}
                 className="absolute inset-0 h-full w-full object-contain pointer-events-none"
                 style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
               />
@@ -157,24 +155,22 @@ export function AiRenderCompareDialog({
                 style={{ left: `${splitPct}%` }}
               />
               <span className="absolute top-2 left-2 rounded bg-foreground/85 px-2 py-0.5 font-body text-[10px] font-medium text-background">
-                Render A
-              </span>
+                <FrenchText text={"Render A"} /></span>
               <span className="absolute top-2 right-2 rounded bg-foreground/85 px-2 py-0.5 font-body text-[10px] font-medium text-background">
-                Render B
-              </span>
+                <FrenchText text={"Render B"} /></span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="font-body text-xs text-muted-foreground">Render A</span>
+              <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Render A"} /></span>
               <input
                 type="range"
                 min={0}
                 max={100}
                 value={splitPct}
                 onChange={(e) => setSplitPct(Number(e.target.value))}
-                aria-label="Comparison split position"
+                aria-label={frenchCopy("Comparison split position")}
                 className="flex-1 accent-primary"
               />
-              <span className="font-body text-xs text-muted-foreground">Render B</span>
+              <span className="font-body text-xs text-muted-foreground"><FrenchText text={"Render B"} /></span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <EntryMeta label="A" entry={left} onReopen={handleReopen} />

@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import {
@@ -85,18 +87,20 @@ function CompletionDate({ value }: { value: string | undefined }) {
 }
 
 function TargetDateEditor({ title, value, disabled, pending, onSave }: { title: string; value: string; disabled: boolean; pending: boolean; onSave: (date: string) => void }) {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   return <div className="space-y-1.5">
     <div className="flex items-center justify-between gap-1 min-w-0">
-      <label htmlFor={`target-${title}`} className="text-xs text-muted-foreground">Target date</label>
+      <label htmlFor={`target-${title}`} className="text-xs text-muted-foreground"><FrenchText text={"Target date"} /></label>
       <div className="flex items-center">
-      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" title="Save target date" aria-label={`Save ${title} target date`} disabled={disabled || pending || draft === value || !draft} onClick={() => onSave(draft)}><Save className="h-3.5 w-3.5" /></Button>
-      {value && <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" title="Clear target date" aria-label={`Clear ${title} target date`} disabled={disabled || pending} onClick={() => onSave('')}><X className="h-3.5 w-3.5" /></Button>}
+      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" title={frenchCopy("Save target date")} aria-label={frenchTemplate("Save __MA_VALUE_0__ target date", [title])} disabled={disabled || pending || draft === value || !draft} onClick={() => onSave(draft)}><Save className="h-3.5 w-3.5" /></Button>
+      {value && <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" title={frenchCopy("Clear target date")} aria-label={frenchTemplate("Clear __MA_VALUE_0__ target date", [title])} disabled={disabled || pending} onClick={() => onSave('')}><X className="h-3.5 w-3.5" /></Button>}
       </div>
     </div>
-    <input id={`target-${title}`} type="date" aria-label={`${title} target date`} value={draft} disabled={disabled || pending} onChange={event => setDraft(event.target.value)} className="min-w-0 w-full h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground disabled:opacity-50" />
-    {pending && <p role="status" className="text-xs text-muted-foreground">Saving target date…</p>}
+    <input id={`target-${title}`} type="date" aria-label={frenchTemplate("__MA_VALUE_0__ target date", [title])} value={draft} disabled={disabled || pending} onChange={event => setDraft(event.target.value)} className="min-w-0 w-full h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground disabled:opacity-50" />
+    {pending && <p role="status" className="text-xs text-muted-foreground"><FrenchText text={"Saving target date…"} /></p>}
   </div>;
 }
 
@@ -108,6 +112,8 @@ function TargetDateStatus({ value, complete = false }: { value: string | undefin
 }
 
 export default function TradeTools() {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const [searchParams] = useSearchParams();
   const categoryParam = searchParams.get("category");
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -267,10 +273,9 @@ export default function TradeTools() {
   return (
     <div data-tools-page className="max-w-6xl mx-auto space-y-10 [&_a]:cursor-pointer [&_button:not(:disabled)]:cursor-pointer [&_[role=checkbox]:not([data-disabled])]:cursor-pointer">
       <div>
-        <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide">Tools</h1>
+        <h1 className="font-display text-2xl md:text-3xl text-foreground tracking-wide"><FrenchText text={"Tools"} /></h1>
         <p className="font-body text-sm text-muted-foreground mt-1">
-          Everything you need to discover, specify and procure — all in one place.
-        </p>
+          <FrenchText text={"Everything you need to discover, specify and procure — all in one place."} /></p>
       </div>
 
       {/* Search bar */}
@@ -281,8 +286,8 @@ export default function TradeTools() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search tools by name or description…"
-          aria-label="Search tools"
+          placeholder={frenchCopy("Search tools by name or description…")}
+          aria-label={frenchCopy("Search tools")}
           aria-keyshortcuts="Control+K Meta+K"
           className="w-full h-11 pl-10 pr-20 rounded-xl border border-border bg-background font-body text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-foreground/40 focus:ring-2 focus:ring-foreground/5 transition-colors"
         />
@@ -290,7 +295,7 @@ export default function TradeTools() {
           <Button variant="ghost" size="icon"
             onClick={() => setQuery("")}
             className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
-            aria-label="Clear search"
+            aria-label={frenchCopy("Clear search")}
           >
             <X className="h-3.5 w-3.5" />
           </Button>
@@ -303,8 +308,8 @@ export default function TradeTools() {
       {isSearching && (
         <p className="font-body text-xs text-muted-foreground -mt-6">
           {totalMatches === 0
-            ? `No tools match "${query.trim()}"`
-            : `${totalMatches} tool${totalMatches === 1 ? "" : "s"} matching "${query.trim()}"`}
+            ? frenchTemplate("No tools match \"__MA_VALUE_0__\"", [query.trim()])
+            : frenchTemplate("__MA_VALUE_0__ tool__MA_VALUE_1__ matching \"__MA_VALUE_2__\"", [totalMatches, totalMatches === 1 ? "" : "s", query.trim()])}
         </p>
       )}
 
@@ -314,11 +319,9 @@ export default function TradeTools() {
           <div className="flex items-baseline justify-between gap-4 mb-4">
             <h2 className="font-display text-sm uppercase tracking-[0.15em] text-foreground flex items-center gap-2">
               <Star className="h-3.5 w-3.5 fill-accent text-accent" />
-              Your favorites
-            </h2>
+              <FrenchText text={"Your favorites"} /></h2>
             <span className="font-body text-[11px] uppercase tracking-widest text-muted-foreground hidden sm:block">
-              {favoriteTools.length} pinned
-            </span>
+              {favoriteTools.length} <FrenchText text={" pinned"} /></span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             {favoriteTools.map((tool) => (
@@ -343,8 +346,8 @@ export default function TradeTools() {
                 <Button variant="ghost" size="icon"
                   onClick={(e) => { e.stopPropagation(); toggleFavorite(tool.url); }}
                   className="relative z-10 shrink-0 p-1 rounded hover:bg-muted text-accent"
-                  aria-label={`Remove ${tool.title} from favorites`}
-                  title="Remove from favorites"
+                  aria-label={frenchTemplate("Remove __MA_VALUE_0__ from favorites", [tool.title])}
+                  title={frenchCopy("Remove from favorites")}
                 >
                   <Star className="h-3.5 w-3.5 fill-accent" />
                 </Button>
@@ -370,42 +373,42 @@ export default function TradeTools() {
             {cat.label}
           </h2>
           {cat.label === "Specification" && (
-            <section aria-label="Specification project overview" className="mb-6 border-t border-border">
+            <section aria-label={frenchCopy("Specification project overview")} className="mb-6 border-t border-border">
               <Accordion type="single" collapsible>
                 <AccordionItem value="project-overview" className="border-0">
-                  <AccordionTrigger aria-label="Project overview" className="cursor-pointer gap-3 font-body text-sm text-foreground hover:no-underline [&>svg]:h-4 [&>svg]:w-4 motion-reduce:transition-none [&>svg]:motion-reduce:transition-none">
+                  <AccordionTrigger aria-label={frenchCopy("Project overview")} className="cursor-pointer gap-3 font-body text-sm text-foreground hover:no-underline [&>svg]:h-4 [&>svg]:w-4 motion-reduce:transition-none [&>svg]:motion-reduce:transition-none">
                     <span className="flex flex-1 flex-wrap items-center justify-between gap-2 text-left">
-                      <span>Project overview</span>
-                      <span className="text-xs font-normal text-muted-foreground">{projectsLoading ? 'Loading…' : `${projects.filter(project => project.status === 'active').length} active projects`}</span>
+                      <span><FrenchText text={"Project overview"} /></span>
+                      <span className="text-xs font-normal text-muted-foreground">{projectsLoading ? frenchCopy("Loading…") : frenchTemplate("__MA_VALUE_0__ active projects", [projects.filter(project => project.status === 'active').length])}</span>
                     </span>
                   </AccordionTrigger>
                   <AccordionContent className="pb-0">
-              {projectsLoading || progressQuery.isPending ? <p className="text-sm text-muted-foreground pb-4">Loading project overview…</p>
-                : progressQuery.isError ? <div role="alert" className="flex items-center gap-2 pb-4 text-sm text-destructive">Project overview unavailable.<Button variant="ghost" size="sm" onClick={() => void progressQuery.refetch()}>Try again</Button></div>
-                : !projects.length ? <p className="text-sm text-muted-foreground pb-4">No projects available</p>
+              {projectsLoading || progressQuery.isPending ? <p className="text-sm text-muted-foreground pb-4"><FrenchText text={"Loading project overview…"} /></p>
+                : progressQuery.isError ? <div role="alert" className="flex items-center gap-2 pb-4 text-sm text-destructive"><FrenchText text={"Project overview unavailable."} /><Button variant="ghost" size="sm" onClick={() => void progressQuery.refetch()}><FrenchText text={"Try again"} /></Button></div>
+                : !projects.length ? <p className="text-sm text-muted-foreground pb-4"><FrenchText text={"No projects available"} /></p>
                 : projects.map(project => {
                   const summary = projectWorkflow(project.id, progressQuery.data || [], targetsQuery.data || []);
                   return (
-                    <article key={project.id} aria-label={`${project.name} Specification overview`} className="border-b border-border py-4 grid grid-cols-1 lg:grid-cols-[220px_1fr_1fr] gap-4 lg:gap-6">
+                    <article key={project.id} aria-label={frenchTemplate("__MA_VALUE_0__ Specification overview", [project.name])} className="border-b border-border py-4 grid grid-cols-1 lg:grid-cols-[220px_1fr_1fr] gap-4 lg:gap-6">
                       <div className="min-w-0 space-y-2">
                         <Button variant="link" className="p-0 h-auto text-left whitespace-normal justify-start text-foreground" disabled={completion.isPending || targetMutation.isPending}
-                          aria-label={`View ${project.name} Specification stages`}
+                          aria-label={frenchTemplate("View __MA_VALUE_0__ Specification stages", [project.name])}
                           onClick={() => { setChosenWorkflowProject(true); setProjectId(project.id); completion.reset(); targetMutation.reset(); document.getElementById('specification-project-progress')?.scrollIntoView({ behavior: 'instant', block: 'start' }); }}>
                           {project.name}
                         </Button>
-                        <p className="text-xs text-muted-foreground">{summary.count}/{specificationStages.length} complete · {summary.percent}%</p>
-                        {targetsQuery.isSuccess && summary.overdueCount > 0 && <p className="text-xs text-destructive">{summary.overdueCount} overdue</p>}
-                        <Progress value={summary.percent} className="h-1 bg-muted" aria-label={`${project.name} Specification completion`} />
+                        <p className="text-xs text-muted-foreground">{summary.count}/{specificationStages.length} <FrenchText text={" complete · "} />{summary.percent}%</p>
+                        {targetsQuery.isSuccess && summary.overdueCount > 0 && <p className="text-xs text-destructive">{summary.overdueCount} <FrenchText text={" overdue"} /></p>}
+                        <Progress value={summary.percent} className="h-1 bg-muted" aria-label={frenchTemplate("__MA_VALUE_0__ Specification completion", [project.name])} />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-medium text-foreground mb-2">Completed · {summary.completedStages.length}</h4>
-                        {summary.completedStages.length === 0 ? <p className="text-xs text-muted-foreground">None yet</p> : <ul className="space-y-1.5">
+                        <h4 className="text-xs font-medium text-foreground mb-2"><FrenchText text={"Completed · "} />{summary.completedStages.length}</h4>
+                        {summary.completedStages.length === 0 ? <p className="text-xs text-muted-foreground"><FrenchText text={"None yet"} /></p> : <ul className="space-y-1.5">
                           {summary.completedStages.map(stage => <li key={stage.id} className="flex items-start gap-2 text-xs text-foreground"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><span>{categories.find(category => category.label === 'Specification')?.tools.find(tool => tool.url === stage.url)?.title}</span><CompletionDate value={stage.completedAt} /></div></li>)}
                         </ul>}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-medium text-foreground mb-2">Remaining · {summary.remainingStages.length}</h4>
-                        {summary.remainingStages.length === 0 ? <p className="text-xs text-primary">All stages complete</p> : <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                        <h4 className="text-xs font-medium text-foreground mb-2"><FrenchText text={"Remaining · "} />{summary.remainingStages.length}</h4>
+                        {summary.remainingStages.length === 0 ? <p className="text-xs text-primary"><FrenchText text={"All stages complete"} /></p> : <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
                           {summary.remainingStages.map(stage => <li key={stage.id} className="flex items-start gap-2 text-xs text-muted-foreground"><Circle className={cn('h-3.5 w-3.5 shrink-0', stage.targetStatus === 'Overdue' && 'text-destructive')} aria-hidden="true" /><div className="min-w-0"><span>{categories.find(category => category.label === 'Specification')?.tools.find(tool => tool.url === stage.url)?.title}</span><TargetDateStatus value={stage.targetDate} /></div></li>)}
                         </ul>}
                       </div>
@@ -421,24 +424,24 @@ export default function TradeTools() {
             <div id="specification-project-progress" className="mb-5 border-y border-border py-4 space-y-3 scroll-mt-24">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <h3 className="font-body text-sm font-medium text-foreground">Project progress</h3>
+                  <h3 className="font-body text-sm font-medium text-foreground"><FrenchText text={"Project progress"} /></h3>
                   <p className="font-body text-xs text-muted-foreground" aria-live="polite">
-                    {projectsLoading ? "Loading projects…" : !projects.length ? "No projects available" : !activeProjectId ? "Select a project" : progressQuery.isError ? "Progress unavailable" : !progressReady ? "Loading progress…" : `${workflow.count} of ${specificationStages.length} stages complete · ${workflow.percent}%`}
+                    {projectsLoading ? frenchCopy("Loading projects…") : !projects.length ? frenchCopy("No projects available") : !activeProjectId ? frenchCopy("Select a project") : progressQuery.isError ? frenchCopy("Progress unavailable") : !progressReady ? frenchCopy("Loading progress…") : frenchTemplate("__MA_VALUE_0__ of __MA_VALUE_1__ stages complete · __MA_VALUE_2__%", [workflow.count, specificationStages.length, workflow.percent])}
                   </p>
                 </div>
                 <Select value={activeProjectId} onValueChange={value => { setChosenWorkflowProject(true); setProjectId(value); completion.reset(); targetMutation.reset(); }} disabled={projectsLoading || !projects.length || completion.isPending || targetMutation.isPending}>
-                  <SelectTrigger className="w-full sm:w-80" aria-label="Workflow project"><SelectValue placeholder="Select a project" /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-80" aria-label={frenchCopy("Workflow project")}><SelectValue placeholder={frenchCopy("Select a project")} /></SelectTrigger>
                   <SelectContent>
                     {projects.map(project => <SelectItem key={project.id} value={project.id}>{project.name}{progressQuery.isSuccess ? ` · ${projectWorkflow(project.id, progressQuery.data).count}/${specificationStages.length}` : ""}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
-              {progressReady && <Progress value={workflow.percent} className="h-1.5 bg-muted" aria-label="Specification workflow completion" />}
-              {(progressQuery.isError || editQuery.isError) && <div className="flex items-center gap-2 text-sm text-destructive" role="alert">Unable to load project progress.<Button variant="ghost" size="sm" onClick={() => { void progressQuery.refetch(); void editQuery.refetch(); }}>Try again</Button></div>}
-              {completion.isError && <p role="alert" className="text-sm text-destructive">Could not save this stage. Please try again.</p>}
-              {targetsQuery.isError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">Target dates unavailable.<Button variant="ghost" size="sm" onClick={() => void targetsQuery.refetch()}>Try again</Button></div>}
-              {targetMutation.isError && <p role="alert" className="text-sm text-destructive">Could not save the target date. Please try again.</p>}
-              {progressReady && editQuery.isSuccess && !editQuery.data && <p className="text-xs text-muted-foreground">View-only project</p>}
+              {progressReady && <Progress value={workflow.percent} className="h-1.5 bg-muted" aria-label={frenchCopy("Specification workflow completion")} />}
+              {(progressQuery.isError || editQuery.isError) && <div className="flex items-center gap-2 text-sm text-destructive" role="alert"><FrenchText text={"Unable to load project progress."} /><Button variant="ghost" size="sm" onClick={() => { void progressQuery.refetch(); void editQuery.refetch(); }}><FrenchText text={"Try again"} /></Button></div>}
+              {completion.isError && <p role="alert" className="text-sm text-destructive"><FrenchText text={"Could not save this stage. Please try again."} /></p>}
+              {targetsQuery.isError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive"><FrenchText text={"Target dates unavailable."} /><Button variant="ghost" size="sm" onClick={() => void targetsQuery.refetch()}><FrenchText text={"Try again"} /></Button></div>}
+              {targetMutation.isError && <p role="alert" className="text-sm text-destructive"><FrenchText text={"Could not save the target date. Please try again."} /></p>}
+              {progressReady && editQuery.isSuccess && !editQuery.data && <p className="text-xs text-muted-foreground"><FrenchText text={"View-only project"} /></p>}
             </div>
           )}
           <div className={cn("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3", cat.label === "Specification" && "auto-rows-fr")}>
@@ -474,19 +477,19 @@ export default function TradeTools() {
                         ? "text-accent hover:bg-muted"
                         : "text-muted-foreground/40 hover:text-accent hover:bg-muted opacity-0 group-hover:opacity-100 focus:opacity-100",
                     )}
-                    aria-label={isFav ? `Remove ${tool.title} from favorites` : `Add ${tool.title} to favorites`}
-                    title={isFav ? "Remove from favorites" : "Add to favorites"}
+                    aria-label={isFav ? frenchTemplate("Remove __MA_VALUE_0__ from favorites", [tool.title]) : frenchTemplate("Add __MA_VALUE_0__ to favorites", [tool.title])}
+                    title={isFav ? frenchCopy("Remove from favorites") : frenchCopy("Add to favorites")}
                   >
                     <Star className={cn("h-3.5 w-3.5", isFav && "fill-accent")} />
                   </Button>
                   {stage && (
                     <div className="relative z-10 w-full space-y-3 border-t border-border pt-3 mt-auto">
                     <div className="flex items-center gap-2">
-                      <Checkbox id={`workflow-${stage.id}`} aria-label={`Mark ${tool.title} complete`} checked={progressReady && isComplete}
+                      <Checkbox id={`workflow-${stage.id}`} aria-label={frenchTemplate("Mark __MA_VALUE_0__ complete", [tool.title])} checked={progressReady && isComplete}
                         disabled={!progressReady || editQuery.data !== true || completion.isPending}
                         onCheckedChange={checked => completion.mutate({ project: activeProjectId, stage: stage.id, complete: checked === true })} />
                       <div className="min-w-0"><label htmlFor={`workflow-${stage.id}`} className="text-xs text-muted-foreground cursor-pointer">
-                        {completion.isPending && completion.variables?.stage === stage.id ? "Saving…" : !progressReady ? "—" : isComplete ? "Complete" : "Not complete"}
+                        {completion.isPending && completion.variables?.stage === stage.id ? frenchCopy("Saving…") : !progressReady ? "—" : isComplete ? frenchCopy("Complete") : frenchCopy("Not complete")}
                       </label>
                       {progressReady && isComplete && <CompletionDate value={workflow.completionDates.get(stage.id)} />}</div>
                     </div>

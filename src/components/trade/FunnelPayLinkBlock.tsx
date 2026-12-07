@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, FileText, FlaskConical, Loader2, Mail, Zap } from "lucide-react";
@@ -51,6 +52,7 @@ const FunnelPayLinkBlock = ({
   maisonRef,
   className,
 }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [currency, setCurrency] = useState<string>("USD");
   const [amount, setAmount] = useState("");
@@ -154,7 +156,7 @@ const FunnelPayLinkBlock = ({
       setTimeout(() => setCopied(false), 6000);
     } catch (err) {
       toast({
-        title: "Could not create the payment link",
+        title: frenchCopy("Could not create the payment link"),
         description: (err as Error).message,
         variant: "destructive",
       });
@@ -165,13 +167,13 @@ const FunnelPayLinkBlock = ({
 
   const handleSendEmail = async () => {
     if (!email) {
-      toast({ title: "No recipient email", variant: "destructive" });
+      toast({ title: frenchCopy("No recipient email"), variant: "destructive" });
       return;
     }
     let url = paymentUrl;
     if (!url) {
       if (!quoteId || !hasExistingLink) {
-        toast({ title: "Generate a payment link first", variant: "destructive" });
+        toast({ title: frenchCopy("Generate a payment link first"), variant: "destructive" });
         return;
       }
       // Re-fetch the stored checkout session URL for this quote.
@@ -191,7 +193,7 @@ const FunnelPayLinkBlock = ({
         setPaymentUrl(data.url);
       } catch (err) {
         toast({
-          title: "Could not recover the payment link",
+          title: frenchCopy("Could not recover the payment link"),
           description: (err as Error).message,
           variant: "destructive",
         });
@@ -293,9 +295,9 @@ const FunnelPayLinkBlock = ({
       if (internalFailures.length > 0) {
         console.warn("Internal copy failures", internalFailures);
         toast({
-          title: "Your internal copy did not send",
+          title: frenchCopy("Your internal copy did not send"),
           description:
-            "The client email went out, but the copy to Cyrille and Gregoire failed. Reload the page and resend.",
+            frenchCopy("The client email went out, but the copy to Cyrille and Gregoire failed. Reload the page and resend."),
           variant: "destructive",
         });
       }
@@ -317,7 +319,7 @@ const FunnelPayLinkBlock = ({
 
       setEmailSent(true);
       toast({
-        title: "Confirmation email sent",
+        title: frenchCopy("Confirmation email sent"),
         description: [
           "Secure formal quote PDF download link included.",
           internalFailures.length === 0
@@ -328,7 +330,7 @@ const FunnelPayLinkBlock = ({
       setTimeout(() => setEmailSent(false), 6000);
     } catch (err) {
       toast({
-        title: "Could not send confirmation email",
+        title: frenchCopy("Could not send confirmation email"),
         description: (err as Error).message,
         variant: "destructive",
       });
@@ -342,13 +344,13 @@ const FunnelPayLinkBlock = ({
   const handleSendTestToAdmin = async () => {
     const adminEmail = user?.email;
     if (!adminEmail) {
-      toast({ title: "No admin account email on file", variant: "destructive" });
+      toast({ title: frenchCopy("No admin account email on file"), variant: "destructive" });
       return;
     }
     let url = paymentUrl;
     if (!url) {
       if (!quoteId || !hasExistingLink) {
-        toast({ title: "Generate a payment link first", variant: "destructive" });
+        toast({ title: frenchCopy("Generate a payment link first"), variant: "destructive" });
         return;
       }
       try {
@@ -361,7 +363,7 @@ const FunnelPayLinkBlock = ({
         setPaymentUrl(data.url);
       } catch (err) {
         toast({
-          title: "Could not recover the payment link",
+          title: frenchCopy("Could not recover the payment link"),
           description: (err as Error).message,
           variant: "destructive",
         });
@@ -397,13 +399,13 @@ const FunnelPayLinkBlock = ({
       if (error) throw error;
       setTestSent(true);
       toast({
-        title: "Test preview sent",
+        title: frenchCopy("Test preview sent"),
         description: `Delivered to ${adminEmail} with a [TEST PREVIEW] subject. The client received nothing.`,
       });
       setTimeout(() => setTestSent(false), 6000);
     } catch (err) {
       toast({
-        title: "Could not send test preview",
+        title: frenchCopy("Could not send test preview"),
         description: (err as Error).message,
         variant: "destructive",
       });
@@ -416,12 +418,11 @@ const FunnelPayLinkBlock = ({
     <div className={cn("mt-3 space-y-2 border-t border-border/70 pt-3 font-body", className)}>
       <div className="flex items-stretch border border-border bg-background focus-within:border-gold">
         <label className="sr-only" htmlFor={`amt-${quoteId ?? label}`}>
-          Payment amount
-        </label>
+          <FrenchText text={"Payment amount"} /></label>
         <select
           value={currency}
           onChange={(e) => setCurrency(e.target.value)}
-          aria-label="Currency"
+          aria-label={frenchCopy("Currency")}
           className="border-r border-border bg-muted/50 px-2 font-body text-[10px] font-semibold uppercase tracking-[0.1em] text-foreground outline-hidden"
         >
           {CURRENCIES.map((c) => (
@@ -436,22 +437,21 @@ const FunnelPayLinkBlock = ({
           value={amount}
           readOnly
           aria-describedby={`amount-note-${quoteId ?? "payment"}`}
-          placeholder="From saved quote"
+          placeholder={frenchCopy("From saved quote")}
           className="min-w-0 flex-1 bg-transparent px-2 py-2 font-body text-[13px] text-foreground outline-hidden placeholder:text-muted-foreground/60"
         />
       </div>
       <p id={`amount-note-${quoteId ?? "payment"}`} className="text-[10px] font-light leading-relaxed text-muted-foreground">
-        Full settlement uses the saved quote total; deposit uses 60%.
-      </p>
+        <FrenchText text={"Full settlement uses the saved quote total; deposit uses 60%."} /></p>
 
       <select
         value={paymentKind}
         onChange={(e) => setPaymentKind(e.target.value as "full" | "deposit")}
-        aria-label="Payment type"
+        aria-label={frenchCopy("Payment type")}
         className="w-full border border-border bg-background px-2 py-1.5 font-body text-[10px] font-semibold uppercase tracking-[0.1em] text-foreground outline-hidden focus:border-gold"
       >
-        <option value="full">Full settlement</option>
-        <option value="deposit">Deposit · balance to follow</option>
+        <option value="full"><FrenchText text={"Full settlement"} /></option>
+        <option value="deposit"><FrenchText text={"Deposit · balance to follow"} /></option>
       </select>
 
       <label
@@ -468,8 +468,7 @@ const FunnelPayLinkBlock = ({
           onChange={(e) => setTestMode(e.target.checked)}
           className="h-3 w-3 accent-amber-600"
         />
-        Test mode · card 4242 4242 4242 4242
-      </label>
+        <FrenchText text={"Test mode · card 4242 4242 4242 4242"} /></label>
 
       <Button
         type="button"
@@ -487,15 +486,13 @@ const FunnelPayLinkBlock = ({
       >
         {loading ? (
           <>
-            <Loader2 className="h-3 w-3 animate-spin" /> Generating
-          </>
+            <Loader2 className="h-3 w-3 animate-spin" /> <FrenchText text={" Generating"} /></>
         ) : copied ? (
           <>
-            <Check className="h-3 w-3" /> Link copied · not sent yet
-          </>
+            <Check className="h-3 w-3" /> <FrenchText text={" Link copied · not sent yet"} /></>
         ) : (
           <>
-            <Zap className="h-3 w-3" /> {testMode ? "Generate test link" : "Generate Stripe link"}
+            <Zap className="h-3 w-3" /> {testMode ? frenchCopy("Generate test link") : frenchCopy("Generate Stripe link")}
           </>
         )}
       </Button>
@@ -511,8 +508,8 @@ const FunnelPayLinkBlock = ({
         >
           <div className="font-semibold uppercase tracking-[0.1em]">
             {paymentUrl.includes("cs_test_") || testMode
-              ? "Test link created — no real payment possible"
-              : "Live link created — nothing emailed yet"}
+              ? frenchCopy("Test link created — no real payment possible")
+              : frenchCopy("Live link created — nothing emailed yet")}
           </div>
           <a href={paymentUrl} target="_blank" rel="noreferrer" className="block break-all underline">
             {paymentUrl}
@@ -532,16 +529,14 @@ const FunnelPayLinkBlock = ({
         >
           <span className="flex items-center gap-1.5">
             <FileText className="h-3 w-3" />
-            {pdfUrl ? "Quote PDF link ready" : "No quote PDF link"}
+            {pdfUrl ? frenchCopy("Quote PDF link ready") : frenchCopy("No quote PDF link")}
           </span>
           {pdfUrl ? (
             <a href={pdfUrl} target="_blank" rel="noreferrer" className="underline">
-              View
-            </a>
+              <FrenchText text={"View"} /></a>
           ) : (
             <a href={`/trade/quotes?quote=${quoteId}`} className="underline">
-              Publish
-            </a>
+              <FrenchText text={"Publish"} /></a>
           )}
         </div>
       ) : null}
@@ -563,16 +558,13 @@ const FunnelPayLinkBlock = ({
           >
             {sendingEmail ? (
               <>
-                <Loader2 className="h-3 w-3 animate-spin" /> Sending email
-              </>
+                <Loader2 className="h-3 w-3 animate-spin" /> <FrenchText text={" Sending email"} /></>
             ) : emailSent ? (
               <>
-                <Check className="h-3 w-3" /> Email sent
-              </>
+                <Check className="h-3 w-3" /> <FrenchText text={" Email sent"} /></>
             ) : (
               <>
-                <Mail className="h-3 w-3" /> Send confirmation email
-              </>
+                <Mail className="h-3 w-3" /> <FrenchText text={" Send confirmation email"} /></>
             )}
           </Button>
           {isAdmin ? (
@@ -591,16 +583,13 @@ const FunnelPayLinkBlock = ({
             >
               {sendingTest ? (
                 <>
-                  <Loader2 className="h-3 w-3 animate-spin" /> Sending test
-                </>
+                  <Loader2 className="h-3 w-3 animate-spin" /> <FrenchText text={" Sending test"} /></>
               ) : testSent ? (
                 <>
-                  <Check className="h-3 w-3" /> Test sent to you
-                </>
+                  <Check className="h-3 w-3" /> <FrenchText text={" Test sent to you"} /></>
               ) : (
                 <>
-                  <FlaskConical className="h-3 w-3" /> Send test to admin
-                </>
+                  <FlaskConical className="h-3 w-3" /> <FrenchText text={" Send test to admin"} /></>
               )}
             </Button>
           ) : null}

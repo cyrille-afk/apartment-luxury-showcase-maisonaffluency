@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState } from "react";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +15,7 @@ interface ScrapeBrandFormProps {
 }
 
 const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: ScrapeBrandFormProps) => {
+  const frenchCopy = useFrenchCopy();
   const { toast } = useToast();
   const [mappingBrand, setMappingBrand] = useState(false);
   const [mapUrl, setMapUrl] = useState("");
@@ -26,7 +28,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
   const handleDiscover = async () => {
     const siteUrl = mapUrl.trim();
     if (!siteUrl) {
-      toast({ title: "Enter a brand page URL first", variant: "destructive" });
+      toast({ title: frenchCopy("Enter a brand page URL first"), variant: "destructive" });
       return;
     }
     setMappingBrand(true);
@@ -49,13 +51,13 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
         });
       } else {
         toast({
-          title: "No product URLs found",
+          title: frenchCopy("No product URLs found"),
           description: `Scanned ${data.total_links || 0} links. Try a different URL or search term.`,
           variant: "destructive",
         });
       }
     } catch (err: any) {
-      toast({ title: "Map failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Map failed"), description: err.message, variant: "destructive" });
     } finally {
       setMappingBrand(false);
     }
@@ -82,34 +84,34 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
 
       <div className="flex items-center gap-2 mb-2">
         <span className="font-body text-[10px] text-muted-foreground/50 uppercase tracking-wider">
-          Brand {index + 1}
+          <FrenchText text={"Brand "} />{index + 1}
         </span>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="font-body text-xs text-muted-foreground block mb-1">Brand Name *</label>
+          <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Brand Name *"} /></label>
           <div className="relative">
             <Package className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
             <input
               value={brand.brand_name}
               onChange={(e) => onUpdate(brand.id, "brand_name", e.target.value)}
-              placeholder="e.g. Atelier Février"
+              placeholder={frenchCopy("e.g. Atelier Février")}
               className="w-full pl-9 pr-3 py-2 rounded-md border border-border bg-background font-body text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
             />
           </div>
         </div>
         <div>
-          <label className="font-body text-xs text-muted-foreground block mb-1">Category</label>
+          <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Category"} /></label>
           <input
             value={brand.category}
             onChange={(e) => onUpdate(brand.id, "category", e.target.value)}
-            placeholder="e.g. Rugs, Lighting"
+            placeholder={frenchCopy("e.g. Rugs, Lighting")}
             className="w-full px-3 py-2 rounded-md border border-border bg-background font-body text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
           />
         </div>
         <div>
-          <label className="font-body text-xs text-muted-foreground block mb-1">Country</label>
+          <label className="font-body text-xs text-muted-foreground block mb-1"><FrenchText text={"Country"} /></label>
           <select
             value={brand.location}
             onChange={(e) => onUpdate(brand.id, "location", e.target.value)}
@@ -124,14 +126,14 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
 
       {/* URL Discovery */}
       <div className="space-y-2">
-        <label className="font-body text-xs text-muted-foreground block">Discover Product URLs</label>
+        <label className="font-body text-xs text-muted-foreground block"><FrenchText text={"Discover Product URLs"} /></label>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
             <input
               value={mapUrl}
               onChange={(e) => setMapUrl(e.target.value)}
-              placeholder="Brand page URL, e.g. https://example.com/designer/brand-name/"
+              placeholder={frenchCopy("Brand page URL, e.g. https://example.com/designer/brand-name/")}
               className="w-full pl-9 pr-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
             />
           </div>
@@ -140,7 +142,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
             <input
               value={mapSearch}
               onChange={(e) => setMapSearch(e.target.value)}
-              placeholder="Filter (optional)"
+              placeholder={frenchCopy("Filter (optional)")}
               className="w-full pl-9 pr-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
             />
           </div>
@@ -154,20 +156,17 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
             ) : (
               <MapPin className="h-3.5 w-3.5" />
             )}
-            Discover
-          </button>
+            <FrenchText text={"Discover"} /></button>
         </div>
         <p className="font-body text-[10px] text-muted-foreground/40">
-          Scans the site to find all /product/ pages. Use the filter to narrow by brand or keyword.
-        </p>
+          <FrenchText text={"Scans the site to find all /product/ pages. Use the filter to narrow by brand or keyword."} /></p>
 
         {/* URL Preview with checkboxes */}
         {previewUrls.length > 0 && (
           <div className="space-y-2 border border-primary/15 rounded-md p-3 bg-primary/[0.02]">
             <div className="flex items-center justify-between">
               <span className="font-body text-xs text-foreground font-medium">
-                {previewUrls.length} new URLs discovered
-              </span>
+                {previewUrls.length} <FrenchText text={" new URLs discovered"} /></span>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => {
@@ -176,7 +175,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
                   }}
                   className="font-body text-[10px] text-primary font-medium hover:underline"
                 >
-                  {previewUrls.every((u) => selectedPreviewUrls.has(u)) ? "Deselect all" : "Select all"}
+                  {previewUrls.every((u) => selectedPreviewUrls.has(u)) ? frenchCopy("Deselect all") : frenchCopy("Select all")}
                 </button>
                 <span className="text-muted-foreground/30">|</span>
                 <button
@@ -188,11 +187,10 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
                   }}
                   className="font-body text-[10px] text-primary/70 hover:underline"
                 >
-                  {pagedPreview.every((u) => selectedPreviewUrls.has(u)) ? "Deselect page" : "Select page"}
+                  {pagedPreview.every((u) => selectedPreviewUrls.has(u)) ? frenchCopy("Deselect page") : frenchCopy("Select page")}
                 </button>
                 <span className="font-body text-[10px] text-muted-foreground">
-                  {selectedPreviewUrls.size} / {previewUrls.length} selected
-                </span>
+                  {selectedPreviewUrls.size} / {previewUrls.length} <FrenchText text={" selected"} /></span>
               </div>
             </div>
 
@@ -201,7 +199,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
               <input
                 value={previewFilter}
                 onChange={(e) => { setPreviewFilter(e.target.value); setPreviewPage(0); }}
-                placeholder="Filter URLs…"
+                placeholder={frenchCopy("Filter URLs…")}
                 className="w-full pl-8 pr-3 py-1.5 rounded border border-border bg-background font-body text-[10px] text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-1 focus:ring-primary/30"
               />
             </div>
@@ -237,20 +235,20 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
             {totalPages > 1 && (
               <div className="flex items-center justify-between pt-1">
                 <span className="font-body text-[10px] text-muted-foreground">
-                  {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filteredPreview.length)} of {filteredPreview.length}
+                  {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filteredPreview.length)} <FrenchText text={" of "} />{filteredPreview.length}
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setPreviewPage(page - 1)}
                     disabled={page === 0}
                     className="px-2 py-0.5 rounded border border-border font-body text-[10px] text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
-                  >← Prev</button>
+                  ><FrenchText text={"← Prev"} /></button>
                   <span className="font-body text-[10px] text-muted-foreground px-1">{page + 1} / {totalPages}</span>
                   <button
                     onClick={() => setPreviewPage(page + 1)}
                     disabled={page >= totalPages - 1}
                     className="px-2 py-0.5 rounded border border-border font-body text-[10px] text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
-                  >Next →</button>
+                  ><FrenchText text={"Next →"} /></button>
                 </div>
               </div>
             )}
@@ -260,7 +258,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
                 onClick={() => {
                   const selected = Array.from(selectedPreviewUrls);
                   if (!selected.length) {
-                    toast({ title: "Select at least one URL", variant: "destructive" });
+                    toast({ title: frenchCopy("Select at least one URL"), variant: "destructive" });
                     return;
                   }
                   const existing = brand.urls_text.split(/[\n,]+/).map((u: string) => u.trim()).filter(Boolean);
@@ -274,14 +272,12 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-foreground text-background font-body text-[10px] uppercase tracking-[0.08em] hover:bg-foreground/90 disabled:opacity-40 transition-colors"
               >
                 <Plus className="h-3 w-3" />
-                Add {selectedPreviewUrls.size} URL(s)
-              </button>
+                <FrenchText text={"Add "} />{selectedPreviewUrls.size} <FrenchText text={" URL(s)"} /></button>
               <button
                 onClick={() => { setPreviewUrls([]); setSelectedPreviewUrls(new Set()); }}
                 className="px-3 py-1.5 rounded-md border border-border font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
               >
-                Dismiss
-              </button>
+                <FrenchText text={"Dismiss"} /></button>
             </div>
           </div>
         )}
@@ -289,8 +285,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
 
       <div>
         <label className="font-body text-xs text-muted-foreground block mb-1">
-          Product URLs (one per line)
-        </label>
+          <FrenchText text={"Product URLs (one per line)"} /></label>
         <textarea
           value={brand.urls_text}
           onChange={(e) => onUpdate(brand.id, "urls_text", e.target.value)}
@@ -299,8 +294,7 @@ const ScrapeBrandForm = ({ brand, index, canRemove, onUpdate, onRemove }: Scrape
           className="w-full px-3 py-2 rounded-md border border-border bg-background font-body text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-hidden focus:ring-1 focus:ring-primary/30 font-mono leading-relaxed resize-y"
         />
         <p className="font-body text-[10px] text-muted-foreground/50 mt-0.5">
-          {brand.urls_text.split(/[\n,]+/).filter((u) => u.trim().startsWith("http")).length} URL(s)
-        </p>
+          {brand.urls_text.split(/[\n,]+/).filter((u) => u.trim().startsWith("http")).length} <FrenchText text={" URL(s)"} /></p>
       </div>
     </div>
   );

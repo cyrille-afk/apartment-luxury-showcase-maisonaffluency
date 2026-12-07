@@ -1,3 +1,5 @@
+import { useFrenchTemplate } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useActiveProject } from "@/contexts/ActiveProjectContext";
@@ -193,7 +195,7 @@ const ProductPicker = ({
   }, [allTradeProds, search, category, subcategory, brand]);
 
   if (products.length === 0) {
-    return <p className="font-body text-xs text-muted-foreground py-4 text-center">No products found</p>;
+    return <p className="font-body text-xs text-muted-foreground py-4 text-center"><FrenchText text={"No products found"} /></p>;
   }
 
   return (
@@ -249,7 +251,7 @@ const CategoryFilterBar = ({
         onChange={(e) => { onCategoryChange(e.target.value); onSubcategoryChange(""); }}
         className="flex-1 min-w-[100px] border border-border rounded-md px-2 py-1.5 font-body text-xs bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
       >
-        <option value="">All Categories</option>
+        <option value=""><FrenchText text={"All Categories"} /></option>
         {CATEGORY_ORDER.map((c) => (
           <option key={c} value={c}>{c}</option>
         ))}
@@ -260,7 +262,7 @@ const CategoryFilterBar = ({
           onChange={(e) => onSubcategoryChange(e.target.value)}
           className="flex-1 min-w-[100px] border border-border rounded-md px-2 py-1.5 font-body text-xs bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
         >
-          <option value="">All {category}</option>
+          <option value=""><FrenchText text={"All "} />{category}</option>
           {subcategories.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
@@ -271,7 +273,7 @@ const CategoryFilterBar = ({
         onChange={(e) => onBrandChange(e.target.value)}
         className="flex-1 min-w-[100px] border border-border rounded-md px-2 py-1.5 font-body text-xs bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
       >
-        <option value="">All Brands</option>
+        <option value=""><FrenchText text={"All Brands"} /></option>
         {brands.map((b) => (
           <option key={b} value={b}>{b}</option>
         ))}
@@ -281,6 +283,8 @@ const CategoryFilterBar = ({
 };
 
 const TradeAxonometricWorkspace = () => {
+  const frenchTemplate = useFrenchTemplate();
+  const frenchCopy = useFrenchCopy();
   const activeProject = useActiveProject();
   const { user, isAdmin, rolesLoaded } = useAuth();
   const exportCurrency = useExportCurrency();
@@ -341,7 +345,7 @@ const TradeAxonometricWorkspace = () => {
         setScopedBrief(EMPTY_SCOPED_BRIEF);
       }
     })().catch(() => {
-      if (!cancelled) toast({ title: "Could not load linked proposal", variant: "destructive" });
+      if (!cancelled) toast({ title: frenchCopy("Could not load linked proposal"), variant: "destructive" });
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -528,7 +532,7 @@ const TradeAxonometricWorkspace = () => {
     if (draftRestoredRef.current) return;
     draftRestoredRef.current = true;
     if (!linkedProposal && !proposalId && savedDraftRef.current && (sourceImage || result || activeRequestId || model3dUrl || model3dProjectName)) {
-      toast({ title: "AI Render Studio work restored" });
+      toast({ title: frenchCopy("AI Render Studio work restored") });
     }
   }, [linkedProposal, proposalId, activeRequestId, model3dProjectName, model3dUrl, result, sourceImage, toast]);
 
@@ -580,7 +584,7 @@ const TradeAxonometricWorkspace = () => {
     if (incomingSourceUrl) {
       setSourceImage(incomingSourceUrl);
     }
-    toast({ title: "Concierge brief loaded", description: "Brief and product overlays are ready. Add a source image if needed, then generate from this page." });
+    toast({ title: frenchCopy("Concierge brief loaded"), description: frenchCopy("Brief and product overlays are ready. Add a source image if needed, then generate from this page.") });
     };
     consumeIncomingBrief();
     window.addEventListener("maf:axonometric:brief-ready", consumeIncomingBrief);
@@ -896,7 +900,7 @@ const TradeAxonometricWorkspace = () => {
       } catch (err: any) {
         console.warn("[ai-render-history] save failed:", err);
         toast({
-          title: "Render not saved to history",
+          title: frenchCopy("Render not saved to history"),
           description: err?.message || "Could not record this generation in history.",
           variant: "destructive",
         });
@@ -957,7 +961,7 @@ const TradeAxonometricWorkspace = () => {
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
       toast({
-        title: "Render reopened",
+        title: frenchCopy("Render reopened"),
         description: entry.project_name ? `Loaded from ${entry.project_name}.` : "Previous render and settings restored.",
       });
     },
@@ -972,9 +976,9 @@ const TradeAxonometricWorkspace = () => {
         if (error) throw error;
         setCompareIds((prev) => prev.filter((id) => id !== entry.id));
         queryClient.invalidateQueries({ queryKey: ["ai-render-history"] });
-        toast({ title: "Removed from render history" });
+        toast({ title: frenchCopy("Removed from render history") });
       } catch (err: any) {
-        toast({ title: "Delete failed", description: err?.message || "Could not remove render.", variant: "destructive" });
+        toast({ title: frenchCopy("Delete failed"), description: err?.message || "Could not remove render.", variant: "destructive" });
       } finally {
         setDeletingHistoryId(null);
       }
@@ -1010,9 +1014,9 @@ const TradeAxonometricWorkspace = () => {
         });
       }
       queryClient.invalidateQueries({ queryKey: ["reference-styles"] });
-      toast({ title: "Reference style saved", description: `Future "${mode.replace(/_/g, " ")}" generations will use this as a style guide.` });
+      toast({ title: frenchCopy("Reference style saved"), description: `Future "${mode.replace(/_/g, " ")}" generations will use this as a style guide.` });
     } catch (e: any) {
-      toast({ title: "Failed to save reference style", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to save reference style"), description: e.message, variant: "destructive" });
     } finally {
       setSavingRefStyle(false);
     }
@@ -1029,10 +1033,10 @@ const TradeAxonometricWorkspace = () => {
       if (error) throw error;
       setUseLockedRefStyle(false);
       queryClient.invalidateQueries({ queryKey: ["reference-styles"] });
-      toast({ title: "Saved reference style deleted" });
+      toast({ title: frenchCopy("Saved reference style deleted") });
       return true;
     } catch (e: any) {
-      toast({ title: "Failed to delete reference style", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to delete reference style"), description: e.message, variant: "destructive" });
       return false;
     } finally {
       setDeletingRefStyle(false);
@@ -1071,7 +1075,7 @@ const TradeAxonometricWorkspace = () => {
 
   const generate = async () => {
     if (!sourceImage) {
-      toast({ title: "Upload an image first", variant: "destructive" });
+      toast({ title: frenchCopy("Upload an image first"), variant: "destructive" });
       return;
     }
 
@@ -1146,7 +1150,7 @@ const TradeAxonometricWorkspace = () => {
         sourceProduct: selectedProduct,
         text: data.text,
       });
-      toast({ title: "Axonometric view generated" });
+      toast({ title: frenchCopy("Axonometric view generated") });
 
       // Auto-generate empty room for Proposal Builder
       generateEmptyRoom(data.storedUrl || data.imageUrl);
@@ -1213,7 +1217,7 @@ const TradeAxonometricWorkspace = () => {
         body: { requestId: activeRequestId, newStatus: "completed" },
       }).catch((err) => console.error("Failed to send status notification:", err));
 
-      toast({ title: "Request completed and result delivered" });
+      toast({ title: frenchCopy("Request completed and result delivered") });
       setActiveRequestId(null);
       resetWithFreshSourceImage(null, setSourceImage, setResult, setHistory, setLockedLayoutUrl);
       setAdminNotes("");
@@ -1222,7 +1226,7 @@ const TradeAxonometricWorkspace = () => {
       setShowQueue(true);
       queryClient.invalidateQueries({ queryKey: ["axonometric-requests-admin"] });
     } catch (e: any) {
-      toast({ title: "Failed to update request", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Failed to update request"), description: e.message, variant: "destructive" });
     }
   };
 
@@ -1249,11 +1253,11 @@ const TradeAxonometricWorkspace = () => {
         }
         queryClient.invalidateQueries({ queryKey: ["axonometric-requests-admin"] });
         queryClient.invalidateQueries({ queryKey: ["axonometric-requests"] });
-        toast({ title: "Request deleted" });
+        toast({ title: frenchCopy("Request deleted") });
         return true;
       } catch (err: any) {
         toast({
-          title: "Delete failed",
+          title: frenchCopy("Delete failed"),
           description: err?.message || "Could not delete request.",
           variant: "destructive",
         });
@@ -1299,14 +1303,14 @@ const TradeAxonometricWorkspace = () => {
           walkthroughUrl: published.walkthroughUrl,
           visualiserPublishedAt: published.visualiserPublishedAt,
         } : current);
-        toast({ title: "Saved & published to client proposal", description: `Attached to Page 2 (Spatial Context) of ${linked.residenceName}.` });
+        toast({ title: frenchCopy("Saved & published to client proposal"), description: `Attached to Page 2 (Spatial Context) of ${linked.residenceName}.` });
       } else {
         toast({ title: publish ? "Saved & published to gallery" : "Saved as draft" });
       }
       setGalleryTitle("");
       setGalleryDesc("");
     } catch (e: any) {
-      toast({ title: "Save failed", description: e.message, variant: "destructive" });
+      toast({ title: frenchCopy("Save failed"), description: e.message, variant: "destructive" });
     } finally {
       setSavingToGallery(false);
     }
@@ -1316,7 +1320,7 @@ const TradeAxonometricWorkspace = () => {
   const handleTextureUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) { toast({ title: "Please upload an image file", variant: "destructive" }); return; }
+    if (!file.type.startsWith("image/")) { toast({ title: frenchCopy("Please upload an image file"), variant: "destructive" }); return; }
     setAiTextureUploading(true);
     try {
       const ext = file.name.split(".").pop() || "png";
@@ -1327,9 +1331,9 @@ const TradeAxonometricWorkspace = () => {
       setAiTextureUrl(urlData.publicUrl);
       setAiAttachedProduct(null);
       setAiProductPickerOpen(false);
-      toast({ title: "Texture swatch attached" });
+      toast({ title: frenchCopy("Texture swatch attached") });
     } catch (err: any) {
-      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+      toast({ title: frenchCopy("Upload failed"), description: err.message, variant: "destructive" });
     } finally {
       setAiTextureUploading(false);
       if (textureInputRef.current) textureInputRef.current.value = "";
@@ -1473,7 +1477,7 @@ const TradeAxonometricWorkspace = () => {
     const url = result?.storedUrl || result?.imageUrl;
     if (!url) return;
     void downloadFilteredImage(url, `axonometric-${Date.now()}.png`, filtersForUrl(url)).catch((e: any) => {
-      toast({ title: "Download failed", description: e?.message || "Could not prepare the filtered image.", variant: "destructive" });
+      toast({ title: frenchCopy("Download failed"), description: e?.message || "Could not prepare the filtered image.", variant: "destructive" });
     });
   };
 
@@ -1494,19 +1498,18 @@ const TradeAxonometricWorkspace = () => {
         {linkedProposal && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-4 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-medium text-foreground">Linked Proposal · {linkedProposal.residenceName} ({linkedProposal.tierName})</span>
+              <span className="font-medium text-foreground"><FrenchText text={"Linked Proposal · "} />{linkedProposal.residenceName} ({linkedProposal.tierName})</span>
               <span className="text-muted-foreground">
-                Page 2 Spatial Context: {linkedProposal.axonometricRenderUrl ? "Axonometric published" : "Axonometric pending"}
+                <FrenchText text={"Page 2 Spatial Context: "} />{linkedProposal.axonometricRenderUrl ? frenchCopy("Axonometric published") : frenchCopy("Axonometric pending")}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                <Link to={`/trade/visualiser?proposalId=${encodeURIComponent(linkedProposal.proposalId)}`}>Back to 3D Visualiser</Link>
+                <Link to={`/trade/visualiser?proposalId=${encodeURIComponent(linkedProposal.proposalId)}`}><FrenchText text={"Back to 3D Visualiser"} /></Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="h-7 text-xs">
                 <a href={sharedProposalPath(linkedProposal.shareToken)} target="_blank" rel="noreferrer">
-                  <ExternalLink className="w-3.5 h-3.5 mr-1" />Open Client Proposal Page
-                </a>
+                  <ExternalLink className="w-3.5 h-3.5 mr-1" /><FrenchText text={"Open Client Proposal Page"} /></a>
               </Button>
             </div>
           </div>
@@ -1514,14 +1517,13 @@ const TradeAxonometricWorkspace = () => {
         {/* Header */}
         <SectionHero
           section="axonometric"
-          title="AI Render Studio"
+          title={frenchCopy("AI Render Studio")}
           subtitle="Axonometric plans and camera-directed eye-level interiors with your selected furniture"
         >
           <div className="flex flex-wrap items-center gap-2">
             {activeRequestId && (
               <Button variant="outline" size="sm" onClick={() => { setActiveRequestId(null); setAdminNotes(""); clearBriefState(); setPreloadedFavoriteProductIds([]); resetWithFreshSourceImage(null, setSourceImage, setResult, setHistory, setLockedLayoutUrl); setShowQueue(true); }}>
-                <Inbox className="w-3.5 h-3.5 mr-1.5" />Back to Queue
-              </Button>
+                <Inbox className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Back to Queue"} /></Button>
             )}
             <Button
               variant="outline"
@@ -1529,8 +1531,7 @@ const TradeAxonometricWorkspace = () => {
               onClick={() => document.getElementById("render-history")?.scrollIntoView({ behavior: "smooth", block: "start" })}
             >
               <History className="w-3.5 h-3.5 mr-1.5" />
-              Render History
-              {scopedHistoryCount > 0 && (
+              <FrenchText text={"Render History"} />{scopedHistoryCount > 0 && (
                 <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-muted text-muted-foreground text-[10px] font-medium">
                   {scopedHistoryCount}
                 </span>
@@ -1542,8 +1543,7 @@ const TradeAxonometricWorkspace = () => {
               onClick={() => { setShowDrafts(!showDrafts); if (!showDrafts) { setShowQueue(false); setShow3dSubmit(false); } }}
             >
               <EyeOff className="w-3.5 h-3.5 mr-1.5" />
-              My Drafts
-              {galleryDrafts && galleryDrafts.length > 0 && (
+              <FrenchText text={"My Drafts"} />{galleryDrafts && galleryDrafts.length > 0 && (
                 <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-muted text-muted-foreground text-[10px] font-medium">
                   {galleryDrafts.length}
                 </span>
@@ -1555,16 +1555,14 @@ const TradeAxonometricWorkspace = () => {
               onClick={() => { setShow3dSubmit(!show3dSubmit); if (!show3dSubmit) { setShowQueue(false); setShowDrafts(false); } }}
             >
               <Upload className="w-3.5 h-3.5 mr-1.5" />
-              Submit 3D Model
-            </Button>
+              <FrenchText text={"Submit 3D Model"} /></Button>
             <Button
               variant={showQueue ? "default" : "outline"}
               size="sm"
               onClick={() => { setShowQueue(!showQueue); if (!showQueue) { setShowDrafts(false); setShow3dSubmit(false); } }}
             >
               <Inbox className="w-3.5 h-3.5 mr-1.5" />
-              Queue
-              {pendingRequests && pendingRequests.length > 0 && (
+              <FrenchText text={"Queue"} />{pendingRequests && pendingRequests.length > 0 && (
                 <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-medium">
                   {pendingRequests.length}
                 </span>
@@ -1578,15 +1576,14 @@ const TradeAxonometricWorkspace = () => {
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <FolderKanban className="w-4 h-4 text-muted-foreground shrink-0" />
             <label htmlFor="ai-studio-active-project" className="font-display text-xs text-foreground">
-              Project
-            </label>
+              <FrenchText text={"Project"} /></label>
             <select
               id="ai-studio-active-project"
               value={selectedProjectId ?? ""}
               onChange={(e) => handleProjectChange(e.target.value || null)}
               className="h-8 max-w-[260px] rounded-md border border-border bg-background px-2.5 font-body text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
             >
-              <option value="">Unassigned (No project)</option>
+              <option value=""><FrenchText text={"Unassigned (No project)"} /></option>
               {studioProjects.map((project) => (
                 <option key={project.id} value={project.id}>
                   {project.name}{project.client_name ? ` — ${project.client_name}` : ""}
@@ -1594,13 +1591,12 @@ const TradeAxonometricWorkspace = () => {
               ))}
             </select>
             <span className="font-body text-[11px] text-muted-foreground">
-              New generations save automatically to {selectedProject ? selectedProject.name : "Unassigned history"}.
+              <FrenchText text={"New generations save automatically to "} />{selectedProject ? selectedProject.name : frenchCopy("Unassigned history")}.
             </span>
           </div>
           {comparePair && (
             <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setCompareOpen(true)}>
-              <Columns2 className="w-3.5 h-3.5 mr-1.5" />Compare Selected (2)
-            </Button>
+              <Columns2 className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Compare Selected (2)"} /></Button>
           )}
         </div>
 
@@ -1625,17 +1621,17 @@ const TradeAxonometricWorkspace = () => {
         {showDrafts && galleryDrafts && galleryDrafts.length > 0 && (
           <div className="border border-border rounded-lg divide-y divide-border">
             <div className="px-5 py-3 bg-muted/30">
-              <h2 className="font-display text-sm text-foreground">Unpublished Drafts</h2>
+              <h2 className="font-display text-sm text-foreground"><FrenchText text={"Unpublished Drafts"} /></h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
               {galleryDrafts.map((draft: any) => (
                 <div key={draft.id} className="border border-border rounded-lg overflow-hidden group">
                   <div className="aspect-[4/3] overflow-hidden bg-muted relative">
                     <img src={draft.image_url} alt={draft.title} className="w-full h-full object-cover" />
-                    <span className="absolute top-2 left-2 font-body text-[10px] px-1.5 py-0.5 rounded bg-foreground/80 text-background">Draft</span>
+                    <span className="absolute top-2 left-2 font-body text-[10px] px-1.5 py-0.5 rounded bg-foreground/80 text-background"><FrenchText text={"Draft"} /></span>
                   </div>
                   <div className="p-3 space-y-2">
-                    <p className="font-display text-sm text-foreground line-clamp-1">{draft.title || "Untitled"}</p>
+                    <p className="font-display text-sm text-foreground line-clamp-1">{draft.title || frenchCopy("Untitled")}</p>
                     <div className="flex items-center gap-1.5">
                       {draft.style_preset && (
                         <span className="font-body text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">{draft.style_preset}</span>
@@ -1657,8 +1653,7 @@ const TradeAxonometricWorkspace = () => {
                           setShowDrafts(false);
                         }}
                       >
-                        <ArrowRight className="w-3.5 h-3.5 mr-1.5" />Resume
-                      </Button>
+                        <ArrowRight className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Resume"} /></Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -1668,7 +1663,7 @@ const TradeAxonometricWorkspace = () => {
                             .update({ is_published: true })
                             .eq("id", draft.id);
                           if (!error) {
-                            toast({ title: "Published to gallery" });
+                            toast({ title: frenchCopy("Published to gallery") });
                             queryClient.invalidateQueries({ queryKey: ["axonometric-gallery-drafts-studio"] });
                           }
                         }}
@@ -1684,10 +1679,10 @@ const TradeAxonometricWorkspace = () => {
                             .delete()
                             .eq("id", draft.id);
                           if (!error) {
-                            toast({ title: "Draft deleted" });
+                            toast({ title: frenchCopy("Draft deleted") });
                             queryClient.invalidateQueries({ queryKey: ["axonometric-gallery-drafts-studio"] });
                           } else {
-                            toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+                            toast({ title: frenchCopy("Delete failed"), description: error.message, variant: "destructive" });
                           }
                         }}
                       >
@@ -1704,7 +1699,7 @@ const TradeAxonometricWorkspace = () => {
         {showDrafts && (!galleryDrafts || galleryDrafts.length === 0) && (
           <div className="border border-dashed border-border rounded-lg py-12 flex flex-col items-center justify-center gap-2">
             <EyeOff className="w-6 h-6 text-muted-foreground/40" />
-            <p className="font-body text-sm text-muted-foreground">No drafts saved yet</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"No drafts saved yet"} /></p>
           </div>
         )}
 
@@ -1713,17 +1708,16 @@ const TradeAxonometricWorkspace = () => {
           <div className="space-y-6">
             {/* Source Upload */}
             <div className="border border-border rounded-lg p-5 space-y-4">
-              <h2 className="font-display text-sm text-foreground">Source Image</h2>
+              <h2 className="font-display text-sm text-foreground"><FrenchText text={"Source Image"} /></h2>
               <p className="font-body text-xs text-muted-foreground">
-                Upload a 2D elevation, section drawing, PDF, or a previously generated axonometric view
-              </p>
+                <FrenchText text={"Upload a 2D elevation, section drawing, PDF, or a previously generated axonometric view"} /></p>
 
               {sourceImage ? (
                 <div className="space-y-2">
                   <div className="relative group">
                     <img
                       src={sourceImage}
-                      alt="Source"
+                      alt={frenchCopy("Source")}
                       className="w-full rounded-md border border-border object-contain max-h-64"
                     />
                     <button
@@ -1743,7 +1737,7 @@ const TradeAxonometricWorkspace = () => {
                     <div className="flex items-center justify-between bg-muted/30 rounded-md px-3 py-2">
                       <div className="min-w-0">
                         <p className="font-display text-xs text-foreground truncate">{selectedProduct.product_name}</p>
-                        <p className="font-body text-[10px] text-muted-foreground truncate">by {selectedProduct.brand_name}</p>
+                        <p className="font-body text-[10px] text-muted-foreground truncate"><FrenchText text={"by "} />{selectedProduct.brand_name}</p>
                         {selectedProduct.dimensions && (
                           <p className="font-body text-[10px] text-muted-foreground">{selectedProduct.dimensions}</p>
                         )}
@@ -1753,7 +1747,7 @@ const TradeAxonometricWorkspace = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="shrink-0 ml-2 text-muted-foreground hover:text-foreground transition-colors"
-                        title="View original 3D image"
+                        title={frenchCopy("View original 3D image")}
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -1776,32 +1770,31 @@ const TradeAxonometricWorkspace = () => {
         {show3dSubmit && (
           <div className="border border-border rounded-lg p-6 space-y-5">
             <div>
-              <h2 className="font-display text-base text-foreground mb-1">Submit 3D Model</h2>
+              <h2 className="font-display text-base text-foreground mb-1"><FrenchText text={"Submit 3D Model"} /></h2>
               <p className="font-body text-xs text-muted-foreground">
-                Upload a SketchUp (.skp) or FBX file for the team to process in 3ds Max. This creates a request in the queue — distinct from AI-powered floor plan transformations.
-              </p>
+                <FrenchText text={"Upload a SketchUp (.skp) or FBX file for the team to process in 3ds Max. This creates a request in the queue — distinct from AI-powered floor plan transformations."} /></p>
             </div>
 
             <div className="space-y-4 max-w-lg">
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-foreground font-medium">Project Name *</label>
+                <label className="font-body text-xs text-foreground font-medium"><FrenchText text={"Project Name *"} /></label>
                 <Input
                   value={model3dProjectName}
                   onChange={(e) => setModel3dProjectName(e.target.value)}
-                  placeholder="e.g. Marina Bay Residence — Living Room"
+                  placeholder={frenchCopy("e.g. Marina Bay Residence — Living Room")}
                   maxLength={200}
                   className="font-body text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-foreground font-medium">3D Model File *</label>
+                <label className="font-body text-xs text-foreground font-medium"><FrenchText text={"3D Model File *"} /></label>
                 {model3dUrl ? (
                   <div className="flex items-center gap-3 bg-muted/30 rounded-md px-3 py-2.5 border border-border">
                     <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="font-body text-xs text-foreground truncate">{model3dUrl.split('/').pop()}</p>
-                      <p className="font-body text-[10px] text-muted-foreground">File uploaded successfully</p>
+                      <p className="font-body text-[10px] text-muted-foreground"><FrenchText text={"File uploaded successfully"} /></p>
                     </div>
                     <button onClick={() => setModel3dUrl(null)} className="text-muted-foreground hover:text-foreground transition-colors">
                       <X className="w-3.5 h-3.5" />
@@ -1810,8 +1803,7 @@ const TradeAxonometricWorkspace = () => {
                 ) : (
                   <div className="space-y-2">
                     <p className="font-body text-[11px] text-muted-foreground">
-                      Revit users: export as FBX (File → Export → FBX) to preserve geometry, materials & lights.
-                    </p>
+                      <FrenchText text={"Revit users: export as FBX (File → Export → FBX) to preserve geometry, materials & lights."} /></p>
                     <CloudUpload
                       folder="axonometric-sources"
                       accept=".fbx,.skp,application/octet-stream"
@@ -1825,11 +1817,11 @@ const TradeAxonometricWorkspace = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-body text-xs text-foreground font-medium">Notes (optional)</label>
+                <label className="font-body text-xs text-foreground font-medium"><FrenchText text={"Notes (optional)"} /></label>
                 <Textarea
                   value={model3dNotes}
                   onChange={(e) => setModel3dNotes(e.target.value)}
-                  placeholder="Any specific instructions, preferred style, room details…"
+                  placeholder={frenchCopy("Any specific instructions, preferred style, room details…")}
                   maxLength={500}
                   rows={3}
                   className="font-body text-xs"
@@ -1839,7 +1831,7 @@ const TradeAxonometricWorkspace = () => {
               <Button
                 onClick={async () => {
                   if (!model3dUrl || !model3dProjectName.trim()) {
-                    toast({ title: "Please provide a project name and upload a file", variant: "destructive" });
+                    toast({ title: frenchCopy("Please provide a project name and upload a file"), variant: "destructive" });
                     return;
                   }
                   setSubmitting3dModel(true);
@@ -1867,7 +1859,7 @@ const TradeAxonometricWorkspace = () => {
                       console.error("Failed to notify admins:", e);
                     }
 
-                    toast({ title: "3D model submitted", description: "Your file has been submitted for processing. You'll be notified when it's ready." });
+                    toast({ title: frenchCopy("3D model submitted"), description: frenchCopy("Your file has been submitted for processing. You'll be notified when it's ready.") });
                     setModel3dUrl(null);
                     setModel3dProjectName("");
                     setModel3dNotes("");
@@ -1875,7 +1867,7 @@ const TradeAxonometricWorkspace = () => {
                     setShowQueue(true);
                     queryClient.invalidateQueries({ queryKey: ["axonometric-requests-admin"] });
                   } catch (e: any) {
-                    toast({ title: "Submission failed", description: e.message, variant: "destructive" });
+                    toast({ title: frenchCopy("Submission failed"), description: e.message, variant: "destructive" });
                   } finally {
                     setSubmitting3dModel(false);
                   }
@@ -1884,9 +1876,9 @@ const TradeAxonometricWorkspace = () => {
                 className="w-full"
               >
                 {submitting3dModel ? (
-                  <><DotCircleLoader size="sm" className="mr-2" />Submitting…</>
+                  <><DotCircleLoader size="sm" className="mr-2" /><FrenchText text={"Submitting…"} /></>
                 ) : (
-                  <><Upload className="w-4 h-4 mr-2" />Submit 3D Model for Processing</>
+                  <><Upload className="w-4 h-4 mr-2" /><FrenchText text={"Submit 3D Model for Processing"} /></>
                 )}
               </Button>
             </div>
@@ -1900,7 +1892,7 @@ const TradeAxonometricWorkspace = () => {
 
             {/* Mode */}
             <div className="border border-border rounded-lg p-5 space-y-4">
-              <h2 className="font-display text-sm text-foreground">Generation Mode</h2>
+              <h2 className="font-display text-sm text-foreground"><FrenchText text={"Generation Mode"} /></h2>
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
                 {([
                   { value: "elevation_to_axo", label: "Elevation → 3D", icon: Wand2 },
@@ -1930,16 +1922,15 @@ const TradeAxonometricWorkspace = () => {
             {hasActiveCreativeBrief(activeBrief) && (
               <div className="border border-primary/30 bg-primary/5 rounded-lg p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-xs text-primary uppercase tracking-wider">Creative Brief</h2>
+                  <h2 className="font-display text-xs text-primary uppercase tracking-wider"><FrenchText text={"Creative Brief"} /></h2>
                   <button
                     type="button"
                     onClick={clearBriefState}
                     className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-body text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-                    title="Clear creative brief"
+                    title={frenchCopy("Clear creative brief")}
                   >
                     <X className="w-3 h-3" />
-                    Clear
-                  </button>
+                    <FrenchText text={"Clear"} /></button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {activeBrief.roomType && (
@@ -1959,7 +1950,7 @@ const TradeAxonometricWorkspace = () => {
                   )}
                   {activeBrief.renderEngine && activeBrief.renderEngine !== "no_preference" && (
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-muted text-foreground">
-                      ⚙️ {activeBrief.renderEngine === "corona" ? "Corona" : activeBrief.renderEngine === "vray" ? "V-Ray" : activeBrief.renderEngine}
+                      ⚙️ {activeBrief.renderEngine === "corona" ? frenchCopy("Corona") : activeBrief.renderEngine === "vray" ? frenchCopy("V-Ray") : activeBrief.renderEngine}
                     </span>
                   )}
                   {activeBrief.cameraAngles && (
@@ -1976,7 +1967,7 @@ const TradeAxonometricWorkspace = () => {
 
             {/* Style Preset */}
             <div className="border border-border rounded-lg p-5 space-y-4">
-              <h2 className="font-display text-sm text-foreground">Style Preset</h2>
+              <h2 className="font-display text-sm text-foreground"><FrenchText text={"Style Preset"} /></h2>
               <Select value={style} onValueChange={setStyle}>
                 <SelectTrigger className="font-body text-xs">
                   <SelectValue />
@@ -2004,21 +1995,18 @@ const TradeAxonometricWorkspace = () => {
             {/* Product Overlay (composite mode) */}
             {mode === "composite" && (
               <div className="border border-border rounded-lg p-5 space-y-4">
-                <h2 className="font-display text-sm text-foreground">Product Images to Overlay</h2>
+                <h2 className="font-display text-sm text-foreground"><FrenchText text={"Product Images to Overlay"} /></h2>
                 <div className="flex gap-2 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-950/20 p-3">
                   <span className="text-amber-600 dark:text-amber-400 text-base leading-none">⚠</span>
                   <div className="space-y-1">
                     <p className="font-body text-[11px] font-medium text-amber-900 dark:text-amber-200">
-                      Add Products expects a 3D axonometric source.
-                    </p>
+                      <FrenchText text={"Add Products expects a 3D axonometric source."} /></p>
                     <p className="font-body text-[11px] text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
-                      If your source is a 2D floor plan, elevation, or section, the model will try to honour the layout but exact placement can drift. For best results, first run <span className="font-medium">Elevation → 3D</span> (or <span className="font-medium">Section → 3D</span>), then use that generated 3D view as the source here. For surgical placement, use the mask flow to paint exactly where each product goes.
-                    </p>
+                      <FrenchText text={"If your source is a 2D floor plan, elevation, or section, the model will try to honour the layout but exact placement can drift. For best results, first run "} /><span className="font-medium"><FrenchText text={"Elevation → 3D"} /></span> <FrenchText text={" (or "} /><span className="font-medium"><FrenchText text={"Section → 3D"} /></span><FrenchText text={"), then use that generated 3D view as the source here. For surgical placement, use the mask flow to paint exactly where each product goes."} /></p>
                   </div>
                 </div>
                 <p className="font-body text-xs text-muted-foreground">
-                  Select up to 5 products from the platform to place into the axonometric view
-                </p>
+                  <FrenchText text={"Select up to 5 products from the platform to place into the axonometric view"} /></p>
 
 
                 {overlayImages.length < 5 && (
@@ -2027,7 +2015,7 @@ const TradeAxonometricWorkspace = () => {
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                       <input
                         type="text"
-                        placeholder="Search platform products…"
+                        placeholder={frenchCopy("Search platform products…")}
                         value={compositeProductSearch}
                         onChange={(e) => setCompositeProductSearch(e.target.value)}
                         className="w-full pl-9 pr-4 py-2 border border-border rounded-md font-body text-xs bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
@@ -2063,7 +2051,7 @@ const TradeAxonometricWorkspace = () => {
                       <button
                         onClick={() => setOverlayImages((prev) => prev.filter((_, j) => j !== i))}
                         className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="Remove"
+                        title={frenchCopy("Remove")}
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -2076,16 +2064,15 @@ const TradeAxonometricWorkspace = () => {
             {/* 3D → CAD: Product Browser from platform */}
             {mode === "3d_to_cad" && (
               <div className="border border-border rounded-lg p-5 space-y-4">
-                <h2 className="font-display text-sm text-foreground">Select Product from Platform</h2>
+                <h2 className="font-display text-sm text-foreground"><FrenchText text={"Select Product from Platform"} /></h2>
                 <p className="font-body text-xs text-muted-foreground">
-                  Choose a 3D product image to convert into a 2D CAD vector block with estimated dimensions
-                </p>
+                  <FrenchText text={"Choose a 3D product image to convert into a 2D CAD vector block with estimated dimensions"} /></p>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                   <Input
                     value={productSearch}
                     onChange={(e) => setProductSearch(e.target.value)}
-                    placeholder="Search products…"
+                    placeholder={frenchCopy("Search products…")}
                     className="pl-9 font-body text-xs"
                   />
                 </div>
@@ -2116,13 +2103,12 @@ const TradeAxonometricWorkspace = () => {
             {/* CAD Overlay: Technical drawing + CAD blocks */}
             {mode === "cad_overlay" && (
               <div className="border border-border rounded-lg p-5 space-y-4">
-                <h2 className="font-display text-sm text-foreground">Technical Drawing</h2>
+                <h2 className="font-display text-sm text-foreground"><FrenchText text={"Technical Drawing"} /></h2>
                 <p className="font-body text-xs text-muted-foreground">
-                  Upload the technical drawing to overlay CAD blocks onto
-                </p>
+                  <FrenchText text={"Upload the technical drawing to overlay CAD blocks onto"} /></p>
                 {technicalDrawingUrl ? (
                   <div className="relative group">
-                    <img src={technicalDrawingUrl} alt="Technical drawing" className="w-full max-h-40 object-contain rounded border border-border" />
+                    <img src={technicalDrawingUrl} alt={frenchCopy("Technical drawing")} className="w-full max-h-40 object-contain rounded border border-border" />
                     <button
                       onClick={() => setTechnicalDrawingUrl(null)}
                       className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -2138,10 +2124,9 @@ const TradeAxonometricWorkspace = () => {
                     onUpload={(urls) => setTechnicalDrawingUrl(urls[0])}
                   />
                 )}
-                <h3 className="font-display text-xs text-foreground pt-2">CAD Blocks to Insert</h3>
+                <h3 className="font-display text-xs text-foreground pt-2"><FrenchText text={"CAD Blocks to Insert"} /></h3>
                 <p className="font-body text-[10px] text-muted-foreground">
-                  Select products from the platform or upload custom CAD blocks (max 5)
-                </p>
+                  <FrenchText text={"Select products from the platform or upload custom CAD blocks (max 5)"} /></p>
 
                 {/* Product picker for sourcing CAD blocks from platform */}
                 {overlayImages.length < 5 && (
@@ -2149,7 +2134,7 @@ const TradeAxonometricWorkspace = () => {
                     <div className="relative">
                       <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                       <Input
-                        placeholder="Search platform products for CAD blocks…"
+                        placeholder={frenchCopy("Search platform products for CAD blocks…")}
                         value={cadProductSearch}
                         onChange={(e) => setCadProductSearch(e.target.value)}
                         className="pl-8 h-8 text-xs"
@@ -2185,7 +2170,7 @@ const TradeAxonometricWorkspace = () => {
                       <button
                         onClick={() => setOverlayImages((prev) => prev.filter((_, j) => j !== i))}
                         className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="Remove"
+                        title={frenchCopy("Remove")}
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -2202,12 +2187,12 @@ const TradeAxonometricWorkspace = () => {
                 <Timer className="w-4 h-4 text-yellow-600 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="font-display text-xs text-foreground">
-                    {hasPendingRetry ? "Auto-retry queued" : "Rate limit — cooldown active"}
+                    {hasPendingRetry ? frenchCopy("Auto-retry queued") : frenchCopy("Rate limit — cooldown active")}
                   </p>
                   <p className="font-body text-[11px] text-muted-foreground">
                     {hasPendingRetry
-                      ? <>Will auto-retry in <span className="font-display text-foreground">{cooldownRemaining}s</span></>
-                      : <>You can retry in <span className="font-display text-foreground">{cooldownRemaining}s</span></>
+                      ? <><FrenchText text={"Will auto-retry in "} /><span className="font-display text-foreground">{cooldownRemaining}s</span></>
+                      : <><FrenchText text={"You can retry in "} /><span className="font-display text-foreground">{cooldownRemaining}s</span></>
                     }
                   </p>
                 </div>
@@ -2216,8 +2201,7 @@ const TradeAxonometricWorkspace = () => {
                     onClick={cancelRetry}
                     className="text-[10px] font-body text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded border border-border"
                   >
-                    Cancel
-                  </button>
+                    <FrenchText text={"Cancel"} /></button>
                 )}
                 <div className="relative w-8 h-8 shrink-0">
                   <svg viewBox="0 0 36 36" className="w-8 h-8 -rotate-90">
@@ -2240,7 +2224,7 @@ const TradeAxonometricWorkspace = () => {
 
             {/* Quality Tier Selector */}
             <div className="space-y-1.5">
-              <label className="font-display text-xs tracking-wide text-muted-foreground uppercase">Quality Tier</label>
+              <label className="font-display text-xs tracking-wide text-muted-foreground uppercase"><FrenchText text={"Quality Tier"} /></label>
               <div className="grid grid-cols-3 gap-1">
                 {([
                   { value: "draft" as const, label: "Draft", desc: "Fast preview" },
@@ -2273,18 +2257,16 @@ const TradeAxonometricWorkspace = () => {
               {generating ? (
                 <>
                   <DotCircleLoader size="sm" className="mr-2" />
-                  Generating…
-                </>
+                  <FrenchText text={"Generating…"} /></>
               ) : isCoolingDown ? (
                 <>
                   <Timer className="w-4 h-4 mr-2" />
-                  Retry in {cooldownRemaining}s
+                  <FrenchText text={"Retry in "} />{cooldownRemaining}s
                 </>
               ) : (
                 <>
                   <Wand2 className="w-4 h-4 mr-2" />
-                  Generate Axonometric View
-                </>
+                  <FrenchText text={"Generate Axonometric View"} /></>
               )}
             </Button>
           </div>
@@ -2296,7 +2278,7 @@ const TradeAxonometricWorkspace = () => {
                 <div className="border border-border rounded-lg overflow-hidden">
                   <img
                     src={result.storedUrl || result.imageUrl}
-                    alt="Generated axonometric view"
+                    alt={frenchCopy("Generated axonometric view")}
                     className="w-full object-contain"
                     style={filterStyle}
                   />
@@ -2321,13 +2303,13 @@ const TradeAxonometricWorkspace = () => {
                 <div className="border border-border rounded-lg overflow-hidden">
                   <div className="px-4 py-2.5 bg-muted/30 border-b border-border flex items-center gap-2">
                     <Wand2 className="w-3.5 h-3.5 text-muted-foreground" />
-                    <h3 className="font-display text-xs text-foreground">AI Edit Prompt</h3>
+                    <h3 className="font-display text-xs text-foreground"><FrenchText text={"AI Edit Prompt"} /></h3>
                     <div className="flex items-center gap-1 ml-auto">
                       <button
                         onClick={handleUndo}
                         disabled={!canUndo}
                         className="p-1 rounded transition-colors disabled:opacity-30 text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground"
-                        title="Undo — step back to previous version"
+                        title={frenchCopy("Undo — step back to previous version")}
                       >
                         <Undo2 className="w-3.5 h-3.5" />
                       </button>
@@ -2335,7 +2317,7 @@ const TradeAxonometricWorkspace = () => {
                         onClick={handleRedo}
                         disabled={!canRedo}
                         className="p-1 rounded transition-colors disabled:opacity-30 text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground"
-                        title="Redo — step forward"
+                        title={frenchCopy("Redo — step forward")}
                       >
                         <Redo2 className="w-3.5 h-3.5" />
                       </button>
@@ -2351,9 +2333,9 @@ const TradeAxonometricWorkspace = () => {
                     <div ref={aiChatRef} className="max-h-48 overflow-y-auto divide-y divide-border/50">
                       {aiHistory.map((msg, i) => (
                         <div key={i} className={`px-4 py-2.5 text-xs font-body ${msg.role === "user" ? "bg-muted/10" : "bg-muted/30"}`}>
-                          <span className="font-medium text-muted-foreground mr-1.5">{msg.role === "user" ? "You:" : "AI:"}</span>
+                          <span className="font-medium text-muted-foreground mr-1.5">{msg.role === "user" ? frenchCopy("You:") : frenchCopy("AI:")}</span>
                           {msg.role === "ai" && msg.imageUrl ? (
-                            <span className="text-foreground">Applied: {msg.text}</span>
+                            <span className="text-foreground"><FrenchText text={"Applied: "} />{msg.text}</span>
                           ) : msg.role === "ai" && msg.text.startsWith("Error:") ? (
                             <span className="text-destructive">{msg.text}</span>
                           ) : (
@@ -2368,10 +2350,10 @@ const TradeAxonometricWorkspace = () => {
                   {aiTextureUrl && !aiAttachedProduct && (
                     <div className="flex items-center gap-2 px-3 pt-2.5">
                       <div className="flex items-center gap-2 bg-muted/40 rounded-md px-2.5 py-1.5 flex-1 min-w-0">
-                        <img src={aiTextureUrl} alt="Texture swatch" className="w-8 h-8 rounded border border-border object-cover shrink-0" />
+                        <img src={aiTextureUrl} alt={frenchCopy("Texture swatch")} className="w-8 h-8 rounded border border-border object-cover shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <p className="font-display text-[10px] text-foreground truncate">{aiTextureLabel || "Custom Texture Swatch"}</p>
-                          <p className="font-body text-[9px] text-muted-foreground truncate">Describe which wall to apply it to</p>
+                          <p className="font-display text-[10px] text-foreground truncate">{aiTextureLabel || frenchCopy("Custom Texture Swatch")}</p>
+                          <p className="font-body text-[9px] text-muted-foreground truncate"><FrenchText text={"Describe which wall to apply it to"} /></p>
                         </div>
                         <button onClick={() => { setAiTextureUrl(null); setAiTextureLabel(null); }} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
                           <X className="w-3 h-3" />
@@ -2387,7 +2369,7 @@ const TradeAxonometricWorkspace = () => {
                         <img src={aiAttachedProduct.image_url} alt="" className="w-8 h-8 rounded border border-border object-cover shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="font-display text-[10px] text-foreground truncate">{aiAttachedProduct.product_name}</p>
-                          <p className="font-body text-[9px] text-muted-foreground truncate">by {aiAttachedProduct.brand_name}</p>
+                          <p className="font-body text-[9px] text-muted-foreground truncate"><FrenchText text={"by "} />{aiAttachedProduct.brand_name}</p>
                         </div>
                         <button onClick={() => setAiAttachedProduct(null)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
                           <X className="w-3 h-3" />
@@ -2403,7 +2385,7 @@ const TradeAxonometricWorkspace = () => {
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                         <input
                           type="text"
-                          placeholder="Search products…"
+                          placeholder={frenchCopy("Search products…")}
                           value={aiProductSearch}
                           onChange={(e) => setAiProductSearch(e.target.value)}
                           className="w-full pl-7 pr-3 py-1.5 border border-border rounded-md font-body text-[11px] bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20"
@@ -2436,12 +2418,12 @@ const TradeAxonometricWorkspace = () => {
                   {aiTexturePickerOpen && !aiTextureUrl && !aiAttachedProduct && (
                     <div className="px-3 pt-2.5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className="font-display text-[10px] text-foreground">Wallcoverings</p>
+                        <p className="font-display text-[10px] text-foreground"><FrenchText text={"Wallcoverings"} /></p>
                         <button
                           onClick={() => textureInputRef.current?.click()}
                           className="font-body text-[10px] text-muted-foreground hover:text-foreground underline transition-colors"
                         >
-                          {aiTextureUploading ? "Uploading…" : "Upload custom swatch"}
+                          {aiTextureUploading ? frenchCopy("Uploading…") : frenchCopy("Upload custom swatch")}
                         </button>
                       </div>
                       <div className="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto pr-1">
@@ -2454,7 +2436,7 @@ const TradeAxonometricWorkspace = () => {
                               setAiTexturePickerOpen(false);
                             }}
                             className="group relative rounded-md border border-border overflow-hidden hover:ring-1 hover:ring-foreground/30 transition-all aspect-square"
-                            title={`${wp.product_name} by ${wp.brand_name}`}
+                            title={frenchTemplate("__MA_VALUE_0__ by __MA_VALUE_1__", [wp.product_name, wp.brand_name])}
                           >
                             <img src={wp.image_url!} alt={wp.product_name} className="w-full h-full object-cover" />
                             <div className="absolute inset-x-0 bottom-0 bg-background/80 backdrop-blur-sm px-1 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -2511,7 +2493,7 @@ const TradeAxonometricWorkspace = () => {
                           ? "border-foreground bg-foreground text-background"
                           : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                       }`}
-                      title="Attach a product image"
+                      title={frenchCopy("Attach a product image")}
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
                     </button>
@@ -2523,7 +2505,7 @@ const TradeAxonometricWorkspace = () => {
                           ? "border-foreground bg-foreground text-background"
                           : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                       }`}
-                      title="Apply wallpaper / texture to a wall"
+                      title={frenchCopy("Apply wallpaper / texture to a wall")}
                     >
                       {aiTextureUploading ? <DotCircleLoader size="sm" className="w-3.5 h-3.5" /> : <Paintbrush className="w-3.5 h-3.5" />}
                     </button>
@@ -2532,7 +2514,7 @@ const TradeAxonometricWorkspace = () => {
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendAiPrompt(); } }}
-                      placeholder={aiTextureUrl ? '"Apply to the back wall" or "the wall behind the sofa"' : aiAttachedProduct ? '"Replace the sofa with this product"' : '"Change the sofa to dark blue velvet"'}
+                      placeholder={aiTextureUrl ? frenchCopy("\"Apply to the back wall\" or \"the wall behind the sofa\"") : aiAttachedProduct ? frenchCopy("\"Replace the sofa with this product\"") : frenchCopy("\"Change the sofa to dark blue velvet\"")}
                       disabled={aiSending}
                       className="flex-1 border border-border rounded-md px-3 py-2 font-body text-xs bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-foreground/20 disabled:opacity-50"
                     />
@@ -2550,13 +2532,13 @@ const TradeAxonometricWorkspace = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="shrink-0 w-10 h-10 rounded border border-border overflow-hidden hover:ring-1 hover:ring-foreground transition-all"
-                      title="View original 3D image"
+                      title={frenchCopy("View original 3D image")}
                     >
                       <img src={result.sourceProduct.image_url} alt="" className="w-full h-full object-cover" />
                     </a>
                     <div className="flex-1 min-w-0">
                       <p className="font-display text-xs text-foreground truncate">{result.sourceProduct.product_name}</p>
-                      <p className="font-body text-[10px] text-muted-foreground truncate">by {result.sourceProduct.brand_name}</p>
+                      <p className="font-body text-[10px] text-muted-foreground truncate"><FrenchText text={"by "} />{result.sourceProduct.brand_name}</p>
                     </div>
                     <a
                       href={result.sourceProduct.image_url}
@@ -2564,21 +2546,19 @@ const TradeAxonometricWorkspace = () => {
                       rel="noopener noreferrer"
                       className="shrink-0 flex items-center gap-1 font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      <Link2 className="w-3 h-3" />View 3D
-                    </a>
+                      <Link2 className="w-3 h-3" /><FrenchText text={"View 3D"} /></a>
                   </div>
                 )}
 
                 {/* Filter Controls */}
                 <div className="border border-border rounded-lg p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-sm text-foreground">Adjust Filters</h2>
+                    <h2 className="font-display text-sm text-foreground"><FrenchText text={"Adjust Filters"} /></h2>
                     <button
                       onClick={resetFilters}
                       className="font-body text-[10px] text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      Reset
-                    </button>
+                      <FrenchText text={"Reset"} /></button>
                   </div>
 
                   {[
@@ -2606,8 +2586,7 @@ const TradeAxonometricWorkspace = () => {
                 {/* Actions */}
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={downloadImage}>
-                    <Download className="w-3.5 h-3.5 mr-1.5" />Download
-                  </Button>
+                    <Download className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Download"} /></Button>
                   <MultiViewTurntable sourceImageUrl={result?.storedUrl || result?.imageUrl} initialZone={restoredProposalDraft?.roomZone ?? null} pieces={restoredProposalDraft?.products ?? lockedProposalProducts ?? []} shellUrl={restoredProposalDraft?.shellUrl ?? null} lockedRoomUrl={restoredProposalDraft?.eyeLevelResult ?? null} masterFilters={filtersForUrl(restoredProposalDraft?.eyeLevelResult ?? null)} shellFilters={filtersForUrl(restoredProposalDraft?.shellUrl ?? null)} />
                   {result && (
                     <Button
@@ -2616,24 +2595,23 @@ const TradeAxonometricWorkspace = () => {
                       onClick={() => {
                         if (lockedLayoutUrl) {
                           setLockedLayoutUrl(null);
-                          toast({ title: "Layout anchor cleared" });
+                          toast({ title: frenchCopy("Layout anchor cleared") });
                         } else {
                           const url = result.storedUrl || result.imageUrl;
                           setLockedLayoutUrl(url);
-                          toast({ title: "Layout locked", description: "This render will anchor all future regenerations." });
+                          toast({ title: frenchCopy("Layout locked"), description: frenchCopy("This render will anchor all future regenerations.") });
                         }
                       }}
                     >
                       <Link2 className="w-3.5 h-3.5 mr-1.5" />
-                      {lockedLayoutUrl ? "Unlock Layout" : "Lock Layout"}
+                      {lockedLayoutUrl ? frenchCopy("Unlock Layout") : frenchCopy("Lock Layout")}
                     </Button>
                   )}
                   {!lockedLayoutUrl && (
                     <label>
                       <Button variant="outline" size="sm" asChild>
                         <span>
-                          <Upload className="w-3.5 h-3.5 mr-1.5" />Import Reference
-                        </span>
+                          <Upload className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Import Reference"} /></span>
                       </Button>
                       <input
                         type="file"
@@ -2645,11 +2623,11 @@ const TradeAxonometricWorkspace = () => {
                           const ext = file.name.split(".").pop() || "png";
                           const path = `axonometric-refs/${crypto.randomUUID()}.${ext}`;
                           const { error } = await supabase.storage.from("gallery").upload(path, file);
-                          if (error) { toast({ title: "Upload failed", description: error.message, variant: "destructive" }); return; }
+                          if (error) { toast({ title: frenchCopy("Upload failed"), description: error.message, variant: "destructive" }); return; }
                           const { data: pub } = supabase.storage.from("gallery").getPublicUrl(path);
                           setLockedLayoutUrl(pub.publicUrl);
                           setLightingStrength(80);
-                          toast({ title: "Reference imported & locked", description: "This image will anchor all future regenerations." });
+                          toast({ title: frenchCopy("Reference imported & locked"), description: frenchCopy("This image will anchor all future regenerations.") });
                           e.target.value = "";
                         }}
                       />
@@ -2657,7 +2635,7 @@ const TradeAxonometricWorkspace = () => {
                   )}
                   {lockedLayoutUrl && (
                     <div className="flex items-center gap-2 w-full mt-1">
-                      <span className="font-body text-[10px] text-muted-foreground whitespace-nowrap">Lighting match</span>
+                      <span className="font-body text-[10px] text-muted-foreground whitespace-nowrap"><FrenchText text={"Lighting match"} /></span>
                       <Slider
                         value={[lightingStrength]}
                         onValueChange={([v]) => setLightingStrength(v)}
@@ -2676,27 +2654,25 @@ const TradeAxonometricWorkspace = () => {
                     disabled={!result}
                   >
                     <Layers className="w-3.5 h-3.5 mr-1.5" />
-                    Proposal Builder
-                    {emptyRoomGenerating && <DotCircleLoader size="sm" className="ml-1.5" />}
+                    <FrenchText text={"Proposal Builder"} />{emptyRoomGenerating && <DotCircleLoader size="sm" className="ml-1.5" />}
                   </Button>
                 </div>
 
                 {/* Save to Gallery */}
                 <div className="border border-border rounded-lg p-5 space-y-3">
                   <h2 className="font-display text-sm text-foreground flex items-center gap-2">
-                    <Save className="w-3.5 h-3.5" />Save to Gallery
-                  </h2>
+                    <Save className="w-3.5 h-3.5" /><FrenchText text={"Save to Gallery"} /></h2>
                   <Input
                     value={galleryTitle}
                     onChange={(e) => setGalleryTitle(e.target.value)}
-                    placeholder="Title (e.g. Marina Bay Living Room)"
+                    placeholder={frenchCopy("Title (e.g. Marina Bay Living Room)")}
                     maxLength={200}
                     className="font-body text-xs"
                   />
                   <Textarea
                     value={galleryDesc}
                     onChange={(e) => setGalleryDesc(e.target.value)}
-                    placeholder="Description (optional)"
+                    placeholder={frenchCopy("Description (optional)")}
                     maxLength={500}
                     rows={2}
                     className="font-body text-xs"
@@ -2711,8 +2687,7 @@ const TradeAxonometricWorkspace = () => {
                         await saveToGallery(false);
                       }}
                     >
-                      <EyeOff className="w-3.5 h-3.5 mr-1.5" />Save Draft
-                    </Button>
+                      <EyeOff className="w-3.5 h-3.5 mr-1.5" /><FrenchText text={"Save Draft"} /></Button>
                     <Button
                       size="sm"
                       className="flex-1"
@@ -2722,12 +2697,11 @@ const TradeAxonometricWorkspace = () => {
                       }}
                     >
                       {savingToGallery ? <DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /> : <Eye className="w-3.5 h-3.5 mr-1.5" />}
-                      Save & Publish
-                    </Button>
+                      <FrenchText text={"Save & Publish"} /></Button>
                   </div>
                   {linkedProposal && isAdmin && (
                     <p className="font-body text-[11px] text-muted-foreground">
-                      Save &amp; Publish attaches this render to Page 2 (Spatial Context) of {linkedProposal.residenceName} ({linkedProposal.tierName}).
+                      <FrenchText text={"Save & Publish attaches this render to Page 2 (Spatial Context) of "} />{linkedProposal.residenceName} ({linkedProposal.tierName}).
                     </p>
                   )}
                 </div>
@@ -2735,23 +2709,21 @@ const TradeAxonometricWorkspace = () => {
                 {/* Save as Reference Style */}
                 <div className="border border-border rounded-lg p-5 space-y-3">
                   <h2 className="font-display text-sm text-foreground flex items-center gap-2">
-                    <Paintbrush className="w-3.5 h-3.5" />Reference Style
-                  </h2>
+                    <Paintbrush className="w-3.5 h-3.5" /><FrenchText text={"Reference Style"} /></h2>
                   <p className="font-body text-xs text-muted-foreground">
-                    Lock in this render as the style target for all future <span className="font-medium text-foreground">{mode.replace(/_/g, " ")}</span> generations.
-                  </p>
+                    <FrenchText text={"Lock in this render as the style target for all future "} /><span className="font-medium text-foreground">{mode.replace(/_/g, " ")}</span> <FrenchText text={" generations."} /></p>
                   {currentRefStyle && (
                     <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30 border border-border">
-                      <img src={currentRefStyle.image_url} alt="Current reference" className="w-10 h-10 rounded object-cover" />
+                      <img src={currentRefStyle.image_url} alt={frenchCopy("Current reference")} className="w-10 h-10 rounded object-cover" />
                       <span className="font-body text-[10px] text-muted-foreground flex-1">
-                        Current reference saved {new Date(currentRefStyle.updated_at).toLocaleDateString()}
+                        <FrenchText text={"Current reference saved "} />{new Date(currentRefStyle.updated_at).toLocaleDateString()}
                       </span>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         disabled={deletingRefStyle}
-                        aria-label="Remove saved reference style"
+                        aria-label={frenchCopy("Remove saved reference style")}
                         className="h-7 px-2 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => { void deleteReferenceStyle(); }}
                       >
@@ -2767,26 +2739,25 @@ const TradeAxonometricWorkspace = () => {
                     onClick={saveAsReferenceStyle}
                   >
                     {savingRefStyle ? <DotCircleLoader size="sm" className="w-3.5 h-3.5 mr-1.5" /> : <Paintbrush className="w-3.5 h-3.5 mr-1.5" />}
-                    {currentRefStyle ? "Update Reference Style" : "Save as Reference Style"}
+                    {currentRefStyle ? frenchCopy("Update Reference Style") : frenchCopy("Save as Reference Style")}
                   </Button>
                 </div>
 
                 {/* Deliver to requester */}
                 {activeRequestId && (
                   <div className="border border-foreground/20 rounded-lg p-5 space-y-3 bg-muted/20">
-                    <h2 className="font-display text-sm text-foreground">Deliver to Requester</h2>
+                    <h2 className="font-display text-sm text-foreground"><FrenchText text={"Deliver to Requester"} /></h2>
                     <Textarea
                       value={adminNotes}
                       onChange={(e) => setAdminNotes(e.target.value)}
-                      placeholder="Add notes for the user (optional)…"
+                      placeholder={frenchCopy("Add notes for the user (optional)…")}
                       maxLength={1000}
                       rows={2}
                       className="font-body text-xs"
                     />
                     <Button onClick={completeRequest} className="w-full" size="sm">
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
-                      Mark Complete & Deliver Result
-                    </Button>
+                      <FrenchText text={"Mark Complete & Deliver Result"} /></Button>
                   </div>
                 )}
 
@@ -2797,20 +2768,19 @@ const TradeAxonometricWorkspace = () => {
             ) : (
               <div className="border border-dashed border-border rounded-lg flex items-center justify-center min-h-[400px]">
                 <p className="font-body text-sm text-muted-foreground">
-                  Generated axonometric view will appear here
-                </p>
+                  <FrenchText text={"Generated axonometric view will appear here"} /></p>
               </div>
             )}
 
             {/* History */}
             {history.length > 0 && (
               <div className="border border-border rounded-lg p-5 space-y-3">
-                <h2 className="font-display text-sm text-foreground">Session Versions</h2>
+                <h2 className="font-display text-sm text-foreground"><FrenchText text={"Session Versions"} /></h2>
                 <div className="grid grid-cols-4 gap-2">
                   {history.map((h, i) => (
                     <div key={sessionImageKey(h)} className="relative">
                     <Button variant="ghost"
-                      aria-label={`Open session version ${i + 1}`}
+                      aria-label={frenchTemplate("Open session version __MA_VALUE_0__", [i + 1])}
                       onClick={() => { setResult(h); setHistoryIndex(i === 0 ? -1 : i); }}
                       className={`h-auto w-full p-0 border rounded overflow-hidden transition-all ${
                         result && sessionImageKey(result) === sessionImageKey(h) ? "border-foreground ring-1 ring-foreground" : "border-border hover:border-foreground/30"
@@ -2822,7 +2792,7 @@ const TradeAxonometricWorkspace = () => {
                         className="w-full aspect-square object-cover"
                       />
                     </Button>
-                    <Button variant="outline" size="icon" className="absolute top-1 right-1 size-7 bg-background" aria-label={`Delete session version ${i + 1}`} title="Delete session version" onClick={() => { setHistory(previous => removeSessionVersion(previous, h)); setHistoryIndex(-1); }}><Trash2 className="size-3.5" /></Button>
+                    <Button variant="outline" size="icon" className="absolute top-1 right-1 size-7 bg-background" aria-label={frenchTemplate("Delete session version __MA_VALUE_0__", [i + 1])} title={frenchCopy("Delete session version")} onClick={() => { setHistory(previous => removeSessionVersion(previous, h)); setHistoryIndex(-1); }}><Trash2 className="size-3.5" /></Button>
                     </div>
                   ))}
                 </div>
@@ -2860,7 +2830,7 @@ const TradeAxonometricWorkspace = () => {
       <Dialog open={showSceneEditor && !!result} onOpenChange={setShowSceneEditor}>
       {result && (
         <DialogContent hideClose aria-describedby={undefined} className="inset-0 left-0 top-0 h-[100dvh] max-w-none translate-x-0 translate-y-0 rounded-none border-0 p-0 sm:rounded-none">
-        <DialogTitle className="sr-only">Scene Editor</DialogTitle>
+        <DialogTitle className="sr-only"><FrenchText text={"Scene Editor"} /></DialogTitle>
         <Suspense fallback={null}>
           <AxonometricSceneEditor
             imageUrl={result.storedUrl || result.imageUrl}
@@ -2897,9 +2867,9 @@ const TradeAxonometricWorkspace = () => {
       <Dialog open={showProposal && !!result && !waitingForLinkedProposal} onOpenChange={setShowProposal}>
         {result && !waitingForLinkedProposal && (
         <DialogContent hideClose aria-describedby={undefined} className="inset-0 left-0 top-0 h-[100dvh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-0 sm:rounded-none">
-          <DialogTitle className="sr-only">Proposal Builder</DialogTitle>
+          <DialogTitle className="sr-only"><FrenchText text={"Proposal Builder"} /></DialogTitle>
           <div className="w-full min-w-0 max-w-7xl mx-auto px-6 py-8">
-            <Suspense fallback={<div className="py-16 text-center font-body text-sm text-muted-foreground">Loading Proposal Builder…</div>}>
+            <Suspense fallback={<div className="py-16 text-center font-body text-sm text-muted-foreground"><FrenchText text={"Loading Proposal Builder…"} /></div>}>
               <ProposalBuilder
                 key={proposalSourceKey}
                 sourceKey={proposalSourceKey}
@@ -2950,7 +2920,7 @@ const TradeAxonometricWorkspace = () => {
                     const items: ViewingRoomChoice[] = products.map(p => ({ id: p.id, product_name: p.product_name, brand_name: p.brand_name, category: null, subcategory: null, image_url: p.image_url, dimensions: p.dimensions ?? null, width_mm: null, depth_mm: null, height_mm: null, glb_url: null, lead_time: null, retail_price: null, retail_price_from: false, finish_options: [], size_options: [], materials: Object.fromEntries((p.selected_finishes ?? []).map(f => [f.axis, { id: f.name, name: f.name, category: f.axis, brand_name: p.brand_name, image_url: f.image_url ?? null, material_type: null, color_family: null }])) }));
                     await downloadViewingRoomProposal({ package: "Selected", currency: exportCurrency.currency, total: 0, items }, selectedProject?.name || "Private Residence", "Maison Affluency", { hero: imageUrl, floorplan: sourceImage, axonometricRenderUrl: imageUrl });
                   }
-                  toast({ title: "Client Proposal PDF downloaded", description: "The selected render appears on Page 2." });
+                  toast({ title: frenchCopy("Client Proposal PDF downloaded"), description: frenchCopy("The selected render appears on Page 2.") });
                 }}
               />
             </Suspense>
@@ -3000,10 +2970,9 @@ const TradeAxonometric = () => {
         <Helmet>
           <title>Admin Only — Maison Affluency</title>
         </Helmet>
-        <h1 className="font-heading text-2xl text-foreground mb-3">Admin Only</h1>
+        <h1 className="font-heading text-2xl text-foreground mb-3"><FrenchText text={"Admin Only"} /></h1>
         <p className="font-body text-sm text-muted-foreground max-w-md">
-          AI Render Studio is restricted to admin users. You are being redirected to your dashboard.
-        </p>
+          <FrenchText text={"AI Render Studio is restricted to admin users. You are being redirected to your dashboard."} /></p>
       </div>
     );
   }

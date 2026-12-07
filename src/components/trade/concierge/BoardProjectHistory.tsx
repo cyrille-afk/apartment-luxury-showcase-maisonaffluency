@@ -1,3 +1,4 @@
+import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { History, FolderInput, FolderMinus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +40,7 @@ const formatDate = (iso: string) => {
 };
 
 export const BoardProjectHistory = ({ boardId }: Props) => {
+  const frenchCopy = useFrenchCopy();
   const [rows, setRows] = useState<ActionRow[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
   const [loading, setLoading] = useState(true);
@@ -87,8 +89,7 @@ export const BoardProjectHistory = ({ boardId }: Props) => {
       <div className="flex items-center gap-2 mb-4">
         <History className="h-4 w-4 text-muted-foreground" />
         <h2 className="font-display text-sm uppercase tracking-wider text-foreground">
-          Project History
-        </h2>
+          <FrenchText text={"Project History"} /></h2>
       </div>
       <ul className="space-y-2">
         {rows.map((r) => {
@@ -112,9 +113,9 @@ export const BoardProjectHistory = ({ boardId }: Props) => {
               <div className="flex-1 min-w-0">
                 <p className="font-body text-sm text-foreground">
                   {skipped ? (
-                    <>Skipped project assignment</>
+                    <><FrenchText text={"Skipped project assignment"} /></>
                   ) : (
-                    <>Assigned to <span className="font-medium">{projectName || "project"}</span></>
+                    <><FrenchText text={"Assigned to "} /><span className="font-medium">{projectName || frenchCopy("project")}</span></>
                   )}
                 </p>
                 <p className="font-body text-xs text-muted-foreground mt-0.5">
@@ -122,7 +123,7 @@ export const BoardProjectHistory = ({ boardId }: Props) => {
                 </p>
                 {!skipped && args.autofilled && Object.keys(args.autofilled).length > 0 && (
                   <p className="font-body text-[11px] text-muted-foreground mt-1">
-                    Auto-filled: {Object.keys(args.autofilled).join(", ")}
+                    <FrenchText text={"Auto-filled: "} />{Object.keys(args.autofilled).join(", ")}
                   </p>
                 )}
               </div>
