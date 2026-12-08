@@ -419,7 +419,7 @@ export default function TradeProjectDetail() {
             <ImageIcon className="h-3 w-3" /> <FrenchText text={" Tearsheets"} /></Link>
           <CopyTearsheetLink
             path={`/trade/tearsheets?project=${project.id}`}
-            label="Copy tearsheet link"
+            label={frenchCopy("Copy tearsheet link")}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:bg-muted/40 px-3 py-1 font-body text-xs text-foreground transition-colors"
           />
         </div>
@@ -697,7 +697,7 @@ function Stat({
       <Icon className="h-4 w-4 text-muted-foreground shrink-0 group-hover:text-foreground transition-colors" />
       <div className="min-w-0 text-left">
         <div className="font-display text-xl text-foreground leading-none">{value}</div>
-        <div className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground mt-1">{label}</div>
+        <div className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground mt-1"><FrenchText text={label} /></div>
       </div>
     </>
   );

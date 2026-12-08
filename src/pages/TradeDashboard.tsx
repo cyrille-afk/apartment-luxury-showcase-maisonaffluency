@@ -335,8 +335,8 @@ const TradeDashboard = () => {
           items.push({
             id: `quote-${q.id}`,
             type: "quote",
-            title: q.client_name || "Untitled Quote",
-            subtitle: `${q.status.charAt(0).toUpperCase() + q.status.slice(1)} · ${q.currency}`,
+            title: q.client_name || frenchCopy("Untitled Quote"),
+            subtitle: `${frenchCopy(q.status.charAt(0).toUpperCase() + q.status.slice(1))} · ${q.currency}`,
             date: q.updated_at,
             link: `/trade/quotes`,
           });
@@ -471,7 +471,7 @@ const TradeDashboard = () => {
           { title: "Resources", to: "/trade/documents", icon: FileDown },
         ].map((action) => (
           <Button key={action.to} asChild variant="outline" className="h-auto min-h-14 min-w-0 justify-start gap-2 px-3 py-3 font-body text-xs whitespace-normal text-left">
-            <Link to={action.to}><action.icon aria-hidden="true" /><span className="min-w-0 flex-1 break-words">{action.title}</span><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+            <Link to={action.to}><action.icon aria-hidden="true" /><span className="min-w-0 flex-1 break-words">{frenchCopy(action.title)}</span><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
           </Button>
         ))}
       </nav>
@@ -498,7 +498,7 @@ const TradeDashboard = () => {
               {getCardImage(card) ? (
                 <img
                   src={getCardImage(card)}
-                  alt={card.title}
+                  alt={frenchCopy(card.title)}
                   loading="lazy"
                   className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] ${getCardPosition(card)}`}
                 />
@@ -530,8 +530,8 @@ const TradeDashboard = () => {
             </div>
             <div className={`min-w-0 border-t border-border ${index === 0 ? "mt-3 min-h-[92px] pt-4" : "pt-2 sm:mt-3 sm:min-h-[92px] sm:pt-4"} md:min-h-[104px]`}>
               <p className="trade-micro-label text-muted-foreground mb-1">0{index + 1} <FrenchText text={" — Collection"} /></p>
-              <h3 className="font-display text-lg md:text-xl text-foreground mb-1">{card.title}</h3>
-              <p className="trade-card-description font-body text-xs leading-relaxed">{card.description}</p>
+              <h3 className="font-display text-lg md:text-xl text-foreground mb-1">{frenchCopy(card.title)}</h3>
+              <p className="trade-card-description font-body text-xs leading-relaxed">{frenchCopy(card.description)}</p>
             </div>
           </Link>
         ))}

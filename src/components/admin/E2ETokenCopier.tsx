@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Copy, Check, KeyRound } from "lucide-react";
+import { FrenchText } from "@/components/FrenchText";
 
 /**
  * Super-admin only: copy the current session's access token so it can be
@@ -94,11 +95,9 @@ export function E2ETokenCopier() {
           <KeyRound className="h-4 w-4 text-muted-foreground" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-display text-sm text-foreground">E2E Test Token</div>
+          <div className="font-display text-sm text-foreground"><FrenchText text="E2E Test Token" /></div>
           <p className="font-body text-[11px] text-muted-foreground mt-0.5">
-            Copies your current session JWT so you can run the trade concierge
-            end-to-end tests without spelunking DevTools. Auto-refreshes when
-            the token has under 5 minutes left.
+            <FrenchText text="Copies your current session JWT so you can run the trade concierge end-to-end tests without spelunking DevTools. Auto-refreshes when the token has under 5 minutes left." />
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
             <button
@@ -107,7 +106,7 @@ export function E2ETokenCopier() {
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-background text-[11px] font-body text-foreground hover:border-foreground/30 transition-colors disabled:opacity-50"
             >
               {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              {busy ? "Refreshing…" : copied ? "Copied" : "Copy raw token"}
+              <FrenchText text={busy ? "Refreshing…" : copied ? "Copied" : "Copy raw token"} />
             </button>
             <button
               onClick={copyExport}
@@ -115,7 +114,7 @@ export function E2ETokenCopier() {
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-background text-[11px] font-body text-foreground hover:border-foreground/30 transition-colors disabled:opacity-50"
             >
               <Copy className="h-3 w-3" />
-              {busy ? "Refreshing…" : "Copy shell export"}
+              <FrenchText text={busy ? "Refreshing…" : "Copy shell export"} />
             </button>
           </div>
           {lastCopiedAt && (

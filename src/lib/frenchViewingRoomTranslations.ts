@@ -334,7 +334,14 @@ export const FRENCH_VIEWING_ROOM_TEXT: Record<string, string> = {
 /** Localize recorded lead-time values ("16 weeks", "12-16 weeks", "To be confirmed") for French display without modifying stored data. */
 export function translateViewingRoomLeadTime(language: PublicLanguage, value: string | null | undefined): string {
   const text = value?.trim();
-  if (!text) return language === "fr" ? "À confirmer" : "To be confirmed";
+  if (!text) return language === "fr" ? "À confirmer" : language === "zh-CN" ? "待确认" : "To be confirmed";
+  if (language === "zh-CN") {
+    if (/^to be confirmed$/i.test(text)) return "待确认";
+    if (/^in stock$/i.test(text)) return "现货";
+    const span = text.match(/^(\d+(?:\s*[-–]\s*\d+)?)\s*(weeks?|days?|months?)$/i);
+    if (span?.[1] && span[2]) return `${span[1].replace(/\s*[-–]\s*/, "–")} ${/^w/i.test(span[2]) ? "周" : /^d/i.test(span[2]) ? "天" : "个月"}`;
+    return text;
+  }
   if (language !== "fr") return text;
   if (/^to be confirmed$/i.test(text)) return "À confirmer";
   if (/^in stock$/i.test(text)) return "En stock";
@@ -349,7 +356,15 @@ export function translateViewingRoomLeadTime(language: PublicLanguage, value: st
 
 /** Localize residence bedroom qualifiers ("2 Bed", "3 Bed") in French while keeping area measurements unchanged. */
 export function translateViewingRoomSpecs(language: PublicLanguage, specs: string): string {
-  if (language !== "fr" || !specs) return specs;
+  if (!specs) return specs;
+  if (language === "zh-CN") return specs
+    .replace(/\b(\d+)[\s-]*Bed(?:room)?s?\b/gi, "$1 卧室")
+    .replace(/^Penthouse\b/, "顶层公寓")
+    .replace(/\bSample layout\b/gi, "样板户型")
+    .replace(/\bResidence\s+(\d+)\s+reference plan\b/gi, "第 $1 号住宅参考平面图")
+    .replace(/\bsq\.?\s*ft\b/gi, "平方英尺")
+    ;
+  if (language !== "fr") return specs;
   return specs
     .replace(/\b(\d+)\s*Bed(?:room)?s?\b/gi, (_match, count: string) => `${count} chambre${Number(count) > 1 ? "s" : ""}`)
     .replace(/\bSample layout\b/gi, "Plan type")

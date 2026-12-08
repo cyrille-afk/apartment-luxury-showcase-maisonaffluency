@@ -1,4 +1,4 @@
-import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
+import { FrenchText, useFrenchCopy, useFrenchTemplate } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useNavigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +9,9 @@ import { deduplicateInquiryFinish } from "@/lib/inquiryMessage";
 import { useEffect, useState, useMemo } from "react";
 import { Inbox, Mail, Phone, Package, User, Clock, ExternalLink, FileText, X, CheckCircle2, MessageCircle, Send, Trash2, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, type Locale } from "date-fns";
+import { fr, zhCN } from "date-fns/locale";
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { Button } from "@/components/ui/button";
 import { InquiryReplyDialog, type ReplyInquiry } from "@/components/trade/InquiryReplyDialog";
 
@@ -72,9 +74,11 @@ const STAGE_LABELS: Record<string, string> = {
   rejected: "Declined",
 };
 
-const timeAgo = (iso: string | null) => (iso ? formatDistanceToNow(new Date(iso), { addSuffix: true }) : null);
+let inquiryDateLocale: Locale | undefined;
+const timeAgo = (iso: string | null) => (iso ? formatDistanceToNow(new Date(iso), { addSuffix: true, locale: inquiryDateLocale }) : null);
 
-const stageLabel = (status: string) => STAGE_LABELS[status] || status.replace(/_/g, " ");
+let stageCopy: (text: string) => string = (text) => text;
+const stageLabel = (status: string) => stageCopy(STAGE_LABELS[status] || status.replace(/_/g, " "));
 
 const STATUS_STYLES: Record<string, string> = {
   new: "bg-amber-500/10 text-amber-400 border-amber-500/20",
@@ -89,6 +93,10 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default function TradeAdminInquiries() {
   const frenchCopy = useFrenchCopy();
+  const frenchTemplate = useFrenchTemplate();
+  const { language: inquiryLanguage } = usePublicLanguage();
+  inquiryDateLocale = inquiryLanguage === "zh-CN" ? zhCN : inquiryLanguage === "fr" ? fr : undefined;
+  stageCopy = frenchCopy;
   const { user, isAdmin, loading, rolesLoaded } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -269,14 +277,14 @@ export default function TradeAdminInquiries() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
           >
-            {STATUS_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            {STATUS_OPTIONS.map((o) => <option key={o.key} value={o.key}>{frenchCopy(o.label)}</option>)}
           </select>
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
             className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
           >
-            {SOURCE_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            {SOURCE_OPTIONS.map((o) => <option key={o.key} value={o.key}>{frenchCopy(o.label)}</option>)}
           </select>
           <div className="relative min-w-[240px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -334,14 +342,14 @@ export default function TradeAdminInquiries() {
                     </div>
                     <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
                       <Clock className="h-3 w-3" />
-                      {formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}
+                      {timeAgo(r.created_at)}
                       <span>·</span>
-                      <span>{r.source?.replace(/_/g, " ") || "form"}</span>
+                      <span>{frenchCopy(r.source?.replace(/_/g, " ") || "form")}</span>
                     </div>
                     <div className="mt-1 text-[11px]">
                       {r.assigned_admin_id ? (
                         <span className="text-emerald-500"> <FrenchText text={"Handled by"} /> {handlerName(r.assigned_admin_id)}
-                          {r.assigned_at ? ` · picked up ${timeAgo(r.assigned_at)}` : ""}
+                          {r.assigned_at ? frenchTemplate(" · picked up __MA_VALUE_0__", [timeAgo(r.assigned_at)]) : ""}
                         </span>
                       ) : (
                         <span className="text-amber-500"><FrenchText text={"Unassigned — nobody has picked this up"} /></span>
@@ -429,7 +437,7 @@ export default function TradeAdminInquiries() {
                       )}
                     </div>
                     <div className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {formatDistanceToNow(new Date(selected.created_at), { addSuffix: true })} · {selected.source?.replace(/_/g, " ") || "form"}
+                      {timeAgo(selected.created_at)} · {frenchCopy(selected.source?.replace(/_/g, " ") || "form")}
                     </div>
                   </div>
                 </div>
@@ -549,7 +557,7 @@ export default function TradeAdminInquiries() {
                   <div>
                     {selected.assigned_admin_id ? (
                       <span className="text-foreground"> <FrenchText text={"Handled by"} /> <span className="font-medium">{handlerName(selected.assigned_admin_id)}</span>
-                        {selected.assigned_at ? ` · picked up ${timeAgo(selected.assigned_at)}` : ""}
+                        {selected.assigned_at ? frenchTemplate(" · picked up __MA_VALUE_0__", [timeAgo(selected.assigned_at)]) : ""}
                       </span>
                     ) : (
                       <span className="text-amber-500"><FrenchText text={"Unassigned — nobody has picked this up yet"} /></span>

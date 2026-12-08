@@ -203,7 +203,7 @@ export default function TradeAdminDashboard() {
           return (
             <section key={group.label}>
               <h2 className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">
-                {group.label}
+                {frenchCopy(group.label)}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {visibleItems.map((card) => {
@@ -219,7 +219,7 @@ export default function TradeAdminDashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-display text-sm text-foreground">{card.title}</span>
+                          <span className="font-display text-sm text-foreground">{frenchCopy(card.title)}</span>
                           {badge > 0 && (
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground text-[9px] font-medium leading-none">
                               <AlertCircle className="h-2.5 w-2.5" />
@@ -228,7 +228,7 @@ export default function TradeAdminDashboard() {
                           )}
                         </div>
                         <p className="font-body text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
-                          {card.description}
+                          {frenchCopy(card.description)}
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-foreground/60 shrink-0 mt-1 transition-colors" />

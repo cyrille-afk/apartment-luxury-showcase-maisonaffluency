@@ -16,7 +16,7 @@
 - [x] Translate password-reset screens and notifications without changing account or credential behavior; invalid-link UI and all validation/success copy are tested. No password was changed.
 - [x] Add explicit Simplified Chinese display copy to quote and purchase-order PDFs and priced-quote emails; embedded Noto Sans SC subsets render readable glyphs, and names, caller notes, identifiers, currencies, amounts, English defaults and English automatic supplier dispatch stay unchanged. Sixteen focused tests and deployed boot/live HTTP 200 checks pass; no real emails or orders were sent.
 - [x] Extend the French-localized admin and Trade workspace interfaces to Chinese without changing roles, prices or workflows.
-- [ ] Extend Private Viewing Room Chinese coverage to the access, selection, alternatives, confirmation and proposal experiences covered in French.
+- [x] Extend Private Viewing Room Chinese coverage (residence specs, lead times, room admin) and standardize 方案/单品 across Trade, Admin and viewing-room copy; 390/320px checks show no English UI copy or overflow on Trade, Admin dashboard, inquiries, Stage 3, Stripe, Studio admin and the room.
 - [x] Translate all 1,189 populated product-description rows into separate source-hash-checked Chinese projections through the reviewed private-draft workflow; preserve originals, names, prices and access rules.
 - [ ] Run focused tests, build and deployment checks, then verify representative desktop/mobile flows without sending real emails, changing passwords, placing orders or locking live proposals.
 

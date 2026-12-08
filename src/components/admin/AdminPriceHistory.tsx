@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { History, RefreshCw } from "lucide-react";
@@ -40,7 +41,7 @@ export default function AdminPriceHistory() {
   const counts = priceHistoryCounts(searched);
   const rows = searched.filter((row) => matchesPriceHistoryFilter(row.status, statusFilter));
   return <>
-    <Button variant="outline" size="sm" onClick={() => setOpen(true)}><History className="h-4 w-4" />Price history</Button>
+    <Button variant="outline" size="sm" onClick={() => setOpen(true)}><History className="h-4 w-4" /><FrenchText text="Price history" /></Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-5xl max-h-[85vh] overflow-y-auto" data-trade-sensitive>
         <DialogHeader><DialogTitle className="font-display text-xl">Price change history</DialogTitle></DialogHeader>

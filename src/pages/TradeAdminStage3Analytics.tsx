@@ -53,7 +53,7 @@ function Dashboard() {
       <p><FrenchText text={"Captured"} /> {stamp(data.to)} <FrenchText text={"· Not live; reload does not fetch newer activity."} /></p>
     </div>
     <div className="grid sm:grid-cols-3 gap-4">{cards.map(([label, value]) => <div key={label} className="border border-border rounded-md p-5">
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground"><FrenchText text={label} /></p>
       <p className="font-display text-3xl mt-3">{value}</p>
     </div>)}</div>
     {!hasActivity && <div role="status" className="flex items-start gap-3 border-l-2 border-border pl-4">
@@ -68,9 +68,9 @@ function Dashboard() {
         <YAxis allowDecimals={false} />
         <Tooltip />
         <Legend />
-        <Line type="monotone" dataKey="hotspotActivations" name="Hotspot activations" stroke="hsl(var(--foreground))" strokeWidth={2} />
-        <Line type="monotone" dataKey="alternativeSelections" name="Alternative selections" stroke="hsl(var(--gold))" strokeWidth={2} />
-        <Line type="monotone" dataKey="completedSwaps" name="Completed swaps" stroke="hsl(var(--primary))" strokeWidth={2} />
+        <Line type="monotone" dataKey="hotspotActivations" name={frenchCopy("Hotspot activations")} stroke="hsl(var(--foreground))" strokeWidth={2} />
+        <Line type="monotone" dataKey="alternativeSelections" name={frenchCopy("Alternative selections")} stroke="hsl(var(--gold))" strokeWidth={2} />
+        <Line type="monotone" dataKey="completedSwaps" name={frenchCopy("Completed swaps")} stroke="hsl(var(--primary))" strokeWidth={2} />
       </LineChart></ResponsiveContainer></div>
     </section>
     <section className="space-y-4 border-y border-border py-6" aria-labelledby="orders-paid-heading">
@@ -85,7 +85,7 @@ function Dashboard() {
           <XAxis dataKey="label" tick={{ fontSize: 11 }} minTickGap={24} />
           <YAxis allowDecimals={false} />
           <Tooltip />
-          <Bar dataKey="orders" name="Orders paid" fill="hsl(var(--gold))" />
+          <Bar dataKey="orders" name={frenchCopy("Orders paid")} fill="hsl(var(--gold))" />
         </BarChart></ResponsiveContainer></div>
       </>}
     </section>

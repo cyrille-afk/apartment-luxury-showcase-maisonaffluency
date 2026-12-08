@@ -229,7 +229,7 @@ export const localizeTourStep = <T extends { id: string; title: string; body: st
       } as Pick<T, "title" | "body" | "ctaLabel">,
       zh: {
         title: "1. 浏览 Gallery",
-        body: "从这里开始探索实景策展空间。点击照片中的热点即可打开作品，查看规格、trade pricing，并添加到 tearsheet。",
+        body: "从这里开始探索实景策展空间。点击照片中的热点即可打开单品，查看规格、trade pricing，并添加到 tearsheet。",
         ctaLabel: "下一步：Designers",
       } as Pick<T, "title" | "body" | "ctaLabel">,
     },
@@ -246,7 +246,7 @@ export const localizeTourStep = <T extends { id: string; title: string; body: st
       } as Pick<T, "title" | "body" | "ctaLabel">,
       zh: {
         title: "2. 探索 Designers & Ateliers",
-        body: "从 dashboard 打开高亮的 Designers & Ateliers Library 卡片，可按类别、国家或材质筛选 32 个 atelier 的 274 位设计师，并浏览他们的作品。",
+        body: "从 dashboard 打开高亮的 Designers & Ateliers Library 卡片，可按类别、国家或材质筛选 32 个 atelier 的 274 位设计师，并浏览他们的单品。",
         ctaLabel: "下一步：Brief 设置",
       } as Pick<T, "title" | "body" | "ctaLabel">,
     },
@@ -263,7 +263,7 @@ export const localizeTourStep = <T extends { id: string; title: string; body: st
       } as Pick<T, "title" | "body" | "ctaLabel">,
       zh: {
         title: "3. 设置 brief",
-        body: "为客户创建 tearsheet 或 quote。您也可以让 AI Concierge 从 brief 开始 — 它会梳理项目范围并自动建议作品。",
+        body: "为客户创建 tearsheet 或 quote。您也可以让 AI Concierge 从 brief 开始 — 它会梳理项目范围并自动建议单品。",
         ctaLabel: "下一步：Tools",
       } as Pick<T, "title" | "body" | "ctaLabel">,
     },
@@ -280,7 +280,7 @@ export const localizeTourStep = <T extends { id: string; title: string; body: st
       } as Pick<T, "title" | "body" | "ctaLabel">,
       zh: {
         title: "4. 您的规格工具包",
-        body: "从概念到交付所需的一切都在这里：用于客户提案的 Mood Board、可打印规格的 Tearsheet Builder、图纸 Markup & Annotation、FF&E Schedule、Product Comparator、Floor Plan → FF&E 等。请收藏此页 — 您会经常回来使用。",
+        body: "从概念到交付所需的一切都在这里：用于客户方案的 Mood Board、可打印规格的 Tearsheet Builder、图纸 Markup & Annotation、FF&E Schedule、Product Comparator、Floor Plan → FF&E 等。请收藏此页 — 您会经常回来使用。",
         ctaLabel: "完成导览",
       } as Pick<T, "title" | "body" | "ctaLabel">,
     },

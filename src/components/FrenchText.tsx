@@ -16,5 +16,8 @@ export function useFrenchCopy(): (text: string) => string {
 /** Values stay opaque, including names, amounts, identifiers and user-entered text. */
 export function useFrenchTemplate(): (template: string, values: unknown[]) => string {
   const { language, t } = usePublicLanguage();
-  return (template, values) => interpolateFrenchTemplate(language === "fr" || language === "zh-CN" ? t(template) : template, values);
+  // Chinese has no plural suffixes: English "s"/"es" fillers are dropped so labels never show stray Latin endings.
+  return (template, values) => language === "zh-CN" && t(template) !== template
+    ? interpolateFrenchTemplate(t(template), values.map((value) => value === "s" || value === "es" ? "" : value))
+    : interpolateFrenchTemplate(language === "fr" ? t(template) : template, values);
 }

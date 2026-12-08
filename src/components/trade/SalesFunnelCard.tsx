@@ -1,4 +1,5 @@
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { Link } from "@/lib/router-compat";
 import { ArrowRight, TrendingDown } from "lucide-react";
 import { useSalesFunnel } from "@/hooks/useSalesFunnel";
@@ -6,6 +7,7 @@ import { useSalesFunnel } from "@/hooks/useSalesFunnel";
 /** Dashboard summary of everything stalled in the sales funnel. */
 export function SalesFunnelCard() {
   const frenchCopy = useFrenchCopy();
+  const { language } = usePublicLanguage();
   const { data } = useSalesFunnel(90);
   if (!data) return null;
 
@@ -26,7 +28,7 @@ export function SalesFunnelCard() {
             <p className="mt-1 font-body text-sm text-muted-foreground">
               {data.stages
                 .filter((s) => s.entries.length > 0)
-                .map((s) => `${s.entries.length} ${s.title.toLowerCase()}`)
+                .map((s) => `${s.entries.length} ${language === "zh-CN" ? frenchCopy(s.title) : s.title.toLowerCase()}`)
                 .join(" · ")}
             </p>
           </div>

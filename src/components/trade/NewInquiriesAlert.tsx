@@ -37,6 +37,7 @@ export function NewInquiriesAlert() {
   const frenchTemplate = useFrenchTemplate();
   const frenchCopy = useFrenchCopy();
   const { isAdmin } = useAuth();
+  const relativeLabel = (dateStr: string) => { const text = relative(dateStr); const match = text.match(/^(\d+)(m|h|d) ago$/); return match ? frenchTemplate(`__MA_VALUE_0__${match[2]} ago`, [match[1]]) : frenchCopy(text); };
   const [items, setItems] = useState<NewInquiry[]>([]);
 
   const load = async () => {
@@ -74,8 +75,8 @@ export function NewInquiriesAlert() {
   const openCount = items.filter((i) => i.status === "new").length;
   const handlingCount = items.length - openCount;
   const headline = [
-    openCount > 0 ? `${openCount} open` : null,
-    handlingCount > 0 ? `${handlingCount} being handled` : null,
+    openCount > 0 ? frenchTemplate("__MA_VALUE_0__ open", [openCount]) : null,
+    handlingCount > 0 ? frenchTemplate("__MA_VALUE_0__ being handled", [handlingCount]) : null,
   ].filter(Boolean).join(" · ");
 
   return (
@@ -100,9 +101,9 @@ export function NewInquiriesAlert() {
               {" · "}
               {latest.company || latest.email || frenchCopy("Private client")}
               {" · "}
-              {relative(latest.created_at)}
+              {relativeLabel(latest.created_at)}
               {" · "}
-              {STAGE_LABEL[latest.status ?? "new"] ?? frenchCopy("Open")}
+              {frenchCopy(STAGE_LABEL[latest.status ?? "new"] ?? "Open")}
             </p>
           </div>
         </div>
