@@ -20,13 +20,22 @@ describe("Indonesian navigation preference", () => {
     expect(translatePublicText("id", "All Categories")).toBe("Semua Kategori");
   });
 
-  it("imports exactly the 269 changed navigation entries", () => {
-    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(269);
+  it("imports exactly the 580 changed interface entries from both reviewed batches", () => {
+    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(580);
+  });
+
+  it("uses the second batch's checkout, quotation and finish copy", () => {
+    expect(translatePublicText("id", "Back to cart")).toBe("Kembali ke keranjang");
+    expect(translatePublicText("id", "Accepted payment methods")).toBe("Metode pembayaran yang diterima");
+    expect(translatePublicText("id", "Confirm choice")).toBe("Konfirmasi pilihan");
+    expect(translatePublicText("id", "Finish")).toBe("Finishing");
+    expect(translatePublicText("id", "\nMessage: __MA_VALUE_0__")).toBe("\nPesan: __MA_VALUE_0__");
   });
 
   it("preserves source whitespace and opaque dynamic values", () => {
     expect(translatePublicText("id", " Accept")).toBe(" Terima");
     expect(interpolateFrenchTemplate(translatePublicText("id", "All __MA_VALUE_0__"), ["Desainer"])).toBe("Semua Desainer");
+    expect(interpolateFrenchTemplate(translatePublicText("id", "Country: __MA_VALUE_0__"), ["Singapore"])).toBe("Negara: Singapore");
   });
 
   it("leaves untranslated copy, plural-review templates and identities in English", () => {

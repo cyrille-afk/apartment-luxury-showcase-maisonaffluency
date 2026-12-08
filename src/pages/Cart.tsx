@@ -41,6 +41,7 @@ import {
 } from "@/lib/cart";
 
 import { clearSecureBasket } from "@/lib/checkout/secureBasket";
+import { FrenchText } from "@/components/FrenchText";
 export default function Cart() {
   const items = useCart();
   const navigate = useNavigate();
@@ -295,26 +296,24 @@ export default function Cart() {
 
       <div className="pt-[var(--header-h)] pb-24 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
         <div className="flex items-baseline justify-between border-b border-border pb-6 pt-8">
-          <h1 className="font-display font-normal text-[1.6rem] md:text-[2.25rem] tracking-[-0.01em]">Your Cart</h1>
+          <h1 className="font-display font-normal text-[1.6rem] md:text-[2.25rem] tracking-[-0.01em]"><FrenchText text={"Your Cart"} /></h1>
           <Link
             to={continueHref}
             state={{ smoothScroll: false }}
             className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
           >
-            Continue Selection
-          </Link>
+            <FrenchText text={"\n            Continue Selection\n          "} /></Link>
         </div>
 
         {items.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-body text-sm text-muted-foreground">Your cart is empty.</p>
+            <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Your cart is empty."} /></p>
             <Link
               to={hasTradeAccess ? "/trade/designers" : "/designers"}
               state={{ smoothScroll: false }}
               className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-foreground text-background font-body text-[10px] uppercase tracking-[0.22em]"
             >
-              Explore Our Designers
-            </Link>
+              <FrenchText text={"\n              Explore Our Designers\n            "} /></Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-12 lg:gap-16 pt-12">
@@ -378,7 +377,7 @@ export default function Cart() {
                       )}
                       {item.leadTime && (
                         <p className="mt-4 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                          Production lead time: {item.leadTime}
+                          <FrenchText text={"\n                          Production lead time: "} />{item.leadTime}
                         </p>
                       )}
                     </div>
@@ -419,8 +418,7 @@ export default function Cart() {
                           onClick={() => removeFromCart(item.key)}
                           className="font-body text-[9px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
                         >
-                          Remove
-                        </button>
+                          <FrenchText text={"\n                          Remove\n                        "} /></button>
                       </div>
                     </div>
 
@@ -432,12 +430,11 @@ export default function Cart() {
                       </p>
                        {item.quantity > 1 && (
                          <p className="font-body text-[11px] text-muted-foreground mt-1 tabular-nums">
-                           {formatUsd(toDisplay(item.unitPriceCents, item.currency))} each
-                         </p>
+                           {formatUsd(toDisplay(item.unitPriceCents, item.currency))} <FrenchText text={" each\n                         "} /></p>
                        )}
                        {(item.currency || "USD").toUpperCase() !== currency && (
                          <p className="font-body text-[10px] italic text-muted-foreground mt-1 tabular-nums">
-                           Converted from {formatMoney(item.unitPriceCents * item.quantity, item.currency)}
+                           <FrenchText text={"\n                           Converted from "} />{formatMoney(item.unitPriceCents * item.quantity, item.currency)}
                          </p>
                        )}
                     </div>
@@ -448,7 +445,7 @@ export default function Cart() {
 
               {/* Need Help? — concierge channels */}
               <section className="mt-10 border border-border/70 bg-cream px-6 py-10 sm:px-8">
-                <h2 className="font-display text-xl">Need Help?</h2>
+                <h2 className="font-display text-xl"><FrenchText text={"Need Help?"} /></h2>
                 <p className="mt-3 font-body text-sm text-muted-foreground max-w-md leading-relaxed">
                   A private advisor can assist with configuration, lead times, delivery planning and
                   payment arrangements before you confirm your order.
@@ -463,7 +460,7 @@ export default function Cart() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Trade Program</dt>
+                    <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Trade Program"} /></dt>
                     <dd className="mt-2">
                       <a href="mailto:trade@maisonaffluency.com" className="hover:text-[hsl(var(--gold))] transition-colors">
                         trade@maisonaffluency.com
@@ -471,16 +468,14 @@ export default function Cart() {
                     </dd>
                     <dd className="mt-1">
                       <Link to="/trade" className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors">
-                        Discover the Trade Program
-                      </Link>
+                        <FrenchText text={"\n                        Discover the Trade Program\n                      "} /></Link>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Direct Line</dt>
+                    <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Direct Line"} /></dt>
                     <dd className="mt-2">
                       <span className="text-muted-foreground">
-                        Chat with an Advisor on WhatsApp
-                      </span>
+                        <FrenchText text={"\n                        Chat with an Advisor on WhatsApp\n                      "} /></span>
                     </dd>
                     <dd className="mt-1 text-muted-foreground space-y-0.5">
                       <a
@@ -502,8 +497,7 @@ export default function Cart() {
                     </dd>
                     <dd className="mt-2">
                       <Link to="/contact" className="text-muted-foreground hover:text-foreground transition-colors">
-                        Request a call back
-                      </Link>
+                        <FrenchText text={"\n                        Request a call back\n                      "} /></Link>
                     </dd>
                     <dd className="mt-1">
                       <a href="mailto:hello@maisonaffluency.com" className="text-muted-foreground hover:text-foreground transition-colors">
@@ -519,7 +513,7 @@ export default function Cart() {
             <aside className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] h-fit">
               <div className="border border-border/70 px-7 py-8">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-display text-xl">Order Summary</h2>
+                  <h2 className="font-display text-xl"><FrenchText text={"Order Summary"} /></h2>
                   <AccountPricingBadge />
                 </div>
 
@@ -539,7 +533,7 @@ export default function Cart() {
                   <div>
                     <div className="flex items-start justify-between gap-4">
                       <dt className="min-w-0 text-muted-foreground">
-                        <span className="block">Front Door Premium Delivery</span>
+                        <span className="block"><FrenchText text={"Front Door Premium Delivery"} /></span>
                         {freightEstimate.cents > 0 && freightEstimate.zoneLabel && (
                           <span className="mt-1.5 inline-block border border-border/70 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                             {freightEstimate.zoneLabel}
@@ -552,8 +546,7 @@ export default function Cart() {
                         </dd>
                       ) : (
                         <dd className="shrink-0 text-right text-muted-foreground whitespace-nowrap">
-                          To be Quoted by Advisor
-                        </dd>
+                          <FrenchText text={"\n                          To be Quoted by Advisor\n                        "} /></dd>
                       )}
                     </div>
                     <CrossBorderFreightBreakdown
@@ -567,8 +560,7 @@ export default function Cart() {
                     )}
                     {showEuropeanLogisticsNotice && (
                       <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 italic">
-                        Note: For European fulfillments, this shipping fee serves as an initial transit deposit. Our Paris logistics team manually reviews every order within 24 hours to secure the optimal white-glove courier route and transit pricing for your specific pieces.
-                      </p>
+                        <FrenchText text={"\n                        Note: For European fulfillments, this shipping fee serves as an initial transit deposit. Our Paris logistics team manually reviews every order within 24 hours to secure the optimal white-glove courier route and transit pricing for your specific pieces.\n                      "} /></p>
                     )}
                   </div>
 
@@ -576,13 +568,13 @@ export default function Cart() {
                   <div className="border-t border-border pt-4">
                     <div className="flex items-baseline justify-between gap-6">
                       <dt className="font-medium uppercase text-[11px] tracking-[0.2em]">
-                        Estimated Total ({currency})
+                        <FrenchText text={"\n                        Estimated Total ("} />{currency})
                       </dt>
                       <dd className="tabular-nums font-medium text-base whitespace-nowrap">{formatUsd(estimatedTotal)}</dd>
                     </div>
                     {sgdEquivalent !== null && (
                       <p className="mt-1.5 font-body text-xs text-muted-foreground tabular-nums">
-                        (Approx. SGD ${sgdEquivalent.toLocaleString("en-US")})
+                        <FrenchText text={"\n                        (Approx. SGD $"} />{sgdEquivalent.toLocaleString("en-US")})
                       </p>
                     )}
                     <CrossBorderTaxNotice invoice={crossBorder} />
@@ -590,8 +582,7 @@ export default function Cart() {
                     {/* All fine print consolidated into one quiet disclosure. */}
                     <details className="group mt-3 border-t border-border/60 pt-3">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground transition-colors">
-                        View Shipping &amp; Import Tax Details
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
+                        <FrenchText text={"\n                        View Shipping &amp; Import Tax Details\n                        "} /><ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
                       </summary>
                       <div className="mt-3 space-y-2 font-body text-[10px] leading-relaxed text-muted-foreground">
                         {freightEstimate.cents > 0 && <p className="italic">{ESTIMATED_SHIPPING_NOTE}</p>}
@@ -600,15 +591,15 @@ export default function Cart() {
                           <p>{getCustomsRegion(destination.iso)!.notice}</p>
                         ) : (
                           <p>
-                            Final settlement will be in {currency}. Local import duties and GST are not
+                            <FrenchText text={"\n                            Final settlement will be in "} />{currency}. Local import duties and GST are not
                             included — they will be assessed separately upon customs entry
-                            {destination.iso === "SG" ? " to Singapore" : " at destination"}.
+                            {destination.iso === "SG" ? <FrenchText text={" to Singapore"} /> : <FrenchText text={" at destination"} />}.
                           </p>
                         )}
 
                         {freightEstimate.cents > 0 && (
                           <p>
-                            Payable now · {formatUsd(total)}. Estimated freight ·{" "}
+                            <FrenchText text={"\n                            Payable now · "} />{formatUsd(total)}<FrenchText text={". Estimated freight ·"} />{" "}
                             {formatUsd(freightEstimate.cents)} — invoiced separately once confirmed by
                             your advisor.
                           </p>
@@ -627,7 +618,7 @@ export default function Cart() {
                     disabled={pending !== null}
                     className="w-full rounded-none h-12 bg-foreground text-background hover:bg-foreground/90 font-body text-[11px] uppercase tracking-[0.22em]"
                   >
-                    {pending === "card" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Proceed to Checkout"}
+                    {pending === "card" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FrenchText text={"Proceed to Checkout"} />}
                   </Button>
 
                   <Button
@@ -639,12 +630,11 @@ export default function Cart() {
                     {pending === "bank_transfer" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      "Pay via Bank Wire Transfer"
+                      <FrenchText text={"Pay via Bank Wire Transfer"} />
                     )}
                   </Button>
                   <p className="pt-1 text-center font-body text-[10px] tracking-widest text-zinc-400">
-                    Preferred for Trade &amp; Corporate Accounts
-                  </p>
+                    <FrenchText text={"\n                    Preferred for Trade &amp; Corporate Accounts\n                  "} /></p>
 
                 </div>
 

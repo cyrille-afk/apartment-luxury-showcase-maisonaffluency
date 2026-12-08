@@ -1,17 +1,27 @@
 /**
- * Indonesian display copy from the reviewed navigation batch.
+ * Indonesian display copy from the reviewed navigation and second localization batches.
  * English source text remains the stable application and routing identity.
  * Untranslated copy, plural-review templates and Admin remain English.
  */
 export const PUBLIC_TEXT_ID: Record<string, string> = {
+  "\n[Opted in for newsletter]": "\n[Berlangganan buletin]", // s_46f3cd70b54787a1
+  "\nMessage: __MA_VALUE_0__": "\nPesan: __MA_VALUE_0__", // s_2dc52ada69281d49
+  " (goods + delivery)": " (barang + pengiriman)", // s_655aa4f061409be1
+  " (goods)": " (barang)", // s_eeab502dac6e1972
   " Accept": " Terima", // s_b50104341b2bd4a0
   " Add": " Tambah", // s_0d40dd7fcf79596c
   " Application": " Pengajuan", // s_57d005c3b71920ce
+  " at destination": " di tujuan", // s_100bf0503b73dab5
+  " by __MA_VALUE_0__": " karya __MA_VALUE_0__", // s_4127a9a38232a4af
   " Create New Project Workflow": " Buat Alur Kerja Proyek Baru", // s_61a7e8c744ab1938
+  " critical": " kritis", // s_1424d63b6186be96
   " Folders & Drafts": " Folder & Draf", // s_4c03363baba7b920
+  " from mobile": " dari perangkat seluler", // s_e3998b6a88a46be6
   " Items Staged in Session": " Item yang Disiapkan dalam Sesi Ini", // s_1d09280d1dcacf16
   " Loading": " Memuat", // s_25f42be8a6d13348
+  " locked · never changed": " terkunci · tidak pernah diubah", // s_4a10418500992c29
   " New folder": " Folder baru", // s_51ada2a20f81ae2f
+  " ok": " oke", // s_42f2bb5b721096b0
   " Quote": " Penawaran Harga", // s_4b24c14ae0eb288f
   " Reject": " Tolak", // s_90cdcff9db628982
   " Remove": " Hapus", // s_caa0ce78a3bcae90
@@ -19,184 +29,412 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   " Sample": " Sampel", // s_301ae1c0be6e7418
   " Spec sheet": " Lembar spesifikasi", // s_f58ad111140ad80f
   " Stage to Project": " Siapkan untuk Proyek", // s_f32fd6c01f3f12e0
-  " critical": " kritis", // s_1424d63b6186be96
-  " from mobile": " dari perangkat seluler", // s_e3998b6a88a46be6
-  " locked · never changed": " terkunci · tidak pernah diubah", // s_4a10418500992c29
-  " ok": " oke", // s_42f2bb5b721096b0
+  " to Singapore": " ke Singapura", // s_81d3afeb6138a3fa
   " warning": " peringatan", // s_17b50e771ea99874
+  "__MA_VALUE_0__ — Selection": "__MA_VALUE_0__ — Pilihan", // s_afd1c9d2e9e9a760
+  "__MA_VALUE_0__ + __MA_VALUE_1__ more": "__MA_VALUE_0__ + __MA_VALUE_1__ lainnya", // s_b094d812cd68d1b5
+  "__MA_VALUE_0__ Finish": "Finishing __MA_VALUE_0__", // s_fe18b3d557b9c4c6
+  "— invoiced separately once confirmed by your advisor.": "— ditagihkan secara terpisah setelah dikonfirmasi oleh penasihat Anda.", // s_a2bad3a2b6e7417e
+  "— Select country —": "— Pilih negara —", // s_b664d41288a876c6
+  ", invoiced to you by the carrier before delivery. Not part of the order total below.": ", ditagihkan kepada Anda oleh pihak pengiriman sebelum barang diantar. Biaya ini berada di luar total pesanan di bawah.", // s_6f51a84a4bd64cb7
+  ". Check your inbox and spam folder for the confirmation link before signing in. If you already registered, sign in or reset your password instead.": ". Periksa kotak masuk dan folder spam untuk menemukan tautan konfirmasi sebelum masuk. Jika sudah mendaftar, silakan masuk atau setel ulang kata sandi.", // s_51cecffc7aa2fd71
+  ". Estimated border charges are excluded from the order total and payable to the carrier or customs authority.": ". Perkiraan biaya di perbatasan berada di luar total pesanan dan dibayarkan kepada pihak pengiriman atau otoritas bea cukai.", // s_99fa6d9357f26fb1
+  ". Estimated freight ·": ". Perkiraan biaya pengiriman ·", // s_cbdadceb29310096
+  ". Local import duties and GST are not included — they will be assessed separately upon customs entry": ". Bea masuk dan GST setempat belum termasuk — keduanya dikenakan secara terpisah saat barang diproses oleh bea cukai", // s_59acc372e4c88afd
+  ". Most corporate cards decline a single charge of this size. Bank transfer is the usual route — your dedicated": ". Sebagian besar kartu perusahaan akan menolak satu transaksi sebesar ini. Pembayaran biasanya dilakukan melalui transfer bank —", // s_290bf3a4558ac553
+  ". The import and customs charges shown are prepaid by Maison Affluency.": ". Bea masuk dan biaya kepabeanan yang tercantum dibayar di muka oleh Maison Affluency.", // s_7a16efad476bbf78
+  ". Trade access requires a separate application.": ". Akses profesional memerlukan pengajuan terpisah.", // s_181b4ab8eeb99a3b
+  ". We prepay these at the border and invoice them separately — not part of the order total below.": ". Kami membayar biaya ini di muka saat pemrosesan di bea cukai dan menagihnya secara terpisah — di luar total pesanan di bawah.", // s_6d86948615bdb662
+  "(Approx. SGD $": "(Perkiraan SGD $", // s_d73822486cd41b36
+  "(Equivalent to Approx.": "(Setara dengan sekitar", // s_4db03f700d453456
+  "[ dismiss ]": "[ tutup ]", // s_3c09a0e7d9feff9e
+  "[ review ]": "[ tinjau ]", // s_8f2605c35ffd4ff5
+  "0% — B2B zero-rated": "0% — tarif nol B2B", // s_4ab72cb798c65903
+  "0% — reverse charge": "0% — mekanisme pemungutan terbalik", // s_69c2dcd99d481c85
+  "0% — zero-rated": "0% — tarif nol", // s_1181911e5ae0fca1
+  "1% 10 / Net 30": "Diskon 1% dalam 10 hari / jatuh tempo 30 hari", // s_5b143e0f7d962a6b
+  "256-bit Encrypted": "Enkripsi 256-bit", // s_8d41b33851a6b67b
+  "30% deposit": "Uang muka 30%", // s_f8d28f80bafd2b3e
+  "50% deposit": "Uang muka 50%", // s_dd87f48629a7d29f
+  "A private advisor can assist with configuration, lead times, delivery planning and payment arrangements before you confirm your order.": "Penasihat pribadi dapat membantu Anda menentukan konfigurasi, memperkirakan waktu tunggu, merencanakan pengiriman, dan mengatur pembayaran sebelum Anda mengonfirmasi pesanan.", // s_4b647bc05d3d33db
+  "A private advisor will contact you shortly to arrange delivery.": "Penasihat pribadi akan segera menghubungi Anda untuk mengatur pengiriman.", // s_f1a2fb2d5bab98b9
+  "About Us": "Tentang Kami", // s_5d8c71abc527284c
+  "Accept all": "Terima semua", // s_f55ee86234087579
+  "Accepted payment methods": "Metode pembayaran yang diterima", // s_577dfc209b4182f9
+  "Account": "Akun", // s_7e1b0d5641f2640c
+  "account details are issued instantly on the transfer tab, and funds clear same day on local rails. You may also place a deposit by card and settle the balance by transfer.": "rincian rekening khusus Anda langsung tersedia di tab transfer, dan dana diterima pada hari yang sama melalui jaringan pembayaran domestik. Anda juga dapat membayar uang muka dengan kartu dan melunasi sisanya melalui transfer.", // s_f8ed860d6a6f37fe
+  "Account menu": "Menu akun", // s_7fb5995bca43a6a3
+  "Account Number": "Nomor Rekening", // s_a4783e73a66eeba7
+  "Account registration": "Pendaftaran akun", // s_02ade6630a8bc4f9
+  "Acquisition KPI Ledger": "Buku Catatan KPI Akuisisi", // s_c040cc6d73533b31
+  "Active project workspaces": "Ruang kerja proyek aktif", // s_1f6c7042483f11dd
+  "Add": "Tambah", // s_9fd728c66c9a256b
+  "Add confirmed shipping quote": "Tambahkan penawaran pengiriman yang telah dikonfirmasi", // s_2f493d394e3dbac4
+  "Add to folder": "Tambahkan ke folder", // s_32fb2c7bebee679a
+  "Add to wishlist": "Tambahkan ke daftar keinginan", // s_a56ea8c0278dc7fa
+  "Added to folder": "Ditambahkan ke folder", // s_c0b422d0fac2285b
+  "Admin Dashboard": "Dasbor Admin", // s_66d1605446f447dc
+  "Affluency Trade Program Sign-In": "Masuk ke Program Profesional Affluency", // s_c0b1c097ed94af70
   "AI & Co-Pilot": "AI & Kopilot", // s_d0abee7e4274282c
   "AI Extension Sync": "Sinkronisasi Ekstensi AI", // s_61fff8360d834586
   "AI Insights": "Wawasan dari AI", // s_52657c5f6909f02b
   "AI Render Studio": "Studio Render AI", // s_fa0f984b678a5689
-  "About Us": "Tentang Kami", // s_5d8c71abc527284c
-  "Accept all": "Terima semua", // s_f55ee86234087579
-  "Account": "Akun", // s_7e1b0d5641f2640c
-  "Account menu": "Menu akun", // s_7fb5995bca43a6a3
-  "Acquisition KPI Ledger": "Buku Catatan KPI Akuisisi", // s_c040cc6d73533b31
-  "Active project workspaces": "Ruang kerja proyek aktif", // s_1f6c7042483f11dd
-  "Add": "Tambah", // s_9fd728c66c9a256b
-  "Add to folder": "Tambahkan ke folder", // s_32fb2c7bebee679a
-  "Added to folder": "Ditambahkan ke folder", // s_c0b422d0fac2285b
-  "Admin Dashboard": "Dasbor Admin", // s_66d1605446f447dc
-  "Affluency Trade Program Sign-In": "Masuk ke Program Profesional Affluency", // s_c0b1c097ed94af70
   "Alert Email Deliverability": "Keterkiriman Email Peringatan", // s_8b63ac90d2d9cd4f
   "Alert:": "Peringatan:", // s_220cccc5ace9f0d2
-  "All Categories": "Semua Kategori", // s_fe3b58f14752cb5d
-  "All Rugs": "Semua Karpet", // s_3303e86ad1387a14
   "All __MA_VALUE_0__": "Semua __MA_VALUE_0__", // s_0c03b6df1c15bd1c
+  "All Categories": "Semua Kategori", // s_fe3b58f14752cb5d
   "All rights reserved.": "Hak cipta dilindungi undang-undang.", // s_21f29224bb655170
+  "All Rugs": "Semua Karpet", // s_3303e86ad1387a14
+  "Already have an account?": "Sudah punya akun?", // s_e77fea936d3e0118
+  "Anything to add regarding your request?": "Apakah ada yang ingin Anda tambahkan terkait permintaan ini?", // s_56d7b53bc5211e05
+  "applies only to verified trade accounts, on the trade portal. Prices here are retail.": "hanya berlaku untuk akun profesional terverifikasi di portal profesional. Harga di sini adalah harga ritel.", // s_2021601796b7f1e1
+  "applies only when you select it above; it changes the payment method, not the amount.": "hanya berlaku jika Anda memilihnya di atas. Pilihan ini mengubah metode pembayaran, sementara jumlah yang harus dibayar tetap sama.", // s_d3096e2cdd48bea1
   "Apply ": "Ajukan ", // s_d0b4b04a552ca49f
+  "apply for trade access": "ajukan akses profesional", // s_80cb5a1610fc9be5
+  "Apply for trade access": "Ajukan akses profesional", // s_e7750a4a1674c81f
+  "Approved UK corporate buyers may submit a purchase order for review. Production is released only after identity, credit and final payment terms are approved.": "Pembeli korporat di Britania Raya yang telah disetujui dapat mengajukan pesanan pembelian untuk ditinjau. Produksi dimulai setelah identitas, kredit, dan ketentuan pembayaran akhir disetujui.", // s_95348b552e04d347
   "Are you a designer or architect?": "Apakah Anda seorang desainer atau arsitek?", // s_785d5b156e41ef34
+  "Are you an architect or an interior designer?": "Apakah Anda seorang arsitek atau desainer interior?", // s_35ca8d38d6ce9c80
+  "Are you an architect or interior designer?": "Apakah Anda seorang arsitek atau desainer interior?", // s_7ffb03b3b64d5bf2
   "Armchairs": "Kursi Berlengan", // s_b8daa0ce7f8e1420
+  "As a design professional, you may also": "Sebagai profesional desain, Anda juga dapat", // s_683ef1b9de3797db
+  "assessed by the destination country and billed at import. Not included above.": "ditetapkan oleh negara tujuan dan ditagihkan saat impor. Biaya ini berada di luar jumlah di atas.", // s_00ccd09a7a680a71
+  "Back to cart": "Kembali ke keranjang", // s_3f1098bd0f498a60
+  "Bank Address": "Alamat Bank", // s_d236155a96804d7c
+  "Bank wire — contact & delivery": "Transfer bank — kontak & pengiriman", // s_6583b4e0a2d4f70f
+  "Bank wire transfer": "Transfer bank", // s_ef6e61e0b037e514
+  "Bank Wire Transfer": "Transfer Bank", // s_eb30dd7ee54ae2ae
   "Bar Stools": "Kursi Bar", // s_69f8219f96c66a3d
+  "base": "dasar", // s_cae662172fd450bb
+  "Base": "Dasar", // s_7b47361aad19bb48
+  "based on current rates)": "berdasarkan kurs saat ini)", // s_6347132c15f5d900
   "Bathroom Lights": "Lampu Kamar Mandi", // s_9616a3e1d432ab58
+  "Because this item value exceeds the S$400 threshold upon SGD conversion, Singapore Import GST (9%) must be settled via the courier during border customs clearance rather than collected at checkout.": "Karena nilai barang ini setelah dikonversi ke SGD melebihi ambang batas S$400, GST impor Singapura (9%) harus dibayarkan melalui kurir saat proses kepabeanan. GST tersebut tidak dipungut saat pembayaran pesanan.", // s_4c7a8e6b25147c2b
+  "bedroom": "kamar tidur", // s_a05e6feb79c85416
   "Bedroom": "Kamar Tidur", // s_8534c527c8ce3047
   "Bedroom Seating": "Tempat Duduk untuk Kamar Tidur", // s_a2c68fc1b4bd4982
   "Bedrooms": "Kamar Tidur", // s_2477f3143d34c34e
   "Beds": "Tempat Tidur", // s_2e2a3cd1a00809d3
   "Bedside Tables": "Meja Samping Tempat Tidur", // s_57df719efce402f5
+  "Beneficiary Bank": "Bank Penerima", // s_97bec1784bdbb086
+  "Beneficiary Name": "Nama Penerima", // s_ad66346bed51cf23
   "Book an Appointment": "Buat Janji Temu", // s_87bcacbf55a7cdd4
+  "business": "perusahaan", // s_11d40417959631d3
+  "Business": "Perusahaan", // s_76f68a75f01ed76f
+  "Buyer": "Pembeli", // s_a2a54d668c45a20d
+  "Buyer type": "Jenis pembeli", // s_18185749d0c139cf
+  "by card ·": "dengan kartu ·", // s_3d2ac6c141b79991
   "By Rooms": "Berdasarkan Ruangan", // s_1258406e9cf39e97
   "By using this site you agree to our": "Dengan menggunakan situs ini, Anda menyetujui", // s_7dcdd3cd3b49836e
   "Calming bedroom with layered natural materials": "Kamar tidur bernuansa tenang dengan perpaduan material alami", // s_68bb567634ec7594
+  "Cancel": "Batal", // s_19766ed6ccb2f4a3
   "Cancel new project": "Batalkan proyek baru", // s_9dcc3d93bdcfe36e
+  "Card above your limit? Settle by bank transfer or pay a deposit above — or text a private concierge advisor": "Jumlahnya melebihi limit kartu Anda? Bayar lewat transfer bank, pilih uang muka di atas, atau kirim pesan kepada penasihat concierge pribadi.", // s_3604d4d35a09d529
   "Cart": "Keranjang", // s_6d2d59aed44f1efa
+  "Cash in advance / staged payments": "Pembayaran di muka / pembayaran bertahap", // s_4e6deac1ca40ea8a
   "Categories": "Kategori", // s_b8b1d894c6837252
   "Ceiling Lights": "Lampu Plafon", // s_8f814d7b491dce2b
   "Chairs": "Kursi", // s_09e99d8899cd6b72
+  "Chat with an Advisor on WhatsApp": "Hubungi Penasihat melalui WhatsApp", // s_3885fa17f0932925
+  "Check your email": "Periksa email Anda", // s_7732287944e204a9
+  "Checkout cancelled — your cart is still here.": "Proses pembayaran dibatalkan — isi keranjang Anda masih tersimpan.", // s_9cac890b6153f218
   "Choose language. Current language __MA_VALUE_0__": "Pilih bahasa. Bahasa saat ini: __MA_VALUE_0__", // s_91648b4c91589ff6
+  "City": "Kota", // s_fc33f73246f48295
+  "City: __MA_VALUE_0__": "Kota: __MA_VALUE_0__", // s_47d9e7d92dcaf374
   "Clear All": "Hapus Semua", // s_ddceb7adfdb8816e
   "Client Acquisitions": "Akuisisi Klien", // s_4edbe924c0085d0a
   "Client Editorial Presentation": "Presentasi Editorial untuk Klien", // s_fa7c6cef78037af1
   "Clients": "Klien", // s_65a7256542c30138
+  "Close": "Tutup", // s_7d9eb7acb13e2462
   "Close contact view and go back": "Tutup tampilan kontak dan kembali", // s_c20ffc824ba63584
   "Close navigation menu": "Tutup menu navigasi", // s_208ff89db7763204
+  "COL — Customer's Own Leather": "COL — Kulit yang Disediakan Pelanggan", // s_5a036ef209108fa8
   "Collapse": "Ciutkan", // s_be6eb1fc3b05bf9d
   "Collectible Design": "Desain Koleksi", // s_15e4e8c94c31d7e3
+  "COM — Customer's Own Fabric": "COM — Kain yang Disediakan Pelanggan", // s_63d21ae0d7e6b1e2
+  "COM — Customer's Own Material": "COM — Material yang Disediakan Pelanggan", // s_6fa4c6c15fcab1ee
+  "Companies House / registration number": "Companies House / nomor registrasi", // s_badb4b5b7f8bc1ba
+  "Complete Trade application": "Lengkapi pengajuan Program Profesional", // s_e764e98a8d0120f5
+  "Confirm choice": "Konfirmasi pilihan", // s_5e91a895952d1769
+  "Confirm shipping quote": "Konfirmasi penawaran pengiriman", // s_09dcea794edd2a67
+  "Confirmed advisor quote": "Penawaran penasihat yang telah dikonfirmasi", // s_778d5c974440b2e3
+  "Connecting...": "Menghubungkan...", // s_5f04ae9ed6a865bb
   "Connection to the studio database is interrupted. Showing your last known menu; retrying automatically.": "Koneksi ke basis data studio terputus. Menu terakhir yang tersedia sedang ditampilkan. Koneksi akan dicoba kembali secara otomatis.", // s_37e0e7856d95362c
+  "Consent Required": "Persetujuan Diperlukan", // s_1e81a6fa6508d1fe
   "Contact": "Kontak", // s_2b5c3d26721ae9c3
+  "Contact & delivery": "Kontak & pengiriman", // s_033da2d8d0667faa
   "Contact Us": "Hubungi Kami", // s_98b67063cf8e584d
+  "Continue browsing": "Lanjutkan menjelajah", // s_029d859be28e96dc
+  "Continue Selection": "Lanjutkan Memilih", // s_e7fa4135e4d4949d
+  "Continue with Google": "Lanjutkan dengan Google", // s_cce937e891444a74
+  "Converted from": "Dikonversi dari", // s_ef065598aa59df6c
   "Cookie Settings": "Pengaturan Cookie", // s_37fa1b0404bad20b
+  "Copy __MA_VALUE_0__": "Salin __MA_VALUE_0__", // s_e63837fc881521e5
   "Core Navigation & Tools": "Navigasi Utama & Alat", // s_6abbe088b10ff278
+  "Corporate approval route": "Proses persetujuan untuk perusahaan", // s_143b77bb2d9bddea
   "Could not create the project.": "Proyek tidak dapat dibuat.", // s_b930bf3f882a7543
   "Could not prepare the quote.": "Penawaran harga tidak dapat disiapkan.", // s_807e7b4b0a803449
   "Could not stage this piece.": "Karya ini tidak dapat disiapkan untuk proyek.", // s_188f7a3230ed5d41
   "Couldn't enable alerts": "Peringatan tidak dapat diaktifkan", // s_67a3318ce7b7ca4f
+  "Country": "Negara", // s_701d021d08c54579
+  "Country: __MA_VALUE_0__": "Negara: __MA_VALUE_0__", // s_31375b851c5474f9
   "Create": "Buat", // s_4759498ac2a719c6
+  "Create a customer account": "Buat akun pelanggan", // s_60d84e03da6587f4
+  "Create Account with Email": "Buat Akun dengan Email", // s_877185da7d445d63
+  "Create an Account": "Buat Akun", // s_3bf6dd41dca584d1
+  "Create password *": "Buat kata sandi *", // s_59e53b7824417074
   "Created \"__MA_VALUE_0__\"": "\"__MA_VALUE_0__\" telah dibuat", // s_bef6574625601122
+  "Creating...": "Membuat...", // s_def70944c9bb9c3b
   "Critical": "Kritis", // s_427dd2969bd140be
-  "Curated Pairings": "Padu Padan Pilihan Kurator", // s_8dd254a1ce1c1b59
   "Curated alternatives": "Alternatif pilihan kurator", // s_9adb91f28b444704
   "Curated décor objects and wall art": "Objek dekoratif dan karya seni dinding pilihan kurator", // s_1a2fa279e59560e7
+  "Curated Pairings": "Padu Padan Pilihan Kurator", // s_8dd254a1ce1c1b59
   "Curating Team": "Tim Kurator", // s_3c4ab6ddb2c0c7fa
+  "Customs clearance": "Pengurusan bea cukai", // s_36f20c2e3525cc98
+  "Customs clearance (DDP)": "Pengurusan bea cukai (DDP)", // s_07afad7c1c9f49b2
   "Dashboard": "Dasbor", // s_67b696468610b879
   "Daybeds & Benches": "Dipan & Bangku Panjang", // s_76bb3a3f317f7995
+  "decor": "dekorasi", // s_bf35db7460022b02
   "Decor": "Dekorasi", // s_c49bdf91cf23d446
+  "Décor": "Dekorasi", // s_250ba02ab57d9d8a
+  "Decrease quantity": "Kurangi jumlah", // s_6c15c542ce67f0a9
+  "Delivered Duty Paid to": "Pengiriman dengan Bea Masuk Dibayar ke", // s_a28c1e82bc90066e
+  "Delivered Duty Unpaid to": "Pengiriman dengan Bea Masuk Belum Dibayar ke", // s_0d283064125cca48
+  "Delivery &amp; installation": "Pengiriman &amp; pemasangan", // s_947382e7cb4253e1
+  "Delivery &amp; payment options": "Pilihan pengiriman &amp; pembayaran", // s_e9625790c8c3b4db
+  "Delivery address": "Alamat pengiriman", // s_eb4c6f5640860965
+  "Delivery terms": "Ketentuan pengiriman", // s_96f53ce285fcf6da
+  "Delivery Terms": "Ketentuan Pengiriman", // s_4962c9826de5cf4d
+  "Delivery, installation & insurance": "Pengiriman, pemasangan & asuransi", // s_9dfbae0268636bde
+  "Designer: __MA_VALUE_0__": "Desainer: __MA_VALUE_0__", // s_15385976a46ad803
   "Designers": "Desainer", // s_98dd4483a254d238
   "Designers & Ateliers": "Desainer & Atelier", // s_aa1b5869f3b43abd
   "Desks": "Meja Kerja", // s_51b73796fd0025e6
+  "Destination": "Tujuan", // s_293d404a500f5f9a
+  "Digital Wallet": "Dompet Digital", // s_0bd51bd976df162a
+  "dining": "ruang makan", // s_6e35523474433a85
   "Dining": "Ruang Makan", // s_f9c9ea03b360ef91
   "Dining Rooms": "Ruang Makan", // s_5244bc43c5247822
   "Dining Seating": "Tempat Duduk untuk Ruang Makan", // s_cc49a6088d4a90be
   "Dining Tables": "Meja Makan", // s_3ca53bd0cd8997f7
+  "Direct Line": "Telepon Langsung", // s_d81614b651cb3ba8
   "Directory Activity": "Aktivitas Direktori", // s_b0c516563efc9c65
   "Discover Curation": "Jelajahi Pilihan Kurator", // s_79b3f1cd61f8f2f3
   "Discover the curation: __MA_VALUE_0__; highlight curated alternatives": "Jelajahi kurasi: __MA_VALUE_0__; sorot alternatif pilihan kurator", // s_569c336dfe10cc51
+  "Discover the Trade Program": "Kenali Program Profesional", // s_5fc9dec7ea8d99fd
   "Dismiss realignment": "Tutup penyesuaian", // s_55429093ba7ca4f3
   "Dismiss validation log": "Tutup catatan validasi", // s_674a1c6a926e1763
-  "Décor": "Dekorasi", // s_250ba02ab57d9d8a
+  "Duties & import tax at the border": "Bea masuk & pajak impor di perbatasan", // s_cc7a2eb7be2a1af9
+  "Duties, import taxes & VAT": "Bea masuk, pajak impor & PPN", // s_9f2cf14ca606cb24
+  "each": "per unit", // s_bec1687971e36be5
+  "Email address": "Alamat email", // s_f2488fd4ef4adbc6
+  "Email address *": "Alamat email *", // s_ff58a4be26e46790
   "Enable": "Aktifkan", // s_5342e09f2729fbc6
   "English": "Bahasa Inggris", // s_ba118bf7fc9c1aed
+  "Enter the shipping amount from your advisor quote.": "Masukkan biaya pengiriman yang tercantum dalam penawaran penasihat Anda.", // s_6c6e24c95f9d5962
+  "Enter the shipping quote reference issued by your advisor.": "Masukkan referensi penawaran pengiriman yang diberikan oleh penasihat Anda.", // s_d3d1ce0894b2f90e
+  "Enter your business VAT / GST registration number so it appears on your invoice.": "Masukkan nomor registrasi VAT / GST perusahaan Anda agar tercantum pada faktur.", // s_11c0a67d9c5f8710
+  "Error": "Kesalahan", // s_54a0e8c17ebb21a1
   "Est. 2017": "Berdiri sejak 2017", // s_e831d31be51c5c06
+  "Estimated": "Perkiraan", // s_b774599a9cd1f9a7
+  "Estimated import duties &amp;": "Perkiraan bea masuk &amp;", // s_d02615b8ff2b1926
+  "Estimated Total (": "Perkiraan Total (", // s_ade7ee50146dfa87
   "Event Queue": "Antrean Peristiwa", // s_95dde124a70ef356
+  "Exchange rate held for this order —": "Kurs dikunci untuk pesanan ini —", // s_a10ff3dc98d2aeb6
   "Expand": "Perluas", // s_07548c2c6511d4d1
+  "Explore Our Designers": "Jelajahi Desainer Kami", // s_0ad06dcd961060cd
   "Explore the __MA_VALUE_0__ curation": "Jelajahi pilihan kurator __MA_VALUE_0__", // s_fd2412c9a4296615
+  "fabric": "kain", // s_ad2a542c84c7060f
   "Favorites": "Favorit", // s_7a1f2a83aca9a081
   "Filter by Category": "Filter berdasarkan Kategori", // s_b0d9a0fd0c4964b6
+  "Final settlement will be in": "Pelunasan akan dilakukan dalam", // s_c89d8d1e956ab1fe
+  "finish": "finishing", // s_42af43e3616eba4a
+  "Finish": "Finishing", // s_a6c7a84baa6750fc
+  "First Name": "Nama Depan", // s_96ce6e6193a04726
   "Flagged from mobile": "Ditandai dari perangkat seluler", // s_c27c6fffb29de8ce
   "Floor Lights": "Lampu Lantai", // s_fd579c83068863d9
   "Folder name": "Nama folder", // s_14d34edf50ef6c87
   "Folders & Drafts": "Folder & Draf", // s_8b3301760e1ebf14
   "For collectors & design professionals.": "Untuk kolektor & profesional desain.", // s_0a948f9f20889e43
+  "for exclusive pricing.": "untuk mendapatkan harga khusus.", // s_343a8835847cbda8
+  "frame": "rangka", // s_9dff50df08c63581
+  "Front Door Delivery": "Pengiriman ke Pintu Depan", // s_2348276489ac5de6
+  "Front Door Premium Delivery": "Pengiriman Premium ke Pintu Depan", // s_6dbf7ef79ab6a649
   "Full Catalogue": "Katalog Lengkap", // s_6d232fdf32af2e3b
+  "Full fabric library coming soon. In the meantime, your atelier can be upholstered in COM (Customer's Own Fabric) — please request samples or pricing through your Maison Affluency concierge.": "Katalog kain lengkap akan segera tersedia. Sementara itu, atelier dapat menggunakan COM (kain yang Anda sediakan sendiri) untuk pelapis. Hubungi concierge Maison Affluency Anda untuk meminta sampel atau informasi harga.", // s_e6247dd8650136e2
+  "Full fabric library coming soon. Please request samples through your Maison Affluency concierge.": "Katalog kain lengkap akan segera tersedia. Silakan minta sampel melalui concierge Maison Affluency Anda.", // s_e6473063eae75f9c
+  "Full name": "Nama lengkap", // s_f13a64ba2fea87ef
   "Gallery": "Galeri", // s_352cfc749e55222e
+  "Go to sign in": "Buka halaman masuk", // s_27a0d553bf2983ca
   "Go to Studio": "Buka Studio", // s_f6df11c2ce3dccf0
+  "Google sign-in": "Masuk dengan Google", // s_a64b17b25d9d527d
+  "Handled at Border Customs": "Ditangani Saat Proses Kepabeanan", // s_c2938ab2d9aaa39c
   "Hide approved": "Sembunyikan yang disetujui", // s_8a1926b3fd6e40fe
+  "Hide password": "Sembunyikan kata sandi", // s_a60a56c584b3b05b
+  "Hide Summary": "Sembunyikan Ringkasan", // s_99720764ea97786d
   "Home": "Beranda", // s_3a78695388b38b5c
+  "I agree to allow Maison Affluency to store and process data for the purpose of this quote.": "Saya mengizinkan Maison Affluency untuk menyimpan dan memproses data saya guna menyiapkan penawaran harga ini.", // s_06a22b8a49f21e4e
+  "I confirm that this purchase has received internal budget approval and that I am authorised to submit this PO for the company named above.": "Saya mengonfirmasi bahwa pembelian ini telah mendapat persetujuan anggaran internal dan bahwa saya berwenang mengajukan PO ini atas nama perusahaan tersebut.", // s_a69dc06e3fbc2777
+  "If you usually use Google, choose Continue with Google; your Google password is not your Maison Affluency password.": "Jika Anda biasa menggunakan Google, pilih Lanjutkan dengan Google. Kata sandi Google Anda berbeda dari kata sandi akun Maison Affluency.", // s_8fed66a14fdaa7ba
+  "Import duties &amp;": "Bea masuk &amp;", // s_0e1e399d461d759e
+  "Import duty": "Bea masuk", // s_669f89cc4030ae77
+  "Import VAT": "PPN impor", // s_eb2a74322d2de34b
   "Inbound Applications": "Pengajuan Masuk", // s_35656a90a0686dd5
+  "Includes": "Termasuk", // s_df498282bede20a9
+  "Includes estimated freight deposit — final freight confirmed by your advisor.": "Termasuk perkiraan uang muka pengiriman — biaya pengiriman akhir akan dikonfirmasi oleh penasihat Anda.", // s_6fb0c5cb84ee41f4
+  "Increase quantity": "Tambah jumlah", // s_6248346eae8d0df7
+  "Instructions within one business hour": "Instruksi dalam satu jam kerja", // s_556e807c949e9dcb
+  "Intermediary BIC": "BIC Bank Perantara", // s_c30412340477777f
+  "International wire · SWIFT": "Transfer internasional · SWIFT", // s_9d323e057f310f06
   "Intimate dining setting with collectible furniture": "Ruang makan bernuansa akrab dengan furnitur koleksi", // s_84bea07683914dc2
+  "Invoiced separately": "Ditagihkan secara terpisah", // s_315e86b8cde53a76
+  "is invoiced with transfer instructions and due before despatch.": "ditagihkan beserta instruksi transfer dan harus dibayar sebelum barang dikirim.", // s_597e2bb42482aebb
+  "items": "item", // s_5f3c4f8580d392e4
   "Join": "Bergabung", // s_fd30fe681b4b2d9e
   "Join The Affluency Trade Program": "Bergabung dengan Program Profesional Affluency", // s_56159112485965bd
   "Journal": "Jurnal", // s_43b7c75d56f02a88
+  "Last Name": "Nama Belakang", // s_f55563b386a39dc3
+  "Lead time ·": "Waktu tunggu ·", // s_835f02213f07a777
   "Lead-time & availability alerts": "Peringatan waktu tunggu & ketersediaan", // s_7197b8315375994d
   "Lead-time alerts enabled on this device": "Peringatan waktu tunggu telah diaktifkan di perangkat ini", // s_80adfe56e82a2338
+  "Legal company name": "Nama resmi perusahaan", // s_b171ce621952c0ba
   "Let’s finish your studio identity here before exploring your workspace.": "Lengkapi profil studio Anda di sini sebelum menjelajahi ruang kerja.", // s_89fc48cc5bfcf2b6
   "Leverage our global designers network and sourcing capabilities to elevate your portfolio of projects": "Manfaatkan jaringan desainer global dan layanan pengadaan kami untuk memperkuat portofolio proyek Anda", // s_6ecc87a8bca9cf0b
+  "lighting": "pencahayaan", // s_72059e4ae63a5e1f
   "Lighting": "Pencahayaan", // s_07607d609f9a3592
+  "Live rates unavailable — using baseline rate of 1.35 USD→SGD": "Kurs terkini tidak tersedia — menggunakan kurs acuan 1.35 USD→SGD", // s_090a9853693854d7
+  "living": "ruang keluarga", // s_a93fcdf7dbae1c2f
   "Living Rooms": "Ruang Keluarga", // s_8d7a74218341ad8b
   "Loading studio…": "Memuat studio…", // s_7f19e217613cd480
   "Loading the collection": "Memuat koleksi", // s_1f3f229deea7b323
   "Loading the collection…": "Memuat koleksi…", // s_c9dfb7ed4697158f
   "Locked Layout Gallery": "Galeri Tata Letak Terkunci", // s_7c85f97d2b0ca97a
+  "Log in": "Masuk", // s_c189840cf7e2d6f6
   "Log In": "Masuk", // s_2ded4a3ee653ffdd
   "Mark reviewed": "Tandai sudah ditinjau", // s_f73cf2143127e953
+  "min remaining.": "menit tersisa.", // s_2c61da18ae01147c
+  "Missing Information": "Informasi Belum Lengkap", // s_d0f98531266d0582
   "Mobile App Workspace": "Ruang Kerja Aplikasi Seluler", // s_886b9b987061306d
+  "My account": "Akun saya", // s_b53181a4d853c390
   "My Account": "Akun Saya", // s_ad0187add790ff17
   "My Dashboard": "Dasbor Saya", // s_3bd5bfb4c14ac10e
   "My Favorites": "Favorit Saya", // s_fc70843f779d86a3
   "My Favorites & Folders": "Favorit & Folder Saya", // s_eb8a95ceab33a9c1
   "My Quotes": "Penawaran Harga Saya", // s_cc8de57f26832e18
   "My Selection": "Pilihan Saya", // s_8e124dbf53139049
-  "My account": "Akun saya", // s_b53181a4d853c390
   "Navigation Menu": "Menu Navigasi", // s_ac362dfcb0907152
+  "Need Help?": "Perlu Bantuan?", // s_5c799f5aa8a75879
+  "Net 30 days": "Jatuh tempo 30 hari", // s_3fc7d6aaa59b3098
+  "Net 60 days — verified enterprise only": "Jatuh tempo 60 hari — khusus perusahaan terverifikasi", // s_fd49ff8223b3a52f
   "New In": "Koleksi Terbaru", // s_449cd739e5654a50
   "New project name": "Nama proyek baru", // s_4a82ef7ea3be7140
+  "New Zealand": "Selandia Baru", // s_2898e16d4e4ee2ae
+  "No": "Tidak", // s_1ea442a134b2a184
   "No active projects yet.": "Belum ada proyek aktif.", // s_5e31937b320cd333
   "No folders yet": "Belum ada folder", // s_8a66376ee6fc6abf
+  "No image for this finish": "Gambar untuk finishing ini belum tersedia", // s_5c890ef2f06e4a39
   "No issues flagged.": "Tidak ada masalah yang ditandai.", // s_630a174a86e9efac
   "No pieces found.": "Tidak ada karya yang ditemukan.", // s_a37ba46438d67fe2
+  "Not collected now": "Tidak dipungut saat ini", // s_58a30c7a5f9eba93
+  "Not Needed": "Tidak Diperlukan", // s_661b447d259cd059
+  "Note: For European fulfillments, this shipping fee serves as an initial transit deposit. Our Paris logistics team manually reviews every order within 24 hours to secure optimal white-glove courier routing.": "Catatan: Untuk pesanan yang dipenuhi di Eropa, biaya pengiriman ini merupakan uang muka. Tim logistik kami di Paris meninjau setiap pesanan secara manual dalam waktu 24 jam untuk menentukan rute terbaik bagi kurir dengan layanan pengantaran khusus.", // s_ca979454b73b7b02
+  "Note: For European fulfillments, this shipping fee serves as an initial transit deposit. Our Paris logistics team manually reviews every order within 24 hours to secure the optimal white-glove courier route and transit pricing for your specific pieces.": "Catatan: Untuk pesanan yang dipenuhi di Eropa, biaya pengiriman ini merupakan uang muka pengiriman. Tim logistik kami di Paris meninjau setiap pesanan secara manual dalam waktu 24 jam untuk menentukan rute, kurir dengan layanan pengantaran khusus, dan biaya pengiriman yang paling sesuai untuk karya yang Anda pesan.", // s_c9587b9a88067f15
   "Nothing new from mobile. Items you save from the PWA appear here.": "Belum ada item baru dari perangkat seluler. Item yang Anda simpan dari aplikasi web (PWA) akan muncul di sini.", // s_df4410fd0dac85e0
   "Nothing to re-align.": "Tidak ada yang perlu disesuaikan kembali.", // s_f00d5a82c60068b4
   "Notifications are blocked in your browser settings": "Notifikasi diblokir di pengaturan peramban Anda", // s_c1046676aac67ac7
+  "now. The balance of": "sekarang. Sisa pembayaran sebesar", // s_e3238c1a9a8a23c3
   "Object:": "Objek:", // s_599fda4972261292
+  "office": "kantor", // s_5cc3f82838ba7260
   "Office": "Kantor", // s_9e380d9991e6b742
   "Office Seating": "Tempat Duduk untuk Kantor", // s_699c0c9b78c2017a
   "On": "Aktif", // s_130011756125313c
   "Open navigation menu": "Buka menu navigasi", // s_ef373a9f3656aeda
   "Open project folders": "Buka folder proyek", // s_657a450160fd5e06
+  "Opening secure Stripe session": "Membuka sesi Stripe yang aman", // s_0c779bc4c68932c0
+  "Order Summary": "Ringkasan Pesanan", // s_46bb669f4bac5d0a
+  "Order Total": "Total Pesanan", // s_03cae7f5eab62799
   "Ottomans & Stools": "Ottoman & Bangku", // s_3aa8d2b121b7aeb8
   "Our Gallery": "Galeri Kami", // s_0d0679e1f891a8da
+  "Our team will get back to you within a day": "Tim kami akan menghubungi Anda dalam satu hari", // s_ce35cbf3a7d0ec9f
+  "Our team will get back to you within a day.": "Tim kami akan menghubungi Anda dalam satu hari.", // s_6448871486476baf
   "Outdoor Lights": "Lampu Luar Ruangan", // s_a63c9963437583de
   "Overview": "Ringkasan", // s_d4b1ea5708dd5329
-  "PROJECTS & INTERVENTIONS": "PROYEK & INTERVENSI", // s_87bee85552838e82
+  "Password": "Kata sandi", // s_e7cf3ef4f17c3999
+  "Password: at least 8 characters, mixing letters, numbers and a symbol. Common or previously leaked passwords are rejected.": "Kata sandi harus memuat minimal 8 karakter, dengan kombinasi huruf, angka, dan simbol. Kata sandi yang umum atau pernah bocor akan ditolak.", // s_51dbd0190108ee10
+  "Pay in full": "Bayar lunas", // s_f57df75b169d223a
+  "Pay via Bank Wire Transfer": "Bayar melalui Transfer Bank", // s_71ac5226d36223a3
+  "Pay with your digital wallet": "Bayar dengan dompet digital Anda", // s_f14938761a86a251
+  "Payable now ·": "Dibayar sekarang ·", // s_e9035e9ea990b511
+  "Payment could not be completed.": "Pembayaran tidak dapat diselesaikan.", // s_f677abd706c78b2e
+  "Payment method": "Metode pembayaran", // s_b948ac04b854394f
   "Payment Settings": "Pengaturan Pembayaran", // s_751c06837c827cbb
+  "PayNow session loading — this takes a few seconds": "Memuat sesi PayNow — proses ini memerlukan beberapa detik", // s_87daec85a2e2583f
+  "pending": "tertunda", // s_62a2fed3d6e08c44
+  "Phone": "Telepon", // s_63dceb8800b2dd4a
+  "Phone Number": "Nomor Telepon", // s_72dba9aeed897e53
+  "pick": "pilihan", // s_8ce33c6c86e991f7
+  "piece": "karya", // s_34235a2c502e3919
+  "pieces": "karya", // s_b6aa423de4f79355
   "Pieces you saved on the move, with their technical documentation ready to download.": "Karya yang Anda simpan dari perangkat seluler, beserta dokumentasi teknis yang siap diunduh.", // s_e77aae4d293a8511
+  "Please add your name and email.": "Tambahkan nama dan alamat email Anda.", // s_31f65b333d5dc743
+  "Please agree to the data processing terms.": "Silakan setujui ketentuan pemrosesan data.", // s_7da18c95c3fe3988
+  "Please complete the bot check before submitting.": "Selesaikan verifikasi bahwa Anda bukan bot sebelum mengirim.", // s_ebcf16a529af8df3
+  "Please fill in all required fields.": "Isi semua kolom wajib.", // s_d1641a4df419e4ac
+  "Please note: The 9% Singapore Import GST applies to both the value of the imported merchandise and the international freight charges, to be billed collectively by your customs broker upon border declaration.": "Perhatian: GST impor Singapura sebesar 9% berlaku atas nilai barang impor dan biaya pengiriman internasional. Kedua komponen tersebut akan ditagihkan sekaligus oleh broker kepabeanan Anda saat pengajuan pemberitahuan pabean.", // s_cf9e02789fbeebca
+  "Please specify dimensions & finish required if non standard.": "Jika Anda menginginkan opsi di luar standar, cantumkan ukuran & finishing yang diinginkan.", // s_0674b4e7d2b12b57
+  "Preferred for Trade &amp; Corporate Accounts": "Diutamakan untuk Akun Profesional &amp; Perusahaan", // s_da69eeec3726efa3
+  "prepaid customs handling (DDP). Choose DDU to remove it and clear the goods yourself.": "pengurusan bea cukai dibayar di muka (DDP). Pilih DDU untuk menghapus biaya ini dan mengurus kepabeanan sendiri.", // s_40a2653a8f942eca
+  "Preparing card fields": "Menyiapkan kolom data kartu", // s_825fa4c9a3c47fbb
+  "Preparing PayNow QR": "Menyiapkan kode QR PayNow", // s_59ef056d45d0fb85
   "Price List Audit": "Audit Daftar Harga", // s_12bb93a3f9c04fec
   "Privacy Policy": "Kebijakan Privasi", // s_506ff394621596dd
   "Private Collector Access": "Akses Kolektor Perorangan", // s_ea12b187916e1c10
+  "Private Consumer": "Konsumen Perorangan", // s_2bcf26f36f4f41b8
+  "Proceed to Checkout": "Lanjutkan ke Pembayaran", // s_c286e02d142e34f1
   "Procurement Ledger": "Buku Catatan Pengadaan", // s_a00a8b7f0e4c1140
   "Product collections": "Koleksi produk", // s_fdd7508bd9864127
-  "Project Studio": "Studio Proyek", // s_481a26f2473c4eb7
+  "Product: __MA_VALUE_0__": "Produk: __MA_VALUE_0__", // s_d1ac8a6056a5b3f2
+  "Production lead time:": "Waktu produksi:", // s_2faa423645d840a4
   "Project name": "Nama proyek", // s_25498193b898195d
+  "Project Studio": "Studio Proyek", // s_481a26f2473c4eb7
   "Projects": "Proyek", // s_04e2a9728af75840
   "Projects & Interventions": "Proyek & Intervensi", // s_ce17e10885a89f71
+  "PROJECTS & INTERVENTIONS": "PROYEK & INTERVENSI", // s_87bee85552838e82
   "Projects & Interventions → Projects": "Proyek & Intervensi → Proyek", // s_1c99ef3d31c4712a
+  "Purchase Order": "Pesanan Pembelian", // s_fde8baa4a8e290d7
+  "Purchase order submitted for review": "Pesanan pembelian telah diajukan untuk ditinjau", // s_7154830c4a83d62d
   "Push updates paused on this device": "Notifikasi push dijeda di perangkat ini", // s_ddef58eb81f1e5b0
-  "QUOTES & PROFORMAS": "PENAWARAN HARGA & PROFORMA", // s_a8e6aceb1cd63001
+  "Qty": "Jumlah", // s_a9be9c3e9ab66e18
+  "Quote Request Sent": "Permintaan Penawaran Harga Terkirim", // s_acb71946ea65ee09
   "Quote Requests": "Permintaan Penawaran Harga", // s_4c9413a269d2d53c
+  "quoted separately by your advisor once the destination is confirmed. Charged here only after you add the confirmed quote above.": "ditawarkan secara terpisah oleh penasihat Anda setelah tujuan dikonfirmasi. Biaya akan ditagihkan di sini setelah Anda menambahkan penawaran yang disetujui di atas.", // s_2c05c04d49303da6
   "Quotes & Procurement": "Penawaran Harga & Pengadaan", // s_73783696d56690e6
   "Quotes & Proformas": "Penawaran Harga & Proforma", // s_2fd507589c1a9317
+  "QUOTES & PROFORMAS": "PENAWARAN HARGA & PROFORMA", // s_a8e6aceb1cd63001
+  "Rate": "Kurs", // s_45b63ffd01af7b9c
+  "Rates updated live via https://er-api.com": "Kurs diperbarui secara langsung melalui https://er-api.com", // s_e54c22b9b3e6caf2
   "Re-aligner considering alternatives…": "Sedang mempertimbangkan alternatif…", // s_82e81c50e47da7ad
   "Realignment": "Penyesuaian Ulang", // s_7c1fa04b8b5fff93
   "Reconnecting…": "Menghubungkan kembali…", // s_27b80374e1151af6
   "Refined dining room with collectible furniture and sculptural lighting": "Ruang makan elegan dengan furnitur koleksi dan pencahayaan bernuansa skulptural", // s_b91e40877a91a0d1
+  "Refresh rate": "Perbarui kurs", // s_1c04ebff46516bb4
+  "Register": "Daftar", // s_bb7234ec12451361
+  "Remove": "Hapus", // s_c3812fc4acb861d5
   "Reorder __MA_VALUE_0__": "Susun ulang __MA_VALUE_0__", // s_78eef8efa6e1cd73
+  "Request a call back": "Minta kami menelepon kembali", // s_d07e2f998562e6c2
+  "Request a Quote": "Minta Penawaran Harga", // s_27a97907f0f3f594
+  "Request A Quote Or Customisation": "Minta Penawaran Harga atau Penyesuaian", // s_3e0b2d6778d7304c
   "Request Affluency Trade Services": "Ajukan Layanan Profesional Affluency", // s_ed13c54f23d23d40
   "Request Services": "Ajukan Layanan", // s_54cc8c84a3eaacd6
+  "Requested payment terms": "Ketentuan pembayaran yang diminta", // s_03d95a117134b49b
+  "Requested terms are not automatic. Net 30/60 requires credit approval; Maison Affluency may require cash in advance, staged payments or a deposit before production.": "Ketentuan yang diminta perlu disetujui terlebih dahulu. Jatuh tempo 30/60 hari memerlukan persetujuan kredit. Maison Affluency dapat meminta pembayaran di muka, pembayaran bertahap, atau uang muka sebelum produksi.", // s_01fbef20008d1012
   "Resources": "Sumber Daya", // s_e89b30aa1dc30a6a
   "Review Quote Proforma": "Tinjau Penawaran Harga Proforma", // s_8ae6c3e314c673e3
+  "rug": "karpet", // s_9fdaa7ee3f13a29e
+  "Rug Finish": "Finishing Karpet", // s_796cc2cc2777ac58
   "Rugs": "Karpet", // s_ae81260e01e651f1
   "Sales Funnel": "Corong Penjualan", // s_eeff6a4ebc610412
+  "Scan with any Singapore banking app": "Pindai dengan aplikasi perbankan Singapura", // s_dfe0a6421f13c9e1
   "Scroll to __MA_VALUE_0__: __MA_VALUE_1__": "Gulir ke __MA_VALUE_0__: __MA_VALUE_1__", // s_afa20780cc2d778d
   "Sculptural furniture in an architectural living room": "Furnitur skulptural di ruang keluarga berdesain arsitektural", // s_ddbb070d5b3d4096
   "Search": "Cari", // s_49c266baaaa70981
@@ -204,73 +442,146 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Search trade products": "Cari produk untuk kalangan profesional", // s_226c949294b94f2b
   "Seating": "Tempat Duduk", // s_ca5a7994fff9e365
   "Section headers & project folders": "Judul bagian & folder proyek", // s_857239b618370a01
+  "Secure card form loading — this takes a few seconds": "Memuat formulir kartu yang aman — proses ini memerlukan beberapa detik", // s_545aa791e88d6555
+  "Secure Card Payment": "Pembayaran Kartu Aman", // s_82a1e640c24204ad
+  "Secure Checkout": "Pembayaran Aman", // s_2f53b21e7434bb3e
+  "Secure Checkout — Maison Affluency": "Pembayaran Aman — Maison Affluency", // s_cb06220595043f1a
+  "Select __MA_VALUE_0__": "Pilih __MA_VALUE_0__", // s_ccba94d1c6e8bfe7
   "Select a project to prepare its draft quote": "Pilih proyek untuk menyiapkan draf penawaran harga", // s_f7336c6fe7f5f8b7
   "Select active workspace workflow:": "Pilih alur kerja ruang kerja yang aktif:", // s_74db5dcec8da79be
+  "Select fabric & leather": "Pilih kain & kulit", // s_02940ec78babf888
+  "Select the finish of the cover": "Pilih finishing pelapis", // s_9c6f545ed0a0a01b
+  "Select the Finish of the Cover": "Pilih Finishing Pelapis", // s_039a6751ea442424
+  "Select the wood finish of the frame": "Pilih finishing kayu untuk rangka", // s_34c3d7afba5276ba
+  "Select Your __MA_VALUE_0__": "Pilih __MA_VALUE_0__ Anda", // s_a532f02e6f1dc2ae
+  "Select Your __MA_VALUE_0__ Finish": "Pilih Finishing __MA_VALUE_0__", // s_65b988ff25c709ad
+  "Select Your Fabric / Leather": "Pilih Kain / Kulit Anda", // s_75cce8cdfd5964ea
+  "Select Your Frame Finish": "Pilih Finishing Rangka", // s_9ae0a471cff9d966
+  "Select Your Rug Finish": "Pilih Finishing Karpet", // s_4477e19bee702d2b
+  "Sending...": "Mengirim...", // s_286a3af7348e8312
   "Settings": "Pengaturan", // s_74a883a037bc227f
+  "Settle by transfer": "Lunasi melalui transfer", // s_600b57a0899df029
+  "Settlement for orders above": "Pelunasan untuk pesanan di atas", // s_790847fdfade9961
   "Share": "Bagikan", // s_29887a5ff9846ccc
+  "Shared configuration": "Konfigurasi yang dibagikan", // s_582bdf53ac813d54
+  "Shelf Finish": "Finishing Rak", // s_5f8ebdf654e76173
+  "Shipping amount (__MA_VALUE_0__)": "Biaya pengiriman (__MA_VALUE_0__)", // s_8dce05724477a80d
+  "Shipping quote reference (from your advisor)": "Referensi penawaran pengiriman (dari penasihat Anda)", // s_70929b9ab96d35ab
+  "Shipping: __MA_VALUE_0__": "Pengiriman: __MA_VALUE_0__", // s_df0432923ba904ee
   "Shop By Room": "Belanja berdasarkan Ruangan", // s_70feba32067811e3
   "Show __MA_VALUE_0__ approved": "Tampilkan __MA_VALUE_0__ yang telah disetujui", // s_29d59b4b41ac7f5a
+  "Show password": "Tampilkan kata sandi", // s_6aeaa6a53d09dcad
+  "Show Summary": "Tampilkan Ringkasan", // s_74b3ff1cee244219
   "Showing your last known menu": "Menampilkan menu terakhir yang tersedia", // s_38f4b48707408edb
   "Sideboards & Bars": "Bufet & Kabinet Bar", // s_58abba03ca150d46
-  "Sign Out": "Keluar", // s_0b184bc5d5341998
-  "Sign Up": "Daftar", // s_47de23586e49d833
   "Sign in": "Masuk", // s_bfd402b2f6f38125
+  "Sign In": "Masuk", // s_bcc0bcc9140b0c97
+  "Sign in or create a customer account to": "Masuk atau buat akun pelanggan untuk", // s_2328c2e81a0a20c2
+  "Sign in to your Maison Affluency account. Saving favorites and folders does not require Trade approval.": "Masuk ke akun Maison Affluency Anda. Anda dapat menyimpan favorit dan folder tanpa persetujuan Program Profesional.", // s_748e0925ec67d2f5
+  "Sign in with an approved Trade account to submit a purchase order.": "Masuk dengan akun profesional yang telah disetujui untuk mengajukan pesanan pembelian.", // s_19fb818d3e40d3a6
+  "Sign Out": "Keluar", // s_0b184bc5d5341998
+  "Sign up": "Daftar", // s_5e2b8e96503d722e
+  "Sign Up": "Daftar", // s_47de23586e49d833
   "Sign-In": "Masuk", // s_c2adb1b68402c441
+  "Signed in": "Berhasil masuk", // s_ca566c8968e7e881
+  "Signing in...": "Sedang masuk...", // s_1f96f5d016bd94a8
+  "Signing you in…": "Sedang masuk…", // s_afc99407f7773457
   "Simplified Chinese": "Bahasa Mandarin (aksara sederhana)", // s_d560cfcd35da0812
   "Sofas": "Sofa", // s_f38e80d5900756a1
   "Some links may be unavailable": "Sebagian tautan mungkin tidak tersedia", // s_e297c66b5a80ee2a
+  "Something went wrong. Please try again.": "Terjadi kesalahan. Silakan coba lagi.", // s_3ccd9d6586ef9143
+  "square": "persegi", // s_4ba3e8e3765f2970
   "Stage to Project": "Siapkan untuk Proyek", // s_1d93f786feb0d666
   "Storage": "Penyimpanan", // s_a69c4dece144a46e
   "Stripe Monitoring": "Pemantauan Stripe", // s_a94edf25c942e5d8
   "Studios": "Studio", // s_e41cca7d23953d3a
   "Sub-processors": "Subpemroses", // s_0729bf8090a0602f
+  "Submit for credit and terms review": "Ajukan untuk peninjauan kredit dan ketentuan pembayaran", // s_85844bd7eaec467a
+  "Submit Inquiry": "Kirim Pertanyaan", // s_7b3bf9940c5f819e
+  "Submit PO for review · __MA_VALUE_0__": "Ajukan PO untuk ditinjau · __MA_VALUE_0__", // s_6de950a0db615a23
+  "Submit purchase order": "Ajukan pesanan pembelian", // s_e2e2510d04c24c11
+  "Submitting": "Mengirim", // s_cba659a51516e26d
+  "Subscribe me to the newsletter": "Daftarkan saya untuk menerima buletin", // s_fed83e6e504cef48
   "Supply updates": "Pembaruan Pasokan", // s_f8498858aa10bc1c
+  "SWIFT / BIC Code": "Kode SWIFT / BIC", // s_64e0419892e97f2a
   "Switch to English": "Beralih ke Bahasa Inggris", // s_5f434646ab9efeaf
   "Syncing…": "Menyinkronkan…", // s_8a046cc90ab0a981
-  "THE COLLECTION": "KOLEKSI", // s_9d4d76286ef96db3
   "Table Lights": "Lampu Meja", // s_10f7855f00cac905
   "Tables": "Meja", // s_e3fe2a3fe52c9c35
   "Tableware": "Perlengkapan Makan", // s_0434e66792e5a52b
+  "Tax": "Pajak", // s_47e2886ee5d3fcab
+  "Tax (Import GST)": "Pajak (GST Impor)", // s_ea96bc7fae887bba
+  "Tax (zero-rated)": "Pajak (tarif nol)", // s_3ee09941bb496dfa
+  "Taxable base": "Dasar pengenaan pajak", // s_b305003dd26cfd9d
   "Tearsheets": "Lembar Informasi Produk", // s_17b7e6a3c85f688e
   "Terms of Service": "Ketentuan Layanan", // s_4afa55bf7aec7ddc
   "Textiles & Décor": "Tekstil & Dekorasi", // s_346631e928e74c61
+  "Thank you": "Terima kasih", // s_268bc1833e83306f
   "The Collection": "Koleksi", // s_e8cf8953223b90a4
+  "THE COLLECTION": "KOLEKSI", // s_9d4d76286ef96db3
   "This browser can't receive push updates": "Peramban ini tidak dapat menerima notifikasi push", // s_45336fb1605409d8
+  "This order totals": "Total pesanan ini", // s_b67ee474a1445b92
   "Tip: Drag headers to reorder": "Tips: Seret judul untuk mengubah urutan", // s_61836930e586ffdd
-  "Toggle Sidebar": "Tampilkan atau sembunyikan bilah samping", // s_1d4c17db52f714ab
+  "To be Quoted by Advisor": "Harga Akan Diberikan oleh Penasihat", // s_9fb9efd57f8ca2d9
   "Toggle menu": "Tampilkan atau sembunyikan menu", // s_c02651240c87b47d
+  "Toggle Sidebar": "Tampilkan atau sembunyikan bilah samping", // s_1d4c17db52f714ab
   "Tools": "Alat", // s_ea93d6a262ecb87a
   "Tools → Custom Requests": "Alat → Permintaan Khusus", // s_6dcf625b4907048a
+  "top": "bagian atas", // s_28720365c5e7476a
+  "Top": "Bagian Atas", // s_d5cdfcf7ff75338f
   "Tour Activity": "Aktivitas Tur", // s_cab7f3b03583619a
   "Trade": "Profesional", // s_9709653fc80ceb83
   "Trade Concierge": "Layanan Concierge Profesional", // s_fed9bc71e9efe02f
   "Trade Concierge (Powered by Felix)": "Layanan Concierge Profesional (didukung oleh Felix)", // s_536c29fc39ebd082
   "Trade Concierge Collection | Maison Affluency": "Koleksi Concierge Profesional | Maison Affluency", // s_400444a79ddf5add
   "Trade Dashboard": "Dasbor Profesional", // s_364d1a1f4316bfbd
+  "Trade net pricing": "Harga bersih profesional", // s_e2ae32afdbf840ab
   "Trade Portal": "Portal Profesional", // s_32f873e0b4c46b30
   "Trade Portal Menu": "Menu Portal Profesional", // s_03f4f119ad838675
-  "Trade Program": "Program Profesional", // s_571845aa72fa1c15
   "Trade product sidebar": "Bilah samping produk untuk kalangan profesional", // s_eb78f448a72e284a
+  "Trade Program": "Program Profesional", // s_571845aa72fa1c15
+  "UK corporate purchase order": "Pesanan pembelian perusahaan Britania Raya", // s_9d0a5b6c6be4e509
+  "UK delivery address": "Alamat pengiriman di Britania Raya", // s_9e77235ffd00cd94
+  "UK VAT number": "Nomor VAT Britania Raya", // s_0bea73629a009649
+  "Unable to start checkout.": "Proses pembayaran tidak dapat dimulai.", // s_d8cc604fb36f19f5
+  "Unable to submit your request.": "Permintaan Anda tidak dapat dikirim.", // s_bdf854ef500261f7
+  "United Arab Emirates": "Uni Emirat Arab", // s_dd64913c8b91d76c
+  "United Kingdom": "Britania Raya", // s_8d23a6e37e0a6431
+  "United States": "Amerika Serikat", // s_49dca65f362fee40
+  "Valid __MA_VALUE_0__ number — this supply is reverse charged; you account for __MA_VALUE_1__.": "Nomor __MA_VALUE_0__ valid — transaksi ini menggunakan mekanisme pemungutan terbalik. Anda bertanggung jawab melaporkan __MA_VALUE_1__.", // s_63607fbae2d7421e
+  "Valid registration — tax will be B2B zero-rated.": "Registrasi valid — transaksi B2B ini dikenai tarif pajak nol.", // s_0bb340864a04d83c
   "Validation Log": "Catatan Validasi", // s_5d52738cc82148e4
   "Validator reviewing edits…": "Perubahan sedang divalidasi…", // s_453e31f971ee1221
+  "Value exceeds S$400 threshold": "Nilai melebihi ambang batas S$400", // s_eb0c5002e5797b55
+  "Verification required": "Verifikasi diperlukan", // s_4585bf8efa1321ec
   "View __MA_VALUE_0__": "Lihat __MA_VALUE_0__", // s_4f99d0281f5cb862
+  "View Shipping &amp; Import Tax Details": "Lihat Rincian Pengiriman &amp; Pajak Impor", // s_58f1fb02d1845c25
+  "View transfer instructions &amp; order summary": "Lihat instruksi transfer &amp; ringkasan pesanan", // s_8ff2ab103a05369a
   "Visualiser Sandbox": "Ruang Uji Visualisasi", // s_7d49636c14c7f013
   "Wall Lights": "Lampu Dinding", // s_ab0a5969da2706e6
+  "Wallet availability depends on your device and browser. Switch to secure card payment if no wallet appears.": "Ketersediaan dompet digital bergantung pada perangkat dan peramban Anda. Beralihlah ke pembayaran kartu yang aman jika dompet digital tidak muncul.", // s_337b02814c9de778
   "Warning": "Peringatan", // s_e981ddae45d8f4ca
+  "We couldn't start your checkout. Please try again.": "Kami tidak dapat memulai proses pembayaran. Silakan coba lagi.", // s_fd529c7592707da7
+  "We prepay duties, invoiced separately": "Bea masuk kami bayarkan di muka dan kami tagihkan secara terpisah", // s_fa13a487171f94ae
+  "Welcome back": "Selamat datang kembali", // s_6621249514b7887c
+  "White Glove Delivery": "Pengiriman dengan Layanan White Glove", // s_608bafe72253824b
   "Wishlist": "Daftar Keinginan", // s_edc279c643e5b7bb
+  "Would you like a quote for shipping?": "Apakah Anda ingin mendapatkan penawaran biaya pengiriman?", // s_757acbc1ccef1c7d
+  "Yes": "Ya", // s_85a39ab345d672ff
+  "Yes, I'd love to receive news and personalized invitations from Maison Affluency.": "Ya, saya ingin menerima kabar dan undangan pribadi dari Maison Affluency.", // s_fc20502126da5849
+  "You are charged": "Jumlah yang ditagihkan kepada Anda", // s_e43e958049b57272
+  "Your acquisition is confirmed. Reference ": "Pembelian Anda telah dikonfirmasi. Referensi ", // s_4199f528fe1b1e4e
+  "Your Cart": "Keranjang Anda", // s_3cd002a9418adbc2
+  "Your Cart — Maison Affluency": "Keranjang Anda — Maison Affluency", // s_32ff14219de5ea9f
+  "Your cart is empty.": "Keranjang Anda kosong.", // s_cdefccfa695c9a3a
+  "Your password": "Kata sandi Anda", // s_bbda702b4b0324a1
+  "Your PO reference": "Referensi PO Anda", // s_d41244ae563ad6c5
+  "Your PO reserves the request for review; it does not release production or constitute payment. Maison Affluency will verify corporate identity, credit, availability and the final settlement schedule.": "PO ini mencatat permintaan Anda untuk ditinjau. Produksi dan pembayaran belum dimulai. Maison Affluency akan memverifikasi identitas perusahaan, kredit, ketersediaan, dan jadwal pelunasan akhir.", // s_529784e61ce8fce6
+  "Your purchase order is awaiting corporate review. Reference ": "Pesanan pembelian Anda menunggu peninjauan oleh tim korporat. Referensi ", // s_6d1def90ca4dff26
+  "your selected destination": "tujuan yang Anda pilih", // s_9bd44825468d4dd1
+  "Your signup was accepted for": "Pendaftaran Anda diterima untuk", // s_4c198e46253d06eb
+  "Your Trade application has not been submitted yet. Complete the application to send it for review.": "Pengajuan Program Profesional Anda belum dikirim. Lengkapi pengajuan agar dapat ditinjau.", // s_a2ec1feefb9df71a
+  "Your wire instructions are on their way. Reference ": "Instruksi transfer sedang dikirim. Referensi ", // s_1ddc0b7057a0f5cb
   "Your workspace is read-only.": "Ruang kerja Anda hanya dapat dibaca.", // s_a536a79350622d93
-  "[ dismiss ]": "[ tutup ]", // s_3c09a0e7d9feff9e
-  "[ review ]": "[ tinjau ]", // s_8f2605c35ffd4ff5
-  "__MA_VALUE_0__ — Selection": "__MA_VALUE_0__ — Pilihan", // s_afd1c9d2e9e9a760
-  "bedroom": "kamar tidur", // s_a05e6feb79c85416
-  "decor": "dekorasi", // s_bf35db7460022b02
-  "dining": "ruang makan", // s_6e35523474433a85
-  "items": "item", // s_5f3c4f8580d392e4
-  "lighting": "pencahayaan", // s_72059e4ae63a5e1f
-  "living": "ruang keluarga", // s_a93fcdf7dbae1c2f
-  "office": "kantor", // s_5cc3f82838ba7260
-  "pending": "tertunda", // s_62a2fed3d6e08c44
-  "pick": "pilihan", // s_8ce33c6c86e991f7
-  "piece": "karya", // s_34235a2c502e3919
-  "pieces": "karya", // s_b6aa423de4f79355
+  "Zoom __MA_VALUE_0__": "Perbesar __MA_VALUE_0__", // s_6b589046481536ea
 };

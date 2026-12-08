@@ -82,6 +82,7 @@ import {
   CrossBorderTaxNotice,
 } from "@/components/checkout/CrossBorderInvoiceNotice";
 import { isReverseChargeExempt, logInvoiceIncident } from "@/lib/checkout/crossBorderInvoice";
+import { FrenchText } from "@/components/FrenchText";
 
 
 const CONCIERGE_WHATSAPP = "https://wa.me/6591393850";
@@ -306,14 +307,14 @@ function AccountBlock({ email, role, company }: { email: string; role: string; c
   return (
     <div className="border border-border bg-muted/30 px-4 py-3">
       <div className="flex items-center justify-between gap-4">
-        <span className="text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground">Account</span>
+        <span className="text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Account"} /></span>
         <span className="truncate text-sm">
           {email} <span className="text-muted-foreground">({role})</span>
         </span>
       </div>
       {company && (
         <div className="mt-2 flex items-center justify-between gap-4">
-          <span className="text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground">Business</span>
+          <span className="text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground"><FrenchText text={"Business"} /></span>
           <span className="truncate text-sm text-muted-foreground">{company}</span>
         </div>
       )}
@@ -350,8 +351,7 @@ function BuyerTypeSection({
   return (
     <div className="space-y-3">
       <p className="text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground">
-        Buyer type
-      </p>
+        <FrenchText text={"\n        Buyer type\n      "} /></p>
       <div
         role="radiogroup"
         aria-label="Buyer type"
@@ -527,7 +527,7 @@ function OrderSummary({
     <aside className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] h-fit">
       <div className="border border-border/70 px-7 py-8">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl">Order Summary</h2>
+          <h2 className="font-display text-xl"><FrenchText text={"Order Summary"} /></h2>
           <AccountPricingBadge />
         </div>
 
@@ -564,11 +564,11 @@ function OrderSummary({
                 )}
                 {line.leadTime && (
                   <p className="font-body text-[11px] text-muted-foreground mt-1">
-                    Lead time · {line.leadTime}
+                    <FrenchText text={"\n                    Lead time · "} />{line.leadTime}
                   </p>
                 )}
                 <p className="font-body text-[10px] font-light uppercase tracking-[0.24em] text-muted-foreground mt-1">
-                  Qty {lineQty(line)}
+                  <FrenchText text={"\n                  Qty "} />{lineQty(line)}
                 </p>
               </div>
               <div className="shrink-0 text-right">
@@ -577,7 +577,7 @@ function OrderSummary({
                 </p>
                 {(line as any).sourceCurrency && (
                   <p className="font-body text-[10px] italic text-muted-foreground mt-1 whitespace-nowrap">
-                    Converted from{" "}
+                    <FrenchText text={"\n                    Converted from"} />{" "}
                     {money(
                       Math.round((line as any).sourceUnitCents ?? 0) * lineQty(line),
                       (line as any).sourceCurrency,
@@ -605,8 +605,7 @@ function OrderSummary({
           {summary.incotermSelectable && (
             <div className="border-t border-border/60 pt-4">
               <p className="font-light text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                Delivery Terms
-              </p>
+                <FrenchText text={"\n                Delivery Terms\n              "} /></p>
               <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Delivery terms">
                 {(["DDP", "DDU"] as const).map((term) => {
                   const active = summary.incoterm === term;
@@ -629,8 +628,8 @@ function OrderSummary({
                       </span>
                       <span className="mt-0.5 block font-light text-[10px] leading-snug text-muted-foreground">
                         {term === "DDP"
-                          ? "We prepay duties, invoiced separately"
-                          : "Duties & import tax at the border"}
+                          ? <FrenchText text={"We prepay duties, invoiced separately"} />
+                          : <FrenchText text={"Duties & import tax at the border"} />}
                       </span>
                     </button>
                   );
@@ -656,7 +655,7 @@ function OrderSummary({
               ) : summary.estimatedShippingCents > 0 ? (
                 <dd className="shrink-0 whitespace-nowrap tabular-nums font-medium">{money(summary.estimatedShippingCents, currency)}</dd>
               ) : (
-                <dd className="shrink-0 whitespace-nowrap text-right text-muted-foreground">To be Quoted by Advisor</dd>
+                <dd className="shrink-0 whitespace-nowrap text-right text-muted-foreground"><FrenchText text={"To be Quoted by Advisor"} /></dd>
               )}
             </div>
             <CrossBorderFreightBreakdown
@@ -665,34 +664,32 @@ function OrderSummary({
             />
             {summary.ddpHandlingCents > 0 && (
               <p className="mt-1.5 font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
-                Includes {money(summary.ddpHandlingCents, currency)} prepaid customs handling (DDP).
+                <FrenchText text={"\n                Includes "} />{money(summary.ddpHandlingCents, currency)} prepaid customs handling (DDP).
                 Choose DDU to remove it and clear the goods yourself.
               </p>
             )}
             {showEuropeanLogisticsNotice && (
               <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 italic">
-                Note: For European fulfillments, this shipping fee serves as an initial transit deposit. Our Paris logistics team manually reviews every order within 24 hours to secure optimal white-glove courier routing.
-              </p>
+                <FrenchText text={"\n                Note: For European fulfillments, this shipping fee serves as an initial transit deposit. Our Paris logistics team manually reviews every order within 24 hours to secure optimal white-glove courier routing.\n              "} /></p>
             )}
           </div>
           {summary.importTotalCents > 0 && (
             <div className="border-t border-border/60 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <dt className="min-w-0 flex-1 text-muted-foreground">
-                  Estimated import duties &amp; {summary.importTaxName || "VAT"} (DDP)
+                  <FrenchText text={"\n                  Estimated import duties &amp; "} />{summary.importTaxName || "VAT"} (DDP)
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-right font-medium">
-                  Invoiced separately
-                </dd>
+                  <FrenchText text={"\n                  Invoiced separately\n                "} /></dd>
               </div>
               <p className="mt-1.5 font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
-                Estimated {money(summary.importTotalCents, currency)}. We prepay these at the border
+                <FrenchText text={"\n                Estimated "} />{money(summary.importTotalCents, currency)}. We prepay these at the border
                 and invoice them separately — not part of the order total below.
               </p>
               <dl className="mt-1.5 space-y-1 font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
                 {summary.importDutyCents > 0 && (
                   <div className="flex items-baseline justify-between gap-6">
-                    <dt>Import duty</dt>
+                    <dt><FrenchText text={"Import duty"} /></dt>
                     <dd className="tabular-nums">{money(summary.importDutyCents, currency)}</dd>
                   </div>
                 )}
@@ -701,7 +698,7 @@ function OrderSummary({
                   <dd className="tabular-nums">{money(summary.importVatCents, currency)}</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-6">
-                  <dt>Customs clearance</dt>
+                  <dt><FrenchText text={"Customs clearance"} /></dt>
                   <dd className="tabular-nums">{money(summary.importClearanceCents, currency)}</dd>
                 </div>
                 {summary.importNote && <p className="pt-1 italic">{summary.importNote}</p>}
@@ -712,14 +709,13 @@ function OrderSummary({
             <div className="border-t border-border/60 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <dt className="min-w-0 flex-1 text-muted-foreground">
-                  Import duties &amp; {summary.importTaxName || "VAT"} (DDU)
+                  <FrenchText text={"\n                  Import duties &amp; "} />{summary.importTaxName || "VAT"} (DDU)
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-right font-medium">
-                  Not collected now
-                </dd>
+                  <FrenchText text={"\n                  Not collected now\n                "} /></dd>
               </div>
               <p className="mt-1.5 font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
-                Estimated {money(summary.deferredImportCents, currency)}, invoiced to you by the
+                <FrenchText text={"\n                Estimated "} />{money(summary.deferredImportCents, currency)}, invoiced to you by the
                 carrier before delivery. Not part of the order total below.
               </p>
               {summary.importNote && (
@@ -736,12 +732,11 @@ function OrderSummary({
             ) : sgBorderGst ? (
               <>
                 <div className="flex items-baseline justify-between gap-6">
-                  <dt className="text-muted-foreground">Tax (Import GST)</dt>
-                  <dd className="text-right font-medium">Handled at Border Customs</dd>
+                  <dt className="text-muted-foreground"><FrenchText text={"Tax (Import GST)"} /></dt>
+                  <dd className="text-right font-medium"><FrenchText text={"Handled at Border Customs"} /></dd>
                 </div>
                 <p className="mt-1 font-light text-[10px] tracking-[0.06em] text-muted-foreground">
-                  Value exceeds S$400 threshold
-                </p>
+                  <FrenchText text={"\n                  Value exceeds S$400 threshold\n                "} /></p>
               </>
             ) : (
               <div className="flex items-baseline justify-between gap-6">
@@ -760,7 +755,7 @@ function OrderSummary({
             {/* DDP consignments carry a flat carrier clearance fee. */}
             {summary.clearanceFeeCents > 0 && (
               <div className="flex items-baseline justify-between gap-6">
-                <dt className="text-muted-foreground">Customs clearance (DDP)</dt>
+                <dt className="text-muted-foreground"><FrenchText text={"Customs clearance (DDP)"} /></dt>
                 <dd className="tabular-nums font-medium">
                   {money(summary.clearanceFeeCents, currency)}
                 </dd>
@@ -769,8 +764,7 @@ function OrderSummary({
             {/* Every freight / customs / FX explanation lives behind one link. */}
             <details className="group mt-2">
               <summary className="flex cursor-pointer list-none items-center justify-between font-light text-[10px] uppercase tracking-[0.14em] text-muted-foreground [&::-webkit-details-marker]:hidden">
-                View Shipping &amp; Import Tax Details
-                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                <FrenchText text={"\n                View Shipping &amp; Import Tax Details\n                "} /><ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="mt-2 space-y-1.5 font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
                 {summary.freightCapped && summary.freightNotice && (
@@ -787,49 +781,46 @@ function OrderSummary({
                 {!sgBorderGst && (
                   <dl className="space-y-1">
                     <div className="flex items-baseline justify-between gap-6">
-                      <dt>Rate</dt>
+                      <dt><FrenchText text={"Rate"} /></dt>
                       <dd className="tabular-nums">
                         {isB2BZeroRated
-                          ? "0% — B2B zero-rated"
+                          ? <FrenchText text={"0% — B2B zero-rated"} />
                           : isReverseCharge
-                            ? "0% — reverse charge"
+                            ? <FrenchText text={"0% — reverse charge"} />
                             : summary.taxApplied
                               ? `${Number((summary.taxRate * 100).toFixed(2))}%`
-                              : "0% — zero-rated"}
+                              : <FrenchText text={"0% — zero-rated"} />}
                       </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-6">
-                      <dt>Taxable base{summary.taxApplied && summary.taxShipping ? " (goods + delivery)" : summary.taxApplied ? " (goods)" : ""}</dt>
+                      <dt><FrenchText text={"Taxable base"} />{summary.taxApplied && summary.taxShipping ? <FrenchText text={" (goods + delivery)"} /> : summary.taxApplied ? <FrenchText text={" (goods)"} /> : ""}</dt>
                       <dd className="tabular-nums">{money(summary.taxableBaseCents, currency)}</dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-6">
-                      <dt>Destination</dt>
+                      <dt><FrenchText text={"Destination"} /></dt>
                       <dd>{summary.taxCountry ?? "—"} · {currency.toUpperCase()}</dd>
                     </div>
                   </dl>
                 )}
                 <p>{summary.taxStatusNote}</p>
                 <p>
-                  (Equivalent to Approx. {money(sgdEquivalentCents, "SGD")} based on current rates)
-                </p>
+                  <FrenchText text={"\n                  (Equivalent to Approx. "} />{money(sgdEquivalentCents, "SGD")} <FrenchText text={" based on current rates)\n                "} /></p>
                 <p className="text-muted-foreground/70">
                   {usdSgd.source === "live"
-                    ? "Rates updated live via https://er-api.com"
-                    : "Live rates unavailable — using baseline rate of 1.35 USD→SGD"}
+                    ? <FrenchText text={"Rates updated live via https://er-api.com"} />
+                    : <FrenchText text={"Live rates unavailable — using baseline rate of 1.35 USD→SGD"} />}
                 </p>
                 {sgBorderGst && (
                   <>
                     <p>
-                      Because this item value exceeds the S$400 threshold upon SGD conversion, Singapore Import GST (9%) must be settled via the courier during border customs clearance rather than collected at checkout.
-                    </p>
+                      <FrenchText text={"\n                      Because this item value exceeds the S$400 threshold upon SGD conversion, Singapore Import GST (9%) must be settled via the courier during border customs clearance rather than collected at checkout.\n                    "} /></p>
                     <p>
-                      Please note: The 9% Singapore Import GST applies to both the value of the imported merchandise and the international freight charges, to be billed collectively by your customs broker upon border declaration.
-                    </p>
+                      <FrenchText text={"\n                      Please note: The 9% Singapore Import GST applies to both the value of the imported merchandise and the international freight charges, to be billed collectively by your customs broker upon border declaration.\n                    "} /></p>
                   </>
                 )}
                 {summary.buyerTaxId ? (
                   <p>
-                    Buyer {summary.taxCountry === "GB" ? "VAT" : "GST / UEN"} No.:{" "}
+                    <FrenchText text={"\n                    Buyer "} />{summary.taxCountry === "GB" ? "VAT" : "GST / UEN"} No.:{" "}
                     {summary.buyerTaxId}
                   </p>
                 ) : null}
@@ -842,7 +833,7 @@ function OrderSummary({
           <div className="border-t border-border pt-4">
 
             <div className="flex items-baseline justify-between">
-              <dt className="font-medium uppercase text-[11px] tracking-[0.2em]">Order Total</dt>
+              <dt className="font-medium uppercase text-[11px] tracking-[0.2em]"><FrenchText text={"Order Total"} /></dt>
               <dd className="tabular-nums font-medium text-base">
                 {money(
                   summary.displayTotalCents,
@@ -852,20 +843,17 @@ function OrderSummary({
             </div>
             {summary.estimatedShippingCents > 0 && (
               <p className="mt-1.5 font-light text-[10px] tracking-[0.06em] text-muted-foreground">
-                Includes estimated freight deposit — final freight confirmed by your advisor.
-              </p>
+                <FrenchText text={"\n                Includes estimated freight deposit — final freight confirmed by your advisor.\n              "} /></p>
             )}
             {fxLock && (
               <p className="mt-1.5 font-light text-[10px] tracking-[0.06em] text-muted-foreground">
-                Exchange rate held for this order — {fxLockMinutesLeft(fxLock)} min remaining.
-                {onRefreshFx && (
+                <FrenchText text={"\n                Exchange rate held for this order — "} />{fxLockMinutesLeft(fxLock)} <FrenchText text={" min remaining.\n                "} />{onRefreshFx && (
                   <button
                     type="button"
                     onClick={onRefreshFx}
                     className="ml-2 underline underline-offset-2 hover:text-foreground"
                   >
-                    Refresh rate
-                  </button>
+                    <FrenchText text={"\n                    Refresh rate\n                  "} /></button>
                 )}
               </p>
             )}
@@ -914,7 +902,7 @@ function MobileCheckoutSummary({
         className="flex min-h-14 w-full items-center justify-between gap-5 px-4 text-left sm:px-8"
       >
         <span className="inline-flex items-center gap-2 font-body text-[11px] font-light uppercase tracking-[0.18em]">
-          {open ? "Hide Summary" : "Show Summary"}
+          {open ? <FrenchText text={"Hide Summary"} /> : <FrenchText text={"Show Summary"} />}
           <ChevronDown
             className={cn("h-4 w-4 transition-transform duration-300", open && "rotate-180")}
             aria-hidden="true"
@@ -1043,10 +1031,10 @@ function HighValueRouting({
   return (
     <section className="mt-6 w-full space-y-4 border border-foreground/15 bg-muted/20 px-5 py-5">
       <p className="text-[10px] font-light uppercase tracking-[0.24em] text-muted-foreground">
-        Settlement for orders above {money(limit, currency)}
+        <FrenchText text={"\n        Settlement for orders above "} />{money(limit, currency)}
       </p>
       <p className="text-xs font-light leading-relaxed text-muted-foreground">
-        This order totals {money(displayTotalCents, currency)}. Most corporate cards decline a
+        <FrenchText text={"\n        This order totals "} />{money(displayTotalCents, currency)}. Most corporate cards decline a
         single charge of this size. Bank transfer is the usual route — your dedicated{" "}
         {currency.toUpperCase()} account details are issued instantly on the transfer tab, and
         funds clear same day on local rails. You may also place a deposit by card and settle the
@@ -1066,8 +1054,7 @@ function HighValueRouting({
               : "border-border hover:border-foreground",
           )}
         >
-          Settle by transfer
-        </button>
+          <FrenchText text={"\n          Settle by transfer\n        "} /></button>
         {purchaseOrderEligible && (
           <Button
             type="button"
@@ -1078,8 +1065,7 @@ function HighValueRouting({
             }}
             className="h-auto rounded-none px-4 py-2 text-[10px] font-light uppercase tracking-[0.22em]"
           >
-            Submit purchase order
-          </Button>
+            <FrenchText text={"\n            Submit purchase order\n          "} /></Button>
         )}
         {plans
           .filter((p) => p.pct !== 0)
@@ -1098,17 +1084,16 @@ function HighValueRouting({
                   : "border-border hover:border-foreground",
               )}
             >
-              {p.label} by card · {money(depositAmountCents(displayTotalCents, p.pct), currency)}
+              {p.label} <FrenchText text={" by card · "} />{money(depositAmountCents(displayTotalCents, p.pct), currency)}
             </button>
           ))}
       </div>
       {method === "card" && depositPct > 0 && (
         <p className="font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
-          You are charged {money(depositAmountCents(displayTotalCents, depositPct), currency)} now.
+          <FrenchText text={"\n          You are charged "} />{money(depositAmountCents(displayTotalCents, depositPct), currency)} now.
           The balance of{" "}
           {money(displayTotalCents - depositAmountCents(displayTotalCents, depositPct), currency)}{" "}
-          is invoiced with transfer instructions and due before despatch.
-        </p>
+          <FrenchText text={"\n          is invoiced with transfer instructions and due before despatch.\n        "} /></p>
       )}
       <p className="font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
         Approved UK corporate buyers may submit a purchase order for review. Production is released
@@ -1140,8 +1125,7 @@ function DeliveryPaymentOptions({
   return (
     <section className="mt-6 w-full space-y-5 border-t border-border pt-8">
       <h2 className="text-[11px] font-light uppercase tracking-[0.26em] text-muted-foreground">
-        Delivery &amp; payment options
-      </h2>
+        <FrenchText text={"\n        Delivery &amp; payment options\n      "} /></h2>
       <div
         role="radiogroup"
         aria-label="Payment method"
@@ -1298,35 +1282,32 @@ function PurchaseOrderForm({
     <div>
       {optionsSlot}
       <section className="mt-8 border border-border bg-cream/40 p-5 sm:p-7">
-        <p className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground">UK corporate purchase order</p>
-        <h2 className="mt-3 font-display text-2xl font-normal">Submit for credit and terms review</h2>
+        <p className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground"><FrenchText text={"UK corporate purchase order"} /></p>
+        <h2 className="mt-3 font-display text-2xl font-normal"><FrenchText text={"Submit for credit and terms review"} /></h2>
         <p className="mt-3 max-w-2xl text-xs font-light leading-relaxed text-muted-foreground">
-          Your PO reserves the request for review; it does not release production or constitute payment. Maison Affluency will verify corporate identity, credit, availability and the final settlement schedule.
-        </p>
-        {!account && <p className="mt-5 border border-destructive/30 p-3 text-xs text-destructive">Sign in with an approved Trade account to submit a purchase order.</p>}
+          <FrenchText text={"\n          Your PO reserves the request for review; it does not release production or constitute payment. Maison Affluency will verify corporate identity, credit, availability and the final settlement schedule.\n        "} /></p>
+        {!account && <p className="mt-5 border border-destructive/30 p-3 text-xs text-destructive"><FrenchText text={"Sign in with an approved Trade account to submit a purchase order."} /></p>}
         <div className="mt-7 grid gap-5 sm:grid-cols-2">
-          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Legal company name<input value={form.companyName} onChange={(e) => update("companyName", e.target.value)} className={fieldClass} autoComplete="organization" /></label>
-          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Companies House / registration number<input value={form.companyRegistrationNumber} onChange={(e) => update("companyRegistrationNumber", e.target.value)} className={fieldClass} autoCapitalize="characters" /></label>
-          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">UK VAT number<input value={form.buyerVatId} onChange={(e) => update("buyerVatId", e.target.value)} className={cn(fieldClass, form.buyerVatId && !validVat && "border-destructive")} placeholder="GB123456789" /></label>
-          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Your PO reference<input value={form.poNumber} onChange={(e) => update("poNumber", e.target.value)} className={fieldClass} placeholder="PO-2026-001" /></label>
-          <label className="sm:col-span-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">UK delivery address<textarea value={form.deliveryAddress} onChange={(e) => update("deliveryAddress", e.target.value)} className="mt-2 min-h-24 w-full rounded-none border border-border bg-background px-4 py-3 text-sm normal-case tracking-normal outline-hidden focus:border-foreground" /></label>
-          <label className="sm:col-span-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Requested payment terms
-            <select value={form.paymentTerms} onChange={(e) => update("paymentTerms", e.target.value)} className={fieldClass}>
-              <option value="cia_stage">Cash in advance / staged payments</option>
-              <option value="net_30">Net 30 days</option>
-              <option value="one_percent_10_net_30">1% 10 / Net 30</option>
-              <option value="net_60">Net 60 days — verified enterprise only</option>
+          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Legal company name"} /><input value={form.companyName} onChange={(e) => update("companyName", e.target.value)} className={fieldClass} autoComplete="organization" /></label>
+          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Companies House / registration number"} /><input value={form.companyRegistrationNumber} onChange={(e) => update("companyRegistrationNumber", e.target.value)} className={fieldClass} autoCapitalize="characters" /></label>
+          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"UK VAT number"} /><input value={form.buyerVatId} onChange={(e) => update("buyerVatId", e.target.value)} className={cn(fieldClass, form.buyerVatId && !validVat && "border-destructive")} placeholder="GB123456789" /></label>
+          <label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Your PO reference"} /><input value={form.poNumber} onChange={(e) => update("poNumber", e.target.value)} className={fieldClass} placeholder="PO-2026-001" /></label>
+          <label className="sm:col-span-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"UK delivery address"} /><textarea value={form.deliveryAddress} onChange={(e) => update("deliveryAddress", e.target.value)} className="mt-2 min-h-24 w-full rounded-none border border-border bg-background px-4 py-3 text-sm normal-case tracking-normal outline-hidden focus:border-foreground" /></label>
+          <label className="sm:col-span-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"><FrenchText text={"Requested payment terms\n            "} /><select value={form.paymentTerms} onChange={(e) => update("paymentTerms", e.target.value)} className={fieldClass}>
+              <option value="cia_stage"><FrenchText text={"Cash in advance / staged payments"} /></option>
+              <option value="net_30"><FrenchText text={"Net 30 days"} /></option>
+              <option value="one_percent_10_net_30"><FrenchText text={"1% 10 / Net 30"} /></option>
+              <option value="net_60"><FrenchText text={"Net 60 days — verified enterprise only"} /></option>
             </select>
           </label>
         </div>
         <label className="mt-6 flex items-start gap-3 text-xs font-light leading-relaxed text-muted-foreground">
           <input type="checkbox" checked={form.budgetApproved} onChange={(e) => update("budgetApproved", e.target.checked)} className="mt-0.5 h-4 w-4" />
-          I confirm that this purchase has received internal budget approval and that I am authorised to submit this PO for the company named above.
-        </label>
-        <p className="mt-5 text-[10px] leading-relaxed text-muted-foreground">Requested terms are not automatic. Net 30/60 requires credit approval; Maison Affluency may require cash in advance, staged payments or a deposit before production.</p>
+          <FrenchText text={"\n          I confirm that this purchase has received internal budget approval and that I am authorised to submit this PO for the company named above.\n        "} /></label>
+        <p className="mt-5 text-[10px] leading-relaxed text-muted-foreground"><FrenchText text={"Requested terms are not automatic. Net 30/60 requires credit approval; Maison Affluency may require cash in advance, staged payments or a deposit before production."} /></p>
         {submitError && <p role="alert" className="mt-4 text-xs text-destructive">{submitError}</p>}
         <Button type="button" onClick={submit} disabled={!canSubmit || submitting} className="mt-6 h-12 w-full rounded-none text-[11px] uppercase tracking-[0.22em]">
-          {submitting ? <><Loader2 className="animate-spin" /> Submitting</> : `Submit PO for review · ${money(summary.displayTotalCents, summary.currency)}`}
+          {submitting ? <><Loader2 className="animate-spin" /> <FrenchText text={" Submitting"} /></> : `Submit PO for review · ${money(summary.displayTotalCents, summary.currency)}`}
         </Button>
       </section>
     </div>
@@ -1434,8 +1415,7 @@ function PaymentForm({
       {/* 1 — Contact & delivery */}
       <section className="space-y-4 pb-12">
         <h2 className="text-[11px] font-light uppercase tracking-[0.26em] text-muted-foreground">
-          Contact & delivery
-        </h2>
+          <FrenchText text={"\n          Contact & delivery\n        "} /></h2>
         {account ? (
           <AccountBlock email={account.email} role={account.role} company={account.company} />
         ) : (
@@ -1486,8 +1466,7 @@ function PaymentForm({
           destroyed and re-created when tabs switch. */}
       <section className={cn("space-y-5 pt-10", method !== "wallet" && "hidden")}>
         <p className="text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground">
-          Pay with your digital wallet
-        </p>
+          <FrenchText text={"\n          Pay with your digital wallet\n        "} /></p>
         <ExpressCheckoutElement
           options={{ buttonHeight: 48, layout: { maxColumns: 1, maxRows: 3 } }}
           onConfirm={async () => {
@@ -1537,16 +1516,16 @@ function PaymentForm({
                 <span className="flex items-center gap-2 text-[11px] font-light uppercase tracking-[0.24em] text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   {loadStage === 0
-                    ? "Opening secure Stripe session"
-                    : paynow ? "Preparing PayNow QR" : "Preparing card fields"}
+                    ? <FrenchText text={"Opening secure Stripe session"} />
+                    : paynow ? <FrenchText text={"Preparing PayNow QR"} /> : <FrenchText text={"Preparing card fields"} />}
                 </span>
                 <span className="h-px w-28 overflow-hidden bg-border">
                   <span className="block h-full w-1/3 animate-pulse bg-foreground" />
                 </span>
                 <span className="text-[10px] font-light text-muted-foreground/70">
                   {paynow
-                  ? "PayNow session loading — this takes a few seconds"
-                  : "Secure card form loading — this takes a few seconds"}
+                  ? <FrenchText text={"PayNow session loading — this takes a few seconds"} />
+                  : <FrenchText text={"Secure card form loading — this takes a few seconds"} />}
                 </span>
               </div>
             )}
@@ -1849,8 +1828,7 @@ function WireForm({
     <>
       <section className="space-y-4 pt-6">
         <h2 className="text-[11px] font-light uppercase tracking-[0.26em] text-muted-foreground">
-          Bank wire — contact & delivery
-        </h2>
+          <FrenchText text={"\n          Bank wire — contact & delivery\n        "} /></h2>
 
         {account ? (
           <AccountBlock email={account.email} role={account.role} company={account.company} />
@@ -1973,12 +1951,11 @@ function ShippingQuoteCard({
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-[10px] font-light uppercase tracking-[0.24em] text-muted-foreground">
-            Delivery &amp; installation
-          </p>
+            <FrenchText text={"\n            Delivery &amp; installation\n          "} /></p>
           <p className="mt-0.5 truncate text-sm">
             {shipping
               ? shipping.label || "Confirmed advisor quote"
-              : "To be Quoted by Advisor"}
+              : <FrenchText text={"To be Quoted by Advisor"} />}
           </p>
         </div>
         <div className="flex flex-none items-center gap-4">
@@ -1990,7 +1967,7 @@ function ShippingQuoteCard({
             onClick={() => (shipping ? onClear() : setOpen((v) => !v))}
             className="h-10 rounded-none border border-neutral-300 px-5 text-[10px] font-light uppercase tracking-[0.24em] transition-colors hover:border-foreground hover:bg-foreground hover:text-background disabled:opacity-40"
           >
-            {shipping ? "Remove" : open ? "Cancel" : "Add confirmed shipping quote"}
+            {shipping ? <FrenchText text={"Remove"} /> : open ? <FrenchText text={"Cancel"} /> : <FrenchText text={"Add confirmed shipping quote"} />}
           </button>
         </div>
       </div>
@@ -2016,8 +1993,7 @@ function ShippingQuoteCard({
             onClick={submit}
             className="h-12 w-full rounded-none bg-[#1A1A1A] text-[10px] font-light uppercase tracking-[0.28em] text-white"
           >
-            Confirm shipping quote
-          </button>
+            <FrenchText text={"\n            Confirm shipping quote\n          "} /></button>
         </div>
       )}
     </section>
@@ -2822,44 +2798,40 @@ export default function Checkout() {
     return (
       <main className="mx-auto flex min-h-[100dvh] max-w-lg flex-col items-center justify-center px-6 text-center">
         <Check className="h-8 w-8" />
-        <h1 className="mt-6 text-2xl font-light">Thank you</h1>
+        <h1 className="mt-6 text-2xl font-light"><FrenchText text={"Thank you"} /></h1>
         <p className="mt-3 text-sm text-muted-foreground">
           {wire
-            ? "Your wire instructions are on their way. Reference "
+            ? <FrenchText text={"Your wire instructions are on their way. Reference "} />
             : method === "purchase_order"
-              ? "Your purchase order is awaiting corporate review. Reference "
-            : "Your acquisition is confirmed. Reference "}
+              ? <FrenchText text={"Your purchase order is awaiting corporate review. Reference "} />
+            : <FrenchText text={"Your acquisition is confirmed. Reference "} />}
           <span className="text-foreground">{confirmed}</span>.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          A private advisor will contact you shortly to arrange delivery.
-        </p>
+          <FrenchText text={"\n          A private advisor will contact you shortly to arrange delivery.\n        "} /></p>
         {summary.taxStatement && (
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{summary.taxStatement}</p>
         )}
         {summary.incoterm === "DDP" && (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Delivered Duty Paid to {summary.shippingZoneLabel || "your selected destination"}. The import and customs charges shown are prepaid by Maison Affluency.
-          </p>
+            <FrenchText text={"\n            Delivered Duty Paid to "} />{summary.shippingZoneLabel || "your selected destination"}<FrenchText text={". The import and customs charges shown are prepaid by Maison Affluency.\n          "} /></p>
         )}
         {summary.incoterm === "DDU" && (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Delivered Duty Unpaid to {summary.shippingZoneLabel || "your selected destination"}. Estimated border charges are excluded from the order total and payable to the carrier or customs authority.
-          </p>
+            <FrenchText text={"\n            Delivered Duty Unpaid to "} />{summary.shippingZoneLabel || "your selected destination"}<FrenchText text={". Estimated border charges are excluded from the order total and payable to the carrier or customs authority.\n          "} /></p>
         )}
         {summary.taxCents > 0 && summary.taxLabel && (
           <p className="mt-4 font-light text-[11px] tracking-[0.06em] text-muted-foreground">
-            Includes {summary.taxLabel} {money(summary.taxCents, summary.currency)}
+            <FrenchText text={"\n            Includes "} />{summary.taxLabel} {money(summary.taxCents, summary.currency)}
             {summary.taxRegistrationLine ? ` · ${summary.taxRegistrationLine}` : ""}
           </p>
         )}
-        {wire && <a href={`/order-confirmation?ref=${encodeURIComponent(confirmed)}&status=bank_transfer`} className="mt-8 inline-block text-[11px] uppercase tracking-[0.2em] underline underline-offset-4">View transfer instructions &amp; order summary</a>}
+        {wire && <a href={`/order-confirmation?ref=${encodeURIComponent(confirmed)}&status=bank_transfer`} className="mt-8 inline-block text-[11px] uppercase tracking-[0.2em] underline underline-offset-4"><FrenchText text={"View transfer instructions &amp; order summary"} /></a>}
         <button
           onClick={() => navigate(homePath)}
           className="mt-8 h-12 w-full max-w-xs rounded-none border border-foreground text-[11px] uppercase tracking-[0.2em]"
         >
-          Continue browsing
-        </button>
+          <FrenchText text={"\n          Continue browsing\n        "} /></button>
       </main>
     );
   }
@@ -2890,17 +2862,14 @@ export default function Checkout() {
             className="-my-2 inline-flex min-h-[44px] min-w-[44px] items-center gap-2 py-2 pr-3 font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3 w-3 shrink-0" />
-            Back to cart
-          </Link>
+            <FrenchText text={"\n            Back to cart\n          "} /></Link>
         </div>
 
         <div className="flex items-baseline justify-between gap-6 border-b border-border pb-6 pt-5">
           <h1 className="font-display font-normal text-[1.6rem] md:text-[2.25rem] tracking-[-0.01em]">
-            Secure Checkout
-          </h1>
+            <FrenchText text={"\n            Secure Checkout\n          "} /></h1>
           <span className="flex items-center gap-1.5 font-body text-[10px] font-light uppercase tracking-[0.24em] text-muted-foreground">
-            <Lock className="h-3 w-3" /> 256-bit Encrypted
-          </span>
+            <Lock className="h-3 w-3" /> <FrenchText text={" 256-bit Encrypted\n          "} /></span>
         </div>
 
         {/* Two-column split: actions left, persistent order summary right */}
@@ -3028,7 +2997,7 @@ export default function Checkout() {
 
         {/* Need Help? — support channels at the base of checkout */}
         <section className="mt-16 border border-border/70 bg-cream px-6 py-10 sm:px-8">
-          <h2 className="font-display text-xl">Need Help?</h2>
+          <h2 className="font-display text-xl"><FrenchText text={"Need Help?"} /></h2>
           <p className="mt-3 font-body text-sm text-muted-foreground max-w-md leading-relaxed">
             A private advisor can assist with configuration, lead times, delivery planning and
             payment arrangements before you confirm your order.
@@ -3043,7 +3012,7 @@ export default function Checkout() {
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Trade Program</dt>
+              <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Trade Program"} /></dt>
               <dd className="mt-2">
                 <a href="mailto:trade@maisonaffluency.com" className="hover:text-[hsl(var(--gold))] transition-colors">
                   trade@maisonaffluency.com
@@ -3051,13 +3020,12 @@ export default function Checkout() {
               </dd>
               <dd className="mt-1">
                 <Link to="/trade" className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors">
-                  Discover the Trade Program
-                </Link>
+                  <FrenchText text={"\n                  Discover the Trade Program\n                "} /></Link>
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Direct Line</dt>
-              <dd className="mt-2 text-muted-foreground">Chat with an Advisor on WhatsApp</dd>
+              <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground"><FrenchText text={"Direct Line"} /></dt>
+              <dd className="mt-2 text-muted-foreground"><FrenchText text={"Chat with an Advisor on WhatsApp"} /></dd>
               <dd className="mt-1 text-muted-foreground space-y-0.5">
                 <a
                   href="https://wa.me/6591393850"

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Indonesian localization batch 02
+- [ ] Import and validate the uploaded UI, product-description and search-description translations; preserve placeholders, identities, source records and English-only Admin.
+- [ ] Connect Indonesian product projections and metadata without changing prices, source content or other languages.
+- [ ] Run focused regression checks and verify representative affected screens at desktop and mobile widths.
+
 ## Indonesian navigation
 - [x] Validated 269 changed navigation entries against the original English export; placeholders, numbers and HTML are intact, while 29 unchanged entries (including four plural-review values) remain English.
 - [x] Added ID alongside EN, CN and FR as a saved preference on existing English URLs; explicit Chinese routes remain authoritative and Admin/document metadata stay English.

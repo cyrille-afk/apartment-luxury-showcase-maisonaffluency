@@ -4089,6 +4089,7 @@ export type Database = {
           lead_time: string | null
           materials: string | null
           materials_description: string | null
+          meta_description: string | null
           origin: string | null
           pdf_filename: string | null
           pdf_url: string | null
@@ -4132,6 +4133,7 @@ export type Database = {
           lead_time?: string | null
           materials?: string | null
           materials_description?: string | null
+          meta_description?: string | null
           origin?: string | null
           pdf_filename?: string | null
           pdf_url?: string | null
@@ -4174,6 +4176,7 @@ export type Database = {
           lead_time?: string | null
           materials?: string | null
           materials_description?: string | null
+          meta_description?: string | null
           origin?: string | null
           pdf_filename?: string | null
           pdf_url?: string | null
@@ -7591,6 +7594,52 @@ export type Database = {
           product_id?: string
           source_description?: string
           source_hash?: string
+          source_table?: string
+          submitted_by?: string
+        }
+        Relationships: []
+      }
+      product_description_content_id: {
+        Row: {
+          approved: boolean
+          created_at: string
+          description_id: string | null
+          id: string
+          meta_description_id: string | null
+          product_id: string
+          source_description: string | null
+          source_hash: string
+          source_meta_description: string | null
+          source_meta_hash: string
+          source_table: string
+          submitted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          created_at?: string
+          description_id?: string | null
+          id?: string
+          meta_description_id?: string | null
+          product_id: string
+          source_description?: string | null
+          source_hash?: string
+          source_meta_description?: string | null
+          source_meta_hash?: string
+          source_table: string
+          submitted_by?: string
+        }
+        Update: {
+          approved?: boolean
+          created_at?: string
+          description_id?: string | null
+          id?: string
+          meta_description_id?: string | null
+          product_id?: string
+          source_description?: string | null
+          source_hash?: string
+          source_meta_description?: string | null
+          source_meta_hash?: string
           source_table?: string
           submitted_by?: string
         }
@@ -16070,6 +16119,10 @@ export type Database = {
       import_curated_pairing_finishes: {
         Args: { file_name?: string; updates: Json }
         Returns: Json
+      }
+      indonesian_product_content_is_public: {
+        Args: { p_id: string }
+        Returns: boolean
       }
       instagram_retry_dispatch: {
         Args: Record<PropertyKey, never>

@@ -7,6 +7,7 @@ import Navigation from "@/components/Navigation";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { buildPaymentReference, getBankWireConfigForCurrency } from "@/config/bankWire";
 import { formatMoney } from "@/lib/cart";
+import { FrenchText } from "@/components/FrenchText";
 
 interface CopyableRowProps {
   label: string;
@@ -218,8 +219,7 @@ export default function BankWireInstructions() {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-[0.22em] text-zinc-400 font-medium">
-                  Beneficiary Name
-                </div>
+                  <FrenchText text={"\n                  Beneficiary Name\n                "} /></div>
                 <div className="mt-1 font-body text-sm text-zinc-900">
                   {config.beneficiaryName}
                 </div>
@@ -229,8 +229,7 @@ export default function BankWireInstructions() {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-[0.22em] text-zinc-400 font-medium">
-                  Beneficiary Bank
-                </div>
+                  <FrenchText text={"\n                  Beneficiary Bank\n                "} /></div>
                 <div className="mt-1 font-body text-sm text-zinc-900">
                   {config.beneficiaryBank}
                 </div>

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/tooltip";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { translatePublicControlText } from "@/lib/publicLanguage";
+import { FrenchText } from "@/components/FrenchText";
 
 interface Fabric {
   id: string;
@@ -1762,8 +1763,7 @@ export default function FinishSelector({ pickId, className, productTitle, produc
             className="w-full py-4 flex items-center text-left border-b border-border/60"
           >
             <span className="font-body text-sm tracking-wide text-muted-foreground flex-1">
-              Select Your Rug Finish
-            </span>
+              <FrenchText text={"\n              Select Your Rug Finish\n            "} /></span>
             {selectedRugSummary && (
               <span className="font-body text-sm text-foreground/85 truncate max-w-[55%] text-right mr-3">
                 {selectedRugSummary}

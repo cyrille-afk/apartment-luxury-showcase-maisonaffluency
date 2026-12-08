@@ -2619,6 +2619,20 @@
       "when": 1796696157004,
       "tag": "0373_restrict_recommendation_cache_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 374,
+      "version": "7",
+      "when": 1796716096667,
+      "tag": "0374_indonesian_product_content_projections",
+      "breakpoints": true
+    },
+    {
+      "idx": 375,
+      "version": "7",
+      "when": 1796716602540,
+      "tag": "0375_public_product_search_descriptions",
+      "breakpoints": true
     }
   ]
 }

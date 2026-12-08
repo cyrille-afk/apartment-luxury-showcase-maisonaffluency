@@ -79,7 +79,7 @@ import {
   makeSwatchAxisFilter,
 } from "@/lib/finishDuplication";
 import { useAuth } from "@/hooks/useAuth";
-import { useFrenchProductDescription } from "@/hooks/useFrenchProductDescription";
+import { useLocalizedProductContent } from "@/hooks/useFrenchProductDescription";
 import { normalizeFinishOption } from "@/lib/finishNormalization";
 import StudioSaveButton from "@/components/product/StudioSaveButton";
 import RetailPrice from "@/components/product/RetailPrice";
@@ -200,6 +200,7 @@ interface ProductRow {
   materials_description?: string | null;
   dimensions: string | null;
   description: string | null;
+  meta_description?: string | null;
   category: string | null;
   subcategory: string | null;
   pdf_url: string | null;
@@ -1394,7 +1395,15 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
     navigate,
   ]);
   const { data: visiblePublicRrp } = usePublicRrp(data?.product?.id);
-  const localizedDescription = useFrenchProductDescription(data?.product?.description);
+  const localizedProductContent = useLocalizedProductContent(
+    data?.product?.description,
+    data?.product?.meta_description,
+    !presentation && data?.product?.id
+      ? { productId: data.product.id, sourceTable: "designer_curator_picks" }
+      : undefined,
+  );
+  const localizedDescription = localizedProductContent.description;
+  const localizedMetaDescription = localizedProductContent.metaDescription;
   const designNotes = useProductDesignNotes(data?.product?.id);
   const presentationPricing = tradeResult.data?.pricing;
   const publicRrpRow = presentation ? {
@@ -2407,13 +2416,17 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
         });
         const chineseSeo = productChineseSeo(product.title, designerDisplay);
         const metaTitle = language === "zh-CN" ? chineseSeo.title : englishMetaTitle;
-        const desc = language === "zh-CN"
-          ? localizedDescription !== product.description && localizedDescription
+        const desc = language === "id" && localizedMetaDescription && localizedMetaDescription !== product.meta_description
+          ? localizedMetaDescription
+          : language === "id" && localizedDescription !== product.description && localizedDescription
             ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
-            : chineseSeo.description
-          : language === "fr" && localizedDescription !== product.description && localizedDescription
-            ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
-            : englishDescription;
+            : language === "zh-CN"
+              ? localizedDescription !== product.description && localizedDescription
+                ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
+                : chineseSeo.description
+              : language === "fr" && localizedDescription !== product.description && localizedDescription
+                ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
+                : englishDescription;
         const ldDims = parseDimensions(product.dimensions);
 
         // ---- Offer ---------------------------------------------------------

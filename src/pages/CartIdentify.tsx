@@ -34,6 +34,7 @@ import {
   AllocationInquiryDialog,
   type AllocationInquiryLine,
 } from "@/components/cart/AllocationInquiryDialog";
+import { FrenchText } from "@/components/FrenchText";
 
 type Method = "card" | "bank_transfer";
 
@@ -301,8 +302,7 @@ export default function CartIdentify() {
             className="-my-2 inline-flex min-h-[44px] min-w-[44px] items-center gap-2 py-2 pr-3 font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3 w-3 shrink-0" />
-            Back to cart
-          </Link>
+            <FrenchText text={"\n            Back to cart\n          "} /></Link>
         </div>
 
         <div className="flex items-baseline justify-between border-b border-border pb-6 pt-5">
@@ -345,8 +345,7 @@ export default function CartIdentify() {
                 {/* Sign in */}
                 <section className="border border-border/70 bg-card px-6 py-8 sm:px-8">
                   <h2 className="font-body text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-                    Sign In
-                  </h2>
+                    <FrenchText text={"\n                    Sign In\n                  "} /></h2>
                   <form onSubmit={handleSignIn} className="mt-5 space-y-4">
                     <Input
                       type="email"
@@ -379,8 +378,7 @@ export default function CartIdentify() {
                         to="/collector-signup"
                         className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        Create an Account
-                      </Link>
+                        <FrenchText text={"\n                        Create an Account\n                      "} /></Link>
                       <Link
                         to="/reset-password"
                         className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors"
@@ -407,7 +405,7 @@ export default function CartIdentify() {
                         <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                       </svg>
-                      {googleLoading ? "Connecting…" : "Continue with Google"}
+                      {googleLoading ? "Connecting…" : <FrenchText text={"Continue with Google"} />}
                     </button>
                     <p className="mt-3 font-body text-[11px] leading-relaxed text-muted-foreground">
                       Approved trade accounts skip the guest form — your tier discount and business
@@ -468,7 +466,7 @@ export default function CartIdentify() {
           <aside className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] h-fit">
             <div className="border border-border/70 px-7 py-8">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-xl">Order Summary</h2>
+                <h2 className="font-display text-xl"><FrenchText text={"Order Summary"} /></h2>
                 <AccountPricingBadge />
               </div>
 
@@ -498,7 +496,7 @@ export default function CartIdentify() {
                         </p>
                       )}
                       <p className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground mt-1">
-                        Qty {item.quantity}
+                        <FrenchText text={"\n                        Qty "} />{item.quantity}
                       </p>
                     </div>
                     <p className="font-body text-sm tabular-nums shrink-0">
@@ -523,11 +521,11 @@ export default function CartIdentify() {
                 )}
                 <div>
                   <div className="flex items-baseline justify-between gap-6">
-                    <dt className="text-muted-foreground">Front Door Premium Delivery</dt>
+                    <dt className="text-muted-foreground"><FrenchText text={"Front Door Premium Delivery"} /></dt>
                     {freightEstimate.cents > 0 ? (
                       <dd className="tabular-nums">{formatMoney(freightEstimate.cents, currency)}</dd>
                     ) : (
-                      <dd className="text-right text-muted-foreground">To be Quoted by Advisor</dd>
+                      <dd className="text-right text-muted-foreground"><FrenchText text={"To be Quoted by Advisor"} /></dd>
                     )}
                   </div>
                   {freightEstimate.capped && freightEstimate.notice && (
@@ -542,14 +540,14 @@ export default function CartIdentify() {
                   )}
                 </div>
                 <div className="flex items-baseline justify-between border-t border-border pt-4">
-                  <dt className="font-medium uppercase text-[11px] tracking-[0.2em]">Order Total</dt>
+                  <dt className="font-medium uppercase text-[11px] tracking-[0.2em]"><FrenchText text={"Order Total"} /></dt>
                   <dd className="tabular-nums font-medium text-base">{formatMoney(orderTotal, currency)}</dd>
                 </div>
               </dl>
 
 
               <p className="mt-6 text-center font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {method === "bank_transfer" ? "Bank Wire Transfer" : "Secure Card Payment"}
+                {method === "bank_transfer" ? <FrenchText text={"Bank Wire Transfer"} /> : <FrenchText text={"Secure Card Payment"} />}
               </p>
             </div>
           </aside>

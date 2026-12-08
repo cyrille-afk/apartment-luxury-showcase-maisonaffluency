@@ -8,6 +8,7 @@ import { trackEngagement, trackForm } from "@/lib/analytics";
 
 import { getPhonePlaceholder } from "@/lib/phonePlaceholder";
 import Turnstile from "@/components/Turnstile";
+import { FrenchText } from "@/components/FrenchText";
 
 const COUNTRIES = [
   "Singapore", "Australia", "Canada", "China", "France", "Germany", "Hong Kong",
@@ -157,7 +158,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
         className="max-w-3xl w-[95vw] max-h-[85vh] md:max-h-[90vh] overflow-y-auto p-0 border border-border bg-background rounded-xl"
         aria-describedby={undefined}
       >
-        <VisuallyHidden><DialogTitle>Request a Quote</DialogTitle></VisuallyHidden>
+        <VisuallyHidden><DialogTitle><FrenchText text={"Request a Quote"} /></DialogTitle></VisuallyHidden>
 
         {/* Close button — sticky so it stays visible when scrolling */}
         <div className="sticky top-0 z-20 flex justify-end pt-2 pr-2 md:pt-3 md:pr-3">
@@ -173,17 +174,15 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
         <form onSubmit={handleSubmit} className="px-5 md:px-12 pb-8 md:pb-12 -mt-6 md:-mt-4">
           {/* Header */}
           <h2 className="font-display text-xl md:text-3xl text-foreground text-center">
-            Request A Quote Or Customisation
-          </h2>
+            <FrenchText text={"\n            Request A Quote Or Customisation\n          "} /></h2>
           <p className="font-body text-xs md:text-sm text-muted-foreground text-center mt-1.5 md:mt-2 mb-6 md:mb-10">
-            Our team will get back to you within a day
-          </p>
+            <FrenchText text={"\n            Our team will get back to you within a day\n          "} /></p>
 
           {/* Row 1: Email, First Name, Last Name, Phone */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
             <div>
               <label className="font-body text-sm text-foreground">
-                Email address<span className="text-destructive">*</span>
+                <FrenchText text={"\n                Email address"} /><span className="text-destructive">*</span>
               </label>
               <input
                 type="email"
@@ -195,7 +194,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
             </div>
             <div>
               <label className="font-body text-sm text-foreground">
-                First Name<span className="text-destructive">*</span>
+                <FrenchText text={"\n                First Name"} /><span className="text-destructive">*</span>
               </label>
               <input
                 type="text"
@@ -207,7 +206,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
             </div>
             <div>
               <label className="font-body text-sm text-foreground">
-                Last Name<span className="text-destructive">*</span>
+                <FrenchText text={"\n                Last Name"} /><span className="text-destructive">*</span>
               </label>
               <input
                 type="text"
@@ -219,7 +218,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
             </div>
             <div>
               <label className="font-body text-sm text-foreground">
-                Phone Number<span className="text-destructive">*</span>
+                <FrenchText text={"\n                Phone Number"} /><span className="text-destructive">*</span>
               </label>
               <input
                 type="tel"
@@ -235,20 +234,20 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
           {/* Row 2: Country, City */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
             <div>
-              <label className="font-body text-sm text-foreground">Country</label>
+              <label className="font-body text-sm text-foreground"><FrenchText text={"Country"} /></label>
               <select
                 value={form.country}
                 onChange={(e) => update("country", e.target.value)}
                 className={`w-full mt-1 pb-2 border-b border-border bg-transparent font-body text-sm outline-hidden focus:border-foreground transition-colors appearance-none cursor-pointer text-[16px] ${form.country ? "text-foreground" : "text-muted-foreground"}`}
               >
-                <option value="" disabled>— Select country —</option>
+                <option value="" disabled><FrenchText text={"— Select country —"} /></option>
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="font-body text-sm text-foreground">City</label>
+              <label className="font-body text-sm text-foreground"><FrenchText text={"City"} /></label>
               <input
                 type="text"
                 value={form.city}
@@ -261,8 +260,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
           {/* Shipping */}
           <div className="mb-6 md:mb-8">
             <p className="font-body text-sm text-foreground mb-3">
-              Would you like a quote for shipping?
-            </p>
+              <FrenchText text={"\n              Would you like a quote for shipping?\n            "} /></p>
             <div className="flex flex-wrap items-center gap-6">
               {([
                 { value: "white-glove" as const, label: "White Glove Delivery", hasInfo: true },
@@ -292,8 +290,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
           {/* Message */}
           <div className="mb-6 md:mb-8">
             <p className="font-body text-sm text-foreground mb-1">
-              Anything to add regarding your request?
-            </p>
+              <FrenchText text={"\n              Anything to add regarding your request?\n            "} /></p>
             <textarea
               value={form.message}
               onChange={(e) => update("message", e.target.value)}
@@ -314,8 +311,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
                   className="mt-0.5 w-4 h-4 accent-foreground"
                 />
                 <span className="font-body text-xs text-foreground leading-relaxed">
-                  I agree to allow Maison Affluency to store and process data for the purpose of this quote.
-                </span>
+                  <FrenchText text={"\n                  I agree to allow Maison Affluency to store and process data for the purpose of this quote.\n                "} /></span>
               </label>
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
@@ -325,8 +321,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
                   className="mt-0.5 w-4 h-4 accent-foreground"
                 />
                 <span className="font-body text-xs text-foreground leading-relaxed">
-                  Yes, I'd love to receive news and personalized invitations from Maison Affluency.
-                </span>
+                  <FrenchText text={"\n                  Yes, I'd love to receive news and personalized invitations from Maison Affluency.\n                "} /></span>
               </label>
             </div>
 
@@ -337,7 +332,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productName, designerName }: Q
                 disabled={isSubmitting || !turnstileToken}
                 className="px-10 py-4 bg-background text-foreground font-body text-sm uppercase tracking-[0.2em] border border-[hsl(var(--accent))] rounded-full shadow-[0_0_8px_hsl(var(--accent)/0.3)] hover:shadow-[0_0_14px_hsl(var(--accent)/0.5)] transition-all duration-300 whitespace-nowrap text-center cursor-pointer disabled:opacity-50"
               >
-                {isSubmitting ? "Sending..." : "Submit Inquiry"}
+                {isSubmitting ? <FrenchText text={"Sending..."} /> : <FrenchText text={"Submit Inquiry"} />}
               </button>
             </div>
           </div>

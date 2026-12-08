@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { signInErrorMessage } from "@/lib/signInFeedback";
 import { GoogleAccessNotice } from "@/components/GoogleAccessNotice";
+import { FrenchText } from "@/components/FrenchText";
 
 /**
  * Consumer mailboxes that must never be fast-tracked into trade access.
@@ -220,7 +221,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
         <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
       </svg>
-      {googleLoading ? "Connecting..." : "Continue with Google"}
+      {googleLoading ? <FrenchText text={"Connecting..."} /> : <FrenchText text={"Continue with Google"} />}
     </Button>
     {googleError && <p role="alert" className="mt-3 font-body text-sm text-destructive">{GOOGLE_SIGN_IN_ERROR}</p>}
     </>
@@ -241,10 +242,9 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
               <div className="mx-auto w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
                 <FileDown size={20} className="text-[hsl(var(--pdf-red))]" />
               </div>
-              <h2 className="font-display text-lg text-foreground">Create an Account</h2>
+              <h2 className="font-display text-lg text-foreground"><FrenchText text={"Create an Account"} /></h2>
               <p className="font-body text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                Sign in or create a customer account to {action}. Trade access requires a separate application.
-              </p>
+                <FrenchText text={"\n                Sign in or create a customer account to "} />{action}<FrenchText text={". Trade access requires a separate application.\n              "} /></p>
             </div>
 
             {googleButton}
@@ -256,36 +256,34 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
                 className="w-full py-2.5 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
               >
                 <UserPlus size={14} />
-                Create Account with Email
-              </button>
+                <FrenchText text={"\n                Create Account with Email\n              "} /></button>
               <button
                 onClick={() => setMode("login")}
                 className="w-full py-2.5 font-body text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                Already have an account? <span className="underline underline-offset-2">Sign in</span>
+                <FrenchText text={"\n                Already have an account? "} /><span className="underline underline-offset-2"><FrenchText text={"Sign in"} /></span>
               </button>
             </div>
 
             <p className="font-body text-[10px] text-muted-foreground/60 text-center mt-4 leading-relaxed">
-              Are you an architect or interior designer?{" "}
+              <FrenchText text={"\n              Are you an architect or interior designer?"} />{" "}
               {/* Full professional vetting form — deliberately distinct from
                   the quick consumer account above. */}
               <button
                 onClick={() => { onClose(); navigate("/trade-program?intent=trade_vetting&source=spec_sheet_gate"); }}
                 className="underline underline-offset-2 hover:text-foreground transition-colors"
               >
-                Apply for trade access
-              </button>
+                <FrenchText text={"\n                Apply for trade access\n              "} /></button>
             </p>
           </>
         )}
 
         {mode === "signup" && (
           <>
-            <h2 className="font-display text-xl text-foreground">Sign up</h2>
+            <h2 className="font-display text-xl text-foreground"><FrenchText text={"Sign up"} /></h2>
             <p className="font-body text-xs text-muted-foreground mt-1 mb-5">
-              Already have an account?{" "}
-              <button onClick={() => setMode("login")} className="underline underline-offset-2 hover:text-foreground transition-colors">Log in</button>
+              <FrenchText text={"\n              Already have an account?"} />{" "}
+              <button onClick={() => setMode("login")} className="underline underline-offset-2 hover:text-foreground transition-colors"><FrenchText text={"Log in"} /></button>
             </p>
 
             {googleButton}
@@ -294,7 +292,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
             <form noValidate onSubmit={handleSignUp} className="space-y-4">
               {/* Architect / Designer question */}
               <div className="flex items-center justify-between">
-                <span className="font-body text-sm text-foreground">Are you an architect or an interior designer?</span>
+                <span className="font-body text-sm text-foreground"><FrenchText text={"Are you an architect or an interior designer?"} /></span>
                 <div className="flex items-center gap-4">
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -304,7 +302,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
                       onChange={() => setIsDesigner(true)}
                       className="w-4 h-4 accent-foreground"
                     />
-                    <span className="font-body text-sm">Yes</span>
+                    <span className="font-body text-sm"><FrenchText text={"Yes"} /></span>
                   </label>
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -314,7 +312,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
                       onChange={() => setIsDesigner(false)}
                       className="w-4 h-4 accent-foreground"
                     />
-                    <span className="font-body text-sm">No</span>
+                    <span className="font-body text-sm"><FrenchText text={"No"} /></span>
                   </label>
                 </div>
               </div>
@@ -332,8 +330,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
                   className="w-full pb-2 border-b border-border bg-transparent font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors placeholder:text-muted-foreground text-[16px]" />
               </div>
               <p className="font-body text-xs text-muted-foreground">
-                Password: at least 8 characters, mixing letters, numbers and a symbol. Common or previously leaked passwords are rejected.
-              </p>
+                <FrenchText text={"\n                Password: at least 8 characters, mixing letters, numbers and a symbol. Common or previously leaked passwords are rejected.\n              "} /></p>
               {formError && (
                 <p role="alert" className="font-body text-sm text-destructive border border-destructive/40 bg-destructive/5 px-3 py-2">
                   {formError}
@@ -348,50 +345,47 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
                   onChange={(e) => setNewsletter(e.target.checked)}
                   className="w-4 h-4 accent-foreground rounded"
                 />
-                <span className="font-body text-sm text-foreground">Subscribe me to the newsletter</span>
+                <span className="font-body text-sm text-foreground"><FrenchText text={"Subscribe me to the newsletter"} /></span>
               </label>
 
               <Button type="submit" disabled={loading}
                 className="w-full py-3 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] hover:opacity-90 transition-opacity disabled:opacity-50">
-                {loading ? "Creating..." : "Register"}
+                {loading ? <FrenchText text={"Creating..."} /> : <FrenchText text={"Register"} />}
               </Button>
             </form>
 
             {isDesigner && (
               <p className="font-body text-[10px] text-muted-foreground/70 text-center mt-3 leading-relaxed">
-                As a design professional, you may also{" "}
+                <FrenchText text={"\n                As a design professional, you may also"} />{" "}
                 <button onClick={() => navigate("/trade-program")} className="underline underline-offset-2 hover:text-foreground transition-colors">
-                  apply for trade access
-                </button>{" "}
-                for exclusive pricing.
-              </p>
+                  <FrenchText text={"\n                  apply for trade access\n                "} /></button>{" "}
+                <FrenchText text={"\n                for exclusive pricing.\n              "} /></p>
             )}
           </>
         )}
 
         {mode === "success" && (
           <div role="status" className="space-y-4">
-            <h2 className="font-display text-xl text-foreground">Check your email</h2>
+            <h2 className="font-display text-xl text-foreground"><FrenchText text={"Check your email"} /></h2>
             <p className="font-body text-sm text-muted-foreground break-words">
-              Your signup was accepted for {email}. Check your inbox and spam folder for the confirmation link before signing in.
+              <FrenchText text={"\n              Your signup was accepted for "} />{email}. Check your inbox and spam folder for the confirmation link before signing in.
               If you already registered, sign in or reset your password instead.
             </p>
-            {isDesigner && <p className="font-body text-sm text-muted-foreground">Your Trade application has not been submitted yet. Complete the application to send it for review.</p>}
+            {isDesigner && <p className="font-body text-sm text-muted-foreground"><FrenchText text={"Your Trade application has not been submitted yet. Complete the application to send it for review."} /></p>}
             {isDesigner && <Button className="w-full" onClick={() => {
               const qs = new URLSearchParams({ email, name: [firstName, lastName].filter(Boolean).join(" "), intent: "apply", source: "public_signup" });
               onClose();
               navigate(`/trade-program?${qs.toString()}`);
-            }}>Complete Trade application</Button>}
-            <Button variant="outline" className="w-full" onClick={() => setMode("login")}>Go to sign in</Button>
+            }}><FrenchText text={"Complete Trade application"} /></Button>}
+            <Button variant="outline" className="w-full" onClick={() => setMode("login")}><FrenchText text={"Go to sign in"} /></Button>
           </div>
         )}
 
         {mode === "login" && (
           <>
-            <h2 className="font-display text-lg text-foreground">Sign In</h2>
+            <h2 className="font-display text-lg text-foreground"><FrenchText text={"Sign In"} /></h2>
             <p className="font-body text-xs text-muted-foreground mt-1 mb-5">
-              Sign in to your Maison Affluency account. Saving favorites and folders does not require Trade approval.
-            </p>
+              <FrenchText text={"\n              Sign in to your Maison Affluency account. Saving favorites and folders does not require Trade approval.\n            "} /></p>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <label className="block">
@@ -400,7 +394,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
                   className="mt-1.5 w-full rounded-md border border-border bg-background px-4 py-3 font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-[16px]" />
               </label>
               <div>
-                <label htmlFor="modal-signin-password" className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Password</label>
+                <label htmlFor="modal-signin-password" className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground"><FrenchText text={"Password"} /></label>
                 <div className="relative mt-1.5">
                   <input id="modal-signin-password" type={showPassword ? "text" : "password"} placeholder="Your password" value={password} onChange={(e) => { setPassword(e.target.value); setFormError(null); }} disabled={loading || googleLoading || loginSucceeded} required autoComplete="current-password"
                     className="w-full rounded-md border border-border bg-background pl-4 pr-12 py-3 font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-[16px]" />
@@ -411,12 +405,12 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
               </div>
               <Button type="submit" disabled={loading || googleLoading || loginSucceeded}
                 className="w-full py-3 bg-foreground text-background font-body text-xs uppercase tracking-[0.15em] rounded-full hover:opacity-90 transition-opacity disabled:opacity-50">
-                {loading ? "Signing in..." : loginSucceeded ? "Signed in" : "Sign In"}
+                {loading ? <FrenchText text={"Signing in..."} /> : loginSucceeded ? <FrenchText text={"Signed in"} /> : <FrenchText text={"Sign In"} />}
               </Button>
               <div aria-live="polite" className="min-h-16 font-body text-sm">
-                {loading && <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" />Signing you in…</p>}
-                {loginSucceeded && <p role="status" className="flex items-center gap-2 text-foreground"><CircleCheck size={16} />Welcome back</p>}
-                {formError && <div role="alert" className="flex items-start gap-2 border border-destructive/40 bg-destructive/5 px-3 py-2 text-destructive"><CircleAlert size={16} className="mt-0.5 shrink-0" /><p>{formError} If you usually use Google, choose Continue with Google; your Google password is not your Maison Affluency password.</p></div>}
+                {loading && <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" /><FrenchText text={"Signing you in…"} /></p>}
+                {loginSucceeded && <p role="status" className="flex items-center gap-2 text-foreground"><CircleCheck size={16} /><FrenchText text={"Welcome back"} /></p>}
+                {formError && <div role="alert" className="flex items-start gap-2 border border-destructive/40 bg-destructive/5 px-3 py-2 text-destructive"><CircleAlert size={16} className="mt-0.5 shrink-0" /><p>{formError} <FrenchText text={" If you usually use Google, choose Continue with Google; your Google password is not your Maison Affluency password."} /></p></div>}
               </div>
             </form>
 
@@ -426,7 +420,7 @@ export default function AuthGateDialog({ open, onClose, action = "download this 
 
             {googleButton}
             <GoogleAccessNotice showApplyLink={false} />
-            <Button variant="link" className="mt-3 w-full" disabled={loading || googleLoading || loginSucceeded} onClick={() => { setMode("signup"); setFormError(null); }}>Create a customer account</Button>
+            <Button variant="link" className="mt-3 w-full" disabled={loading || googleLoading || loginSucceeded} onClick={() => { setMode("signup"); setFormError(null); }}><FrenchText text={"Create a customer account"} /></Button>
           </>
         )}
       </div>
