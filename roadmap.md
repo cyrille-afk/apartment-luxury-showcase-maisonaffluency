@@ -1215,3 +1215,7 @@
 - [x] Translate quote and purchase-order PDF copy and priced-quote email; propagate explicit French selection. Automatic supplier dispatch retains English unless explicitly supplied French.
 - [x] Inspect all 1,878 non-hidden product source rows individually; all 1,189 populated description rows remain English (duplicates across sources), with 124 material-description rows separately inspected. Original product records unchanged; audit saved under audits/french-product-records-2026-12-07.*.
 - [x] Verify French/English reset screens and form validation in desktop/mobile browsers, real quote/PO/supplier PDFs visually, pure email output and pricing/privacy tests. French dictionary rendered in shipping/payment and expired/revoked viewing-room tests; live admin and real private invitation interaction remain unverified because the available account has no studio/appropriate invitation. No real emails, orders or password changes made.
+
+## Chinese Private Viewing Room proposal PDF
+- [x] Translate proposal copy and recorded qualifiers; pass selected language through buyer, shared proposal and Studio exports, retaining names, retail prices and English output.
+- [x] Verify 19 language/pricing regressions and real Chinese/English four-page downloads; visually inspect Chinese cover, spatial context and both schedule pages. Complete embedded Chinese font fixes missing subset glyphs; no clipping/overlap found. Real invitation/collection locking was not exercised or changed.

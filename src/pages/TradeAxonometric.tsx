@@ -1,4 +1,5 @@
 import { useFrenchTemplate } from "@/components/FrenchText";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { useState, useRef, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -283,6 +284,7 @@ const CategoryFilterBar = ({
 };
 
 const TradeAxonometricWorkspace = () => {
+  const { language } = usePublicLanguage();
   const frenchTemplate = useFrenchTemplate();
   const frenchCopy = useFrenchCopy();
   const activeProject = useActiveProject();
@@ -2913,12 +2915,12 @@ const TradeAxonometricWorkspace = () => {
                     setStandaloneProposal(current => current ? { ...current, axonometricRenderUrl: published.axonometricRenderUrl, visualiserPublishedAt: published.visualiserPublishedAt } : current);
                     const shared = await loadSharedProposal({ data: { shareToken: published.shareToken } });
                     if (!shared || shared.axonometric_render_url !== imageUrl) throw new Error("Render saved to Page 2, but the proposal could not be read back. Retry the PDF download.");
-                    await downloadViewingRoomProposal(shared.snapshot, shared.residence.name, shared.developer.name, { hero: shared.developer.hero, logo: shared.developer.logo, floorplan: shared.residence.floorplan_url, specs: shared.residence.specs_label, axonometricRenderUrl: imageUrl, walkthroughUrl: shared.walkthrough_url });
+                    await downloadViewingRoomProposal(shared.snapshot, shared.residence.name, shared.developer.name, { hero: shared.developer.hero, logo: shared.developer.logo, floorplan: shared.residence.floorplan_url, specs: shared.residence.specs_label, axonometricRenderUrl: imageUrl, walkthroughUrl: shared.walkthrough_url, language });
                   } else {
                     const products = proposalDraft?.products ?? [];
                     if (!products.length) throw new Error("Select furniture before exporting.");
                     const items: ViewingRoomChoice[] = products.map(p => ({ id: p.id, product_name: p.product_name, brand_name: p.brand_name, category: null, subcategory: null, image_url: p.image_url, dimensions: p.dimensions ?? null, width_mm: null, depth_mm: null, height_mm: null, glb_url: null, lead_time: null, retail_price: null, retail_price_from: false, finish_options: [], size_options: [], materials: Object.fromEntries((p.selected_finishes ?? []).map(f => [f.axis, { id: f.name, name: f.name, category: f.axis, brand_name: p.brand_name, image_url: f.image_url ?? null, material_type: null, color_family: null }])) }));
-                    await downloadViewingRoomProposal({ package: "Selected", currency: exportCurrency.currency, total: 0, items }, selectedProject?.name || "Private Residence", "Maison Affluency", { hero: imageUrl, floorplan: sourceImage, axonometricRenderUrl: imageUrl });
+                    await downloadViewingRoomProposal({ package: "Selected", currency: exportCurrency.currency, total: 0, items }, selectedProject?.name || "Private Residence", "Maison Affluency", { hero: imageUrl, floorplan: sourceImage, axonometricRenderUrl: imageUrl, language });
                   }
                   toast({ title: frenchCopy("Client Proposal PDF downloaded"), description: frenchCopy("The selected render appears on Page 2.") });
                 }}

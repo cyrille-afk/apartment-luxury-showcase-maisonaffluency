@@ -1,0 +1,11 @@
+# Chinese Private Viewing Room proposal PDF
+
+- Optional `zh-CN` proposal language is passed from Stage 3, the shared locked proposal and AI Studio PDF exports. English remains the default; no records or pricing rules changed.
+- Existing reviewed static Chinese copy supplies the cover, overview, schedule, delivery terms, confirmation placeholders and quantity labels. Recorded duration/bedroom/dimension qualifiers are localized; product, designer, developer, residence, package and actual finish names, free notes and client names remain opaque.
+- Prices and quantity-aware totals continue using the existing retail ledger and two-decimal money formatter, including indicative From and unpriced-item exclusions.
+- Font QA found missing Chinese characters in the earlier quote/PO font subset. This PDF embeds a separate complete BMP Noto Sans CJK SC font fetched only for Chinese exports from its CDN pointer. Existing English/French fonts and quote/PO font code remain unchanged.
+- Noto font source: installed Noto Sans CJK SC, instantiated at regular weight and converted to WOFF2; SIL Open Font License already included at `public/fonts/pdf/NotoSansSC-OFL.txt`. Raw font was not added to the repository.
+- Tests: 19 passed across Chinese proposal, French viewing-room, quantity and proposal data suites. Default and explicit English HTML are identical; names/amounts/source snapshots remain unchanged.
+- Browser: exercised the actual proposal generator and PDF download engine using synthetic sample data, producing non-empty four-page Chinese and English PDFs with no page errors. No actual proposal was locked and no customer collection was changed.
+- Visual QA: rendered all four Chinese pages and English spatial context with Poppler; cover, overview, two-item schedule and final schedule page showed complete Chinese glyphs, no clipped copy and no overlapping elements. Checked all Chinese characters in the generated document against the embedded font: zero missing glyphs.
+- The synthetic sample's chair illustration was test-only, not app content. An actual invitation-specific download was not exercised.

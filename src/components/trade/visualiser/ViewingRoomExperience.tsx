@@ -233,7 +233,7 @@ export default function ViewingRoomExperience({ token, packageId, tierName, base
         projectNotes,
         ...(final.axonometric_render_url ? { axonometricRenderUrl: final.axonometric_render_url } : {}),
         ...(final.walkthrough_url ? { walkthroughUrl: final.walkthrough_url } : {}),
-        ...(language === "fr" ? { language: "fr" as const } : {}),
+        language,
       });
       setFeedback(frenchCopy("Selection locked · proposal requested and PDF downloaded."));
       setPreviewOpen(false);

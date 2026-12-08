@@ -97,7 +97,7 @@ function SharedViewingRoomProposalPage() {
         leadTimeWeeks: proposal.package.lead_time_weeks,
         axonometricRenderUrl: proposal.axonometric_render_url,
         walkthroughUrl: proposal.walkthrough_url,
-        ...(language === "fr" ? { language: "fr" as const } : {}),
+        language,
       });
       setFeedback(frenchCopy("Proposal PDF downloaded."));
     } catch {
