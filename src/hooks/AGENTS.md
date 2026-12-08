@@ -1,0 +1,1 @@
+- Indonesian materials text: product_materials_content_id (approved, source-hash matched) via useIndonesianMaterials; falls back to English if the source changes.

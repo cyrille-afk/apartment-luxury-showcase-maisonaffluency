@@ -298,4 +298,3 @@
 - Auth emails send via src/routes/lovable/email/auth/webhook.ts, not the legacy hook.
 - Folder/Studio counts share studioBoardCount and saved Studio exclusions; confirmed removals notify the mounted sidebar without deleting source rows — counts match the curated schedule.
 - Shared board size-price fallbacks stay retail-only and labelled From — never expose net prices.
-- Indonesian materials text lives in product_materials_content_id (approved, source-hash matched) and is read via useIndonesianMaterials; a source edit falls back to English — keeps original materials records untouched.
