@@ -2507,7 +2507,7 @@ export const PUBLIC_TEXT_ID_REMAINING: Record<string, string> = {
   "Modal dismissal rate": "Tingkat penutupan modal",
   "Model views, cart adds, checkout and purchases across markets.": "Tampilan model, penambahan ke keranjang, checkout, dan pembelian di berbagai pasar.",
   "Modern": "Modern",
-  "Modern Masters.": "Modern Masters.",
+  "Modern Masters.": "Para Maestro Modern.",
   "Monaco": "Monaco",
   "Monitoring data is temporarily unavailable.": "Data pemantauan sementara tidak tersedia.",
   "Monitors and refreshes Meta / WhatsApp Open Graph cards for designer bridge pages.": "Memantau dan memperbarui kartu Open Graph Meta / WhatsApp untuk halaman perantara desainer.",
