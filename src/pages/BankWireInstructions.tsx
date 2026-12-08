@@ -196,7 +196,7 @@ export default function BankWireInstructions() {
 
         <div className="mt-6 border-b border-zinc-100 pb-4 text-sm">
           <div className="flex items-center justify-between gap-4 py-2">
-            <span className="text-zinc-500">Order Reference</span>
+            <span className="text-zinc-500"><FrenchText text="Order Reference" /></span>
             <span className="font-medium tabular-nums">
               {orderRef || "—"}
             </span>

@@ -1245,4 +1245,4 @@
 - [x] Expand interface dictionary beyond uploaded batches; connect gallery/founders, directory, product selectors, legal content, contact, studios, privacy and favorites.
 - [x] Translate 126 published public designer profiles and five articles as separate revision-checked projections.
 - [x] Finish integrity corrections: all populated product description rows covered, 123 materials rows; English source comparison shows zero changes.
-- [ ] Complete desktop/mobile ID and English public-template checks; list any gated pages not checked.
+- [x] Run desktop/mobile ID and English public-template checks, dedicated screenshot flows and 44 focused tests. Intermittent preview navigation stalls and valid access for protected links prevent an all-URLs verification claim; no visitor submissions made.

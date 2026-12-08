@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useSearchParams } from "@/lib/router-compat";
@@ -83,7 +84,7 @@ export default function OrderConfirmation() {
 
       <div className="pt-[var(--header-h)] pb-24 max-w-2xl mx-auto px-4 sm:px-6">
         <h1 className="font-display font-normal text-[1.6rem] md:text-[2rem] tracking-[-0.01em]">
-          {!ref && others.length ? "Your bank transfer orders" : bank ? "Order Reserved" : "Thank You for Your Order"}
+          <FrenchText text={!ref && others.length ? "Your bank transfer orders" : bank ? "Order Reserved" : "Thank You for Your Order"} />
         </h1>
 
         {ref && (
@@ -93,11 +94,11 @@ export default function OrderConfirmation() {
         )}
 
         {!(!ref && others.length) && <p className="mt-6 font-body text-sm leading-relaxed text-muted-foreground">
-          {saved
+          <FrenchText text={saved
             ? "Your pieces are reserved. Transfer the total below using these instructions and include the reference so your payment is matched. These details stay available on this device for 90 days."
             : bank
             ? "Your pieces are reserved. Our concierge will email you the bank transfer details and a pro-forma invoice within one business day. Production begins once funds are received."
-            : "Your payment has been received. The tax and customs treatment agreed at checkout is recorded on your order confirmation. Our concierge will confirm production lead times and delivery scheduling within one business day."}
+            : "Your payment has been received. The tax and customs treatment agreed at checkout is recorded on your order confirmation. Our concierge will confirm production lead times and delivery scheduling within one business day."} />
         </p>}
 
         {saved && <SavedTransfer c={saved} />}

@@ -42,7 +42,7 @@ const Unsubscribe = () => {
       <div className="max-w-md w-full text-center space-y-6">
         <h1 className="font-display text-2xl text-foreground">Email Preferences</h1>
         {status === "loading" && <p className="font-body text-sm text-muted-foreground">Verifying...</p>}
-        {status === "invalid" && <p className="font-body text-sm text-destructive">This unsubscribe link is invalid or has expired.</p>}
+        {status === "invalid" && <p className="font-body text-sm text-destructive"><FrenchText text="This unsubscribe link is invalid or has expired." /></p>}
         {status === "already" && <p className="font-body text-sm text-muted-foreground">You have already been unsubscribed from our emails.</p>}
         {status === "success" && <p className="font-body text-sm text-muted-foreground">You have been successfully unsubscribed. You will no longer receive emails from us.</p>}
         {status === "error" && <p className="font-body text-sm text-destructive">Something went wrong. Please try again later.</p>}
