@@ -8171,6 +8171,40 @@ export type Database = {
           },
         ]
       }
+      product_materials_content_id: {
+        Row: {
+          approved: boolean
+          created_at: string
+          id: string
+          materials_description_id: string
+          product_id: string
+          source_hash: string
+          source_materials_description: string
+          submitted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          created_at?: string
+          id?: string
+          materials_description_id: string
+          product_id: string
+          source_hash: string
+          source_materials_description: string
+          submitted_by?: string
+        }
+        Update: {
+          approved?: boolean
+          created_at?: string
+          id?: string
+          materials_description_id?: string
+          product_id?: string
+          source_hash?: string
+          source_materials_description?: string
+          submitted_by?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

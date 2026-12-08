@@ -2633,6 +2633,13 @@
       "when": 1796716602540,
       "tag": "0375_public_product_search_descriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 376,
+      "version": "7",
+      "when": 1796721411647,
+      "tag": "0376_indonesian_materials_content",
+      "breakpoints": true
     }
   ]
 }

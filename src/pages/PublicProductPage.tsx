@@ -79,6 +79,7 @@ import {
   makeSwatchAxisFilter,
 } from "@/lib/finishDuplication";
 import { useAuth } from "@/hooks/useAuth";
+import { useIndonesianMaterials } from "@/hooks/useIndonesianMaterials";
 import { useLocalizedProductContent } from "@/hooks/useFrenchProductDescription";
 import { normalizeFinishOption } from "@/lib/finishNormalization";
 import StudioSaveButton from "@/components/product/StudioSaveButton";
@@ -548,12 +549,13 @@ const VariantSelectorsProvider: React.FC<{
 
 const MaterialsDescriptionBlock: React.FC = () => {
   const { product, hasLinkedFabrics } = useVariantSelectorsContext();
+  const materialsText = useIndonesianMaterials(product?.id, product?.materials_description);
   if (!product?.materials_description?.trim()) return null;
   if (!isRugCategory(product.category) && (hasLinkedFabrics || isProductUpholstered(product))) return null;
   return (
     <LegendDisclosure
       icon={specIcon("⬗")}
-      text={product.materials_description.trim()}
+      text={(materialsText ?? product.materials_description).trim()}
     />
   );
 };
@@ -563,6 +565,7 @@ const VariantFinishSelectors: React.FC<{ section?: "primary" | "supplemental" | 
   renderMaterialsDescription = true,
 }) => {
   const ctx = useVariantSelectorsContext();
+  const localizedMaterials = useIndonesianMaterials(ctx.product?.id, ctx.product?.materials_description);
   const {
     product,
     axes: { isDualAxis, isBaseOnly, baseOptions, topOptions, dualSizeOptions, hasSingleAxisSplit, singleMaterialOptions, singleAxisParsed },
@@ -961,7 +964,7 @@ const VariantFinishSelectors: React.FC<{ section?: "primary" | "supplemental" | 
       {renderMaterialsDescription && product.materials_description?.trim() && (isRugCategory(product.category) || (!hasLinkedFabrics && !isProductUpholstered(product))) && (
         <LegendDisclosure
           icon={specIcon("⬗")}
-          text={product.materials_description.trim()}
+          text={(localizedMaterials ?? product.materials_description).trim()}
         />
       )}
       <AlsoContainsFinishes pickId={product.id} className="mt-1 pl-6" /></>}
