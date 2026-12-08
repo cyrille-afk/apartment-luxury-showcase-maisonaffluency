@@ -20,8 +20,8 @@ describe("Indonesian navigation preference", () => {
     expect(translatePublicText("id", "All Categories")).toBe("Semua Kategori");
   });
 
-  it("imports exactly the 580 changed interface entries from both reviewed batches", () => {
-    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(580);
+  it("imports exactly the 780 changed interface entries from the three reviewed batches", () => {
+    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(780);
   });
 
   it("uses the second batch's checkout, quotation and finish copy", () => {
@@ -55,5 +55,12 @@ describe("Indonesian navigation preference", () => {
     expect(publicLanguageMetadata("id")).toEqual({ language: "id", locale: "id_ID" });
     expect(localizedPublicHref("/zh/products-category/seating?sort=new#catalogue", "id")).toBe("/products-category/seating?sort=new#catalogue");
     expect(localizedPublicHref("/trade/projects", "id")).toBe("/trade/projects");
+  });
+});
+
+describe("Indonesian third batch", () => {
+  it("translates quote copy while keeping amounts and placeholders", () => {
+    expect(translatePublicText("id", " (incl.")).toBe(" (termasuk");
+    expect(translatePublicText("id", " (+2% FX buffer). DDP — UK customs, duty & VAT included. Payments & deposits remain in ")).toContain("+2%");
   });
 });

@@ -81,6 +81,12 @@ for (const sourceTable of ["designer_curator_picks", "trade_products"] as const)
   }
 }
 
+if (process.env["IMPORT_ROWS_OUT"]) {
+  // Sandbox runs without a signed-in session write validated rows for a reviewed SQL insert instead.
+  (await import("node:fs")).writeFileSync(process.env["IMPORT_ROWS_OUT"], JSON.stringify(rows));
+  console.log("ROWS WRITTEN", rows.length);
+  process.exit(0);
+}
 const session = JSON.parse(readFileSync("/root/.cache/lovable-auth/session.json", "utf8"));
 const env = readFileSync(".env", "utf8");
 const value = (key: string) => env.match(new RegExp("^" + key + "=[\"']?([^\"'\\n]+)", "m"))?.[1];

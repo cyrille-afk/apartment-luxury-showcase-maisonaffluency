@@ -1,5 +1,5 @@
 /**
- * Indonesian display copy from the reviewed navigation and second localization batches.
+ * Indonesian display copy from the reviewed navigation, second and third localization batches.
  * English source text remains the stable application and routing identity.
  * Untranslated copy, plural-review templates and Admin remain English.
  */
@@ -584,4 +584,205 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Your wire instructions are on their way. Reference ": "Instruksi transfer sedang dikirim. Referensi ", // s_1ddc0b7057a0f5cb
   "Your workspace is read-only.": "Ruang kerja Anda hanya dapat dibaca.", // s_a536a79350622d93
   "Zoom __MA_VALUE_0__": "Perbesar __MA_VALUE_0__", // s_6b589046481536ea
+  // Third localization batch: quotes, proposals and procurement.
+  " (+2% FX buffer). DDP — UK customs, duty & VAT included. Payments & deposits remain in ": " (dengan cadangan kurs +2%). DDP — biaya kepabeanan, bea masuk, dan PPN Britania Raya sudah termasuk. Pembayaran dan uang muka tetap dalam ", // s_ebeb87b7b8d769b6
+  " (incl.": " (termasuk", // s_ce354d64a9228bdd
+  " (on an order total of ": " (dari total pesanan sebesar ", // s_582ef31840dc5a55
+  " • current": " • saat ini", // s_173f6f0e30bdd1cb
+  " Add internal note": " Tambahkan catatan internal", // s_590597c424d83d34
+  " Add notes": " Tambahkan catatan", // s_237061df91b8c9d2
+  " Approved": " Disetujui", // s_81cc1e80317c73c5
+  " assigned pieces": " karya yang ditetapkan", // s_992db4ea30ec120e
+  " CAD Scale Audit": " Audit Skala CAD", // s_5acdeb6529c8a110
+  " Cancel Order": " Batalkan Pesanan", // s_61d2c2b3cc82e428
+  " Cancel Quote": " Batalkan Penawaran Harga", // s_a29edd2f2a7e26bf
+  " Confirm Order": " Konfirmasi Pesanan", // s_35bef89822855be6
+  " for __MA_VALUE_0__": " untuk __MA_VALUE_0__", // s_1f6604604ad1e6b2
+  " Freight has been re-quoted at live rates; the balance below reflects the final figure.": " Biaya pengiriman telah dihitung ulang dengan tarif terkini. Sisa pembayaran di bawah mencerminkan jumlah akhir.", // s_c303f6315f0dee23
+  " Invite Collaborator": " Undang Kolaborator", // s_c069c8c53212936d
+  " is included in the Stripe charge above.": " sudah termasuk dalam tagihan Stripe di atas.", // s_85f600dbf141869d
+  " is included.": " sudah termasuk.", // s_9125a5a1aa45f7cf
+  " Last update: __MA_VALUE_0__": " Pembaruan terakhir: __MA_VALUE_0__", // s_b05add90e01bd1a0
+  " Margin cap": " Batas margin", // s_6a5a515b3673b25f
+  " marked) — then send the prompt below": " ditandai) — lalu kirim perintah di bawah", // s_59250d3d4bb0a998
+  " of ": " dari ", // s_a4282e4b2298b90b
+  " processing fee)": " biaya pemrosesan)", // s_db7bd078b7f55c2f
+  " shipment": " pengiriman", // s_b1c5bee63cd50e0d
+  " This piece has multiple sizes/finishes — pick one so the correct price and specs load.": " Karya ini tersedia dalam beberapa ukuran atau finishing. Pilih salah satunya untuk menampilkan harga dan spesifikasi yang sesuai.", // s_2f07842028ce4c3a
+  " unless otherwise stated.": " kecuali dinyatakan lain.", // s_e1ba303b6db1504b
+  " via bank transfer using the details above.": " melalui transfer bank menggunakan rincian di atas.", // s_825147cefbf48967
+  " weeks": " minggu", // s_8941244dd89b2a61
+  "__MA_VALUE_0__% balance": "sisa pembayaran __MA_VALUE_0__%", // s_1e2a13c944799d40
+  "__MA_VALUE_0__% deposit due now": "uang muka __MA_VALUE_0__% harus dibayar sekarang", // s_13ae5675ffac092a
+  "— Select —": "— Pilih —", // s_6defa431faac1b2e
+  ", goods + shipping": ", barang + pengiriman", // s_ed8226d01dc640a8
+  ". Pricing in ": ". Harga dalam ", // s_47110e40b92eb48e
+  "· by ": "· karya ", // s_07f2b4a84fef2740
+  "(max reached)": "(batas maksimum tercapai)", // s_734bbe4b26f3cd97
+  "(unsaved)": "(belum disimpan)", // s_051ea272009fe12a
+  "(you)": "(Anda)", // s_d1eb47c7757662c8
+  "% Balance Before Shipment": "% Sisa Pembayaran Sebelum Pengiriman", // s_d9535ec98ca9665d
+  "% crop · ": "% pangkas · ", // s_4c068bb1767d80db
+  "% Deposit Due Now": "% Uang Muka Dibayar Sekarang", // s_da697ad0c49384e4
+  "⚠ Live FX unavailable — figures use a fallback indicative rate. Treat the GBP total as approximate (≈).": "⚠ Kurs terkini tidak tersedia — perhitungan menggunakan kurs acuan indikatif. Total dalam GBP adalah perkiraan (≈).", // s_e153a01f08a8f753
+  "✓ Markers set — review the prompt below and send": "✓ Penanda telah dipasang — tinjau perintah di bawah lalu kirim", // s_d67cc74040cd5122
+  "① Click on the furniture piece you want to move": "① Klik furnitur yang ingin dipindahkan", // s_c5258a502fc20e38
+  "② Now click where you want it placed": "② Klik posisi barunya", // s_fe63ca347cec8129
+  "3D Sandbox capture": "Tangkapan ruang uji 3D", // s_e49e8ddea5d4eb24
+  "3D View": "Tampilan 3D", // s_fa61ed6a03e675de
+  "3D View — choose finishes for __MA_VALUE_0__": "Tampilan 3D — pilih finishing untuk __MA_VALUE_0__", // s_e06f070757083078
+  "40% balance": "Sisa pembayaran 40%", // s_2c9baa4a11d1096f
+  "60% deposit": "Uang muka 60%", // s_0176a2582391642b
+  "60% Deposit Breakdown": "Rincian Uang Muka 60%", // s_9359762f6d12eed2
+  "60% deposit received. Please pay the remaining 40% balance to complete your order.": "Uang muka 60% telah diterima. Bayar sisa 40% untuk menyelesaikan pesanan Anda.", // s_b20dfec92ebd2b16
+  "A processing fee of 3.4% + ": "Biaya pemrosesan sebesar 3.4% + ", // s_c91414617ec55698
+  "Add a contact email for this client before sending.": "Tambahkan alamat email kontak klien sebelum mengirim.", // s_0d7f3fafc140823d
+  "Add a product below, or pick more from the Trade Gallery.": "Tambahkan produk di bawah, atau pilih produk lain dari Galeri Profesional.", // s_82451c5701684535
+  "Add another product": "Tambahkan produk lain", // s_64326b3d78f26b9e
+  "Add any special requirements…": "Tambahkan persyaratan khusus…", // s_8eaa99020de7e59e
+  "Add Products to Proposal ": "Tambahkan Produk ke Proposal ", // s_f0a5231ddeb992db
+  "Add products to start the matrix.": "Tambahkan produk untuk mulai mengisi matriks.", // s_f6d50e739e255552
+  "Add Rug / Artwork": "Tambahkan Karpet / Karya Seni", // s_3fc7de2488695153
+  "Add to quote": "Tambahkan ke penawaran harga", // s_30355d6101207493
+  "Additional charges": "Biaya tambahan", // s_8a35b97d5ba1fe04
+  "Additional charges could not be verified. Reload the quote or contact Maison Affluency.": "Biaya tambahan tidak dapat diverifikasi. Muat ulang penawaran harga atau hubungi Maison Affluency.", // s_f5a28c4499c4553c
+  "Address line 1": "Alamat baris 1", // s_ee760b6e81b981e2
+  "Address line 2": "Alamat baris 2", // s_350b2b85c4af1724
+  "AI will analyse this layout to match furniture positions & orientations": "AI akan menganalisis tata letak ini untuk mencocokkan posisi dan orientasi furnitur", // s_75ff8799fe6cba13
+  "AI-generated shell": "Ruang dasar hasil generasi AI", // s_c9fa0f12d1f6e556
+  "Air freight": "Pengiriman udara", // s_2fd6ccdc874cab67
+  "All ": "Semua ", // s_6b2fd69ca13afe82
+  "All Brands": "Semua Merek", // s_374785bb811e3014
+  "All Quotes": "Semua Penawaran Harga", // s_1cf644fb29d7c7f8
+  "Amount ": "Jumlah ", // s_e93b4081d04d4a32
+  "Applied": "Diterapkan", // s_0c79a9c222840ed0
+  "Approved": "Disetujui", // s_87b42e40c2a290e0
+  "Are you sure you want to cancel this confirmed order? This action will be tracked.": "Yakin ingin membatalkan pesanan yang telah dikonfirmasi ini? Tindakan ini akan dicatat.", // s_81606dc96407f73b
+  "Attachment": "Lampiran", // s_040d2b3689dd1d4c
+  "attention": "u.p.", // s_e0787d272a439bb7
+  "Attention": "U.p.", // s_c2eb8cd9d9564314
+  "Auto": "Otomatis", // s_0286249762f7c943
+  "Back": "Kembali", // s_76900f1bfd16c8d4
+  "Back to AI Render Studio": "Kembali ke Studio Render AI", // s_dea5e09d94912d7b
+  "Back to editing": "Kembali ke pengeditan", // s_69a02c64d5c5c950
+  "balance": "sisa pembayaran", // s_5751e048eb6fee3e
+  "Balance (40%)": "Sisa Pembayaran (40%)", // s_4412715b98d591a5
+  "Belgium": "Belgia", // s_348841ef53dbd5a6
+  "Brand (optional)": "Merek (opsional)", // s_945c53913c9b7575
+  "Bundle transit & all-risk coverage with this quote. Premium is calculated on full MSRP.": "Sertakan asuransi pengangkutan dan perlindungan semua risiko dalam penawaran harga ini. Premi dihitung dari harga eceran penuh yang disarankan produsen (MSRP).", // s_9a62b86f30d63fdc
+  "Bundle transit & all-risk coverage with this quote. Premium is calculated on net value after trade discount.": "Sertakan asuransi pengangkutan dan perlindungan semua risiko dalam penawaran harga ini. Premi dihitung dari nilai bersih setelah diskon profesional.", // s_e19bc7acee5fa06b
+  "CAD dimension overlay": "Lapisan dimensi CAD", // s_28ef92f447cfd8c0
+  "CAD Scale Audit": "Audit Skala CAD", // s_38f5ec584fe77d23
+  "Canada": "Kanada", // s_be55ef3f4c4e6c2d
+  "Cancel & Recreate": "Batalkan & Buat Ulang", // s_2cdba6822a5f2cdd
+  "Cancel quote": "Batalkan penawaran harga", // s_14616f70b7ff1c6c
+  "Cancel this quote and open a fresh draft pre-filled with the same lines, client, ship-to and Incoterm.": "Batalkan penawaran harga ini dan buka draf baru yang sudah berisi item, klien, alamat tujuan, dan Incoterm yang sama.", // s_246a6da476287798
+  "Cancel this quote and start a fresh draft with the same lines, client, ship-to and Incoterm?": "Batalkan penawaran harga ini dan buat draf baru dengan item, klien, alamat tujuan, dan Incoterm yang sama?", // s_4d2ab3258361e037
+  "Cancel this quote?": "Batalkan penawaran harga ini?", // s_24b5fc599df1598f
+  "Card-denominated foreign transaction fees (~1–2%) may apply separately. To avoid the processing fee, pay ": "Biaya transaksi valuta asing dengan kartu (~1–2%) dapat dikenakan secara terpisah. Untuk menghindari biaya pemrosesan, bayar ", // s_e8e46bef8d71ab47
+  "Charges, GST, deposit and balance must match the quote exactly.": "Biaya, GST, uang muka, dan sisa pembayaran harus sama persis dengan penawaran harga.", // s_cb1f5d7a7725af40
+  "Checking quote amounts before payment…": "Memeriksa jumlah dalam penawaran harga sebelum pembayaran…", // s_b3a46c04a7d9b509
+  "Claim your Trade ID": "Aktifkan ID Profesional Anda", // s_569c94e5c1828d09
+  "Clear all": "Hapus semua", // s_29a390f9237e3c84
+  "Clear markers": "Hapus penanda", // s_59fac03cc505c472
+  "Click on each item you want removed (": "Klik setiap item yang ingin dihapus (", // s_e4c05987adeb80d6
+  "Click to edit notes": "Klik untuk mengedit catatan", // s_ba5c8abe41840c32
+  "Click to edit quantity": "Klik untuk mengubah jumlah", // s_e4e96ed31bba07c4
+  "Click to edit tax rate": "Klik untuk mengubah tarif pajak", // s_7bfce2e463100e90
+  "Click to enter unit price": "Klik untuk memasukkan harga satuan", // s_03ad3d00224dec9e
+  "Click to mark furniture for removal": "Klik untuk menandai furnitur yang akan dihapus", // s_0ee5e6b6fa491b99
+  "Click to reposition furniture": "Klik untuk memindahkan furnitur", // s_5f373afd1a54d60b
+  "Client": "Klien", // s_0c77fe09ab336a3e
+  "Client feedback & private notes": "Masukan klien & catatan pribadi", // s_6083ec2f2676ae42
+  "Client markup %": "Markup klien %", // s_5bdc8f77354b2c4e
+  "Client PDF not updated": "PDF untuk Klien Belum Diperbarui", // s_6538d7134aa1a93e
+  "Client PDF up to date": "PDF untuk Klien Sudah Terbaru", // s_d0ea6fff801d9b17
+  "Client Price": "Harga untuk Klien", // s_ab2c3055e14737cd
+  "Client requested": "Diminta klien", // s_65d8b28768d42be4
+  "Client's Original Layout": "Tata Letak Awal Klien", // s_20d2c82bcef8594c
+  "Comment": "Komentar", // s_44f5e3fbec57be75
+  "Compare": "Bandingkan", // s_e888155d8c7d2e3c
+  "Confirm & Pay": "Konfirmasi & Bayar", // s_f47bd0deae981869
+  "Confirm your address, and you will return to this board with your account linked.": "Konfirmasikan alamat Anda untuk kembali ke papan ini dengan akun yang sudah ditautkan.", // s_dcb53d3a27570b2c
+  "Confirmed": "Dikonfirmasi", // s_fe00b67b6dd1143f
+  "Continue to client email": "Lanjut ke email untuk klien", // s_bf300d011dadbeb7
+  "Contractor": "Kontraktor", // s_ed02a72d7c361ab6
+  "Correct one piece": "Perbaiki satu karya", // s_d9a05a4ba57c51f1
+  "Cost Code": "Kode Biaya", // s_d5b905ff629da372
+  "Courier": "Kurir", // s_bbc5df524d41b1e3
+  "Coverage & Insurance": "Perlindungan & Asuransi", // s_38e59ce961daba0c
+  "Coverage notes — declared value, certificate holder, named insured, installation site…": "Catatan perlindungan — nilai yang dideklarasikan, pemegang sertifikat, pihak tertanggung, lokasi pemasangan…", // s_fa49b9b0d49e2b54
+  "Coverage notes: ": "Catatan perlindungan: ", // s_5599e70524514948
+  "Crate / unit (": "Peti / unit (", // s_9b6f5326b2638fb3
+  "Crating & packing": "Pengepakan & Pembuatan Peti", // s_2d15f80402695515
+  "Create a secure password to keep your approvals in sync with __MA_VALUE_0__.": "Buat kata sandi yang aman agar persetujuan Anda tetap tersinkronisasi dengan __MA_VALUE_0__.", // s_82519c63858ce613
+  "Create Account": "Buat Akun", // s_0dffe234b44793b6
+  "Create Empty Room": "Buat Ruang Kosong", // s_a8bc10a893d65371
+  "Create Presentation": "Buat Presentasi", // s_594820397209247e
+  "Creating…": "Membuat…", // s_c79ed9492e3c1719
+  "Ctrl+Enter to save · Esc to cancel": "Ctrl+Enter untuk menyimpan · Esc untuk membatalkan", // s_716fe07f21437518
+  "Currency": "Mata Uang", // s_3ac1a9ec4fa7a9fa
+  "Date": "Tanggal", // s_99c40ab405926cb5
+  "Dear __MA_VALUE_0__,\n\n": "Yth. __MA_VALUE_0__,\n\n", // s_bae9c207a22373cc
+  "Delete": "Hapus", // s_e2d0a54968ead24e
+  "Delete Quote": "Hapus Penawaran Harga", // s_6ab30eb6edebf81b
+  "Delivery country": "Negara tujuan pengiriman", // s_1c01e3dd18bbcac0
+  "Delivery notes": "Catatan pengiriman", // s_d18e1aa3822a25d3
+  "deposit": "uang muka", // s_c3b9fb78a452ce2f
+  "Deposit (60%)": "Uang Muka (60%)", // s_be3b2b732ee3580d
+  "Deposit %": "Persentase Uang Muka %", // s_fa6eb005b5cc60c6
+  "Deposit has been paid — line items, PO #, cost codes, lead times and deposit % are locked.": "Uang muka telah dibayar — item, nomor PO, kode biaya, waktu tunggu, dan persentase uang muka telah dikunci.", // s_593f713e7e42a035
+  "Deposit paid — balance due": "Uang muka telah dibayar — sisa pembayaran jatuh tempo", // s_17bdbf26f10d786f
+  "Description": "Deskripsi", // s_526e0087cc3f254d
+  "Designer Net Profit Margin (__MA_VALUE_0__%)": "Margin Laba Bersih Desainer (__MA_VALUE_0__%)", // s_0048a91b2d9c8385
+  "Developer render / room photo": "Render dari pengembang / foto ruangan", // s_9ce4afaf01009c3a
+  "Developer render or empty room photo": "Render dari pengembang atau foto ruang kosong", // s_e7c68a11158b2d87
+  "Dimensions — e.g. W65 × D58 × H79cm": "Dimensi — misalnya W65 × D58 × H79cm", // s_a8d22a4f7c096cdf
+  "Dimensions:": "Dimensi:", // s_f6436c866a446d1f
+  "Dislike": "Tidak Suka", // s_119cec414af5b81b
+  "Dismiss": "Tutup", // s_48845bff334a50a5
+  "Displayed": "Ditampilkan", // s_c9a4af5f68253932
+  "Do let us know if you have any questions or would like to proceed.\n\n": "Hubungi kami jika Anda memiliki pertanyaan atau ingin melanjutkan.\n\n", // s_1f58acb6fbb85482
+  "Download": "Unduh", // s_d6eafe8235910042
+  "Download a branded PDF — clean, no browser headers/footers": "Unduh PDF dengan identitas merek — tanpa header atau footer peramban", // s_3ec9ac3fefff59d1
+  "Download overlay PNG": "Unduh lapisan PNG", // s_81c8fee8fef2f3db
+  "Download PDF": "Unduh PDF", // s_6183be0883d2a89c
+  "Download Proforma": "Unduh Proforma", // s_b9f4f26ef65ee0a7
+  "Download Tax Invoice": "Unduh Faktur Pajak", // s_7f27641dedf45ab2
+  "draft": "draf", // s_7743ce348d9284d6
+  "e.g. brushed brass": "misalnya kuningan dengan finishing sikat", // s_0cc5e4155003a54f
+  "e.g. FF-LIV-001": "misalnya FF-LIV-001", // s_4e5f42c030bdf399
+  "e.g. Living Room": "misalnya Ruang Keluarga", // s_ceb29b71ad8a649e
+  "e.g. Please swap the sofa for the linen variant and remove item 3…": "misalnya Ganti sofa dengan varian linen dan hapus item 3…", // s_879599bfc10c61f1
+  "e.g. Project on hold, client changed direction…": "misalnya Proyek ditunda, klien mengubah arahan…", // s_01a94162f37d9e62
+  "Editing is disabled for this quote.": "Penawaran harga ini tidak dapat diedit.", // s_758fa38b87105c99
+  "Edition: ": "Edisi: ", // s_099c7b4fa38b3d4b
+  "Email log (": "Catatan email (", // s_67cecff330f56b74
+  "Email send history": "Riwayat pengiriman email", // s_7c64fb4c5b5d3525
+  "Empty Eye-Level Shell": "Ruang Kosong Setinggi Mata", // s_083b9fc627192d7b
+  "Empty room template": "Templat ruang kosong", // s_d5f962b4ad7ab7c3
+  "Empty Room Template": "Templat Ruang Kosong", // s_80835095317a27f5
+  "Empty Room Template · Camera": "Templat Ruang Kosong · Kamera", // s_c384f6d301139e2e
+  "Empty room will appear here": "Ruang kosong akan muncul di sini", // s_93e06b74e61456c0
+  "Enter a target ceiling above to preview the ledger.": "Masukkan batas anggaran di atas untuk melihat pratinjau buku catatan.", // s_fc3a947cf39fb41d
+  "Enter the email address your designer invited.": "Masukkan alamat email yang menerima undangan dari desainer Anda.", // s_abe098d5568bce7d
+  "Enter your code": "Masukkan kode Anda", // s_62fd9988e2dff052
+  "entry": "entri", // s_923fe53966c6cd93
+  "Exception or spec note…": "Catatan pengecualian atau spesifikasi…", // s_ccc6a221da279f97
+  "Exit Compare": "Keluar dari Mode Perbandingan", // s_320ef6436095e853
+  "Exit Move": "Keluar dari Mode Pindah", // s_0ad85afaba6b4fcf
+  "Exit move mode": "Keluar dari mode pindah", // s_ce7ff7fd7bc16ec1
+  "Exit Remove": "Keluar dari Mode Hapus", // s_eef80d08cc49a465
+  "Exit remove mode": "Keluar dari mode hapus", // s_c2e5e9bc070588ef
+  "Expected (quote)": "Perkiraan (penawaran harga)", // s_7f82840d6ce44ab2
+  "Expiry": "Masa Berlaku", // s_6956d81401b84d01
+  "Export Excel": "Ekspor ke Excel", // s_2b4cc2c3345be213
+  "Export to Client Proposal · Page 2": "Ekspor ke Proposal Klien · Halaman 2", // s_c2f49e5b0e945f78
+  "Exporting…": "Mengekspor…", // s_a2dd9cbb7013bb70
+  "Eye-Level Furniture Proposal": "Proposal Furnitur dengan Sudut Pandang Setinggi Mata", // s_6f17f345c39a1331
+  "Eye-Level Interior": "Interior dengan Sudut Pandang Setinggi Mata", // s_d17de9d3ebbd49a0
+  "Eye-Level Proposal": "Proposal dengan Sudut Pandang Setinggi Mata", // s_215f017f482e35f7
+  "Eye-level shell pending": "Tampilan ruang setinggi mata masih diproses", // s_e4003d4c136f53ef
+  "Fabric": "Kain", // s_de7b2b8384b81848
+  "Fabric upcharge:": "Biaya tambahan kain:", // s_ef6d3492828c5ac2
 };
