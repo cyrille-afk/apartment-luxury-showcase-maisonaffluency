@@ -1,10 +1,9 @@
-import { trackedTranslationStream } from "./aiUsage";
+import { translationJson } from "./translationModel";
 import { sanitizeBiographyCitations } from "../../src/lib/sanitizeBiographyCitations";
 /** One-off sandbox editorial/UI translation. Requires managed insertion access; never imported by app runtime. */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
-import { streamResponse } from '@lovable.dev/ai-gateway';
 import { protectDesignerContent, restoreDesignerContent, designerContentSourceHash } from '../../src/lib/designerContentTranslation';
 const source = JSON.parse(readFileSync('/tmp/french-source.json','utf8'));
 source.designers = source.designers.map((d: any) => ({ ...d, biography: sanitizeBiographyCitations(d.biography) }));
@@ -15,8 +14,7 @@ const db=createClient(value('VITE_SUPABASE_URL')!,value('VITE_SUPABASE_PUBLISHAB
 const names=[...source.designers.flatMap((d:any)=>[d.name,d.display_name,d.founder].filter(Boolean)),...source.productNames.filter(Boolean),'Maison Affluency','Felix',...Array.from({length:30},(_,i)=>`__MA_VALUE_${i}__`),'{concierge_name}','{trade_tier}','{tier_discount_text}','{first_name_comma}','{first_name}'];
 async function translate(texts:string[]):Promise<string[]>{
  const protectedTexts=texts.map(t=>protectDesignerContent(t,names));
- const stream=trackedTranslationStream(() => streamResponse({model:'openai/gpt-6-astra',reasoning:{effort:'low'},input:[{role:'system',content:'Translate the supplied strings into fluent, professional French for a luxury design and architecture platform. Translate prose only: designer/product names, brands, opaque __MA_PROTECTED_####__ tokens, Markdown formatting, HTML and URLs must remain EXACTLY unchanged. Preserve all tokens once in each corresponding string, paragraph breaks, numbers, units and meaning. Do not add information, omit sentences, summarise, or add commentary. Keep standalone layout directives such as left/right/center, image metadata, CSS, technical code and identifiers unchanged. Return JSON only.'},{role:'user',content:JSON.stringify(protectedTexts.map(p=>p.text))}],text:{format:{type:'json_schema',name:'translations',strict:true,schema:{type:'object',properties:{translations:{type:'array',items:{type:'string'}}},required:['translations'],additionalProperties:false}}}}), "localization-french");
- let output='';for await(const e of stream){if(e.type==='response.output_text.delta')output+=e.delta;if(e.type==='response.failed')throw new Error('French translation failed');}
+ const output = await translationJson('Translate the supplied strings into fluent, professional French for a luxury design and architecture platform. Translate prose only: designer/product names, brands, opaque __MA_PROTECTED_####__ tokens, Markdown formatting, HTML and URLs must remain EXACTLY unchanged. Preserve all tokens once in each corresponding string, paragraph breaks, numbers, units and meaning. Do not add information, omit sentences, summarise, or add commentary. Keep standalone layout directives such as left/right/center, image metadata, CSS, technical code and identifiers unchanged. Return JSON only.', protectedTexts.map(p=>p.text), "localization-french");
  const parsed=JSON.parse(output).translations;if(!Array.isArray(parsed)||parsed.length!==texts.length)throw new Error('Translation count mismatch');
  return parsed.map((t:string,i:number)=>restoreDesignerContent(t,protectedTexts[i]!));
 }

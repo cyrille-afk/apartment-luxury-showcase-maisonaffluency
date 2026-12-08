@@ -1,12 +1,19 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { trackedTranslationStream } from '../../scripts/localization/aiUsage';
+import { trackedTranslationStream, translationCostUsd } from '../../scripts/localization/aiUsage';
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn(() => '') }));
 
 describe('one-off translation usage logging', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('estimates Gemini provider-list cost with cached tokens and the published January price change', () => {
+    const record = { feature: 'localization-test', model: 'google/gemini-3.8-flash', usage: {
+      prompt_tokens: 1000, completion_tokens: 1000, prompt_tokens_details: { cached_tokens: 500 },
+    } };
+    expect(translationCostUsd(record, Date.parse('2026-12-08T00:00:00Z'))).toBe(0.004163);
+    expect(translationCostUsd(record, Date.parse('2027-01-01T00:00:00Z'))).toBe(0.008325);
+  });
   it('keeps text intact and writes terminal token usage once per batch', async () => {
     const create = vi.fn(async () => (async function* () {
       yield { type: 'response.output_text.delta', delta: '翻译' };

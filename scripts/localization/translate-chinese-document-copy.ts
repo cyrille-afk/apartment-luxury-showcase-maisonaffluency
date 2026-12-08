@@ -1,8 +1,7 @@
-import { trackedTranslationStream } from "./aiUsage";
+import { translationJson } from "./translationModel";
 /** Explicit one-off static-copy translation. Never runs on visits or writes catalogue records. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
-import { streamResponse } from "@lovable.dev/ai-gateway";
 
 const files = [
   "src/lib/quotePdf.ts",
@@ -58,17 +57,7 @@ await Promise.all(Array.from({ length: 2 }, async () => {
   while (next < batches.length && !failed) {
     const batch = batches[next++]!;
     try {
-      const stream = trackedTranslationStream(() => streamResponse({
-        model: "openai/gpt-6-astra",
-        reasoning: { effort: "low" },
-        input: [
-          { role: "system", content: "Translate each fixed luxury-design commerce document/interface label into fluent, professional Simplified Chinese. Preserve legal and financial meaning. Return one translation per input in the same order. Keep Maison Affluency, Stripe, currencies, country codes, incoterms, product/designer names and every __MA_VALUE_n__ placeholder exactly unchanged. Preserve all numbers, punctuation around placeholders and line breaks. Do not add or omit meaning. Return JSON only." },
-          { role: "user", content: JSON.stringify(batch) },
-        ],
-        text: { format: { type: "json_schema", name: "translations", strict: true, schema: { type: "object", properties: { translations: { type: "array", items: { type: "string" } } }, required: ["translations"], additionalProperties: false } } },
-      }), "localization-chinese-document-copy");
-      let output = "";
-      for await (const event of stream) if (event.type === "response.output_text.delta") output += event.delta;
+      const output = await translationJson('Translate each fixed luxury-design commerce document/interface label into fluent, professional Simplified Chinese. Preserve legal and financial meaning. Return one translation per input in the same order. Keep Maison Affluency, Stripe, currencies, country codes, incoterms, product/designer names and every __MA_VALUE_n__ placeholder exactly unchanged. Preserve all numbers, punctuation around placeholders and line breaks. Do not add or omit meaning. Return JSON only.', batch, "localization-chinese-document-copy");
       const parsed: unknown = JSON.parse(output);
       if (!parsed || typeof parsed !== "object" || !("translations" in parsed) || !Array.isArray(parsed.translations) || parsed.translations.length !== batch.length) throw new Error("Translation count mismatch");
       parsed.translations.forEach((value: unknown, index: number) => {

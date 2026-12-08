@@ -1,3 +1,6 @@
 - Translation generation runs only as an explicit one-off sandbox job, never on visits; protected names and source revision checks preserve originals and prices.
 - Every translation stream runs through trackedTranslationStream; its managed SQL logger saves only token/cost metadata and preserves failed writes locally — restarted batches must not lose usage or expose source prose.
 - Product-description imports use the signed-in account's private drafts; only a tool-reviewed service approval publishes them after completeness and integrity checks — members cannot publish catalogue translations.
+- All translation generators use translationModel.translationJson with the user-selected Gemini model on typed Chat Completions streams; callers retain source/name/value checks and imports remain separate — one model switch must cover every generator without changing publication.
+- translationJson protects HTML entities and supplies furniture-selection terminology, drains terminal usage before rejecting incomplete output, and records the actual model with dated provider estimates — avoids formatting drift, lost usage and zero-cost model mislabelling.
+- Run the explicit 20-string spot-check against saved Astra baselines before the next bulk job; its private revisioned checkpoints are review-only — model changes must not republish existing translations.

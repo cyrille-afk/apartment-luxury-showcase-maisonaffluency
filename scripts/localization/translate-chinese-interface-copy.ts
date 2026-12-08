@@ -1,7 +1,6 @@
-import { trackedTranslationStream } from "./aiUsage";
+import { translationJson } from "./translationModel";
 /** Explicit one-off fixed-interface translation; no runtime calls or catalogue writes. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { streamResponse } from "@lovable.dev/ai-gateway";
 import { FRENCH_TRADE_TEXT } from "../../src/lib/frenchTradeTranslations";
 import { FRENCH_REMAINING_TEXT } from "../../src/lib/frenchRemainingTranslations";
 import { FRENCH_VIEWING_ROOM_TEXT } from "../../src/lib/frenchViewingRoomTranslations";
@@ -51,17 +50,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   while (next < batches.length && !failed) {
     const { group, keys } = batches[next++]!;
     try {
-      const stream = trackedTranslationStream(() => streamResponse({
-        model: "openai/gpt-6-astra",
-        reasoning: { effort: "low" },
-        input: [
-          { role: "system", content: "Translate every fixed Maison Affluency Admin, Trade workspace or Private Viewing Room interface string into fluent, professional Simplified Chinese. Use precise luxury interior-design and procurement terminology. Return one translation per input in the same order. Keep every designer, maker, brand, product, collection, person, company and service name in its original published spelling. Keep CSS classes, URLs, technical identifiers and enum values unchanged. Preserve every __MA_VALUE_n__ or __MA_PROTECTED_n__ token exactly and in the same order, all numbers/currencies/units, and meaningful line breaks. Values around placeholders are opaque. Do not add claims or omit instructions. Return JSON only." },
-          { role: "user", content: JSON.stringify(keys) },
-        ],
-        text: { format: { type: "json_schema", name: "translations", strict: true, schema: { type: "object", properties: { translations: { type: "array", items: { type: "string" } } }, required: ["translations"], additionalProperties: false } } },
-      }), "localization-chinese-interface-copy");
-      let output = "";
-      for await (const event of stream) if (event.type === "response.output_text.delta") output += event.delta;
+      const output = await translationJson('Translate every fixed Maison Affluency Admin, Trade workspace or Private Viewing Room interface string into fluent, professional Simplified Chinese. Use precise luxury interior-design and procurement terminology. Return one translation per input in the same order. Keep every designer, maker, brand, product, collection, person, company and service name in its original published spelling. Keep CSS classes, URLs, technical identifiers and enum values unchanged. Preserve every __MA_VALUE_n__ or __MA_PROTECTED_n__ token exactly and in the same order, all numbers/currencies/units, and meaningful line breaks. Values around placeholders are opaque. Do not add claims or omit instructions. Return JSON only.', keys, "localization-chinese-interface-copy");
       const parsed: unknown = JSON.parse(output);
       if (!parsed || typeof parsed !== "object" || !("translations" in parsed) || !Array.isArray(parsed.translations) || parsed.translations.length !== keys.length) throw new Error("Translation count mismatch");
       parsed.translations.forEach((value: unknown, index: number) => {

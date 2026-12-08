@@ -1,5 +1,10 @@
 # Roadmap
 
+## Translation model switch and quality sample
+- [x] Switch all five one-off translation generators to Gemini 3.8 Flash, retaining source/name/value safeguards and actual-model usage logging.
+- [x] Compare 20 real interface strings (10 FR, 10 CN) against saved Astra output; correct terminology/HTML-entity drift and repeat the sample. No bulk run or published translations changed. Findings: audits/translation-model-spot-check-2026-12-08.md.
+- [x] Translation transport, usage and protection regressions pass; latest preview check is clean. Four real sample calls returned complete translations and matching persisted token usage; Gateway request summaries mark those streams cancelled (499), so those labels are not claimed as successful requests.
+
 ## Recommendations cache and AI usage coverage
 - [x] Cache sorted product sets per account, preserve live catalogue validation, and make Refresh explicitly bypass the cache; include every project piece, with bounded reference reads.
 - [x] Add verified Astra provider-list pricing (context tiers/cache-input rates) and instrument all requested callers, including per-batch translation streams and both embedding stages. Historical records remain unchanged.
