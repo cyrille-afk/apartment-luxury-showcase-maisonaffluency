@@ -7,8 +7,10 @@ import { applyHardConstraints, type HardConstraints } from '../_shared/hardConst
 import { logAiUsage } from '../_shared/aiUsage.ts'
 import { modelFor, tokenBudget } from '../_shared/aiModels.ts'
 import { recommendationCacheKey, useRecommendationCache } from './cache.ts'
+import { normalizeReasonLanguage, translateReasons } from './reasonLanguage.ts'
 
 const RECOMMENDATIONS_MODEL = modelFor('balanced')
+const REASON_TRANSLATION_MODEL = modelFor('cheap')
 const RECOMMENDATIONS_MAX_TOKENS = tokenBudget('extract')
 
 const corsHeaders = {
@@ -29,8 +31,8 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey)
 
     const body = await req.json()
-    const { board_id, product_ids, anchor_ids, room_type, source, constraints: explicitConstraints, include_pool, force_refresh } = body as {
-      board_id?: string; product_ids?: string[]; anchor_ids?: string[]; room_type?: string; source?: string; constraints?: HardConstraints; include_pool?: boolean; force_refresh?: boolean
+    const { board_id, product_ids, anchor_ids, room_type, source, constraints: explicitConstraints, include_pool, force_refresh, language: requestedLanguage } = body as {
+      language?: string; board_id?: string; product_ids?: string[]; anchor_ids?: string[]; room_type?: string; source?: string; constraints?: HardConstraints; include_pool?: boolean; force_refresh?: boolean
     }
 
     // Require an authenticated caller for every code path. The previous
@@ -94,10 +96,13 @@ Deno.serve(async (req) => {
     }
 
     boardProductIds = [...new Set(boardProductIds)].sort()
+    const reasonLanguage = normalizeReasonLanguage(requestedLanguage)
+    const englishReasons = new Map<string, string>()
     const setCacheKey = await recommendationCacheKey(boardProductIds, {
       board_id: board_id || null, boardTitle, anchor_ids: anchor_ids || [],
       room_type: room_type || null, source: source || null,
       constraints: explicitConstraints || {}, include_pool: include_pool === true,
+      ...(reasonLanguage === 'en' ? {} : { language: reasonLanguage }),
     })
     const { data: cachedSet, error: cacheReadError } = await supabase
       .from('board_recommendation_cache').select('recommendations')
@@ -474,6 +479,25 @@ Return a JSON object with a recommendations array:
         if (include_pool !== true && recommendations.length >= 8) break
       }
 
+      // Board rows keep the English reasons; the response and per-language cache get the visitor's language.
+      for (const r of recommendations) englishReasons.set(r.product_id, r.reason)
+      if (reasonLanguage !== 'en' && recommendations.length > 0) {
+        const protectedNames = [...new Set([...trimmed.map((item: any) => item.title), ...trimmed.map((item: any) => item.brand),
+          ...primaryAnchors.map((item: any) => item.title), ...primaryAnchors.map((item: any) => item.brand)].filter(Boolean))].slice(0, 120)
+        const translated = await translateReasons(recommendations.map(r => r.reason), reasonLanguage, protectedNames, async (system, userText) => {
+          const res = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${lovableApiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: REASON_TRANSLATION_MODEL, messages: [{ role: 'system', content: system }, { role: 'user', content: userText }], response_format: { type: 'json_object' }, temperature: 0.2 }),
+          })
+          if (!res.ok) throw new Error(`translation ${res.status}`)
+          const data = await res.json()
+          await logAiUsage({ feature: 'board-recommendations-translation', model: REASON_TRANSLATION_MODEL, usage: data?.usage, userId: user!.id })
+          return data.choices?.[0]?.message?.content || ''
+        })
+        recommendations = recommendations.map((r, i) => ({ ...r, reason: translated[i] }))
+      }
+
     }
 
     // Enrich results
@@ -558,7 +582,7 @@ Return a JSON object with a recommendations array:
       if (clearError) throw clearError
       if (curatorRecs.length > 0) {
         const { error: cacheError } = await supabase.from('board_recommendations').insert(
-          curatorRecs.map((r: any) => ({ board_id: cacheKey, product_id: r.product_id, score: r.score, reason: r.reason }))
+          curatorRecs.map((r: any) => ({ board_id: cacheKey, product_id: r.product_id, score: r.score, reason: englishReasons.get(r.product_id) ?? r.reason }))
         )
         if (cacheError) throw cacheError
       }

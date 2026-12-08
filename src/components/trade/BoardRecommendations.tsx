@@ -1,3 +1,4 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { FrenchText } from "@/components/FrenchText";
 import { invokeWithAuthRetry } from "@/lib/invokeWithAuthRetry";
 import { useState, useEffect } from "react";
@@ -27,6 +28,7 @@ interface Recommendation {
 
 export function BoardRecommendations() {
   const { user } = useAuth();
+  const { language } = usePublicLanguage();
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [projectName, setProjectName] = useState("");
   const [projectId, setProjectId] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function BoardRecommendations() {
     if (!user) return;
     loadForActiveProject();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, language]);
 
   // Identify the user's "active project" = most recently updated project that
   // has at least one tearsheet item (quote item or client_board item). Then
@@ -107,7 +109,7 @@ export function BoardRecommendations() {
       // only produces a 401 noise failure, and the strip should stay hidden.
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) return;
-      const { data, error } = await invokeWithAuthRetry("board-recommendations", { product_ids: ids, source: "mood_board", force_refresh: forceRefresh });
+      const { data, error } = await invokeWithAuthRetry("board-recommendations", { product_ids: ids, source: "mood_board", force_refresh: forceRefresh, language });
       if (error) {
         console.warn("Recommendations unavailable:", error.message);
         return;

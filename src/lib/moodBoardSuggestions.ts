@@ -14,7 +14,7 @@ export interface MoodBoardSuggestion {
 // Returns page-local suggestions only; no concierge events or thread writes.
 export async function loadMoodBoardSuggestions(
   productIds: string[],
-  context: { anchorIds: string[]; roomType: string; projectId: string | null },
+  context: { anchorIds: string[]; roomType: string; projectId: string | null; language?: string },
 ): Promise<MoodBoardSuggestion[]> {
   const { data, error } = await invokeWithAuthRetry("board-recommendations", {
     product_ids: productIds,
@@ -23,6 +23,7 @@ export async function loadMoodBoardSuggestions(
     source: context.projectId ? "project_tearsheet_mood_board" : "mood_board",
     project_id: context.projectId,
     include_pool: true,
+    language: context.language ?? "en",
   });
   if (error) throw error;
   return data?.recommendations ?? [];

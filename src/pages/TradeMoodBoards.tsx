@@ -1,3 +1,4 @@
+import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { loadMoodBoardSuggestions, type MoodBoardSuggestion } from "@/lib/moodBoardSuggestions";
@@ -277,6 +278,7 @@ export default function TradeMoodBoards() {
     catch { toast.error(frenchCopy("This browser couldn't save the mood board draft. Save to project to keep your pieces.")); }
   }, [folderId, board, budgetSettings, draftReady, draftKey, user?.id, projectId, loadingProjectTearsheetProducts]);
 
+  const recLanguage = usePublicLanguage().language;
   const fetchRecommendations = useCallback(async (productIds: string[]) => {
     if (!shouldRecommendMoodBoard(productIds.length)) return;
     const revision = ++requestRevision.current;
@@ -284,7 +286,7 @@ export default function TradeMoodBoards() {
     setRecError(null);
     try {
       const recs = await loadMoodBoardSuggestions(productIds, {
-        anchorIds: budgetSettings.anchors, roomType: budgetSettings.roomType, projectId,
+        anchorIds: budgetSettings.anchors, roomType: budgetSettings.roomType, projectId, language: recLanguage,
       });
       if (revision !== requestRevision.current) return;
       setRecommendations(recs);
@@ -296,7 +298,7 @@ export default function TradeMoodBoards() {
     } finally {
       if (revision === requestRevision.current) setRecLoading(false);
     }
-  }, [projectId, budgetSettings.anchors, budgetSettings.roomType]);
+  }, [projectId, budgetSettings.anchors, budgetSettings.roomType, recLanguage]);
 
   // Invalidate in-flight results on every composition change, including removal.
   useEffect(() => {
