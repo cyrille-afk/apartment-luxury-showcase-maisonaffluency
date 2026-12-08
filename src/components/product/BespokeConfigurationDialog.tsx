@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrenchCopy } from "@/components/FrenchText";
 import { createPortal } from "react-dom";
 import { Link } from "@/lib/router-compat";
 import { X, Loader2, Check, UploadCloud, FileText } from "lucide-react";
@@ -64,6 +65,7 @@ export default function BespokeConfigurationDialog({
   prefillNotes = null,
   prefillAttachment = null,
 }: BespokeConfigurationDialogProps) {
+  const t = useFrenchCopy();
   const { toast, dismiss } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [specs, setSpecs] = useState("");
@@ -115,8 +117,8 @@ export default function BespokeConfigurationDialog({
     const file = files[0];
     if (file.size > 10 * 1024 * 1024) {
       toast({
-        title: "File too large",
-        description: "Attachments must be 10 MB or smaller.",
+        title: t("File too large"),
+        description: t("Attachments must be 10 MB or smaller."),
         variant: "destructive",
       });
       return;
@@ -147,14 +149,14 @@ export default function BespokeConfigurationDialog({
     if (sending) return;
     if (specs.trim().length < 10) {
       toast({
-        title: "Add a few details",
-        description: "Describe the finishes, materials or scale you need.",
+        title: t("Add a few details"),
+        description: t("Describe the finishes, materials or scale you need."),
         variant: "destructive",
       });
       return;
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
-      toast({ title: "Add a valid email", description: "Our concierge replies there.", variant: "destructive" });
+      toast({ title: t("Add a valid email"), description: t("Our concierge replies there."), variant: "destructive" });
       return;
     }
     setSending(true);
@@ -173,8 +175,8 @@ export default function BespokeConfigurationDialog({
       } catch (err) {
         console.error("Attachment upload failed:", err);
         toast({
-          title: "Attachment upload failed",
-          description: "Please retry or submit without the file.",
+          title: t("Attachment upload failed"),
+          description: t("Please retry or submit without the file."),
           variant: "destructive",
         });
         setSending(false);
@@ -247,8 +249,8 @@ export default function BespokeConfigurationDialog({
     } catch (err) {
       console.error("Bespoke specification submission failed:", err);
       toast({
-        title: "Could not send your specifications",
-        description: "Please try again in a moment.",
+        title: t("Could not send your specifications"),
+        description: t("Please try again in a moment."),
         variant: "destructive",
       });
     } finally {
@@ -272,7 +274,7 @@ export default function BespokeConfigurationDialog({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Bespoke configuration details"
+          aria-label={t("Bespoke configuration details")}
           className={cn(
             "relative w-full max-w-3xl border border-border/60 bg-background text-foreground",
             "shadow-[0_40px_90px_-40px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out",
@@ -281,11 +283,11 @@ export default function BespokeConfigurationDialog({
         >
           <header className="flex items-center justify-between border-b border-border/60 px-6 py-5 md:px-8">
             <h2 className="font-body text-[10px] font-medium uppercase tracking-[0.22em] text-foreground">
-              Bespoke Configuration Details
+              {t("Bespoke Configuration Details")}
             </h2>
             <button
               type="button"
-              aria-label="Close"
+              aria-label={t("Close")}
               onClick={onClose}
               className="flex h-9 w-9 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -309,14 +311,14 @@ export default function BespokeConfigurationDialog({
                 onClick={onClose}
                 className="mt-10 h-12 w-full max-w-sm rounded-none font-body text-[10px] uppercase tracking-[0.18em]"
               >
-                [ Close Workspace Drawer ]
+                {t("[ Close Workspace Drawer ]")}
               </Button>
               <Link
                 to="/trade-program"
                 onClick={onClose}
                 className="absolute inset-x-6 bottom-8 font-body text-[10px] lowercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
               >
-                [ apply for the trade program to track project timelines in real-time ]
+                {t("[ apply for the trade program to track project timelines in real-time ]")}
               </Link>
             </div>
           ) : (
@@ -358,7 +360,7 @@ export default function BespokeConfigurationDialog({
               {/* Reference material / fabric swatch upload */}
               <div className="mt-5">
                 <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Attach Reference Material / Fabric Swatch (Optional)
+                  {t("Attach Reference Material / Fabric Swatch (Optional)")}
                 </span>
                 <div
                   onClick={() => fileInputRef.current?.click()}
@@ -427,7 +429,7 @@ export default function BespokeConfigurationDialog({
                 </label>
                 <label className="block">
                   <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    Phone <span className="normal-case tracking-normal">(optional)</span>
+                    {t("Phone")} <span className="normal-case tracking-normal">{t("(optional)")}</span>
                   </span>
                   <PhoneDialField value={phone} onChange={setPhone} />
                 </label>
@@ -443,7 +445,7 @@ export default function BespokeConfigurationDialog({
                   onClick={onClose}
                   className="font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="button"

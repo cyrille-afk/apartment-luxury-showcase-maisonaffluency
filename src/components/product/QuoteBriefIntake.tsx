@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFrenchCopy } from "@/components/FrenchText";
 import { Link } from "@/lib/router-compat";
 import { Loader2, Lock, Paperclip, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,8 +19,7 @@ const labelCls =
 const FEATURES = [
   {
     title: "AI Curatorial Co-Pilot",
-    description:
-      "Instantly draft multi-room client quotes, compile tailored spec sheets, and navigate our extensive design database.",
+    description: "Instantly draft multi-room client quotes, compile tailored spec sheets, and navigate our extensive design database.",
   },
   {
     title: "Studio Axonometric Service",
@@ -69,6 +69,7 @@ export default function QuoteBriefIntake({
   redirectTo,
   onDone,
 }: Props) {
+  const t = useFrenchCopy();
   const { toast } = useToast();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -142,7 +143,7 @@ export default function QuoteBriefIntake({
       for (const f of Array.from(incoming)) {
         if (f.size > MAX_MB * 1024 * 1024) {
           toast({
-            title: "File too large",
+            title: t("File too large"),
             description: `${f.name} exceeds ${MAX_MB} MB.`,
             variant: "destructive",
           });
@@ -164,10 +165,10 @@ export default function QuoteBriefIntake({
       });
       if (error) throw error;
       setCodeSent(true);
-      toast({ title: "Code sent", description: "Check your inbox for the verification code." });
+      toast({ title: t("Code sent"), description: t("Check your inbox for the verification code.") });
     } catch (e: any) {
       toast({
-        title: "Could not send code",
+        title: t("Could not send code"),
         description: e?.message ?? "Please try signing in with your password.",
         variant: "destructive",
       });
@@ -185,11 +186,11 @@ export default function QuoteBriefIntake({
         type: "email",
       });
       if (error) throw error;
-      toast({ title: "Signed in", description: "This project is now linked to your workspace." });
+      toast({ title: t("Signed in"), description: "This project is now linked to your workspace." });
       onDone();
     } catch (e: any) {
       toast({
-        title: "Invalid code",
+        title: t("Invalid code"),
         description: e?.message ?? "Please check the code and try again.",
         variant: "destructive",
       });
@@ -204,7 +205,7 @@ export default function QuoteBriefIntake({
     if (!EMAIL_RE.test(value)) {
       toast({
         title: "Work email required",
-        description: "Please enter a valid email address.",
+        description: t("Please enter a valid email address."),
         variant: "destructive",
       });
       return;
@@ -233,8 +234,8 @@ export default function QuoteBriefIntake({
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       toast({
-        title: "Brief received",
-        description: "Our concierge will revert with your quotation shortly.",
+        title: t("Brief received"),
+        description: t("Our concierge will revert with your quotation shortly."),
       });
       onDone();
     } catch (err: any) {
@@ -256,7 +257,7 @@ export default function QuoteBriefIntake({
       <div className="flex items-center justify-center gap-2 md:justify-start">
         <Lock className="h-3 w-3 text-[hsl(var(--gold))]" aria-hidden="true" />
         <span className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-          Request a Quote or Customisation
+          {t("Request a Quote or Customisation")}
         </span>
       </div>
       <p className="mx-auto mt-4 max-w-md text-center font-body text-xs md:mx-0 md:text-left md:text-sm font-light leading-relaxed text-muted-foreground">
@@ -269,7 +270,7 @@ export default function QuoteBriefIntake({
 
         <div>
           <label htmlFor="brief-fullname" className={labelCls}>
-            Full Name (Optional)
+            {t("Full Name (Optional)")}
           </label>
           <input
             id="brief-fullname"
@@ -308,7 +309,7 @@ export default function QuoteBriefIntake({
             <div className="overflow-hidden">
               <div className="rounded-none border border-neutral-200 bg-neutral-50 px-4 py-5">
                 <p className="text-center font-body text-xs font-light leading-relaxed text-neutral-700">
-                  An active trade account is linked to this email address.
+                  {t("An active trade account is linked to this email address.")}
                 </p>
 
                 {!codeSent ? (
@@ -327,7 +328,7 @@ export default function QuoteBriefIntake({
                         to={loginHref}
                         className="inline-block font-body text-[11px] font-light text-neutral-500 underline underline-offset-4 decoration-[0.5px] decoration-neutral-300 transition-colors hover:text-foreground hover:decoration-foreground"
                       >
-                        Or sign in using your account password
+                        {t("Or sign in using your account password")}
                       </Link>
                     </div>
                   </>
@@ -362,7 +363,7 @@ export default function QuoteBriefIntake({
                       }}
                       className="font-body text-[11px] font-light text-neutral-500 underline underline-offset-4 decoration-[0.5px] decoration-neutral-300 transition-colors hover:text-foreground"
                     >
-                      Back to project brief
+                      {t("Back to project brief")}
                     </button>
                   </div>
                 )}
@@ -376,7 +377,7 @@ export default function QuoteBriefIntake({
         <>
         <div>
           <label htmlFor="brief-description" className={labelCls}>
-            Project Brief Description
+            {t("Project Brief Description")}
           </label>
           <textarea
             id="brief-description"
@@ -389,7 +390,7 @@ export default function QuoteBriefIntake({
         </div>
 
         <div>
-          <span className={labelCls}>Floor Plans / Brief Files</span>
+          <span className={labelCls}>{t("Floor Plans / Brief Files")}</span>
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -414,7 +415,7 @@ export default function QuoteBriefIntake({
           >
             <Paperclip className="h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
             <p className="mt-3 font-body text-[11px] uppercase tracking-widest text-muted-foreground">
-              Drag &amp; drop or browse
+              {t("Drag &amp; drop or browse")}
             </p>
             <p className="mt-1 font-body text-[10px] font-light tracking-wide text-muted-foreground/70">
               PDF, DWG, PNG — up to {MAX_FILES} files, {MAX_MB} MB each
@@ -477,9 +478,9 @@ export default function QuoteBriefIntake({
         className="border-t border-neutral-200 bg-neutral-50 p-6 pb-10 md:border-t-0 md:p-8 md:pb-12"
       >
         {accountFound ? (
-          <div aria-label="Member profile recognized">
+          <div aria-label={t("Member profile recognized")}>
             <p className="font-body text-xs font-medium uppercase tracking-widest text-neutral-900">
-              Member Profile Recognized
+              {t("Member Profile Recognized")}
             </p>
             <p className="mt-5 font-body text-xs font-light leading-loose text-neutral-500">
               Welcome back{greetingName ? `, ${greetingName}` : ""}. Upon
@@ -494,15 +495,15 @@ export default function QuoteBriefIntake({
         ) : (
           <div aria-label="Trade member tools">
             <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-              Included with a trade account
+              {t("Included with a trade account")}
             </p>
             {FEATURES.map((feature) => (
-              <div key={feature.title} className="flex flex-col gap-2 border-t border-neutral-200 py-5 first-of-type:mt-5 first-of-type:border-t-0 first-of-type:pt-0">
+              <div key={t(feature.title)} className="flex flex-col gap-2 border-t border-neutral-200 py-5 first-of-type:mt-5 first-of-type:border-t-0 first-of-type:pt-0">
                 <p className="font-body text-[11px] uppercase tracking-widest font-medium text-foreground">
-                  {feature.title}
+                  {t(feature.title)}
                 </p>
                 <p className="font-body text-[11px] font-light leading-loose text-neutral-500">
-                  {feature.description}
+                  {t(feature.description)}
                 </p>
               </div>
             ))}
@@ -510,7 +511,7 @@ export default function QuoteBriefIntake({
               to={loginHref}
               className="mt-4 inline-block font-body text-[10px] uppercase tracking-widest text-muted-foreground underline underline-offset-[6px] decoration-[0.5px] decoration-border transition-colors hover:text-foreground hover:decoration-foreground"
             >
-              Already a member? Sign in
+              {t("Already a member? Sign in")}
             </Link>
           </div>
         )}

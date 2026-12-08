@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useFrenchCopy } from "@/components/FrenchText";
 import { createPortal } from "react-dom";
 import { Link } from "@/lib/router-compat";
 import { ArrowLeft, Check, ChevronDown, FileText, Loader2, UploadCloud, X } from "lucide-react";
@@ -100,6 +101,7 @@ export default function OrderIntakeSheet({
   showPresentationToggle = false,
   showAttachmentDropzone = false,
 }: Props) {
+  const t = useFrenchCopy();
   const { toast, dismiss } = useToast();
   const checkoutForm = useCheckoutForm();
   const isQuote = mode === "quote";
@@ -226,7 +228,7 @@ export default function OrderIntakeSheet({
     const file = files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Attachments must be 10 MB or smaller.", variant: "destructive" });
+      toast({ title: t("File too large"), description: t("Attachments must be 10 MB or smaller."), variant: "destructive" });
       return;
     }
     setAttachment(file);
@@ -263,7 +265,7 @@ export default function OrderIntakeSheet({
         attachmentPath = path;
       } catch (error) {
         console.error("Reference upload failed:", error);
-        toast({ title: "Attachment upload failed", description: "Please retry or submit without the file.", variant: "destructive" });
+        toast({ title: t("Attachment upload failed"), description: t("Please retry or submit without the file."), variant: "destructive" });
         setSending(false);
         return;
       }
@@ -336,7 +338,7 @@ export default function OrderIntakeSheet({
       console.error("Quote request submission failed:", { error, responseBody });
       toast({
         title: "Could not send your request",
-        description: "Please try again in a moment.",
+        description: t("Please try again in a moment."),
         variant: "destructive",
       });
     } finally {
@@ -369,7 +371,7 @@ export default function OrderIntakeSheet({
   const attachmentDropzone = shouldShowAttachmentDropzone ? (
     <div className="mt-6">
       <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        Attach Reference Material / Fabric Swatch (Optional)
+        {t("Attach Reference Material / Fabric Swatch (Optional)")}
       </span>
       <div
         onClick={() => fileInputRef.current?.click()}
@@ -387,7 +389,7 @@ export default function OrderIntakeSheet({
       >
         <UploadCloud className="h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
         <p className="mt-2 text-center font-body text-xs leading-relaxed text-muted-foreground">
-          drag and drop fabric swatches, grain reference photos, or COM datasheets here, or browse local files (max 10MB)
+          {t("drag and drop fabric swatches, grain reference photos, or COM datasheets here, or browse local files (max 10MB)")}
         </p>
         <input ref={fileInputRef} type="file" accept="image/*,.pdf,.doc,.docx" className="sr-only" onChange={(event) => handleFiles(event.target.files)} />
       </div>
@@ -417,7 +419,7 @@ export default function OrderIntakeSheet({
       <div className="fixed inset-0 z-[10001] h-[100dvh]">
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t("Close")}
           onClick={onClose}
           className={cn(
             "absolute inset-0 bg-foreground/40 backdrop-blur-[2px] transition-opacity duration-300",
@@ -427,7 +429,7 @@ export default function OrderIntakeSheet({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Quote request sent"
+          aria-label={t("Quote request sent")}
           className={cn(
             "absolute inset-x-0 bottom-0 flex flex-col bg-background shadow-[0_-24px_60px_-24px_rgba(0,0,0,0.35)]",
             "md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-[500px] md:border-l md:border-border/60",
@@ -438,7 +440,7 @@ export default function OrderIntakeSheet({
            <div className="flex justify-end px-5 pt-4 md:px-8 md:pt-6">
             <button
               type="button"
-              aria-label="Close"
+              aria-label={t("Close")}
               onClick={onClose}
               className="flex h-8 w-8 items-center justify-center text-muted-foreground"
             >
@@ -470,14 +472,14 @@ export default function OrderIntakeSheet({
                onClick={onClose}
                className="mt-10 h-12 w-full max-w-sm rounded-none font-body text-[10px] uppercase tracking-[0.18em]"
              >
-               [ Close Workspace Drawer ]
+               {t("[ Close Workspace Drawer ]")}
              </Button>
              <Link
                to="/trade-program"
                onClick={onClose}
                className="absolute inset-x-6 bottom-8 font-body text-[10px] lowercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
              >
-               [ apply for the trade program to track project timelines in real-time ]
+               {t("[ apply for the trade program to track project timelines in real-time ]")}
              </Link>
            </div>}
           <div className="pb-[env(safe-area-inset-bottom)]" />
@@ -495,7 +497,7 @@ export default function OrderIntakeSheet({
       {/* Scrim */}
       <button
         type="button"
-        aria-label="Close"
+        aria-label={t("Close")}
         onClick={onClose}
         className={cn(
           "absolute inset-0 bg-foreground/40 backdrop-blur-[2px] transition-opacity duration-300 md:bg-foreground/10 md:backdrop-blur-none",
@@ -530,7 +532,7 @@ export default function OrderIntakeSheet({
             {step > 0 && (
               <button
                 type="button"
-                aria-label="Back"
+                aria-label={t("Back")}
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
                 className="-ml-1 flex h-8 w-8 items-center justify-center text-foreground"
               >
@@ -546,7 +548,7 @@ export default function OrderIntakeSheet({
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t("Close")}
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center text-muted-foreground"
           >
@@ -730,7 +732,7 @@ export default function OrderIntakeSheet({
               </button>
 
               <label className={labelCls} htmlFor="intake-email">
-                Email Address
+                {t("Email Address")}
               </label>
               <input
                 id="intake-email"
