@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("ai-architect-layout", logAiUsage);
 // AI architect layout: admins and gold/platinum trade members. Arranges catalogue
 // pieces from a brief using the approved architect prompt. Output is re-validated
 // client-side (bounds, overlap, anchors, 0.6 m gap, trade-cost budget) before
@@ -70,7 +73,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
   if (!body.room_dimensions || !body.client_brief || !Array.isArray(body.available_catalog) || body.available_catalog.length > 300) return json({ error: "Invalid request" }, 400);
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+  const res = await aiFetch("https://ai.gateway.lovable.dev/v1/responses", {
     method: "POST",
     signal: req.signal,
     headers: { "Content-Type": "application/json", "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" },

@@ -97,17 +97,17 @@ export function BoardRecommendations() {
     ]);
     (qItems.data || []).forEach((r: any) => r.product_id && ids.add(r.product_id));
     (bItems.data || []).forEach((r: any) => r.product_id && ids.add(r.product_id));
-    return Array.from(ids).slice(0, 20);
+    return Array.from(ids).sort();
   };
 
-  const generateRecommendations = async (ids: string[]) => {
+  const generateRecommendations = async (ids: string[], forceRefresh = false) => {
     setRefreshing(true);
     try {
       // Never fire the call without a live session: a stale/expired sign-in
       // only produces a 401 noise failure, and the strip should stay hidden.
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) return;
-      const { data, error } = await invokeWithAuthRetry("board-recommendations", { product_ids: ids, source: "mood_board" });
+      const { data, error } = await invokeWithAuthRetry("board-recommendations", { product_ids: ids, source: "mood_board", force_refresh: forceRefresh });
       if (error) {
         console.warn("Recommendations unavailable:", error.message);
         return;
@@ -168,7 +168,7 @@ export function BoardRecommendations() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => productIds.length && generateRecommendations(productIds)}
+            onClick={() => productIds.length && generateRecommendations(productIds, true)}
             disabled={refreshing}
             className="text-xs text-muted-foreground"
           >

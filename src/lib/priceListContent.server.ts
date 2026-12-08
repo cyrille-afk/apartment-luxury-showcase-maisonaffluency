@@ -2,8 +2,9 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { Output, streamText } from "ai";
 import { z } from "zod/v4";
 import { detectAuditMedia, type ContentVerdict } from "./priceListContentPolicy";
+import { usageTrackedFetch, type UsageRecord } from "../../supabase/functions/_shared/usageTracking";
 
-export async function inspectPriceContent(url: URL, apiKey: string): Promise<{ verdict: ContentVerdict; evidence: string }> {
+export async function inspectPriceContent(url: URL, apiKey: string, logUsage: (input: UsageRecord) => Promise<void>): Promise<{ verdict: ContentVerdict; evidence: string }> {
   const response = await fetch(url, { redirect: "error" });
   if (!response.ok || !response.body) throw new Error("The source file could not be read.");
   const limit = 12 * 1024 * 1024;
@@ -24,13 +25,14 @@ export async function inspectPriceContent(url: URL, apiKey: string): Promise<{ v
   const mediaType = detectAuditMedia(bytes);
   if (!mediaType) return { verdict: "unscanned", evidence: "Unsupported file content; manual review required." };
   let runId: string | undefined;
+  const aiFetch = usageTrackedFetch("price-list-content", logUsage);
   const provider = createOpenAI({
     baseURL: "https://ai.gateway.lovable.dev/v1", apiKey,
     headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
     fetch: async (input, init) => {
       const headers = new Headers(init?.headers);
       if (runId) headers.set("X-Lovable-AIG-Run-ID", runId);
-      const result = await fetch(input, { ...init, headers });
+      const result = await aiFetch(input, { ...init, headers });
       runId ??= result.headers.get("X-Lovable-AIG-Run-ID") ?? undefined;
       return result;
     },

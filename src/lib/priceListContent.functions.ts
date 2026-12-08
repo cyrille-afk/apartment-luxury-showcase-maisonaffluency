@@ -19,7 +19,17 @@ export const scanPriceListContent = createServerFn({ method: "POST" })
     if (!storageOrigin || !apiKey) throw new Error("Content inspection is unavailable.");
     let inspection;
     try {
-      inspection = await inspectPriceContent(auditAssetUrl(target, storageOrigin), apiKey);
+      inspection = await inspectPriceContent(auditAssetUrl(target, storageOrigin), apiKey, async (input) => {
+        const { error: logError } = await context.supabase.rpc("log_price_inspection_ai_usage", {
+          p_input_tokens: input.usage?.prompt_tokens ?? 0,
+          p_output_tokens: input.usage?.completion_tokens ?? 0,
+          p_cached_tokens: input.usage?.prompt_tokens_details?.cached_tokens ?? 0,
+          p_cache_write_tokens: input.usage?.prompt_tokens_details?.cache_write_tokens ?? 0,
+          p_status: input.status ?? "ok", p_error_code: input.errorCode ?? undefined,
+          p_latency_ms: input.latencyMs ?? undefined,
+        });
+        if (logError) console.warn("Price inspection usage could not be saved", logError.code);
+      });
     } catch {
       inspection = { verdict: "unscanned" as const, evidence: "Inspection failed or file was too large, unreadable or on an unsupported host. Manual review required; retry explicitly." };
     }

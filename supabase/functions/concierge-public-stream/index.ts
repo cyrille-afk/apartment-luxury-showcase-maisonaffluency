@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("concierge-public-stream", logAiUsage);
 // Public-facing AI concierge stream (anon visitors on /concierge).
 // Minimal SSE chat endpoint with per-IP + per-session rate limiting.
 // Does NOT expose catalog tools, RAG, or user-scoped data — those live on
@@ -454,7 +457,7 @@ serve(async (req) => {
     try {
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), SEMANTIC_TIMEOUT_MS);
-      const embedResp = await fetch(LOVABLE_EMBED_URL, {
+      const embedResp = await aiFetch(LOVABLE_EMBED_URL, {
         method: "POST",
         signal: ac.signal,
         headers: {
@@ -644,7 +647,7 @@ serve(async (req) => {
   ];
   if (visionNote) systemMessages.push({ role: "system", content: visionNote });
 
-  const upstream = await fetch(LOVABLE_CHAT_URL, {
+  const upstream = await aiFetch(LOVABLE_CHAT_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${LOVABLE_API_KEY}`,
@@ -657,6 +660,7 @@ serve(async (req) => {
         ...trimmed,
       ],
       stream: true,
+      stream_options: { include_usage: true },
       max_completion_tokens: 800,
     }),
   });
@@ -735,6 +739,7 @@ serve(async (req) => {
     }
   };
 
+  let sseBuffer = "";
   const teed = new ReadableStream({
     async start(controller) {
       const reader = upstream.body!.getReader();
@@ -745,7 +750,10 @@ serve(async (req) => {
           controller.enqueue(value);
           const chunk = decoder.decode(value, { stream: true });
           // Extract assistant text deltas from OpenAI-style SSE frames.
-          for (const line of chunk.split("\n")) {
+          sseBuffer += chunk;
+          const lines = sseBuffer.split("\n");
+          sseBuffer = lines.pop() ?? "";
+          for (const line of lines) {
             const trimmedLine = line.trim();
             if (!trimmedLine.startsWith("data:")) continue;
             const payload = trimmedLine.slice(5).trim();

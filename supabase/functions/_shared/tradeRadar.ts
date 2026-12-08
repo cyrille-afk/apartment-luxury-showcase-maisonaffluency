@@ -1,3 +1,6 @@
+import { logAiUsage } from "./aiUsage.ts";
+import { usageTrackedFetch } from "./usageTracking.ts";
+const aiFetch = usageTrackedFetch("trade-radar", logAiUsage);
 // AI Critical Radar for inbound Trade Program applications.
 // Streams from the Lovable AI Gateway Responses API and returns a 0–100
 // confidence score + a short system flag. Never throws.
@@ -53,7 +56,7 @@ Missing or inaccessible profiles, reader failures and free webmail are not negat
 For each category give a basis of at most 25 words citing the concrete evidence. Also give a flag of at most 30 words summarising the assessment.`
 
   try {
-    const res = await fetch('https://ai.gateway.lovable.dev/v1/responses', {
+    const res = await aiFetch('https://ai.gateway.lovable.dev/v1/responses', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Lovable-API-Key': key, 'X-Lovable-AIG-SDK': 'fetch' },
       body: JSON.stringify({

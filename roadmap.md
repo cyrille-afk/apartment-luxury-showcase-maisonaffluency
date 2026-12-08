@@ -1,5 +1,10 @@
 # Roadmap
 
+## Recommendations cache and AI usage coverage
+- [x] Cache sorted product sets per account, preserve live catalogue validation, and make Refresh explicitly bypass the cache; include every project piece, with bounded reference reads.
+- [x] Add verified Astra provider-list pricing (context tiers/cache-input rates) and instrument all requested callers, including per-batch translation streams and both embedding stages. Historical records remain unchanged.
+- [x] All 26 focused tests pass, including real handler execution with mocked AI: unchanged/reordered/duplicate sets use one generation; refresh/items/accounts invalidate; hidden rows stay excluded. All 19 affected functions boot and pass deployed preflight checks; signed-out calls return 401. An actual localization logger record saved the expected $0.06 and was removed. Cache browser grants are revoked and RLS confirmed. Signed-in deployed cache reuse and populated price-inspector usage could not be exercised because no preview account session was available; no paid AI requests were made.
+
 ## Chinese parity with French coverage
 - [x] Translate the legal pages and embedded data-rights form, preserving legal meaning, English defaults and existing Chinese language selection. Desktop/mobile rendering, reload-independent English default and overflow checks pass.
 - [x] Translate password-reset screens and notifications without changing account or credential behavior; invalid-link UI and all validation/success copy are tested. No password was changed.

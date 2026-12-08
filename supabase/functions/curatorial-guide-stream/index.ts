@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("curatorial-guide-stream", logAiUsage);
 // Streams the AI Curatorial Guide answer as plain text.
 // FLASH  -> google/gemini-3.1-flash-lite (fast).  FRONTIER -> openai/gpt-6-astra deep reasoning.
 // Optional threadId: verifies ownership, replays prior turns, and persists both
@@ -161,7 +164,7 @@ Deno.serve(async (req) => {
     fetch: async (input, init) => {
       const headers = new Headers(init?.headers);
       if (runId && !headers.has(RUN_ID)) headers.set(RUN_ID, runId);
-      const res = await fetch(input, { ...init, headers });
+      const res = await aiFetch(input, { ...init, headers });
       runId ??= res.headers.get(RUN_ID)?.trim() || undefined;
       if (!res.ok) {
         const text = await res.clone().text().catch(() => "");

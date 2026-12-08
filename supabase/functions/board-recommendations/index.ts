@@ -6,6 +6,7 @@ import { isValidatedRecommendation } from './catalogueValidation.ts'
 import { applyHardConstraints, type HardConstraints } from '../_shared/hardConstraints.ts'
 import { logAiUsage } from '../_shared/aiUsage.ts'
 import { modelFor, tokenBudget } from '../_shared/aiModels.ts'
+import { recommendationCacheKey, useRecommendationCache } from './cache.ts'
 
 const RECOMMENDATIONS_MODEL = modelFor('balanced')
 const RECOMMENDATIONS_MAX_TOKENS = tokenBudget('extract')
@@ -28,8 +29,8 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey)
 
     const body = await req.json()
-    const { board_id, product_ids, anchor_ids, room_type, source, constraints: explicitConstraints, include_pool } = body as {
-      board_id?: string; product_ids?: string[]; anchor_ids?: string[]; room_type?: string; source?: string; constraints?: HardConstraints; include_pool?: boolean
+    const { board_id, product_ids, anchor_ids, room_type, source, constraints: explicitConstraints, include_pool, force_refresh } = body as {
+      board_id?: string; product_ids?: string[]; anchor_ids?: string[]; room_type?: string; source?: string; constraints?: HardConstraints; include_pool?: boolean; force_refresh?: boolean
     }
 
     // Require an authenticated caller for every code path. The previous
@@ -92,22 +93,44 @@ Deno.serve(async (req) => {
       })
     }
 
-    // Resolve board items from both tables
-    const { data: tradeProducts } = await supabase
+    boardProductIds = [...new Set(boardProductIds)].sort()
+    const setCacheKey = await recommendationCacheKey(boardProductIds, {
+      board_id: board_id || null, boardTitle, anchor_ids: anchor_ids || [],
+      room_type: room_type || null, source: source || null,
+      constraints: explicitConstraints || {}, include_pool: include_pool === true,
+    })
+    const { data: cachedSet, error: cacheReadError } = await supabase
+      .from('board_recommendation_cache').select('recommendations')
+      .eq('user_id', user.id).eq('cache_key', setCacheKey).maybeSingle()
+    if (cacheReadError) throw cacheReadError
+    const cacheHit = useRecommendationCache(cachedSet?.recommendations, force_refresh)
+
+    // Full-pool readback uses bounded ID batches, avoiding oversized request URLs.
+    const readIds = async (ids: string[], query: (batch: string[]) => any): Promise<any[]> => {
+      const rows: any[] = []
+      for (let offset = 0; offset < ids.length; offset += 100) {
+        const { data, error } = await query(ids.slice(offset, offset + 100))
+        if (error) throw error
+        rows.push(...(data || []))
+      }
+      return rows
+    }
+
+    // Resolve every selected item using bounded ID batches.
+    const tradeProducts = await readIds(boardProductIds, batch => supabase
       .from('trade_products')
       .select('id, product_name, brand_name, category, subcategory, materials, materials_description, description, dimensions, source_pick_id')
-      .in('id', boardProductIds)
+      .in('id', batch))
 
     const foundTradeIds = new Set((tradeProducts || []).map((p: any) => p.id))
     const missingIds = boardProductIds.filter(id => !foundTradeIds.has(id))
 
     let curatorProducts: any[] = []
     if (missingIds.length > 0) {
-      const { data } = await supabase
+      curatorProducts = await readIds(missingIds, batch => supabase
         .from('designer_curator_picks')
         .select('id, title, subtitle, category, subcategory, materials, materials_description, description, dimensions, designer_id')
-        .in('id', missingIds)
-      curatorProducts = data || []
+        .in('id', batch))
     }
 
     const curatorDesignerIds = [...new Set(curatorProducts.map((p: any) => p.designer_id))]
@@ -165,17 +188,6 @@ Deno.serve(async (req) => {
         if (!data || data.length < 500) return rows
       }
     }
-    // Full-pool readback uses bounded ID batches, avoiding oversized request URLs.
-    const readIds = async (ids: string[], query: (batch: string[]) => any): Promise<any[]> => {
-      const rows: any[] = []
-      for (let offset = 0; offset < ids.length; offset += 100) {
-        const { data, error } = await query(ids.slice(offset, offset + 100))
-        if (error) throw error
-        rows.push(...(data || []))
-      }
-      return rows
-    }
-
     let curatorQuery = supabase
       .from('designer_curator_picks')
       .select('id, title, subtitle, image_url, is_hidden, category, subcategory, materials, materials_description, description, dimensions, tags, designer_id')
@@ -359,102 +371,109 @@ For each pick, ALSO return up to 3 anchor board indices (the [B#] numbers) that 
 Return a JSON object with a recommendations array:
 {"recommendations": [{"index": number, "score": 1-100, "reason": "1-2 editorial sentences naming the anchor piece and the specific design lever (proportion, material, tonal register, lighting layer, etc.) — never childlike, never start with 'because' or 'pairs with'", "anchors": [0,2]}]}`
 
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${lovableApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: RECOMMENDATIONS_MODEL,
-        max_completion_tokens: RECOMMENDATIONS_MAX_TOKENS,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.6,
-      }),
-    })
-
-    if (!aiResponse.ok) {
-      const errText = await aiResponse.text()
-      console.error('AI error:', aiResponse.status, errText)
-      return new Response(JSON.stringify({ error: 'AI service error' }), {
-        status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    let recommendations: Array<{ product_id: string; score: number; reason: string; source?: 'curator' | 'trade'; anchors?: Array<{ name: string; brand: string; category: string }> }> = []
+    if (cacheHit) {
+      recommendations = cachedSet!.recommendations
+      await logAiUsage({ feature: 'board-recommendations', model: RECOMMENDATIONS_MODEL, cached: true, userId: user.id, promptHash: setCacheKey })
+    } else {
+      const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${lovableApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: RECOMMENDATIONS_MODEL,
+          max_completion_tokens: RECOMMENDATIONS_MAX_TOKENS,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          response_format: { type: 'json_object' },
+          temperature: 0.6,
+        }),
       })
-    }
 
-    const aiData = await aiResponse.json()
-    logAiUsage({ feature: 'board-recommendations', model: RECOMMENDATIONS_MODEL, usage: aiData?.usage }).catch(() => {})
-    const content = aiData.choices?.[0]?.message?.content || '[]'
-    console.log('AI response:', content.substring(0, 500))
+      if (!aiResponse.ok) {
+        const errText = await aiResponse.text()
+        console.error('AI error:', aiResponse.status, errText)
+        return new Response(JSON.stringify({ error: 'AI service error' }), {
+          status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
 
-    let parsed: any[]
-    try {
-      const obj = JSON.parse(content)
-      parsed = Array.isArray(obj) ? obj : obj.recommendations || obj.results || Object.values(obj).find(Array.isArray) || []
-    } catch {
-      console.error('Failed to parse AI response:', content)
-      parsed = []
-    }
+      const aiData = await aiResponse.json()
+      await logAiUsage({ feature: 'board-recommendations', model: RECOMMENDATIONS_MODEL, usage: aiData?.usage, userId: user.id })
+      const content = aiData.choices?.[0]?.message?.content || '[]'
+      console.log('AI response:', content.substring(0, 500))
 
-    const anchorLabel = (i: number) => {
-      const it = boardItems[i];
-      if (!it) return null;
-      return { name: it.name, brand: it.brand, category: it.category };
-    };
+      let parsed: any[]
+      try {
+        const obj = JSON.parse(content)
+        parsed = Array.isArray(obj) ? obj : obj.recommendations || obj.results || Object.values(obj).find(Array.isArray) || []
+      } catch {
+        console.error('Failed to parse AI response:', content)
+        parsed = []
+      }
 
-    const fallbackAnchors = (): Array<{ name: string; brand: string; category: string }> => {
-      return [...primaryAnchorIndices].slice(0, 3).map(anchorLabel)
-        .filter((item): item is { name: string; brand: string; category: string } => item !== null);
-    };
+      const anchorLabel = (i: number) => {
+        const it = boardItems[i];
+        if (!it) return null;
+        return { name: it.name, brand: it.brand, category: it.category };
+      };
 
-    // Pool mode retains all qualifying, already-scored candidates for local browsing.
-    // Other callers keep their existing bounded eight-item response.
-    const fallbackCandidates = include_pool === true
-      ? [...selectCandidateShortlist(rankedCatalog, 8), ...rankedCatalog.filter(item => item.score >= 8)]
-      : selectCandidateShortlist(rankedCatalog, 8)
-    const fallbackRecommendations = fallbackCandidates.map((item) => ({
-      product_id: item.id,
-      score: Math.max(50, Math.min(100, Math.round(item.score))),
-      reason: item.fitNote,
-      source: item.source,
-      anchors: fallbackAnchors(),
-    }))
+      const fallbackAnchors = (): Array<{ name: string; brand: string; category: string }> => {
+        return [...primaryAnchorIndices].slice(0, 3).map(anchorLabel)
+          .filter((item): item is { name: string; brand: string; category: string } => item !== null);
+      };
 
-    const aiRecommendations = parsed
-      .filter((r: any) => typeof r.index === 'number' && r.index >= 0 && r.index < trimmed.length)
-      .slice(0, 8)
-      .map((r: any) => {
-        const anchors = Array.isArray(r.anchors)
-          ? r.anchors
-              .filter((n: any) => Number.isInteger(n) && primaryAnchorIndices.has(n))
-              .slice(0, 3)
-              .map(anchorLabel)
-              .filter(Boolean)
-          : [];
-        return {
-          product_id: trimmed[r.index].id,
-          score: r.score || Math.max(50, Math.min(100, Math.round(trimmed[r.index].score))),
-          reason: typeof r.reason === 'string' && r.reason.trim()
-            && !/^pairs with\b/i.test(r.reason.trim())
-            && !primaryAnchors.some(isOverheadLighting)
-            && Array.isArray(r.anchors) && r.anchors.some((index: number) => primaryAnchorIndices.has(index))
-            ? r.reason : trimmed[r.index].fitNote,
-          source: trimmed[r.index].source,
-          anchors: anchors.length ? anchors : fallbackAnchors(),
-        };
-      });
+      // Pool mode retains all qualifying, already-scored candidates for local browsing.
+      // Other callers keep their existing bounded eight-item response.
+      const fallbackCandidates = include_pool === true
+        ? [...selectCandidateShortlist(rankedCatalog, 8), ...rankedCatalog.filter(item => item.score >= 8)]
+        : selectCandidateShortlist(rankedCatalog, 8)
+      const fallbackRecommendations = fallbackCandidates.map((item) => ({
+        product_id: item.id,
+        score: Math.max(50, Math.min(100, Math.round(item.score))),
+        reason: item.fitNote,
+        source: item.source,
+        anchors: fallbackAnchors(),
+      }))
 
-    const recommendations: Array<{ product_id: string; score: number; reason: string; source?: 'curator' | 'trade'; anchors?: Array<{ name: string; brand: string; category: string }> }> = []
-    const seenProductIds = new Set<string>()
+      const aiRecommendations = parsed
+        .filter((r: any) => typeof r.index === 'number' && r.index >= 0 && r.index < trimmed.length)
+        .slice(0, 8)
+        .map((r: any) => {
+          const anchors = Array.isArray(r.anchors)
+            ? r.anchors
+                .filter((n: any) => Number.isInteger(n) && primaryAnchorIndices.has(n))
+                .slice(0, 3)
+                .map(anchorLabel)
+                .filter(Boolean)
+            : [];
+          return {
+            product_id: trimmed[r.index].id,
+            score: r.score || Math.max(50, Math.min(100, Math.round(trimmed[r.index].score))),
+            reason: typeof r.reason === 'string' && r.reason.trim()
+              && !/^pairs with\b/i.test(r.reason.trim())
+              && !primaryAnchors.some(isOverheadLighting)
+              && Array.isArray(r.anchors) && r.anchors.some((index: number) => primaryAnchorIndices.has(index))
+              ? r.reason : trimmed[r.index].fitNote,
+            source: trimmed[r.index].source,
+            anchors: anchors.length ? anchors : fallbackAnchors(),
+          };
+        });
 
-    for (const recommendation of [...aiRecommendations, ...fallbackRecommendations]) {
-      if (seenProductIds.has(recommendation.product_id)) continue
-      seenProductIds.add(recommendation.product_id)
-      recommendations.push(recommendation)
-      if (include_pool !== true && recommendations.length >= 8) break
+      recommendations = []
+      const seenProductIds = new Set<string>()
+
+      for (const recommendation of [...aiRecommendations, ...fallbackRecommendations]) {
+        if (seenProductIds.has(recommendation.product_id)) continue
+        seenProductIds.add(recommendation.product_id)
+        recommendations.push(recommendation)
+        if (include_pool !== true && recommendations.length >= 8) break
+      }
+
     }
 
     // Enrich results
@@ -521,6 +540,16 @@ Return a JSON object with a recommendations array:
       }
     })
 
+    if (!cacheHit) {
+      const verifiedIds = new Set(enriched.map((r: any) => r.product_id))
+      const { error } = await supabase.from('board_recommendation_cache').upsert({
+        user_id: user.id, cache_key: setCacheKey,
+        recommendations: recommendations.filter(r => verifiedIds.has(r.product_id)),
+        created_at: new Date().toISOString(),
+      }, { onConflict: 'user_id,cache_key' })
+      if (error) throw error
+    }
+
     // Replace cached project suggestions only after final validation, including empty results.
     if (cacheKey) {
       const verifiedIds = new Set(enriched.map((r: any) => r.product_id))
@@ -537,6 +566,7 @@ Return a JSON object with a recommendations array:
 
     return new Response(JSON.stringify({
       recommendations: enriched,
+      cached: cacheHit,
       board_title: boardTitle,
       applied_constraints: hardConstraints,
     }), {

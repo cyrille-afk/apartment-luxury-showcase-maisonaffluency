@@ -2598,6 +2598,27 @@
       "when": 1796638852366,
       "tag": "0370_chinese_product_description_projections",
       "breakpoints": true
+    },
+    {
+      "idx": 371,
+      "version": "7",
+      "when": 1796695443570,
+      "tag": "0371_board_recommendation_set_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 372,
+      "version": "7",
+      "when": 1796695613985,
+      "tag": "0372_admin_price_inspection_usage_logging",
+      "breakpoints": true
+    },
+    {
+      "idx": 373,
+      "version": "7",
+      "when": 1796696157004,
+      "tag": "0373_restrict_recommendation_cache_grants",
+      "breakpoints": true
     }
   ]
 }

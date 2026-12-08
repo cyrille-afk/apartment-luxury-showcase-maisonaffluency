@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("enrich-acquisition-lead", logAiUsage);
 // Single-lead acquisition webhook.
 //
 // Accepts one scraped studio record from the outbound scraping tool, classifies
@@ -153,7 +156,7 @@ serve(async (req) => {
   let matched: string[] = [];
 
   try {
-    const res = await fetch(GATEWAY, {
+    const res = await aiFetch(GATEWAY, {
       method: "POST",
       headers: { "Lovable-API-Key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({

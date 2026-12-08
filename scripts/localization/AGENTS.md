@@ -1,2 +1,3 @@
 - Translation generation runs only as an explicit one-off sandbox job, never on visits; protected names and source revision checks preserve originals and prices.
+- Every translation stream runs through trackedTranslationStream; its managed SQL logger saves only token/cost metadata and preserves failed writes locally — restarted batches must not lose usage or expose source prose.
 - Product-description imports use the signed-in account's private drafts; only a tool-reviewed service approval publishes them after completeness and integrity checks — members cannot publish catalogue translations.

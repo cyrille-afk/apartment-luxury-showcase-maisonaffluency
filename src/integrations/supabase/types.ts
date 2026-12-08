@@ -1347,6 +1347,28 @@ export type Database = {
           },
         ]
       }
+      board_recommendation_cache: {
+        Row: {
+          cache_key: string
+          created_at: string
+          recommendations: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cache_key: string
+          created_at?: string
+          recommendations?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          recommendations?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
       board_recommendations: {
         Row: {
           board_id: string
@@ -16103,6 +16125,18 @@ export type Database = {
       }
       log_outreach_click: {
         Args: { _agent: string; _channel: string; _hook: string; _lead: string }
+        Returns: undefined
+      }
+      log_price_inspection_ai_usage: {
+        Args: {
+          p_cache_write_tokens?: number
+          p_cached_tokens?: number
+          p_error_code?: string
+          p_input_tokens: number
+          p_latency_ms?: number
+          p_output_tokens: number
+          p_status?: string
+        }
         Returns: undefined
       }
       log_public_download_event: {

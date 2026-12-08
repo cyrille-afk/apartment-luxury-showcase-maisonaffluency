@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("backfill-embeddings", logAiUsage);
 // Canonical RAG migration: backfills product_embeddings for catalog picks
 // that have no embedding row yet. Admin-only. Batches of 10 per invocation.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
@@ -12,7 +15,7 @@ const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const BATCH_SIZE = 10;
 
 async function gatewayPost(path: string, apiKey: string, body: unknown) {
-  const res = await fetch(`${AI_GATEWAY}${path}`, {
+  const res = await aiFetch(`${AI_GATEWAY}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

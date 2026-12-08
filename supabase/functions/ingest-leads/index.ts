@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("ingest-leads", logAiUsage);
 // Persistent acquisition webhook stream.
 //
 // Receives fully enriched studio bundles from the external discovery engine
@@ -255,7 +258,7 @@ serve(async (req) => {
       .join("\n");
 
     try {
-      const res = await fetch(GATEWAY, {
+      const res = await aiFetch(GATEWAY, {
         method: "POST",
         headers: { "Lovable-API-Key": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({

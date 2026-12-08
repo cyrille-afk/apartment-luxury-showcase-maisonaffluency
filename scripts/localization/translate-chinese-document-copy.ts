@@ -1,3 +1,4 @@
+import { trackedTranslationStream } from "./aiUsage";
 /** Explicit one-off static-copy translation. Never runs on visits or writes catalogue records. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
@@ -57,7 +58,7 @@ await Promise.all(Array.from({ length: 2 }, async () => {
   while (next < batches.length && !failed) {
     const batch = batches[next++]!;
     try {
-      const stream = await streamResponse({
+      const stream = trackedTranslationStream(() => streamResponse({
         model: "openai/gpt-6-astra",
         reasoning: { effort: "low" },
         input: [
@@ -65,7 +66,7 @@ await Promise.all(Array.from({ length: 2 }, async () => {
           { role: "user", content: JSON.stringify(batch) },
         ],
         text: { format: { type: "json_schema", name: "translations", strict: true, schema: { type: "object", properties: { translations: { type: "array", items: { type: "string" } } }, required: ["translations"], additionalProperties: false } } },
-      });
+      }), "localization-chinese-document-copy");
       let output = "";
       for await (const event of stream) if (event.type === "response.output_text.delta") output += event.delta;
       const parsed: unknown = JSON.parse(output);

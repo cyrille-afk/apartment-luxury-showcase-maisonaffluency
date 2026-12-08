@@ -1,49 +1,12 @@
 // Shared helper: log a Lovable AI Gateway call to ai_usage_events.
-// Fire-and-forget — never throws. Import and call after every AI response.
+// Await before ending server work; never throws or interrupts the caller.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 // Estimated USD per 1M tokens (input / output). Update when Lovable pricing changes.
 // Image models are billed as a flat per-image cost recorded in `flatPerCall`.
-const MODEL_PRICING: Record<
-  string,
-  { in?: number; out?: number; flatPerCall?: number }
-> = {
-  "google/gemini-3-flash-preview": { in: 0.075, out: 0.3 },
-  "google/gemini-3.5-flash": { in: 0.1, out: 0.4 },
-  "google/gemini-3.1-flash-lite": { in: 0.05, out: 0.2 },
-  "google/gemini-3.1-pro-preview": { in: 1.25, out: 5 },
-  "google/gemini-2.5-flash": { in: 0.075, out: 0.3 },
-  "google/gemini-2.5-flash-lite": { in: 0.04, out: 0.15 },
-  "google/gemini-2.5-pro": { in: 1.25, out: 5 },
-  "google/gemini-2.5-flash-image": { flatPerCall: 0.039 },
-  "google/gemini-3-flash-preview-image": { flatPerCall: 0.039 },
-  "google/gemini-3.1-flash-image": { flatPerCall: 0.039 },
-  "google/gemini-3-pro-image": { flatPerCall: 0.12 },
-  "openai/gpt-5": { in: 1.25, out: 10 },
-  "openai/gpt-5-mini": { in: 0.25, out: 2 },
-  "openai/gpt-5-nano": { in: 0.05, out: 0.4 },
-  "openai/gpt-5.2": { in: 1.25, out: 10 },
-  "openai/gpt-5.4": { in: 2, out: 12 },
-  "openai/gpt-5.4-mini": { in: 0.4, out: 3 },
-  "openai/gpt-5.4-nano": { in: 0.1, out: 0.6 },
-  "openai/gpt-5.4-pro": { in: 5, out: 20 },
-  "openai/gpt-5.5": { in: 2.5, out: 15 },
-  "openai/gpt-5.5-pro": { in: 6, out: 24 },
-};
-
-export function estimateCostUsd(
-  model: string,
-  promptTokens: number,
-  completionTokens: number,
-): number {
-  const p = MODEL_PRICING[model];
-  if (!p) return 0;
-  if (p.flatPerCall) return p.flatPerCall;
-  const inCost = ((p.in ?? 0) * promptTokens) / 1_000_000;
-  const outCost = ((p.out ?? 0) * completionTokens) / 1_000_000;
-  return Number((inCost + outCost).toFixed(6));
-}
+import { estimateCostUsd } from "./aiUsagePricing.ts";
+export { estimateCostUsd } from "./aiUsagePricing.ts";
 
 export interface LogAiUsageInput {
   feature: string;
@@ -52,6 +15,7 @@ export interface LogAiUsageInput {
     prompt_tokens?: number;
     completion_tokens?: number;
     total_tokens?: number;
+    prompt_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number };
   } | null;
   status?: "ok" | "error";
   errorCode?: string | null;
@@ -75,10 +39,10 @@ export async function logAiUsage(input: LogAiUsageInput): Promise<void> {
     const completion = input.usage?.completion_tokens ?? 0;
     const total = input.usage?.total_tokens ?? prompt + completion;
     // Cached responses cost nothing upstream.
-    const cost = input.cached ? 0 : estimateCostUsd(input.model, prompt, completion);
+    const cost = input.cached ? 0 : estimateCostUsd(input.model, prompt, completion, input.usage?.prompt_tokens_details?.cached_tokens, input.usage?.prompt_tokens_details?.cache_write_tokens);
 
     const sb = createClient(url, key, { auth: { persistSession: false } });
-    await sb.from("ai_usage_events").insert({
+    const { error } = await sb.from("ai_usage_events").insert({
       feature: input.feature,
       model: input.model,
       prompt_tokens: prompt,
@@ -93,6 +57,7 @@ export async function logAiUsage(input: LogAiUsageInput): Promise<void> {
       prompt_hash: input.promptHash ?? null,
       tier: input.tier ?? null,
     });
+    if (error) console.warn("AI usage record could not be saved", error.code);
   } catch (_e) {
     // Never let logging break the caller.
   }

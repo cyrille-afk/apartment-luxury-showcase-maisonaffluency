@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("scrape-competitors", logAiUsage);
 // Weekly competitive intelligence — Astra 6 edition.
 // Firecrawl fetches pages; openai/gpt-6-astra extracts designer rosters,
 // auction lots, and writes a weekly market brief. Single-flight via
@@ -26,7 +29,7 @@ async function astra<T>(prompt: string, name: string, schema: Record<string, unk
   const key = Deno.env.get("LOVABLE_API_KEY");
   if (!key) throw new Error("LOVABLE_API_KEY missing");
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    const res = await aiFetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" },
       body: JSON.stringify({

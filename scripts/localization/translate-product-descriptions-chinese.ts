@@ -1,3 +1,4 @@
+import { trackedTranslationStream } from "./aiUsage";
 /** One-off resumable generation; no original catalogue writes or runtime AI calls. */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { streamResponse } from "@lovable.dev/ai-gateway";
@@ -40,14 +41,14 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     const current = batches[next++]!;
     try {
       const protectedTexts = current.map((text) => protectDesignerContent(text, [...names, ...numericSpans(text)]));
-      const stream = await streamResponse({
+      const stream = trackedTranslationStream(() => streamResponse({
         model: "openai/gpt-6-astra", reasoning: { effort: "low" },
         input: [
           { role: "system", content: "Translate every product description into fluent, faithful Simplified Chinese for Maison Affluency. Preserve meaning, every sentence and paragraph, and all product/designer/brand/person names, URLs, HTML, Markdown, numbers, prices, currencies and units EXACTLY. Opaque __MA_PROTECTED_####__ tokens must appear once in the corresponding output, unchanged. Do not add claims, facts, prices or marketing exaggeration; do not summarise. Return one translation per input in order. Return JSON only." },
           { role: "user", content: JSON.stringify(protectedTexts.map((protectedText) => protectedText.text)) },
         ],
         text: { format: { type: "json_schema", name: "translations", strict: true, schema: { type: "object", properties: { translations: { type: "array", items: { type: "string" } } }, required: ["translations"], additionalProperties: false } } },
-      });
+      }), "localization-product-descriptions-chinese");
       let output = "";
       for await (const event of stream) if (event.type === "response.output_text.delta") output += event.delta;
       const parsed: unknown = JSON.parse(output);

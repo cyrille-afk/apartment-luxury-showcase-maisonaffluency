@@ -1,3 +1,6 @@
+import { logAiUsage } from "../_shared/aiUsage.ts";
+import { usageTrackedFetch } from "../_shared/usageTracking.ts";
+const aiFetch = usageTrackedFetch("embed-product", logAiUsage);
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronOrAdmin } from "../_shared/auth.ts";
 
@@ -9,7 +12,7 @@ const corsHeaders = {
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1";
 
 async function gatewayPost(path: string, apiKey: string, body: unknown) {
-  const res = await fetch(`${AI_GATEWAY}${path}`, {
+  const res = await aiFetch(`${AI_GATEWAY}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
