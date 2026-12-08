@@ -1,5 +1,5 @@
 /**
- * Indonesian display copy from the reviewed navigation, second and third localization batches.
+ * Indonesian display copy from the reviewed navigation and later reviewed localization batches.
  * English source text remains the stable application and routing identity.
  * Untranslated copy, plural-review templates and Admin remain English.
  */
@@ -785,4 +785,232 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Eye-level shell pending": "Tampilan ruang setinggi mata masih diproses", // s_e4003d4c136f53ef
   "Fabric": "Kain", // s_de7b2b8384b81848
   "Fabric upcharge:": "Biaya tambahan kain:", // s_ef6d3492828c5ac2
+  // Fourth localization batch.
+  "  • current": "  • saat ini", // s_c10a19e6b3580326
+  "__MA_VALUE_0__ - alternate view": "__MA_VALUE_0__ - tampilan alternatif", // s_eef15f41af4f52b0
+  "__MA_VALUE_0__ — __MA_VALUE_1__ | Maison Affluency curated luxury interiors": "__MA_VALUE_0__ — __MA_VALUE_1__ | Interior mewah pilihan Maison Affluency", // s_a335cdf99ac7733f
+  "__MA_VALUE_0__ by __MA_VALUE_1__ — Maison Affluency: __MA_VALUE_2__": "__MA_VALUE_0__ karya __MA_VALUE_1__ — Maison Affluency: __MA_VALUE_2__", // s_77bbbc52bf58cdcd
+  "__MA_VALUE_0__ on Instagram": "__MA_VALUE_0__ di Instagram", // s_e038ccad5b80b3c9
+  "- Curators' Picks": "- Pilihan Kurator", // s_b4aff414de27b90d
+  "— essays on craft and provenance.": "— esai tentang keterampilan kriya dan asal-usul karya.", // s_63a5cf627e63acf9
+  "— latest pieces in the edit.": "— karya terbaru dalam pilihan kurator.", // s_ae55ede2a13fcd42
+  "— pieces in situ.": "— karya yang ditampilkan di ruang aslinya.", // s_3c6bd653ae25a6a6
+  "— start a private commission.": "— mulai pemesanan karya khusus.", // s_b25bd27dfc0e5fbf
+  ". The result is a quiet, considered home that doubles as a working example of our curatorial approach.": ". Hasilnya adalah hunian tenang yang dirancang dengan cermat dan memperlihatkan pendekatan kurasi kami dalam praktik.", // s_5321e29854d32a88
+  "3D VIEW": "TAMPILAN 3D", // s_1db6a6575b6b333e
+  "A bespoke private residence in Singapore curated by Maison Affluency, featuring collectible design furniture, artisan craftsmanship and panoramic skyline views.": "Hunian pribadi yang dirancang khusus di Singapura dan dikurasi oleh Maison Affluency, menampilkan furnitur desain koleksi, karya para perajin, dan panorama kota.", // s_6147093aa8a79ff3
+  "A cinematic tour of a bespoke Singapore apartment curated by Maison Affluency, showcasing collectible furniture, artisan craftsmanship and panoramic skyline views.": "Tur sinematik apartemen yang dirancang khusus di Singapura dan dikurasi oleh Maison Affluency, menampilkan furnitur koleksi, keterampilan perajin, dan panorama kota.", // s_2be660746efe6fc7
+  "A Colourful Nook": "Sudut Penuh Warna", // s_7dc67b8d65c0ae09
+  "A curated edit. Further collections through our concierge.": "Koleksi pilihan kurator. Temukan koleksi lainnya melalui concierge kami.", // s_92fe7f1df1ef13ab
+  "A Design Treasure Trove": "Khazanah Desain", // s_56a8f578005f28f1
+  "A Dreamy Tuscan Landscape": "Lanskap Toscana yang Memesona", // s_f0dd37d983f0c180
+  "A Highly Customised Dining Room": "Ruang Makan yang Dirancang Khusus", // s_b2a51028916a4327
+  "A Jewelry Box Like Setting": "Ruang Bak Kotak Perhiasan", // s_7861e958a4735508
+  "A Masterful Suite": "Suite yang Dirancang dengan Piawai", // s_5f269b14773673a4
+  "A Private Apartment Tour": "Tur Apartemen Pribadi", // s_fd04763e06dfa729
+  "A Private Apartment Tour — Maison Affluency": "Tur Apartemen Pribadi — Maison Affluency", // s_312c4035872621d3
+  "A Private Apartment Tour — Maison Affluency Singapore": "Tur Apartemen Pribadi — Maison Affluency Singapura", // s_5fe8910cc1bf9ad8
+  "A Private Singapore Apartment by Maison Affluency": "Apartemen Pribadi di Singapura oleh Maison Affluency", // s_94aa9a3e5459b951
+  "A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship": "Tur pribadi untuk melihat desain koleksi, interior yang dirancang khusus, dan karya para perajin", // s_cede4f431d5a3ea3
+  "A Relaxed Setting": "Suasana Santai", // s_d8ab8d1de2430320
+  "A Serene Decor": "Dekorasi Bernuansa Tenang", // s_8377385e4055c64a
+  "A Sophisticated Boudoir": "Boudoir yang Elegan", // s_33a7d4ce3b7b5bd5
+  "A Sophisticated Living Room": "Ruang Keluarga yang Elegan", // s_3026689230c5481e
+  "A Sun Lit Reading Corner": "Sudut Baca Bermandikan Cahaya Matahari", // s_7518f4bfc72c7edc
+  "A tribute to the Swedish botanist Carl Linnaeus. The lamp shape abstracts the Ginkgo foliage, a symbol of health and happy life in Chinese culture.": "Penghormatan kepada ahli botani Swedia Carl Linnaeus. Bentuk lampu ini merupakan tafsir abstrak daun Ginkgo, lambang kesehatan dan kehidupan bahagia dalam budaya Tionghoa.", // s_1b47854aebc5501f
+  "A Venitian Cocoon": "Ruang Intim Bernuansa Venesia", // s_ab9aea11d4f08cff
+  "A Workspace of Distinction": "Ruang Kerja Berkarakter", // s_ce307323f343da0c
+  "About the Maison Affluency residence": "Tentang hunian Maison Affluency", // s_e7b0bf0009b22cbf
+  "About this Singapore commission": "Tentang proyek khusus di Singapura ini", // s_b6cb8cb06535ada4
+  "Accessories": "Aksesori", // s_b08648dbd62b71bd
+  "Add to Quote": "Tambahkan ke Penawaran Harga", // s_0bd8347d6a6eebb5
+  "All": "Semua", // s_a52ace420f2175d0
+  "Amount": "Jumlah", // s_49e96d7cdf58069c
+  "AMOUNT": "JUMLAH", // s_12750056567e8501
+  "An Artistic Statement": "Pernyataan Artistik", // s_bd4c732414cca03d
+  "An Inviting Lounge Area": "Area Santai yang Mengundang", // s_e11594f552fc2614
+  "Apply": "Ajukan", // s_31e392d1c0378bec
+  "Armchair": "Kursi Berlengan", // s_762af95910c2dd6c
+  "Bar Stool": "Kursi Bar", // s_68ec222eb7bb3a25
+  "Bench": "Bangku", // s_3f8c65be8e28b2f7
+  "Bespoke marquetry desk, hand-blown glass chandelier, artisan suede lamp and bronze painting": "Meja marquetry pesanan khusus, lampu gantung kaca tiup, lampu suede buatan perajin, dan lukisan perunggu", // s_6df2bccc65614b71
+  "Bespoke sofa, hand-knotted artisan rug, sculptural lighting and collectible furniture": "Sofa pesanan khusus, karpet buatan perajin dengan simpul tangan, pencahayaan skulptural, dan furnitur koleksi", // s_581035311394eb7c
+  "Bold statement pieces, artisan craftsmanship and curated collectibles": "Karya yang mencuri perhatian, keterampilan perajin, dan benda koleksi pilihan", // s_bc6b6b6e423c63d7
+  "Book": "Buku", // s_909cb81127c5e194
+  "Bookcase": "Rak Buku", // s_cb16f903298665b2
+  "Brand details available to verified trade members.": "Informasi merek tersedia bagi anggota profesional terverifikasi.", // s_b19397dc16a82034
+  "by __MA_VALUE_0__": "karya __MA_VALUE_0__", // s_5c898ab272d02d18
+  "By Appointment": "Dengan Janji Temu", // s_2f58a3f1ab6ea6de
+  "Cabinet": "Kabinet", // s_4295f6e42f3f27d5
+  "Candle Holder": "Tempat Lilin", // s_493c068460dd3607
+  "Ceiling Light": "Lampu Plafon", // s_71b60c2339cc9b48
+  "Chair": "Kursi", // s_f56648cd7573460b
+  "Chandelier": "Lampu Gantung", // s_48f27d55c28691bc
+  "Check out __MA_VALUE_0__ at Maison Affluency: __MA_VALUE_1__": "Lihat __MA_VALUE_0__ di Maison Affluency: __MA_VALUE_1__", // s_7ce39dbd859d109a
+  "Cinematic tour of a bespoke Singapore apartment by Maison Affluency — collectible furniture, artisan craft, panoramic skyline views.": "Tur sinematik apartemen yang dirancang khusus di Singapura oleh Maison Affluency, menampilkan furnitur koleksi, karya para perajin, dan panorama kota.", // s_e0b8bb4ef3b211f4
+  "Clear": "Hapus", // s_83b12c2216efb4fd
+  "Clear designer filter": "Hapus filter desainer", // s_c162422a2c901e2c
+  "Clear filter": "Hapus filter", // s_ba59e2d4a5e39a42
+  "Clear Filter": "Hapus filter", // s_910bda6aed78b23e
+  "CLIENT": "KLIEN", // s_50d7026e31bc614f
+  "Client price": "Harga untuk Klien", // s_971bf3b44798525f
+  "Close curated alternatives": "Tutup alternatif pilihan kurator", // s_7136707bc54277c5
+  "Close expanded photo": "Tutup foto yang diperbesar", // s_60683f558c448776
+  "Close filter": "Tutup filter", // s_a7b5eafa49f224a9
+  "Close lightbox": "Tutup penampil gambar", // s_9130575139cfaaf4
+  "Close scene carousel": "Tutup karusel adegan", // s_9a9546668e123f5f
+  "Coffee table": "Meja Kopi", // s_4ed514aff0490dff
+  "Coffee Table": "Meja Kopi", // s_6de9efa67b979762
+  "Collectible Design On View — Maison Affluency: __MA_VALUE_0__": "Desain Koleksi yang Dipamerkan — Maison Affluency: __MA_VALUE_0__", // s_e4013aba0144ebf5
+  "Collectible Furniture · Artisan Craftsmanship · Bespoke Interiors": "Furnitur Koleksi · Keterampilan Perajin · Interior yang Dirancang Khusus", // s_dd12b1c8cda20966
+  "Compact Elegance": "Keanggunan dalam Ruang Ringkas", // s_0d6f3b1e7899a940
+  "CONFIRMED": "DIKONFIRMASI", // s_102cf1442cf6e329
+  "Console": "Konsol", // s_29a40861bafe31e7
+  "CONTACT": "KONTAK", // s_f82ecbb5e510588c
+  "Content coming soon — we're curating this collection.": "Konten segera hadir — kami sedang menyeleksi karya untuk koleksi ini.", // s_3b1cb3562b0315e1
+  "Content coming soon.": "Konten segera hadir.", // s_2e114ecfb78f7e44
+  "Continue Browsing": "Lanjutkan menjelajah", // s_aad4931ec724e331
+  "Continue exploring": "Lanjutkan Menjelajah", // s_ba12ecefbd575a06
+  "Copied \"__MA_VALUE_0__\" — click another picture to place it": "\"__MA_VALUE_0__\" telah disalin — klik gambar lain untuk menempatkannya", // s_ea57221cce0c0ae9
+  "Copy": "Salin", // s_e21f935f11d7e966
+  "Cost code": "Kode Biaya", // s_27d94e51913c55c0
+  "Coverage & insurance": "Perlindungan & Asuransi", // s_b17c6e99a1625c24
+  "Craftsmanship At Every Corner": "Keterampilan Perajin di Setiap Sudut", // s_d7d99b2e50dbbb07
+  "Curated Alternatives": "Alternatif pilihan kurator", // s_b0fc152343467211
+  "Curated alternatives for __MA_VALUE_0__": "Alternatif pilihan kurator untuk __MA_VALUE_0__", // s_50600eb43a865f65
+  "Curated collectibles, hand-carved furniture and hand-knotted silk rugs": "Benda koleksi pilihan, furnitur berukir tangan, dan karpet sutra bersimpul tangan", // s_c5a98f518c7b4bd5
+  "Curated Vignette": "Tatanan Pilihan Kurator", // s_29d4335517d1c0f1
+  "Custom dining furniture, hand-blown glass pendants, sculptural seating and artisan accessories": "Furnitur ruang makan pesanan khusus, lampu gantung kaca tiup, tempat duduk skulptural, dan aksesori buatan perajin", // s_495b58d2866f15e0
+  "DATE": "TANGGAL", // s_17f9a0a512ab1132
+  "Daybed": "Dipan", // s_52ae5e444b4078f5
+  "Decorative Object": "Objek Dekoratif", // s_8ce91e4d7cee4b1c
+  "Deposit": "Uang muka", // s_0da00b600a2df498
+  "description": "Deskripsi", // s_c9046f7a37ad0ea7
+  "DESCRIPTION": "DESKRIPSI", // s_9cc358405149db60
+  "Design & Fine Art Books Corner": "Sudut Buku Desain & Seni Rupa", // s_f8b6d97bb7a00119
+  "Design Tableau": "Tatanan Desain", // s_8d010b128071e1ee
+  "designer": "desainer", // s_1e4f52a959f00546
+  "Designer": "Desainer", // s_8b6d8e40753ad9f2
+  "Designer name": "Nama desainer", // s_931094887bf9508f
+  "Designer...": "Desainer...", // s_9628e311ba633e1e
+  "designers": "desainer", // s_6665b92996cac9a4
+  "Designers & Makers": "Desainer & Pembuat", // s_52614addc88c4cca
+  "Designers & Makers On View": "Desainer & Pembuat yang Karyanya Dipamerkan", // s_1690ce755019621a
+  "Desk": "Meja Kerja", // s_210e51e019366706
+  "Dining Room": "Ruang Makan", // s_9c637fab84d0070d
+  "Dining table": "Meja Makan", // s_ca1a2d8e17f7173e
+  "Dining Table": "Meja Makan", // s_5e052857dd96b2c0
+  "Discover the Product": "Kenali Produk Ini", // s_3afaa217df679ebf
+  "Download PDF specification": "Unduh spesifikasi PDF", // s_5b9ca5e4abf88cee
+  "Draft": "Draf", // s_ebf12ef47cf575b3
+  "DRAFT": "DRAF", // s_53dd5f4b25e5f226
+  "e.g. Living room": "misalnya Ruang Keluarga", // s_6c991dfaa847ebe5
+  "Edit Hotspot": "Edit Titik Interaktif", // s_2ed210963a337285
+  "Edit Hotspots": "Edit Titik Interaktif", // s_20beb33f50a1f475
+  "EDIT MODE — Click to place · Click here to exit": "MODE EDIT — Klik untuk menempatkan · Klik di sini untuk keluar", // s_2ae0393cb7e950a0
+  "Email Address": "Alamat email", // s_09bf25ef30833633
+  "Enter full screen": "Masuk ke layar penuh", // s_5a74219758ed8139
+  "Exit full screen": "Keluar dari layar penuh", // s_897e0cf78b808edd
+  "Exit full screen (F)": "Keluar dari layar penuh (F)", // s_97d36db59a13bb51
+  "Expand __MA_VALUE_0__ photo": "Perbesar foto __MA_VALUE_0__", // s_f9c720a152c21403
+  "Experience the Apartment in Person": "Kunjungi Apartemen Ini Secara Langsung", // s_e7d9286afa4fd6fe
+  "EXPIRY": "MASA BERLAKU", // s_ca02dcb9937210db
+  "Explore hotspot: __MA_VALUE_0__": "Jelajahi titik interaktif: __MA_VALUE_0__", // s_7a7039fcf1705a58
+  "Filter by category": "Filter berdasarkan Kategori", // s_a9b0a2e6303f4ad3
+  "Filter by designer": "Filter berdasarkan desainer", // s_ae88c3b4f98a80a8
+  "Filter by designer…": "Filter berdasarkan desainer…", // s_d50b8828628a703a
+  "Floor Lamp": "Lampu Lantai", // s_5cee6607641235d0
+  "Floor Light": "Lampu Lantai", // s_32d96592d7ea1c58
+  "French founder": "Pendiri asal Prancis", // s_f1ac5d63af2d7b08
+  "From ": "Mulai dari ", // s_e484a95dcc85865b
+  "Full Name": "Nama lengkap", // s_8e00cdf71fa7cc76
+  "Full screen (F)": "Layar penuh (F)", // s_ed7465474b7e9688
+  "Gallery Image": "Gambar Galeri", // s_7e1e51d62bab23d2
+  "Gallery photo": "Foto galeri", // s_eceb6f69a8c9ae4b
+  "Gallery timeline": "Linimasa galeri", // s_84a686d8c95b2fcb
+  "Gallery Tour": "Tur Galeri", // s_1ef5ed21a64cbeee
+  "Go to image __MA_VALUE_0__": "Buka gambar __MA_VALUE_0__", // s_14e13cfaa80b9466
+  "Go to page __MA_VALUE_0__": "Buka halaman __MA_VALUE_0__", // s_2151abded196b3c0
+  "Golden Hour": "Cahaya Keemasan", // s_63142ef20caab7ff
+  "Guest Bedroom": "Kamar Tidur Tamu", // s_8af5c52a21530ff5
+  "Hand-knotted Rug": "Karpet Bersimpul Tangan", // s_c3facb9d411e4a80
+  "Hand-Knotted Rug": "Karpet Bersimpul Tangan", // s_4b146d37c3e32b75
+  "Hand-Tufted Rug": "Karpet Tufting Tangan", // s_4d186d4e86763c7b
+  "Hand-Woven Rug": "Karpet Tenun Tangan", // s_0890533dc5c08113
+  "How Maison Affluency works": "Cara Kerja Maison Affluency", // s_0304347083830e42
+  "If you are designing a residence, a yacht or a hospitality project and want to work this way, our": "Jika Anda merancang hunian, kapal pesiar, atau proyek perhotelan dan ingin bekerja dengan pendekatan ini,", // s_9730cc372b44512b
+  "In Dialogue: Alternative Centerpieces": "Dalam Dialog: Pilihan Karya Utama", // s_b86ffae0c711f3d1
+  "In Dialogue: Alternative Curations": "Dalam Dialog: Kurasi Alternatif", // s_1ed95e4ef455d5d1
+  "In Dialogue: Curated Seating": "Dalam Dialog: Tempat Duduk Pilihan", // s_75ad69b8e34bee10
+  "Inside a bespoke Singapore residence": "Menjelajahi Hunian yang Dirancang Khusus di Singapura", // s_c229f8c7dd2aa154
+  "Interactive Gallery": "Galeri Interaktif", // s_a6ba03b592d77fd5
+  "Items": "Item", // s_fb8e7a1a3cb7b25d
+  "Join Our Trade Program": "Bergabunglah dengan Program Profesional Kami", // s_1cd9704459508db5
+  "journal": "jurnal", // s_81dd6b775afcccb6
+  "Lantern": "Lentera", // s_ee4b4532f4c4fc36
+  "Light & Focus": "Cahaya & Fokus", // s_37c37222f8da0646
+  "Light & Texture": "Cahaya & Tekstur", // s_2a932088ddcfca3b
+  "Link copied": "Tautan disalin", // s_d12860c21e78baa5
+  "Link URL": "URL tautan", // s_9dfd0b9f8f42b404
+  "Living Room": "Ruang Keluarga", // s_e4a3c880ef7402c5
+  "Loading": "Memuat", // s_dc380888c4e2c776
+  "Loading pieces": "Memuat karya", // s_be0623f477557fe2
+  "Loading pieces count": "Memuat jumlah karya", // s_65f55df43ad50ad9
+  "Loading…": "Memuat…", // s_ba3bbbe10d8bef66
+  "Maison Affluency Index": "Indeks Maison Affluency", // s_30a25249eb87d085
+  "Manage folders": "Kelola folder", // s_551c6161d25785ed
+  "Manual product mapping (overrides fuzzy match)": "Pemetaan produk manual (menggantikan pencocokan berdasarkan kemiripan)", // s_5a443050a2791822
+  "Master Suite": "Suite Utama", // s_9aea6bc25bffc527
+  "Maximize image": "Maksimalkan gambar", // s_b8a9c3f5c8475109
+  "Minimize image": "Minimalkan gambar", // s_a7f3680de6c6c9c3
+  "Mirror": "Cermin", // s_90fade6fb78eaa0e
+  "Net trade price": "Harga bersih profesional", // s_4d25459b7f893eef
+  "Net Trade Price": "Harga bersih profesional", // s_c60100ef3ed8c1ce
+  "New arrivals": "Koleksi terbaru", // s_01ebe8120defb923
+  "New Arrivals": "Koleksi terbaru", // s_d0f4365cba7df860
+  "New folder": "Folder baru", // s_cf28f49ec597a6ed
+  "New Hotspot": "Titik Interaktif Baru", // s_b53889b2f4875eab
+  "Next gallery photo": "Foto galeri berikutnya", // s_6b0d86d73170b6d8
+  "Next image": "Gambar berikutnya", // s_a4903f732746e9e1
+  "Next page": "Halaman berikutnya", // s_c08ac736a5e29c29
+  "Next photo": "Foto berikutnya", // s_894bb2b7ac07d55d
+  "Next photo in this room": "Foto berikutnya di ruangan ini", // s_2ae8d87701458209
+  "No designers match your search.": "Tidak ada desainer yang sesuai dengan pencarian Anda.", // s_35bb7559252091cb
+  "No pieces match this filter.": "Tidak ada karya yang sesuai dengan filter ini.", // s_6d85235e93c977d7
+  "Object": "Objek", // s_62a6da8735c18e2d
+  "On View": "Sedang Dipamerkan", // s_b2d6341bb094666d
+  "Open scene carousel": "Buka karusel adegan", // s_ccdc0ddbed1d2c3d
+  "opens net pricing, technical drawings and bespoke quoting. Private collectors can browse the same catalogue through our": "memberikan akses ke harga bersih, gambar teknis, dan penawaran khusus. Kolektor perorangan dapat melihat katalog yang sama melalui", // s_c828ba1e3bfdfb7e
+  "Order summary": "Ringkasan Pesanan", // s_6c200a8a390e2b61
+  "Order total": "Total Pesanan", // s_51bfcbca9c675239
+  "ORDER TOTAL": "TOTAL PESANAN", // s_326634ad93f20737
+  "Our Singapore Gallery is open for private viewings. Arrange a guided tour with our curators.": "Galeri Singapura kami menerima kunjungan pribadi. Atur tur berpemandu bersama kurator kami.", // s_1d2c610d67e6bb33
+  "Panoramic Cityscape Views": "Panorama Kota", // s_d31d93e24120bd8f
+  "Paste __MA_VALUE_0__": "Tempel __MA_VALUE_0__", // s_87e35c6cf4f60963
+  "Paste copied": "Salinan ditempel", // s_81de736f03575533
+  "Payment Method": "Metode pembayaran", // s_f89a4e17557766ec
+  "Pendant": "Lampu Gantung", // s_f0f7234ab7143177
+  "Pending": "Tertunda", // s_331551b0de4157c9
+  "Photo __MA_VALUE_0__ of __MA_VALUE_1__": "Foto __MA_VALUE_0__ dari __MA_VALUE_1__", // s_b9ff4ce6f2616ca8
+  "Photos in this room": "Foto ruangan ini", // s_24df74122443e5a3
+  "Piece": "Karya", // s_8d8a162d576ba33c
+  "PIECE": "KARYA", // s_00d87dcdca3d9f37
+  "PIECES": "KARYA", // s_65d0413293f1c7e8
+  "Pin": "Sematkan", // s_ff1cee74414621d8
+  "Pin your selection of 3": "Sematkan 3 karya pilihan Anda", // s_890e1f904c30c08e
+  "Pinned": "Disematkan", // s_f20c879465551f0d
+  "Play gallery tour fullscreen with sound": "Putar tur galeri dalam layar penuh dengan suara", // s_97a6e20fbf201264
+  "Privacy policy": "Kebijakan Privasi", // s_ba445cff3898a3f2
+  "Production Lead Time:": "Waktu produksi:", // s_05d87912de7d22db
+  "Purchase order": "Pesanan Pembelian", // s_7aab1fef97fb8aa7
+  "PURCHASE ORDER": "PESANAN PEMBELIAN", // s_be92053aa0257fed
+  "Quote": "Penawaran Harga", // s_eb4cdebd82bf1194
+  "QUOTE": "PENAWARAN HARGA", // s_a02c1342be1193f7
+  "Quote request sent": "Permintaan Penawaran Harga Terkirim", // s_1eeb7f6b9dbb7cb2
+  "Request a Quote or Customisation": "Minta Penawaran Harga atau Penyesuaian", // s_e6d5c8bc9a0fa679
+  "Sample": "Sampel", // s_95a2f1edb08a7612
+  "Signed In": "Berhasil masuk", // s_f44ee573e66a5304
+  "spec sheet": "Lembar spesifikasi", // s_05cdeceb6dd90ba1
+  "Spec Sheet": "Lembar spesifikasi", // s_44dfae947b9ef39e
+  "Swift / BIC Code": "Kode SWIFT / BIC", // s_b214d6a0a884f7be
 };
