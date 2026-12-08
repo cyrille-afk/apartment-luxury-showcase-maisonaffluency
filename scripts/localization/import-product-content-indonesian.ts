@@ -31,7 +31,10 @@ const assertCopy = (source: string, translated: string, row: ProductRow, key: st
   const after = numericTokens(translated);
   if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error(`Numeric mismatch for ${key}`);
   for (const protectedName of [row.name, row.designer_name]) {
-    if (protectedName && source.includes(protectedName) && !translated.includes(protectedName)) {
+    // "Piece by Maker" titles may translate only the connecting "by"; both name parts must survive.
+    const parts = protectedName?.split(/ by /) ?? [];
+    const partsKept = parts.length === 2 && parts.every((part) => translated.includes(part));
+    if (protectedName && source.includes(protectedName) && !translated.includes(protectedName) && !partsKept) {
       throw new Error(`Protected name missing for ${key}: ${protectedName}`);
     }
   }

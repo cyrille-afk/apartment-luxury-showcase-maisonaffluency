@@ -20,8 +20,8 @@ describe("Indonesian navigation preference", () => {
     expect(translatePublicText("id", "All Categories")).toBe("Semua Kategori");
   });
 
-  it("imports exactly the 1007 changed interface entries from the four reviewed batches", () => {
-    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(1007);
+  it("imports exactly the 1224 changed interface entries from the five reviewed batches", () => {
+    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(1224);
   });
 
   it("uses the second batch's checkout, quotation and finish copy", () => {

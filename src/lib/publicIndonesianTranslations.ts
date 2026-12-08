@@ -1013,4 +1013,222 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "spec sheet": "Lembar spesifikasi", // s_05cdeceb6dd90ba1
   "Spec Sheet": "Lembar spesifikasi", // s_44dfae947b9ef39e
   "Swift / BIC Code": "Kode SWIFT / BIC", // s_b214d6a0a884f7be
+  // Fifth localization batch.
+  " Analysing the composition": " Menganalisis komposisi", // s_2dad8fabb40f68b7
+  " Back": " Kembali", // s_709d9085c264e624
+  " Download White-Label Tear Sheet (PDF)": " Unduh Lembar Informasi Produk Tanpa Logo (PDF)", // s_140810b8edd65fdc
+  " Request Material Samples": " Minta Sampel Material", // s_c00c1d1c165a2aaf
+  " Save & exit": " Simpan & keluar", // s_9cd99bb57a7a58ac
+  "__MA_VALUE_0__ by __MA_VALUE_1__": "__MA_VALUE_0__ karya __MA_VALUE_1__", // s_8c1433b7403951f6
+  "__MA_VALUE_0__ exceeds __MA_VALUE_1__ MB.": "Ukuran __MA_VALUE_0__ melebihi __MA_VALUE_1__ MB.", // s_c41f2b0fa3d9fd87
+  "__MA_VALUE_0__ of __MA_VALUE_1__ pairings": "__MA_VALUE_0__ dari __MA_VALUE_1__ padu padan", // s_c887db446d179883
+  "— optional": "— opsional", // s_3c8a1796ec7c4866
+  "“__MA_VALUE_0__” is ready.": "“__MA_VALUE_0__” sudah siap.", // s_e5eedc35f432c442
+  "(optional)": "(opsional)", // s_0059798b7f7023e4
+  "[ apply for the trade program to track project timelines in real-time ]": "[ ajukan keanggotaan Program Profesional untuk memantau jadwal proyek secara langsung ]", // s_3df2bacfd3b5449a
+  "[ Close Specification ]": "[ Tutup Spesifikasi ]", // s_d8f27ca2b77bc96e
+  "[ Close Workspace Drawer ]": "[ Tutup Panel Ruang Kerja ]", // s_512650986b69fb5e
+  "[ Submit Bespoke Specifications ]": "[ Kirim Spesifikasi Pesanan Khusus ]", // s_1f4d131bd9b623b6
+  "[currency and target range]": "[mata uang dan kisaran anggaran]", // s_ad5f90f0bf3a38f3
+  "[e.g. Japandi-Luxe, Italian Minimalism]": "[misalnya Japandi-Luxe, Minimalisme Italia]", // s_c1d126c954618842
+  "[e.g. sectional + accent chairs]": "[misalnya sofa modular + kursi aksen]", // s_3b08c93b9953939c
+  "[humidity, sun exposure, glazing]": "[kelembapan, paparan sinar matahari, jenis kaca]", // s_41a38bae40e21bd5
+  "[materials + finishes]": "[material + finishing]", // s_2368939be114b90c
+  "[performance criteria, exclusions]": "[kriteria kinerja, pengecualian]", // s_7769fdba83b99c57
+  "[room, ceiling height]": "[ruangan, tinggi plafon]", // s_83dee5000791786b
+  "[typology, city/area]": "[jenis proyek, kota/area]", // s_de9b112fca3475bf
+  "A name of your own. A signature, if you wish.": "Beri nama sesuai pilihan Anda. Tambahkan tanda tangan jika diinginkan.", // s_75559cc34342bec7
+  "A name to remember it by, and where it sits.": "Beri nama yang mudah diingat dan cantumkan lokasinya.", // s_252f7d7df01f0d70
+  "A preset named \"__MA_VALUE_0__\" exists. Overwrite?": "Preset bernama \"__MA_VALUE_0__\" sudah ada. Ganti preset tersebut?", // s_6a999067286677de
+  "Active reference": "Referensi aktif", // s_0d31f9cb637eceff
+  "Active source piece": "Karya acuan aktif", // s_196394f88598491d
+  "Add a few details": "Tambahkan beberapa detail", // s_fdc074ff74acb0c5
+  "Add a valid email": "Tambahkan alamat email yang valid", // s_ebb8494085fcad16
+  "Add at least one detail": "Tambahkan setidaknya satu detail", // s_4607af67b3751f54
+  "Add pieces to this project to begin a curatorial analysis.": "Tambahkan karya ke proyek ini untuk memulai analisis kuratorial.", // s_410d48e5a7b1c333
+  "Add teammate": "Tambahkan anggota tim", // s_9ff885c521c7d304
+  "Added as free-form notes": "Ditambahkan sebagai catatan bebas", // s_8886ff6dc537f439
+  "Additional notes": "Catatan tambahan", // s_5871e1abaa639712
+  "AI Curation: Aesthetic pairings selected to balance the textural composition.": "Kurasi AI: Padu padan yang dipilih untuk menyeimbangkan komposisi tekstur.", // s_7f4606797a592b21
+  "AI Curatorial Assistant": "Asisten Kurasi AI", // s_572e9f8835d6212e
+  "AI Curatorial Assistant ": "Asisten Kurasi AI ", // s_c4a18a4c2de2e7dd
+  "AI Curatorial Assistant // Co-Designer": "Asisten Kurasi AI // Mitra Desain", // s_251f78d85665d3ad
+  "AI Curatorial Co-Pilot": "Kopilot Kurasi AI", // s_4b09f6781a6027a9
+  "All categories": "Semua kategori", // s_9d5097a837102a17
+  "All finishes": "Semua finishing", // s_0ed30513502f1f81
+  "All pairings": "Semua padu padan", // s_e19cad9ee1259831
+  "Already a member? Sign in": "Sudah menjadi anggota? Masuk", // s_05f4906bd8352f3e
+  "An active trade account is linked to this email address.": "Akun profesional aktif telah ditautkan ke alamat email ini.", // s_c19bc4ef16de4112
+  "Anything else?": "Ada yang ingin ditambahkan?", // s_554e6ec0bec97ecc
+  "Attach Reference Material / Fabric Swatch (Optional)": "Lampirkan Bahan Referensi / Sampel Kain (Opsional)", // s_d2b4974f5c060146
+  "Attachment upload failed": "Gagal mengunggah lampiran", // s_472ceb4349b9c02f
+  "Attachments must be 10 MB or smaller.": "Ukuran lampiran tidak boleh melebihi 10 MB.", // s_32434e29c01d37ad
+  "Back to project brief": "Kembali ke arahan proyek", // s_d3542fc0b4b92096
+  "Bespoke Configuration — __MA_VALUE_0__": "Konfigurasi Pesanan Khusus — __MA_VALUE_0__", // s_d7115b907fd34966
+  "Bespoke configuration details": "Rincian konfigurasi pesanan khusus", // s_d2852931d0a5643e
+  "Bespoke Configuration Details": "Rincian Konfigurasi Pesanan Khusus", // s_7b30f3a2afa697f8
+  "Bespoke Request": "Permintaan Pesanan Khusus", // s_96fed72fb00f385e
+  "Brand logo ": "Logo merek ", // s_12cacef3ccad73f7
+  "Brief Builder": "Penyusun Arahan Proyek", // s_7991f00b1cec56b9
+  "Brief received": "Arahan proyek diterima", // s_e5081f48e36585af
+  "Brief saved as a new project.": "Arahan disimpan sebagai proyek baru.", // s_7adf7245ab5f8108
+  "Budget": "Anggaran", // s_1c6225ec7092ad2f
+  "BUDGET": "ANGGARAN", // s_fb42ae4ac60bc1ed
+  "Budget *": "Anggaran *", // s_f5e7ce7db9d8b613
+  "Budget & timeline": "Anggaran & jadwal", // s_91474dde6cdf48e3
+  "Budget notes": "Catatan anggaran", // s_35c81c999511a099
+  "Category": "Kategori", // s_292c06f0045a45d0
+  "Check your inbox for the verification code.": "Periksa kotak masuk Anda untuk menemukan kode verifikasi.", // s_b2a5881a8cb33855
+  "Clear filters": "Hapus filter", // s_7179ea0035fca783
+  "Clearance": "Jarak Bebas", // s_3b937ae179bb984d
+  "CLEARANCE": "JARAK BEBAS", // s_4cc03f1afa02acea
+  "Client (optional)": "Klien (opsional)", // s_72816f09b2dee1a9
+  "Clipboard blocked": "Akses ke papan klip diblokir", // s_6e036c62eed4e08f
+  "Close curatorial assistant": "Tutup asisten kurasi", // s_e1f49d374738d452
+  "Close specification": "Tutup spesifikasi", // s_502bfb01afbb308f
+  "Cloud sync failed after retries. Click Try again.": "Sinkronisasi cloud gagal setelah beberapa percobaan. Klik Coba lagi.", // s_ae8ec515ffce34c4
+  "Cloud sync off — draft kept only on this device.": "Sinkronisasi cloud nonaktif — draf hanya disimpan di perangkat ini.", // s_01e9a72281a3a715
+  "Cloud sync on — your brief will follow you across devices.": "Sinkronisasi cloud aktif — arahan proyek Anda tersedia di berbagai perangkat.", // s_27fd19a760be874e
+  "Code sent": "Kode terkirim", // s_f98a1d186edb2143
+  "Collapse __MA_VALUE_0__": "Ciutkan __MA_VALUE_0__", // s_56f01318241547d0
+  "Collapse Brief": "Ciutkan Arahan Proyek", // s_ce6b288924e1f03b
+  "Collapse Brief Builder": "Ciutkan Penyusun Arahan Proyek", // s_09aebaaaa1b559e3
+  "COM / COL fabric": "Bahan pelapis COM / COL", // s_9708f7180169ce10
+  "COM Fabric": "Kain COM", // s_881e337cdf0ef4e5
+  "COM Requirements": "Persyaratan COM", // s_9b6778a65723dddb
+  "COM yardage (m)": "Panjang kain COM (m)", // s_7a1d962e98f79bc6
+  "Continue": "Lanjutkan", // s_31fbef162594de01
+  "Could not send code": "Kode tidak dapat dikirim", // s_c640190f7798d01e
+  "Could not send your specifications": "Spesifikasi Anda tidak dapat dikirim", // s_418f6cc7f5f4b452
+  "Crating Dimensions": "Dimensi Peti Pengiriman", // s_d8f1d85f468a1319
+  "Creative direction": "Arahan kreatif", // s_955fe28d6fc25bcd
+  "Curated Collection": "Koleksi Pilihan Kurator", // s_37c1949b9b4587f7
+  "Curating architectural layouts": "Mengkurasi tata letak arsitektural", // s_f2583983a96d2e5e
+  "CURATING ARCHITECTURAL LAYOUTS...": "MENGKURASI TATA LETAK ARSITEKTURAL...", // s_26316a2e5b0c44f4
+  "Curating complementary pieces for __MA_VALUE_0__.": "Memilih karya pelengkap untuk __MA_VALUE_0__.", // s_67a6fdf1eed8c4f6
+  "Curating pairings for: ": "Memilih padu padan untuk: ", // s_d83f3cce7ee3e729
+  "Curation analysis is temporarily unavailable. Please reopen the studio to try again.": "Analisis kurasi untuk sementara tidak tersedia. Buka kembali studio untuk mencoba lagi.", // s_cf5edf0411359c15
+  "Curation stream": "Proses kurasi", // s_7274fa117d56b465
+  "Current Tier:": "Tingkat Keanggotaan Saat Ini:", // s_3ea611a8e0f5746b
+  "custom": "khusus", // s_6cdfd271da635d49
+  "Custom __MA_VALUE_0__ in millimetres": "__MA_VALUE_0__ khusus dalam milimeter", // s_21db01f6215cb6df
+  "Custom dimensions (mm)": "Dimensi khusus (mm)", // s_22b5bf5e97604daa
+  "Custom Finish": "Finishing Khusus", // s_c0187955f0c3bb2c
+  "Custom request saved": "Permintaan khusus disimpan", // s_8f69ad7967b40a55
+  "Custom request sent": "Permintaan khusus dikirim", // s_3a391907dc7b78e6
+  "Customise ": "Sesuaikan ", // s_fc8363ff5eeb14c0
+  "Delete preset": "Hapus preset", // s_f307af853667a873
+  "Delete preset __MA_VALUE_0__": "Hapus preset __MA_VALUE_0__", // s_e8af6dea0d8d587c
+  "Delete this preset?": "Hapus preset ini?", // s_f31bd500fe73b438
+  "depth": "kedalaman", // s_ded32129b05bfc16
+  "Describe finish or material substitutions…": "Jelaskan finishing atau material pengganti yang diinginkan…", // s_d311204237fb1a05
+  "Describe the customisation you need.": "Jelaskan penyesuaian yang Anda butuhkan.", // s_b9396e116339d6bf
+  "Describe the dimension or proportion changes you need…": "Jelaskan perubahan dimensi atau proporsi yang Anda butuhkan…", // s_ae64ffb377881076
+  "Describe the finishes, materials or scale you need.": "Jelaskan finishing, material, atau skala yang Anda butuhkan.", // s_2b064929ed886712
+  "Detected fields (live preview)": "Kolom yang terdeteksi (pratinjau langsung)", // s_7bb2a5dc80a59095
+  "Dimension changes": "Perubahan dimensi", // s_4e50031c2f985d8d
+  "Dimensions": "Dimensi", // s_914182d5e25f69e1
+  "Done": "Selesai", // s_11a6767d5674c7e4
+  "Draft cleared — sensible defaults restored.": "Draf dihapus — pengaturan awal telah dipulihkan.", // s_eadbe5875f93807a
+  "Draft saved — pick up where you left off anytime.": "Draf disimpan — Anda dapat melanjutkannya kapan saja.", // s_6536c563b8d041a3
+  "Drag &amp; drop or browse": "Seret &amp; lepas atau telusuri", // s_d147261f6796525b
+  "drag and drop fabric swatches, grain reference photos, or COM datasheets here, or browse local files (max 10MB)": "Seret dan lepas sampel kain, foto referensi serat, atau lembar data COM di sini, atau telusuri file di perangkat Anda (maks. 10MB)", // s_5dd47c283f5cb4a8
+  "e.g. Dedar Karakorum 014": "misalnya Dedar Karakorum 014", // s_717025e9dea0461b
+  "e.g. Singapore": "misalnya Singapura", // s_9cc5996cb68bef2c
+  "e.g. The living room is 5×6m with a 4m high ceiling. Understated luxury — sofa, armchairs, coffee table and side table. Rug and chandelier to be selected later.": "misalnya Ruang keluarga berukuran 5×6m dengan plafon setinggi 4m. Kemewahan bersahaja — sofa, kursi berlengan, meja kopi, dan meja samping. Karpet dan lampu gantung akan dipilih nanti.", // s_cb0300f05e9c2acf
+  "e.g. The Tan Family": "misalnya Keluarga Tan", // s_78d9fcaf9bf61132
+  "Enter the passcode sent to": "Masukkan kode akses yang dikirim ke", // s_6bb6c88aedc8f493
+  "Environment": "Kondisi Lingkungan", // s_9e471951a1b4106e
+  "ENVIRONMENT": "KONDISI LINGKUNGAN", // s_c16a2bec2b99511b
+  "Expand __MA_VALUE_0__": "Perluas __MA_VALUE_0__", // s_25eae101527efc23
+  "Expand curatorial assistant": "Perluas asisten kurasi", // s_6484a2d70e80ed67
+  "Failed to save brief.": "Gagal menyimpan arahan proyek.", // s_afa8e3a75dc65b2e
+  "File too large": "File terlalu besar", // s_8a2819cae2134b88
+  "files,": "file,", // s_7cf46d84e3704b30
+  "Filled from clipboard": "Diisi dari papan klip", // s_3e5b169cee8f9bba
+  "Finish / material": "Finishing / material", // s_26da460ed00c91f0
+  "Floor Plans / Brief Files": "Denah / File Arahan Proyek", // s_b5fe6dadf3b2230d
+  "Free-form notes captured from your paste…": "Catatan bebas yang diambil dari teks yang Anda tempel…", // s_4473fbc01b9eac14
+  "Full Name (Optional)": "Nama Lengkap (Opsional)", // s_f13f8d4458851e7b
+  "Give your first engagement a place in your studio.": "Siapkan ruang untuk proyek pertama Anda di studio.", // s_bec8e8ab6ba56afc
+  "Go to step __MA_VALUE_0__: __MA_VALUE_1__": "Buka langkah __MA_VALUE_0__: __MA_VALUE_1__", // s_b1640b1c1aeac689
+  "Handover in [N] weeks (max lead time [N] weeks).": "Serah terima dalam [N] minggu (waktu tunggu maks. [N] minggu).", // s_3e281b15291898dd
+  "height": "tinggi", // s_39e0f5efdc39ec10
+  "Image on request": "Gambar tersedia berdasarkan permintaan", // s_a31a0a2c7c194367
+  "Included with a trade account": "Termasuk dalam akun profesional", // s_6471b6e420e162b5
+  "Instantly draft multi-room client quotes, compile tailored spec sheets, and navigate our extensive design database.": "Susun draf penawaran klien untuk beberapa ruangan, buat lembar spesifikasi khusus, dan jelajahi basis data desain kami.", // s_527712072b6a43a6
+  "Invalid code": "Kode tidak valid", // s_82949668333ac076
+  "Invite colleagues to collaborate as editors. You can also do this later.": "Undang rekan untuk berkolaborasi sebagai editor. Anda juga dapat melakukannya nanti.", // s_e0829ad59913b21c
+  "Invite your team": "Undang tim Anda", // s_8caa939a811754ad
+  "Lead Time": "Waktu Tunggu", // s_78c898b195a8a223
+  "length ≤ [mm], depth ≤ [mm]": "panjang ≤ [mm], kedalaman ≤ [mm]", // s_76cc2dda41387527
+  "Load a saved preset": "Muat preset tersimpan", // s_a3f658a8f03fc3f6
+  "Location (optional)": "Lokasi (opsional)", // s_9dc1bb3158511a55
+  "Maison Affluency · Studio Initialization · ": "Maison Affluency · Penyiapan Studio · ", // s_6b45300469ec3697
+  "Material & Finish Variations": "Variasi Material & Finishing", // s_169df70ca2b15163
+  "Materials": "Material", // s_fd10a146e9625bfd
+  "MATERIALS": "MATERIAL", // s_64b5791a58e5eb9f
+  "Max Footprint": "Dimensi Maksimum denah", // s_f1e73541a53ee42d
+  "MAX FOOTPRINT": "DIMENSI MAKSIMUM DENAH", // s_503b8085d8e2a64e
+  "MB each": "MB per file", // s_5edb36116e67b47e
+  "Member profile recognized": "Profil anggota dikenali", // s_07ac7f2b2bec9571
+  "Member Profile Recognized": "Profil Anggota Dikenali", // s_e47fef7c4d2766af
+  "Merged newer cloud draft.": "Draf terbaru dari cloud telah digabungkan.", // s_d37249b065b2727a
+  "min [mm] perimeter pathway": "jalur sirkulasi di sekeliling dengan lebar min. [mm]", // s_735e4f746bf11ebf
+  "Mood, materials, must-haves, things to avoid…": "Suasana, material, hal yang wajib ada, dan hal yang perlu dihindari…", // s_e070a99f481b4270
+  "Mood, must-haves, things to avoid.": "Suasana, hal yang wajib ada, dan hal yang perlu dihindari.", // s_c01c7555e99b1915
+  "New Residential Project": "Proyek Hunian Baru", // s_16129b8c6aa90dd6
+  "Next ": "Berikutnya ", // s_cd447acb42700556
+  "Next recommendations": "Rekomendasi berikutnya", // s_1e47b1dbe7e6d4b3
+  "No complementary pairings are currently available.": "Belum ada padu padan pelengkap yang tersedia.", // s_2c3079dcaef0d596
+  "No fields detected yet": "Belum ada kolom yang terdeteksi", // s_ae940de29b4005d2
+  "No pairings match these filters.": "Tidak ada padu padan yang sesuai dengan filter ini.", // s_66106762af760a14
+  "No presets yet. Fill the brief and click \"Save preset\".": "Belum ada preset. Isi arahan proyek lalu klik \"Simpan preset\".", // s_c1ddf5691ca1c1dc
+  "No saved pairings for this piece yet.": "Belum ada padu padan tersimpan untuk karya ini.", // s_d39eb928159b40e8
+  "Notes": "Catatan", // s_8a7525b1492fb848
+  "Notes (optional)": "Catatan (opsional)", // s_6239b93e96e9a8ee
+  "Nothing to apply": "Tidak ada perubahan untuk diterapkan", // s_14428d8e139a22f2
+  "Nothing to save": "Tidak ada yang perlu disimpan", // s_de2bbb30c1a5a6c0
+  "Open Studio Dashboard": "Buka Dasbor Studio", // s_31a9c7310d42960f
+  "Or sign in using your account password": "Atau masuk menggunakan kata sandi akun Anda", // s_e936092aa67d5d12
+  "Our concierge replies there.": "Concierge kami akan membalas melalui alamat tersebut.", // s_36071d484d0716c7
+  "Our concierge will respond within one business day with feasibility, lead time and pricing for your customisation.": "Concierge kami akan menghubungi Anda dalam satu hari kerja dengan informasi kelayakan, perkiraan waktu tunggu, dan harga penyesuaian.", // s_7ace6d14ed71e823
+  "Our concierge will revert with your quotation shortly.": "Concierge kami akan segera mengirimkan penawaran harga Anda.", // s_169e0b7a4641923f
+  "Pairing collection": "Koleksi padu padan", // s_5c3c1aa4f5df657e
+  "Palette": "Palet", // s_85794effd6e85e56
+  "PALETTE": "PALET", // s_8b69a96b8a0574b8
+  "Paste brief": "Tempel arahan proyek", // s_bf9d83588e9696af
+  "Paste the full architectural brief": "Tempel arahan arsitektur lengkap", // s_62a55abcf86ea912
+  "Paste the full architectural brief from clipboard": "Tempel arahan arsitektur lengkap dari papan klip", // s_1a7b3833f1192d7f
+  "Paste the full architectural brief here (⌘/Ctrl+V) and hit Apply. For example:": "Tempel arahan arsitektur lengkap di sini (⌘/Ctrl+V), lalu klik Terapkan. Contoh:", // s_6a4bf4125ed6bf89
+  "PDF, DWG, PNG — up to": "PDF, DWG, PNG — hingga", // s_246c964dcd91f2d5
+  "Pick one or more styles *": "Pilih satu atau beberapa gaya *", // s_99e149324b352171
+  "Please check the code and try again.": "Periksa kode dan coba lagi.", // s_9b508e1c7081212c
+  "Please enter a valid email address.": "Masukkan alamat email yang valid.", // s_958e4ccf2953d747
+  "Please retry or submit without the file.": "Coba lagi atau kirim tanpa file.", // s_876885eedd615812
+  "Please sign in": "Silakan masuk", // s_743530db440138c9
+  "Please sign in to save your brief.": "Masuk untuk menyimpan arahan proyek.", // s_39abdfd8935324b1
+  "Please try again in a moment.": "Coba lagi sebentar lagi.", // s_7ba353b04a5b3c44
+  "Please try signing in with your password.": "Coba masuk dengan kata sandi Anda.", // s_a7b4aa490248e649
+  "Pre-filled a few fields from your last project — tweak as needed.": "Sebagian kolom telah diisi dari proyek terakhir Anda — sesuaikan bila perlu.", // s_f5e5c05d8ea3fb91
+  "Preset loaded": "Preset dimuat", // s_cff2e5e9f62b4519
+  "Preset saved": "Preset disimpan", // s_b0601f5b020d0a79
+  "Presets": "Preset", // s_954f93fe1c66ae44
+  "Previous recommendations": "Rekomendasi sebelumnya", // s_96ce26c4dfc763eb
+  "Product": "Produk", // s_fb9ef894175c3274
+  "Project basics": "Informasi dasar proyek", // s_d81f9080b265a15a
+  "Project Brief Description": "Deskripsi Arahan Proyek", // s_27965c7390f62662
+  "Project composition": "Komposisi proyek", // s_34aa02c365797c81
+  "Project context, deadlines, anything else our concierge should know…": "Konteks proyek, tenggat, atau informasi lain yang perlu diketahui concierge kami…", // s_408389a57d1570ce
+  "Project folder name": "Nama folder proyek", // s_0840c0d540a9dbf3
+  "Project name *": "Nama proyek *", // s_9662bb3fc00d815c
+  "Project Profile": "Profil Proyek", // s_90c53f6b54dbc7c6
+  "PROJECT PROFILE": "PROFIL PROYEK", // s_a45b95b4d5a71637
+  "Project type *": "Jenis proyek *", // s_48fb749ef1f0ffdf
+  "Push local draft / pull latest cloud draft": "Unggah draf lokal / unduh draf terbaru dari cloud", // s_81fd97373daa8b85
+  "Quantity": "Jumlah", // s_822bab8d41bca8d7
+  "Reading composition, trade opportunity, and programme compatibility.": "Menelaah komposisi, peluang pengadaan, dan kesesuaian dengan kebutuhan proyek.", // s_f9b00dd79c9ed511
+  "Reading proportion, silhouette, material harmony, and spatial balance.": "Menelaah proporsi, siluet, keselarasan material, dan keseimbangan ruang.", // s_392c28574db55a4f
+  "Reduce curatorial assistant": "Kecilkan asisten kurasi", // s_394da4c2282f08d8
+  "REFERENCES": "REFERENSI", // s_704d8a18e343aa05
 };
