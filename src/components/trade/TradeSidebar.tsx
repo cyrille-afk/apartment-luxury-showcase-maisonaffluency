@@ -1,4 +1,4 @@
-import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
+import { EnglishOnly, usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
@@ -60,7 +60,6 @@ const projectItems: NavItem[] = [
 ];
 
 export function TradeSidebar() {
-  const isZhSidebar = usePublicLanguage().language === "zh-CN";
   const frenchTemplate = useFrenchTemplate();
   const frenchCopy = useFrenchCopy();
   const guideName = useAIGuideName();
@@ -433,9 +432,9 @@ export function TradeSidebar() {
         {!collapsed && !TRADE_SANDBOX_ONLY && showReorderTip && <p className="px-5 py-2 font-body text-[10px] text-muted-foreground/70"><FrenchText text={"Tip: Drag headers to reorder"} /></p>}
 
         {showAdminNav && (
-          <SidebarGroup>
+          <EnglishOnly><SidebarGroup>
             <SidebarGroupLabel className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
-              {!collapsed && frenchCopy("Admin")}
+              {!collapsed && "Admin"}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -454,13 +453,13 @@ export function TradeSidebar() {
                               {submittedQuotes > 0 && (
                                 <span className="inline-flex items-center gap-1 text-muted-foreground text-[9px] font-normal leading-none">
                                   <DollarSign className="h-2.5 w-2.5" />
-                                  {submittedQuotes} <FrenchText text={" Quote"} />{submittedQuotes > 1 && !isZhSidebar ? 's' : ''}
+                                  {submittedQuotes} <FrenchText text={" Quote"} />{submittedQuotes > 1 ? 's' : ''}
                                 </span>
                               )}
                               {pendingApps > 0 && (
                                 <span className="inline-flex items-center gap-1 text-muted-foreground text-[9px] font-normal leading-none">
                                   <ClipboardList className="h-2.5 w-2.5" />
-                                  {pendingApps} <FrenchText text={" Application"} />{pendingApps > 1 && !isZhSidebar ? 's' : ''}
+                                  {pendingApps} <FrenchText text={" Application"} />{pendingApps > 1 ? 's' : ''}
                                 </span>
                               )}
                               {pendingSamples > 0 && (
@@ -678,7 +677,7 @@ export function TradeSidebar() {
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
-          </SidebarGroup>
+          </SidebarGroup></EnglishOnly>
         )}
       </SidebarContent>
 

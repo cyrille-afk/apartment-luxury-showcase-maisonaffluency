@@ -23,6 +23,10 @@ function readStoredLanguage(): PublicLanguage | null {
   }
 }
 
+export function isAdminPath(pathname: string): boolean {
+  return /^\/(trade\/)?admin(\b|[-_/])/.test(pathname);
+}
+
 export function PublicLanguageProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const routeLanguage = publicLanguageFromPath(location.pathname);
@@ -59,7 +63,8 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, []);
 
-  const effectiveLanguage = routeLanguage === "zh-CN" ? "zh-CN" : language;
+  // Admin screens are English-only for staff, whatever language the visitor saved.
+  const effectiveLanguage = isAdminPath(location.pathname) ? "en" : routeLanguage === "zh-CN" ? "zh-CN" : language;
   const value = useMemo<PublicLanguageContextValue>(() => ({
     language: effectiveLanguage,
     homePath: effectiveLanguage === "zh-CN" ? "/zh" : "/",
