@@ -27,7 +27,7 @@ const dictionaries = {
 };
 mkdirSync('.localization-cache', { recursive: true });
 for (const language of ['fr', 'zh-CN'] as const) {
-  const checkpoint = `.localization-cache/gemini-3.8-spot-check-v2-${language}.json`;
+  const checkpoint = `.localization-cache/gemini-3.8-spot-check-v3-${language}.json`;
   if (existsSync(checkpoint)) { console.log(`Reusing reviewed draft ${checkpoint}`); continue; }
   const originals = keys.map(source => {
     const astra = dictionaries[language][source];
@@ -49,4 +49,4 @@ for (const language of ['fr', 'zh-CN'] as const) {
   writeFileSync(checkpoint, JSON.stringify({ model: TRANSLATION_MODEL, language, rows }, null, 2));
   console.log(`Saved ${rows.length} ${language} samples; protected values passed.`);
 }
-for (const language of ['fr', 'zh-CN']) console.log(readFileSync(`.localization-cache/gemini-3.8-spot-check-v2-${language}.json`, 'utf8'));
+for (const language of ['fr', 'zh-CN']) console.log(readFileSync(`.localization-cache/gemini-3.8-spot-check-v3-${language}.json`, 'utf8'));

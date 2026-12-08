@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Translation model switch and quality sample
+- [x] Apply the user-approved 已申请方案 and 件单品 Chinese terminology; two fresh calls generated all 20 outputs. Chinese #5 matches exactly and #7 preserves both placeholders with 件单品; 21 translation/protection regressions pass. Results: audits/translation-model-spot-check-v3-2026-12-08.md. No bulk translation or publication.
 - [x] Switch all five one-off translation generators to Gemini 3.8 Flash, retaining source/name/value safeguards and actual-model usage logging.
 - [x] Compare 20 real interface strings (10 FR, 10 CN) against saved Astra output; correct terminology/HTML-entity drift and repeat the sample. No bulk run or published translations changed. Findings: audits/translation-model-spot-check-2026-12-08.md.
 - [x] Translation transport, usage and protection regressions pass; latest preview check is clean. Four real sample calls returned complete translations and matching persisted token usage; Gateway request summaries mark those streams cancelled (499), so those labels are not claimed as successful requests.

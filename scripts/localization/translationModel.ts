@@ -11,7 +11,7 @@ export async function translationJson(prompt: string, texts: string[], feature: 
     entities[index]!.set(token, entity);
     return token;
   }));
-  const glossary = ' This is furniture selection, not an art exhibition. In French translate curation as sélection, not curation. In Simplified Chinese translate curation as 选品, proposal as 方案, access code as 访问码, and current invitation as 有效邀请. Preserve every __MA_ENTITY_n__ token exactly once unchanged; it represents original HTML formatting. Preserve PDF and other technical abbreviations.';
+  const glossary = ' This is furniture selection, not an art exhibition. In French translate curation as sélection, not curation. In Simplified Chinese translate curation as 选品, proposal as 方案, access code as 访问码, and current invitation as 有效邀请. Translate "proposal requested" as 已申请方案, never 已请求方案; "Selection locked · proposal requested and PDF downloaded." must be 选品已锁定 · 已申请方案并下载 PDF。 Translate furniture collection piece counts using 件单品, never 件作品; preserve the original count placeholder unchanged. Preserve every __MA_ENTITY_n__ token exactly once unchanged; it represents original HTML formatting. Preserve PDF and other technical abbreviations.';
   const stream = trackedTranslationStream(() => streamChatCompletion({
     model: TRANSLATION_MODEL,
     reasoning_effort: 'low',
