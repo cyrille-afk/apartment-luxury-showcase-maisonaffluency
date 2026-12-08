@@ -14,7 +14,7 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { accountSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
+import { accountSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, indonesianSitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
 
 const ROOT = process.cwd();
 
@@ -279,7 +279,7 @@ async function main() {
   }
 
   const englishDynamic = await loadDynamicRoutes();
-  const dynamic = [...englishDynamic, ...chineseSitemapRoutes([...STATIC_ROUTES, ...englishDynamic])];
+  const dynamic = [...englishDynamic, ...chineseSitemapRoutes([...STATIC_ROUTES, ...englishDynamic]), ...indonesianSitemapRoutes([...STATIC_ROUTES, ...englishDynamic])];
 
   // No <lastmod> for static routes: the build date is not a page-specific
   // content timestamp and would mislead crawlers on every deploy.

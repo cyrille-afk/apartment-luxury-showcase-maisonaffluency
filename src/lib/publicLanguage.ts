@@ -9,15 +9,15 @@ import { CHINESE_TRADE_TEXT } from "./chineseTradeTranslations";
 import { CHINESE_ADMIN_TEXT } from "./chineseAdminTranslations";
 import { CHINESE_VIEWING_ROOM_TEXT } from "./chineseViewingRoomTranslations";
 import { CHINESE_SCREEN_TEXT } from "./chineseScreenTranslations";
-import { hasChineseRoute } from "./publicLocalizedRoutes";
+import { hasLocalizedRoute, prefixedLanguageOf } from "./publicLocalizedRoutes";
 
 export type PublicLanguage = "en" | "zh-CN" | "fr" | "id";
 
 export const PUBLIC_LANGUAGE_STORAGE_KEY = "ma-public-language-v1";
 
-/** Chinese URLs are explicit; French and Indonesian are saved display preferences on English URLs. */
+/** Chinese and Indonesian URLs are explicit; French is a saved display preference on English URLs. */
 export function resolvePublicLanguage(route: PublicLanguage | null, stored: string | null): PublicLanguage {
-  if (route === "zh-CN") return "zh-CN";
+  if (route === "zh-CN" || route === "id") return route;
   if (stored === "fr" || stored === "id") return stored;
   if (route === "en") return "en";
   return stored === "zh-CN" ? "zh-CN" : "en";
@@ -25,13 +25,14 @@ export function resolvePublicLanguage(route: PublicLanguage | null, stored: stri
 
 export function isPublicHomePath(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return normalized === "/" || normalized === "/zh";
+  return normalized === "/" || normalized === "/zh" || normalized === "/id";
 }
 
 export function publicLanguageFromPath(pathname: string): PublicLanguage | null {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (normalized === "/zh" || normalized.startsWith("/zh/")) return "zh-CN";
-  if (hasChineseRoute(normalized)) return "en";
+  const prefixed = prefixedLanguageOf(normalized);
+  if (prefixed) return prefixed;
+  if (hasLocalizedRoute(normalized)) return "en";
   return null;
 }
 

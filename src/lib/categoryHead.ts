@@ -27,6 +27,15 @@ export function buildCategoryHead(categorySlug: string, subcategorySlug?: string
   const data = categoryHeadData(category, sub?.subcategory || null, path);
   if (language === "en") return buildPageHead(data);
   const t = (text: string) => translatePublicText(language, text);
+  if (language === "id") {
+    const head = buildPageHead({ ...data, path: `/id${path}`,
+      title: `${t(sub?.subcategory || category)} — Maison Affluency`,
+      description: sub
+        ? `Jelajahi ${t(sub.subcategory)} pilihan dari koleksi ${t(category)} Maison Affluency, karya desainer dan atelier terkemuka.`
+        : `Temukan ${t(category)} koleksi dari desainer dan atelier ternama dunia di Maison Affluency.`,
+    });
+    return { ...head, meta: [...head.meta, { property: "og:locale", content: "id_ID" }, { httpEquiv: "Content-Language", content: "id" }] };
+  }
   const head = buildPageHead({ ...data, path: `/zh${path}`,
     title: `${t(sub?.subcategory || category)} — Maison Affluency`,
     description: sub

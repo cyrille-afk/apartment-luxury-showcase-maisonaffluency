@@ -24,12 +24,16 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
   const canonical = `https://www.maisonaffluency.com${location.pathname}`;
   const englishHead = categoryHeadData(category, subcategory, path);
   const label = subcategory || category;
-  const title = language === "zh-CN" ? `${t(label)} — Maison Affluency` : englishHead.title;
+  const title = language === "zh-CN" || language === "id" ? `${t(label)} — Maison Affluency` : englishHead.title;
   const description = language === "zh-CN"
     ? subcategory
       ? `探索 Maison Affluency ${t(category)}系列中的精选${t(subcategory)}，汇集设计师与工坊的收藏级作品。`
       : `探索 Maison Affluency 精选${t(category)}，汇集国际知名设计师与工坊的收藏级作品。`
-    : englishHead.description;
+    : language === "id"
+      ? subcategory
+        ? `Jelajahi ${t(subcategory)} pilihan dari koleksi ${t(category)} Maison Affluency, karya desainer dan atelier terkemuka.`
+        : `Temukan ${t(category)} koleksi dari desainer dan atelier ternama dunia di Maison Affluency.`
+      : englishHead.description;
 
   const collectionLd = {
     "@context": "https://schema.org",

@@ -50,9 +50,9 @@ describe("Indonesian navigation preference", () => {
     expect(translatePublicDimensionText("id", "4 Doors")).toBe("4 pintu");
   });
 
-  it("uses Indonesian metadata and English URLs without creating dedicated ID routes", () => {
+  it("uses Indonesian metadata and dedicated /id public routes", () => {
     expect(publicLanguageMetadata("id")).toEqual({ language: "id", locale: "id_ID" });
-    expect(localizedPublicHref("/zh/products-category/seating?sort=new#catalogue", "id")).toBe("/products-category/seating?sort=new#catalogue");
+    expect(localizedPublicHref("/zh/products-category/seating?sort=new#catalogue", "id")).toBe("/id/products-category/seating?sort=new#catalogue");
     expect(localizedPublicHref("/trade/projects", "id")).toBe("/trade/projects");
   });
 });

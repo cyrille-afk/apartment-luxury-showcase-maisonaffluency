@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { useNavigate } from "@/lib/router-compat";
-import { englishPublicPath, localizedPublicHref } from "@/lib/publicLocalizedRoutes";
+import { englishPublicPath, localizedPublicHref, prefixedLanguageOf } from "@/lib/publicLocalizedRoutes";
 import CuratorPicksLegend from "./CuratorPicksLegend";
 import { useAuthGate } from "@/hooks/useAuthGate";
 import AuthGateDialog from "@/components/AuthGateDialog";
@@ -530,7 +530,7 @@ const Collectibles = () => {
     // Sync URL to /products-category/:cat/:sub when on the homepage tree
     try {
       const current = window.location.pathname;
-      const lang = current === "/zh" || current.startsWith("/zh/") ? "zh-CN" : "en";
+      const lang = prefixedLanguageOf(current) ?? "en";
       const target = localizedPublicHref(categoryUrl(cat, sub), lang);
       const base = englishPublicPath(current);
       const onHomeOrCategory = base === "/" || base.startsWith("/products-category/");

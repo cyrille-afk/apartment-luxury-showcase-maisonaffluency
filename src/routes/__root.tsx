@@ -1,3 +1,4 @@
+import { prefixedLanguageOf } from "@/lib/publicLocalizedRoutes";
 import { useEffect, useState, Suspense, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -159,7 +160,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 const CSS_RECOVERY_SCRIPT = appStylesheetRecoveryScript(recoveryCss);
 
 function RootShell({ children }: { children: ReactNode }) {
-  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" || s.location.pathname === "/zh" });
+  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" || s.location.pathname === "/zh" || s.location.pathname === "/id" });
   const isChineseHome = useRouterState({ select: (s) => s.location.pathname === "/zh" });
   const manifestLocation = useRouterState({ select: (s) => ({ pathname: s.location.pathname, search: s.location.searchStr }) });
   const currentManifestHref = mobileManifestHref(manifestLocation.pathname, manifestLocation.search);
@@ -182,7 +183,7 @@ function RootShell({ children }: { children: ReactNode }) {
     return watchAppStylesheetReady(document);
   }, [isHome, hydrated]);
   return (
-    <html lang={manifestLocation.pathname === "/zh" || manifestLocation.pathname.startsWith("/zh/") ? "zh-CN" : "en"} suppressHydrationWarning>
+    <html lang={prefixedLanguageOf(manifestLocation.pathname) ?? "en"} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={manifestHref} />
         <link

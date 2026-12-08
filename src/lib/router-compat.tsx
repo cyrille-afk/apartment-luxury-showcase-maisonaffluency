@@ -37,7 +37,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { isProductDetailPath, isTradeNavigation } from "@/lib/collectionScrollPolicy";
-import { englishPublicPath, localizedPublicHref } from "./publicLocalizedRoutes";
+import { englishPublicPath, localizedPublicHref, prefixedLanguageOf } from "./publicLocalizedRoutes";
 import type { PublicLanguage } from "./publicLanguage";
 
 // ---------- shared URL parsing ----------
@@ -84,7 +84,7 @@ export function useNavigate(): NavigateFn {
       return;
     }
     const currentPath = router.state.location.pathname;
-    const language = options?.publicLanguage ?? (currentPath === "/zh" || currentPath.startsWith("/zh/") ? "zh-CN" : "en");
+    const language = options?.publicLanguage ?? (prefixedLanguageOf(currentPath) ?? "en");
     const { pathname, search, hash } = parseTo(localizedPublicHref(toString(to), language));
     tsNav({
       to: pathname,
@@ -205,7 +205,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 ) {
   const router = useRouter();
   const currentPath = tsLocation().pathname;
-  const { pathname, search, hash } = parseTo(localizedPublicHref(toString(to), currentPath === "/zh" || currentPath.startsWith("/zh/") ? "zh-CN" : "en"));
+  const { pathname, search, hash } = parseTo(localizedPublicHref(toString(to), prefixedLanguageOf(currentPath) ?? "en"));
   return (
     <TSLink
       ref={ref as never}

@@ -32,6 +32,7 @@ import { Route as DeveloperPitchRouteImport } from './routes/developer-pitch'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as IdRouteImport } from './routes/id'
 import { Route as IndexDothtmlRouteImport } from './routes/index[.]html'
 import { Route as IndexDotphpRouteImport } from './routes/index[.]php'
 import { Route as JournalRouteImport } from './routes/journal'
@@ -84,6 +85,16 @@ import { Route as DesignerUploadSlugRouteImport } from './routes/designer-upload
 import { Route as DesignerSlugRouteImport } from './routes/designer_.$slug'
 import { Route as DesignersSlugRouteImport } from './routes/designers_.$slug'
 import { Route as DesignersStephaneCgRouteImport } from './routes/designers_.stephane-cg'
+import { Route as IdContactRouteImport } from './routes/id_.contact'
+import { Route as IdDesignersRouteImport } from './routes/id_.designers'
+import { Route as IdGalleryRouteImport } from './routes/id_.gallery'
+import { Route as IdJournalRouteImport } from './routes/id_.journal'
+import { Route as IdNewInRouteImport } from './routes/id_.new-in'
+import { Route as IdPrivacyRouteImport } from './routes/id_.privacy'
+import { Route as IdProductsRouteImport } from './routes/id_.products'
+import { Route as IdSearchRouteImport } from './routes/id_.search'
+import { Route as IdTermsRouteImport } from './routes/id_.terms'
+import { Route as IdTradeProgramRouteImport } from './routes/id_.trade-program'
 import { Route as JournalSlugRouteImport } from './routes/journal_.$slug'
 import { Route as LayoutTokenRouteImport } from './routes/layout_.$token'
 import { Route as PayTokenRouteImport } from './routes/pay_.$token'
@@ -192,6 +203,10 @@ import { Route as DesignersSlugProductSlugRouteImport } from './routes/designers
 import { Route as DesignersSlugBiographyRouteImport } from './routes/designers_.$slug_.biography'
 import { Route as DesignersAlexanderLamontUntitledPieceRouteImport } from './routes/designers_.alexander-lamont_.untitled-piece'
 import { Route as DesignersStephaneCgProductSlugRouteImport } from './routes/designers_.stephane-cg_.$productSlug'
+import { Route as IdDesignersSlugRouteImport } from './routes/id_.designers_.$slug'
+import { Route as IdJournalSlugRouteImport } from './routes/id_.journal_.$slug'
+import { Route as IdProductsCategoryCategorySlugRouteImport } from './routes/id_.products-category_.$categorySlug'
+import { Route as IdProductsProductSlugRouteImport } from './routes/id_.products_.$productSlug'
 import { Route as ProductsCategoryCategorySlugSubcategorySlugRouteImport } from './routes/products-category_.$categorySlug_.$subcategorySlug'
 import { Route as SharedBoardTokenRouteImport } from './routes/shared_.board_.$token'
 import { Route as StudiosSlugInsightsRouteImport } from './routes/studios_.$slug_.insights'
@@ -281,6 +296,9 @@ import { Route as ZhDesignersSlugRouteImport } from './routes/zh_.designers_.$sl
 import { Route as ZhProductsCategoryCategorySlugRouteImport } from './routes/zh_.products-category_.$categorySlug'
 import { Route as ZhProductsProductSlugRouteImport } from './routes/zh_.products_.$productSlug'
 import { Route as ApiProcurementAcknowledgePoIdRouteImport } from './routes/api_.procurement_.acknowledge_.$poId'
+import { Route as IdDesignersSlugProductSlugRouteImport } from './routes/id_.designers_.$slug_.$productSlug'
+import { Route as IdDesignersSlugBiographyRouteImport } from './routes/id_.designers_.$slug_.biography'
+import { Route as IdProductsCategoryCategorySlugSubcategorySlugRouteImport } from './routes/id_.products-category_.$categorySlug_.$subcategorySlug'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as SharedBoardProjectSlugBoardSlugRouteImport } from './routes/shared_.board_.$projectSlug_.$boardSlug'
@@ -412,6 +430,11 @@ const GalleryRoute = GalleryRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdRoute = IdRouteImport.update({
+  id: '/id',
+  path: '/id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexDothtmlRoute = IndexDothtmlRouteImport.update({
@@ -672,6 +695,56 @@ const DesignersSlugRoute = DesignersSlugRouteImport.update({
 const DesignersStephaneCgRoute = DesignersStephaneCgRouteImport.update({
   id: '/designers_/stephane-cg',
   path: '/designers/stephane-cg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdContactRoute = IdContactRouteImport.update({
+  id: '/id_/contact',
+  path: '/id/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdDesignersRoute = IdDesignersRouteImport.update({
+  id: '/id_/designers',
+  path: '/id/designers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdGalleryRoute = IdGalleryRouteImport.update({
+  id: '/id_/gallery',
+  path: '/id/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdJournalRoute = IdJournalRouteImport.update({
+  id: '/id_/journal',
+  path: '/id/journal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdNewInRoute = IdNewInRouteImport.update({
+  id: '/id_/new-in',
+  path: '/id/new-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdPrivacyRoute = IdPrivacyRouteImport.update({
+  id: '/id_/privacy',
+  path: '/id/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdProductsRoute = IdProductsRouteImport.update({
+  id: '/id_/products',
+  path: '/id/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdSearchRoute = IdSearchRouteImport.update({
+  id: '/id_/search',
+  path: '/id/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdTermsRoute = IdTermsRouteImport.update({
+  id: '/id_/terms',
+  path: '/id/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdTradeProgramRoute = IdTradeProgramRouteImport.update({
+  id: '/id_/trade-program',
+  path: '/id/trade-program',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JournalSlugRoute = JournalSlugRouteImport.update({
@@ -1222,6 +1295,27 @@ const DesignersStephaneCgProductSlugRoute =
     path: '/designers/stephane-cg/$productSlug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const IdDesignersSlugRoute = IdDesignersSlugRouteImport.update({
+  id: '/id_/designers_/$slug',
+  path: '/id/designers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdJournalSlugRoute = IdJournalSlugRouteImport.update({
+  id: '/id_/journal_/$slug',
+  path: '/id/journal/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdProductsCategoryCategorySlugRoute =
+  IdProductsCategoryCategorySlugRouteImport.update({
+    id: '/id_/products-category_/$categorySlug',
+    path: '/id/products-category/$categorySlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const IdProductsProductSlugRoute = IdProductsProductSlugRouteImport.update({
+  id: '/id_/products_/$productSlug',
+  path: '/id/products/$productSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsCategoryCategorySlugSubcategorySlugRoute =
   ProductsCategoryCategorySlugSubcategorySlugRouteImport.update({
     id: '/products-category_/$categorySlug_/$subcategorySlug',
@@ -1697,6 +1791,24 @@ const ApiProcurementAcknowledgePoIdRoute =
     path: '/api/procurement/acknowledge/$poId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const IdDesignersSlugProductSlugRoute =
+  IdDesignersSlugProductSlugRouteImport.update({
+    id: '/id_/designers_/$slug_/$productSlug',
+    path: '/id/designers/$slug/$productSlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const IdDesignersSlugBiographyRoute =
+  IdDesignersSlugBiographyRouteImport.update({
+    id: '/id_/designers_/$slug_/biography',
+    path: '/id/designers/$slug/biography',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const IdProductsCategoryCategorySlugSubcategorySlugRoute =
+  IdProductsCategoryCategorySlugSubcategorySlugRouteImport.update({
+    id: '/id_/products-category_/$categorySlug_/$subcategorySlug',
+    path: '/id/products-category/$categorySlug/$subcategorySlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -1818,6 +1930,7 @@ export interface FileRoutesByFullPath {
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/home': typeof HomeRoute
+  '/id': typeof IdRoute
   '/index.html': typeof IndexDothtmlRoute
   '/index.php': typeof IndexDotphpRoute
   '/journal': typeof JournalRoute
@@ -1869,6 +1982,16 @@ export interface FileRoutesByFullPath {
   '/designer/$slug': typeof DesignerSlugRoute
   '/designers/$slug': typeof DesignersSlugRoute
   '/designers/stephane-cg': typeof DesignersStephaneCgRoute
+  '/id/contact': typeof IdContactRoute
+  '/id/designers': typeof IdDesignersRoute
+  '/id/gallery': typeof IdGalleryRoute
+  '/id/journal': typeof IdJournalRoute
+  '/id/new-in': typeof IdNewInRoute
+  '/id/privacy': typeof IdPrivacyRoute
+  '/id/products': typeof IdProductsRoute
+  '/id/search': typeof IdSearchRoute
+  '/id/terms': typeof IdTermsRoute
+  '/id/trade-program': typeof IdTradeProgramRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/layout/$token': typeof LayoutTokenRoute
   '/pay/$token': typeof PayTokenRoute
@@ -1978,6 +2101,10 @@ export interface FileRoutesByFullPath {
   '/designers/$slug/biography': typeof DesignersSlugBiographyRoute
   '/designers/alexander-lamont/untitled-piece': typeof DesignersAlexanderLamontUntitledPieceRoute
   '/designers/stephane-cg/$productSlug': typeof DesignersStephaneCgProductSlugRoute
+  '/id/designers/$slug': typeof IdDesignersSlugRoute
+  '/id/journal/$slug': typeof IdJournalSlugRoute
+  '/id/products-category/$categorySlug': typeof IdProductsCategoryCategorySlugRoute
+  '/id/products/$productSlug': typeof IdProductsProductSlugRoute
   '/products-category/$categorySlug/$subcategorySlug': typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   '/shared/board/$token': typeof SharedBoardTokenRoute
   '/studios/$slug/insights': typeof StudiosSlugInsightsRoute
@@ -2067,6 +2194,9 @@ export interface FileRoutesByFullPath {
   '/zh/products-category/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
   '/zh/products/$productSlug': typeof ZhProductsProductSlugRoute
   '/api/procurement/acknowledge/$poId': typeof ApiProcurementAcknowledgePoIdRoute
+  '/id/designers/$slug/$productSlug': typeof IdDesignersSlugProductSlugRoute
+  '/id/designers/$slug/biography': typeof IdDesignersSlugBiographyRoute
+  '/id/products-category/$categorySlug/$subcategorySlug': typeof IdProductsCategoryCategorySlugSubcategorySlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/shared/board/$projectSlug/$boardSlug': typeof SharedBoardProjectSlugBoardSlugRoute
@@ -2108,6 +2238,7 @@ export interface FileRoutesByTo {
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/home': typeof HomeRoute
+  '/id': typeof IdRoute
   '/index.html': typeof IndexDothtmlRoute
   '/index.php': typeof IndexDotphpRoute
   '/journal': typeof JournalRoute
@@ -2158,6 +2289,16 @@ export interface FileRoutesByTo {
   '/designer/$slug': typeof DesignerSlugRoute
   '/designers/$slug': typeof DesignersSlugRoute
   '/designers/stephane-cg': typeof DesignersStephaneCgRoute
+  '/id/contact': typeof IdContactRoute
+  '/id/designers': typeof IdDesignersRoute
+  '/id/gallery': typeof IdGalleryRoute
+  '/id/journal': typeof IdJournalRoute
+  '/id/new-in': typeof IdNewInRoute
+  '/id/privacy': typeof IdPrivacyRoute
+  '/id/products': typeof IdProductsRoute
+  '/id/search': typeof IdSearchRoute
+  '/id/terms': typeof IdTermsRoute
+  '/id/trade-program': typeof IdTradeProgramRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/layout/$token': typeof LayoutTokenRoute
   '/pay/$token': typeof PayTokenRoute
@@ -2267,6 +2408,10 @@ export interface FileRoutesByTo {
   '/designers/$slug/biography': typeof DesignersSlugBiographyRoute
   '/designers/alexander-lamont/untitled-piece': typeof DesignersAlexanderLamontUntitledPieceRoute
   '/designers/stephane-cg/$productSlug': typeof DesignersStephaneCgProductSlugRoute
+  '/id/designers/$slug': typeof IdDesignersSlugRoute
+  '/id/journal/$slug': typeof IdJournalSlugRoute
+  '/id/products-category/$categorySlug': typeof IdProductsCategoryCategorySlugRoute
+  '/id/products/$productSlug': typeof IdProductsProductSlugRoute
   '/products-category/$categorySlug/$subcategorySlug': typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   '/shared/board/$token': typeof SharedBoardTokenRoute
   '/studios/$slug/insights': typeof StudiosSlugInsightsRoute
@@ -2356,6 +2501,9 @@ export interface FileRoutesByTo {
   '/zh/products-category/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
   '/zh/products/$productSlug': typeof ZhProductsProductSlugRoute
   '/api/procurement/acknowledge/$poId': typeof ApiProcurementAcknowledgePoIdRoute
+  '/id/designers/$slug/$productSlug': typeof IdDesignersSlugProductSlugRoute
+  '/id/designers/$slug/biography': typeof IdDesignersSlugBiographyRoute
+  '/id/products-category/$categorySlug/$subcategorySlug': typeof IdProductsCategoryCategorySlugSubcategorySlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/shared/board/$projectSlug/$boardSlug': typeof SharedBoardProjectSlugBoardSlugRoute
@@ -2399,6 +2547,7 @@ export interface FileRoutesById {
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/home': typeof HomeRoute
+  '/id': typeof IdRoute
   '/index.html': typeof IndexDothtmlRoute
   '/index.php': typeof IndexDotphpRoute
   '/journal': typeof JournalRoute
@@ -2450,6 +2599,16 @@ export interface FileRoutesById {
   '/designer_/$slug': typeof DesignerSlugRoute
   '/designers_/$slug': typeof DesignersSlugRoute
   '/designers_/stephane-cg': typeof DesignersStephaneCgRoute
+  '/id_/contact': typeof IdContactRoute
+  '/id_/designers': typeof IdDesignersRoute
+  '/id_/gallery': typeof IdGalleryRoute
+  '/id_/journal': typeof IdJournalRoute
+  '/id_/new-in': typeof IdNewInRoute
+  '/id_/privacy': typeof IdPrivacyRoute
+  '/id_/products': typeof IdProductsRoute
+  '/id_/search': typeof IdSearchRoute
+  '/id_/terms': typeof IdTermsRoute
+  '/id_/trade-program': typeof IdTradeProgramRoute
   '/journal_/$slug': typeof JournalSlugRoute
   '/layout_/$token': typeof LayoutTokenRoute
   '/pay_/$token': typeof PayTokenRoute
@@ -2559,6 +2718,10 @@ export interface FileRoutesById {
   '/designers_/$slug_/biography': typeof DesignersSlugBiographyRoute
   '/designers_/alexander-lamont_/untitled-piece': typeof DesignersAlexanderLamontUntitledPieceRoute
   '/designers_/stephane-cg_/$productSlug': typeof DesignersStephaneCgProductSlugRoute
+  '/id_/designers_/$slug': typeof IdDesignersSlugRoute
+  '/id_/journal_/$slug': typeof IdJournalSlugRoute
+  '/id_/products-category_/$categorySlug': typeof IdProductsCategoryCategorySlugRoute
+  '/id_/products_/$productSlug': typeof IdProductsProductSlugRoute
   '/products-category_/$categorySlug_/$subcategorySlug': typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   '/shared_/board_/$token': typeof SharedBoardTokenRoute
   '/studios_/$slug_/insights': typeof StudiosSlugInsightsRoute
@@ -2648,6 +2811,9 @@ export interface FileRoutesById {
   '/zh_/products-category_/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
   '/zh_/products_/$productSlug': typeof ZhProductsProductSlugRoute
   '/api_/procurement_/acknowledge_/$poId': typeof ApiProcurementAcknowledgePoIdRoute
+  '/id_/designers_/$slug_/$productSlug': typeof IdDesignersSlugProductSlugRoute
+  '/id_/designers_/$slug_/biography': typeof IdDesignersSlugBiographyRoute
+  '/id_/products-category_/$categorySlug_/$subcategorySlug': typeof IdProductsCategoryCategorySlugSubcategorySlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/shared_/board_/$projectSlug_/$boardSlug': typeof SharedBoardProjectSlugBoardSlugRoute
@@ -2692,6 +2858,7 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/gallery'
     | '/home'
+    | '/id'
     | '/index.html'
     | '/index.php'
     | '/journal'
@@ -2743,6 +2910,16 @@ export interface FileRouteTypes {
     | '/designer/$slug'
     | '/designers/$slug'
     | '/designers/stephane-cg'
+    | '/id/contact'
+    | '/id/designers'
+    | '/id/gallery'
+    | '/id/journal'
+    | '/id/new-in'
+    | '/id/privacy'
+    | '/id/products'
+    | '/id/search'
+    | '/id/terms'
+    | '/id/trade-program'
     | '/journal/$slug'
     | '/layout/$token'
     | '/pay/$token'
@@ -2852,6 +3029,10 @@ export interface FileRouteTypes {
     | '/designers/$slug/biography'
     | '/designers/alexander-lamont/untitled-piece'
     | '/designers/stephane-cg/$productSlug'
+    | '/id/designers/$slug'
+    | '/id/journal/$slug'
+    | '/id/products-category/$categorySlug'
+    | '/id/products/$productSlug'
     | '/products-category/$categorySlug/$subcategorySlug'
     | '/shared/board/$token'
     | '/studios/$slug/insights'
@@ -2941,6 +3122,9 @@ export interface FileRouteTypes {
     | '/zh/products-category/$categorySlug'
     | '/zh/products/$productSlug'
     | '/api/procurement/acknowledge/$poId'
+    | '/id/designers/$slug/$productSlug'
+    | '/id/designers/$slug/biography'
+    | '/id/products-category/$categorySlug/$subcategorySlug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/shared/board/$projectSlug/$boardSlug'
@@ -2982,6 +3166,7 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/gallery'
     | '/home'
+    | '/id'
     | '/index.html'
     | '/index.php'
     | '/journal'
@@ -3032,6 +3217,16 @@ export interface FileRouteTypes {
     | '/designer/$slug'
     | '/designers/$slug'
     | '/designers/stephane-cg'
+    | '/id/contact'
+    | '/id/designers'
+    | '/id/gallery'
+    | '/id/journal'
+    | '/id/new-in'
+    | '/id/privacy'
+    | '/id/products'
+    | '/id/search'
+    | '/id/terms'
+    | '/id/trade-program'
     | '/journal/$slug'
     | '/layout/$token'
     | '/pay/$token'
@@ -3141,6 +3336,10 @@ export interface FileRouteTypes {
     | '/designers/$slug/biography'
     | '/designers/alexander-lamont/untitled-piece'
     | '/designers/stephane-cg/$productSlug'
+    | '/id/designers/$slug'
+    | '/id/journal/$slug'
+    | '/id/products-category/$categorySlug'
+    | '/id/products/$productSlug'
     | '/products-category/$categorySlug/$subcategorySlug'
     | '/shared/board/$token'
     | '/studios/$slug/insights'
@@ -3230,6 +3429,9 @@ export interface FileRouteTypes {
     | '/zh/products-category/$categorySlug'
     | '/zh/products/$productSlug'
     | '/api/procurement/acknowledge/$poId'
+    | '/id/designers/$slug/$productSlug'
+    | '/id/designers/$slug/biography'
+    | '/id/products-category/$categorySlug/$subcategorySlug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/shared/board/$projectSlug/$boardSlug'
@@ -3272,6 +3474,7 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/gallery'
     | '/home'
+    | '/id'
     | '/index.html'
     | '/index.php'
     | '/journal'
@@ -3323,6 +3526,16 @@ export interface FileRouteTypes {
     | '/designer_/$slug'
     | '/designers_/$slug'
     | '/designers_/stephane-cg'
+    | '/id_/contact'
+    | '/id_/designers'
+    | '/id_/gallery'
+    | '/id_/journal'
+    | '/id_/new-in'
+    | '/id_/privacy'
+    | '/id_/products'
+    | '/id_/search'
+    | '/id_/terms'
+    | '/id_/trade-program'
     | '/journal_/$slug'
     | '/layout_/$token'
     | '/pay_/$token'
@@ -3432,6 +3645,10 @@ export interface FileRouteTypes {
     | '/designers_/$slug_/biography'
     | '/designers_/alexander-lamont_/untitled-piece'
     | '/designers_/stephane-cg_/$productSlug'
+    | '/id_/designers_/$slug'
+    | '/id_/journal_/$slug'
+    | '/id_/products-category_/$categorySlug'
+    | '/id_/products_/$productSlug'
     | '/products-category_/$categorySlug_/$subcategorySlug'
     | '/shared_/board_/$token'
     | '/studios_/$slug_/insights'
@@ -3521,6 +3738,9 @@ export interface FileRouteTypes {
     | '/zh_/products-category_/$categorySlug'
     | '/zh_/products_/$productSlug'
     | '/api_/procurement_/acknowledge_/$poId'
+    | '/id_/designers_/$slug_/$productSlug'
+    | '/id_/designers_/$slug_/biography'
+    | '/id_/products-category_/$categorySlug_/$subcategorySlug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/shared_/board_/$projectSlug_/$boardSlug'
@@ -3564,6 +3784,7 @@ export interface RootRouteChildren {
   FavoritesRoute: typeof FavoritesRoute
   GalleryRoute: typeof GalleryRoute
   HomeRoute: typeof HomeRoute
+  IdRoute: typeof IdRoute
   IndexDothtmlRoute: typeof IndexDothtmlRoute
   IndexDotphpRoute: typeof IndexDotphpRoute
   JournalRoute: typeof JournalRoute
@@ -3614,6 +3835,16 @@ export interface RootRouteChildren {
   DesignerSlugRoute: typeof DesignerSlugRoute
   DesignersSlugRoute: typeof DesignersSlugRoute
   DesignersStephaneCgRoute: typeof DesignersStephaneCgRoute
+  IdContactRoute: typeof IdContactRoute
+  IdDesignersRoute: typeof IdDesignersRoute
+  IdGalleryRoute: typeof IdGalleryRoute
+  IdJournalRoute: typeof IdJournalRoute
+  IdNewInRoute: typeof IdNewInRoute
+  IdPrivacyRoute: typeof IdPrivacyRoute
+  IdProductsRoute: typeof IdProductsRoute
+  IdSearchRoute: typeof IdSearchRoute
+  IdTermsRoute: typeof IdTermsRoute
+  IdTradeProgramRoute: typeof IdTradeProgramRoute
   JournalSlugRoute: typeof JournalSlugRoute
   LayoutTokenRoute: typeof LayoutTokenRoute
   PayTokenRoute: typeof PayTokenRoute
@@ -3654,6 +3885,10 @@ export interface RootRouteChildren {
   DesignersSlugBiographyRoute: typeof DesignersSlugBiographyRoute
   DesignersAlexanderLamontUntitledPieceRoute: typeof DesignersAlexanderLamontUntitledPieceRoute
   DesignersStephaneCgProductSlugRoute: typeof DesignersStephaneCgProductSlugRoute
+  IdDesignersSlugRoute: typeof IdDesignersSlugRoute
+  IdJournalSlugRoute: typeof IdJournalSlugRoute
+  IdProductsCategoryCategorySlugRoute: typeof IdProductsCategoryCategorySlugRoute
+  IdProductsProductSlugRoute: typeof IdProductsProductSlugRoute
   ProductsCategoryCategorySlugSubcategorySlugRoute: typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   SharedBoardTokenRoute: typeof SharedBoardTokenRoute
   StudiosSlugInsightsRoute: typeof StudiosSlugInsightsRoute
@@ -3663,6 +3898,9 @@ export interface RootRouteChildren {
   ZhProductsCategoryCategorySlugRoute: typeof ZhProductsCategoryCategorySlugRoute
   ZhProductsProductSlugRoute: typeof ZhProductsProductSlugRoute
   ApiProcurementAcknowledgePoIdRoute: typeof ApiProcurementAcknowledgePoIdRoute
+  IdDesignersSlugProductSlugRoute: typeof IdDesignersSlugProductSlugRoute
+  IdDesignersSlugBiographyRoute: typeof IdDesignersSlugBiographyRoute
+  IdProductsCategoryCategorySlugSubcategorySlugRoute: typeof IdProductsCategoryCategorySlugSubcategorySlugRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   SharedBoardProjectSlugBoardSlugRoute: typeof SharedBoardProjectSlugBoardSlugRoute
@@ -3833,6 +4071,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id': {
+      id: '/id'
+      path: '/id'
+      fullPath: '/id'
+      preLoaderRoute: typeof IdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/index.html': {
@@ -4197,6 +4442,76 @@ declare module '@tanstack/react-router' {
       path: '/designers/stephane-cg'
       fullPath: '/designers/stephane-cg'
       preLoaderRoute: typeof DesignersStephaneCgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/contact': {
+      id: '/id_/contact'
+      path: '/id/contact'
+      fullPath: '/id/contact'
+      preLoaderRoute: typeof IdContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/designers': {
+      id: '/id_/designers'
+      path: '/id/designers'
+      fullPath: '/id/designers'
+      preLoaderRoute: typeof IdDesignersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/gallery': {
+      id: '/id_/gallery'
+      path: '/id/gallery'
+      fullPath: '/id/gallery'
+      preLoaderRoute: typeof IdGalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/journal': {
+      id: '/id_/journal'
+      path: '/id/journal'
+      fullPath: '/id/journal'
+      preLoaderRoute: typeof IdJournalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/new-in': {
+      id: '/id_/new-in'
+      path: '/id/new-in'
+      fullPath: '/id/new-in'
+      preLoaderRoute: typeof IdNewInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/privacy': {
+      id: '/id_/privacy'
+      path: '/id/privacy'
+      fullPath: '/id/privacy'
+      preLoaderRoute: typeof IdPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/products': {
+      id: '/id_/products'
+      path: '/id/products'
+      fullPath: '/id/products'
+      preLoaderRoute: typeof IdProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/search': {
+      id: '/id_/search'
+      path: '/id/search'
+      fullPath: '/id/search'
+      preLoaderRoute: typeof IdSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/terms': {
+      id: '/id_/terms'
+      path: '/id/terms'
+      fullPath: '/id/terms'
+      preLoaderRoute: typeof IdTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/trade-program': {
+      id: '/id_/trade-program'
+      path: '/id/trade-program'
+      fullPath: '/id/trade-program'
+      preLoaderRoute: typeof IdTradeProgramRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal_/$slug': {
@@ -4955,6 +5270,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignersStephaneCgProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/id_/designers_/$slug': {
+      id: '/id_/designers_/$slug'
+      path: '/id/designers/$slug'
+      fullPath: '/id/designers/$slug'
+      preLoaderRoute: typeof IdDesignersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/journal_/$slug': {
+      id: '/id_/journal_/$slug'
+      path: '/id/journal/$slug'
+      fullPath: '/id/journal/$slug'
+      preLoaderRoute: typeof IdJournalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/products-category_/$categorySlug': {
+      id: '/id_/products-category_/$categorySlug'
+      path: '/id/products-category/$categorySlug'
+      fullPath: '/id/products-category/$categorySlug'
+      preLoaderRoute: typeof IdProductsCategoryCategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/products_/$productSlug': {
+      id: '/id_/products_/$productSlug'
+      path: '/id/products/$productSlug'
+      fullPath: '/id/products/$productSlug'
+      preLoaderRoute: typeof IdProductsProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products-category_/$categorySlug_/$subcategorySlug': {
       id: '/products-category_/$categorySlug_/$subcategorySlug'
       path: '/products-category/$categorySlug/$subcategorySlug'
@@ -5578,6 +5921,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProcurementAcknowledgePoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/id_/designers_/$slug_/$productSlug': {
+      id: '/id_/designers_/$slug_/$productSlug'
+      path: '/id/designers/$slug/$productSlug'
+      fullPath: '/id/designers/$slug/$productSlug'
+      preLoaderRoute: typeof IdDesignersSlugProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/designers_/$slug_/biography': {
+      id: '/id_/designers_/$slug_/biography'
+      path: '/id/designers/$slug/biography'
+      fullPath: '/id/designers/$slug/biography'
+      preLoaderRoute: typeof IdDesignersSlugBiographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id_/products-category_/$categorySlug_/$subcategorySlug': {
+      id: '/id_/products-category_/$categorySlug_/$subcategorySlug'
+      path: '/id/products-category/$categorySlug/$subcategorySlug'
+      fullPath: '/id/products-category/$categorySlug/$subcategorySlug'
+      preLoaderRoute: typeof IdProductsCategoryCategorySlugSubcategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -6089,6 +6453,7 @@ const rootRouteChildren: RootRouteChildren = {
   FavoritesRoute: FavoritesRoute,
   GalleryRoute: GalleryRoute,
   HomeRoute: HomeRoute,
+  IdRoute: IdRoute,
   IndexDothtmlRoute: IndexDothtmlRoute,
   IndexDotphpRoute: IndexDotphpRoute,
   JournalRoute: JournalRoute,
@@ -6139,6 +6504,16 @@ const rootRouteChildren: RootRouteChildren = {
   DesignerSlugRoute: DesignerSlugRoute,
   DesignersSlugRoute: DesignersSlugRoute,
   DesignersStephaneCgRoute: DesignersStephaneCgRoute,
+  IdContactRoute: IdContactRoute,
+  IdDesignersRoute: IdDesignersRoute,
+  IdGalleryRoute: IdGalleryRoute,
+  IdJournalRoute: IdJournalRoute,
+  IdNewInRoute: IdNewInRoute,
+  IdPrivacyRoute: IdPrivacyRoute,
+  IdProductsRoute: IdProductsRoute,
+  IdSearchRoute: IdSearchRoute,
+  IdTermsRoute: IdTermsRoute,
+  IdTradeProgramRoute: IdTradeProgramRoute,
   JournalSlugRoute: JournalSlugRoute,
   LayoutTokenRoute: LayoutTokenRoute,
   PayTokenRoute: PayTokenRoute,
@@ -6180,6 +6555,10 @@ const rootRouteChildren: RootRouteChildren = {
   DesignersAlexanderLamontUntitledPieceRoute:
     DesignersAlexanderLamontUntitledPieceRoute,
   DesignersStephaneCgProductSlugRoute: DesignersStephaneCgProductSlugRoute,
+  IdDesignersSlugRoute: IdDesignersSlugRoute,
+  IdJournalSlugRoute: IdJournalSlugRoute,
+  IdProductsCategoryCategorySlugRoute: IdProductsCategoryCategorySlugRoute,
+  IdProductsProductSlugRoute: IdProductsProductSlugRoute,
   ProductsCategoryCategorySlugSubcategorySlugRoute:
     ProductsCategoryCategorySlugSubcategorySlugRoute,
   SharedBoardTokenRoute: SharedBoardTokenRoute,
@@ -6190,6 +6569,10 @@ const rootRouteChildren: RootRouteChildren = {
   ZhProductsCategoryCategorySlugRoute: ZhProductsCategoryCategorySlugRoute,
   ZhProductsProductSlugRoute: ZhProductsProductSlugRoute,
   ApiProcurementAcknowledgePoIdRoute: ApiProcurementAcknowledgePoIdRoute,
+  IdDesignersSlugProductSlugRoute: IdDesignersSlugProductSlugRoute,
+  IdDesignersSlugBiographyRoute: IdDesignersSlugBiographyRoute,
+  IdProductsCategoryCategorySlugSubcategorySlugRoute:
+    IdProductsCategoryCategorySlugSubcategorySlugRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   SharedBoardProjectSlugBoardSlugRoute: SharedBoardProjectSlugBoardSlugRoute,

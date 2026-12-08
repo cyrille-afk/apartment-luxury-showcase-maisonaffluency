@@ -7,8 +7,8 @@ import { useParams, useNavigate, Link, useLocation, Navigate } from "@/lib/route
 import { absoluteUrl } from "@/config/site";
 import { productSeoText } from "@/lib/seoText";
 import { Helmet } from "react-helmet-async";
-import { productChineseSeo } from "@/lib/publicSeoLanguage";
-import { englishPublicPath, localizedPublicHref } from "@/lib/publicLocalizedRoutes";
+import { productChineseSeo, productIndonesianSeo } from "@/lib/publicSeoLanguage";
+import { englishPublicPath, localizedPublicHref, prefixedLanguageOf } from "@/lib/publicLocalizedRoutes";
 import { Heart, Pin, FileText, Layers, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft, Truck, Loader2, Award, Compass } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isPwaStandaloneDisplay } from "@/lib/pwaMode";
@@ -1391,7 +1391,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
     const basePath = englishPublicPath(location.pathname).startsWith("/products/")
       ? `/products/${definitiveProductSlug}`
       : `/designers/${definitiveDesignerSlug}/${definitiveProductSlug}`;
-    const definitivePath = localizedPublicHref(basePath, location.pathname.startsWith("/zh/") ? "zh-CN" : "en");
+    const definitivePath = localizedPublicHref(basePath, prefixedLanguageOf(location.pathname) ?? "en");
     const currentPath = location.pathname.replace(/\/+$/, "") || "/";
     // Only canonicalize while the address is still this product's own URL.
     // While navigating away (e.g. to the designer profile), this page stays
@@ -2432,7 +2432,8 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
           description: product.description, materials: product.materials,
         });
         const chineseSeo = productChineseSeo(product.title, designerDisplay);
-        const metaTitle = language === "zh-CN" ? chineseSeo.title : englishMetaTitle;
+        const indonesianSeo = productIndonesianSeo(product.title, designerDisplay);
+        const metaTitle = language === "zh-CN" ? chineseSeo.title : language === "id" ? indonesianSeo.title : englishMetaTitle;
         const desc = language === "id" && localizedMetaDescription && localizedMetaDescription !== product.meta_description
           ? localizedMetaDescription
           : language === "id" && localizedDescription !== product.description && localizedDescription
@@ -2443,7 +2444,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                 : chineseSeo.description
               : language === "fr" && localizedDescription !== product.description && localizedDescription
                 ? productSeoText({ name: product.title, maker: designerDisplay, description: localizedDescription }).description
-                : englishDescription;
+                : language === "id" ? indonesianSeo.description : englishDescription;
         const ldDims = parseDimensions(product.dimensions);
 
         // ---- Offer ---------------------------------------------------------

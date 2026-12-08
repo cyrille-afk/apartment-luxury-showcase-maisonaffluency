@@ -46,7 +46,7 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
 
   // Admin screens and their document metadata are English-only for staff,
   // whatever language the visitor saved.
-  const effectiveLanguage = isAdminPath(location.pathname) ? "en" : routeLanguage === "zh-CN" ? "zh-CN" : language;
+  const effectiveLanguage = isAdminPath(location.pathname) ? "en" : routeLanguage === "zh-CN" || routeLanguage === "id" ? routeLanguage : language;
 
   useEffect(() => {
     document.documentElement.dataset.publicLanguage = effectiveLanguage;
@@ -69,7 +69,7 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PublicLanguageContextValue>(() => ({
     language: effectiveLanguage,
-    homePath: effectiveLanguage === "zh-CN" ? "/zh" : "/",
+    homePath: effectiveLanguage === "zh-CN" ? "/zh" : effectiveLanguage === "id" ? "/id" : "/",
     setLanguage,
     t: (text: string) => translatePublicText(effectiveLanguage, text),
   }), [effectiveLanguage, setLanguage]);

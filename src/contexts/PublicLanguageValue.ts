@@ -3,7 +3,7 @@ import type { PublicLanguage } from "@/lib/publicLanguage";
 
 export type PublicLanguageContextValue = {
   language: PublicLanguage;
-  homePath: "/" | "/zh";
+  homePath: "/" | "/zh" | "/id";
   setLanguage: (language: PublicLanguage) => void;
   t: (text: string) => string;
 };

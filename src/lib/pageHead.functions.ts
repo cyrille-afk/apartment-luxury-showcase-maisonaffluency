@@ -5,7 +5,7 @@ import { toOgImage } from "@/lib/ogImage";
 import type { PageHeadInput } from "@/lib/pageHead";
 import { productSeoText, seoDescription, seoTitle } from "@/lib/seoText";
 import { formatDesignerDisplayName } from "@/lib/designerDisplayName";
-import { productChineseSeo } from "./publicSeoLanguage";
+import { productChineseSeo, productIndonesianSeo } from "./publicSeoLanguage";
 
 /**
  * Public-only lookups for server-rendered link previews. Uses the publishable
@@ -87,10 +87,10 @@ export const getLegacyProductHead = createServerFn({ method: "GET" })
   });
 
 export const getProductHead = createServerFn({ method: "GET" })
-  .inputValidator((input: { designerSlug?: string; productSlug: string; language?: "en" | "zh-CN" }) => ({
+  .inputValidator((input: { designerSlug?: string; productSlug: string; language?: "en" | "zh-CN" | "id" }) => ({
     designerSlug: input?.designerSlug ? slugOf(input.designerSlug) : undefined,
     productSlug: slugOf(input?.productSlug),
-    language: input.language === "zh-CN" ? "zh-CN" : "en",
+    language: (input.language === "zh-CN" || input.language === "id" ? input.language : "en") as "en" | "zh-CN" | "id",
   }))
   .handler(async ({ data }): Promise<PageHeadInput | null> => {
     const supabase = publicClient();
@@ -126,6 +126,8 @@ export const getProductHead = createServerFn({ method: "GET" })
     const name = pick.title.replace(/\s+/g, " ").trim();
     const { title, description } = productSeoText({ name, maker, description: pick.description, materials: pick.materials });
     const path = data.designerSlug ? `/designers/${data.designerSlug}/${data.productSlug}` : `/products/${data.productSlug}`;
-    const localized = data.language === "zh-CN" ? productChineseSeo(name, maker) : { title, description };
-    return { ...localized, path: data.language === "zh-CN" ? `/zh${path}` : path, image: shareImage(pick.image_url), imageAlt: title, type: "product" };
+    const localized = data.language === "zh-CN" ? productChineseSeo(name, maker)
+      : data.language === "id" ? productIndonesianSeo(name, maker) : { title, description };
+    const prefix = data.language === "zh-CN" ? "/zh" : data.language === "id" ? "/id" : "";
+    return { ...localized, path: `${prefix}${path}`, image: shareImage(pick.image_url), imageAlt: title, type: "product" };
   });

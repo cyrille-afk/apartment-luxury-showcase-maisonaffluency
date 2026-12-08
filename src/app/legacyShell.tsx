@@ -333,7 +333,7 @@ export function isPreviewOrDev(): boolean {
 export function HomeRouteSync() {
   const location = useLocation();
   useEffect(() => {
-    const isHome = location.pathname === "/" || location.pathname === "/zh" || location.pathname === "";
+    const isHome = location.pathname === "/" || location.pathname === "/zh" || location.pathname === "/id" || location.pathname === "";
     const staticHero = document.getElementById("static-hero");
     const staticHeroCopy = document.getElementById("static-hero-copy");
     const staticDesignersHero = document.getElementById("static-designers-hero");

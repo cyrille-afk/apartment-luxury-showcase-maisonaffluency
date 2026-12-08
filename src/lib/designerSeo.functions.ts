@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { designerSeoDescription, designerSeoTitle, displayName } from "@/lib/designerSeo";
 import { isChildBrandDesigner } from "@/lib/designerHierarchy";
 import { getDesignerOpenGraph } from "@/lib/designerOpenGraph";
-import { designerChineseSeo } from "./publicSeoLanguage";
+import { designerChineseSeo, designerIndonesianSeo } from "./publicSeoLanguage";
 
 export type DesignerHeadData = ReturnType<typeof getDesignerOpenGraph> & { seoTitle: string };
 
@@ -15,10 +15,11 @@ export type DesignerHeadData = ReturnType<typeof getDesignerOpenGraph> & { seoTi
  * (published, non-trade-only designers) are ever returned.
  */
 export const getDesignerHead = createServerFn({ method: "GET" })
-  .inputValidator((input: { slug: string; language?: "en" | "zh-CN" }) => {
+  .inputValidator((input: { slug: string; language?: "en" | "zh-CN" | "id" }) => {
     const slug = String(input?.slug ?? "").trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{0,159}$/.test(slug)) throw new Error("Invalid designer slug");
-    return { slug, language: input.language === "zh-CN" ? "zh-CN" : "en" };
+    const language: "en" | "zh-CN" | "id" = input.language === "zh-CN" || input.language === "id" ? input.language : "en";
+    return { slug, language };
   })
   .handler(async ({ data }): Promise<DesignerHeadData | null> => {
     const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -56,6 +57,11 @@ export const getDesignerHead = createServerFn({ method: "GET" })
       const localized = designerChineseSeo(name, designer.founder);
       return { ...og, title: localized.title, seoTitle: localized.title, description: localized.description,
         url: og.url.replace("/designers/", "/zh/designers/") };
+    }
+    if (data.language === "id") {
+      const localized = designerIndonesianSeo(name, designer.founder);
+      return { ...og, title: localized.title, seoTitle: localized.title, description: localized.description,
+        url: og.url.replace("/designers/", "/id/designers/") };
     }
     return {
       ...og,

@@ -28,7 +28,7 @@ const FeaturedReadBanner = () => {
 
   // On the homepage the nav is position:fixed, so we need position:fixed too.
   // On journal/article pages the nav is position:sticky in normal flow, so we stay in flow.
-  const isHomepage = location.pathname === "/" || location.pathname === "/zh";
+  const isHomepage = location.pathname === "/" || location.pathname === "/zh" || location.pathname === "/id";
   const isJournal = location.pathname.startsWith("/journal");
   const isDesigners = englishPublicPath(location.pathname).startsWith("/designers");
 

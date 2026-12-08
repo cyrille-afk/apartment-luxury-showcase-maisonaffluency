@@ -23,6 +23,19 @@ export function chineseSitemapRoutes(routes) {
     .map(({ loc, changefreq, priority }) => ({ loc: loc === "/" ? "/zh" : `/zh${loc}`, changefreq, priority }));
 }
 
+const isCataloguePage = (loc) => loc === "/" || loc === "/designers" || loc === "/new-in" || loc === "/gallery"
+  || /^\/designers\/[^/]+(?:\/[^/]+)?$/.test(loc)
+  || /^\/products\/[^/]+$/.test(loc)
+  || /^\/products-category\/[^/]+(?:\/[^/]+)?$/.test(loc);
+
+/** Indonesian addresses: the Chinese catalogue set plus translated editorial, legal and Trade Program pages. */
+export function indonesianSitemapRoutes(routes) {
+  return routes.filter(({ loc }) => isCataloguePage(loc)
+    || ["/journal", "/terms", "/privacy", "/trade-program", "/contact"].includes(loc)
+    || /^\/journal\/[^/]+$/.test(loc))
+    .map(({ loc, changefreq, priority }) => ({ loc: loc === "/" ? "/id" : `/id${loc}`, changefreq, priority }));
+}
+
 /** A query failure must abort generation, never silently drop a content family. */
 export async function readSitemapPages(queryPage, pageSize = 250) {
   const rows = [];

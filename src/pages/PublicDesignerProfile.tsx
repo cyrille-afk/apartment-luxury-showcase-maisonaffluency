@@ -11,7 +11,7 @@ import { useParams, Link, Navigate, useSearchParams, useNavigate, useLocation } 
 import { tradeGalleryReturnPath } from "@/lib/tradeGalleryState";
 import { absoluteUrl } from "@/config/site";
 import { Helmet } from "react-helmet-async";
-import { designerChineseSeo } from "@/lib/publicSeoLanguage";
+import { designerChineseSeo, designerIndonesianSeo } from "@/lib/publicSeoLanguage";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Package, FileText, Maximize2, Check, ChevronDown, ChevronUp, Columns3, Columns2, Columns4, SlidersHorizontal, Square, Grid2X2, Heart } from "lucide-react";
 import {
@@ -1146,8 +1146,9 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
       {(() => {
         const canonical = absoluteUrl(location.pathname);
         const chineseSeo = designerChineseSeo(name, isChildDesigner ? designer.founder : null);
-        const seoTitle = language === "zh-CN" ? chineseSeo.title : designerSeoTitle(name, designer.founder, isChildDesigner, designer.slug, designer.specialty);
-        const desc = language === "zh-CN" ? chineseSeo.description : designerSeoDescription({ name, founder: designer.founder, specialty: designer.specialty, biography: designer.biography, isChildDesigner, slug: designer.slug });
+        const indonesianSeo = designerIndonesianSeo(name, designer.founder);
+        const seoTitle = language === "zh-CN" ? chineseSeo.title : language === "id" ? indonesianSeo.title : designerSeoTitle(name, designer.founder, isChildDesigner, designer.slug, designer.specialty);
+        const desc = language === "zh-CN" ? chineseSeo.description : language === "id" ? indonesianSeo.description : designerSeoDescription({ name, founder: designer.founder, specialty: designer.specialty, biography: designer.biography, isChildDesigner, slug: designer.slug });
         const socialDesigner = { slug: designer.slug, name, description: desc, heroImage };
         const ogImg = getDesignerOpenGraph(socialDesigner).image;
         const personLd = {
