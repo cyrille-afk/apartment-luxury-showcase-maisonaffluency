@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { useFrenchCopy } from "@/components/FrenchText";
 import { createPortal } from "react-dom";
 import { Link } from "@/lib/router-compat";
@@ -301,10 +302,10 @@ export default function BespokeConfigurationDialog({
                 <Check className="h-5 w-5" strokeWidth={1.4} />
               </span>
               <p className="mt-7 font-body text-[11px] font-medium uppercase tracking-[0.22em] text-foreground">
-                Specifications Recorded
+                <FrenchText text={"Specifications Recorded"} />
               </p>
               <p className="mx-auto mt-6 max-w-md font-body text-sm leading-7 text-muted-foreground">
-                Our Concierge desk has successfully registered your configuration and material parameters for the Aragon Coffee Table, 1928. A formal project proposal and logistics brief are being compiled by our Paris atelier and will be transmitted directly to your priority studio inbox.
+                <FrenchText text={"Our Concierge desk has successfully registered your configuration and material parameters for the Aragon Coffee Table, 1928. A formal project proposal and logistics brief are being compiled by our Paris atelier and will be transmitted directly to your priority studio inbox."} />
               </p>
               <Button
                 type="button"
@@ -335,7 +336,7 @@ export default function BespokeConfigurationDialog({
                 )}
                 <div className="min-w-0">
                   <p className="font-body text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                    Target Piece
+                    <FrenchText text={"Target Piece"} />
                   </p>
                   <p className="mt-1 truncate font-body text-sm text-foreground">{targetPiece}</p>
                   {finishLabel && (
@@ -346,7 +347,7 @@ export default function BespokeConfigurationDialog({
 
               <label className="mt-6 block">
                 <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Your specifications
+                  <FrenchText text={"Your specifications"} />
                 </span>
                 <textarea
                   rows={6}
@@ -375,8 +376,7 @@ export default function BespokeConfigurationDialog({
                 >
                   <UploadCloud className="h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
                   <p className="mt-2 max-w-md text-center font-body text-xs leading-relaxed text-muted-foreground">
-                    drag and drop fabric swatches, grain reference photos, or COM datasheets here, or browse local
-                    files (max 10MB)
+                    <FrenchText text="drag and drop fabric swatches, grain reference photos, or COM datasheets here, or browse local files (max 10MB)" />
                   </p>
                   <input
                     ref={fileInputRef}
@@ -416,7 +416,7 @@ export default function BespokeConfigurationDialog({
               <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <label className="block">
                   <span className="font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    Email
+                    <FrenchText text={"Email"} />
                   </span>
                   <input
                     type="email"

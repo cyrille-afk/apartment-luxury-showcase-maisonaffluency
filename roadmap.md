@@ -1244,5 +1244,5 @@
 ## Complete Indonesian public pages
 - [x] Expand interface dictionary beyond uploaded batches; connect gallery/founders, directory, product selectors, legal content, contact, studios, privacy and favorites.
 - [x] Translate 126 published public designer profiles and five articles as separate revision-checked projections.
-- [ ] Finish integrity corrections for remaining product descriptions/materials.
+- [x] Finish integrity corrections: all populated product description rows covered, 123 materials rows; English source comparison shows zero changes.
 - [ ] Complete desktop/mobile ID and English public-template checks; list any gated pages not checked.

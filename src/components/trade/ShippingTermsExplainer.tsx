@@ -130,7 +130,7 @@ const ShippingTermsExplainer = () => {
 
         {/* VAT / tax note for the chosen destination */}
         <p className="font-body text-xs md:text-sm text-center text-muted-foreground mb-8 italic">
-          {language === "zh-CN" ? `${countryLabel(destination.country)}的税费与关税：` : `Tax & duty profile for ${destination.country}:`} <span className="not-italic text-foreground/80">{t(destination.vatNote)}</span>
+          {language === "zh-CN" ? `${countryLabel(destination.country)}的税费与关税：` : language === "id" ? `Profil pajak & bea masuk untuk ${countryLabel(destination.country)}:` : `Tax & duty profile for ${destination.country}:`} <span className="not-italic text-foreground/80">{t(destination.vatNote)}</span>
         </p>
 
         {/* DDP vs DAP cards */}

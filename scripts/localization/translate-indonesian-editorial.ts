@@ -18,7 +18,7 @@ async function translate(texts: string[]): Promise<string[]> {
 const copy = (table: string, row: Record<string, unknown>, conflict: string) => {
   const cols = Object.keys(row);
   const vals = Object.values(row).map((v) => `'${String(v ?? "").replaceAll("'", "''")}'`).join(",");
-  // The sandbox role may insert but not update; stale rows are removed by the caller's source-hash check first.
+  // Insert new locales only; existing revision mismatches require explicit review before replacement.
   execFileSync("psql", ["-v", "ON_ERROR_STOP=1", "-q"], { input: `insert into public.${table} (${cols.join(",")}) values (${vals}) on conflict (${conflict}) do nothing;` });
 };
 const saved = new Map(q("select designer_id, source_hash from designer_content_translations where locale='id'").map((r: any) => [r.designer_id, r.source_hash]));

@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "@/lib/router-compat";
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { AlertCircle } from "lucide-react";
 import Navigation from "@/components/Navigation";
@@ -59,7 +60,7 @@ export default function PaymentFailed() {
             </h1>
 
             <p className="mt-3 font-body text-sm text-muted-foreground max-w-sm">
-              {message || reason.body}
+              <FrenchText text={message || reason.body} />
             </p>
           </div>
 
@@ -68,12 +69,10 @@ export default function PaymentFailed() {
             className="mt-10 border-l-2 border-destructive/60 bg-destructive/[0.04] p-6 md:p-8"
           >
             <p className="font-body text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-              What happens next
+              <FrenchText text={"What happens next"} />
             </p>
             <p className="mt-3 font-body text-sm leading-relaxed text-foreground/80">
-              Nothing has been charged and your specification is still reserved. You can return to
-              the secure checkout and try again with another card, or write to our team and we will
-              arrange a bank transfer instead.
+              <FrenchText text="Nothing has been charged and your specification is still reserved. You can return to the secure checkout and try again with another card, or write to our team and we will arrange a bank transfer instead." />
             </p>
           </div>
 
@@ -82,14 +81,14 @@ export default function PaymentFailed() {
               onClick={() => window.history.back()}
               className="rounded-none px-8 py-6 font-body text-[10px] uppercase tracking-[0.22em]"
             >
-              Try Payment Again
+              <FrenchText text={"Try Payment Again"} />
             </Button>
             <Button
               asChild
               variant="outline"
               className="rounded-none px-8 py-6 font-body text-[10px] uppercase tracking-[0.22em] border-foreground/20 hover:bg-foreground hover:text-background"
             >
-              <Link to="/gallery">Return to Gallery</Link>
+              <Link to="/gallery"><FrenchText text="Return to Gallery" /></Link>
             </Button>
           </div>
         </div>

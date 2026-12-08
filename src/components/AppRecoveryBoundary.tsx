@@ -1,3 +1,4 @@
+import { translatePublicText, type PublicLanguage } from "@/lib/publicLanguage";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,9 @@ export default class AppRecoveryBoundary extends Component<Props, State> {
   override render() {
     if (!this.state.failed) return this.props.children;
 
+    const stored = typeof window === "undefined" ? "en" : window.localStorage.getItem("ma-public-language-v1");
+    const language: PublicLanguage = stored === "id" || stored === "fr" || stored === "zh-CN" ? stored : "en";
+    const t = (text: string) => translatePublicText(language, text);
     return (
       <main className="min-h-screen bg-background text-foreground flex flex-col px-6 sm:px-10">
         <header className="w-full max-w-6xl mx-auto border-b border-border py-7 sm:py-9">
@@ -61,15 +65,15 @@ export default class AppRecoveryBoundary extends Component<Props, State> {
           </a>
         </header>
         <div className="w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center py-20 sm:py-28">
-          <p className="font-body text-xs uppercase text-primary mb-8">Maison Affluency · A momentary pause</p>
+          <p className="font-body text-xs uppercase text-primary mb-8">{t("Maison Affluency · A momentary pause")}</p>
           <h1 className="font-display text-4xl sm:text-6xl leading-tight max-w-2xl mb-6">
-            A moment of interruption.
+            {t("A moment of interruption.")}
           </h1>
           <p className="font-body text-base sm:text-lg text-muted-foreground leading-relaxed max-w-lg mb-10">
-            Our collection is taking longer than expected to respond. Please try again in a moment.
+            {t("Our collection is taking longer than expected to respond. Please try again in a moment.")}
           </p>
           <Button onClick={() => window.location.reload()} size="lg" className="self-start uppercase text-xs font-body px-8">
-            <RefreshCw aria-hidden="true" /> Retry
+            <RefreshCw aria-hidden="true" /> {t("Retry")}
           </Button>
         </div>
         <footer className="w-full max-w-6xl mx-auto border-t border-border py-7 font-body text-xs text-muted-foreground">

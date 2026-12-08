@@ -1,3 +1,4 @@
+import { useFrenchCopy } from "@/components/FrenchText";
 import React, { useEffect, useMemo, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation, useSearchParams, Navigate } from "@/lib/router-compat";
@@ -45,6 +46,7 @@ const buildMandarinGreeting = (name?: string | null) => {
  * touching the form component.
  */
 const ConciergePage: React.FC = () => {
+  const t = useFrenchCopy();
   const location = useLocation();
   const [params] = useSearchParams();
 
@@ -87,8 +89,8 @@ const ConciergePage: React.FC = () => {
 
   useEffect(() => {
     if (!authLoading && !user && !portalSession && !wasAuthorizedRef.current) {
-      toast.error("Access restricted", {
-        description: "The Concierge is available to Maison Affluency members only.",
+      toast.error(t("Access restricted"), {
+        description: t("The Concierge is available to Maison Affluency members only."),
       });
     }
   }, [authLoading, user, portalSession]);

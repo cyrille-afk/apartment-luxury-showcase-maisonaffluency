@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { useFrenchCopy } from "@/components/FrenchText";
 import { createPortal } from "react-dom";
 import { Link } from "@/lib/router-compat";
@@ -462,10 +463,10 @@ export default function OrderIntakeSheet({
                <Check className="h-5 w-5" strokeWidth={1.4} />
              </div>
              <p className="mt-7 font-body text-[11px] font-medium uppercase tracking-[0.22em] text-foreground">
-               Specifications Recorded
+               <FrenchText text={"Specifications Recorded"} />
              </p>
              <p className="mx-auto mt-6 max-w-sm font-body text-sm leading-7 text-muted-foreground">
-                Our Concierge desk has successfully registered your configuration and material parameters for the Aragon Coffee Table, 1928. A formal project proposal and logistics brief are being compiled by our Paris atelier and will be transmitted directly to your priority studio inbox.
+                <FrenchText text={"Our Concierge desk has successfully registered your configuration and material parameters for the Aragon Coffee Table, 1928. A formal project proposal and logistics brief are being compiled by our Paris atelier and will be transmitted directly to your priority studio inbox."} />
              </p>
              <Button
                type="button"
@@ -581,7 +582,7 @@ export default function OrderIntakeSheet({
                   </div>
                   {usingFallbackImage && (
                     <p className="mt-1.5 font-body text-[10px] italic tracking-wide text-muted-foreground/70">
-                      Custom finish selection shown.
+                      <FrenchText text={"Custom finish selection shown."} />
                     </p>
                   )}
                 </div>
@@ -599,7 +600,7 @@ export default function OrderIntakeSheet({
           {step === 0 && (
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
               <p className="mb-4 font-display text-xl leading-snug text-foreground short:mb-3">
-                Are you an Interior Designer / Architect, or a Private Client?
+                <FrenchText text={"Are you an Interior Designer / Architect, or a Private Client?"} />
               </p>
               <div className="flex flex-col gap-3 md:grid md:grid-cols-2 short:gap-2">
                 {([
@@ -629,7 +630,7 @@ export default function OrderIntakeSheet({
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
               <p className="mb-4 font-display text-xl leading-snug text-foreground">Your project context</p>
               <label className={labelCls} htmlFor="intake-city">
-                Project Location (City)
+                <FrenchText text={"Project Location (City)"} />
               </label>
               <input
                 id="intake-city"
@@ -640,7 +641,7 @@ export default function OrderIntakeSheet({
                 className={inputCls}
               />
               <label className={cn(labelCls, "mt-5")} htmlFor="intake-notes">
-                Requested Material Finish / Customization notes
+                <FrenchText text={"Requested Material Finish / Customization notes"} />
               </label>
               {finishOptions && finishOptions.length > 0 ? (
                 <div className="mb-3">
@@ -705,7 +706,7 @@ export default function OrderIntakeSheet({
               <p className="mb-4 font-display text-xl leading-snug text-foreground">Where shall we reply?</p>
 
               <label className={cn(labelCls, "mb-3")} htmlFor="intake-buying-for-company">
-                I am an interior designer, architect, or buying on behalf of a company.
+                <FrenchText text={"I am an interior designer, architect, or buying on behalf of a company."} />
               </label>
               <button
                 id="intake-buying-for-company"
@@ -753,7 +754,7 @@ export default function OrderIntakeSheet({
               {buyerType === "business" && (
                 <>
                   <label className={cn(labelCls, "mt-5")} htmlFor="intake-company">
-                    Company / Studio Name
+                    <FrenchText text={"Company / Studio Name"} />
                   </label>
                   <input
                     id="intake-company"
@@ -767,7 +768,7 @@ export default function OrderIntakeSheet({
                 </>
               )}
               <label className={cn(labelCls, "mt-5")} htmlFor="intake-phone">
-                Phone Number (optional)
+                <FrenchText text={"Phone Number (optional)"} />
               </label>
               <PhoneDialField value={phone} onChange={setPhone} />
               {isQuote && (

@@ -1,3 +1,4 @@
+import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
 import { useProductDesignNotes } from "@/hooks/useProductDesignNotes";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { CldPicture } from "@/components/ui/CldPicture";
@@ -1353,6 +1354,19 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
   const tradeResult = useTradeProductBySlug(presentation ? tradeProductId : undefined, presentation ? designerSlug : undefined, presentation ? productSlug : undefined);
   const data = (presentation ? tradeResult.data : publicResult.data) as { product: ProductRow; designer: { id: string; name: string; slug: string; biography: string; founder?: string | null }; relatedPicks: ProductRow[] } | null | undefined;
   const isLoading = presentation ? tradeResult.isLoading : publicResult.isLoading;
+  const makerSource = useQuery({
+    queryKey: ["public-product-maker-editorial", data?.designer.id],
+    enabled: Boolean(data?.designer.id) && language === "id",
+    queryFn: async () => {
+      const { data: maker, error } = await supabase.from("designers")
+        .select("id, slug, name, display_name, founder, specialty, biography, philosophy, notable_works")
+        .eq("id", data!.designer.id).maybeSingle();
+      if (error) throw error;
+      return maker;
+    },
+    staleTime: 300_000,
+  });
+  const translatedMaker = useDesignerContentTranslation(makerSource.data ?? data?.designer);
 
   /**
    * One product = one indexable URL.
@@ -1900,7 +1914,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
 
   // Build brand summary from biography: strip media URLs (lines starting with http) and pipe-delimited captions.
   const brandSummary = (() => {
-    const bio = sanitizeBiographyCitations((designer as any).biography as string | undefined);
+    const bio = sanitizeBiographyCitations(translatedMaker.content.biography);
     if (!bio) return "";
     const cleaned = bio
       .split(/\n+/)

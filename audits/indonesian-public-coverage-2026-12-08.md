@@ -1,0 +1,20 @@
+# Indonesian public-page coverage
+
+## Content
+- Supplementary dictionary (5,714 entries) covers English public/navigation/shared strings beyond the five reviewed uploads. Reviewed uploaded entries take precedence.
+- Explicit Indonesian Gallery introduction and both founder profiles retain published names and the monograph title.
+- Terms and Privacy/Cookie policy have separate Indonesian bodies; original English bodies unchanged.
+- Published public designer profiles: 126 Indonesian rows; journal articles: 5.
+- Approved Indonesian product projections: 1,461 rows, 1,249 with descriptions and others with metadata only. All populated English descriptions in both catalogue sources now have an approved projection. 123 materials descriptions covered.
+- English description comparison after import: zero changed source descriptions in both tables. Numeric-token comparison over all approved Indonesian descriptions: zero differences. Names, prices and catalogue identities are not rewritten.
+- Per-product, designer and article rendering continues to require matching source hashes; missing/stale translations fall back to English.
+
+## Verification
+- 43 focused language/product/biography/article tests pass.
+- Browser exercised Gallery introduction/founders, directory, category and product controls, including English switching and 390px mobile layout; screenshots inspected.
+- Desktop/mobile broad public-template audit compares English and Indonesian text and checks horizontal overflow. Exceptions are names, physical-unit labels, named exhibition titles, protected/invitation pages and transient service failures. Audit does not claim every catalogue item or every submitted form state was exercised.
+- Admin remains English-only. No orders, emails, payment transactions or visitor submissions were created.
+
+## Limits
+- Private links and signed-in customer saves need valid access/session to exercise their underlying data.
+- Published site requires publishing this revision.

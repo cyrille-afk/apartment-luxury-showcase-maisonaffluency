@@ -1192,7 +1192,7 @@ function LetterGroup({
           className="flex items-center justify-center text-muted-foreground/30"
           style={{ minHeight: `${placeholderHeight}px` }}
         >
-          <span className="font-body text-xs tracking-widest uppercase">{totalDesignerCount} designer{totalDesignerCount !== 1 ? "s" : ""}</span>
+          <span className="font-body text-xs tracking-widest uppercase">{totalDesignerCount} <FrenchText text={totalDesignerCount === 1 ? "designer" : "designers"} /></span>
         </div>
       )}
 

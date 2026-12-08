@@ -77,3 +77,8 @@ describe("Indonesian public coverage beyond the uploaded batches", () => {
     expect(translatePublicText("en", "Place Order")).toBe("Place Order");
   });
 });
+
+  it("preserves amounts in generated edition and price labels", () => {
+    expect(translatePublicText("id", "Limited Edition of 8 Pieces")).toMatch(/8/);
+    expect(translatePublicText("en", "Limited Edition of 8 Pieces")).toBe("Limited Edition of 8 Pieces");
+  });

@@ -9,7 +9,7 @@ const IndonesianPrivacyContent = () => (
                   Di Maison Affluency, kami berkomitmen untuk mengelola data pribadi dan korporat Anda dengan transparansi penuh. Kebijakan ini menguraikan bagaimana kami mengumpulkan, memproses, dan melindungi informasi Anda di seluruh situs web publik kami, aplikasi mandiri PWA premium kami, dan ruang kerja bisnis khusus <code className="px-1.5 py-0.5 bg-muted rounded text-xs">/trade/*</code> kami.
                 </p>
                 <p>
-                  Sebagai entitas yang berkantor pusat di Singapura yang melayani klien global, kami beroperasi berdasarkan <strong className="text-foreground">model Nol-Persetujuan-Awal (Zero-Pre-Consent)</strong> yang ketat. Kecuali untuk statistik kunjungan dasar bebas-cookie yang dijelaskan di bawah ini, tidak ada piksel pelacakan non-esensial, analitik, atau skrip perilaku pihak ketiga yang akan dijalankan di dalam peramban atau perangkat Anda sampai Anda memberikan persetujuan eksplisit dan afirmatif melalui pusat pengelolaan preferensi kami.
+                  Sebagai entitas yang berkantor pusat di Singapura yang melayani klien global, kami beroperasi berdasarkan <strong className="text-foreground">model Tanpa Persetujuan di Muka</strong> yang ketat. Kecuali untuk statistik kunjungan dasar bebas-cookie yang dijelaskan di bawah ini, tidak ada piksel pelacakan non-esensial, analitik, atau skrip perilaku pihak ketiga yang akan dijalankan di dalam peramban atau perangkat Anda sampai Anda memberikan persetujuan eksplisit dan afirmatif melalui pusat pengelolaan preferensi kami.
                 </p>
               </section>
 

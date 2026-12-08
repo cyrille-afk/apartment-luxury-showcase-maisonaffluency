@@ -5,14 +5,14 @@ const IndonesianTermsContent = () => (
               <section>
                 <h2 className="font-display text-lg text-foreground mb-3">1. Penerimaan Ketentuan</h2>
                 <p>
-                  Dengan mengakses atau menggunakan situs web Maison Affluency (maisonaffluency.com) dan portal perdagangan (trade portal), Anda setuju untuk terikat oleh Syarat Layanan ini. Apabila Anda tidak menyetujui, mohon untuk tidak menggunakan layanan kami.
+                  Dengan mengakses atau menggunakan situs web Maison Affluency (maisonaffluency.com) dan portal perdagangan, Anda setuju untuk terikat oleh Syarat Layanan ini. Apabila Anda tidak menyetujui, mohon untuk tidak menggunakan layanan kami.
                 </p>
               </section>
 
               <section>
                 <h2 className="font-display text-lg text-foreground mb-3">2. Deskripsi Layanan</h2>
                 <p>
-                  Maison Affluency menyediakan etalase pilihan desain interior dan perabotan mewah, bersama dengan portal perdagangan bagi para profesional desain yang memenuhi syarat. Portal perdagangan menawarkan akses ke katalog produk, harga khusus perdagangan (trade pricing), alat penawaran harga, dan sumber daya desain.
+                  Maison Affluency menyediakan etalase pilihan desain interior dan perabotan mewah, bersama dengan portal perdagangan bagi para profesional desain yang memenuhi syarat. Portal perdagangan menawarkan akses ke katalog produk, harga khusus perdagangan, alat penawaran harga, dan sumber daya desain.
                 </p>
               </section>
 

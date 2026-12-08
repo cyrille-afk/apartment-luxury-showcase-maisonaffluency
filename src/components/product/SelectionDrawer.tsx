@@ -1,3 +1,4 @@
+import { useFrenchCopy, FrenchText } from "@/components/FrenchText";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -124,6 +125,7 @@ export default function SelectionDrawer({
   const [conciergePhone, setConciergePhone] = useState("");
   const [conciergeMessage, setConciergeMessage] = useState("");
   const [conciergeError, setConciergeError] = useState<string | null>(null);
+  const t = useFrenchCopy();
   const [conciergeSending, setConciergeSending] = useState(false);
   const [conciergeSent, setConciergeSent] = useState(false);
   const multiLine = Array.isArray(lines) && lines.length > 0;
@@ -243,7 +245,7 @@ export default function SelectionDrawer({
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-border/60 px-6">
           <div className="min-w-0">
             <h2 className="font-body text-[10px] font-medium uppercase tracking-widest text-foreground">
-              {professionalWorkspace ? "Quote & Order Workspace" : "Your Cart Selection"}
+              {t(professionalWorkspace ? "Quote & Order Workspace" : "Your Cart Selection")}
             </h2>
             {professionalWorkspace && <PresentationModeToggle />}
           </div>
@@ -339,7 +341,7 @@ export default function SelectionDrawer({
                           onClick={() => onRemoveLine(l.key)}
                           className="font-body text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
                         >
-                          Remove
+                          <FrenchText text={"Remove"} />
                         </button>
                       )}
                     </div>
@@ -349,7 +351,7 @@ export default function SelectionDrawer({
               {subtotalLabel && (
                 <div className="py-5">
                   <span className="font-body text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                    Subtotal
+                    <FrenchText text={"Subtotal"} />
                   </span>
                   {professionalWorkspace ? <DrawerPricing retailLabel={subtotalLabel} netLabel={netSubtotalLabel} /> : <span className="font-body text-sm font-medium text-foreground">
                     {subtotalLabel}
@@ -414,7 +416,7 @@ export default function SelectionDrawer({
           {/* 3 · Quantity control row */}
           <div className="mt-7 flex items-center justify-between">
             <span className="font-body text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-              Quantity
+              <FrenchText text={"Quantity"} />
             </span>
             <div className="flex h-10 w-32 items-center justify-between border border-border/60">
               <button
@@ -449,7 +451,7 @@ export default function SelectionDrawer({
           {!quoteOnly && (
             <>
               <p className="font-body text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                Payment Method
+                <FrenchText text={"Payment Method"} />
               </p>
               {/* Section labels share one style token with QUANTITY + YOUR SELECTION. */}
               <div className="mt-3 flex flex-col gap-2" role="radiogroup" aria-label="Payment method">
@@ -478,8 +480,7 @@ export default function SelectionDrawer({
                 <div className="flex gap-3">
                   <Truck className="mt-0.5 h-4 w-4 flex-none text-foreground/70" strokeWidth={1.5} />
                   <p className="font-body text-[11px] leading-relaxed text-muted-foreground">
-                    Premium white-glove delivery &amp; professional installation will be calculated and
-                    quoted by your advisor post-purchase.
+                    <FrenchText text="Premium white-glove delivery & professional installation will be calculated and quoted by your advisor post-purchase." />
                   </p>
                 </div>
                 <div className="mt-3 flex gap-3">
@@ -491,7 +492,7 @@ export default function SelectionDrawer({
                       onClick={() => setConciergeOpen(true)}
                       className="text-foreground underline underline-offset-4 decoration-border transition-colors hover:decoration-foreground"
                     >
-                      Text our private concierge instantly
+                      <FrenchText text={"Text our private concierge instantly"} />
                     </button>
                     .
                   </p>
@@ -501,17 +502,17 @@ export default function SelectionDrawer({
               <div className="flex gap-3">
                 <MessageSquare className="mt-0.5 h-4 w-4 flex-none text-foreground/70" strokeWidth={1.5} />
                 <p className="font-body text-[11px] leading-relaxed text-muted-foreground">
-                  Message sent — our private concierge will text you back shortly on the number provided.
+                  <FrenchText text={"Message sent — our private concierge will text you back shortly on the number provided."} />
                 </p>
               </div>
             ) : (
               <div>
                 <p className="font-body text-[10px] font-medium uppercase tracking-widest text-foreground">
-                  Text our private concierge
+                  <FrenchText text={"Text our private concierge"} />
                 </p>
                 <label className="mt-3 block">
                   <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Mobile / WhatsApp Number
+                    <FrenchText text={"Mobile / WhatsApp Number"} />
                   </span>
                   <input
                     type="tel"
@@ -526,7 +527,7 @@ export default function SelectionDrawer({
                 </label>
                 <label className="mt-3 block">
                   <span className="font-body text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Your Message
+                    <FrenchText text={"Your Message"} />
                   </span>
                   <textarea
                     rows={2}
@@ -558,7 +559,7 @@ export default function SelectionDrawer({
                     }}
                     className="font-body text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    Cancel
+                    <FrenchText text={"Cancel"} />
                   </button>
                 </div>
               </div>
@@ -579,7 +580,7 @@ export default function SelectionDrawer({
               : quoteOnly
                 ? "[ Request Final Quotation ]"
                 : method === "online"
-                  ? "[ Proceed to Secure Checkout ]"
+                  ? t("[ Proceed to Secure Checkout ]")
                   : "[ Proceed to Wire Instructions ]"}
           </button>
           {onViewCart && (
@@ -588,7 +589,7 @@ export default function SelectionDrawer({
               onClick={onViewCart}
               className="mt-3 inline-flex h-11 w-full items-center justify-center border border-border/70 font-body text-[11px] uppercase tracking-widest text-foreground transition-colors hover:border-foreground"
             >
-              View Full Cart
+              <FrenchText text={"View Full Cart"} />
             </button>
           )}
           <button
@@ -596,7 +597,7 @@ export default function SelectionDrawer({
             onClick={onClose}
             className="mt-3 w-full text-center font-body text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
           >
-            Continue Browsing
+            <FrenchText text={"Continue Browsing"} />
           </button>
 
         </footer>
@@ -652,7 +653,7 @@ function PaymentOption({
           {label}
         </span>
         <span className="mt-0.5 block font-body text-[10px] leading-relaxed text-muted-foreground">
-          {subtext}
+          <FrenchText text={subtext} />
         </span>
       </span>
       <span className={cn("flex-none", active ? "text-foreground" : "text-muted-foreground/60")}>

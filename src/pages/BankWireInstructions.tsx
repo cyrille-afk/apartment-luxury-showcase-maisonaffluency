@@ -29,7 +29,7 @@ function CopyableRow({ label, value }: CopyableRowProps) {
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
         <div className="text-[10px] uppercase tracking-[0.22em] text-zinc-400 font-medium">
-          {label}
+          <FrenchText text={label} />
         </div>
         <div className="mt-1 break-all font-body text-sm text-zinc-900">
           {value}
@@ -38,13 +38,13 @@ function CopyableRow({ label, value }: CopyableRowProps) {
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={`Copy ${label}`}
+        aria-label={`Copy $<FrenchText text={label} />`}
         className="mt-4 flex-none text-[10px] uppercase tracking-widest text-zinc-400 hover:text-black font-semibold transition-colors underline underline-offset-4"
       >
         {copied ? (
           <span className="inline-flex items-center gap-1 text-emerald-700">
             <Check className="h-3 w-3" />
-            Copied
+            <FrenchText text={"Copied"} />
           </span>
         ) : (
           "Copy"
@@ -186,12 +186,12 @@ export default function BankWireInstructions() {
         <div className="text-center">
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-sm border border-emerald-100 bg-emerald-50/60 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-emerald-800">
             <Check className="h-3 w-3" />
-            Order Commission Reserved
+            <FrenchText text={"Order Commission Reserved"} />
           </span>
         </div>
 
         <h1 className="text-center font-display text-[1.6rem] font-normal tracking-[-0.01em] md:text-[2rem]">
-          Bank Wire Settlement Instructions
+          <FrenchText text={"Bank Wire Settlement Instructions"} />
         </h1>
 
         <div className="mt-6 border-b border-zinc-100 pb-4 text-sm">
@@ -208,10 +208,7 @@ export default function BankWireInstructions() {
         </div>
 
         <p className="mt-4 text-xs font-light leading-relaxed text-zinc-500">
-          Your pieces are reserved. Inventory allocations remain securely held for
-          5 business days pending remittance clearance. Please initiate the wire
-          transfer using the exact details below and quote the payment reference
-          so our treasury team can match your deposit instantly.
+          <FrenchText text="Your pieces are reserved. Inventory allocations remain securely held for 5 business days pending remittance clearance. Please initiate the wire transfer using the exact details below and quote the payment reference so our treasury team can match your deposit instantly." />
         </p>
 
         <div className="mt-8 rounded-lg border border-zinc-200/80 bg-white p-5 shadow-xs">
@@ -255,7 +252,7 @@ export default function BankWireInstructions() {
           </div>
           {config.transferNote && (
             <p className="mt-4 border-t border-zinc-100 pt-4 text-[11px] font-light leading-relaxed text-zinc-500">
-              {config.transferNote}
+              <FrenchText text={config.transferNote} />
             </p>
           )}
         </div>
@@ -273,7 +270,7 @@ export default function BankWireInstructions() {
             to="/designers"
             className="inline-block w-full border border-zinc-300 bg-white py-4 px-6 text-center text-xs font-semibold uppercase tracking-widest text-zinc-700 transition-colors hover:border-zinc-400 hover:text-black"
           >
-            Return to Catalog
+            <FrenchText text={"Return to Catalog"} />
           </Link>
         </div>
 
@@ -283,7 +280,7 @@ export default function BankWireInstructions() {
             href="mailto:hello@maisonaffluency.com"
             className="underline underline-offset-4 hover:text-zinc-600"
           >
-            hello@maisonaffluency.com
+            <FrenchText text={"hello@maisonaffluency.com"} />
           </a>
           {" "}or WhatsApp{" "}
           <a

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,7 +50,7 @@ const Unsubscribe = () => {
           <div className="space-y-4">
             <p className="font-body text-sm text-muted-foreground">Click the button below to unsubscribe from Maison Affluency emails.</p>
             <button onClick={handleUnsubscribe} className="px-6 py-3 rounded-full bg-foreground text-background font-body text-xs uppercase tracking-[0.1em] hover:opacity-90 transition-opacity">
-              Confirm Unsubscribe
+              <FrenchText text={"Confirm Unsubscribe"} />
             </button>
           </div>
         )}
@@ -59,7 +60,7 @@ const Unsubscribe = () => {
             className="inline-flex items-center gap-2 font-body text-xs uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Home
+            <FrenchText text={"Back to Home"} />
           </Link>
         </div>
       </div>
