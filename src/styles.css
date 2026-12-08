@@ -647,6 +647,15 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 @media (min-width: 1280px) and (max-width: 1340px) {
   .header-trade-trigger { max-width: 168px; white-space: normal; text-align: left; line-height: 1.2; }
 }
+/* Longer Indonesian labels get a tighter collection row; narrower desktop
+   widths scroll from the first item rather than clipping either edge. */
+@media (min-width: 768px) and (max-width: 1399px) {
+  html[data-public-language="id"] .header-collection-row { gap: 30px; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  html[data-public-language="id"] .header-collection-row { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  html[data-public-language="id"] .header-collection-row > div { flex-shrink: 0; }
+}
 @media (max-width: 767px) {
   .global-overlay-header { --site-header-height: 6.5rem; }
   .global-overlay-header [aria-label="Toggle menu"] { color: var(--header-current-ink); background: transparent; }

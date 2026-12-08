@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { interpolateFrenchTemplate } from "./frenchTemplate";
+import { PUBLIC_TEXT_ID } from "./publicIndonesianTranslations";
+import { resolvePublicLanguage, translatePublicControlText, translatePublicDimensionText, translatePublicText } from "./publicLanguage";
+import { localizedPublicHref } from "./publicLocalizedRoutes";
+import { publicLanguageMetadata } from "./publicSeoLanguage";
+
+describe("Indonesian navigation preference", () => {
+  it("restores Indonesian on English URLs while explicit Chinese URLs remain authoritative", () => {
+    expect(resolvePublicLanguage("en", "id")).toBe("id");
+    expect(resolvePublicLanguage(null, "id")).toBe("id");
+    expect(resolvePublicLanguage("zh-CN", "id")).toBe("zh-CN");
+  });
+
+  it("uses the uploaded primary-navigation and category translations", () => {
+    expect(translatePublicText("id", "Designers")).toBe("Desainer");
+    expect(translatePublicText("id", "Our Gallery")).toBe("Galeri Kami");
+    expect(translatePublicText("id", "Trade Program")).toBe("Program Profesional");
+    expect(translatePublicText("id", "Are you a designer or architect?")).toBe("Apakah Anda seorang desainer atau arsitek?");
+    expect(translatePublicText("id", "All Categories")).toBe("Semua Kategori");
+  });
+
+  it("imports exactly the 269 changed navigation entries", () => {
+    expect(Object.keys(PUBLIC_TEXT_ID)).toHaveLength(269);
+  });
+
+  it("preserves source whitespace and opaque dynamic values", () => {
+    expect(translatePublicText("id", " Accept")).toBe(" Terima");
+    expect(interpolateFrenchTemplate(translatePublicText("id", "All __MA_VALUE_0__"), ["Desainer"])).toBe("Semua Desainer");
+  });
+
+  it("leaves untranslated copy, plural-review templates and identities in English", () => {
+    expect(translatePublicText("id", "Discover our latest journal stories")).toBe("Discover our latest journal stories");
+    expect(translatePublicText("id", "__MA_VALUE_0__ pending quote request__MA_VALUE_1__")).toBe("__MA_VALUE_0__ pending quote request__MA_VALUE_1__");
+    expect(translatePublicText("id", "Akar Dining Chair")).toBe("Akar Dining Chair");
+    expect(translatePublicText("id", "Pierre Augustin Rose")).toBe("Pierre Augustin Rose");
+  });
+
+  it("does not apply Chinese-only control or measurement formatting", () => {
+    expect(translatePublicControlText("id", "Select Your Oak Finish")).toBe("Select Your Oak Finish");
+    expect(translatePublicDimensionText("id", "W 172 x D 48 x H 81 cm")).toBe("W 172 x D 48 x H 81 cm");
+    expect(translatePublicDimensionText("id", "4 Doors")).toBe("4 Doors");
+  });
+
+  it("uses Indonesian metadata and English URLs without creating dedicated ID routes", () => {
+    expect(publicLanguageMetadata("id")).toEqual({ language: "id", locale: "id_ID" });
+    expect(localizedPublicHref("/zh/products-category/seating?sort=new#catalogue", "id")).toBe("/products-category/seating?sort=new#catalogue");
+    expect(localizedPublicHref("/trade/projects", "id")).toBe("/trade/projects");
+  });
+});

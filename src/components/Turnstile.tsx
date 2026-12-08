@@ -41,7 +41,7 @@ interface TurnstileProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   theme?: "light" | "dark" | "auto";
-  language?: "en" | "zh-CN" | "fr";
+  language?: "en" | "zh-CN" | "fr" | "id";
   className?: string;
 }
 

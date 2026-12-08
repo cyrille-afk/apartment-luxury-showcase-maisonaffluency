@@ -1339,7 +1339,7 @@ const Navigation = (_props: NavigationProps) => {
                             }}
                             className="block w-full text-left text-[13px] tracking-[0.1em] font-body text-foreground hover:text-primary transition-colors py-2 pl-4 font-semibold"
                           >
-                            {language === "zh-CN" ? `全部${t(cat)}` : language === "fr" ? `${t("All")} — ${t(cat)}` : `All ${cat}`}
+                            {language === "zh-CN" ? `全部${t(cat)}` : language === "fr" ? `${t("All")} — ${t(cat)}` : language === "id" ? `${t("All")} ${t(cat)}` : `All ${cat}`}
                           </button>
                           {SUBCATEGORY_MAP[cat].map(sub => (
                             <button

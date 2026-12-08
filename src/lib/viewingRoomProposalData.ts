@@ -1,3 +1,4 @@
+import type { PublicLanguage } from "./publicLanguage";
 import type { ViewingRoomChoice } from "./viewingRoom";
 import { viewingRoomViewerMaterials } from "./viewingRoom";
 
@@ -12,7 +13,8 @@ export type ViewingRoomProposalContext = {
   projectNotes?: string | null;
   axonometricRenderUrl?: string | null;
   walkthroughUrl?: string | null;
-  language?: "en" | "fr" | "zh-CN";
+  /** Indonesian is a partial display language, so proposal output falls back to English. */
+  language?: PublicLanguage;
 };
 
 export function safeProposalUrl(url?: string | null): string | null {

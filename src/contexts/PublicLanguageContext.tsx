@@ -17,7 +17,7 @@ export { usePublicLanguage } from "./PublicLanguageValue";
 function readStoredLanguage(): PublicLanguage | null {
   try {
     const stored = window.localStorage.getItem(PUBLIC_LANGUAGE_STORAGE_KEY);
-    return stored === "zh-CN" || stored === "en" || stored === "fr" ? stored : null;
+    return stored === "zh-CN" || stored === "en" || stored === "fr" || stored === "id" ? stored : null;
   } catch {
     return null;
   }
@@ -44,11 +44,15 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     };
   }, [routeLanguage]);
 
+  // Admin screens and their document metadata are English-only for staff,
+  // whatever language the visitor saved.
+  const effectiveLanguage = isAdminPath(location.pathname) ? "en" : routeLanguage === "zh-CN" ? "zh-CN" : language;
+
   useEffect(() => {
-    document.documentElement.dataset.publicLanguage = language;
-    document.documentElement.lang = language;
+    document.documentElement.dataset.publicLanguage = effectiveLanguage;
+    document.documentElement.lang = effectiveLanguage;
     return () => { delete document.documentElement.dataset.publicLanguage; };
-  }, [language]);
+  }, [effectiveLanguage]);
 
   const setLanguage = useCallback((next: PublicLanguage) => {
     setLanguageState(next);
@@ -63,8 +67,6 @@ export function PublicLanguageProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, []);
 
-  // Admin screens are English-only for staff, whatever language the visitor saved.
-  const effectiveLanguage = isAdminPath(location.pathname) ? "en" : routeLanguage === "zh-CN" ? "zh-CN" : language;
   const value = useMemo<PublicLanguageContextValue>(() => ({
     language: effectiveLanguage,
     homePath: effectiveLanguage === "zh-CN" ? "/zh" : "/",

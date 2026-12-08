@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PublicLanguageSwitcher from "./PublicLanguageSwitcher";
 
 const mocks = vi.hoisted(() => ({
-  language: "en" as "en" | "zh-CN" | "fr",
+  language: "en" as "en" | "zh-CN" | "fr" | "id",
   setLanguage: vi.fn(),
   navigate: vi.fn(),
   pathname: "/",
@@ -71,5 +71,29 @@ describe("PublicLanguageSwitcher", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Passer en français" }));
     expect(mocks.setLanguage).toHaveBeenCalledWith("fr");
     expect(mocks.navigate).toHaveBeenCalledWith("/products-category/seating", { state: { preserveScroll: true }, publicLanguage: "fr" });
+  });
+
+  it("offers Indonesian and returns a Chinese URL to its English address", async () => {
+    mocks.language = "zh-CN";
+    mocks.pathname = "/zh/products-category/seating";
+    render(<PublicLanguageSwitcher />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Choose language. Current language Simplified Chinese" }), { key: "ArrowDown" });
+    const indonesian = await screen.findByRole("menuitem", { name: "Ganti ke Bahasa Indonesia" });
+    expect(indonesian).toHaveTextContent("🇮🇩");
+    expect(indonesian).toHaveTextContent("ID");
+    expect(indonesian).toHaveTextContent("Bahasa Indonesia");
+    fireEvent.click(indonesian);
+    expect(mocks.setLanguage).toHaveBeenCalledWith("id");
+    expect(mocks.navigate).toHaveBeenCalledWith("/products-category/seating", { state: { preserveScroll: true }, publicLanguage: "id" });
+  });
+
+  it("displays the Indonesian flag, ID and compact Bahasa label when active", () => {
+    mocks.language = "id";
+    render(<PublicLanguageSwitcher />);
+    const trigger = screen.getByRole("button", { name: "Choose language. Current language Indonesian" });
+    expect(trigger).toHaveTextContent("🇮🇩");
+    expect(trigger).toHaveTextContent("ID");
+    expect(trigger).toHaveTextContent("Bahasa");
+    expect(trigger).not.toHaveTextContent("SG");
   });
 });

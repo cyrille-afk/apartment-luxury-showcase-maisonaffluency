@@ -1,5 +1,6 @@
 import { PUBLIC_TRADE_ZH } from "./publicTradeTranslations";
 import { PUBLIC_TEXT_FR } from "./publicFrenchTranslations";
+import { PUBLIC_TEXT_ID } from "./publicIndonesianTranslations";
 import { CHINESE_REMAINING_TEXT } from "./chineseRemainingTranslations";
 import { CHINESE_TRADE_TEXT } from "./chineseTradeTranslations";
 import { CHINESE_ADMIN_TEXT } from "./chineseAdminTranslations";
@@ -7,14 +8,14 @@ import { CHINESE_VIEWING_ROOM_TEXT } from "./chineseViewingRoomTranslations";
 import { CHINESE_SCREEN_TEXT } from "./chineseScreenTranslations";
 import { hasChineseRoute } from "./publicLocalizedRoutes";
 
-export type PublicLanguage = "en" | "zh-CN" | "fr";
+export type PublicLanguage = "en" | "zh-CN" | "fr" | "id";
 
 export const PUBLIC_LANGUAGE_STORAGE_KEY = "ma-public-language-v1";
 
-/** Chinese URLs are explicit; French is a saved display preference on English URLs. */
+/** Chinese URLs are explicit; French and Indonesian are saved display preferences on English URLs. */
 export function resolvePublicLanguage(route: PublicLanguage | null, stored: string | null): PublicLanguage {
   if (route === "zh-CN") return "zh-CN";
-  if (stored === "fr") return "fr";
+  if (stored === "fr" || stored === "id") return stored;
   if (route === "en") return "en";
   return stored === "zh-CN" ? "zh-CN" : "en";
 }
@@ -659,6 +660,11 @@ const ZH_TEXT: Record<string, string> = {
 };
 
 export function translatePublicText(language: PublicLanguage, text: string): string {
+  if (language === "id") {
+    if (PUBLIC_TEXT_ID[text]) return PUBLIC_TEXT_ID[text];
+    const trimmed = text.trim();
+    return PUBLIC_TEXT_ID[trimmed] ? text.replace(trimmed, PUBLIC_TEXT_ID[trimmed]) : text;
+  }
   if (language === "fr") {
     if (PUBLIC_TEXT_FR[text]) return PUBLIC_TEXT_FR[text];
     const trimmed = text.trim();
@@ -701,7 +707,7 @@ export function translatePublicProductDescriptor(language: PublicLanguage, text:
 
 /** Localise dimension prose, axes, units and count qualifiers without changing measurements. */
 export function translatePublicDimensionText(language: PublicLanguage, text: string): string {
-  if (language === "en") return text;
+  if (language === "en" || language === "id") return text;
   const exact = translatePublicText(language, text);
   if (exact !== text) return exact;
   if (language === "fr") {
@@ -755,7 +761,7 @@ export function translatePublicDimensionText(language: PublicLanguage, text: str
 /** Translate generated control labels while leaving their underlying values intact. */
 export function translatePublicControlText(language: PublicLanguage, text: string): string {
   const exact = translatePublicText(language, text);
-  if (exact !== text || language === "en") return exact;
+  if (exact !== text || language === "en" || language === "id") return exact;
   if (language === "fr") {
     const finishName = text.match(/^(.+?) Finish$/i);
     if (finishName?.[1] && !/^Select\s/i.test(text)) return `Finition : ${translatePublicText(language, finishName[1])}`;

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Indonesian navigation
+- [x] Validated 269 changed navigation entries against the original English export; placeholders, numbers and HTML are intact, while 29 unchanged entries (including four plural-review values) remain English.
+- [x] Added ID alongside EN, CN and FR as a saved preference on existing English URLs; explicit Chinese routes remain authoritative and Admin/document metadata stay English.
+- [x] Focused language/proposal regressions and desktop/mobile browser checks cover selection, persistence, CN↔ID routing, translated navigation, approved English fallback, header spacing and visible-control clipping.
+
 ## Translation model switch and quality sample
 - [x] Apply the user-approved 已申请方案 and 件单品 Chinese terminology; two fresh calls generated all 20 outputs. Chinese #5 matches exactly and #7 preserves both placeholders with 件单品; 21 translation/protection regressions pass. Results: audits/translation-model-spot-check-v3-2026-12-08.md. No bulk translation or publication.
 - [x] Switch all five one-off translation generators to Gemini 3.8 Flash, retaining source/name/value safeguards and actual-model usage logging.

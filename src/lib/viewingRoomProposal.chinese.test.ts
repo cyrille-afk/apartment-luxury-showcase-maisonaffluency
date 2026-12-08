@@ -41,11 +41,13 @@ describe("Chinese private viewing-room proposal PDF", () => {
     expect(snapshot).toEqual(original);
   });
 
-  it("keeps default and explicit English output identical and does not load the Chinese font", async () => {
+  it("keeps default, explicit English and partial Indonesian output identical without loading the Chinese font", async () => {
     const snapshot = { package: "Bespoke", currency: "USD", total: 8400.50, items: [piece] };
     const defaultHtml = await viewingRoomProposalHtml(snapshot, "Canaletto Penthouse", "Developer");
     const englishHtml = await viewingRoomProposalHtml(snapshot, "Canaletto Penthouse", "Developer", { language: "en" });
+    const indonesianHtml = await viewingRoomProposalHtml(snapshot, "Canaletto Penthouse", "Developer", { language: "id" });
     expect(englishHtml).toBe(defaultHtml);
+    expect(indonesianHtml).toBe(defaultHtml);
     expect(defaultHtml).toContain("PRIVATE CLIENT PRESENTATION");
     expect(defaultHtml).toContain("12–16 weeks");
     expect(defaultHtml).not.toContain("ProposalChinese");
