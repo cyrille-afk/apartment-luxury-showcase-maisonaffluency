@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -41,27 +41,35 @@ const DataRightsRequest = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const verificationStarted = useRef(false);
+  const confirmationCopy = useRef(copy);
+
+  useEffect(() => {
+    confirmationCopy.current = copy;
+  });
 
   // Confirmation link from the verification email: /privacy?dsar=…&token=…
   useEffect(() => {
     const id = params.get("dsar");
     const token = params.get("token");
-    if (!id || !token) return;
+    if (!id || !token || verificationStarted.current) return;
+    // Claim synchronously, before hydration or Strict Mode can rerun the effect.
+    verificationStarted.current = true;
     (async () => {
       const { data, error } = await supabase.functions.invoke("data-subject-request", {
         body: { action: "verify", id, token },
       });
       if (error || (data as { error?: string })?.error) {
-        toast.error(copy("That confirmation link is no longer valid.", "Ce lien de confirmation n’est plus valide.", "该确认链接已失效。"));
+        toast.error(confirmationCopy.current("That confirmation link is no longer valid.", "Ce lien de confirmation n’est plus valide.", "该确认链接已失效。"));
       } else {
         setConfirmed(true);
-        toast.success(copy("Request confirmed. We will respond within 30 days.", "Demande confirmée. Nous vous répondrons dans un délai de 30 jours.", "请求已确认。我们将在 30 天内回复。"));
+        toast.success(confirmationCopy.current("Request confirmed. We will respond within 30 days.", "Demande confirmée. Nous vous répondrons dans un délai de 30 jours.", "请求已确认。我们将在 30 天内回复。"));
       }
       params.delete("dsar");
       params.delete("token");
       setParams(params, { replace: true });
     })();
-    // The confirmation token is consumed once; only the display language may change.
+    // Language changes update feedback, never restart verification.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 

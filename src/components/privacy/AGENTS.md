@@ -1,0 +1,1 @@
+- DataRightsRequest claims email-link verification synchronously per mount before awaiting the endpoint, and resolves feedback through the latest language; hydration and Strict Mode effect replay must never duplicate verification.
