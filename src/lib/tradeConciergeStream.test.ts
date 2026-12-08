@@ -187,4 +187,21 @@ describe("tradeConciergeStream — event ordering", () => {
       { kind: "proposal", id: "tc-b" },
     ]);
   });
+
+  it("sends workflow state separately from the visitor conversation", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValue(makeSSEResponse([sseDone()]));
+    const messages = [{ role: "user" as const, content: "I need a quieter salon palette." }];
+    await streamConcierge({
+      messages,
+      workflowStage: "Discover",
+      onDelta: vi.fn(),
+      onDone: vi.fn(),
+      onError: (msg) => { throw new Error(msg); },
+    });
+    const body = JSON.parse(String(vi.mocked(globalThis.fetch).mock.calls[0]?.[1]?.body));
+    expect(body.workflow_stage).toBe("Discover");
+    expect(body.messages).toEqual(messages);
+    expect(JSON.stringify(body.messages)).not.toContain("Discover-stage rule");
+    expect(JSON.stringify(body.messages)).not.toContain("Workflow context");
+  });
 });

@@ -3364,34 +3364,9 @@ export function AIConcierge({
 
 
 
-    // Build the chat message history for the API (text-only items),
-    // prefixed with a lightweight stage-context note so the assistant
-    // always references the user's current workflow stage.
-    const stageContext: ChatMessage = {
-      role: "user",
-      content: `[Workflow context] Current stage: ${stage}. Tailor guidance to this stage and reference it explicitly when helpful. Existing interface actions are already live: tearsheet cards include 3D model/finish controls, Lock/Swap, Generate/Open tearsheet, and PDF export paths. Do NOT offer these as bracketed chat CTAs, future setup tasks, or "make dynamic" work; use the existing card controls/tools only.`,
-    };
-
-    // Discover-stage tolerance: the greeting asks for the project city, but
-    // users frequently answer off-script (naming a piece, a designer, a room,
-    // a style, or a general question) on turn 1. Do NOT loop back demanding
-    // the city, do NOT stall, and do NOT emit a "stopped responding" style
-    // dead-end. Accept whatever the user said, act on it, and — if a
-    // qualifier (city / room / typology) is still missing — fold ONE brief
-    // confirmation into the SAME reply while continuing to build the brief.
-    const discoverToleranceContext: ChatMessage[] =
-      stage === "Discover"
-        ? [{
-            role: "user",
-            content:
-              "[Discover-stage rule] The greeting invited the user to share a project city. If their reply does not answer that (e.g. they name a specific piece, a designer, a room, a style, a question, or anything else), DO NOT re-ask the city as a blocking gate and DO NOT reply with a scripted fallback. Instead: (1) acknowledge what they actually said and act on it — if they named a piece, discuss that piece; if they named a style/room, engage with it; (2) if the city (or another key qualifier like room or typology) is still unknown, weave ONE short, single-sentence confirmation into the same reply — e.g. \"— and, so I can tailor shipping and pricing, which city is the project in?\" — never as a standalone re-prompt; (3) keep moving the brief forward on the next turn even if the user still hasn't answered the qualifier. Never ask the same qualifier twice.\n\n" +
-              "[City acknowledgment script] When the user's reply DOES name a project city (either alone, e.g. \"Singapore\" / \"London\" / \"New York\", or embedded in a sentence, e.g. \"it's for a penthouse in Miami, need it fast\"), your response MUST follow this exact 3-part structure and nothing else:\n" +
-              "  Line 1 — Acknowledge & lock: \"Perfect. I have localized our network's white-glove shipping routes and regional trade multipliers for {CITY}.\" If the user added a nuance (timeline, typology, urgency, budget signal), append ONE short clause referencing it — e.g. \"— prioritizing workshops with the most efficient transit lines to match your timeline.\"\n" +
-              "  Line 2 (blank line, then): \"Your generated quotes and PDF tear sheets will now reflect these precise details.\"\n" +
-              "  Line 3 (blank line, then a single question, choose the most contextual): \"What piece or artisan workshop are we exploring for this project?\" — or, if a mood board is clearly relevant — \"You can drop a mood board image here, or tell me exactly what specifications you are looking for.\"\n" +
-              "Do NOT add extra paragraphs, extra bullets, extra questions, or restate the welcome. Keep it under 60 words. Substitute {CITY} with the exact city the user named, preserving their spelling/casing.",
-          }]
-        : [];
+    // Workflow and discovery instructions are reconstructed privately by the
+    // server from the typed workflowStage field. Keeping them out of the chat
+    // history prevents the model from repeating them as visitor-facing prose.
 
 
 
@@ -3523,8 +3498,6 @@ export function AIConcierge({
     }
 
     const messagesForApi: ChatMessage[] = [
-      stageContext,
-      ...discoverToleranceContext,
       toneContext,
       ...identityContext,
       ...profileContext,
@@ -3689,6 +3662,7 @@ export function AIConcierge({
         projectId,
         surface,
         lang: effectiveLang,
+        workflowStage: stage,
         onboardingGate: turnOnboardingGate,
         onDelta: upsertAssistant,
         onActivity: armStall,

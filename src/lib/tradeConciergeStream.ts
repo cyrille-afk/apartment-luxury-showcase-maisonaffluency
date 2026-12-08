@@ -337,6 +337,7 @@ export async function streamConcierge({
   projectId,
   surface,
   lang,
+  workflowStage,
   onboardingGate,
   onDelta,
   onProposal,
@@ -360,6 +361,8 @@ export async function streamConcierge({
   surface?: "public" | "trade";
   /** UI language code (en/id/th/zh). Forwarded to the edge function so the model's reply language matches the picker. */
   lang?: string | null;
+  /** Typed workflow state; the server owns the private instructions for it. */
+  workflowStage?: "Discover" | "Tearsheet" | "Quote" | "Order" | "Project";
   onboardingGate?: { completed: boolean; facts: { projectProfile: string; zone: string; budget: string }; source: string };
   onDelta: (text: string) => void;
   /** Transport activity, including heartbeat comments; never implies answer progress. */
@@ -449,7 +452,7 @@ export async function streamConcierge({
 
     const body = mode === "resume" && streamId
       ? { resume: { stream_id: streamId, last_seq: lastSeq }, surface: surface ?? "trade" }
-      : { messages: currentMessages, project_id: projectId ?? null, surface: surface ?? "trade", lang: lang ?? null, onboarding_gate: onboardingGate ?? null };
+      : { messages: currentMessages, project_id: projectId ?? null, surface: surface ?? "trade", lang: lang ?? null, workflow_stage: workflowStage ?? null, onboarding_gate: onboardingGate ?? null };
 
     // Track the custom (non-standard) headers we send so the client can name a
     // suspect when a CORS preflight fails silently in the browser. Standard

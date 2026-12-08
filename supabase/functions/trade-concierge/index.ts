@@ -12,6 +12,7 @@ import { runInspectorPass, buildInspectorGroundTruth, buildInspectorLogRecord, l
 import { resolveProjectCity, looksLikeCityAssertion, buildCityLockSystemNote, findLatestCityAssertion } from "../_shared/cityResolver.ts";
 import { extractZones, assistantAskedForZone, buildZoneLockSystemNote } from "../_shared/spatialZones.ts";
 import { installFramePersistence, serveResume } from "./_resume.ts";
+import { FELIX_DISCOVERY_STAGE_DIRECTIVE, guardFelixVisitorSSEChunk, guardFelixVisitorText } from "./_visitorSafety.ts";
 import { deriveHardConstraints, applyHardConstraints, filterRowsByHardConstraints, type HardConstraints } from "../_shared/hardConstraints.ts";
 import { inferDimensionConstraints, filterRowsByDimensionConstraints, type DimensionConstraints } from "../_shared/dimensionConstraints.ts";
 import { buildConstraintCompliance, renderComplianceNote } from "../_shared/constraintCompliance.ts";
@@ -4905,7 +4906,7 @@ serve(async (req) => {
       });
     }
 
-    const { messages, project_id: bodyProjectId, lang: bodyLang, resume: resumeBody, onboarding_gate: bodyOnboardingGate } = await req.json();
+    const { messages, project_id: bodyProjectId, lang: bodyLang, workflow_stage: bodyWorkflowStage, resume: resumeBody, onboarding_gate: bodyOnboardingGate } = await req.json();
     mark("parse_body", { messages: Array.isArray(messages) ? messages.length : 0 });
 
     const isRealGateFact = (value: unknown) => {
@@ -6416,17 +6417,20 @@ serve(async (req) => {
         && /\b(quote|estimate|pricing|price breakdown|draft a quote|put together a quote|add .* to .*quote)\b/i.test(lastUserMsg)));
 
     // ----- Stage-based tool gating -----
-    // The client prefixes the conversation with a `[Workflow context] Current stage: X.`
-    // message. Each stage restricts which concierge tools the model may call, so the
-    // proposal it returns matches the surface the user is actually on. Quote stage in
-    // particular MUST NOT propose a tearsheet — the user is past curation.
+    // Current clients send a typed stage and the server owns its private
+    // guidance. Legacy workflow-context messages remain a read-only fallback
+    // during rollout; they are never needed in new visitor conversations.
+    const typedStage = typeof bodyWorkflowStage === "string" && /^(Discover|Tearsheet|Quote|Order|Project)$/i.test(bodyWorkflowStage)
+      ? bodyWorkflowStage
+      : "";
     const stageMatch = (messages as any[])
       .map((m) => (typeof m?.content === "string" ? m.content : ""))
       .reverse()
       .map((c) => c.match(/\[Workflow context\]\s*Current stage:\s*(Discover|Tearsheet|Quote|Order|Project)/i))
       .find((m) => !!m);
-    const requestedStage = (stageMatch?.[1] || "").toLowerCase() as "" | "discover" | "tearsheet" | "quote" | "order" | "project";
+    const requestedStage = (typedStage || stageMatch?.[1] || "").toLowerCase() as "" | "discover" | "tearsheet" | "quote" | "order" | "project";
     const currentStage = onboardingGateComplete ? requestedStage : "discover";
+    const discoveryStageDirective = currentStage === "discover" ? `\n\n${FELIX_DISCOVERY_STAGE_DIRECTIVE}` : "";
     const STAGE_GATES: Record<string, string[] | null> = {
       tearsheet: ["propose_tearsheet", "add_to_tearsheet"],
       quote: ["draft_quote", "add_to_quote"],
@@ -6591,7 +6595,7 @@ serve(async (req) => {
         model: aiModel(chosenModel),
         temperature: 0,
         messages: [
-          { role: "system", content: languageDirective + gateDirective + systemPrompt + cityLockNote + zoneLockNote },
+          { role: "system", content: languageDirective + gateDirective + systemPrompt + discoveryStageDirective + cityLockNote + zoneLockNote },
           ...(() => {
             // If the current user turn carries image / file parts (mood
             // board, sketch, floor plan, reference photo, PDF), inject a
@@ -6690,7 +6694,14 @@ serve(async (req) => {
         (controller as any).enqueue = (chunk: Uint8Array) => {
           if (streamClosed) return;
           try {
-            rawEnqueue(chunk);
+            // Last-mile deterministic guard for direct follow-up responses and
+            // any future unbuffered path. This runs before resume persistence.
+            const decoded = new TextDecoder().decode(chunk);
+            const safe = guardFelixVisitorSSEChunk(decoded, langCode);
+            if (safe.blocked) {
+              console.warn("[concierge visitor safety] internal instruction output replaced", JSON.stringify({ requestId, matched: safe.matched }));
+            }
+            rawEnqueue(safe.blocked ? encoder.encode(safe.chunk) : chunk);
           } catch (e) {
             streamClosed = true;
             console.warn("[concierge] client stream closed before enqueue:", e instanceof Error ? e.message : e);
@@ -8406,6 +8417,21 @@ serve(async (req) => {
               }
             }
           }
+          // Fail closed before any buffered prose reaches the inspector, the
+          // attachment bypass or the client. Replace the entire answer rather
+          // than attempting a partial redaction that could leave instructions.
+          const visitorSafety = guardFelixVisitorText(assistantTextBuf, langCode);
+          if (visitorSafety.blocked) {
+            assistantTextBuf = visitorSafety.text;
+            bufferedProseLines.length = 0;
+            console.warn("[concierge visitor safety] buffered reply replaced", JSON.stringify({ requestId, matched: visitorSafety.matched }));
+          }
+          const suppressedSafety = guardFelixVisitorText(suppressedTextBuf, langCode);
+          if (suppressedSafety.blocked) {
+            suppressedTextBuf = suppressedSafety.text;
+            console.warn("[concierge visitor safety] suppressed reply replaced", JSON.stringify({ requestId, matched: suppressedSafety.matched }));
+          }
+
           // If we suppressed content that looked like a tool envelope, try to
           // recover it into a real tool_call. Otherwise, release the buffered
           // text so the user still sees a reply.
