@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { z } from "zod";
@@ -91,7 +92,7 @@ const CollectorSignup = () => {
   return (
     <>
       <Helmet>
-        <title>Private Collector Access — Maison Affluency</title>
+        <title>{""}<FrenchText text={"Private Collector Access — Maison Affluency"} />{""}</title>
         <meta
           name="description"
           content="Request Private Collector access to view full pricing and provenance on Maison Affluency's curated masterpieces."
@@ -115,14 +116,10 @@ const CollectorSignup = () => {
             <div className="mb-8">
             <div className="inline-flex items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full border border-primary/20 bg-primary/5">
               <ShieldCheck className="h-3 w-3 text-primary" />
-              <span className="font-body text-[10px] uppercase tracking-[0.12em] text-primary">By Application</span>
+              <span className="font-body text-[10px] uppercase tracking-[0.12em] text-primary">{""}<FrenchText text={"By Application"} />{""}</span>
             </div>
-            <h1 className="font-display text-3xl md:text-4xl text-foreground mb-3">Private Collector Access</h1>
-            <p className="font-body text-sm text-muted-foreground leading-relaxed">
-              A discreet, application-only tier for private collectors. Approved members gain access to full pricing,
-              historical provenance, and certificates of authenticity across our represented ateliers and masterpiece
-              editions. Applications are reviewed by our curatorial team.
-            </p>
+            <h1 className="font-display text-3xl md:text-4xl text-foreground mb-3">{""}<FrenchText text={"Private Collector Access"} />{""}</h1>
+            <p className="font-body text-sm text-muted-foreground leading-relaxed">{""}<FrenchText text={"A discreet, application-only tier for private collectors. Approved members gain access to full pricing, historical provenance, and certificates of authenticity across our represented ateliers and masterpiece editions. Applications are reviewed by our curatorial team."} />{""}</p>
           </div>
 
           {!user && !authLoading && (
@@ -130,13 +127,13 @@ const CollectorSignup = () => {
               <Lock className="h-4 w-4 text-primary mt-0.5" />
               <div className="flex-1">
                 <p className="font-body text-sm text-foreground mb-2">
-                  Please sign in or create an account first, then complete this short application.
+                  <FrenchText text={"Please sign in or create an account first, then complete this short application."} />
                 </p>
                 <Link
                   to={`/trade/login?next=${encodeURIComponent("/collector-signup")}`}
                   className="inline-flex items-center px-3 py-1.5 rounded-md bg-foreground text-background font-body text-[11px] uppercase tracking-[0.12em] hover:bg-foreground/90"
                 >
-                  Sign In / Create Account
+                  <FrenchText text={"Sign In / Create Account"} />
                 </Link>
               </div>
             </div>
@@ -157,7 +154,7 @@ const CollectorSignup = () => {
           {status === "submitted" && (
             <div className="p-4 border border-primary/20 rounded-md bg-primary/5">
               <p className="font-body text-sm text-foreground">
-                Thank you — your application has been received. Our team will review and reply within 2 business days.
+                <FrenchText text={"Thank you — your application has been received. Our team will review and reply within 2 business days."} />
               </p>
             </div>
           )}
@@ -208,10 +205,9 @@ const CollectorSignup = () => {
                 {status === "submitting" ? "Submitting…" : "Submit Application"}
               </button>
 
-              <p className="font-body text-[11px] text-muted-foreground text-center leading-relaxed">
-                Trade professional instead?{" "}
+              <p className="font-body text-[11px] text-muted-foreground text-center leading-relaxed">{""}<FrenchText text={"Trade professional instead?"} />{""}{" "}
                 <Link to="/trade-program" className="underline hover:text-foreground">
-                  Apply to the Trade Program
+                  <FrenchText text={"Apply to the Trade Program"} />
                 </Link>
                 .
               </p>

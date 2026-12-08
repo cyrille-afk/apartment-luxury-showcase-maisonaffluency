@@ -1240,3 +1240,9 @@
 ## Chinese Private Viewing Room proposal PDF
 - [x] Translate proposal copy and recorded qualifiers; pass selected language through buyer, shared proposal and Studio exports, retaining names, retail prices and English output.
 - [x] Verify 19 language/pricing regressions and real Chinese/English four-page downloads; visually inspect Chinese cover, spatial context and both schedule pages. Complete embedded Chinese font fixes missing subset glyphs; no clipping/overlap found. Real invitation/collection locking was not exercised or changed.
+
+## Complete Indonesian public pages
+- [x] Expand interface dictionary beyond uploaded batches; connect gallery/founders, directory, product selectors, legal content, contact, studios, privacy and favorites.
+- [x] Translate 126 published public designer profiles and five articles as separate revision-checked projections.
+- [ ] Finish integrity corrections for remaining product descriptions/materials.
+- [ ] Complete desktop/mobile ID and English public-template checks; list any gated pages not checked.

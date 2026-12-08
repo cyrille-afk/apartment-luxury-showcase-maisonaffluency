@@ -1,3 +1,4 @@
+import { FrenchText } from "@/components/FrenchText";
 /**
  * Lightweight A–Z text index linking every published designer profile.
  *
@@ -53,11 +54,9 @@ const DesignerIndexLinks = () => {
     >
       <div className="max-w-7xl mx-auto px-6 py-12">
         <h2 className="font-display text-xl md:text-2xl text-foreground mb-2">
-          Designers A–Z
+          <FrenchText text={"Designers A–Z"} />
         </h2>
-        <p className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground mb-6">
-          Browse the full directory · {designers.length} profiles
-        </p>
+        <p className="font-body text-xs uppercase tracking-[0.18em] text-muted-foreground mb-6">{""}<FrenchText text={"Browse the full directory ·"} />{" "}{designers.length}{" "}<FrenchText text={"profiles"} />{""}</p>
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-2">
           {designers.map((d) => (
             <li key={d.slug}>

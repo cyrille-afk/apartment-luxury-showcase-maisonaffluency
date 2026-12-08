@@ -290,10 +290,25 @@ function GalleryTour() {
         </div>
       </div>
       <div
-        aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : language === "fr" ? "À propos de la résidence Maison Affluency" : "About the Maison Affluency residence"}
+        aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : language === "fr" ? "À propos de la résidence Maison Affluency" : language === "id" ? "Tentang residensi Maison Affluency" : "About the Maison Affluency residence"}
         className="box-content mx-auto mt-6 max-w-6xl space-y-6 px-3 font-body text-sm font-light leading-relaxed text-muted-foreground md:px-8"
       >
-        {language === "fr" ? (
+        {language === "id" ? (
+          <>
+            <p>
+              Di Singapura, District 10 merupakan puncak prestise: kawasan hunian elite tempat banyak kedutaan besar asing dan gedung tinggi ultra-mewah berdampingan dengan hamparan properti Good Class Bungalows. Di lingkungan inilah, yang memadukan kemegahan arsitektur dengan hijaunya Singapore Botanic Gardens yang bersejarah dan terdaftar sebagai Warisan Dunia UNESCO, Maison Affluency menghadirkan residensi pertamanya.
+            </p>
+            <p>
+              Terletak di lantai 16 sebuah kondominium, residensi pribadi yang luas dan menjulang di atas kota ini menghadirkan tujuh ruangan terkurasi, tempat desain koleksi dan furnitur istimewa benar-benar dihuni, bukan sekadar dipajang. Setiap ruangan disusun sebagai interior yang utuh: tempat duduk pesanan khusus dan karpet simpul tangan, pencahayaan skulptural dari alabaster dan kaca tiup tangan, meja kerja intarsia, keramik karya seniman, serta edisi ulang mahakarya abad ke-20, semuanya dibuat oleh atelier yang kami wakili.
+            </p>
+            <p>
+              Halaman-halaman berikut mendokumentasikan residensi ini ruang demi ruang. Setiap karya dicantumkan beserta pembuatnya, material, dimensi, dan harga eceran yang disarankan dalam dolar Singapura. Karya bertanda Harga atas Permintaan adalah karya unik, pesanan khusus, atau edisi sesuai ukuran yang penawarannya dibuat secara individual.
+            </p>
+            <p>
+              Setiap karya dapat dipesan dengan dimensi, finishing, dan kain sesuai keinginan. Para penasihat kami mendampingi arsitek, desainer interior, dan kolektor pribadi mulai dari pemilihan hingga instalasi layanan premium, di seluruh dunia.
+            </p>
+          </>
+        ) : language === "fr" ? (
           <>
             <p>
               À Singapour, le District 10 incarne le summum du prestige : un quartier résidentiel privilégié où de nombreuses ambassades étrangères et des résidences de très grand luxe côtoient les vastes propriétés des Good Class Bungalows. C’est dans ce quartier, où le faste architectural rencontre la végétation luxuriante et historique des Jardins botaniques de Singapour, classés au patrimoine mondial de l’UNESCO, que Maison Affluency dévoile sa première résidence.
@@ -357,8 +372,8 @@ function CuratorsCanvas() {
                 <h3 className="font-display text-2xl font-light leading-none text-foreground md:text-3xl">{member.name}</h3>
                 <span role="img" aria-label="French founder" className="text-base leading-none">🇫🇷</span>
               </div>
-              <p className="mt-3 font-body text-[10px] font-light uppercase tracking-[0.2em] text-muted-foreground">{language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : member.role}</p>
-              <p className="mt-6 max-w-[46ch] font-body text-sm font-light leading-relaxed text-muted-foreground">{language === "zh-CN" ? member.bioZh : language === "fr" ? member.bioFr : member.bio}</p>
+              <p className="mt-3 font-body text-[10px] font-light uppercase tracking-[0.2em] text-muted-foreground">{language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : language === "id" ? member.roleId : member.role}</p>
+              <p className="mt-6 max-w-[46ch] font-body text-sm font-light leading-relaxed text-muted-foreground">{language === "zh-CN" ? member.bioZh : language === "fr" ? member.bioFr : language === "id" ? member.bioId : member.bio}</p>
             </div>
           </motion.article>
         ))}

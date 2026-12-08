@@ -19,7 +19,7 @@ export function useDesignerContentTranslation(designer: DesignerContentSource | 
   const sourceHash = designer ? designerContentSourceHash(designer) : "";
   const query = useQuery({
     queryKey: ["designer-content-translation", language, designer?.id, sourceHash],
-    enabled: (language === "zh-CN" || language === "fr") && Boolean(designer?.id),
+    enabled: (language === "zh-CN" || language === "fr" || language === "id") && Boolean(designer?.id),
     staleTime: Infinity,
     retry: 1,
     queryFn: async () => {
@@ -35,7 +35,7 @@ export function useDesignerContentTranslation(designer: DesignerContentSource | 
         .from("designer_content_translations")
         .select("biography, philosophy, notable_works, specialty, source_hash")
         .eq("designer_id", designer.id)
-        .eq("locale", "zh-CN")
+        .eq("locale", language === "id" ? "id" : "zh-CN")
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -50,7 +50,7 @@ export function useDesignerContentTranslation(designer: DesignerContentSource | 
     if (!translated) return { content: original, isLoading: false, isTranslated: false };
     return {
       content: {
-        biography: language === "fr" ? sanitizeBiographyCitations(translated.biography ?? original.biography) : translated.biography ?? original.biography,
+        biography: language === "fr" || language === "id" ? sanitizeBiographyCitations(translated.biography ?? original.biography) : translated.biography ?? original.biography,
         philosophy: translated.philosophy ?? original.philosophy,
         notable_works: translated.notable_works ?? original.notable_works,
         specialty: translated.specialty ?? original.specialty,

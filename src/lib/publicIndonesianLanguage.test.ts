@@ -38,17 +38,16 @@ describe("Indonesian navigation preference", () => {
     expect(interpolateFrenchTemplate(translatePublicText("id", "Country: __MA_VALUE_0__"), ["Singapore"])).toBe("Negara: Singapore");
   });
 
-  it("leaves untranslated copy, plural-review templates and identities in English", () => {
-    expect(translatePublicText("id", "Discover our latest journal stories")).toBe("Discover our latest journal stories");
-    expect(translatePublicText("id", "__MA_VALUE_0__ pending quote request__MA_VALUE_1__")).toBe("__MA_VALUE_0__ pending quote request__MA_VALUE_1__");
+  it("keeps placeholders and identities unchanged", () => {
+    expect(translatePublicText("id", "__MA_VALUE_0__ pending quote request__MA_VALUE_1__")).toMatch(/^__MA_VALUE_0__ .+__MA_VALUE_1__$/);
     expect(translatePublicText("id", "Akar Dining Chair")).toBe("Akar Dining Chair");
     expect(translatePublicText("id", "Pierre Augustin Rose")).toBe("Pierre Augustin Rose");
   });
 
-  it("does not apply Chinese-only control or measurement formatting", () => {
-    expect(translatePublicControlText("id", "Select Your Oak Finish")).toBe("Select Your Oak Finish");
+  it("translates control labels but leaves measurements unchanged", () => {
+    expect(translatePublicControlText("id", "Select Your Oak Finish")).toBe("Pilih Finishing Oak");
     expect(translatePublicDimensionText("id", "W 172 x D 48 x H 81 cm")).toBe("W 172 x D 48 x H 81 cm");
-    expect(translatePublicDimensionText("id", "4 Doors")).toBe("4 Doors");
+    expect(translatePublicDimensionText("id", "4 Doors")).toBe("4 pintu");
   });
 
   it("uses Indonesian metadata and English URLs without creating dedicated ID routes", () => {
@@ -62,5 +61,19 @@ describe("Indonesian third batch", () => {
   it("translates quote copy while keeping amounts and placeholders", () => {
     expect(translatePublicText("id", " (incl.")).toBe(" (termasuk");
     expect(translatePublicText("id", " (+2% FX buffer). DDP — UK customs, duty & VAT included. Payments & deposits remain in ")).toContain("+2%");
+  });
+});
+
+describe("Indonesian public coverage beyond the uploaded batches", () => {
+  it("translates product controls and keeps prices and names", async () => {
+    const { translatePublicText, translatePublicControlText, translatePublicPrice } = await import("./publicLanguage");
+    expect(translatePublicText("id", "Place Order")).not.toBe("Place Order");
+    expect(translatePublicText("id", "Price upon Request")).toBe("Harga atas Permintaan");
+    expect(translatePublicControlText("id", "Select Your Base")).toMatch(/^Pilih /);
+    expect(translatePublicControlText("id", "Handcrafted in Germany")).toMatch(/^Dibuat dengan tangan di /);
+    expect(translatePublicControlText("id", "10-16 weeks")).toBe("10-16 minggu");
+    expect(translatePublicPrice("id", "From S$6,643")).toBe("Mulai dari S$6,643");
+    expect(translatePublicText("id", "View all 17 designers")).toBe("Lihat semua 17 desainer");
+    expect(translatePublicText("en", "Place Order")).toBe("Place Order");
   });
 });

@@ -2640,6 +2640,13 @@
       "when": 1796721411647,
       "tag": "0376_indonesian_materials_content",
       "breakpoints": true
+    },
+    {
+      "idx": 377,
+      "version": "7",
+      "when": 1796726368258,
+      "tag": "0377_indonesian_editorial_content",
+      "breakpoints": true
     }
   ]
 }

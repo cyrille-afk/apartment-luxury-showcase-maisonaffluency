@@ -6122,6 +6122,42 @@ export type Database = {
           },
         ]
       }
+      journal_content_id: {
+        Row: {
+          article_id: string
+          content: string | null
+          excerpt: string | null
+          source_hash: string
+          title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_id: string
+          content?: string | null
+          excerpt?: string | null
+          source_hash: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          article_id?: string
+          content?: string | null
+          excerpt?: string | null
+          source_hash?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_content_id_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: true
+            referencedRelation: "journal_articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       journal_pipeline: {
         Row: {
           angle: string | null

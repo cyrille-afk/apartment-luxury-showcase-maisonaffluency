@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { Helmet } from "react-helmet-async";
 import { Link } from "@/lib/router-compat";
@@ -208,7 +209,7 @@ const PublicFavorites = () => {
   return (
     <>
       <Helmet>
-        <title>My Favorites — Maison Affluency</title>
+        <title>{""}<FrenchText text={"My Favorites — Maison Affluency"} />{""}</title>
         <meta name="description" content="Your curated selection of favorite pieces from Maison Affluency." />
       </Helmet>
 
@@ -221,15 +222,14 @@ const PublicFavorites = () => {
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Gallery
+            <FrenchText text={"Back to Gallery"} />
           </Link>
 
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="font-display text-2xl md:text-3xl tracking-wide">My Favorites</h1>
+              <h1 className="font-display text-2xl md:text-3xl tracking-wide">{""}<FrenchText text={"My Favorites"} />{""}</h1>
               <p className="text-sm text-muted-foreground mt-1">
-                {picks.length} {picks.length === 1 ? "piece" : "pieces"} saved
-              </p>
+                {picks.length} <FrenchText text={picks.length === 1 ? "piece" : "pieces"} />{" "}<FrenchText text={"saved"} />{""}</p>
             </div>
             {picks.length > 0 && (
               <button
@@ -237,13 +237,13 @@ const PublicFavorites = () => {
                 disabled={syncLoading || syncError}
                 className="text-xs text-muted-foreground hover:text-destructive transition-colors tracking-wide uppercase"
               >
-                Clear All
+                <FrenchText text={"Clear All"} />
               </button>
             )}
           </div>
 
-          {syncError && <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 border-b border-border pb-4 text-sm text-destructive"><span>We couldn’t reconnect your saved collection. Your existing saves are safe.</span><Button variant="outline" size="sm" onClick={() => void customerSavedSync.retry()}>Retry</Button></div>}
-          {savedSync.status === "saving" && <p role="status" className="mb-4 text-sm text-muted-foreground">Saving your collection…</p>}
+          {syncError && <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 border-b border-border pb-4 text-sm text-destructive"><span>{""}<FrenchText text={"We couldn’t reconnect your saved collection. Your existing saves are safe."} />{""}</span><Button variant="outline" size="sm" onClick={() => void customerSavedSync.retry()}>{""}<FrenchText text={"Retry"} />{""}</Button></div>}
+          {savedSync.status === "saving" && <p role="status" className="mb-4 text-sm text-muted-foreground">{""}<FrenchText text={"Saving your collection…"} />{""}</p>}
 
           {/* Folder tabs (Artemest-style) */}
           {(folders.length > 0 || picks.length > 0) && (
@@ -256,8 +256,7 @@ const PublicFavorites = () => {
                     ? "bg-foreground text-background border-foreground"
                     : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/40"
                 )}
-              >
-                All ({picks.length})
+              >{""}<FrenchText text={"All ("} />{""}{picks.length})
               </button>
               {folders.map((f) => {
                 const count = picks.filter((p) => (assignments[p.id] ?? []).includes(f.id)).length;
@@ -297,15 +296,15 @@ const PublicFavorites = () => {
               return (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
                   <Heart className="w-12 h-12 text-muted-foreground/30 mb-4" />
-                  <h2 className="font-display text-lg tracking-wide mb-2">No favorites yet</h2>
+                  <h2 className="font-display text-lg tracking-wide mb-2">{""}<FrenchText text={"No favorites yet"} />{""}</h2>
                   <p className="text-sm text-muted-foreground max-w-md">
-                    Browse our designers and click the heart icon on any piece to save it here.
+                    <FrenchText text={"Browse our designers and click the heart icon on any piece to save it here."} />
                   </p>
                   <Link
                     to="/designers"
                     className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
                   >
-                    Explore Designers
+                    <FrenchText text={"Explore Designers"} />
                   </Link>
                 </div>
               );
@@ -314,7 +313,7 @@ const PublicFavorites = () => {
               return (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
                   <p className="text-sm text-muted-foreground">
-                    No pieces in this folder yet. Click the heart on any piece to add it here.
+                    <FrenchText text={"No pieces in this folder yet. Click the heart on any piece to add it here."} />
                   </p>
                 </div>
               );

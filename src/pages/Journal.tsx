@@ -37,7 +37,7 @@ const Journal = () => {
     : articles.filter((a) => a.category === activeCategory);
 
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : language === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 
   return (
     <>

@@ -1,6 +1,9 @@
 import { PUBLIC_TRADE_ZH } from "./publicTradeTranslations";
 import { PUBLIC_TEXT_FR } from "./publicFrenchTranslations";
-import { PUBLIC_TEXT_ID } from "./publicIndonesianTranslations";
+import { PUBLIC_TEXT_ID as PUBLIC_TEXT_ID_REVIEWED } from "./publicIndonesianTranslations";
+import { PUBLIC_TEXT_ID_REMAINING } from "./publicIndonesianRemainingTranslations";
+
+const PUBLIC_TEXT_ID: Record<string, string> = { ...PUBLIC_TEXT_ID_REMAINING, ...PUBLIC_TEXT_ID_REVIEWED };
 import { CHINESE_REMAINING_TEXT } from "./chineseRemainingTranslations";
 import { CHINESE_TRADE_TEXT } from "./chineseTradeTranslations";
 import { CHINESE_ADMIN_TEXT } from "./chineseAdminTranslations";
@@ -663,7 +666,17 @@ export function translatePublicText(language: PublicLanguage, text: string): str
   if (language === "id") {
     if (PUBLIC_TEXT_ID[text]) return PUBLIC_TEXT_ID[text];
     const trimmed = text.trim();
-    return PUBLIC_TEXT_ID[trimmed] ? text.replace(trimmed, PUBLIC_TEXT_ID[trimmed]) : text;
+    if (PUBLIC_TEXT_ID[trimmed]) return text.replace(trimmed, PUBLIC_TEXT_ID[trimmed]);
+    const all = text.match(/^View all (\d+) designers$/i);
+    if (all?.[1]) return `Lihat semua ${all[1]} desainer`;
+    const search = text.match(/^Search (\d+) designers(…)?$/i);
+    if (search?.[1]) return `Cari di antara ${search[1]} desainer${search[2] ?? ""}`;
+    const count = text.match(/^(\d+) designers?$/i);
+    if (count?.[1]) return `${count[1]} desainer`;
+    if (/^(?:limited |numbered and signed )?edition(?: of|$)/i.test(text)) return text
+      .replace(/^Limited Edition/i, "Edisi Terbatas").replace(/^Numbered and Signed Edition/i, "Edisi Bernomor dan Ditandatangani")
+      .replace(/^Edition/i, "Edisi").replace(/\bof\b/gi, "sebanyak").replace(/\bpieces\b/gi, "unit").replace(/\bplus\b/gi, "ditambah");
+    return text;
   }
   if (language === "fr") {
     if (PUBLIC_TEXT_FR[text]) return PUBLIC_TEXT_FR[text];
@@ -685,6 +698,9 @@ export function translatePublicText(language: PublicLanguage, text: string): str
 
 /** Translate only the public price prefix/unit, never its amount or currency. */
 export function translatePublicPrice(language: PublicLanguage, label: string | null): string | null {
+  if (language === "id" && label) return translatePublicText(language, label)
+    .replace(/^From\s+/i, "Mulai dari ")
+    .replace(/ \/ (?:per piece|each)$/i, " / unit");
   if (language === "fr" && label) return translatePublicText(language, label)
     .replace(/^From\s+/i, "À partir de ")
     .replace(/ \/ (?:per piece|each)$/i, " / pièce");
@@ -707,7 +723,18 @@ export function translatePublicProductDescriptor(language: PublicLanguage, text:
 
 /** Localise dimension prose, axes, units and count qualifiers without changing measurements. */
 export function translatePublicDimensionText(language: PublicLanguage, text: string): string {
-  if (language === "en" || language === "id") return text;
+  if (language === "en") return text;
+  if (language === "id") {
+    const exact = translatePublicText(language, text);
+    if (exact !== text) return exact;
+    const count = text.trim().match(/^(\d+)\s+(doors?|drawers?|shelves|shelfs?|lights?|seats?|modules?)$/i);
+    if (count?.[1] && count[2]) {
+      const nouns: Record<string, string> = { door: "pintu", drawer: "laci", shelf: "rak", light: "lampu", seat: "tempat duduk", module: "modul" };
+      const key = count[2].toLowerCase().replace(/s$/, "").replace(/^shelve$/, "shelf");
+      return `${count[1]} ${nouns[key] ?? count[2]}`;
+    }
+    return text;
+  }
   const exact = translatePublicText(language, text);
   if (exact !== text) return exact;
   if (language === "fr") {
@@ -761,7 +788,22 @@ export function translatePublicDimensionText(language: PublicLanguage, text: str
 /** Translate generated control labels while leaving their underlying values intact. */
 export function translatePublicControlText(language: PublicLanguage, text: string): string {
   const exact = translatePublicText(language, text);
-  if (exact !== text || language === "en" || language === "id") return exact;
+  if (exact !== text || language === "en") return exact;
+  if (language === "id") {
+    const finishName = text.match(/^(.+?) Finish$/i);
+    if (finishName?.[1] && !/^Select\s/i.test(text)) return `Finishing ${translatePublicText(language, finishName[1])}`;
+    const finish = text.match(/^Select (?:Your|The) (.+?) Finish$/i);
+    if (finish?.[1]) return `Pilih Finishing ${translatePublicText(language, finish[1])}`;
+    const other = text.match(/^Select (?:Your|The) (.+)$/i);
+    if (other?.[1]) return `Pilih ${translatePublicText(language, other[1])}`;
+    const origin = text.match(/^Handcrafted in (?:the )?(.+)$/i);
+    if (origin?.[1]) return `Dibuat dengan tangan di ${translatePublicText(language, origin[1])}`;
+    const lead = text.match(/^Production lead time:\s*(.+)$/i);
+    if (lead?.[1]) return `Waktu produksi: ${translatePublicControlText(language, lead[1])}`;
+    const weeks = text.match(/^(\d+(?:\s*[-–]\s*\d+)?)\s*weeks?$/i);
+    if (weeks?.[1]) return `${weeks[1]} minggu`;
+    return text;
+  }
   if (language === "fr") {
     const finishName = text.match(/^(.+?) Finish$/i);
     if (finishName?.[1] && !/^Select\s/i.test(text)) return `Finition : ${translatePublicText(language, finishName[1])}`;

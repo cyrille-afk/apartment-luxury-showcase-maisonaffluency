@@ -76,7 +76,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
         aria-expanded={expanded}
         aria-controls={expanded ? panelId : undefined}
         aria-describedby={ariaDescribedBy}
-        aria-label={language === "fr" ? (expanded ? "Masquer la description du produit" : "Lire la description du produit") : language === "zh-CN" ? (expanded ? "隐藏产品描述" : "阅读产品描述") : (expanded ? "Hide product description" : "Read product description")}
+        aria-label={language === "id" ? (expanded ? "Sembunyikan deskripsi produk" : "Baca deskripsi produk") : language === "fr" ? (expanded ? "Masquer la description du produit" : "Lire la description du produit") : language === "zh-CN" ? (expanded ? "隐藏产品描述" : "阅读产品描述") : (expanded ? "Hide product description" : "Read product description")}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5",
           "bg-white/85 backdrop-blur-md border border-white/60 shadow-sm",
@@ -84,7 +84,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
           "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-1"
         )}
       >
-        <span aria-hidden="true">{language === "fr" ? (expanded ? "Fermer" : "Création") : language === "zh-CN" ? (expanded ? "关闭" : "作品") : (expanded ? "Close" : "Creation")}</span>
+        <span aria-hidden="true">{language === "id" ? (expanded ? "Tutup" : "Kreasi") : language === "fr" ? (expanded ? "Fermer" : "Création") : language === "zh-CN" ? (expanded ? "关闭" : "作品") : (expanded ? "Close" : "Creation")}</span>
         <ChevronDown
           aria-hidden="true"
           size={11}
@@ -101,7 +101,7 @@ const LightboxDescriptionDropdown = ({ description, ariaDescribedBy }: Props) =>
             id={panelId}
             ref={panelRef}
             role="region"
-            aria-label={language === "fr" ? "Description du produit" : language === "zh-CN" ? "产品描述" : "Product description"}
+            aria-label={language === "id" ? "Deskripsi produk" : language === "fr" ? "Description du produit" : language === "zh-CN" ? "产品描述" : "Product description"}
             tabIndex={-1}
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}

@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useCallback, useRef, useEffect, createContext, useContext } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { useNavigate, useLocation, useSearchParams } from "@/lib/router-compat";
@@ -631,7 +632,7 @@ function ParentBrandCard({ item, isOpen, onToggle, designerCount, hasIgPosts, pr
             className="pointer-events-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-black/60 backdrop-blur-sm text-white text-[10px] font-sans font-medium uppercase tracking-widest transition-all duration-300 hover:bg-white hover:text-black"
             aria-label={`Show ${designerCount} designers for ${displayName}`}
           >
-            <span>Designers{designerCount > 0 ? ` (${designerCount})` : ""}</span>
+            <span><FrenchText text="Designers" />{designerCount > 0 ? ` (${designerCount})` : ""}</span>
             <ChevronDown className={`w-3 h-3 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
           </button>
         </div>
@@ -702,7 +703,7 @@ function SingleDesignerCard({ item, fallbackGalleryIndexByDesigner, hasIgPosts, 
         {hasHoverPick && (
           <div className="hidden md:flex pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white font-body text-[10px] uppercase tracking-[0.15em] whitespace-nowrap">
-              View Curators Picks
+              <FrenchText text={"View Curators Picks"} />
             </span>
           </div>
         )}
@@ -885,7 +886,7 @@ function MobileLetterRow({
                     onClick={() => setShowAll(true)}
                     className="relative py-2 font-body text-[11px] uppercase tracking-[0.28em] text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-foreground"
                   >
-                    {language === "zh-CN" ? `查看全部 ${designers.length} 张卡片` : language === "fr" ? `Voir les ${designers.length} profils` : `View all ${designers.length} cards`}
+                    {language === "zh-CN" ? `查看全部 ${designers.length} 张卡片` : language === "fr" ? `Voir les ${designers.length} profils` : language === "id" ? `Lihat semua ${designers.length} kartu` : `View all ${designers.length} cards`}
                   </button>
                 </div>
               )}
@@ -1054,7 +1055,7 @@ function LetterGroupBody({
             onClick={() => setShowAll(true)}
             className="relative py-2 font-body text-[11px] uppercase tracking-[0.28em] text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100"
           >
-            {language === "zh-CN" ? `查看全部 ${totalDesignerCount} 位设计师` : language === "fr" ? `Voir les ${totalDesignerCount} designers` : `View all ${totalDesignerCount} designers`}
+            {language === "zh-CN" ? `查看全部 ${totalDesignerCount} 位设计师` : language === "fr" ? `Voir les ${totalDesignerCount} designers` : language === "id" ? `Lihat semua ${totalDesignerCount} desainer` : `View all ${totalDesignerCount} designers`}
           </button>
         </div>
       )}
@@ -2084,7 +2085,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
                                   onClick={() => setSelectedSubcategory(null)}
                                   className={`block text-[11px] tracking-[0.15em] font-body transition-all duration-300 py-1.5 ${!selectedSubcategory ? 'text-primary' : 'text-foreground/60 hover:text-primary'}`}
                                 >
-                                  {language === "zh-CN" ? `全部${t(category)}` : language === "fr" ? `${t("All")} — ${t(category)}` : `All ${category}`}
+                                  {language === "zh-CN" ? `全部${t(category)}` : language === "fr" ? `${t("All")} — ${t(category)}` : language === "id" ? `${t("All")} ${t(category)}` : `All ${category}`}
                                 </button>
                                 {SUBCATEGORY_MAP[category].map(sub => (
                                   <button
@@ -2121,8 +2122,8 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
             ) : (
               <p className="text-left text-[10px] text-muted-foreground font-body tracking-wider">
                 {filteredPicks
-                  ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : language === "fr" ? `${filteredPicks.length} ${t("pieces found")}` : `${filteredPicks.length} piece${filteredPicks.length !== 1 ? 's' : ''} found`
-                  : language === "zh-CN" ? `${totalCount} 位设计师` : language === "fr" ? `${totalCount} ${t("designers found")}` : `${totalCount} designer${totalCount !== 1 ? 's' : ''} found`}
+                  ? language === "zh-CN" ? `${filteredPicks.length} 件单品` : language === "fr" ? `${filteredPicks.length} ${t("pieces found")}` : language === "id" ? `${filteredPicks.length} karya ditemukan` : `${filteredPicks.length} piece${filteredPicks.length !== 1 ? 's' : ''} found`
+                  : language === "zh-CN" ? `${totalCount} 位设计师` : language === "fr" ? `${totalCount} ${t("designers found")}` : language === "id" ? `${totalCount} desainer ditemukan` : `${totalCount} designer${totalCount !== 1 ? 's' : ''} found`}
                 {selectedCategory && !selectedSubcategory && <span> · {t(selectedCategory)}</span>}
                 {selectedSubcategory && <span> · {t(selectedSubcategory)}</span>}
               </p>

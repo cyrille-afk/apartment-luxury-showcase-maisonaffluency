@@ -1813,7 +1813,7 @@ const DesignersHoverHero = () => {
         )}>
           {language === "zh-CN"
             ? `已上线 ${makerCountLabel} 位设计大师档案，每周持续呈现全新数字工坊与独家精选系列`
-            : language === "fr" ? `${makerCountLabel} portraits de maîtres en ligne. De nouveaux ateliers et collections à découvrir chaque semaine` : `${makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly`}
+            : language === "id" ? `${makerCountLabel} profil maestro telah tersedia. Atelier digital baru dan koleksi eksklusif hadir setiap minggu` : language === "fr" ? `${makerCountLabel} portraits de maîtres en ligne. De nouveaux ateliers et collections à découvrir chaque semaine` : `${makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly`}
         </p>
 
         {/* Subtle divider separating the search utility from the Masters list */}
@@ -2327,7 +2327,7 @@ const DesignersHoverHero = () => {
         <p className="mt-2.5 max-w-md text-center font-serif text-[11px] leading-relaxed text-white">
           {language === "zh-CN"
             ? `已上线 ${makerCountLabel} 位设计大师档案，每周持续呈现全新数字工坊与独家精选系列`
-            : language === "fr" ? `${makerCountLabel} portraits de maîtres en ligne. De nouveaux ateliers et collections à découvrir chaque semaine` : `${makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly`}
+            : language === "id" ? `${makerCountLabel} profil maestro telah tersedia. Atelier digital baru dan koleksi eksklusif hadir setiap minggu` : language === "fr" ? `${makerCountLabel} portraits de maîtres en ligne. De nouveaux ateliers et collections à découvrir chaque semaine` : `${makerCountLabel} master profiles live. Introducing new digital ateliers and exclusive collections weekly`}
         </p>
       </div>
 
@@ -2518,7 +2518,7 @@ const DesignersHoverHero = () => {
                 </div>
               ) : isSearching && groupedResults.length === 0 ? (
                 <p className="px-4 py-8 text-center text-sm font-body text-white/50">
-                  {language === "zh-CN" ? `未找到匹配“${searchQuery}”的设计师。` : language === "fr" ? `Aucun designer ne correspond à « ${searchQuery} ».` : `No designers match “${searchQuery}”.`}
+                  {language === "zh-CN" ? `未找到匹配“${searchQuery}”的设计师。` : language === "id" ? `Tidak ada desainer yang cocok dengan “${searchQuery}”.` : language === "fr" ? `Aucun designer ne correspond à « ${searchQuery} ».` : `No designers match “${searchQuery}”.`}
                 </p>
               ) : (
                 <>

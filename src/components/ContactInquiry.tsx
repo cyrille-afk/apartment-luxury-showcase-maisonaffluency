@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { FrenchText } from "@/components/FrenchText";
 import { useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@/lib/router-compat";
@@ -279,43 +280,35 @@ const ContactInquiry = () => {
           {urlProductId ? (
             <>
               <p className="mb-3 font-body text-sm uppercase tracking-[0.3em] text-primary">
-                Trade Account Inquiry
+                <FrenchText text={"Trade Account Inquiry"} />
               </p>
               <h2 className="mb-6 font-display text-4xl text-foreground md:text-5xl">
-                Open a Trade Account
+                <FrenchText text={"Open a Trade Account"} />
               </h2>
               <p className="font-body text-sm text-muted-foreground max-w-2xl mx-auto">
-                Thank you for your interest in establishing a Trade Account with us. We love working with new design partners.
+                <FrenchText text={"Thank you for your interest in establishing a Trade Account with us. We love working with new design partners."} />
               </p>
               <p className="mt-4 font-body text-sm text-muted-foreground max-w-2xl mx-auto">
-                To get started, please fill out the form below to help us get to know you and your studio.
+                <FrenchText text={"To get started, please fill out the form below to help us get to know you and your studio."} />
               </p>
-              <p className="mt-4 font-body text-sm text-muted-foreground max-w-2xl mx-auto">
-                We reserve Trade Accounts for interior design and architect studios, Galleries and FF&amp;E procurement contractors.
-              </p>
+              <p className="mt-4 font-body text-sm text-muted-foreground max-w-2xl mx-auto">{""}<FrenchText text={"We reserve Trade Accounts for interior design and architect studios, Galleries and FF&amp;E procurement contractors."} />{""}</p>
             </>
           ) : (
             <>
               <p className="mb-3 font-body text-sm uppercase tracking-[0.3em] text-primary">
-                Professional Inquiries
+                <FrenchText text={"Professional Inquiries"} />
               </p>
               <h2 className="mb-6 font-display text-4xl text-foreground md:text-5xl">
-                Visit Us By Appointment
+                <FrenchText text={"Visit Us By Appointment"} />
               </h2>
-              <p className="font-body text-lg text-muted-foreground max-w-2xl mx-auto">
-                For architects, interior designers, and design connoisseurs interested
-                in detailed and custom specifications, material sourcing, and/or collaborative opportunities.
-              </p>
+              <p className="font-body text-lg text-muted-foreground max-w-2xl mx-auto">{""}<FrenchText text={"For architects, interior designers, and design connoisseurs interested in detailed and custom specifications, material sourcing, and/or collaborative opportunities."} />{""}</p>
               <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-12">
                 <div className="text-center md:text-left">
                   <h3 className="mb-2 font-body text-xs uppercase tracking-[0.2em] text-primary">
-                    Singapore Atelier
+                    <FrenchText text={"Singapore Atelier"} />
                   </h3>
-                  <p className="font-body text-sm text-muted-foreground">
-                    1 Grange Garden, Singapore 249631
-                  </p>
-                  <p className="mt-1 font-body text-sm text-muted-foreground">
-                    WhatsApp:{" "}
+                  <p className="font-body text-sm text-muted-foreground">{""}<FrenchText text={"1 Grange Garden, Singapore 249631"} />{""}</p>
+                  <p className="mt-1 font-body text-sm text-muted-foreground">{""}<FrenchText text={"WhatsApp:"} />{""}{" "}
                     <a
                       href="https://wa.me/6591393850"
                       className="text-foreground hover:text-primary transition-colors"
@@ -329,13 +322,12 @@ const ContactInquiry = () => {
                 </div>
                 <div className="text-center md:text-left">
                   <h3 className="mb-2 font-body text-xs uppercase tracking-[0.2em] text-primary">
-                    Paris Atelier
+                    <FrenchText text={"Paris Atelier"} />
                   </h3>
                   <p className="font-body text-sm text-muted-foreground">
-                    Paris, France (By Appointment Only)
+                    <FrenchText text={"Paris, France (By Appointment Only)"} />
                   </p>
-                  <p className="mt-1 font-body text-sm text-muted-foreground">
-                    WhatsApp:{" "}
+                  <p className="mt-1 font-body text-sm text-muted-foreground">{""}<FrenchText text={"WhatsApp:"} />{""}{" "}
                     <a
                       href="https://wa.me/33616237460"
                       className="text-foreground hover:text-primary transition-colors"
@@ -364,7 +356,7 @@ const ContactInquiry = () => {
           <div className="grid gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="name" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">
-                Name
+                <FrenchText text={"Name"} />
               </label>
               <Input
                 id="name"
@@ -377,7 +369,7 @@ const ContactInquiry = () => {
             </div>
             <div>
               <label htmlFor="firm" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">
-                Firm / Studio
+                <FrenchText text={"Firm / Studio"} />
               </label>
               <Input
                 id="firm"
@@ -393,7 +385,7 @@ const ContactInquiry = () => {
           <div className="grid gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="email" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">
-                Email
+                <FrenchText text={"Email"} />
               </label>
               <Input
                 id="email"
@@ -407,7 +399,7 @@ const ContactInquiry = () => {
             </div>
             <div>
               <label htmlFor="phone" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">
-                Phone
+                <FrenchText text={"Phone"} />
               </label>
               <PhoneInput
                 id="phone"
@@ -427,7 +419,7 @@ const ContactInquiry = () => {
           {showStudioPicker && (
             <div>
               <label htmlFor="studio-picker" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">
-                Studio
+                <FrenchText text={"Studio"} />
               </label>
               <Select value={urlStudio ?? undefined} onValueChange={handleStudioChange}>
                 <SelectTrigger
@@ -446,15 +438,14 @@ const ContactInquiry = () => {
                 </SelectContent>
               </Select>
               <p className="font-body text-[11px] text-muted-foreground mt-1.5">
-                Switching studios swaps in a fresh introduction template. Drafts for each studio are saved separately.
+                <FrenchText text={"Switching studios swaps in a fresh introduction template. Drafts for each studio are saved separately."} />
               </p>
             </div>
           )}
 
           {urlProductId && (
             <div>
-              <label htmlFor="profession" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">
-                Profession<span className="text-destructive">*</span>
+              <label htmlFor="profession" className="mb-2 block font-body text-sm uppercase tracking-wider text-foreground">{""}<FrenchText text={"Profession"} />{""}<span className="text-destructive">*</span>
               </label>
               <select
                 id="profession"
@@ -462,7 +453,7 @@ const ContactInquiry = () => {
                 onChange={handleInputChange}
                 className={`w-full h-11 px-3 rounded-lg border bg-background font-body text-sm text-foreground outline-hidden focus:border-foreground transition-colors ${errors.profession ? "border-destructive" : "border-border"} ${!formData.profession ? "text-muted-foreground/70" : ""}`}
               >
-                <option value="" disabled>Select your profession</option>
+                <option value="" disabled>{""}<FrenchText text={"Select your profession"} />{""}</option>
                 {PROFESSION_OPTIONS.map((p) => (
                   <option key={p} value={p} className="text-foreground bg-background">{p}</option>
                 ))}
@@ -515,31 +506,31 @@ const ContactInquiry = () => {
           className="mt-16 border-t border-border pt-12"
         >
           <p className="mb-8 text-center font-body text-sm uppercase tracking-wider text-muted-foreground">
-            For immediate inquiries
+            <FrenchText text={"For immediate inquiries"} />
           </p>
           <div className="grid gap-8 md:grid-cols-2">
             <div className="text-center">
               <p className="mb-2 font-body text-xs uppercase tracking-wider text-muted-foreground">
-                General & Private Clients
+                <FrenchText text={"General & Private Clients"} />
               </p>
               <a
                 href="mailto:concierge@maisonaffluency.com"
                 className="inline-block font-body text-lg text-primary hover:text-primary/80"
                 onClick={() => trackCTA.email("Contact Section — Concierge")}
               >
-                concierge@maisonaffluency.com
+                <FrenchText text={"concierge@maisonaffluency.com"} />
               </a>
             </div>
             <div className="text-center">
               <p className="mb-2 font-body text-xs uppercase tracking-wider text-muted-foreground">
-                Trade Program Members
+                <FrenchText text={"Trade Program Members"} />
               </p>
               <a
                 href="mailto:trade@maisonaffluency.com"
                 className="inline-block font-body text-lg text-primary hover:text-primary/80"
                 onClick={() => trackCTA.email("Contact Section — Trade")}
               >
-                trade@maisonaffluency.com
+                <FrenchText text={"trade@maisonaffluency.com"} />
               </a>
             </div>
           </div>

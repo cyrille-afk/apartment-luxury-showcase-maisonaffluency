@@ -3,6 +3,8 @@ import { Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import ChineseTermsContent from "@/components/legal/ChineseTermsContent";
+import IndonesianTermsContent from "@/components/legal/IndonesianTermsContent";
+import { translatePublicText } from "@/lib/publicLanguage";
 
 const TermsOfService = () => {
   const { language } = usePublicLanguage();
@@ -12,23 +14,23 @@ const TermsOfService = () => {
   return (
     <>
       <Helmet>
-        <title>{isFrench ? "Conditions d’utilisation | Maison Affluency" : isChinese ? "服务条款 | Maison Affluency" : "Terms of Service | Maison Affluency"}</title>
+        <title>{isFrench ? "Conditions d’utilisation | Maison Affluency" : isChinese ? "服务条款 | Maison Affluency" : translatePublicText(language, "Terms of Service | Maison Affluency")}</title>
         <meta
           name="description"
           content={isFrench
             ? "Conditions d’utilisation de Maison Affluency — les règles régissant l’utilisation de notre site et de notre portail professionnel."
             : isChinese
               ? "Maison Affluency 服务条款——规范使用我们的网站及专业贸易平台的条款。"
-              : "Terms of Service for Maison Affluency — the terms governing use of our website and trade portal."}
+              : translatePublicText(language, "Terms of Service for Maison Affluency — the terms governing use of our website and trade portal.")}
         />
-        <meta property="og:title" content={isFrench ? "Conditions d’utilisation — Maison Affluency" : isChinese ? "服务条款 — Maison Affluency" : "Terms of Service — Maison Affluency"} />
+        <meta property="og:title" content={isFrench ? "Conditions d’utilisation — Maison Affluency" : isChinese ? "服务条款 — Maison Affluency" : translatePublicText(language, "Terms of Service — Maison Affluency")} />
         <meta
           property="og:description"
           content={isFrench
             ? "Les règles régissant l’utilisation du site et du portail professionnel Maison Affluency."
             : isChinese
               ? "规范使用 Maison Affluency 网站及专业贸易平台的条款。"
-              : "The terms governing use of the Maison Affluency website and trade portal."}
+              : translatePublicText(language, "The terms governing use of the Maison Affluency website and trade portal.")}
         />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary" />
@@ -38,13 +40,15 @@ const TermsOfService = () => {
         <div className="max-w-3xl mx-auto px-6 py-16 md:py-24">
           <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-12">
             <ArrowLeft className="w-4 h-4" />
-            {isFrench ? "Retour à l’accueil" : isChinese ? "返回首页" : "Back to Home"}
+            {isFrench ? "Retour à l’accueil" : isChinese ? "返回首页" : translatePublicText(language, "Back to Home")}
           </Link>
 
-          <h1 className="font-display text-3xl md:text-4xl mb-2">{isFrench ? "Conditions d’utilisation" : isChinese ? "服务条款" : "Terms of Service"}</h1>
-          <p className="text-muted-foreground text-sm mb-12">{isFrench ? "Dernière mise à jour : 17 mars 2026" : isChinese ? "最后更新：2026 年 3 月 17 日" : "Last updated: 17 March 2026"}</p>
+          <h1 className="font-display text-3xl md:text-4xl mb-2">{isFrench ? "Conditions d’utilisation" : isChinese ? "服务条款" : translatePublicText(language, "Terms of Service")}</h1>
+          <p className="text-muted-foreground text-sm mb-12">{isFrench ? "Dernière mise à jour : 17 mars 2026" : isChinese ? "最后更新：2026 年 3 月 17 日" : translatePublicText(language, "Last updated: 17 March 2026")}</p>
 
-          {isFrench ? (
+          {language === "id" ? (
+            <IndonesianTermsContent />
+          ) : isFrench ? (
             <div className="space-y-8 font-body text-sm leading-relaxed text-muted-foreground">
               <section>
                 <h2 className="font-display text-lg text-foreground mb-3">1. Acceptation des conditions</h2>

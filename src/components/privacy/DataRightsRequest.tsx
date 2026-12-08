@@ -31,10 +31,10 @@ const OPTIONS: { value: RequestType; label: string; labelFr: string; labelZh: st
  */
 const DataRightsRequest = () => {
   const [params, setParams] = useSearchParams();
-  const { language } = usePublicLanguage();
+  const { language, t } = usePublicLanguage();
   const isFrench = language === "fr";
   const isChinese = language === "zh-CN";
-  const copy = (english: string, french: string, chinese: string) => isFrench ? french : isChinese ? chinese : english;
+  const copy = (english: string, french: string, chinese: string) => isFrench ? french : isChinese ? chinese : t(english);
   const [email, setEmail] = useState("");
   const [requestType, setRequestType] = useState<RequestType>("access");
   const [details, setDetails] = useState("");
@@ -128,7 +128,7 @@ const DataRightsRequest = () => {
           <SelectContent>
             {OPTIONS.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {isFrench ? o.labelFr : isChinese ? o.labelZh : o.label}
+                {isFrench ? o.labelFr : isChinese ? o.labelZh : t(o.label)}
               </SelectItem>
             ))}
           </SelectContent>

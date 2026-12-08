@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FrenchText } from "@/components/FrenchText";
 import { Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -186,24 +187,21 @@ export default function Studios() {
             className="mb-8 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Maison Affluency
+            <FrenchText text={"Maison Affluency"} />
           </Link>
           <p className="mb-4 text-xs uppercase tracking-[0.25em] text-muted-foreground">
-            The Directory
+            <FrenchText text={"The Directory"} />
           </p>
           <h1 className="font-display text-4xl md:text-6xl text-foreground leading-tight">
-            Featured Studios
+            <FrenchText text={"Featured Studios"} />
           </h1>
-          <p className="mt-6 max-w-2xl text-base md:text-lg text-muted-foreground leading-relaxed">
-            A curated selection of architecture and interior design practices we
-            collaborate with on residential, hospitality and bespoke commissions.
-          </p>
+          <p className="mt-6 max-w-2xl text-base md:text-lg text-muted-foreground leading-relaxed">{""}<FrenchText text={"A curated selection of architecture and interior design practices we collaborate with on residential, hospitality and bespoke commissions."} />{""}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild>
-              <Link to="/contact">Request an introduction</Link>
+              <Link to="/contact">{""}<FrenchText text={"Request an introduction"} />{""}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/studios/submit">Submit your studio</Link>
+              <Link to="/studios/submit">{""}<FrenchText text={"Submit your studio"} />{""}</Link>
             </Button>
           </div>
         </div>
@@ -233,10 +231,10 @@ export default function Studios() {
           <div className="mx-auto max-w-6xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground inline-flex items-center gap-2">
               <Mail className="h-3.5 w-3.5" />
-              Introductions to our featured studios are arranged privately through our concierge.
+              <FrenchText text={"Introductions to our featured studios are arranged privately through our concierge."} />
             </p>
             <Button asChild size="sm">
-              <Link to="/contact?subject=studio-introduction">Request an introduction</Link>
+              <Link to="/contact?subject=studio-introduction">{""}<FrenchText text={"Request an introduction"} />{""}</Link>
             </Button>
           </div>
         </section>
@@ -252,9 +250,9 @@ export default function Studios() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-display text-2xl text-foreground">No studios match these filters yet.</p>
+            <p className="font-display text-2xl text-foreground">{""}<FrenchText text={"No studios match these filters yet."} />{""}</p>
             <p className="mt-3 text-sm text-muted-foreground">
-              Try clearing a filter, or check back soon — the directory grows weekly.
+              <FrenchText text={"Try clearing a filter, or check back soon — the directory grows weekly."} />
             </p>
             <Button
               variant="outline"
@@ -264,7 +262,7 @@ export default function Studios() {
                 setProjectType(null);
               }}
             >
-              Clear filters
+              <FrenchText text={"Clear filters"} />
             </Button>
           </div>
         ) : (
@@ -280,20 +278,20 @@ export default function Studios() {
       <section className="border-t border-border bg-card/30">
         <div className="mx-auto max-w-6xl px-6 py-14">
           <p className="mb-3 text-xs uppercase tracking-[0.25em] text-muted-foreground">
-            Explore further
+            <FrenchText text={"Explore further"} />
           </p>
           <h2 className="font-display text-2xl md:text-3xl text-foreground mb-6">
-            Beyond the studios directory
+            <FrenchText text={"Beyond the studios directory"} />
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3 text-sm">
-            <li><Link to="/designers" className="text-foreground hover:underline">Represented designers A–Z</Link> <span className="text-muted-foreground">— atelier-level makers we represent.</span></li>
-            <li><Link to="/new-in" className="text-foreground hover:underline">New arrivals</Link> <span className="text-muted-foreground">— latest additions to the catalogue.</span></li>
-            <li><Link to="/gallery" className="text-foreground hover:underline">Gallery</Link> <span className="text-muted-foreground">— pieces in situ.</span></li>
-            <li><Link to="/journal" className="text-foreground hover:underline">Journal</Link> <span className="text-muted-foreground">— essays on craft and provenance.</span></li>
-            <li><Link to="/apartment-tour" className="text-foreground hover:underline">Private apartment tour</Link> <span className="text-muted-foreground">— a realised Singapore commission.</span></li>
-            <li><Link to="/trade-program" className="text-foreground hover:underline">Trade programme</Link> <span className="text-muted-foreground">— net pricing for studios.</span></li>
-            <li><Link to="/studios/submit" className="text-foreground hover:underline">Submit your studio</Link> <span className="text-muted-foreground">— join the directory.</span></li>
-            <li><Link to="/contact" className="text-foreground hover:underline">Contact</Link> <span className="text-muted-foreground">— start a private commission.</span></li>
+            <li><Link to="/designers" className="text-foreground hover:underline">{""}<FrenchText text={"Represented designers A–Z"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— atelier-level makers we represent."} />{""}</span></li>
+            <li><Link to="/new-in" className="text-foreground hover:underline">{""}<FrenchText text={"New arrivals"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— latest additions to the catalogue."} />{""}</span></li>
+            <li><Link to="/gallery" className="text-foreground hover:underline">{""}<FrenchText text={"Gallery"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— pieces in situ."} />{""}</span></li>
+            <li><Link to="/journal" className="text-foreground hover:underline">{""}<FrenchText text={"Journal"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— essays on craft and provenance."} />{""}</span></li>
+            <li><Link to="/apartment-tour" className="text-foreground hover:underline">{""}<FrenchText text={"Private apartment tour"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— a realised Singapore commission."} />{""}</span></li>
+            <li><Link to="/trade-program" className="text-foreground hover:underline">{""}<FrenchText text={"Trade programme"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— net pricing for studios."} />{""}</span></li>
+            <li><Link to="/studios/submit" className="text-foreground hover:underline">{""}<FrenchText text={"Submit your studio"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— join the directory."} />{""}</span></li>
+            <li><Link to="/contact" className="text-foreground hover:underline">{""}<FrenchText text={"Contact"} />{""}</Link> <span className="text-muted-foreground">{""}<FrenchText text={"— start a private commission."} />{""}</span></li>
           </ul>
         </div>
       </section>
@@ -315,7 +313,7 @@ function FilterRow({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-        {label}
+        <FrenchText text={label} />
       </span>
       <button
         type="button"
@@ -326,7 +324,7 @@ function FilterRow({
             : "border-border text-foreground hover:border-foreground"
         }`}
       >
-        All
+        <FrenchText text={"All"} />
       </button>
       {options.map((o) => (
         <button
@@ -339,7 +337,7 @@ function FilterRow({
               : "border-border text-foreground hover:border-foreground"
           }`}
         >
-          {o.label}
+          <FrenchText text={o.label} />
         </button>
       ))}
     </div>
@@ -365,14 +363,14 @@ function StudioCard({ studio, isAuthed }: { studio: Studio; isAuthed: boolean })
         )}
         {studio.is_featured && (
           <Badge className="absolute top-3 left-3 bg-background/90 text-foreground border-border">
-            Featured
+            <FrenchText text={"Featured"} />
           </Badge>
         )}
         {!isAuthed && (
           <div className="absolute inset-0 flex items-end bg-gradient-to-t from-background/70 via-transparent to-transparent">
             <div className="w-full p-4 text-xs uppercase tracking-[0.2em] text-foreground inline-flex items-center gap-2">
               <Mail className="h-3 w-3" />
-              Introduction by concierge
+              <FrenchText text={"Introduction by concierge"} />
             </div>
           </div>
         )}
@@ -401,7 +399,7 @@ function StudioCard({ studio, isAuthed }: { studio: Studio; isAuthed: boolean })
           </div>
         )}
         <div className="mt-5 flex items-center text-xs uppercase tracking-[0.2em] text-foreground">
-          {isAuthed ? "View profile" : "Request an introduction"}
+          <FrenchText text={isAuthed ? "View profile" : "Request an introduction"} />
           <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
         </div>
       </div>

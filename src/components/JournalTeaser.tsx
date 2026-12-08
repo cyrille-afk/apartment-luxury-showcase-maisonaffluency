@@ -25,7 +25,7 @@ const JournalTeaser = () => {
   if (loaded && articles.length === 0) return null;
 
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : language === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 
   return (
     <section className="py-16 md:py-24 px-6 md:px-12 lg:px-20 border-t border-border">

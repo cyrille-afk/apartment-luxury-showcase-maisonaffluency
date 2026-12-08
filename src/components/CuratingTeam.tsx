@@ -11,17 +11,19 @@ import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 const cyrilleDelvalImg = cloudinaryUrl("IMG_2542_1_kc4fvs", { width: 800, quality: "auto", crop: "fill" });
 const elsaLemarignierImg = cloudinaryUrl("v1790667442/WhatsApp_Image_2026-09-29_at_3.36.14_PM_cp9gae", { width: 800, quality: "auto", crop: "fill" });
 
-export const curatingTeam: { id: number; name: string; role: string; roleZh: string; roleFr: string; image: string; bio: ReactNode; bioZh: ReactNode; bioFr: ReactNode; linkedin: string }[] = [
+export const curatingTeam: { id: number; name: string; role: string; roleZh: string; roleFr: string; roleId: string; image: string; bio: ReactNode; bioZh: ReactNode; bioFr: ReactNode; bioId: ReactNode; linkedin: string }[] = [
   {
     id: 1,
     name: "Cyrille Delval",
     role: "Co-Founder and CEO",
     roleFr: "Co-fondateur et directeur général",
+    roleId: "Salah Satu Pendiri dan CEO",
     roleZh: "联合创始人兼首席执行官",
     image: cyrilleDelvalImg,
     bio: "Whilst juggling a demanding investment banking career in NYC and London over the course of 15 years, Cyrille majored in History of Art at the renown Birkbeck College, University of London. This lead him to a serial entrepreneurship life where business and passion mingle. As Affluency co-founder, Cyrille leads Maison Affluency's development in Southeast Asia and the Middle East, sharing his passion for exceptional craftsmanship and unique design pieces.",
     bioZh: "在纽约与伦敦投身竞争激烈的投资银行业长达 15 年之余，Cyrille 在伦敦大学伯贝克学院（Birkbeck College, University of London）主修艺术史。这段经历引领他走上连续创业之路，将商业远见与艺术热忱融为一体。作为 Affluency 联合创始人，Cyrille 主导 Maison Affluency 在东南亚及中东地区的业务拓展，倾心分享其对非凡匠心工艺与独特设计臻品的热爱。",
     bioFr: "Tout en menant une carrière exigeante de quinze ans dans la banque d’investissement à New York et à Londres, Cyrille a étudié l’histoire de l’art au Birkbeck College, University of London. Ce parcours l’a conduit à une vie d’entrepreneur, où affaires et passion se rejoignent. Co-fondateur d’Affluency, Cyrille dirige le développement de Maison Affluency en Asie du Sud-Est et au Moyen-Orient, partageant sa passion pour les savoir-faire exceptionnels et les pièces de design singulières.",
+    bioId: "Sembari menjalani karier yang menuntut di bidang perbankan investasi di New York dan London selama 15 tahun, Cyrille menempuh studi Sejarah Seni di Birkbeck College, University of London yang ternama. Perjalanan ini membawanya menjadi wirausahawan berantai, tempat bisnis dan passion berpadu. Sebagai salah satu pendiri Affluency, Cyrille memimpin pengembangan Maison Affluency di Asia Tenggara dan Timur Tengah, seraya berbagi kecintaannya pada keahlian kriya yang luar biasa dan karya desain yang unik.",
     linkedin: "https://www.linkedin.com/in/cyrilledelval/",
   },
   {
@@ -29,6 +31,7 @@ export const curatingTeam: { id: number; name: string; role: string; roleZh: str
     name: "Elsa Lemarignier",
     role: "Co-Founder and CPO",
     roleFr: "Co-fondatrice et directrice des produits",
+    roleId: "Salah Satu Pendiri dan CPO",
     roleZh: "联合创始人兼首席产品官",
     image: elsaLemarignierImg,
     bio: (
@@ -42,6 +45,7 @@ export const curatingTeam: { id: number; name: string; role: string; roleZh: str
       </>
     ),
     bioFr: <>Après avoir étudié à l’Ecole du Louvre, Elsa a ouvert sa galerie à Paris, au Carré Rive Gauche, où elle a constitué une collection de design singulière avec des designers de renom tels que Ron Arad. Elle a notamment co-écrit et contribué à sa monographie <em className="font-bold italic">Ron Arad Architecture: Projects &amp; Realisations</em>. Co-fondatrice d’Affluency, elle a pour mission de découvrir et de sélectionner à travers le monde des pièces exceptionnelles de design, d’art et de collection, mettant à l’honneur des savoir-faire remarquables.</>,
+    bioId: <>Setelah menempuh pendidikan di Ecole du Louvre, Elsa membuka galerinya di Paris, Carré Rive Gauche, tempat ia mengkurasi koleksi desain yang unik bersama desainer terkemuka seperti Ron Arad, yang monografi komprehensifnya <em className="font-bold italic">Ron Arad Architecture: Projects &amp; Realisations</em> turut ia tulis dan kontribusikan. Sebagai salah satu pendiri Affluency, misinya adalah mencari dan memilih karya desain, seni, dan koleksi yang istimewa dari seluruh dunia, dengan menampilkan keahlian kriya yang luar biasa.</>,
     linkedin: "https://www.linkedin.com/in/elsa-lemarignier-4b50b119/",
   },
 ];
@@ -85,7 +89,7 @@ const CuratingTeam = () => {
                 <div className="relative cursor-pointer group mb-4">
                   <button 
                     className="relative aspect-square rounded-full overflow-hidden bg-primary/5 border border-primary/20 w-24 h-24 md:w-32 md:h-32 transition-transform duration-300 group-hover:scale-105 group-hover:border-primary/30 focus:outline-hidden focus:ring-2 focus:ring-primary/20"
-                    aria-label={language === "fr" ? `Voir le profil de ${member.name}` : `View ${member.name}'s profile`}
+                    aria-label={language === "fr" ? `Voir le profil de ${member.name}` : language === "id" ? `Lihat profil ${member.name}` : `View ${member.name}'s profile`}
                     onClick={() => setSelectedMember(member)}
                   >
                     {member.image ? (
@@ -157,10 +161,10 @@ const CuratingTeam = () => {
                     )}
                   </div>
                   <p className="text-sm md:text-base text-muted-foreground font-body mb-4">
-                    {language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : member.role}
+                    {language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : language === "id" ? member.roleId : member.role}
                   </p>
                   <p className="text-sm text-muted-foreground font-body text-justify max-w-sm">
-                    {language === "zh-CN" ? member.bioZh : language === "fr" ? member.bioFr : member.bio}
+                    {language === "zh-CN" ? member.bioZh : language === "fr" ? member.bioFr : language === "id" ? member.bioId : member.bio}
                   </p>
                 </div>
               </DialogContent>
@@ -169,7 +173,7 @@ const CuratingTeam = () => {
               {member.name}
             </h4>
             <p className="text-sm md:text-base text-foreground/80 font-body tracking-wide uppercase">
-              {language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : member.role}
+              {language === "zh-CN" ? member.roleZh : language === "fr" ? member.roleFr : language === "id" ? member.roleId : member.role}
             </p>
           </motion.div>
         ))}

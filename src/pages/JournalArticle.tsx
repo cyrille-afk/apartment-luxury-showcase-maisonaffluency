@@ -83,7 +83,7 @@ const JournalArticlePage = () => {
   }, [slug, navigate, isPreview, authLoading, user]);
 
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    d ? new Date(d).toLocaleDateString(language === "fr" ? "fr-FR" : language === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 
   const hasGallery = article?.gallery_images && article.gallery_images.length > 0;
 
