@@ -24,7 +24,7 @@ export function SalesFunnelCard() {
           <TrendingDown className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div>
             <p className="font-body text-[11px] uppercase tracking-[0.2em] text-foreground">
-              {stalled} <FrenchText text={" unfinished "} />{stalled === 1 ? frenchCopy("item") : frenchCopy("items")} <FrenchText text={" in the funnel"} /></p>
+              {language === "zh-CN" ? `销售漏斗中有 ${stalled} 项未完成` : <>{stalled} <FrenchText text={" unfinished "} />{stalled === 1 ? frenchCopy("item") : frenchCopy("items")} <FrenchText text={" in the funnel"} /></>}</p>
             <p className="mt-1 font-body text-sm text-muted-foreground">
               {data.stages
                 .filter((s) => s.entries.length > 0)

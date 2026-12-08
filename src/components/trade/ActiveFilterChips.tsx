@@ -208,7 +208,7 @@ function Chip({
   const frenchTemplate = useFrenchTemplate();
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-body text-xs text-foreground">
-      <span className="text-muted-foreground uppercase tracking-wider text-[10px]">{label}:</span>
+      <span className="text-muted-foreground uppercase tracking-wider text-[10px]"><FrenchText text={label} />:</span>
       <span className="font-medium">{value}</span>
       <button
         ref={buttonRef}

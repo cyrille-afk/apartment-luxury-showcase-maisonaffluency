@@ -1,3 +1,4 @@
+import { usePublicLanguage } from '@/contexts/PublicLanguageValue';
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 import { Suspense } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -11,7 +12,7 @@ import { Navigate } from '@/lib/router-compat';
 import { getStage3Analytics } from '@/lib/stage3Analytics.functions';
 import { stage3DailySeries } from '@/lib/stage3Analytics';
 
-const stamp = (value: string) => new Date(value).toLocaleString('en-SG', {
+const stampFor = (locale: string) => (value: string) => new Date(value).toLocaleString(locale, {
   timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 
@@ -41,6 +42,7 @@ function Dashboard() {
     ['Completed swaps', totals.completedSwaps],
   ] as const;
 
+  const stamp = stampFor(usePublicLanguage().language === 'zh-CN' ? 'zh-CN' : 'en-SG');
   return <main className="max-w-6xl space-y-8 pb-12">
     <Button variant="ghost" size="sm" asChild><Link to="/trade/admin-dashboard"><ArrowLeft className="h-4 w-4" /><FrenchText text={"Admin dashboard"} /></Link></Button>
     <header>

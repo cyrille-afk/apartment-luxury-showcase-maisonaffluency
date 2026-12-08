@@ -362,7 +362,7 @@ export default function TradeProjectDetail() {
                   <span><FrenchText text={"· Target: "} />{new Date(project.target_completion_date).toLocaleDateString()}</span>
                 )}
                 <span className="px-2 py-0.5 rounded-full bg-muted text-foreground/80 text-[10px] uppercase tracking-wider">
-                  {project.status}
+                  {frenchCopy(project.status ? project.status.charAt(0).toUpperCase() + project.status.slice(1) : project.status)}
                 </span>
               </div>
               {project.notes && (

@@ -270,6 +270,7 @@ export const CHINESE_TRADE_TEXT: Record<string, string> = {
  "Submit 3D Model": "提交 3D 模型",
  "Queue": "队列",
  "Project": "项目",
+ "Designer": "设计师",
  "Unassigned (No project)": "未分配（无项目）",
  "New generations save automatically to": "新生成的内容将自动保存至",
  "Compare Selected (2)": "对比所选项 (2)",
