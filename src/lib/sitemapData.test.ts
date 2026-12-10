@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { accountSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, readSitemapPages } from "../../scripts/sitemap-data.mjs";
+import { accountSitemapRoutes, legalSitemapRoutes, indonesianSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, readSitemapPages } from "../../scripts/sitemap-data.mjs";
+import { localizedPublicHref } from "./publicLocalizedRoutes";
 import { CATEGORY_ORDER, SUBCATEGORY_MAP } from "./productTaxonomy";
 import { categoryUrl } from "./categorySlugs";
 
 describe("sitemap completeness", () => {
+  it("includes every existing legal language address without invented URLs or dates", () => {
+    const routes = [...legalSitemapRoutes, ...indonesianSitemapRoutes(legalSitemapRoutes)];
+    const locs = routes.map((row) => row.loc);
+    expect(locs).toEqual(["/terms", "/privacy", "/id/terms", "/id/privacy"]);
+    for (const path of ["/terms", "/privacy"]) {
+      for (const language of ["en", "fr", "zh-CN", "id"] as const) {
+        expect(locs).toContain(localizedPublicHref(path, language));
+      }
+    }
+    expect(routes.some((row) => "lastmod" in row)).toBe(false);
+    expect(chineseSitemapRoutes(legalSitemapRoutes)).toEqual([]);
+  });
   it("adds Chinese public content without private routes or fabricated timestamps", () => {
     const routes = chineseSitemapRoutes([
       { loc: "/", changefreq: "weekly", priority: "1.0" },

@@ -14,7 +14,7 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { accountSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, indonesianSitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
+import { accountSitemapRoutes, legalSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, indonesianSitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
 
 const ROOT = process.cwd();
 
@@ -75,6 +75,7 @@ const STATIC_ROUTES = [
   { loc: "/journal", changefreq: "weekly", priority: "0.9" },
   { loc: "/contact", changefreq: "monthly", priority: "0.7" },
   { loc: "/trade-program", changefreq: "monthly", priority: "0.8" },
+  ...legalSitemapRoutes,
   ...accountSitemapRoutes,
   { loc: "/trade/spec-sheet", changefreq: "weekly", priority: "0.8" },
   { loc: "/new-in", changefreq: "weekly", priority: "0.9" },

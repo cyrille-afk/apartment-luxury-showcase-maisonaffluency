@@ -4,6 +4,12 @@ import taxonomy from "../src/data/productTaxonomy.json" with { type: "json" };
 // application page, and password recovery must never be indexed.
 export const accountSitemapRoutes = [{ loc: "/trade/login", changefreq: "monthly", priority: "0.5" }];
 
+// French and Chinese legal translations share these English addresses;
+// Indonesian counterparts are derived by indonesianSitemapRoutes below.
+// Omit lastmod: no authoritative content-revision timestamp is maintained here.
+export const legalSitemapRoutes = ["/terms", "/privacy"]
+  .map((loc) => ({ loc, changefreq: "yearly", priority: "0.3" }));
+
 export const sitemapSlug = (label) => label.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
