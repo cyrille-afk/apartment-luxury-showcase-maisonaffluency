@@ -1131,7 +1131,7 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Done": "Selesai", // s_11a6767d5674c7e4
   "Draft cleared — sensible defaults restored.": "Draf dihapus — pengaturan awal telah dipulihkan.", // s_eadbe5875f93807a
   "Draft saved — pick up where you left off anytime.": "Draf disimpan — Anda dapat melanjutkannya kapan saja.", // s_6536c563b8d041a3
-  "Drag &amp; drop or browse": "Seret &amp; lepas atau telusuri", // s_d147261f6796525b
+  "Drag & drop or browse": "Seret & lepas atau telusuri", // s_d147261f6796525b
   "drag and drop fabric swatches, grain reference photos, or COM datasheets here, or browse local files (max 10MB)": "Seret dan lepas sampel kain, foto referensi serat, atau lembar data COM di sini, atau telusuri file di perangkat Anda (maks. 10MB)", // s_5dd47c283f5cb4a8
   "e.g. Dedar Karakorum 014": "misalnya Dedar Karakorum 014", // s_717025e9dea0461b
   "e.g. Singapore": "misalnya Singapura", // s_9cc5996cb68bef2c

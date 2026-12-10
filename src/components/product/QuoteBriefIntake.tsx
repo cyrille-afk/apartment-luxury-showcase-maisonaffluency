@@ -415,7 +415,7 @@ export default function QuoteBriefIntake({
           >
             <Paperclip className="h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
             <p className="mt-3 font-body text-[11px] uppercase tracking-widest text-muted-foreground">
-              {t("Drag &amp; drop or browse")}
+              {t("Drag & drop or browse")}
             </p>
             <p className="mt-1 font-body text-[10px] font-light tracking-wide text-muted-foreground/70">
               PDF, DWG, PNG — up to {MAX_FILES} files, {MAX_MB} MB each
