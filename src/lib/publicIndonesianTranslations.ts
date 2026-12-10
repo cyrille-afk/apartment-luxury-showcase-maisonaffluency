@@ -200,8 +200,8 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Decrease quantity": "Kurangi jumlah", // s_6c15c542ce67f0a9
   "Delivered Duty Paid to": "Pengiriman dengan Bea Masuk Dibayar ke", // s_a28c1e82bc90066e
   "Delivered Duty Unpaid to": "Pengiriman dengan Bea Masuk Belum Dibayar ke", // s_0d283064125cca48
-  "Delivery &amp; installation": "Pengiriman &amp; pemasangan", // s_947382e7cb4253e1
-  "Delivery &amp; payment options": "Pilihan pengiriman &amp; pembayaran", // s_e9625790c8c3b4db
+  "Delivery & installation": "Pengiriman & pemasangan", // s_947382e7cb4253e1
+  "Delivery & payment options": "Pilihan pengiriman & pembayaran", // s_e9625790c8c3b4db
   "Delivery address": "Alamat pengiriman", // s_eb4c6f5640860965
   "Delivery terms": "Ketentuan pengiriman", // s_96f53ce285fcf6da
   "Delivery Terms": "Ketentuan Pengiriman", // s_4962c9826de5cf4d
@@ -237,7 +237,7 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Error": "Kesalahan", // s_54a0e8c17ebb21a1
   "Est. 2017": "Berdiri sejak 2017", // s_e831d31be51c5c06
   "Estimated": "Perkiraan", // s_b774599a9cd1f9a7
-  "Estimated import duties &amp;": "Perkiraan bea masuk &amp;", // s_d02615b8ff2b1926
+  "Estimated import duties &": "Perkiraan bea masuk &", // s_d02615b8ff2b1926
   "Estimated Total (": "Perkiraan Total (", // s_ade7ee50146dfa87
   "Event Queue": "Antrean Peristiwa", // s_95dde124a70ef356
   "Exchange rate held for this order —": "Kurs dikunci untuk pesanan ini —", // s_a10ff3dc98d2aeb6
@@ -276,7 +276,7 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "I agree to allow Maison Affluency to store and process data for the purpose of this quote.": "Saya mengizinkan Maison Affluency untuk menyimpan dan memproses data saya guna menyiapkan penawaran harga ini.", // s_06a22b8a49f21e4e
   "I confirm that this purchase has received internal budget approval and that I am authorised to submit this PO for the company named above.": "Saya mengonfirmasi bahwa pembelian ini telah mendapat persetujuan anggaran internal dan bahwa saya berwenang mengajukan PO ini atas nama perusahaan tersebut.", // s_a69dc06e3fbc2777
   "If you usually use Google, choose Continue with Google; your Google password is not your Maison Affluency password.": "Jika Anda biasa menggunakan Google, pilih Lanjutkan dengan Google. Kata sandi Google Anda berbeda dari kata sandi akun Maison Affluency.", // s_8fed66a14fdaa7ba
-  "Import duties &amp;": "Bea masuk &amp;", // s_0e1e399d461d759e
+  "Import duties &": "Bea masuk &", // s_0e1e399d461d759e
   "Import duty": "Bea masuk", // s_669f89cc4030ae77
   "Import VAT": "PPN impor", // s_eb2a74322d2de34b
   "Inbound Applications": "Pengajuan Masuk", // s_35656a90a0686dd5
@@ -382,7 +382,7 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Please fill in all required fields.": "Isi semua kolom wajib.", // s_d1641a4df419e4ac
   "Please note: The 9% Singapore Import GST applies to both the value of the imported merchandise and the international freight charges, to be billed collectively by your customs broker upon border declaration.": "Perhatian: GST impor Singapura sebesar 9% berlaku atas nilai barang impor dan biaya pengiriman internasional. Kedua komponen tersebut akan ditagihkan sekaligus oleh broker kepabeanan Anda saat pengajuan pemberitahuan pabean.", // s_cf9e02789fbeebca
   "Please specify dimensions & finish required if non standard.": "Jika Anda menginginkan opsi di luar standar, cantumkan ukuran & finishing yang diinginkan.", // s_0674b4e7d2b12b57
-  "Preferred for Trade &amp; Corporate Accounts": "Diutamakan untuk Akun Profesional &amp; Perusahaan", // s_da69eeec3726efa3
+  "Preferred for Trade & Corporate Accounts": "Diutamakan untuk Akun Profesional & Perusahaan", // s_da69eeec3726efa3
   "prepaid customs handling (DDP). Choose DDU to remove it and clear the goods yourself.": "pengurusan bea cukai dibayar di muka (DDP). Pilih DDU untuk menghapus biaya ini dan mengurus kepabeanan sendiri.", // s_40a2653a8f942eca
   "Preparing card fields": "Menyiapkan kolom data kartu", // s_825fa4c9a3c47fbb
   "Preparing PayNow QR": "Menyiapkan kode QR PayNow", // s_59ef056d45d0fb85
@@ -555,8 +555,8 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Value exceeds S$400 threshold": "Nilai melebihi ambang batas S$400", // s_eb0c5002e5797b55
   "Verification required": "Verifikasi diperlukan", // s_4585bf8efa1321ec
   "View __MA_VALUE_0__": "Lihat __MA_VALUE_0__", // s_4f99d0281f5cb862
-  "View Shipping &amp; Import Tax Details": "Lihat Rincian Pengiriman &amp; Pajak Impor", // s_58f1fb02d1845c25
-  "View transfer instructions &amp; order summary": "Lihat instruksi transfer &amp; ringkasan pesanan", // s_8ff2ab103a05369a
+  "View Shipping & Import Tax Details": "Lihat Rincian Pengiriman & Pajak Impor", // s_58f1fb02d1845c25
+  "View transfer instructions & order summary": "Lihat instruksi transfer & ringkasan pesanan", // s_8ff2ab103a05369a
   "Visualiser Sandbox": "Ruang Uji Visualisasi", // s_7d49636c14c7f013
   "Wall Lights": "Lampu Dinding", // s_ab0a5969da2706e6
   "Wallet availability depends on your device and browser. Switch to secure card payment if no wallet appears.": "Ketersediaan dompet digital bergantung pada perangkat dan peramban Anda. Beralihlah ke pembayaran kartu yang aman jika dompet digital tidak muncul.", // s_337b02814c9de778

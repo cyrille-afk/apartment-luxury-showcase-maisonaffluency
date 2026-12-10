@@ -677,7 +677,7 @@ function OrderSummary({
             <div className="border-t border-border/60 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <dt className="min-w-0 flex-1 text-muted-foreground">
-                  <FrenchText text={"\n                  Estimated import duties &amp; "} />{summary.importTaxName || "VAT"} (DDP)
+                  <FrenchText text={"\n                  Estimated import duties & "} />{summary.importTaxName || "VAT"} (DDP)
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-right font-medium">
                   <FrenchText text={"\n                  Invoiced separately\n                "} /></dd>
@@ -709,7 +709,7 @@ function OrderSummary({
             <div className="border-t border-border/60 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <dt className="min-w-0 flex-1 text-muted-foreground">
-                  <FrenchText text={"\n                  Import duties &amp; "} />{summary.importTaxName || "VAT"} (DDU)
+                  <FrenchText text={"\n                  Import duties & "} />{summary.importTaxName || "VAT"} (DDU)
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-right font-medium">
                   <FrenchText text={"\n                  Not collected now\n                "} /></dd>
@@ -764,7 +764,7 @@ function OrderSummary({
             {/* Every freight / customs / FX explanation lives behind one link. */}
             <details className="group mt-2">
               <summary className="flex cursor-pointer list-none items-center justify-between font-light text-[10px] uppercase tracking-[0.14em] text-muted-foreground [&::-webkit-details-marker]:hidden">
-                <FrenchText text={"\n                View Shipping &amp; Import Tax Details\n                "} /><ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                <FrenchText text={"\n                View Shipping & Import Tax Details\n                "} /><ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="mt-2 space-y-1.5 font-light text-[10px] leading-relaxed tracking-[0.06em] text-muted-foreground">
                 {summary.freightCapped && summary.freightNotice && (
@@ -1125,7 +1125,7 @@ function DeliveryPaymentOptions({
   return (
     <section className="mt-6 w-full space-y-5 border-t border-border pt-8">
       <h2 className="text-[11px] font-light uppercase tracking-[0.26em] text-muted-foreground">
-        <FrenchText text={"\n        Delivery &amp; payment options\n      "} /></h2>
+        <FrenchText text={"\n        Delivery & payment options\n      "} /></h2>
       <div
         role="radiogroup"
         aria-label="Payment method"
@@ -1951,7 +1951,7 @@ function ShippingQuoteCard({
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-[10px] font-light uppercase tracking-[0.24em] text-muted-foreground">
-            <FrenchText text={"\n            Delivery &amp; installation\n          "} /></p>
+            <FrenchText text={"\n            Delivery & installation\n          "} /></p>
           <p className="mt-0.5 truncate text-sm">
             {shipping
               ? shipping.label || "Confirmed advisor quote"
@@ -2826,7 +2826,7 @@ export default function Checkout() {
             {summary.taxRegistrationLine ? ` · ${summary.taxRegistrationLine}` : ""}
           </p>
         )}
-        {wire && <a href={`/order-confirmation?ref=${encodeURIComponent(confirmed)}&status=bank_transfer`} className="mt-8 inline-block text-[11px] uppercase tracking-[0.2em] underline underline-offset-4"><FrenchText text={"View transfer instructions &amp; order summary"} /></a>}
+        {wire && <a href={`/order-confirmation?ref=${encodeURIComponent(confirmed)}&status=bank_transfer`} className="mt-8 inline-block text-[11px] uppercase tracking-[0.2em] underline underline-offset-4"><FrenchText text={"View transfer instructions & order summary"} /></a>}
         <button
           onClick={() => navigate(homePath)}
           className="mt-8 h-12 w-full max-w-xs rounded-none border border-foreground text-[11px] uppercase tracking-[0.2em]"

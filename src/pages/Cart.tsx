@@ -582,7 +582,7 @@ export default function Cart() {
                     {/* All fine print consolidated into one quiet disclosure. */}
                     <details className="group mt-3 border-t border-border/60 pt-3">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground transition-colors">
-                        <FrenchText text={"\n                        View Shipping &amp; Import Tax Details\n                        "} /><ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
+                        <FrenchText text={"\n                        View Shipping & Import Tax Details\n                        "} /><ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
                       </summary>
                       <div className="mt-3 space-y-2 font-body text-[10px] leading-relaxed text-muted-foreground">
                         {freightEstimate.cents > 0 && <p className="italic">{ESTIMATED_SHIPPING_NOTE}</p>}
@@ -634,7 +634,7 @@ export default function Cart() {
                     )}
                   </Button>
                   <p className="pt-1 text-center font-body text-[10px] tracking-widest text-zinc-400">
-                    <FrenchText text={"\n                    Preferred for Trade &amp; Corporate Accounts\n                  "} /></p>
+                    <FrenchText text={"\n                    Preferred for Trade & Corporate Accounts\n                  "} /></p>
 
                 </div>
 

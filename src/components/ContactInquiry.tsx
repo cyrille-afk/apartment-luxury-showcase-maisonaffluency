@@ -291,7 +291,7 @@ const ContactInquiry = () => {
               <p className="mt-4 font-body text-sm text-muted-foreground max-w-2xl mx-auto">
                 <FrenchText text={"To get started, please fill out the form below to help us get to know you and your studio."} />
               </p>
-              <p className="mt-4 font-body text-sm text-muted-foreground max-w-2xl mx-auto">{""}<FrenchText text={"We reserve Trade Accounts for interior design and architect studios, Galleries and FF&amp;E procurement contractors."} />{""}</p>
+              <p className="mt-4 font-body text-sm text-muted-foreground max-w-2xl mx-auto">{""}<FrenchText text={"We reserve Trade Accounts for interior design and architect studios, Galleries and FF&E procurement contractors."} />{""}</p>
             </>
           ) : (
             <>
