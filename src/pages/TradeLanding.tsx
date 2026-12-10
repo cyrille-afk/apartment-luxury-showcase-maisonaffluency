@@ -624,9 +624,9 @@ const TradeLanding = () => {
             >
               <h1 className="text-center font-display text-xl leading-[1.15] text-foreground tracking-wide md:text-left md:text-3xl md:whitespace-normal lg:text-4xl">
                 <span className="hidden md:block md:whitespace-nowrap">{t("Welcome to")}</span>
-                <span className="hidden md:block md:whitespace-nowrap">{t("Our")} <span className="text-accent">{t("Trade Program")}</span></span>
+                <span className="hidden md:block md:whitespace-nowrap">{language === "id" ? <><span className="text-accent">{t("Trade Program")}</span> Kami</> : <>{t("Our")} <span className="text-accent">{t("Trade Program")}</span></>}</span>
                 <span className="block whitespace-nowrap md:hidden">{t("Welcome to Our")}</span>
-                <span className="mt-0.5 block whitespace-nowrap text-accent md:hidden">{t("Trade Program")}</span>
+                <span className="mt-0.5 block whitespace-nowrap text-accent md:hidden">{t("Trade Program")}{language === "id" ? " Kami" : ""}</span>
               </h1>
               <div className="relative z-30 mx-auto mt-4 w-full bg-background py-3 md:mx-0 md:bg-transparent md:p-0">
                 <HeroJoinForm

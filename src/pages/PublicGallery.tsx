@@ -8,11 +8,13 @@ import InteractiveGalleryLookbook from "@/components/InteractiveGalleryLookbook"
 import Gallery from "@/components/Gallery";
 import GalleryDetailsFloatingNav from "@/components/GalleryDetailsFloatingNav";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 // BackToTopButton removed — the floating quick-actions panel now provides
 // Back-to-Top alongside All Categories, A–Z, and WhatsApp on mobile/PWA.
 
 const PublicGallery = () => {
+  const { t } = usePublicLanguage();
   const isMobile = useIsMobile();
   // Track the complete three-row header, including safe-area and font changes.
   const [headerOffset, setHeaderOffset] = useState<number | null>(null);
@@ -47,7 +49,7 @@ const PublicGallery = () => {
 
       <div className="min-h-screen bg-background text-foreground">
         <Navigation />
-        <h1 className="sr-only">Maison Affluency Gallery</h1>
+        <h1 className="sr-only">{t("Maison Affluency Gallery")}</h1>
 
         <div
           className="pt-[calc(var(--header-h)+24px)]"
