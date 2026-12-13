@@ -22,6 +22,7 @@ import {
 import { normalizeBrandToParent } from "@/lib/brandNormalization";
 import { formatEditionLabel } from "@/lib/editionLabel";
 import { isPublicTradeDiscoveryEligible } from "@/lib/publicTradeDiscovery";
+import { isRenamedStaticDuplicate } from "@/lib/tradeStaticDuplicates";
 import { useHiddenTradeProductIds, getTradeProductHideKey as getHideKey, isTradeProductMarkedHidden } from "@/hooks/useHiddenTradeProductIds";
 
 type LiveTradeProduct = TradeProduct & {
@@ -234,6 +235,8 @@ export function useTradeProducts() {
       // Static (hardcoded) cards must respect products hidden in the database.
       if (dbHiddenKeys?.has(hiddenKeyOf(p))) continue;
       if (dbHiddenKeys?.has(`brand::${normalizeHiddenPart(p.brand_name)}`)) continue;
+      // A hardcoded card the database has since renamed would show the piece twice.
+      if (isRenamedStaticDuplicate(p, liveProducts)) continue;
       merged.set(keyOf(p), p);
     }
     for (const p of liveProducts) {
