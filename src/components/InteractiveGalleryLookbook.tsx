@@ -1,3 +1,4 @@
+import { isRenamedStaticDuplicate } from "@/lib/tradeStaticDuplicates";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, GalleryHorizontal, Images, Play, X } from "lucide-react";
@@ -524,7 +525,9 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
         variant_image_map: pick.variant_image_map || null,
       } satisfies PublicLightboxItem;
     });
-    const staticPicks: PublicLightboxItem[] = getAllTradeProducts().filter((pick) => pick.image_url && isPublicGalleryMaker(pick.brand_name, manifest)).map((pick) => ({
+    // A hardcoded card the database has since renamed would list the piece twice.
+    const liveCards = databasePicks.map((pick) => ({ brand_name: pick.brand_name, product_name: pick.title, image_url: pick.image_url }));
+    const staticPicks: PublicLightboxItem[] = getAllTradeProducts().filter((pick) => pick.image_url && isPublicGalleryMaker(pick.brand_name, manifest) && !isRenamedStaticDuplicate(pick, liveCards)).map((pick) => ({
       id: pick.id,
       title: pick.product_name,
       subtitle: pick.subtitle || null,

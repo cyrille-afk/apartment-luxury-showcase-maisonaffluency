@@ -1,3 +1,4 @@
+import { isRenamedStaticDuplicate } from "@/lib/tradeStaticDuplicates";
 import { useNavigate } from "@/lib/router-compat";
 import { useNavigate as useProductNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
@@ -528,8 +529,10 @@ const Gallery = ({ onHotspotAddToQuote, hideIntro }: GalleryProps = {}) => {
   }, [picksRaw, designersBasic]);
 
   const allCuratorPicks = useMemo((): PublicLightboxItem[] => {
+    // A hardcoded card the database has since renamed would list the piece twice.
+    const liveCards = dbCuratorPicks.map(p => ({ brand_name: p.brand_name, product_name: p.title, image_url: p.image_url }));
     const staticPicks = getAllTradeProducts()
-      .filter(p => p.image_url && isPublicGalleryMaker(p.brand_name, manifest))
+      .filter(p => p.image_url && isPublicGalleryMaker(p.brand_name, manifest) && !isRenamedStaticDuplicate(p, liveCards))
       .map(p => ({
         id: p.id,
         title: p.product_name,

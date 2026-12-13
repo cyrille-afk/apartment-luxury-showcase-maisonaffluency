@@ -22,6 +22,14 @@ describe("isRenamedStaticDuplicate", () => {
     )).toBe(false);
   });
 
+  it("drops a house's hardcoded card when the live piece is credited to its designer", () => {
+    const sofa = "https://res.cloudinary.com/x/image/upload/v1/elisabeth.jpg";
+    expect(isRenamedStaticDuplicate(
+      { brand_name: "Marta Sala Éditions", product_name: "Elisabeth", image_url: sofa },
+      [{ brand_name: "Lazzarini & Pickering", product_name: "Elisabeth D1 Sofa", image_url: sofa, reedition_by: "Marta Sala Éditions" }],
+    )).toBe(true);
+  });
+
   it("keeps a hardcoded card whose photo belongs to another maker or to no live piece", () => {
     expect(isRenamedStaticDuplicate({ brand_name: "Leo Sentou", product_name: "Chair", image_url: img }, live)).toBe(false);
     expect(isRenamedStaticDuplicate({ brand_name: "Achille Salvagni Atelier", product_name: "Thor", image_url: "https://x/thor.png" }, live)).toBe(false);
