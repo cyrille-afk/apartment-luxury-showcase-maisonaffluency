@@ -677,7 +677,7 @@ const StudioGallery = () => {
     <>
       <Helmet><title>Gallery — Trade Portal — Maison Affluency</title></Helmet>
     <div className="w-full max-w-7xl mx-auto bg-[hsl(var(--trade-gallery-bg))]">
-      {routeBrandSlug && galleryDesigner && !galleryDesigner.trade_only && (
+      {routeBrandSlug && galleryDesigner && (
         <div className="mb-4 border-b border-border/40 pb-4 md:mb-5 md:pb-5">
           <NewInSpotlight
             designer={galleryDesigner}
