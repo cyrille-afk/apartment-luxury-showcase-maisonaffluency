@@ -1,5 +1,9 @@
 # Roadmap
 
+## Header typography scale
+- [x] Enlarge the centered masthead/date and increase desktop contact, utility and category typography; retain transparent/white states and mobile styling.
+- [x] Verify eleven single-line links and masthead/utility clearance at 1100/1197/1280/1440px, hover/scroll/return-to-top and compact mobile navigation.
+
 ## Homepage edge refinements
 - [x] Remove horizontal header row borders, retaining one bottom border on white states.
 - [x] Remove hero gallery/appointment actions and add the bottom-right editorial signature.

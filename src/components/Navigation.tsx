@@ -1531,19 +1531,19 @@ const Navigation = (_props: NavigationProps) => {
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
               <div className="relative">
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
-                <span className="header-masthead font-brand text-2xl tracking-[0.18em] lg:text-[28px] font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                <span className="header-masthead font-brand text-[28px] tracking-[0.18em] lg:text-[32px] leading-none font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
                 </span>
                 <span className="pointer-events-none absolute left-full top-1/2 ml-3 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap lg:inline-flex" aria-hidden="true">
                   <span className="h-3 w-px bg-current opacity-40" />
-                  <span className="font-body text-[9px] font-medium uppercase tracking-[0.15em] text-foreground/70">Est. 2017</span>
+                  <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/70">Est. 2017</span>
                 </span>
               </button>
               </div>
 
             </div>
 
-            <div className="relative z-20 flex shrink-0 items-center gap-5">
+            <div className="header-utility-right relative z-20 flex shrink-0 items-center gap-5">
 
               <Button asChild variant="ghost" className="flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs text-foreground hover:bg-transparent"><Link to="/search" aria-label={t("Search")} title={t("Search")} onClick={closeAllDropdowns}><span className="header-utility-label">{t("Search")}</span><Search className="size-4" strokeWidth={1.25} /></Link></Button>
               <CartNavButton label={t("Cart")} />

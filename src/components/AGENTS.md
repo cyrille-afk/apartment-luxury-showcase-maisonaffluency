@@ -1,6 +1,6 @@
 - OOL 77 Mini bar shows exactly two finish dropdowns (Frame: Cement Stuc/Glossy Lacquer; Drawer: Wood species + Suede Leather). The single-value Shelf axis ("Wood") is auto-committed in FinishSelector without a third accordion, and the shelf swatch must never emit onWoodFinishPricingChange (it would hijack the "Frame:" price caption). Regression test: src/components/FinishSelector.ool-minibar.test.tsx.
 - OOL 77 Mini bar has no curated preset chips (removed at user request); its Frame/Drawer dropdowns mirror the finishes linked to the photo on screen from first load until the user picks one.
-- Desktop header: shared --header-h/tokens; transparent scrim without horizontal row borders, white hover/focus/open/scroll with one outer bottom border; display:contents spreads 11 links; compact below 1100px.
+- Desktop header: shared tokens and desktop-scoped typography exclude panels/mobile; transparent scrim, no row borders, one bottom border on white hover/focus/open/scroll; display:contents spreads 11 links. Compact utility gaps protect the centered masthead/date on laptops.
 - Hero keeps the editorial signature inside its viewport and no secondary appointment/gallery bar; the header contact menu owns appointment entry to avoid duplicate bottom actions.
 - Hero's collection button uses hero-collection-action for opaque colors; navigation stays unchanged.
 - CookieConsent mounts outside deferred UI, bottom-right above imagery; only footer reopens it, and choices save before dismissal — survives replay.

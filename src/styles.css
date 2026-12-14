@@ -776,8 +776,29 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     border-left: 1px solid var(--header-editorial-divider);
   }
   .global-overlay-header [data-header-top-row] .header-masthead {
-    font-size: 28px;
+    font-size: 32px;
     letter-spacing: 0.18em;
+    line-height: 1;
+  }
+  .global-overlay-header .header-contact-row {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+  }
+  .global-overlay-header [data-header-top-row] > div.header-utility-right { gap: 12px; }
+  .global-overlay-header [data-header-top-row] :is(button, a):not(:has(.font-brand)):not([data-header-panel] *):not([role="menu"] *) {
+    font-size: 11.5px !important;
+    letter-spacing: 0.14em !important;
+  }
+  .global-overlay-header [data-header-top-row] svg:not([data-header-panel] *):not([role="menu"] *) {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .global-overlay-header .header-collection-row button:not([data-room-menu] *) {
+    font-size: 12px !important;
+    letter-spacing: 0.14em !important;
+    font-weight: 500 !important;
+    white-space: nowrap;
   }
   [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"], [data-header-scrolled="true"]) {
     --header-current-ink: var(--homepage-header-ink) !important;
@@ -799,7 +820,12 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
-  .global-overlay-header [data-header-top-row] .header-masthead { font-size: 24px; }
+  .global-overlay-header [data-header-top-row] .header-masthead { font-size: 28px; }
+  .global-overlay-header .header-width-frame { padding-inline: 24px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 8px; }
+  .global-overlay-header [data-header-top-row] > div.header-utility-right { gap: 4px; }
+  .global-overlay-header [data-header-top-row] .header-utility-right :is(button, a):not([data-header-panel] *) { gap: 4px; }
+  .global-overlay-header [data-header-top-row] .header-masthead + span { margin-left: 4px; }
 }
 @media (max-width: 767px) {
   .global-overlay-header > div > div[data-header-desktop] { display: none; }
