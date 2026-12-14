@@ -13,12 +13,12 @@ import {
 } from "@/lib/consent/consentStore";
 
 /**
- * GDPR / CNIL compliant consent layer.
+ * Shared cookie consent layer.
  *
  * Layer 1 — three equally weighted actions: Accept All, Reject All,
  *           Manage Preferences. No dark patterns, no pre-ticked boxes.
  * Layer 2 — granular per-category toggles (necessary locked on).
- * Always  — a persistent shield trigger so consent can be withdrawn anytime.
+ * Preferences reopen through the main footer's Cookie Settings link.
  *
  * Runs on every surface: public routes, /trade/* and the installed PWA.
  */
@@ -58,9 +58,7 @@ const CATEGORIES: {
 
 const CookieConsent = () => {
   const hydrated = useHydrated();
-  const [previewHidden, setPreviewHidden] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [fading, setFading] = useState(false);
   const [managing, setManaging] = useState(false);
   const [draft, setDraft] = useState<ConsentScopes>(DENY_ALL);
 
@@ -68,7 +66,6 @@ const CookieConsent = () => {
     bootstrapConsent();
     const hidden = new URLSearchParams(window.location.search).get("mobile_preview") === "1" ||
       document.documentElement.dataset.mobilePreviewOpen === "1";
-    setPreviewHidden(hidden);
     if (hidden) return;
     if (!needsConsentPrompt()) return;
     setDraft(getScopes());
@@ -79,7 +76,6 @@ const CookieConsent = () => {
     const sync = () => {
       const hidden = new URLSearchParams(window.location.search).get("mobile_preview") === "1" ||
         document.documentElement.dataset.mobilePreviewOpen === "1";
-      setPreviewHidden(hidden);
       if (hidden) setVisible(false);
       else if (needsConsentPrompt()) {
         setDraft(getScopes());
@@ -93,13 +89,9 @@ const CookieConsent = () => {
 
   const commit = useCallback(
     (scopes: ConsentScopes, method: "accept_all" | "reject_all" | "custom") => {
-      setFading(true);
-      window.setTimeout(() => {
-        saveConsent(scopes, method);
-        setVisible(false);
-        setManaging(false);
-        setFading(false);
-      }, 250);
+      saveConsent(scopes, method);
+      setVisible(false);
+      setManaging(false);
     },
     []
   );
@@ -107,7 +99,6 @@ const CookieConsent = () => {
   const reopen = () => {
     setDraft(getScopes());
     setManaging(true);
-    setFading(false);
     setVisible(true);
   };
 
@@ -131,25 +122,12 @@ const CookieConsent = () => {
 
   return (
     <>
-      {hydrated && !previewHidden && !visible && createPortal(
-        <button
-          type="button"
-          onClick={reopen}
-          aria-haspopup="dialog"
-          className="fixed bottom-[calc(1rem+var(--mobile-commerce-dock-height,0px))] left-4 z-(--cookie-consent-layer) border border-border bg-background px-3 py-2 font-body text-[11px] text-foreground shadow-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Cookie Settings
-        </button>,
-        document.body
-      )}
       {hydrated && visible && createPortal(
         <div
           role="dialog"
           aria-modal="false"
           aria-label="Cookie preferences"
-          className={`fixed bottom-[calc(1rem+var(--mobile-commerce-dock-height,0px))] left-4 right-4 sm:bottom-4 sm:right-auto z-(--cookie-consent-layer) sm:max-w-[420px] transition-[opacity,bottom] duration-300 ease-in-out ${
-            fading ? "opacity-0" : "opacity-100"
-          }`}
+          className="fixed bottom-[calc(3rem+env(safe-area-inset-bottom)+var(--mobile-commerce-dock-height,0px))] right-6 z-(--cookie-consent-layer) w-[calc(100%-3rem)] max-w-[420px] max-h-[calc(100svh-6rem)] overflow-y-auto"
         >
           <div className="bg-[#121212]/95 backdrop-blur-md border border-neutral-800 rounded-sm shadow-2xl p-6 space-y-5">
             <div className="space-y-2">

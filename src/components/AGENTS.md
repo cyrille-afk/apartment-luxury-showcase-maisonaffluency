@@ -2,7 +2,7 @@
 - OOL 77 Mini bar has no curated preset chips (removed at user request); its Frame/Drawer dropdowns mirror the finishes linked to the photo on screen from first load until the user picks one.
 - Trade badge uses header-scoped CSS surface variables to follow existing glass/white states without changing dropdown behavior.
 - Hero's collection button uses hero-collection-action for opaque colors; navigation stays unchanged.
-- CookieConsent mounts outside deferred UI above imagery with a reopen control; eligibility never saves suppression — survives replay.
+- CookieConsent mounts outside deferred UI, bottom-right above imagery; only footer reopens it, and choices save before dismissal — survives replay.
 - Curated Pairings configure catalogue variant axes on demand using public-only swatches/RRP and complete compatible selections; unpriced pieces open the product quote flow, and additive cart writes preserve existing configured lines.
 - Pairing sheets load product metadata through the shared on-demand public detail query and reuse edition/dimension formatters; finish accordions retain variant compatibility and pinned order controls remain additive cart writes — prevents invented specifications or pricing-policy drift.
 - Explicit pairing finish configurations replace catalogue options only for the rule's preferred piece; changing the piece clears them, and clearing all custom finishes restores catalogue defaults.

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Hero and consent refinements
+- [x] Compact and align the hero collection button while preserving its dark fill and destination.
+- [x] Remove floating cookie settings; position first-visit consent bottom-right and keep footer reopening.
+- [x] All three saved choices, reloads, footer reopening and desktop/mobile placement pass; 12 consent regressions and build checks pass.
+
 ## Bottom-of-viewport cleanup
 - [x] Removed the floating Trade invitation; header entry remains available.
 - [x] Cookie consent now mounts immediately above page imagery. Fresh English/Indonesian desktop and mobile loads, mobile Designers, saved rejection reloads and settings reopening pass; seven regression tests and build checks pass. Existing visitor choices were not cleared.

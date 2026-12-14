@@ -69,13 +69,31 @@ describe("initial cookie consent", () => {
     expect(needsConsentPrompt()).toBe(false);
   });
 
-  it("provides a reopen control on Trade pages with a saved choice", () => {
+  it("does not render a floating reopen control with a saved choice", () => {
     window.history.replaceState(null, "", "/trade/gallery/achille-salvagni-atelier");
     savedChoice(DENY_ALL, "reject_all");
     render(<CookieConsent />);
-    fireEvent.click(screen.getByRole("button", { name: "Cookie Settings" }));
-    expect(screen.getByRole("dialog", { name: "Cookie preferences" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save choices" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cookie Settings" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Cookie preferences" })).not.toBeInTheDocument();
+    expect(needsConsentPrompt()).toBe(false);
+  });
+
+  it.each([
+    ["Reject all", "reject_all", DENY_ALL],
+    ["Accept all", "accept_all", ALLOW_ALL],
+    ["Save choices", "custom", { ...DENY_ALL, functional: true }],
+  ] as const)("saves %s immediately and stays dismissed after remount", (action, method, scopes) => {
+    const mounted = render(<CookieConsent />);
+    if (action === "Save choices") {
+      fireEvent.click(screen.getByRole("button", { name: "Manage preferences" }));
+      fireEvent.click(screen.getByRole("checkbox", { name: /Functional/ }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: action }));
+    expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({ method, scopes });
+    expect(screen.queryByRole("dialog", { name: "Cookie preferences" })).not.toBeInTheDocument();
+    mounted.unmount();
+    render(<StrictMode><CookieConsent /></StrictMode>);
+    expect(screen.queryByRole("dialog", { name: "Cookie preferences" })).not.toBeInTheDocument();
     expect(needsConsentPrompt()).toBe(false);
   });
 

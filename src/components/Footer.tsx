@@ -18,6 +18,8 @@ const Footer = () => {
             <a href="/terms" className="underline decoration-border underline-offset-2 transition-colors hover:text-foreground">{t("Terms of Service")}</a>
             {" "}·{" "}
             <button
+              type="button"
+              aria-haspopup="dialog"
               onClick={() => {
                 window.dispatchEvent(new CustomEvent("ma-open-consent"));
               }}
