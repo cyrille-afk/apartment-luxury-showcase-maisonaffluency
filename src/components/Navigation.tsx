@@ -1465,7 +1465,7 @@ const Navigation = (_props: NavigationProps) => {
             </div>
           </div>
           {/* ROW 2 — wordmark centered independently of its date badge */}
-          <div data-header-top-row className="relative flex min-h-16 items-center justify-between border-b border-border/30 py-3">
+          <div data-header-top-row className="relative flex min-h-16 items-center justify-between py-3">
             <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-4 xl:gap-7">
                 <div className="flex shrink-0 items-center gap-2.5 xl:gap-4">
                   {language === "en" && (

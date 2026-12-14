@@ -1,10 +1,9 @@
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
-import { trackEvent, trackCTA } from "@/lib/analytics";
+import { trackEvent } from "@/lib/analytics";
 import { setDarkIosChrome, clearDarkIosChrome } from "@/lib/iosChrome";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
-const PrivateTourDialog = lazy(() => import("@/components/PrivateTourDialog"));
 // Fullscreen room viewer — tiny, but only its markup ships in the hero chunk;
 // the full-resolution photo is fetched when the visitor opens it.
 
@@ -51,11 +50,6 @@ const Hero = () => {
   const navigate = useNavigate();
   const { language, t } = usePublicLanguage();
   const isChinese = language === "zh-CN";
-  const [tourOpen, setTourOpen] = useState(false);
-  const [tourMounted, setTourMounted] = useState(false);
-  useEffect(() => {
-    if (tourOpen) setTourMounted(true);
-  }, [tourOpen]);
   const [showImageFallback, setShowImageFallback] = useState(false);
 
   useEffect(() => {
@@ -100,11 +94,6 @@ const Hero = () => {
       staticImage?.removeEventListener("error", recoverImage);
     };
   }, []);
-
-  const openTour = () => {
-    trackCTA.bookAppointment("Hero Secondary CTA");
-    setTourOpen(true);
-  };
 
   return (
     <section
@@ -166,70 +155,11 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Mobile / PWA — secondary CTAs centered above the iOS navigation bar */}
-        <nav
-          aria-label={t("Hero secondary actions")}
-          className="ma-home-hero-secondary flex flex-col items-center gap-5 md:hidden absolute inset-x-6 bottom-[calc(env(safe-area-inset-bottom)+2.5rem)] w-auto"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              trackEvent("click_singapore_gallery_preview", { event_category: "CTA", event_label: "HeroSecondary" });
-              navigate("/gallery");
-            }}
-            className="flex min-h-[44px] items-center justify-center font-body text-[11px] font-semibold uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] transition-opacity duration-300 hover:opacity-70"
-          >
-            {t("Singapore Gallery Preview")}
-          </button>
-          <span className="h-px w-20 bg-white/30" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={openTour}
-            className="group flex min-h-[44px] flex-col items-center justify-center font-body text-[11px] font-semibold uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] transition-opacity duration-300 hover:opacity-70"
-          >
-            <span>{t("Book Private Appointment")}</span>
-            <span className="text-[9px] font-bold normal-case italic tracking-widest text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">{t("(trade only)")}</span>
-          </button>
-        </nav>
-
-
-
       </div>
 
-      {/* Desktop — secondary CTAs lowered to the bottom, centred, same ghost UI */}
-      <nav
-        aria-label="Hero secondary actions"
-        className="hero-fade-in-delayed-5 pointer-events-auto absolute bottom-8 inset-x-0 mx-auto w-fit z-20 hidden flex-col items-center gap-3 md:flex font-body text-[10px] font-light uppercase tracking-[0.34em] text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.6)] before:absolute before:-inset-x-4 before:-inset-y-2.5 before:-z-10 before:rounded-sm before:bg-black/35 before:backdrop-blur-[2px] before:[mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]"
-      >
-        <div className="inline-flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              trackEvent("click_singapore_gallery_preview", { event_category: "CTA", event_label: "HeroSecondary" });
-              navigate("/gallery");
-            }}
-            className="transition-opacity duration-300 hover:opacity-70"
-          >
-            {t("Singapore Gallery Preview")}
-          </button>
-          <span aria-hidden="true" className="h-3 w-px bg-white/40" />
-          <button
-            type="button"
-            onClick={openTour}
-            className="transition-opacity duration-300 hover:opacity-70"
-          >
-            {t("Book Private Appointment")}{" "}
-            <span className="ml-2 tracking-[0.2em] text-white/70">{t("(Trade Only)")}</span>
-          </button>
-        </div>
-      </nav>
-
-
-      {tourMounted && (
-        <Suspense fallback={null}>
-          <PrivateTourDialog open={tourOpen} onOpenChange={setTourOpen} />
-        </Suspense>
-      )}
+      <p className="hero-editorial-signature pointer-events-none absolute bottom-8 right-8 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:bottom-10 md:right-10">
+        CURATED BY MAISON AFFLUENCY
+      </p>
     </section>
   );
 };

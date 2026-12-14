@@ -1,7 +1,12 @@
 # Roadmap
 
+## Homepage edge refinements
+- [x] Remove horizontal header row borders, retaining one bottom border on white states.
+- [x] Remove hero gallery/appointment actions and add the bottom-right editorial signature.
+- [x] Desktop 1280/1197px and mobile 390px appearance verified; contact menu, hover/scroll bottom border and return-to-top transparency pass.
+
 ## Desktop header transparency and proportions
-- [x] Transparent desktop surface with a soft scrim, white-text row dividers, enlarged masthead and evenly distributed eleven-link row with editorial separator.
+- [x] Transparent desktop surface with a soft scrim, no horizontal row dividers, enlarged masthead and evenly distributed eleven-link row with editorial separator.
 - [x] White hover/open/scroll and return-to-top transparency; contact/Trade menus, 1100–1440px spacing, French laptop, English/Chinese/Indonesian routes and fresh mobile layout verified. Nineteen navigation regressions and latest build checks pass.
 
 ## Three-row desktop header
