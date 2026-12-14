@@ -319,6 +319,11 @@ body:has(.viewing-room) {
   --font-header-trade: "Times New Roman", Times, serif;
   --homepage-header-glass: color-mix(in oklab, var(--homepage-header-paper) 12%, transparent);
   --homepage-header-divider: color-mix(in oklab, var(--homepage-header-ink) 5%, transparent);
+  --header-transparent-divider: rgb(255 255 255 / 15%);
+  --header-transparent-editorial-divider: rgb(255 255 255 / 25%);
+  --header-white-divider: #e5e5e5;
+  --header-white-editorial-divider: #d4d4d4;
+  --header-top-scrim: linear-gradient(to bottom, rgb(0 0 0 / 35%), rgb(0 0 0 / 15%) 50%, transparent);
   --navigation-backdrop-dim: rgb(0 0 0 / 20%);
   --navigation-backdrop-layer: 10020;
   --navigation-active-layer: 10021;
@@ -722,10 +727,62 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   html[data-public-language="fr"] .global-overlay-header [data-header-top-row] > div:last-child { gap: 10px; }
   html[data-public-language="fr"] .global-overlay-header [data-header-top-row] > div:last-child :is(button, a):not([data-header-panel] *) { font-size: 10px !important; letter-spacing: 0.08em !important; }
 }
-/* Every imagery-backed desktop header restores its glass on exit. */
+/* One desktop surface contract overrides the legacy page-specific glass.
+   The gradient is only a contrast scrim, never a filled/blurred header. */
 @media (min-width: 1100px) {
-  [data-site-header][data-global-overlay="true"].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"]) {
+  [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header {
+    position: fixed;
+    --header-current-ink: var(--header-dark-ink) !important;
+    --header-row-divider: var(--header-transparent-divider);
+    --header-editorial-divider: var(--header-transparent-editorial-divider);
+    --trade-badge-fill: var(--header-trade-glass);
+    --trade-badge-border: var(--header-trade-glass-border);
+    --trade-badge-blur: blur(4px);
+    --trade-badge-hover-fill: var(--header-trade-glass);
+    color: var(--header-dark-ink) !important;
+    background-color: transparent !important;
+    background-image: var(--header-top-scrim) !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  [data-site-header][data-global-overlay="true"].global-overlay-header
+    :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row])
+    :is(button, a, span, svg):not([data-header-panel] *):not([role="menu"] *) {
+      color: var(--header-current-ink) !important;
+  }
+  [data-site-header][data-global-overlay="true"].global-overlay-header
+    :is([data-header-contact-row], [data-header-top-row], [data-header-primary-row]) {
+    border-bottom: 1px solid var(--header-row-divider);
+  }
+  [data-site-header][data-global-overlay="true"].global-overlay-header .header-collection-row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .global-overlay-header .header-collection-row :is(.header-main-links, .header-editorial-links) {
+    display: contents;
+  }
+  .global-overlay-header .header-editorial-links > button:first-child {
+    position: relative;
+    padding-left: 24px;
+  }
+  .global-overlay-header .header-editorial-links > button:first-child::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 16px;
+    transform: translateY(-50%);
+    border-left: 1px solid var(--header-editorial-divider);
+  }
+  .global-overlay-header [data-header-top-row] .header-masthead {
+    font-size: 28px;
+    letter-spacing: 0.18em;
+  }
+  [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"], [data-header-scrolled="true"]) {
     --header-current-ink: var(--homepage-header-ink) !important;
+    --header-row-divider: var(--header-white-divider);
+    --header-editorial-divider: var(--header-white-editorial-divider);
     --trade-badge-fill: transparent;
     --trade-badge-border: var(--header-trade-badge-ink);
     --trade-badge-blur: none;
@@ -735,11 +792,14 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     background-image: none !important;
     backdrop-filter: none !important;
   }
-  [data-site-header][data-global-overlay="true"].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"])
+  [data-site-header][data-global-overlay="true"].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"], [data-header-scrolled="true"])
     :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row])
     :is(button, a, span, svg):not([data-header-panel] *):not([role="menu"] *) {
       color: var(--homepage-header-ink) !important;
   }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .global-overlay-header [data-header-top-row] .header-masthead { font-size: 24px; }
 }
 @media (max-width: 767px) {
   .global-overlay-header > div > div[data-header-desktop] { display: none; }

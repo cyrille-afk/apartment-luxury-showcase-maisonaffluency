@@ -479,6 +479,13 @@ const Navigation = (_props: NavigationProps) => {
   // interaction, or once the browser is idle after load on desktop widths.
   // Running it during startup blocked the homepage main thread (mobile TBT).
   const [menuWarm, setMenuWarm] = useState(false);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
+  useEffect(() => {
+    const updateScrollSurface = () => setHeaderScrolled(window.scrollY > 0);
+    updateScrollSurface();
+    window.addEventListener("scroll", updateScrollSurface, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollSurface);
+  }, []);
   const warmMenus = useCallback(() => setMenuWarm(true), []);
   useEffect(() => {
     if (menuWarm) return;
@@ -1027,7 +1034,7 @@ const Navigation = (_props: NavigationProps) => {
     {anyDropdownOpen && (
       <NavigationBackdrop onDismiss={closeAllDropdowns} />
     )}
-    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
+    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} data-header-scrolled={headerScrolled ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
       <div className="header-width-frame mx-auto w-full px-4 min-[360px]:px-6 lg:px-10">
         {/* Mobile: single row */}
@@ -1524,11 +1531,11 @@ const Navigation = (_props: NavigationProps) => {
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
               <div className="relative">
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
-                <span className="font-brand text-lg tracking-[0.12em] lg:text-2xl lg:tracking-[0.12em] font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                <span className="header-masthead font-brand text-2xl tracking-[0.18em] lg:text-[28px] font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
                 </span>
                 <span className="pointer-events-none absolute left-full top-1/2 ml-3 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap lg:inline-flex" aria-hidden="true">
-                  <span className="h-3 w-px bg-foreground/40" />
+                  <span className="h-3 w-px bg-current opacity-40" />
                   <span className="font-body text-[9px] font-medium uppercase tracking-[0.15em] text-foreground/70">Est. 2017</span>
                 </span>
               </button>

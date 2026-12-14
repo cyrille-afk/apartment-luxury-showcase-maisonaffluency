@@ -1,5 +1,9 @@
 # Roadmap
 
+## Desktop header transparency and proportions
+- [x] Transparent desktop surface with a soft scrim, white-text row dividers, enlarged masthead and evenly distributed eleven-link row with editorial separator.
+- [x] White hover/open/scroll and return-to-top transparency; contact/Trade menus, 1100–1440px spacing, French laptop, English/Chinese/Indonesian routes and fresh mobile layout verified. Nineteen navigation regressions and latest build checks pass.
+
 ## Three-row desktop header
 - [x] Restructure desktop rows, full-width spacing, and shared surface/height rules.
 - [x] Contact concierge card reuses telephone/WhatsApp/email and appointment-request destinations; existing menus remain.
