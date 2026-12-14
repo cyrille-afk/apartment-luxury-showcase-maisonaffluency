@@ -481,19 +481,10 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   font-style: normal;
 }
 .global-overlay-header [data-header-top-row] :is(button, a):not(:has(.font-brand)):not(.header-trade-menu :is(button, a)):not(.header-account-menu *) { letter-spacing: 0.14em !important; font-weight: 400; text-transform: uppercase; font-size: 11px; }
-/* Top-left trade entry: fixed legible sentence-case italic in every theme.
-   The 17px lock lives on the element itself (inline style) as well — the CSS
-   rule is a safety net; menu items are excluded from the 11px row rule above. */
-.global-overlay-header [data-header-top-row] button[data-utility-trade],
-.global-overlay-header [data-header-top-row] [data-utility-trade] :is(span, em) {
-  font-family: var(--font-header-trade) !important;
-  font-size: 17px !important;
-  font-weight: 500 !important;
-  letter-spacing: normal !important;
-  font-style: italic !important;
-  text-transform: none !important;
-  color: #000000 !important;
-  opacity: 1 !important;
+/* Trade uses the same uppercase utility typography as the adjacent links;
+   dropdown items remain excluded from the top-row typography rule. */
+.global-overlay-header [data-header-top-row] button[data-utility-trade] {
+  font-style: normal;
 }
 
 .header-editorial-row, .header-collection-row {
