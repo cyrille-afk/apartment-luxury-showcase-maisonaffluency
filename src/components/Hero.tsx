@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import panoramicLiving from "@/assets/homepage-panoramic-living.jpg.asset.json";
-import intimateBedroom from "@/assets/homepage-intimate-bedroom.jpg.asset.json";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { trackEvent } from "@/lib/analytics";
@@ -46,10 +46,23 @@ const scrollToMeetDesigners = () => {
   });
 };
 
-const heroSlides = [
-  { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Explore the Collection", href: "/designers", image: null, alt: "", height: 0, scrim: "" },
-  { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Discover Seating & Tables", href: "/search?room=living-room&view=grid", image: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables", height: 1278, scrim: "hero-scrim-daylight" },
-  { headline: ["Intimate Sanctuaries.", "Collectible Craft."], subheadline: "Bespoke lighting, hand-painted murals, and private commissions.", cta: "Explore By Rooms", href: "/gallery", image: intimateBedroom.url, alt: "Warm bedroom with a sculptural pendant and hand-painted mural", height: 1297, scrim: "hero-scrim-intimate" },
+const portrait = (id: string) => cloudinaryUrl(id, { width: 1200, quality: "auto:good" });
+
+type HeroSlide = { headline: [string, string]; subheadline: string; cta: string; href: string; images: { url: string; alt: string }[] };
+
+// Slides 1–2 are single landscape photos; slides 3–4 are 50/50 portrait
+// diptychs whose second panel is hidden (and never fetched) below 768px.
+const heroSlides: HeroSlide[] = [
+  { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Explore the Collection", href: "/designers", images: [] },
+  { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Discover Seating & Tables", href: "/search?room=living-room&view=grid", images: [{ url: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables" }] },
+  { headline: ["Intimate Sanctuaries.", "Collectible Craft."], subheadline: "Bespoke lighting, hand-painted murals, and private commissions.", cta: "Explore By Rooms", href: "/gallery", images: [
+    { url: portrait("boudoir_ll5spn"), alt: "Boudoir with a curved sofa, hand-painted mural and sculptural chandelier" },
+    { url: portrait("details-lamp_clzcrk"), alt: "Close-up of a glowing cut-glass table lamp" },
+  ] },
+  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "View Designers", href: "/designers", images: [
+    { url: portrait("intimate-table-detail_aqxvvm"), alt: "Sculptural marble and bronze dining table before a Tuscan mural" },
+    { url: portrait("AffluencySG_204_1_qbbpqb"), alt: "Close-up of shagreen cabinet doors with brass detailing" },
+  ] },
 ];
 
 const Hero = () => {
@@ -147,14 +160,20 @@ const Hero = () => {
         </picture>
       )}
 
-      {heroSlides.map((slide, index) => slide.image && (
-        <div key={slide.image} data-testid={`hero-image-${index + 1}`} aria-hidden="true"
-          className={`absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "opacity-0"}`}>
-          <img src={slide.image} alt={t(slide.alt)} width={1920} height={slide.height}
-            fetchPriority="low" decoding="async" className="h-full w-full object-cover object-center" />
-          <div className={`absolute inset-0 ${slide.scrim}`} />
+      {heroSlides.map((slide, index) => slide.images.length > 0 && (
+        <div key={slide.cta} data-testid={`hero-image-${index + 1}`} aria-hidden="true"
+          className={`absolute inset-0 grid h-full w-full grid-cols-1 gap-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${slide.images.length > 1 ? "md:grid-cols-2 md:gap-[2px] md:bg-black/20" : ""} ${activeSlide === index ? "opacity-100" : "opacity-0"}`}>
+          {slide.images.map((image, panel) => (
+            <img key={image.url} src={image.url} alt={t(image.alt)}
+              fetchPriority="low" decoding="async" loading={panel > 0 ? "lazy" : undefined}
+              className={`h-full min-h-0 w-full object-cover object-center ${panel > 0 ? "hidden md:block" : ""}`} />
+          ))}
         </div>
       ))}
+
+      {/* One shared top + left scrim keeps the white header and copy legible
+          on every slide, wherever a diptych seam or bright tone falls. */}
+      <div className="hero-scrim-editorial pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* Legibility scrim: bottom-45% fade on mobile/PWA, subtler 35% fade on desktop */}
       <div
@@ -177,9 +196,11 @@ const Hero = () => {
               </h1>
               <div className="mt-6 flex w-full max-w-3xl flex-col items-start md:mt-10">
                 <div className="min-h-[4.875em] text-sm md:text-xl lg:text-2xl">
+                {(index === 0 || slide.subheadline) && (
                 <p className="relative inline-block max-w-xl text-left font-serif text-sm font-medium leading-relaxed text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] before:absolute before:-inset-x-3 before:-inset-y-2 before:-z-10 before:rounded-sm before:bg-black/35 before:content-[''] before:backdrop-blur-[1px] before:[mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)] md:text-xl lg:text-2xl">
                   {index === 0 ? (isChinese ? <>甄选大师杰作、经典复刻与当代设计，<br />为全球建筑项目呈现非凡之作。</> : <>{t("A curated collection of masterworks")}<br />{t("reeditions and contemporary design")}<br />{t("for global architectural projects.")}</>) : t(slide.subheadline)}
                 </p>
+                )}
                 </div>
                 <button type="button"
                   onPointerEnter={index === 0 ? prefetchDesigners : undefined}

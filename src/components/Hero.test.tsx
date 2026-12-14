@@ -5,6 +5,7 @@ import Hero from "./Hero";
 vi.mock("@/lib/router-compat", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/contexts/PublicLanguageContext", () => ({ usePublicLanguage: () => ({ language: "en", t: (text: string) => text }) }));
 vi.mock("@/lib/iosChrome", () => ({ setDarkIosChrome: vi.fn(), clearDarkIosChrome: vi.fn() }));
+vi.mock("@/lib/cloudinary", () => ({ cloudinaryUrl: (id: string) => `/${id}.jpg` }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
 beforeEach(() => {
@@ -28,6 +29,6 @@ describe("hero slideshow visitor controls", () => {
     act(() => vi.advanceTimersByTime(24000));
     expect(screen.getByRole("button", { name: "Go to slide 1" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
-    expect(screen.getByRole("button", { name: "Go to slide 3" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Go to slide 4" })).toHaveAttribute("aria-pressed", "true");
   });
 });
