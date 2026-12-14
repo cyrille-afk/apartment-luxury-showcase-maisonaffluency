@@ -302,8 +302,10 @@ body:has(.viewing-room) {
   --studio-action-utility-border-hover: #a3a3a3;
   --homepage-header-paper: oklch(1 0 0);
   --homepage-header-ink: #111111;
-  --hero-collection-fill: #141414;
-  --hero-collection-hover: #262626;
+  --hero-collection-fill: rgb(59 51 50 / 80%);
+  --hero-collection-border: rgb(255 255 255 / 35%);
+  --hero-collection-hover: #ffffff;
+  --hero-collection-hover-ink: #171717;
   --hero-collection-ink: #ffffff;
   --header-trade-glass: rgb(0 0 0 / 30%);
   --header-trade-glass-border: rgb(255 255 255 / 60%);
@@ -354,11 +356,12 @@ body:has(.viewing-room) {
 }
 @utility hero-collection-action {
   background-color: var(--hero-collection-fill);
-  border-color: var(--hero-collection-fill);
+  border-color: var(--hero-collection-border);
   color: var(--hero-collection-ink);
   &:hover {
     background-color: var(--hero-collection-hover);
     border-color: var(--hero-collection-hover);
+    color: var(--hero-collection-hover-ink);
   }
 }
 @utility studio-action-utility {

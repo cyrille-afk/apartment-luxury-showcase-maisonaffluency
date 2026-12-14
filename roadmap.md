@@ -1,5 +1,9 @@
 # Roadmap
 
+## Homepage hero positioning and frosted button
+- [x] Raise desktop copy with viewport-adaptive header clearance; replace black CTA with frosted taupe and white/dark-text hover.
+- [x] Browser verified raised desktop copy, aligned CTA, frosted/white hover colors, blur and viewport bounds at 1280×1800, 1197×1028, 1440×900, 1366×650 and 390×844; collection destination unchanged. Build checks pass.
+
 ## All Categories menu refinement
 - [x] Expand the white panel edge-to-edge with centred inner content, subtle backdrop and confirmed zero-count subcategory filtering.
 - [x] Verified full-width panel, 1440px inner limit/40px padding, nonzero badges, soft backdrop and outside dismissal at 1197/1280/1440/1920px; Designers/Escape pass. Twelve catalogue/navigation regressions and build checks pass.

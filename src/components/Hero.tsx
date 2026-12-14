@@ -125,9 +125,9 @@ const Hero = () => {
       />
 
 
-      {/* Text overlay — desktop keeps the previous anchored-top editorial layout;
+      {/* Text overlay — desktop sits in a viewport-adaptive upper-middle lane;
           mobile/PWA uses a bottom-aligned editorial link stack over the wallpaper. */}
-      <div className="ma-home-hero-copy relative z-10 flex flex-1 flex-col items-start justify-start px-6 h-full min-h-0 pt-[calc(env(safe-area-inset-top)+14rem)] pb-0 md:h-full md:min-h-0 md:justify-start md:px-32 md:pb-20 md:pt-[24rem] lg:px-48">
+      <div className="ma-home-hero-copy relative z-10 flex flex-1 flex-col items-start justify-start px-6 h-full min-h-0 pt-[calc(env(safe-area-inset-top)+14rem)] pb-0 md:h-full md:min-h-0 md:justify-start md:px-32 md:pb-20 md:pt-[clamp(calc(var(--header-h)+40px),28vh,320px)] lg:px-48">
 
         <div className="w-full max-w-xl md:max-w-4xl md:text-left">
           <h1 className="text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
@@ -147,7 +147,7 @@ const Hero = () => {
                 trackEvent("click_meet_designers", { event_category: "CTA", event_label: "HeroCTA" });
                 navigate("/designers");
               }}
-              className="ma-home-hero-primary hero-collection-action group flex items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] transition-colors duration-300 ease-out mt-16 md:mt-[7.5rem]"
+              className="ma-home-hero-primary hero-collection-action group flex items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] backdrop-blur-md transition-all duration-300 ease-out mt-16 md:mt-[7.5rem]"
             >
               <span>{t("Explore the Collection")}</span>
               <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>

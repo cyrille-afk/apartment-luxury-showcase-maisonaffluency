@@ -3,7 +3,7 @@
 - Desktop header excludes panels/mobile: transparent scrim, no row borders, one bottom border on white hover/keyboard-focus/open/scroll; display:contents spreads 11 links. Pointer activity releases retained focus styling; every row uses the same ink token. Compact utility spacing protects masthead clearance.
 - Header contact chat links reuse the WhatsAppShareButton SVG path rather than a generic message icon; phone labels and tel/chat destinations must match so contact actions reach the displayed number.
 - Hero keeps the editorial signature inside its viewport and no secondary appointment/gallery bar; the header contact menu owns appointment entry to avoid duplicate bottom actions.
-- Hero's collection button uses hero-collection-action for opaque colors; navigation stays unchanged.
+- Hero uses hero-collection-action for frosted/hover contrast and header-cleared desktop spacing; preserve destination/mobile.
 - CookieConsent mounts outside deferred UI, bottom-right above imagery; only footer reopens it, and choices save before dismissal — survives replay.
 - Curated Pairings configure catalogue variant axes on demand using public-only swatches/RRP and complete compatible selections; unpriced pieces open the product quote flow, and additive cart writes preserve existing configured lines.
 - Pairing sheets load product metadata through the shared on-demand public detail query and reuse edition/dimension formatters; finish accordions retain variant compatibility and pinned order controls remain additive cart writes — prevents invented specifications or pricing-policy drift.
