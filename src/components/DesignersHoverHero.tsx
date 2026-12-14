@@ -724,7 +724,6 @@ const DesignersHoverHero = () => {
   const lastItemRef = useRef<HTMLLIElement>(null);
   const [dropdownPos, setDropdownPos] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [directoryTop, setDirectoryTop] = useState<number | null>(null);
-  const [activeTitleTop, setActiveTitleTop] = useState<number | null>(null);
 
   // Auto-open "Search 150+ Designers" sheet when arriving with ?find=1 (e.g.
   // the floating burger on a designer profile returns users to the search
@@ -1672,26 +1671,10 @@ const DesignersHoverHero = () => {
     const update = () => {
       const m = mastersRef.current;
       const s = sectionRef.current;
-      const t = activeTitleRef.current;
-      const l = lastItemRef.current;
       if (!m || !s) return;
       const mRect = m.getBoundingClientRect();
       const sRect = s.getBoundingClientRect();
       setDirectoryTop(mRect.top - sRect.top);
-      // Align the right-side active title block (name + CTA) so its bottom
-      // edge sits at the last featured designer's baseline. Using the full
-      // wrapper height keeps the "Click to view full collection" caption
-      // from being truncated below the hero bounds.
-      const wrap = activeTitleWrapRef.current;
-      if (l && wrap) {
-        const lRect = l.getBoundingClientRect();
-        const wrapH = wrap.getBoundingClientRect().height;
-        setActiveTitleTop(lRect.bottom - sRect.top - wrapH);
-      } else if (l && t) {
-        const lRect = l.getBoundingClientRect();
-        const tH = t.getBoundingClientRect().height;
-        setActiveTitleTop(lRect.bottom - sRect.top - tH);
-      }
     };
     update();
     const t1 = window.setTimeout(update, 100);
@@ -1920,7 +1903,7 @@ const DesignersHoverHero = () => {
           // Desktop: generous 80px screen-edge padding for an open, editorial
           // framing. The designers column and right hover label both flush to
           // this wide margin line.
-          "relative flex flex-col h-full px-6 sm:px-12 md:px-20 lg:px-20 pointer-events-auto md:overflow-hidden md:h-full",
+          "designers-showcase-content relative flex flex-col h-full px-6 sm:px-12 md:px-20 lg:px-20 pointer-events-auto md:overflow-hidden md:h-full",
 
             isStandalone
               ? "overflow-y-hidden justify-start overscroll-contain touch-none pt-4 short:pt-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pt-8 lg:pt-5 md:pb-8 md:justify-start md:overflow-hidden"
@@ -1931,8 +1914,8 @@ const DesignersHoverHero = () => {
           )}
         >
 
-          <div className="w-full max-w-xs sm:max-w-sm md:max-w-md">
-            <div className={cn("relative", isMobileOrPwa ? "inline-block" : "block w-full")}>
+          <div className="designers-showcase-column w-full max-w-xs sm:max-w-sm md:max-w-md">
+            <div className={cn("designers-showcase-column-inner relative", isMobileOrPwa ? "inline-block" : "block w-full")}>
               {/* Desktop: Directory sits directly above the designer list to
                   group navigation (list) with its utility (search) — Proximity.
                   All items share the same left edge as the designer names. */}
@@ -1942,7 +1925,7 @@ const DesignersHoverHero = () => {
 
               {/* Preserve a small vertical gap for the bottom dock while moving
                   the designer list higher on desktop. */}
-              <div className="hidden h-[2rem] shrink-0 lg:block" aria-hidden="true" />
+              <div className="designers-showcase-spacer hidden h-[2rem] shrink-0 lg:block" aria-hidden="true" />
 
 
               <nav
@@ -1955,11 +1938,11 @@ const DesignersHoverHero = () => {
                   suppressNavClickRef.current = false;
                 }}
                 className={cn(
-                  "relative select-none",
+                  "designers-showcase-list relative select-none",
                   isMobileOrPwa ? "inline-block" : "block w-full",
                   "touch-none",
-                  // Desktop: no nested scroller — the column stretches to its
-                  // full natural height and the page scrolls as one track.
+                  // Desktop viewport sizing and independent scrolling are
+                  // owned by the showcase's scoped CSS.
                   !isMobileOrPwa && "md:h-auto md:max-h-none md:overflow-visible"
                 )}
 
@@ -2220,9 +2203,7 @@ const DesignersHoverHero = () => {
               onMouseEnter={() => { void warmProfile(active.slug); }}
               // Desktop: right inset aligns with the generous 80px screen-edge
               // padding so the hover label sits on the same wide margin line.
-              className="hidden md:block absolute right-20 lg:right-20 z-40 pointer-events-auto cursor-pointer group"
-
-              style={activeTitleTop != null ? { top: activeTitleTop } : { bottom: 96 }}
+              className="designers-showcase-caption hidden md:block absolute bottom-24 right-20 lg:right-20 z-40 pointer-events-auto cursor-pointer group"
             >
               <div ref={activeTitleWrapRef} className="flex flex-col items-end text-right text-white">
                 <span

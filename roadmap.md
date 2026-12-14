@@ -1,5 +1,9 @@
 # Roadmap
 
+## Designers laptop viewport fit
+- [x] Bound desktop showcase content below the header, scroll the left list independently and separate bottom search/designer-caption lanes.
+- [x] Verified seven desktop sizes (600–1800px tall), independent scrolling through the final featured designer, separated search/caption lanes, search dismissal, ID/CN pages and mobile; 27 directory tests and build checks pass. The shortcut list remains 34 featured designers; search accesses the full directory.
+
 ## Masthead and Trade badge hierarchy
 - [x] Enlarge the masthead, reduce Trade badge typography/padding and refine the right-aligned date without changing menus or header surfaces.
 - [x] Verified 1100/1197/1280/1440px masthead/date clearance, eleven single-line links, compact badge, Trade menu, transparent/white transitions and unchanged mobile navigation; build checks pass.

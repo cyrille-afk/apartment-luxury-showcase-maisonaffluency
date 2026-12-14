@@ -420,6 +420,64 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   background-color: var(--directory-search-shield);
   backdrop-filter: blur(12px);
 }
+/* Three independent desktop lanes keep short laptop viewports usable. */
+@media (min-width: 1024px) {
+  #designers-hover-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100svh - var(--directory-bottom-preview));
+    overflow: hidden;
+  }
+  #designers-hover-hero .designers-showcase-content {
+    min-height: 0;
+    padding-top: calc(var(--header-h) + 12px);
+    padding-bottom: 32px;
+    justify-content: space-between;
+  }
+  #designers-hover-hero .designers-showcase-column {
+    width: min(28vw, calc(34vw - 96px), 400px);
+    height: 100%;
+    min-height: 0;
+  }
+  #designers-hover-hero .designers-showcase-column-inner { height: 100%; min-height: 0; }
+  #designers-hover-hero .designers-showcase-spacer { display: none; }
+  #designers-hover-hero .designers-showcase-list {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding-right: 16px;
+    padding-bottom: 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--directory-line-light) transparent;
+    mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent);
+  }
+  #designers-hover-hero .designers-showcase-list li { line-height: 1.375; }
+  #designers-hover-hero .designers-showcase-list button {
+    padding-block: 2px;
+    line-height: 1.375;
+    white-space: normal;
+  }
+  #designers-hover-hero .designers-showcase-caption {
+    bottom: 32px;
+    max-width: calc(30% - 48px);
+    text-align: right;
+  }
+  #designers-hover-hero .designers-showcase-caption > div { align-self: end; }
+  #designers-hover-hero .designers-showcase-caption button {
+    max-width: 100%;
+    padding-inline: 0;
+    letter-spacing: 0.2em;
+  }
+  #designers-hover-hero .directory-search-dock {
+    bottom: 32px;
+    width: 32%;
+    padding: 8px 0;
+  }
+}
 .directory-scroll-cue {
   position: fixed;
   width: 1px;
