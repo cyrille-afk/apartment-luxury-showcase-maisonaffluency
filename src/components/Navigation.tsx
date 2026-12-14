@@ -2,6 +2,7 @@ import { ROOM_PREVIEW_SCENES } from "@/lib/roomPreviewScenes";
 import ProductCategoryDropdown from "@/components/ProductCategoryDropdown";
 import AllCategoriesDropdown from "@/components/AllCategoriesDropdown";
 import NavigationBackdrop from "@/components/NavigationBackdrop";
+import { WA_ICON_PATH } from "@/components/WhatsAppShareButton";
 import { CATALOGUE_DIRECTORY_COUNT_ENTRIES } from "@/components/catalogueDirectory";
 import { resolveProductMenuCards, selectProductMenuImages, type ProductMenuCard, type ProductMenuRotationState } from "@/components/productMenuImages";
 import { nextProductMenuImages, warmProductMenuImages } from "@/components/productMenuPreload";
@@ -1430,9 +1431,9 @@ const Navigation = (_props: NavigationProps) => {
         <div data-header-desktop className="hidden md:flex flex-col items-stretch w-full">
           <div data-header-contact-row className="header-contact-row">
             <div className="flex items-center gap-2 whitespace-nowrap">
-              <a href="tel:+6591393850">+65 9139 3850</a>
+              <a href="tel:+6591393850" className="hover:underline underline-offset-4 decoration-current/50">+65 9139 3850</a>
               <span aria-hidden="true" className="opacity-50">/</span>
-              <a href="tel:+33616237460">+33 6 16 23 74 60</a>
+              <a href="tel:+33616237480" className="hover:underline underline-offset-4 decoration-current/50">+33 6 16 23 74 80</a>
             </div>
             <div className="relative" onMouseEnter={openContactMenu} onMouseLeave={scheduleContactMenuClose}>
               <button ref={contactTriggerRef} type="button" aria-haspopup="dialog" aria-expanded={contactMenuOpen}
@@ -1450,10 +1451,10 @@ const Navigation = (_props: NavigationProps) => {
                   <div className="space-y-4 border-b border-border pb-5">
                     <div><p className="mb-1 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t("Singapore Atelier")}</p>
                       <div className="flex items-center justify-between"><a href="tel:+6591393850" className="font-body text-sm">+65 9139 3850</a>
-                        <a href="https://wa.me/6591393850" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Singapore" onClick={() => trackCTA.whatsapp("Header — Singapore")}><MessageCircle className="size-4" strokeWidth={1.5} /></a></div></div>
+                        <a href="https://wa.me/6591393850" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Singapore" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-current/20 hover:bg-muted" onClick={() => trackCTA.whatsapp("Header — Singapore")}><svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA_ICON_PATH} /></svg></a></div></div>
                     <div><p className="mb-1 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t("Paris Atelier")}</p>
-                      <div className="flex items-center justify-between"><a href="tel:+33616237460" className="font-body text-sm">+33 6 16 23 74 60</a>
-                        <a href="https://wa.me/33616237460" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp France" onClick={() => trackCTA.whatsapp("Header — France")}><MessageCircle className="size-4" strokeWidth={1.5} /></a></div></div>
+                      <div className="flex items-center justify-between"><a href="tel:+33616237480" className="font-body text-sm">+33 6 16 23 74 80</a>
+                        <a href="https://wa.me/33616237480" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp France" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-current/20 hover:bg-muted" onClick={() => trackCTA.whatsapp("Header — France")}><svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA_ICON_PATH} /></svg></a></div></div>
                   </div>
                   <div className="mt-5 flex flex-col gap-3">
                     <Button asChild className="hero-collection-action rounded-none font-body text-[10px] uppercase tracking-[0.15em]"><Link to="/contact?subject=Appointment%20request" onClick={() => { closeAllDropdowns(); trackCTA.bookAppointment("Header"); }}>{t("Book an Appointment")}</Link></Button>
