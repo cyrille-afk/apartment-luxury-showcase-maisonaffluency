@@ -1,5 +1,9 @@
 # Roadmap
 
+## Homepage editorial carousel
+- [x] Add supplied photos, per-slide copy/destinations and adaptive scrims without changing the established typography or CTA.
+- [x] Verified all three slides, loaded photos, aligned CTAs, both new destinations, wraparound pagination and desktop/mobile bounds at 1280×1800, 1197×1028 and 390×844. Two autoplay/manual-pause/reduced-motion tests pass; build checks pass.
+
 ## Homepage hero positioning and frosted button
 - [x] Raise desktop copy with viewport-adaptive header clearance; replace black CTA with frosted taupe and white/dark-text hover.
 - [x] Browser verified raised desktop copy, aligned CTA, frosted/white hover colors, blur and viewport bounds at 1280×1800, 1197×1028, 1440×900, 1366×650 and 390×844; collection destination unchanged. Build checks pass.

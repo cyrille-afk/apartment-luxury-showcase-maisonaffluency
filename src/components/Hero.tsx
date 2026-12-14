@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import panoramicLiving from "@/assets/homepage-panoramic-living.jpg.asset.json";
+import intimateBedroom from "@/assets/homepage-intimate-bedroom.jpg.asset.json";
 import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { trackEvent } from "@/lib/analytics";
@@ -43,14 +46,40 @@ const scrollToMeetDesigners = () => {
   });
 };
 
-const heroPrimaryCtaClass =
-  "group inline-flex min-h-12 items-center justify-between gap-6 px-2 py-4 text-left text-white text-[13px] font-body font-bold tracking-[0.25em] uppercase [text-shadow:0_1px_8px_rgba(0,0,0,0.75)] transition-opacity duration-300 hover:opacity-70 focus:outline-hidden focus-visible:ring-1 focus-visible:ring-white/70 hero-fade-in-delayed-4";
+const heroSlides = [
+  { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Explore the Collection", href: "/designers", image: null, alt: "", height: 0, scrim: "" },
+  { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Discover Seating & Tables", href: "/search?room=living-room&view=grid", image: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables", height: 1278, scrim: "hero-scrim-daylight" },
+  { headline: ["Intimate Sanctuaries.", "Collectible Craft."], subheadline: "Bespoke lighting, hand-painted murals, and private commissions.", cta: "Explore By Rooms", href: "/gallery", image: intimateBedroom.url, alt: "Warm bedroom with a sculptural pendant and hand-painted mural", height: 1297, scrim: "hero-scrim-intimate" },
+];
 
 const Hero = () => {
   const navigate = useNavigate();
   const { language, t } = usePublicLanguage();
   const isChinese = language === "zh-CN";
   const [showImageFallback, setShowImageFallback] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPlaying(!motion.matches);
+    const stopForReducedMotion = () => { if (motion.matches) setPlaying(false); };
+    motion.addEventListener("change", stopForReducedMotion);
+    return () => motion.removeEventListener("change", stopForReducedMotion);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setActiveSlide((index) => (index + 1) % heroSlides.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  const selectSlide = (index: number) => {
+    setPlaying(false);
+    setActiveSlide((index + heroSlides.length) % heroSlides.length);
+  };
 
   useEffect(() => {
     // The hero is a full-bleed dark image: paint the iOS chrome black while
@@ -118,6 +147,15 @@ const Hero = () => {
         </picture>
       )}
 
+      {heroSlides.map((slide, index) => slide.image && (
+        <div key={slide.image} data-testid={`hero-image-${index + 1}`} aria-hidden="true"
+          className={`absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "opacity-0"}`}>
+          <img src={slide.image} alt={t(slide.alt)} width={1920} height={slide.height}
+            fetchPriority="low" decoding="async" className="h-full w-full object-cover object-center" />
+          <div className={`absolute inset-0 ${slide.scrim}`} />
+        </div>
+      ))}
+
       {/* Legibility scrim: bottom-45% fade on mobile/PWA, subtler 35% fade on desktop */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/60 via-black/15 to-transparent md:h-[35%] md:from-black/40 md:via-transparent md:to-transparent"
@@ -129,35 +167,49 @@ const Hero = () => {
           mobile/PWA uses a bottom-aligned editorial link stack over the wallpaper. */}
       <div className="ma-home-hero-copy relative z-10 flex flex-1 flex-col items-start justify-start px-6 h-full min-h-0 pt-[calc(env(safe-area-inset-top)+14rem)] pb-0 md:h-full md:min-h-0 md:justify-start md:px-32 md:pb-20 md:pt-[clamp(calc(var(--header-h)+40px),28vh,320px)] lg:px-48">
 
-        <div className="w-full max-w-xl md:max-w-4xl md:text-left">
-          <h1 className="text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
-            {isChinese ? <>当代大师。<br />经典设计。</> : <>{t("Modern Masters.")}<br />{t("Iconic Design.")}</>}
-          </h1>
-
-          <div className="mt-6 flex w-full max-w-3xl flex-col items-start md:mt-10">
-            <p className="relative inline-block text-left font-serif text-sm font-medium leading-relaxed text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] hero-fade-in-delayed-3 before:absolute before:-inset-x-3 before:-inset-y-2 before:-z-10 before:rounded-sm before:bg-black/35 before:content-[''] before:backdrop-blur-[1px] before:[mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)] md:text-xl lg:text-2xl">
-              {isChinese ? <>甄选大师杰作、经典复刻与当代设计，<br />为全球建筑项目呈现非凡之作。</> : <>{t("A curated collection of masterworks")}<br />{t("reeditions and contemporary design")}<br />{t("for global architectural projects.")}</>}
-            </p>
-
-            <button
-              type="button"
-              onPointerEnter={prefetchDesigners}
-              onTouchStart={prefetchDesigners}
-              onClick={() => {
-                trackEvent("click_meet_designers", { event_category: "CTA", event_label: "HeroCTA" });
-                navigate("/designers");
-              }}
-              className="ma-home-hero-primary hero-collection-action group flex items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] backdrop-blur-md transition-all duration-300 ease-out mt-16 md:mt-[7.5rem]"
-            >
-              <span>{t("Explore the Collection")}</span>
-              <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
-            </button>
-          </div>
+        <div className="grid w-full max-w-xl md:max-w-4xl md:text-left">
+          {heroSlides.map((slide, index) => (
+            <div key={slide.cta} data-testid={`hero-copy-${index + 1}`}
+              aria-hidden={activeSlide !== index} inert={activeSlide !== index}
+              className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+              <h1 className="text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
+                {index === 0 && isChinese ? <>当代大师。<br />经典设计。</> : <>{t(slide.headline[0] ?? "")}<br />{t(slide.headline[1] ?? "")}</>}
+              </h1>
+              <div className="mt-6 flex w-full max-w-3xl flex-col items-start md:mt-10">
+                <div className="min-h-[4.875em] text-sm md:text-xl lg:text-2xl">
+                <p className="relative inline-block max-w-xl text-left font-serif text-sm font-medium leading-relaxed text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] before:absolute before:-inset-x-3 before:-inset-y-2 before:-z-10 before:rounded-sm before:bg-black/35 before:content-[''] before:backdrop-blur-[1px] before:[mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)] md:text-xl lg:text-2xl">
+                  {index === 0 ? (isChinese ? <>甄选大师杰作、经典复刻与当代设计，<br />为全球建筑项目呈现非凡之作。</> : <>{t("A curated collection of masterworks")}<br />{t("reeditions and contemporary design")}<br />{t("for global architectural projects.")}</>) : t(slide.subheadline)}
+                </p>
+                </div>
+                <button type="button"
+                  onPointerEnter={index === 0 ? prefetchDesigners : undefined}
+                  onTouchStart={index === 0 ? prefetchDesigners : undefined}
+                  onClick={() => {
+                    if (index === 0) trackEvent("click_meet_designers", { event_category: "CTA", event_label: "HeroCTA" });
+                    navigate(slide.href);
+                  }}
+                  className="ma-home-hero-primary hero-collection-action group flex items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] backdrop-blur-md transition-all duration-300 ease-out mt-16 md:mt-[7.5rem]">
+                  <span>{t(slide.cta)}</span>
+                  <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
 
       </div>
 
-      <p className="hero-editorial-signature pointer-events-none absolute bottom-8 right-8 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:bottom-10 md:right-10">
+      <div role="group" aria-label="Hero slideshow" className="absolute bottom-8 left-6 z-10 flex items-center gap-0 text-white md:left-10 md:gap-1">
+        <button type="button" aria-label="Previous slide" onClick={() => selectSlide(activeSlide - 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronLeft size={16} /></button>
+        {heroSlides.map((slide, index) => (
+          <button key={slide.cta} type="button" aria-label={`Go to slide ${index + 1}`} aria-pressed={activeSlide === index}
+            onClick={() => selectSlide(index)} className="inline-flex size-5 md:size-8 items-center justify-center focus-visible:outline focus-visible:outline-white">
+            <span className={`size-1.5 rounded-full bg-white transition-opacity duration-700 ${activeSlide === index ? "opacity-100" : "opacity-40"}`} />
+          </button>
+        ))}
+        <button type="button" aria-label="Next slide" onClick={() => selectSlide(activeSlide + 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronRight size={16} /></button>
+      </div>
+      <p className="hero-editorial-signature pointer-events-none absolute bottom-8 right-6 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:right-10">
         CURATED BY MAISON AFFLUENCY
       </p>
     </section>

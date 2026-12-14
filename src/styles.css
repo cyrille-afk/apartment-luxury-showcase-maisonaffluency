@@ -521,6 +521,13 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 @media (min-width: 768px) {
   body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.pointer-events-none > .relative { padding-top: calc(var(--header-h) + 24px); }
 }
+/* Per-photo contrast layers share the image's 700ms crossfade. */
+.hero-scrim-daylight {
+  background-image: linear-gradient(to bottom, rgb(0 0 0 / 45%), transparent 50%, rgb(0 0 0 / 20%)), linear-gradient(to right, rgb(0 0 0 / 50%), rgb(0 0 0 / 20%) 50%, transparent);
+}
+.hero-scrim-intimate {
+  background-image: linear-gradient(to right, rgb(0 0 0 / 35%), transparent 50%, transparent);
+}
 .hero-editorial-signature { color: color-mix(in oklab, var(--header-dark-ink) 80%, transparent); }
 .header-trade-entry { position: relative; }
 .header-trade-menu { position: fixed; top: var(--header-h); left: 40px; margin-top: 8px; padding-top: 0; }
