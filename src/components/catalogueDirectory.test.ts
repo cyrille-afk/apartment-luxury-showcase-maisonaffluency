@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
 import taxonomy from "@/data/productTaxonomy.json";
-import { CATALOGUE_DIRECTORY_COLUMNS, CATALOGUE_DIRECTORY_COUNT_ENTRIES, buildCatalogueDirectory, catalogueDirectoryCountKey } from "./catalogueDirectory";
+import { CATALOGUE_DIRECTORY_COLUMNS, CATALOGUE_DIRECTORY_COUNT_ENTRIES, buildCatalogueDirectory, catalogueDirectoryCountKey, visibleCatalogueDirectoryLinks } from "./catalogueDirectory";
 import { NAVIGATION_DATA, PRODUCT_NAV, sortProductMenuLinks } from "./productNavigation";
 
 describe("full catalogue directory", () => {
+  it("hides confirmed zero-count subcategories while retaining populated ones", () => {
+    const links = [
+      { label: "Desks", category: "Tables", subcategory: "Desks" },
+      { label: "Dining Tables", category: "Tables", subcategory: "Dining Tables" },
+    ];
+    expect(visibleCatalogueDirectoryLinks(links, { "Tables:Desks": 0, "Tables:Dining Tables": 3 })).toEqual([links[1]]);
+    expect(links).toHaveLength(2);
+  });
+  it("keeps subcategories visible when their counts are loading or unavailable", () => {
+    const links = [{ label: "Desks", category: "Tables", subcategory: "Desks" }];
+    expect(visibleCatalogueDirectoryLinks(links)).toEqual(links);
+    expect(visibleCatalogueDirectoryLinks(links, {})).toEqual(links);
+  });
   it("includes all seven catalogue departments and every recorded subcategory", () => {
     const groups = CATALOGUE_DIRECTORY_COLUMNS.flat();
     expect(groups.map((group) => group.category).sort()).toEqual([...taxonomy.categories].sort());

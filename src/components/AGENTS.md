@@ -23,7 +23,7 @@
 
 # Gallery (Gallery.tsx / InteractiveGalleryLookbook.tsx)
 
-- All Categories and individual product menus consume the same sorted NAVIGATION_DATA links, including navigation aliases/cross-department placements, with shared public counts keyed by each link's catalogue identity; directory columns control placement only and room imagery stays in room menus.
+- Menus share NAVIGATION_DATA links/count identities. All Categories anchors to the header via data-full-width-menu (not the padded row), with centred 1440px/40px content and subtle backdrop. visibleCatalogueDirectoryLinks hides only confirmed zeros, preserving unknown counts and other menus — loading is not emptiness.
 
 - Mobile homepage and /gallery use `Gallery`; desktop uses `InteractiveGalleryLookbook`.
 - Derive desktop side picks from photo hotspot coordinates against the public catalog, with image fallback; never expose trade-only picks.

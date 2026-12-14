@@ -1,5 +1,9 @@
 # Roadmap
 
+## All Categories menu refinement
+- [x] Expand the white panel edge-to-edge with centred inner content, subtle backdrop and confirmed zero-count subcategory filtering.
+- [x] Verified full-width panel, 1440px inner limit/40px padding, nonzero badges, soft backdrop and outside dismissal at 1197/1280/1440/1920px; Designers/Escape pass. Twelve catalogue/navigation regressions and build checks pass.
+
 ## Designers laptop viewport fit
 - [x] Bound desktop showcase content below the header, scroll the left list independently and separate bottom search/designer-caption lanes.
 - [x] Verified seven desktop sizes (600–1800px tall), independent scrolling through the final featured designer, separated search/caption lanes, search dismissal, ID/CN pages and mobile; 27 directory tests and build checks pass. The shortcut list remains 34 featured designers; search accesses the full directory.

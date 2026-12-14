@@ -23,6 +23,11 @@ export const CATALOGUE_DIRECTORY_COLUMNS = buildCatalogueDirectory(NAVIGATION_DA
 
 export const catalogueDirectoryCountKey = (link: ProductMenuLink) => `${link.category}:${link.subcategory ?? ""}`;
 
+/** An unavailable count is not evidence that a subcategory is empty. */
+export function visibleCatalogueDirectoryLinks(links: ProductMenuLink[], counts?: Record<string, number>) {
+  return links.filter((link) => counts?.[catalogueDirectoryCountKey(link)] !== 0);
+}
+
 export const CATALOGUE_DIRECTORY_COUNT_ENTRIES = CATALOGUE_DIRECTORY_COLUMNS.flatMap((column) =>
   column.flatMap((group) => group.links.map((link) => ({ ...link, key: catalogueDirectoryCountKey(link) }))),
 );

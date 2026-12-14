@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useCategoryMenuCounts } from "@/hooks/useRoomMenuCounts";
-import { CATALOGUE_DIRECTORY_COLUMNS, CATALOGUE_DIRECTORY_COUNT_ENTRIES, catalogueDirectoryCountKey } from "./catalogueDirectory";
+import { CATALOGUE_DIRECTORY_COLUMNS, CATALOGUE_DIRECTORY_COUNT_ENTRIES, catalogueDirectoryCountKey, visibleCatalogueDirectoryLinks } from "./catalogueDirectory";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 interface Props {
@@ -12,8 +12,8 @@ export default function AllCategoriesDropdown({ onCategoryLink, onFullCatalogue 
   const { t } = usePublicLanguage();
   const { data: counts } = useCategoryMenuCounts(CATALOGUE_DIRECTORY_COUNT_ENTRIES);
   return (
-    <div data-header-panel data-catalogue-directory className="catalogue-directory border-t border-border/20">
-      <div className="mx-auto max-w-[1280px] px-6 py-8 lg:px-10">
+    <div data-header-panel data-catalogue-directory className="catalogue-directory border-t border-border/40">
+      <div className="mx-auto max-w-[1440px] px-10 py-10">
         <Button variant="ghost" onClick={onFullCatalogue} className="mb-7 h-auto rounded-none p-0 font-body text-xs font-normal uppercase tracking-widest hover:bg-transparent hover:opacity-60">
           {t("View All")}
         </Button>
@@ -26,7 +26,7 @@ export default function AllCategoriesDropdown({ onCategoryLink, onFullCatalogue 
                     {t(group.category)}
                   </Button>
                   <ul className="space-y-1">
-                    {group.links.map((link) => {
+                    {visibleCatalogueDirectoryLinks(group.links, counts).map((link) => {
                       const count = counts?.[catalogueDirectoryCountKey(link)];
                       return (
                         <li key={link.label} className="min-w-0">

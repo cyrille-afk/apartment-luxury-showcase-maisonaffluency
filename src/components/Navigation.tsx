@@ -1046,7 +1046,7 @@ const Navigation = (_props: NavigationProps) => {
 
   return <>
     {anyDropdownOpen && (
-      <NavigationBackdrop onDismiss={closeAllDropdowns} />
+      <NavigationBackdrop onDismiss={closeAllDropdowns} subtle={megaMenuOpen && activeRoomMenu === "furniture"} />
     )}
     <nav data-site-header data-global-overlay="true" data-header-keyboard={headerKeyboardInteraction ? "true" : undefined} data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} data-header-scrolled={headerScrolled ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
@@ -1661,7 +1661,7 @@ const Navigation = (_props: NavigationProps) => {
             </div>
           </div>
 
-          <nav ref={desktopRoomNavRef} data-header-primary-row aria-label="Product collections" className="header-collection-row relative">
+          <nav ref={desktopRoomNavRef} data-header-primary-row data-full-width-menu={megaMenuOpen && activeRoomMenu === "furniture" ? "true" : undefined} aria-label="Product collections" className="header-collection-row relative">
             <div className="header-main-links flex items-center gap-4 xl:gap-6">
               {desktopProductMenus.map((menu) => (
                 <React.Fragment key={menu.key}>
@@ -1687,7 +1687,7 @@ const Navigation = (_props: NavigationProps) => {
                   </Button>
 
                   {megaMenuOpen && activeRoomMenu === menu.key && (
-                    <div ref={megaMenuRef} data-room-menu={menu.key} className={cn("absolute left-1/2 top-full z-50 bg-background shadow-xl", "mt-1 w-[min(74rem,calc(100vw-48px))] max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain")} style={{ translate: "-50% 0" }}>
+                    <div ref={megaMenuRef} data-room-menu={menu.key} className={cn("absolute top-full z-50 bg-background max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain", menu.key === "furniture" ? "left-0 right-0 w-full shadow-lg" : "left-1/2 mt-1 w-[min(74rem,calc(100vw-48px))] shadow-xl")} style={menu.key === "furniture" ? undefined : { translate: "-50% 0" }}>
                       <ProductDropdownPanel
                         menuKey={menu.key}
                         menuVisit={menuVisits[menu.key] ?? 0}
