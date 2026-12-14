@@ -1444,9 +1444,9 @@ const Navigation = (_props: NavigationProps) => {
         <div data-header-desktop className="hidden md:flex flex-col items-stretch w-full">
           <div data-header-contact-row className="header-contact-row">
             <div className="flex items-center gap-2 whitespace-nowrap">
-              <a href="tel:+6591393850" className="hover:underline underline-offset-4 decoration-current/50">+65 9139 3850</a>
-              <span aria-hidden="true" className="opacity-50">/</span>
-              <a href="tel:+33616237480" className="hover:underline underline-offset-4 decoration-current/50">+33 6 16 23 74 80</a>
+              <a href="tel:+6591393850" className="text-[11.5px] font-medium tracking-[0.14em] hover:underline underline-offset-4 decoration-current/50">+65 9139 3850</a>
+              <span aria-hidden="true" className="text-[11.5px] font-medium tracking-[0.14em] opacity-50">/</span>
+              <a href="tel:+33616237480" className="text-[11.5px] font-medium tracking-[0.14em] hover:underline underline-offset-4 decoration-current/50">+33 6 16 23 74 80</a>
             </div>
             <div className="relative" onMouseEnter={openContactMenu} onMouseLeave={scheduleContactMenuClose}>
               <button ref={contactTriggerRef} type="button" aria-haspopup="dialog" aria-expanded={contactMenuOpen}
