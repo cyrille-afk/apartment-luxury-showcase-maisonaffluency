@@ -624,15 +624,15 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 }
 /* Homepage desktop: solid white header; the hero photo starts below it. */
 [data-site-header].global-overlay-header[data-homepage="true"],
-[data-site-header].global-overlay-header[data-homepage="true"]:is(:hover, :focus-within, [data-menu-active="true"]) {
+[data-site-header].global-overlay-header[data-homepage="true"]:is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"]) {
   --header-current-ink: var(--homepage-header-ink);
   background-color: var(--homepage-header-paper);
   background-image: none;
   backdrop-filter: none;
 }
-[data-site-header].global-overlay-header:focus-within,
+[data-site-header].global-overlay-header[data-header-keyboard="true"]:focus-within,
 [data-site-header].global-overlay-header[data-menu-active="true"] { background-image: none; }
-[data-site-header].global-overlay-header:focus-within:not([data-homepage="true"]),
+[data-site-header].global-overlay-header[data-header-keyboard="true"]:focus-within:not([data-homepage="true"]),
 [data-site-header].global-overlay-header[data-menu-active="true"]:not([data-homepage="true"]) {
   --header-current-ink: var(--homepage-header-ink);
   background-color: var(--homepage-header-paper);
@@ -648,9 +648,9 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 /* Explicit page surfaces win; otherwise inherit a dark theme ancestor. Keep
    dark glass through hover/focus/menu states rather than flashing white. */
 [data-site-header].global-overlay-header[data-header-surface="dark"],
-[data-site-header].global-overlay-header[data-header-surface="dark"]:is(:hover, :focus-within, [data-menu-active="true"]),
+[data-site-header].global-overlay-header[data-header-surface="dark"]:is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"]),
 .dark [data-site-header].global-overlay-header:not([data-header-surface="light"]):not([data-homepage="true"]),
-.dark [data-site-header].global-overlay-header:not([data-header-surface="light"]):not([data-homepage="true"]):is(:hover, :focus-within, [data-menu-active="true"]) {
+.dark [data-site-header].global-overlay-header:not([data-header-surface="light"]):not([data-homepage="true"]):is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"]) {
   --header-current-ink: var(--header-dark-ink);
   color: var(--header-dark-ink);
   background-color: var(--header-dark-glass) !important;
@@ -661,7 +661,7 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
    less blur — while the rest of the dark-glass pages keep the full treatment. */
 @media (min-width: 768px) {
   [data-site-header].global-overlay-header[data-header-surface="dark"][data-designers-page="true"],
-  [data-site-header].global-overlay-header[data-header-surface="dark"][data-designers-page="true"]:is(:hover, :focus-within, [data-menu-active="true"]) {
+  [data-site-header].global-overlay-header[data-header-surface="dark"][data-designers-page="true"]:is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"]) {
     background-color: rgba(60, 60, 60, 0.1) !important;
     background-image: linear-gradient(to bottom, rgba(38, 38, 38, 0.16), rgba(92, 92, 92, 0.13)) !important;
     backdrop-filter: blur(1.5px) !important;
@@ -673,7 +673,7 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
    behind the header; mobile/PWA keep the solid white header. */
 @media (min-width: 768px) {
   [data-site-header].global-overlay-header[data-homepage="true"],
-  [data-site-header].global-overlay-header[data-homepage="true"]:is(:hover, :focus-within, [data-menu-active="true"]) {
+  [data-site-header].global-overlay-header[data-homepage="true"]:is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"]) {
     --header-current-ink: var(--header-dark-ink) !important;
     color: var(--header-dark-ink) !important;
     background-color: rgba(60, 60, 60, 0.1) !important;
@@ -804,8 +804,8 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     border-bottom: 0;
   }
   [data-site-header][data-global-overlay="true"].global-overlay-header
-    :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row])
-    :is(button, a, span, svg):not([data-header-panel] *):not([role="menu"] *) {
+    :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row], .header-collection-row)
+    :is(button, a, span, em, svg):not([data-header-panel] *):not([role="menu"] *) {
       color: var(--header-current-ink) !important;
   }
   [data-site-header][data-global-overlay="true"].global-overlay-header
@@ -867,7 +867,7 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     font-weight: 500 !important;
     white-space: nowrap;
   }
-  [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"], [data-header-scrolled="true"]) {
+  [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"], [data-header-scrolled="true"]) {
     --header-current-ink: var(--homepage-header-ink) !important;
     --header-editorial-divider: var(--header-white-editorial-divider);
     --trade-badge-fill: transparent;
@@ -880,9 +880,9 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     background-image: none !important;
     backdrop-filter: none !important;
   }
-  [data-site-header][data-global-overlay="true"].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"], [data-header-scrolled="true"])
-    :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row])
-    :is(button, a, span, svg):not([data-header-panel] *):not([role="menu"] *) {
+  [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:is(:hover, [data-header-keyboard="true"]:focus-within, [data-menu-active="true"], [data-header-scrolled="true"])
+    :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row], .header-collection-row)
+    :is(button, a, span, em, svg):not([data-header-panel] *):not([role="menu"] *) {
       color: var(--homepage-header-ink) !important;
   }
 }

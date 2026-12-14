@@ -481,6 +481,19 @@ const Navigation = (_props: NavigationProps) => {
   // Running it during startup blocked the homepage main thread (mobile TBT).
   const [menuWarm, setMenuWarm] = useState(false);
   const [headerScrolled, setHeaderScrolled] = useState(false);
+  const [headerKeyboardInteraction, setHeaderKeyboardInteraction] = useState(false);
+  useEffect(() => {
+    const useKeyboard = () => setHeaderKeyboardInteraction(true);
+    const usePointer = () => setHeaderKeyboardInteraction(false);
+    document.addEventListener("keydown", useKeyboard, true);
+    document.addEventListener("pointerdown", usePointer, true);
+    document.addEventListener("pointermove", usePointer, { passive: true });
+    return () => {
+      document.removeEventListener("keydown", useKeyboard, true);
+      document.removeEventListener("pointerdown", usePointer, true);
+      document.removeEventListener("pointermove", usePointer);
+    };
+  }, []);
   useEffect(() => {
     const updateScrollSurface = () => setHeaderScrolled(window.scrollY > 0);
     updateScrollSurface();
@@ -1035,7 +1048,7 @@ const Navigation = (_props: NavigationProps) => {
     {anyDropdownOpen && (
       <NavigationBackdrop onDismiss={closeAllDropdowns} />
     )}
-    <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} data-header-scrolled={headerScrolled ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
+    <nav data-site-header data-global-overlay="true" data-header-keyboard={headerKeyboardInteraction ? "true" : undefined} data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} data-header-scrolled={headerScrolled ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
       <div className="header-width-frame mx-auto w-full px-4 min-[360px]:px-6 lg:px-10">
         {/* Mobile: single row */}
