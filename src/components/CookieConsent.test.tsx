@@ -68,4 +68,23 @@ describe("initial cookie consent", () => {
     expect(screen.getByRole("button", { name: "Save choices" })).toBeInTheDocument();
     expect(needsConsentPrompt()).toBe(false);
   });
+
+  it("provides a reopen control on Trade pages with a saved choice", () => {
+    window.history.replaceState(null, "", "/trade/gallery/achille-salvagni-atelier");
+    savedChoice(DENY_ALL, "reject_all");
+    render(<CookieConsent />);
+    fireEvent.click(screen.getByRole("button", { name: "Cookie Settings" }));
+    expect(screen.getByRole("dialog", { name: "Cookie preferences" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save choices" })).toBeInTheDocument();
+    expect(needsConsentPrompt()).toBe(false);
+  });
+
+  it("reveals unanswered consent when leaving the mobile preview overlay", () => {
+    document.documentElement.dataset.mobilePreviewOpen = "1";
+    render(<CookieConsent />);
+    expect(screen.queryByRole("dialog", { name: "Cookie preferences" })).not.toBeInTheDocument();
+    delete document.documentElement.dataset.mobilePreviewOpen;
+    fireEvent(window, new Event("mobile-preview-open-change"));
+    expect(screen.getByRole("dialog", { name: "Cookie preferences" })).toBeInTheDocument();
+  });
 });

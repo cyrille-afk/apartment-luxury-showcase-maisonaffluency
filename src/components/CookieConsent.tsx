@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "@tanstack/react-router";
 import {
   ALLOW_ALL,
   DENY_ALL,
@@ -56,6 +57,8 @@ const CATEGORIES: {
 ];
 
 const CookieConsent = () => {
+  const hydrated = useHydrated();
+  const [previewHidden, setPreviewHidden] = useState(false);
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -63,8 +66,10 @@ const CookieConsent = () => {
 
   useEffect(() => {
     bootstrapConsent();
-    if (new URLSearchParams(window.location.search).get("mobile_preview") === "1") return;
-    if (document.documentElement.dataset.mobilePreviewOpen === "1") return;
+    const hidden = new URLSearchParams(window.location.search).get("mobile_preview") === "1" ||
+      document.documentElement.dataset.mobilePreviewOpen === "1";
+    setPreviewHidden(hidden);
+    if (hidden) return;
     if (!needsConsentPrompt()) return;
     setDraft(getScopes());
     setVisible(true);
@@ -72,7 +77,14 @@ const CookieConsent = () => {
 
   useEffect(() => {
     const sync = () => {
-      if (document.documentElement.dataset.mobilePreviewOpen === "1") setVisible(false);
+      const hidden = new URLSearchParams(window.location.search).get("mobile_preview") === "1" ||
+        document.documentElement.dataset.mobilePreviewOpen === "1";
+      setPreviewHidden(hidden);
+      if (hidden) setVisible(false);
+      else if (needsConsentPrompt()) {
+        setDraft(getScopes());
+        setVisible(true);
+      }
     };
     window.addEventListener("mobile-preview-open-change", sync);
     sync();
@@ -119,7 +131,18 @@ const CookieConsent = () => {
 
   return (
     <>
-      {visible && createPortal(
+      {hydrated && !previewHidden && !visible && createPortal(
+        <button
+          type="button"
+          onClick={reopen}
+          aria-haspopup="dialog"
+          className="fixed bottom-[calc(1rem+var(--mobile-commerce-dock-height,0px))] left-4 z-(--cookie-consent-layer) border border-border bg-background px-3 py-2 font-body text-[11px] text-foreground shadow-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Cookie Settings
+        </button>,
+        document.body
+      )}
+      {hydrated && visible && createPortal(
         <div
           role="dialog"
           aria-modal="false"
