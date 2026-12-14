@@ -691,7 +691,7 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 .global-overlay-header [data-header-top-row] button.header-trade-trigger {
   min-height: 0;
   max-width: none;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border: 1px solid var(--trade-badge-border);
   background-color: var(--trade-badge-fill);
   backdrop-filter: var(--trade-badge-blur);
@@ -776,8 +776,8 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     border-left: 1px solid var(--header-editorial-divider);
   }
   .global-overlay-header [data-header-top-row] .header-masthead {
-    font-size: 32px;
-    letter-spacing: 0.18em;
+    font-size: 38px;
+    letter-spacing: 0.16em;
     line-height: 1;
   }
   .global-overlay-header .header-contact-row {
@@ -785,9 +785,18 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
     letter-spacing: 0.12em;
   }
   .global-overlay-header [data-header-top-row] > div.header-utility-right { gap: 12px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 12px; }
+  .global-overlay-header [data-header-top-row] .header-utility-divider { margin-inline: 2px; }
   .global-overlay-header [data-header-top-row] :is(button, a):not(:has(.font-brand)):not([data-header-panel] *):not([role="menu"] *) {
     font-size: 11.5px !important;
     letter-spacing: 0.14em !important;
+  }
+  .global-overlay-header [data-header-top-row] button.header-trade-trigger[data-utility-trade]:not([data-header-panel] *):not([role="menu"] *) {
+    font-size: 10px !important;
+    letter-spacing: 0.15em !important;
+  }
+  .global-overlay-header [data-header-top-row] .header-utility-right :is(button, a):not([data-header-panel] *):not([role="menu"] *) {
+    padding-inline: 0;
   }
   .global-overlay-header [data-header-top-row] svg:not([data-header-panel] *):not([role="menu"] *) {
     width: 16px;
@@ -820,11 +829,11 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
-  .global-overlay-header [data-header-top-row] .header-masthead { font-size: 28px; }
+  .global-overlay-header [data-header-top-row] .header-masthead { font-size: 34px; }
   .global-overlay-header .header-width-frame { padding-inline: 24px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 8px; }
-  .global-overlay-header [data-header-top-row] > div.header-utility-right { gap: 4px; }
-  .global-overlay-header [data-header-top-row] .header-utility-right :is(button, a):not([data-header-panel] *) { gap: 4px; }
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 4px; }
+  .global-overlay-header [data-header-top-row] > div.header-utility-right { gap: 0; }
+  .global-overlay-header [data-header-top-row] .header-utility-right :is(button, a):not([data-header-panel] *) { gap: 2px; }
   .global-overlay-header [data-header-top-row] .header-masthead + span { margin-left: 4px; }
 }
 @media (max-width: 767px) {

@@ -1489,7 +1489,7 @@ const Navigation = (_props: NavigationProps) => {
                     aria-expanded={tradeMenuOpen}
                     data-utility-trade
                     onClick={openTradeMenu}
-                    className="group/trade header-trade-trigger flex h-auto items-center gap-1.5 rounded-none font-body"
+                    className="group/trade header-trade-trigger flex h-auto items-center gap-1.5 rounded-none px-2.5 py-1 font-body text-[10px] tracking-[0.15em]"
                   >
                     <span>TRADE PROGRAM</span>
                     <ChevronDown className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -1531,12 +1531,12 @@ const Navigation = (_props: NavigationProps) => {
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
               <div className="relative">
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
-                <span className="header-masthead font-brand text-[28px] tracking-[0.18em] lg:text-[32px] leading-none font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                <span className="header-masthead font-brand text-[34px] tracking-[0.16em] lg:text-[38px] leading-none font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
                 </span>
                 <span className="pointer-events-none absolute left-full top-1/2 ml-3 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap lg:inline-flex" aria-hidden="true">
                   <span className="h-3 w-px bg-current opacity-40" />
-                  <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/70">Est. 2017</span>
+                  <span className="font-body text-[9px] font-normal uppercase tracking-[0.22em] opacity-80">Est. 2017</span>
                 </span>
               </button>
               </div>

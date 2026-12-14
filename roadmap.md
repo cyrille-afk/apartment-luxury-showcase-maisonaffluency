@@ -1,5 +1,9 @@
 # Roadmap
 
+## Masthead and Trade badge hierarchy
+- [x] Enlarge the masthead, reduce Trade badge typography/padding and refine the right-aligned date without changing menus or header surfaces.
+- [x] Verified 1100/1197/1280/1440px masthead/date clearance, eleven single-line links, compact badge, Trade menu, transparent/white transitions and unchanged mobile navigation; build checks pass.
+
 ## Header typography scale
 - [x] Enlarge the centered masthead/date and increase desktop contact, utility and category typography; retain transparent/white states and mobile styling.
 - [x] Verify eleven single-line links and masthead/utility clearance at 1100/1197/1280/1440px, hover/scroll/return-to-top and compact mobile navigation.
