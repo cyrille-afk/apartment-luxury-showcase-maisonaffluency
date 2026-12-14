@@ -1423,9 +1423,9 @@ const Navigation = (_props: NavigationProps) => {
                     aria-expanded={tradeMenuOpen}
                     data-utility-trade
                     onClick={openTradeMenu}
-                    className="group/trade header-trade-trigger flex h-auto items-center gap-1.5 rounded-none p-0 font-body text-foreground hover:bg-transparent py-2"
+                    className="group/trade header-trade-trigger flex h-auto items-center gap-1.5 rounded-none font-body"
                   >
-                    <span className="header-trade-underline">FOR TRADE</span>
+                    <span>TRADE PROGRAM</span>
                     <ChevronDown className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   </Button>
 
