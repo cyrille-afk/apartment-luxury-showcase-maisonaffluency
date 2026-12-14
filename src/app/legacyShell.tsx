@@ -258,7 +258,6 @@ export const TradeAdminFunnelTracker = lazy(() => import("@/pages/TradeAdminFunn
 export const TradeAdminSalesFunnel = lazy(() => import("@/pages/TradeAdminSalesFunnel"));
 export const TradeAdminProcurementLedger = lazy(() => import("@/pages/TradeAdminProcurementLedger"));
 export const TradeAdminAxonometricCadQa = lazy(() => import("@/pages/TradeAdminAxonometricCadQa"));
-export const CookieConsent = lazy(() => import("@/components/CookieConsent"));
 
 // Set to false to disable maintenance mode and show the real site
 export const MAINTENANCE_MODE = false;

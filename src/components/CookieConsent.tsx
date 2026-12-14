@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
+import { createPortal } from "react-dom";
 import {
   ALLOW_ALL,
   DENY_ALL,
@@ -55,15 +55,6 @@ const CATEGORIES: {
   },
 ];
 
-const shouldDeferOnDesignersMobileHero = (): boolean => {
-  if (typeof window === "undefined") return false;
-  if (englishPublicPath(window.location.pathname) !== "/designers") return false;
-  if (!window.matchMedia?.("(max-width: 767px)").matches) return false;
-  const hero = document.getElementById("designers-hover-hero");
-  if (!hero) return false;
-  return hero.getBoundingClientRect().bottom > 80;
-};
-
 const CookieConsent = () => {
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
@@ -72,70 +63,11 @@ const CookieConsent = () => {
 
   useEffect(() => {
     bootstrapConsent();
-  }, []);
-
-  useEffect(() => {
     if (new URLSearchParams(window.location.search).get("mobile_preview") === "1") return;
+    if (document.documentElement.dataset.mobilePreviewOpen === "1") return;
     if (!needsConsentPrompt()) return;
-
-    let cancelled = false;
-    const timers: number[] = [];
-
-    const showBanner = () => {
-      if (cancelled) return;
-      cancelled = true;
-      try {
-        (window as unknown as { __cookieBannerMountedAt?: number }).__cookieBannerMountedAt =
-          performance.now();
-      } catch {
-        /* ignore */
-      }
-      setDraft(getScopes());
-      setVisible(true);
-    };
-
-    const reveal = () => {
-      if (cancelled) return;
-      if (shouldDeferOnDesignersMobileHero()) {
-        const release = () => {
-          window.removeEventListener("unlockDesignersScroll", release);
-          window.removeEventListener("scroll", onScroll);
-          window.removeEventListener("resize", onScroll);
-          showBanner();
-        };
-        const onScroll = () => {
-          if (!shouldDeferOnDesignersMobileHero()) release();
-        };
-        window.addEventListener("unlockDesignersScroll", release, { once: true });
-        window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onScroll, { passive: true });
-        return;
-      }
-      showBanner();
-    };
-
-    const afterLoad = () => {
-      if (cancelled) return;
-      const ric: typeof window.requestIdleCallback | undefined = (window as any)
-        .requestIdleCallback;
-      if (ric) ric(reveal, { timeout: 3000 });
-      else timers.push(window.setTimeout(reveal, 3000));
-    };
-
-    const onLoad = () => {
-      timers.push(window.setTimeout(afterLoad, 1500));
-    };
-
-    if (document.readyState === "complete") onLoad();
-    else window.addEventListener("load", onLoad, { once: true });
-
-    timers.push(window.setTimeout(reveal, 12000));
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", onLoad);
-      timers.forEach(clearTimeout);
-    };
+    setDraft(getScopes());
+    setVisible(true);
   }, []);
 
   useEffect(() => {
@@ -187,12 +119,12 @@ const CookieConsent = () => {
 
   return (
     <>
-      {visible && (
+      {visible && createPortal(
         <div
           role="dialog"
           aria-modal="false"
           aria-label="Cookie preferences"
-          className={`fixed bottom-[calc(1rem+var(--mobile-commerce-dock-height,0px))] left-4 right-4 sm:bottom-4 sm:right-auto z-[60] sm:max-w-[420px] transition-[opacity,bottom] duration-300 ease-in-out ${
+          className={`fixed bottom-[calc(1rem+var(--mobile-commerce-dock-height,0px))] left-4 right-4 sm:bottom-4 sm:right-auto z-(--cookie-consent-layer) sm:max-w-[420px] transition-[opacity,bottom] duration-300 ease-in-out ${
             fading ? "opacity-0" : "opacity-100"
           }`}
         >
@@ -283,7 +215,8 @@ const CookieConsent = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </>

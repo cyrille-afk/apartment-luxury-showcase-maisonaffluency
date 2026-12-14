@@ -163,50 +163,11 @@ export const isTestEnvironment = (): boolean => {
   );
 };
 
-const PROMPT_SUPPRESS_KEY = "ma_consent_prompt_suppress_until";
-const TEST_PROMPT_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // once a week
-
-/** True when the banner must be shown (no record, expired, or policy bumped). */
-export const needsConsentPrompt = (): boolean => {
-  if (readConsent() !== null) return false;
-  // On test environments the banner re-appears at most once a week, even when
-  // one browser store is partitioned or cleared by the embedded preview.
-  if (isTestEnvironment()) {
-    const now = Date.now();
-    let localUntil = 0;
-    try {
-      localUntil = Number(localStorage.getItem(PROMPT_SUPPRESS_KEY) || 0);
-    } catch {
-      /* local storage unavailable — use the cookie mirror */
-    }
-    const cookieUntil = Number(readCookie(PROMPT_SUPPRESS_KEY) || 0);
-    const until = Math.max(
-      Number.isFinite(localUntil) ? localUntil : 0,
-      Number.isFinite(cookieUntil) ? cookieUntil : 0
-    );
-    if (now < until) {
-      // Heal whichever store the preview discarded.
-      try {
-        localStorage.setItem(PROMPT_SUPPRESS_KEY, String(until));
-      } catch {
-        /* ignore */
-      }
-      if (cookieUntil !== until) {
-        writeCookie(PROMPT_SUPPRESS_KEY, String(until), until - now);
-      }
-      return false;
-    }
-
-    const nextPromptAt = now + TEST_PROMPT_INTERVAL_MS;
-    try {
-      localStorage.setItem(PROMPT_SUPPRESS_KEY, String(nextPromptAt));
-    } catch {
-      /* cookie remains the fallback */
-    }
-    writeCookie(PROMPT_SUPPRESS_KEY, String(nextPromptAt), TEST_PROMPT_INTERVAL_MS);
-  }
-  return true;
-};
+/** True when the banner must be shown (no record, expired, or policy bumped).
+ * Reading eligibility never saves a dismissal: effect replay and reloads must
+ * keep prompting until the visitor actually chooses.
+ */
+export const needsConsentPrompt = (): boolean => readConsent() === null;
 
 export const saveConsent = (
   scopes: ConsentScopes,

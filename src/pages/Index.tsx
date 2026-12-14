@@ -34,7 +34,6 @@ const Gallery = lazyRetry(() => import("@/components/Gallery"));
 const ScrollProgress = lazyRetry(() => import("@/components/ScrollProgress"));
 const Footer = lazyRetry(() => import("@/components/Footer"));
 const ProductGrid = lazyRetry(() => import("@/components/ProductGrid"));
-const TradeFloatingCTA = lazy(() => import("@/components/TradeFloatingCTA"));
 
 const CompareFab = lazyRetry(() => import("@/components/CompareFab"));
 const CompareDrawer = lazyRetry(() => import("@/components/CompareDrawer"));
@@ -497,7 +496,6 @@ const Index = ({ categoryMode = false }: IndexProps = {}) => {
         <Suspense fallback={null}>
           <CompareFab />
           <CompareDrawer />
-          <TradeFloatingCTA />
         </Suspense>
       )}
     </>

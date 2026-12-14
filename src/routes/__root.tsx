@@ -19,6 +19,7 @@ import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { bootClient } from "@/lib/clientBoot";
 import HmrStatusBanner from "@/components/dev/HmrStatusBanner";
 import BuildUpdateBanner from "@/components/BuildUpdateBanner";
+import CookieConsent from "@/components/CookieConsent";
 import { PublicLanguageProvider } from "@/contexts/PublicLanguageContext";
 import AppRecoveryBoundary from "@/components/AppRecoveryBoundary";
 import { PwaPendingAuthConsumer } from "@/components/PwaPendingAuthConsumer";
@@ -30,7 +31,6 @@ import {
   CheckoutFormProvider,
   ClientCurrencyDetection,
   CompareProvider,
-  CookieConsent,
   GlobalCanonical,
   GoogleOAuthReturnRecovery,
   HomeRouteSync,
@@ -256,6 +256,7 @@ function RootComponent() {
 
                       {/* Viewport-level product controls mount here, outside every route. */}
                       <div id="product-root-overlays" className="contents" />
+                      <CookieConsent />
 
                       {showDeferredUi && (
                         <Suspense fallback={null}>
@@ -263,7 +264,6 @@ function RootComponent() {
                             <Toaster />
                             <Sonner />
                             <PageTracker />
-                            <CookieConsent />
                           </TooltipProvider>
                         </Suspense>
                       )}

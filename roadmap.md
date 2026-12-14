@@ -1,5 +1,9 @@
 # Roadmap
 
+## Bottom-of-viewport cleanup
+- [x] Removed the floating Trade invitation; header entry remains available.
+- [x] Cookie consent now mounts immediately above page imagery. Fresh English/Indonesian desktop and mobile loads, mobile Designers, saved rejection reloads and settings reopening pass; seven regression tests and build checks pass. Existing visitor choices were not cleared.
+
 ## Indonesian localization batch 02
 - [ ] Import and validate the uploaded UI, product-description and search-description translations; preserve placeholders, identities, source records and English-only Admin.
 - [ ] Connect Indonesian product projections and metadata without changing prices, source content or other languages.
