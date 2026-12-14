@@ -302,6 +302,9 @@ body:has(.viewing-room) {
   --studio-action-utility-border-hover: #a3a3a3;
   --homepage-header-paper: oklch(1 0 0);
   --homepage-header-ink: #111111;
+  --hero-collection-fill: #141414;
+  --hero-collection-hover: #262626;
+  --hero-collection-ink: #ffffff;
   --header-trade-glass: rgb(0 0 0 / 30%);
   --header-trade-glass-border: rgb(255 255 255 / 60%);
   --header-trade-badge-ink: #171717;
@@ -343,6 +346,15 @@ body:has(.viewing-room) {
   background-color: var(--studio-action-primary);
   color: var(--studio-action-primary-ink);
   &:hover { background-color: var(--studio-action-primary-hover); }
+}
+@utility hero-collection-action {
+  background-color: var(--hero-collection-fill);
+  border-color: var(--hero-collection-fill);
+  color: var(--hero-collection-ink);
+  &:hover {
+    background-color: var(--hero-collection-hover);
+    border-color: var(--hero-collection-hover);
+  }
 }
 @utility studio-action-utility {
   background-color: var(--studio-action-utility);
