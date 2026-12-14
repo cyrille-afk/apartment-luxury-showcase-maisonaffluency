@@ -68,6 +68,9 @@ const livingRoomAmbient = livingRoomAmbientAsset.url;
 const diningRoomAmbient = diningRoomAmbientAsset.url;
 const intimateDiningAmbient = intimateDiningAmbientAsset.url;
 const calmingBedroomAmbient = calmingBedroomAmbientAsset.url;
+const DESKTOP_PRODUCT_ORDER: ProductNavKey[] = ["furniture", "seating", "tables", "lighting", "rugs", "storage", "decor", "rooms"];
+const desktopProductMenus = DESKTOP_PRODUCT_ORDER.flatMap((key) => PRODUCT_NAV.filter((menu) => menu.key === key));
+
 const logoIcon = cloudinaryUrl("affluency-logo-icon_mpchum", { width: 200, quality: "auto", crop: "fill" });
 
 type RoomNavKey = "living" | "dining" | "bedroom" | "lighting" | "office" | "decor";
@@ -240,14 +243,6 @@ const RoomVisualPreview = ({ room, selectedRoomSlug, preparedScene, onPieceNavig
   );
 };
 
-const NEW_IN_LINKS = [
-  { label: "Seating", category: "Seating" },
-  { label: "Tables", category: "Tables" },
-  { label: "Lighting", category: "Lighting" },
-  { label: "Rugs", category: "Rugs" },
-  { label: "Storage", category: "Storage" },
-  { label: "Decor", category: "Décor" },
-];
 const SHOP_BY_ROOM_LINKS = [
   { label: "Living Rooms", slug: "living-room", nav: "living" as RoomNavKey },
   { label: "Dining Rooms", slug: "dining-room", nav: "dining" as RoomNavKey },
@@ -581,6 +576,9 @@ const Navigation = (_props: NavigationProps) => {
   };
   const openAccountMenu = () => {
     cancelAccountMenuClose();
+    setContactMenuOpen(false);
+    setMegaMenuOpen(false);
+    setActiveRoomMenu(null);
     setTradeMenuOpen(false);
     setAccountMenuOpen(true);
   };
@@ -607,6 +605,31 @@ const Navigation = (_props: NavigationProps) => {
     }
   }, [menuPools, menuVisits]);
   const [contactExpanded, setContactExpanded] = useState(false);
+  const [contactMenuOpen, setContactMenuOpen] = useState(false);
+  const contactMenuCloseTimer = useRef<number | null>(null);
+  const contactTriggerRef = useRef<HTMLButtonElement>(null);
+  const cancelContactMenuClose = () => {
+    if (contactMenuCloseTimer.current !== null) window.clearTimeout(contactMenuCloseTimer.current);
+    contactMenuCloseTimer.current = null;
+  };
+  const openContactMenu = () => {
+    cancelContactMenuClose();
+    cancelAccountMenuClose();
+    if (tradeMenuCloseTimer.current !== null) window.clearTimeout(tradeMenuCloseTimer.current);
+    if (roomMenuCloseTimer.current !== null) window.clearTimeout(roomMenuCloseTimer.current);
+    setMegaMenuOpen(false);
+    setActiveRoomMenu(null);
+    setTradeMenuOpen(false);
+    setAccountMenuOpen(false);
+    setContactMenuOpen(true);
+  };
+  const scheduleContactMenuClose = () => {
+    cancelContactMenuClose();
+    contactMenuCloseTimer.current = window.setTimeout(() => setContactMenuOpen(false), 200);
+  };
+  useEffect(() => () => {
+    if (contactMenuCloseTimer.current !== null) window.clearTimeout(contactMenuCloseTimer.current);
+  }, []);
   const [tradeMenuOpen, setTradeMenuOpen] = useState(false);
   // Delayed close so a stray cursor movement doesn't instantly kill the TRADE dropdown
   const tradeMenuCloseTimer = useRef<number | null>(null);
@@ -619,8 +642,8 @@ const Navigation = (_props: NavigationProps) => {
     // its card never stacks on top of an open mega menu or account menu.
     setMegaMenuOpen(false);
     setActiveRoomMenu(null);
-    setNewInOpen(false);
     setAccountMenuOpen(false);
+    setContactMenuOpen(false);
     setTradeMenuOpen(true);
   };
   const scheduleTradeMenuClose = () => {
@@ -815,7 +838,7 @@ const Navigation = (_props: NavigationProps) => {
   };
 
   const handleNavClick = (href: string) => {
-    const isMobileSheetNav = isOpen && window.innerWidth < 768;
+    const isMobileSheetNav = isOpen && window.innerWidth < 1100;
 
     if (href.startsWith("/")) {
       if (href === "/gallery") {
@@ -930,25 +953,12 @@ const Navigation = (_props: NavigationProps) => {
     }
     if (roomMenuCloseTimer.current !== null) window.clearTimeout(roomMenuCloseTimer.current);
     if (activeRoomMenu !== room || !megaMenuOpen) setActiveRoomCategory(null);
+    setContactMenuOpen(false);
+    setAccountMenuOpen(false);
     setActiveRoomMenu(room);
     setMegaMenuOpen(true);
-    setNewInOpen(false);
     setTradeMenuOpen(false);
   };
-  const [newInOpen, setNewInOpen] = useState(false);
-  const newInCloseTimer = useRef<number | null>(null);
-  const openNewInMenu = () => {
-    if (newInCloseTimer.current !== null) { window.clearTimeout(newInCloseTimer.current); newInCloseTimer.current = null; }
-    setMegaMenuOpen(false);
-    setActiveRoomMenu(null);
-    setTradeMenuOpen(false);
-    setNewInOpen(true);
-  };
-  const scheduleNewInMenuClose = () => {
-    if (newInCloseTimer.current !== null) window.clearTimeout(newInCloseTimer.current);
-    newInCloseTimer.current = window.setTimeout(() => setNewInOpen(false), 180);
-  };
-
   const navigateToRoom = (room: string) => {
     setMegaMenuOpen(false);
     setActiveRoomMenu(null);
@@ -984,16 +994,29 @@ const Navigation = (_props: NavigationProps) => {
   const closeAllDropdowns = () => {
     if (roomMenuCloseTimer.current !== null) window.clearTimeout(roomMenuCloseTimer.current);
     if (tradeMenuCloseTimer.current !== null) window.clearTimeout(tradeMenuCloseTimer.current);
-    if (newInCloseTimer.current !== null) window.clearTimeout(newInCloseTimer.current);
+    cancelContactMenuClose();
     cancelAccountMenuClose();
     setMegaMenuOpen(false);
     setActiveRoomMenu(null);
-    setNewInOpen(false);
     setTradeMenuOpen(false);
     setAccountMenuOpen(false);
+    setContactMenuOpen(false);
   };
 
-  const anyDropdownOpen = megaMenuOpen || newInOpen || tradeMenuOpen || accountMenuOpen;
+  useEffect(() => {
+    closeAllDropdowns();
+  }, [location.pathname, location.search]);
+  useEffect(() => {
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (contactMenuOpen) contactTriggerRef.current?.focus();
+      closeAllDropdowns();
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [contactMenuOpen]);
+
+  const anyDropdownOpen = megaMenuOpen || tradeMenuOpen || accountMenuOpen || contactMenuOpen;
   // Floating page overlays (e.g. the trade CTA) hide while a header menu is open.
   useEffect(() => {
     document.body.toggleAttribute("data-nav-dropdown-open", anyDropdownOpen);
@@ -1006,9 +1029,9 @@ const Navigation = (_props: NavigationProps) => {
     )}
     <nav data-site-header data-global-overlay="true" data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
-      <div className="mx-auto w-full max-w-[1500px] px-4 min-[360px]:px-6">
+      <div className="header-width-frame mx-auto w-full px-4 min-[360px]:px-6 lg:px-10">
         {/* Mobile: single row */}
-        <div className="relative flex h-20 xsp:h-24 items-center justify-between md:hidden">
+        <div data-header-mobile-row className="relative flex h-20 xsp:h-24 items-center justify-between md:hidden">
           <Sheet open={isOpen} onOpenChange={handleMobileMenuOpenChange}>
             {/* Left-side group: burger + flag; fixed width to mirror right group so the logo stays dead-center */}
             <div className="relative z-10 flex items-center gap-0 w-[76px] min-[360px]:w-[80px] min-[390px]:w-[96px] shrink-0 -ml-2 xsp:-ml-1">
@@ -1396,9 +1419,45 @@ const Navigation = (_props: NavigationProps) => {
           ))}
         </div>
 
-        {/* Desktop: single-row symmetrical luxury header */}
-        <div className="hidden md:flex flex-col items-stretch w-full">
-          {/* ROW 1 — wordmark centered independently of its date badge */}
+        {/* Desktop: contact, brand utilities, and consolidated collections. */}
+        <div data-header-desktop className="hidden md:flex flex-col items-stretch w-full">
+          <div data-header-contact-row className="header-contact-row">
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <a href="tel:+6591393850">+65 9139 3850</a>
+              <span aria-hidden="true" className="opacity-50">/</span>
+              <a href="tel:+33616237460">+33 6 16 23 74 60</a>
+            </div>
+            <div className="relative" onMouseEnter={openContactMenu} onMouseLeave={scheduleContactMenuClose}>
+              <button ref={contactTriggerRef} type="button" aria-haspopup="dialog" aria-expanded={contactMenuOpen}
+                aria-controls="header-contact-card" className="header-contact-trigger flex items-center gap-1.5"
+                onClick={openContactMenu}
+                onKeyDown={(event) => { if (event.key === "ArrowDown") { event.preventDefault(); openContactMenu(); } }}>
+                <span>{t("Contact Us")} · {t("Appointment")}</span>
+                <ChevronDown className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+              {contactMenuOpen && (
+                <div id="header-contact-card" data-header-panel role="dialog" aria-label={t("Contact Us")}
+                  className="header-contact-card absolute right-0 top-full z-[60] mt-2 w-[340px] border border-border bg-background p-6 text-foreground shadow-lg"
+                  onMouseEnter={cancelContactMenuClose} onMouseLeave={scheduleContactMenuClose}>
+                  <p className="mb-5 font-display text-xl">{t("Visit Us By Appointment")}</p>
+                  <div className="space-y-4 border-b border-border pb-5">
+                    <div><p className="mb-1 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t("Singapore Atelier")}</p>
+                      <div className="flex items-center justify-between"><a href="tel:+6591393850" className="font-body text-sm">+65 9139 3850</a>
+                        <a href="https://wa.me/6591393850" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Singapore" onClick={() => trackCTA.whatsapp("Header — Singapore")}><MessageCircle className="size-4" strokeWidth={1.5} /></a></div></div>
+                    <div><p className="mb-1 font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t("Paris Atelier")}</p>
+                      <div className="flex items-center justify-between"><a href="tel:+33616237460" className="font-body text-sm">+33 6 16 23 74 60</a>
+                        <a href="https://wa.me/33616237460" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp France" onClick={() => trackCTA.whatsapp("Header — France")}><MessageCircle className="size-4" strokeWidth={1.5} /></a></div></div>
+                  </div>
+                  <div className="mt-5 flex flex-col gap-3">
+                    <Button asChild className="hero-collection-action rounded-none font-body text-[10px] uppercase tracking-[0.15em]"><Link to="/contact?subject=Appointment%20request" onClick={() => { closeAllDropdowns(); trackCTA.bookAppointment("Header"); }}>{t("Book an Appointment")}</Link></Button>
+                    <Button asChild variant="outline" className="rounded-none font-body text-[10px] uppercase tracking-[0.15em]"><Link to="/contact" onClick={closeAllDropdowns}>{t("Write to Us")}</Link></Button>
+                    <a href={`mailto:${contactOptions[2]?.label ?? ""}`} onClick={() => trackCTA.email("Header")} className="mt-1 flex items-center gap-2 font-body text-xs"><Mail className="size-4 shrink-0" strokeWidth={1.5} /><span>{contactOptions[2]?.label}</span></a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+          {/* ROW 2 — wordmark centered independently of its date badge */}
           <div data-header-top-row className="relative flex min-h-16 items-center justify-between border-b border-border/30 py-3">
             <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-4 xl:gap-7">
                 <div className="flex shrink-0 items-center gap-2.5 xl:gap-4">
@@ -1465,12 +1524,12 @@ const Navigation = (_props: NavigationProps) => {
             <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
               <div className="relative">
                 <button onClick={scrollToTop} className="group relative cursor-pointer">
-                <span className="font-brand text-lg tracking-[0.12em] lg:text-2xl lg:tracking-[0.18em] xl:text-3xl font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                <span className="font-brand text-lg tracking-[0.12em] lg:text-2xl lg:tracking-[0.12em] font-normal text-foreground transition-opacity duration-300 group-hover:opacity-70">
                   MAISON AFFLUENCY
                 </span>
-                <span className="pointer-events-none absolute left-full top-1/2 ml-5 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap lg:inline-flex" aria-hidden="true">
+                <span className="pointer-events-none absolute left-full top-1/2 ml-3 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap lg:inline-flex" aria-hidden="true">
                   <span className="h-3 w-px bg-foreground/40" />
-                  <span className="font-body text-[9px] font-bold uppercase tracking-[0.3em] text-foreground/70 lg:text-[10px]">Est. 2017</span>
+                  <span className="font-body text-[9px] font-medium uppercase tracking-[0.15em] text-foreground/70">Est. 2017</span>
                 </span>
               </button>
               </div>
@@ -1482,7 +1541,7 @@ const Navigation = (_props: NavigationProps) => {
               <Button asChild variant="ghost" className="flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs text-foreground hover:bg-transparent"><Link to="/search" aria-label={t("Search")} title={t("Search")} onClick={closeAllDropdowns}><span className="header-utility-label">{t("Search")}</span><Search className="size-4" strokeWidth={1.25} /></Link></Button>
               <CartNavButton label={t("Cart")} />
               <div ref={setAccountMenuAnchor} className="header-account-entry">
-              <DropdownMenu modal={false} open={accountMenuOpen} onOpenChange={(open) => { cancelAccountMenuClose(); setAccountMenuOpen(open); if (open) setTradeMenuOpen(false); }}>
+              <DropdownMenu modal={false} open={accountMenuOpen} onOpenChange={(open) => { cancelAccountMenuClose(); setAccountMenuOpen(open); if (open) { setTradeMenuOpen(false); setContactMenuOpen(false); setMegaMenuOpen(false); setActiveRoomMenu(null); } }}>
                 <DropdownMenuTrigger asChild>
                 <Button variant="ghost" type="button" aria-label="Account menu" className="relative group flex h-auto items-center gap-2 rounded-none p-1 font-body text-xs outline-hidden hover:bg-transparent"
                   onPointerEnter={(event) => { if (event.pointerType === "mouse") openAccountMenu(); }}
@@ -1581,51 +1640,11 @@ const Navigation = (_props: NavigationProps) => {
             </div>
           </div>
 
-          <div data-header-editorial-row className="header-editorial-row">
-            <Button variant="ghost" className="group cursor-pointer" onClick={() => { closeAllDropdowns(); handleNavClick("/designers"); }}><span className="link-underline-grow">{t("Designers")}</span></Button>
-            <Button variant="ghost" className="group cursor-pointer" onClick={() => { closeAllDropdowns(); handleNavClick("/gallery"); }}><span className="link-underline-grow">{t("Our Gallery")}</span></Button>
-            <Button variant="ghost" className="group cursor-pointer" data-nav-journal onClick={() => { closeAllDropdowns(); handleNavClick("/journal"); }}><span className="link-underline-grow">{t("Journal")}</span></Button>
-          </div>
           <nav ref={desktopRoomNavRef} data-header-primary-row aria-label="Product collections" className="header-collection-row relative">
-              {/* New In — first item in Row 3, minimalist vertical drop-down */}
-              <div
-                className="relative"
-                onMouseEnter={openNewInMenu}
-                onMouseLeave={scheduleNewInMenuClose}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-haspopup="true"
-                  aria-expanded={newInOpen}
-                  onClick={() => { setNewInOpen(false); navigate("/new-in"); }}
-                  className={cn(
-                    "group relative h-auto rounded-none p-0 font-body text-[12px] uppercase tracking-[0.2em] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground whitespace-nowrap",
-                    newInOpen && "text-foreground"
-                  )}
-                >
-                  <span className="link-underline-grow">{t("New In")}</span>
-                </Button>
-                {newInOpen && (
-                  <div data-room-menu="new-in" data-header-panel className="absolute left-0 top-full z-50 mt-1 w-56 border border-border/50 bg-background py-3 shadow-xl">
-                    {NEW_IN_LINKS.map((link) => (
-                      <button
-                        key={link.label}
-                        type="button"
-                        onMouseEnter={openNewInMenu}
-                        onClick={() => { setNewInOpen(false); navigate(categoryUrl(link.category, null)); }}
-                        className="group flex w-full items-center justify-between gap-2 whitespace-nowrap px-5 py-2 text-left font-body text-xs font-normal text-muted-foreground transition-colors duration-200 hover:bg-[hsl(var(--accent))]/30 hover:text-foreground"
-                      >
-                        <span>{t(link.label)}</span>
-                        <ChevronRight className="size-2.5 shrink-0 text-muted-foreground" strokeWidth={1.25} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {PRODUCT_NAV.map((menu) => (
+            <div className="header-main-links flex items-center gap-4 xl:gap-6">
+              {desktopProductMenus.map((menu) => (
+                <React.Fragment key={menu.key}>
                 <div
-                  key={menu.key}
                   className="static"
                   onMouseEnter={keepRoomMenuOpen}
                   onMouseLeave={scheduleRoomMenuClose}
@@ -1662,9 +1681,15 @@ const Navigation = (_props: NavigationProps) => {
                     </div>
                   )}
                 </div>
+                {menu.key === "furniture" && <Button variant="ghost" className="group" onClick={() => { closeAllDropdowns(); handleNavClick("/designers"); }}><span className="link-underline-grow">{t("Designers")}</span></Button>}
+                </React.Fragment>
               ))}
-
-            </nav>
+            </div>
+            <div className="header-editorial-links flex items-center gap-4 xl:gap-6">
+              <Button variant="ghost" className="group" onClick={() => { closeAllDropdowns(); handleNavClick("/gallery"); }}><span className="link-underline-grow">{t("Our Gallery")}</span></Button>
+              <Button variant="ghost" className="group" data-nav-journal onClick={() => { closeAllDropdowns(); handleNavClick("/journal"); }}><span className="link-underline-grow">{t("Journal")}</span></Button>
+            </div>
+          </nav>
         </div>
       </div>
     </nav>

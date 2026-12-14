@@ -4,6 +4,9 @@
  * Untranslated copy, plural-review templates and Admin remain English.
  */
 export const PUBLIC_TEXT_ID: Record<string, string> = {
+  "Appointment": "Janji Temu",
+  "Write to Us": "Tulis kepada Kami",
+
   "\n[Opted in for newsletter]": "\n[Berlangganan buletin]", // s_46f3cd70b54787a1
   "\nMessage: __MA_VALUE_0__": "\nPesan: __MA_VALUE_0__", // s_2dc52ada69281d49
   " (goods + delivery)": " (barang + pengiriman)", // s_655aa4f061409be1

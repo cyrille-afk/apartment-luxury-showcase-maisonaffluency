@@ -643,6 +643,9 @@ const ZH_TEXT: Record<string, string> = {
   "Accessories": "配饰",
 
   // Homepage footer and small overlays.
+  "Appointment": "预约",
+  "Write to Us": "联系我们",
+
   "About Us": "关于我们",
   "Contact Us": "联系我们",
   "Install App": "安装应用",

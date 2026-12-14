@@ -1,5 +1,10 @@
 # Roadmap
 
+## Three-row desktop header
+- [x] Restructure desktop rows, full-width spacing, and shared surface/height rules.
+- [x] Contact concierge card reuses telephone/WhatsApp/email and appointment-request destinations; existing menus remain.
+- [x] Four-language row/brand checks at 1100/1197/1280/1366/1440px; compact navigation at 390/599/650/800/1024px; click/keyboard/hover/dismissal and appointment context pass; 24 regressions and build checks pass. Installed iOS and the production-only update notice were not exercised.
+
 ## Hero and consent refinements
 - [x] Compact and align the hero collection button while preserving its dark fill and destination.
 - [x] Remove floating cookie settings; position first-visit consent bottom-right and keep footer reopening.

@@ -390,11 +390,11 @@ body[data-nav-dropdown-open] #root {
   color: var(--homepage-header-ink);
   backdrop-filter: none;
   transition: background-color 300ms ease, backdrop-filter 300ms ease;
-  --site-header-height: 190px;
+  --site-header-height: var(--header-h);
   --header-current-ink: var(--homepage-header-ink);
 }
 .global-overlay-header [data-header-top-row] {
-  min-height: 68px;
+  min-height: 80px;
   border: 0;
 }
 .global-overlay-header [data-header-top-row] > div:last-child { gap: 22px; }
@@ -402,7 +402,7 @@ body[data-nav-dropdown-open] #root {
 .global-overlay-header [data-header-top-row] svg,
 .global-overlay-header [data-header-primary-row] button,
 .global-overlay-header [data-header-editorial-row] button { color: var(--header-current-ink, var(--homepage-header-ink)); letter-spacing: 0; }
-.global-overlay-header :is([data-header-top-row], [data-header-editorial-row], .header-collection-row, .header-mobile-collections) :is(button, a, span, svg):not([data-header-panel] *) { color: var(--header-current-ink); }
+.global-overlay-header :is([data-header-top-row], [data-header-editorial-row], [data-header-contact-row], .header-collection-row, .header-mobile-collections) :is(button, a, span, svg):not([data-header-panel] *) { color: var(--header-current-ink); }
 .global-overlay-header .font-brand { color: var(--header-current-ink); }
 body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero { height: var(--designers-landing-vh, 100svh); }
 @media (min-width: 768px) and (display-mode: browser) {
@@ -456,14 +456,15 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.pointer-events-none > .relative { padding-top: calc(var(--header-h) + 24px); }
 }
 .header-trade-entry { position: relative; }
-.header-trade-menu { position: absolute; top: 100%; margin-top: 8px; padding-top: 0; }
+.header-trade-menu { position: fixed; top: var(--header-h); left: 40px; margin-top: 8px; padding-top: 0; }
+.header-trade-menu::before { pointer-events: none; }
 /* Keep Radix keyboard/dismissal behavior, but anchor only to Account's box. */
 .header-account-entry { position: relative; }
 .header-account-entry > [data-radix-popper-content-wrapper] {
   position: absolute !important;
   inset: auto !important;
   right: 0 !important;
-  top: 100% !important;
+  top: calc(100% + 68px) !important;
   margin-top: 4px !important;
   transform: none !important;
   z-index: 60 !important;
@@ -488,11 +489,26 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 @media (min-width: 768px) {
   .global-overlay-header > div > div.md\:flex { display: flex; }
 }
-.global-overlay-header [data-header-top-row] { position: relative; flex: none; padding-block: 14px 6px; }
+.global-overlay-header [data-header-top-row] { position: relative; flex: none; padding-block: 10px; }
+.header-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  border-bottom: 1px solid var(--homepage-header-divider);
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--header-current-ink);
+}
+.header-contact-trigger { min-height: 32px; text-transform: uppercase; white-space: nowrap; }
+.header-contact-card::before { position: absolute; inset: -12px 0 auto; height: 12px; content: ""; }
+.header-contact-card { --header-current-ink: hsl(var(--foreground)); }
+.header-contact-card :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 .global-overlay-header [data-header-top-row] :is(button, a, span):not(.font-brand),
 .global-overlay-header .header-editorial-row :is(button, a, span),
-.global-overlay-header .header-collection-row > div > button,
-.global-overlay-header .header-collection-row > div > button span,
+.global-overlay-header .header-collection-row button:not([data-room-menu] *),
+.global-overlay-header .header-collection-row button:not([data-room-menu] *) span,
 .global-overlay-header .header-mobile-collections > button {
   font-family: var(--font-body) !important;
   font-style: normal;
@@ -514,9 +530,12 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   min-height: 0;
 }
 .header-editorial-row { padding-block: 3px 3px; }
-.header-collection-row { gap: 52px; padding-block: 3px 7px; }
+.header-collection-row { justify-content: space-between; gap: 24px; height: 48px; padding-block: 4px; }
+.header-main-links, .header-editorial-links { flex-wrap: nowrap; flex-shrink: 0; }
+.header-editorial-links { margin-left: auto; }
+.global-overlay-header .header-collection-row button:not([data-room-menu] *) { white-space: nowrap; letter-spacing: 0.15em !important; }
 .global-overlay-header .header-editorial-row > button,
-.global-overlay-header .header-collection-row > div > button {
+.global-overlay-header .header-collection-row button:not([data-room-menu] *) {
   border-radius: 0;
   height: 40px;
   min-width: 40px;
@@ -609,7 +628,7 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
    Dropdown panels keep their own surface/ink rather than inheriting white. */
 :is([data-site-header].global-overlay-header[data-header-surface="dark"],
     .dark [data-site-header].global-overlay-header:not([data-header-surface="light"]):not([data-homepage="true"]))
-  :is([data-header-top-row], [data-header-editorial-row], .header-collection-row, .header-mobile-collections)
+  :is([data-header-top-row], [data-header-editorial-row], [data-header-contact-row], .header-collection-row, .header-mobile-collections)
   :is(button, a, span, svg):not([role="menu"] *):not(.header-account-menu *):not([data-header-panel] *) {
   color: var(--header-dark-ink) !important;
   opacity: 1 !important;
@@ -678,37 +697,52 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 .global-overlay-header [data-header-top-row] button.header-trade-trigger:hover {
   background-color: var(--trade-badge-hover-fill);
 }
-@media (min-width: 768px) and (max-width: 1180px) {
-  .header-trade-trigger { max-width: 138px; white-space: normal; text-align: left; line-height: 1.2; }
-  .global-overlay-header [data-header-top-row] > div:last-child { gap: 10px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 12px; }
-  .header-utility-label { display: none; }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .header-trade-trigger { max-width: 112px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 10px; }
-  .global-overlay-header [data-header-top-row] > div:last-child { gap: 6px; }
-}
-@media (min-width: 768px) and (max-width: 899px) {
-  .header-trade-trigger { max-width: 88px; }
-  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 6px; }
-}
-/* 1280–1340: the wordmark has already grown to its largest size while the row is
-   still narrow, so the prompt keeps its two-line form to leave room for the wider
-   gap in front of it. Above this the single line and the full gap both fit. */
-@media (min-width: 1280px) and (max-width: 1340px) {
-  .header-trade-trigger { max-width: 168px; white-space: normal; text-align: left; line-height: 1.2; }
-}
-/* Longer Indonesian labels get a tighter collection row; narrower desktop
-   widths scroll from the first item rather than clipping either edge. */
-@media (min-width: 768px) and (max-width: 1399px) {
-  html[data-public-language="id"] .header-collection-row { gap: 30px; }
-}
+/* Tablet uses the existing compact navigation instead of squeezing 11 links. */
 @media (min-width: 768px) and (max-width: 1099px) {
-  html[data-public-language="id"] .header-collection-row { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  html[data-public-language="id"] .header-collection-row > div { flex-shrink: 0; }
+  .global-overlay-header > div > div[data-header-desktop] { display: none; }
+  .global-overlay-header [data-header-mobile-row] { display: flex; height: 104px; }
+  .global-overlay-header [data-header-mobile-row] .brand-lockup { display: none; }
+  .global-overlay-header [data-header-mobile-row] :is(button, svg) { color: var(--header-current-ink); }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .global-overlay-header [data-header-top-row] .header-utility-left { gap: 12px; }
+  .global-overlay-header [data-header-top-row] > div:last-child { gap: 16px; }
+  .global-overlay-header [data-header-top-row] .font-brand { font-size: 22px; letter-spacing: 0.1em; }
+}
+/* Longer translated labels retain one line with compact spacing. */
+@media (min-width: 1100px) and (max-width: 1439px) {
+  html:is([data-public-language="id"], [data-public-language="fr"]) .header-main-links,
+  html:is([data-public-language="id"], [data-public-language="fr"]) .header-editorial-links { gap: 12px; }
+  html:is([data-public-language="id"], [data-public-language="fr"]) .header-collection-row { gap: 16px; }
+}
+@media (min-width: 1100px) and (max-width: 1199px) {
+  html:is([data-public-language="id"], [data-public-language="fr"]) .header-main-links,
+  html:is([data-public-language="id"], [data-public-language="fr"]) .header-editorial-links { gap: 8px; }
+  html:is([data-public-language="id"], [data-public-language="fr"]) .header-collection-row button:not([data-room-menu] *) { font-size: 10px !important; letter-spacing: 0.08em !important; }
+  html[data-public-language="fr"] .global-overlay-header [data-header-top-row] > div:last-child { gap: 10px; }
+  html[data-public-language="fr"] .global-overlay-header [data-header-top-row] > div:last-child :is(button, a):not([data-header-panel] *) { font-size: 10px !important; letter-spacing: 0.08em !important; }
+}
+/* Every imagery-backed desktop header restores its glass on exit. */
+@media (min-width: 1100px) {
+  [data-site-header][data-global-overlay="true"].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"]) {
+    --header-current-ink: var(--homepage-header-ink) !important;
+    --trade-badge-fill: transparent;
+    --trade-badge-border: var(--header-trade-badge-ink);
+    --trade-badge-blur: none;
+    --trade-badge-hover-fill: var(--header-trade-badge-hover);
+    color: var(--homepage-header-ink) !important;
+    background-color: var(--homepage-header-paper) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+  }
+  [data-site-header][data-global-overlay="true"].global-overlay-header:is(:hover, :focus-within, [data-menu-active="true"])
+    :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row])
+    :is(button, a, span, svg):not([data-header-panel] *):not([role="menu"] *) {
+      color: var(--homepage-header-ink) !important;
+  }
 }
 @media (max-width: 767px) {
+  .global-overlay-header > div > div[data-header-desktop] { display: none; }
   .global-overlay-header { --site-header-height: 6.5rem; }
   .global-overlay-header [aria-label="Toggle menu"] { color: var(--header-current-ink); background: transparent; }
   .global-overlay-header .md\:hidden button, .global-overlay-header .md\:hidden svg { color: var(--header-current-ink); }
@@ -1754,10 +1788,11 @@ body[data-tour-step="procurement"] [data-tour-target="procurement"] {
     --header-h: calc(11.5rem + env(safe-area-inset-top, 0px));
   }
 }
-@media (min-width: 768px) {
-  :root {
-    --header-h: 10.25rem; /* shared three-row site header */
-  }
+@media (min-width: 768px) and (max-width: 1099px) {
+  :root { --header-h: 6.5rem; }
+}
+@media (min-width: 1100px) {
+  :root { --header-h: calc(164px + env(safe-area-inset-top, 0px)); }
 }
 .scroll-header-offset {
   scroll-margin-top: var(--header-h);

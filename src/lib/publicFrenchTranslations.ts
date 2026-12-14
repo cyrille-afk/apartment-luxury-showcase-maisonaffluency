@@ -3,6 +3,9 @@ import { FRENCH_TRADE_TEXT } from "./frenchTradeTranslations";
 import { FRENCH_VIEWING_ROOM_TEXT } from "./frenchViewingRoomTranslations";
 // Display-only translations: catalogue identities, names, amounts and finish values stay unchanged.
 export const PUBLIC_TEXT_FR: Record<string, string> = {
+  "Appointment": "Rendez-vous",
+  "Write to Us": "Écrivez-nous",
+
   ...FRENCH_TRADE_TEXT,
   ...FRENCH_REMAINING_TEXT,
   ...FRENCH_VIEWING_ROOM_TEXT,

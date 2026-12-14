@@ -1,6 +1,6 @@
 - OOL 77 Mini bar shows exactly two finish dropdowns (Frame: Cement Stuc/Glossy Lacquer; Drawer: Wood species + Suede Leather). The single-value Shelf axis ("Wood") is auto-committed in FinishSelector without a third accordion, and the shelf swatch must never emit onWoodFinishPricingChange (it would hijack the "Frame:" price caption). Regression test: src/components/FinishSelector.ool-minibar.test.tsx.
 - OOL 77 Mini bar has no curated preset chips (removed at user request); its Frame/Drawer dropdowns mirror the finishes linked to the photo on screen from first load until the user picks one.
-- Trade badge uses header-scoped CSS surface variables to follow existing glass/white states without changing dropdown behavior.
+- Desktop header: contact/brand/collection rows share --header-h; menus coordinate and sit clear of navigation; compact layout below 1100px prevents clipping. Trade badge follows glass/white tokens.
 - Hero's collection button uses hero-collection-action for opaque colors; navigation stays unchanged.
 - CookieConsent mounts outside deferred UI, bottom-right above imagery; only footer reopens it, and choices save before dismissal — survives replay.
 - Curated Pairings configure catalogue variant axes on demand using public-only swatches/RRP and complete compatible selections; unpriced pieces open the product quote flow, and additive cart writes preserve existing configured lines.

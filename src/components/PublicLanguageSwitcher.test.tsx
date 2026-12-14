@@ -73,7 +73,7 @@ describe("PublicLanguageSwitcher", () => {
     expect(mocks.navigate).toHaveBeenCalledWith("/products-category/seating", { state: { preserveScroll: true }, publicLanguage: "fr" });
   });
 
-  it("offers Indonesian and returns a Chinese URL to its English address", async () => {
+  it("offers Indonesian and switches a Chinese URL to its Indonesian address", async () => {
     mocks.language = "zh-CN";
     mocks.pathname = "/zh/products-category/seating";
     render(<PublicLanguageSwitcher />);
@@ -84,7 +84,7 @@ describe("PublicLanguageSwitcher", () => {
     expect(indonesian).toHaveTextContent("Bahasa Indonesia");
     fireEvent.click(indonesian);
     expect(mocks.setLanguage).toHaveBeenCalledWith("id");
-    expect(mocks.navigate).toHaveBeenCalledWith("/products-category/seating", { state: { preserveScroll: true }, publicLanguage: "id" });
+    expect(mocks.navigate).toHaveBeenCalledWith("/id/products-category/seating", { state: { preserveScroll: true }, publicLanguage: "id" });
   });
 
   it("displays the Indonesian flag, ID and compact Bahasa label when active", () => {
