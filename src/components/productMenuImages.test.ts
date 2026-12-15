@@ -52,4 +52,17 @@ describe("product menu catalogue slots", () => {
   it("leaves absent typologies empty instead of substituting other pieces", () => {
     expect(resolveProductMenuCards([{ label: "Bars", category: "Storage", subcategory: "Bars" }], [{ category: "Seating", subcategory: "Chairs", image: "chair" }])[0]?.images).toEqual([]);
   });
+
+  it("uses only a rug's own photo for rug cards, never its room-scene hover photo", () => {
+    const rug = { category: "Rugs", subcategory: "Hand-Knotted Rugs", image: "folds-rug", hoverImage: "room-with-red-desk" };
+    const chair = { category: "Seating", subcategory: "Chairs", image: "chair", hoverImage: "chair-in-room" };
+    const cards = resolveProductMenuCards([
+      { label: "Hand-Knotted Rugs", category: "Rugs", subcategory: "Hand-Knotted Rugs" },
+      { label: "All Rugs", category: "Rugs" },
+      { label: "Chairs", category: "Seating", subcategory: "Chairs" },
+    ], [rug, chair]);
+    expect(cards[0]?.images).toEqual(["folds-rug"]);
+    expect(cards[1]?.images).toEqual(["folds-rug"]);
+    expect(cards[2]?.images).toEqual(["chair", "chair-in-room"]);
+  });
 });

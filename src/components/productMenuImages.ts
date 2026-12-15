@@ -9,7 +9,9 @@ export function resolveProductMenuCards(links: ProductMenuLink[], picks: MenuPic
   return links.map((link) => {
     const images = picks
       .filter((pick) => pickMatchesCategoryFilter(pick, link.category, link.subcategory))
-      .flatMap((pick) => [pick.image, pick.hoverImage])
+      // Rug hover photos are room scenes whose fixed-height crop can show the
+      // furniture instead of the rug, so rug cards use the rug's own photo only.
+      .flatMap((pick) => (link.category === "Rugs" ? [pick.image] : [pick.image, pick.hoverImage]))
       .filter((image): image is string => Boolean(image?.trim()))
       .map((image) => image.trim());
     return { ...link, images: [...new Set(images)] };
