@@ -60,7 +60,7 @@ const heroSlides: HeroSlide[] = [
     { url: bedroomPortrait.url, alt: "Bedroom with a hand-painted mural and sculptural pendant" },
     { url: bedsideLampPortrait.url, alt: "Bedside lamp and sculptural cabinet against a hand-painted mural" },
   ] },
-  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "Explore our masters and designers", href: "/designers", images: [
+  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "Explore our masters and Contemporary Talents", href: "/designers", images: [
     { url: deskChandelierPortrait.url, alt: "Desk and curved sofa beneath a sculptural chandelier beside a floral mural" },
     { url: bookshelfArtworkPortrait.url, alt: "Bookshelf with design books beneath a textured gold artwork" },
   ] },
