@@ -21,6 +21,18 @@ describe("hero slideshow visitor controls", () => {
     fireEvent.click(screen.getByRole("button", { name: `Go to slide ${slide}` }));
     act(() => vi.advanceTimersByTime(700));
   };
+  const usePhoneViewport = () => {
+    vi.stubGlobal("matchMedia", vi.fn((query: string) => ({
+      matches: query === "(max-width: 767px)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })));
+  };
+  const swipe = (startX: number, endX: number, startY = 300, endY = 305) => {
+    const carousel = screen.getByRole("region", { name: "Editorial highlights" });
+    fireEvent.touchStart(carousel, { touches: [{ identifier: 1, clientX: startX, clientY: startY }] });
+    fireEvent.touchEnd(carousel, { changedTouches: [{ identifier: 1, clientX: endX, clientY: endY }] });
+  };
 
   it.each([
     [1, "Discover Our Gallery", "/gallery"],
@@ -64,6 +76,26 @@ describe("hero slideshow visitor controls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
     act(() => vi.advanceTimersByTime(24000));
     expect(screen.getByRole("button", { name: "Go to slide 3" })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("swipes left to the next slide on phones and stops automatic rotation", () => {
+    usePhoneViewport();
+    render(<Hero />);
+    swipe(300, 180);
+    expect(screen.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-pressed", "true");
+    act(() => vi.advanceTimersByTime(24000));
+    expect(screen.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("swipes right to the previous slide with wraparound", () => {
+    usePhoneViewport();
+    render(<Hero />);
+    swipe(120, 260);
+    expect(screen.getByRole("button", { name: "Go to slide 5" })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("ignores vertical phone gestures", () => {
+    usePhoneViewport();
+    render(<Hero />);
+    swipe(200, 210, 200, 350);
+    expect(screen.getByRole("button", { name: "Go to slide 1" })).toHaveAttribute("aria-pressed", "true");
   });
   it("does not autostart for reduced motion and allows manual navigation", () => {
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));

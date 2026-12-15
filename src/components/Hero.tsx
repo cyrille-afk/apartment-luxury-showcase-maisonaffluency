@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import panoramicLiving from "@/assets/homepage-window-living-room.jpg.asset.json";
 import bedroomPortrait from "@/assets/homepage-bedroom-portrait.jpg.asset.json";
@@ -82,6 +82,8 @@ const Hero = () => {
   // the incoming CTA invisibly inherits clicks aimed at the still-visible one.
   const [interactiveSlide, setInteractiveSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const touchStart = useRef<{ id: number; x: number; y: number } | null>(null);
+  const suppressClickUntil = useRef(0);
 
   useEffect(() => {
     if (interactiveSlide === activeSlide) return;
@@ -109,6 +111,29 @@ const Hero = () => {
   const selectSlide = (index: number) => {
     setPlaying(false);
     setActiveSlide((index + heroSlides.length) % heroSlides.length);
+  };
+
+  const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+    if (!window.matchMedia("(max-width: 767px)").matches || event.touches.length !== 1) {
+      touchStart.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    if (touch) touchStart.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const touch = Array.from(event.changedTouches).find((item) => item.identifier === start.id);
+    if (!touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.25) return;
+
+    suppressClickUntil.current = Date.now() + 400;
+    selectSlide(activeSlide + (deltaX < 0 ? 1 : -1));
   };
 
   useEffect(() => {
@@ -156,7 +181,17 @@ const Hero = () => {
 
   return (
     <section
-      className="ma-home-hero relative flex w-full flex-col justify-between h-[100svh] min-h-[100svh] overflow-hidden md:h-[100vh] md:overflow-hidden"
+      aria-label="Editorial highlights"
+      aria-roledescription="carousel"
+      className="ma-home-hero relative flex w-full touch-pan-y flex-col justify-between h-[100svh] min-h-[100svh] overflow-hidden md:h-[100vh] md:overflow-hidden"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={() => { touchStart.current = null; }}
+      onClickCapture={(event) => {
+        if (Date.now() >= suppressClickUntil.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
     >
       {/* Hero image is rendered by the static <picture id="static-hero"> in
           index.html (fixed, z-index:0, painted from the preloaded bytes
