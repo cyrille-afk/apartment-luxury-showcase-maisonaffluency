@@ -254,7 +254,7 @@ const Hero = () => {
                     if (index === 0) trackEvent("click_meet_designers", { event_category: "CTA", event_label: "HeroCTA" });
                     navigate(slide.href);
                   }}
-                  className="ma-home-hero-primary hero-collection-action group flex max-w-full items-center gap-3 border px-5 py-2.5 font-body text-[10px] font-medium uppercase tracking-[0.18em] backdrop-blur-md transition-all duration-300 ease-out mt-24 md:gap-4 md:px-7 md:py-3 md:text-xs md:tracking-[0.2em] md:mt-[7.5rem]">
+                  className="ma-home-hero-primary hero-collection-action group flex max-w-full items-center gap-3 border px-5 py-2.5 font-body text-[10px] font-medium uppercase tracking-[0.18em] backdrop-blur-md transition-all duration-300 ease-out mt-26 md:gap-4 md:px-7 md:py-3 md:text-xs md:tracking-[0.2em] md:mt-[7.5rem]">
                   <span className="min-w-0 text-left">{t(slide.cta)}</span>
                   <span aria-hidden="true" className="inline-block shrink-0 transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
                 </button>
@@ -265,7 +265,7 @@ const Hero = () => {
 
       </div>
 
-      <div role="group" aria-label="Hero slideshow" className="hero-editorial-pagination absolute bottom-8 left-6 z-10 flex items-center gap-0 text-white md:left-10 md:gap-3.5">
+      <div role="group" aria-label="Hero slideshow" className="hero-editorial-pagination absolute bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-6 z-10 flex items-center gap-0 text-white md:bottom-8 md:left-10 md:gap-3.5">
         <button type="button" aria-label="Previous slide" onClick={() => selectSlide(activeSlide - 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronLeft className="size-4 text-white" strokeWidth={2.25} /></button>
         {heroSlides.map((slide, index) => (
           <button key={slide.cta} type="button" aria-label={`Go to slide ${index + 1}`} aria-pressed={activeSlide === index}
