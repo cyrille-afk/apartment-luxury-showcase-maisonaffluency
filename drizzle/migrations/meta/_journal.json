@@ -2654,6 +2654,13 @@
       "when": 1797377283808,
       "tag": "0378_maker_preview_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 379,
+      "version": "7",
+      "when": 1797378147215,
+      "tag": "0379_maker_preview_email_code_access",
+      "breakpoints": true
     }
   ]
 }

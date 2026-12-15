@@ -699,7 +699,7 @@ const StudioGallery = () => {
         </div>
         {isAdmin && (
           <div className="flex items-center gap-2">
-            {routeBrandSlug && galleryDesigner && <MakerPreviewShare designerId={galleryDesigner.id} designerName={galleryDesigner.display_name || galleryDesigner.name} />}
+            {routeBrandSlug && galleryDesigner && <MakerPreviewShare designerId={galleryDesigner.id} designerSlug={routeBrandSlug} designerName={galleryDesigner.display_name || galleryDesigner.name} />}
             <CsvPriceImport minimal onComplete={() => refreshPrices()} />
           </div>
         )}

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageSquare } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useParams } from "@/lib/router-compat";
+import { useServerFn } from "@tanstack/react-start";
+import { useNavigate, useParams } from "@/lib/router-compat";
+import { Input } from "@/components/ui/input";
+import { addMakerPreviewComment, legacyMakerPreviewSlug, readMakerPreview, requestMakerPreviewCode, verifyMakerPreviewCode } from "@/lib/makerPreviewAccess.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { MAKER_COMMENT_MAX, biographyParagraphs, commentsFor, validMakerComment, type MakerPreviewComment } from "@/lib/makerPreview";
+import { MAKER_COMMENT_MAX, isLegacyMakerPreviewToken, biographyParagraphs, commentsFor, validMakerComment, type MakerPreviewComment } from "@/lib/makerPreview";
 
 type Variant = { label: string | null; base: string | null; top: string | null };
 type Piece = {
@@ -56,38 +58,107 @@ function Thread({ comments, onSend, label }: { comments: MakerPreviewComment[]; 
   );
 }
 
+/** Email + emailed 6-digit code; the verified session is kept in an HttpOnly cookie by the server. */
+function AccessGate({ slug, onVerified }: { slug: string; onVerified: () => void }) {
+  const requestCode = useServerFn(requestMakerPreviewCode);
+  const verifyCode = useServerFn(verifyMakerPreviewCode);
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    // Browser autofill can fill the field without firing onChange.
+    const address = (event.currentTarget.querySelector<HTMLInputElement>('input[type="email"]')?.value || email).trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address) || address.length > 255) { setError("Enter a valid email address."); return; }
+    if (step === "code" && !/^\d{6}$/.test(code)) { setError("Enter the 6-digit code from the email."); return; }
+    setBusy(true); setError(""); setEmail(address);
+    try {
+      if (step === "email") { await requestCode({ data: { slug, email: address } }); setStep("code"); }
+      else {
+        const result = await verifyCode({ data: { slug, email: address, code } });
+        if (result.ok) { onVerified(); return; }
+        setError("That code is incorrect or has expired. Check it, or request a new one.");
+      }
+    } catch { setError(step === "email" ? "We could not send a code. Please try again in a moment." : "We could not check the code. Please try again."); }
+    setBusy(false);
+  };
+
+  return (
+    <main className="grid min-h-screen place-items-center bg-background px-6">
+      <form onSubmit={event => void submit(event)} className="w-full max-w-sm text-center" noValidate>
+        <p className={eyebrow}>Maison Affluency · Private preview</p>
+        <h1 className="mt-3 font-display text-2xl font-normal text-foreground">{step === "email" ? "Verify your email" : "Enter your code"}</h1>
+        <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground">
+          {step === "email" ? "Enter the email address your invitation was sent to. We will email you a 6-digit code." : `If ${email} was invited, a 6-digit code is on its way. It expires in 10 minutes.`}
+        </p>
+        <div className="mt-6 space-y-3">
+          {step === "email"
+            ? <Input type="email" name="email" aria-label="Email address" value={email} maxLength={255} autoComplete="email" autoFocus placeholder="name@example.com" className="rounded-none"
+                onChange={event => { setEmail(event.target.value); setError(""); }} />
+            : <Input inputMode="numeric" aria-label="6-digit code" value={code} autoComplete="one-time-code" autoFocus placeholder="000000" className="rounded-none text-center tracking-[0.5em]"
+                onChange={event => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} />}
+          <p role="alert" className="min-h-4 font-body text-xs text-destructive">{error}</p>
+          <Button type="submit" disabled={busy} className="w-full rounded-none">{busy ? "Please wait…" : step === "email" ? "Send code" : "Open preview"}</Button>
+          {step === "code" && <button type="button" className="w-full font-body text-xs text-muted-foreground underline underline-offset-4" onClick={() => { setStep("email"); setCode(""); setError(""); }}>Use a different email or resend the code</button>}
+        </div>
+      </form>
+    </main>
+  );
+}
+
 export default function SharedMakerPreview() {
-  const { token = "" } = useParams();
-  const [data, setData] = useState<Preview | null | undefined>(undefined);
+  // The address segment is the maker's readable name; earlier emails carried a long invitation token instead.
+  const { token: slug = "" } = useParams();
+  const navigate = useNavigate();
+  const readPreview = useServerFn(readMakerPreview);
+  const addComment = useServerFn(addMakerPreviewComment);
+  const legacySlug = useServerFn(legacyMakerPreviewSlug);
+  const [reload, setReload] = useState(0);
+  // undefined = loading, null = needs the email code, false = old link that no longer resolves.
+  const [data, setData] = useState<Preview | null | false | undefined>(undefined);
   const [openId, setOpenId] = useState<string | null>(null);
   const [photo, setPhoto] = useState(0);
   const [fullBio, setFullBio] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void supabase.rpc("maker_preview_view", { _token: token }).then(({ data: result, error }) => {
-      if (active) setData(error || !result ? null : (result as unknown as Preview));
-    });
+    setData(undefined);
+    if (isLegacyMakerPreviewToken(slug)) {
+      void legacySlug({ data: { token: slug } }).then(found => {
+        if (!active) return;
+        if (found) navigate(`/shared/maker/${found}`, { replace: true }); else setData(false);
+      }).catch(() => { if (active) setData(false); });
+    } else {
+      void readPreview({ data: { slug } }).then(result => { if (active) setData((result as Preview | null) ?? null); })
+        .catch(() => { if (active) setData(null); });
+    }
     return () => { active = false; };
-  }, [token]);
+  }, [slug, reload, legacySlug, readPreview, navigate]);
 
   const send = useCallback(async (pieceId: string | null, body: string) => {
-    const { data: saved, error } = await supabase.rpc("add_maker_preview_comment", { _token: token, _pick_id: pieceId as string, _body: body });
-    if (error || !saved) return false;
-    setData(current => current ? { ...current, comments: [...current.comments, saved as unknown as MakerPreviewComment] } : current);
-    return true;
-  }, [token]);
+    try {
+      const saved = await addComment({ data: { slug, pieceId, body } });
+      if (!saved) return false;
+      setData(current => current ? { ...current, comments: [...current.comments, saved as MakerPreviewComment] } : current);
+      return true;
+    } catch { return false; }
+  }, [slug, addComment]);
 
-  const piece = useMemo(() => data?.pieces.find(item => item.id === openId) ?? null, [data, openId]);
+  const piece = useMemo(() => (data ? data.pieces.find(item => item.id === openId) : null) ?? null, [data, openId]);
   const photos = useMemo(() => piece ? Array.from(new Set([piece.image_url, piece.hover_image_url, ...piece.gallery_images].filter((url): url is string => !!url))) : [], [piece]);
 
   if (data === undefined) return <main className="grid min-h-screen place-items-center bg-background"><p className={eyebrow}>Loading private preview…</p></main>;
+  if (data === null) return <AccessGate slug={slug} onVerified={() => setReload(value => value + 1)} />;
   if (!data || !data.designer) return (
     <main className="grid min-h-screen place-items-center bg-background px-6 text-center">
       <div className="max-w-md space-y-3">
         <p className={eyebrow}>Maison Affluency</p>
         <h1 className="font-display text-2xl font-normal text-foreground">This private preview is no longer available</h1>
-        <p className="font-body text-sm leading-relaxed text-muted-foreground">The link has expired or access has ended. Please ask your Maison Affluency contact for a new invitation.</p>
+        <p className="font-body text-sm leading-relaxed text-muted-foreground">This link has expired or access has ended. Please ask your Maison Affluency contact for a new invitation.</p>
       </div>
     </main>
   );
@@ -147,7 +218,7 @@ export default function SharedMakerPreview() {
       </section>
 
       <footer className="border-t border-border px-6 py-6 text-center md:px-10">
-        <p className={eyebrow}>Private link · expires {day(data.expires_at)} · please do not forward</p>
+        <p className={eyebrow}>Private preview · access until {day(data.expires_at)}</p>
       </footer>
 
       <Dialog open={!!piece} onOpenChange={open => { if (!open) setOpenId(null); }}>

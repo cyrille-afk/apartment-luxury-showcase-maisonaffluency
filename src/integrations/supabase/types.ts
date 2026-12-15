@@ -6326,6 +6326,10 @@ export type Database = {
       }
       maker_preview_invites: {
         Row: {
+          access_code_attempts: number
+          access_code_expires_at: string | null
+          access_code_hash: string | null
+          access_code_sent_at: string | null
           created_at: string
           designer_id: string
           email: string
@@ -6338,6 +6342,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_code_attempts?: number
+          access_code_expires_at?: string | null
+          access_code_hash?: string | null
+          access_code_sent_at?: string | null
           created_at?: string
           designer_id: string
           email: string
@@ -6349,6 +6357,10 @@ export type Database = {
           token_hash: string
         }
         Update: {
+          access_code_attempts?: number
+          access_code_expires_at?: string | null
+          access_code_hash?: string | null
+          access_code_sent_at?: string | null
           created_at?: string
           designer_id?: string
           email?: string
@@ -6365,6 +6377,39 @@ export type Database = {
             columns: ["designer_id"]
             isOneToOne: false
             referencedRelation: "designers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maker_preview_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          invite_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          invite_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invite_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maker_preview_sessions_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "maker_preview_invites"
             referencedColumns: ["id"]
           },
         ]
@@ -15285,6 +15330,10 @@ export type Database = {
       _maker_preview_invite: {
         Args: { _token: string }
         Returns: {
+          access_code_attempts: number
+          access_code_expires_at: string | null
+          access_code_hash: string | null
+          access_code_sent_at: string | null
           created_at: string
           designer_id: string
           email: string
@@ -16424,6 +16473,15 @@ export type Database = {
         Args: { _details?: Json; _route: string }
         Returns: undefined
       }
+      maker_preview_access_request: {
+        Args: { _email: string; _slug: string }
+        Returns: Json
+      }
+      maker_preview_access_verify: {
+        Args: { _code: string; _email: string; _slug: string }
+        Returns: string
+      }
+      maker_preview_slug: { Args: { _token: string }; Returns: string }
       maker_preview_view: { Args: { _token: string }; Returns: Json }
       map_country_to_region_tier: {
         Args: { _country: string }

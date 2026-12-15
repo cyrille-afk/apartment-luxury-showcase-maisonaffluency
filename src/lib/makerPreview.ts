@@ -33,3 +33,8 @@ export function validMakerComment(body: string): boolean {
   const length = body.trim().length;
   return length >= 1 && length <= MAKER_COMMENT_MAX;
 }
+
+/** Invitations sent before readable addresses carried a 48-character token in the address. */
+export function isLegacyMakerPreviewToken(segment: string): boolean {
+  return /^[0-9a-f]{48}$/.test(segment);
+}

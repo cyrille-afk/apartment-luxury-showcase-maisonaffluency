@@ -22,7 +22,7 @@ const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const eyebrow = "font-body text-[10px] uppercase tracking-[0.18em] text-muted-foreground";
 
 /** Admin-only: invite a maker's team to a private, price-free preview of their page and read their comments. */
-export default function MakerPreviewShare({ designerId, designerName }: { designerId: string; designerName: string }) {
+export default function MakerPreviewShare({ designerId, designerSlug, designerName }: { designerId: string; designerSlug: string; designerName: string }) {
   const [open, setOpen] = useState(false);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -30,7 +30,8 @@ export default function MakerPreviewShare({ designerId, designerName }: { design
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
-  const [link, setLink] = useState<string | null>(null);
+  // The address names the maker only: it opens nothing without an invited email and its emailed code.
+  const link = `${shareOrigin()}/shared/maker/${designerSlug}`;
   const [replyTo, setReplyTo] = useState<string | null | undefined>(undefined);
   const [reply, setReply] = useState("");
   const [loadError, setLoadError] = useState(false);
@@ -52,17 +53,16 @@ export default function MakerPreviewShare({ designerId, designerName }: { design
     const address = email.trim().toLowerCase();
     if (sending) return;
     if (!emailPattern.test(address)) { setFeedback({ ok: false, text: "Enter a valid email address." }); return; }
-    setSending(true); setFeedback(null); setLink(null);
+    setSending(true); setFeedback(null);
     const { data, error } = await supabase.rpc("create_maker_preview_invite", { _designer_id: designerId, _email: address });
     if (error || !data) { setSending(false); setFeedback({ ok: false, text: "The invitation could not be created. Please try again." }); return; }
     const { id, token } = data as { id: string; token: string };
-    setLink(`${shareOrigin()}/shared/maker/${token}`);
     const { error: mailError } = await supabase.functions.invoke("send-transactional-email", {
       body: { templateName: "maker-preview-invite", recipientEmail: address, idempotencyKey: `maker-preview-invite-${id}`, templateData: { token } },
     });
     setSending(false); setEmail("");
     setFeedback(mailError
-      ? { ok: false, text: `Invitation created for ${address}, but the email could not be sent. Copy the link below and send it yourself.` }
+      ? { ok: false, text: `Invitation created for ${address}, but the email could not be sent. Copy the link below and send it to them yourself.` }
       : { ok: true, text: `Invitation sent to ${address}.` });
     void load();
   };
@@ -101,7 +101,7 @@ export default function MakerPreviewShare({ designerId, designerName }: { design
         <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-y-auto bg-background text-foreground sm:max-w-xl">
           <div className="border-b border-border pb-5 pr-10">
             <SheetTitle className="font-display text-2xl font-normal">Maker preview</SheetTitle>
-            <SheetDescription className="font-body text-xs">Invite the {designerName} team to a private view of their profile and pieces, without prices. They can comment on the page or on any piece. Each link lasts 30 days.</SheetDescription>
+            <SheetDescription className="font-body text-xs">Invite the {designerName} team to a private view of their profile and pieces, without prices. They can comment on the page or on any piece. They confirm their email with a code, and access lasts 30 days.</SheetDescription>
           </div>
 
           <section className="space-y-3 border-b border-border py-6">
@@ -112,11 +112,11 @@ export default function MakerPreviewShare({ designerId, designerName }: { design
               <Button className="rounded-none" disabled={sending || !email.trim()} onClick={() => void invite()}><Send className="h-3.5 w-3.5" />{sending ? "Sending…" : "Send"}</Button>
             </div>
             <p role={feedback?.ok ? "status" : "alert"} className={`min-h-5 font-body text-xs ${feedback?.ok ? "text-muted-foreground" : "text-destructive"}`}>{feedback?.text ?? (loadError ? "Invitations and comments could not be loaded." : "")}</p>
-            {link && <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Input readOnly value={link} aria-label="Private preview link" className="rounded-none font-body text-xs text-muted-foreground" />
               <Button variant="outline" className="rounded-none whitespace-nowrap" onClick={() => void copyTextToClipboard(link)}><Copy className="h-3.5 w-3.5" /> Copy link</Button>
-            </div>}
-            {link && <p className="font-body text-[11px] text-muted-foreground">This link is shown once. It cannot be displayed again after you close this panel.</p>}
+            </div>
+            <p className="font-body text-[11px] text-muted-foreground">Only invited emails can open this link, after entering a 6-digit code we email them.</p>
           </section>
 
           <section className="border-b border-border py-6">

@@ -2,7 +2,7 @@
 
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Button, Container, Head, Heading, Html, Preview, Text, Hr, Section, Img,
+  Body, Button, Container, Head, Heading, Html, Preview, Text, Hr, Section, Img, Link,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.tsx'
 
@@ -29,8 +29,10 @@ const Email = ({ makerName = 'your atelier', link = '#' }: Props) => (
         <Section style={{ textAlign: 'center' as const, margin: '32px 0' }}>
           <Button href={link} style={button}>Review the page</Button>
         </Section>
-        <Text style={fallback}>If the button does not open, copy and paste this link into your browser:<br />{link}</Text>
-        <Text style={expiration}>This private link expires in 30 days. Please do not forward it.</Text>
+        <Text style={fallback}>
+          Or open <Link href={link} style={plainLink}>{link.replace(/^https?:\/\//, '')}</Link>
+        </Text>
+        <Text style={expiration}>For your privacy, we will email you a 6-digit code to confirm it is you. Your access lasts 30 days.</Text>
         <Hr style={divider} />
         <Text style={small}>Maison Affluency Singapore · <em>Unique by Design</em></Text>
       </Container>
@@ -42,7 +44,7 @@ export const template = {
   component: Email,
   subject: (d: Record<string, any>) => `Private preview: ${d.makerName || 'your page'} at Maison Affluency`,
   displayName: 'Maker preview invite',
-  previewData: { makerName: 'Atelier Example', link: 'https://www.maisonaffluency.com/shared/maker/example' },
+  previewData: { makerName: 'Atelier Example', link: 'https://www.maisonaffluency.com/shared/maker/atelier-example' },
 } satisfies TemplateEntry
 
 const main = { backgroundColor: '#ffffff', fontFamily: 'Georgia, "Times New Roman", serif' }
@@ -52,6 +54,7 @@ const heading = { color: '#1a1a1a', fontSize: '24px', marginBottom: '24px', font
 const selection = { color: '#77716a', fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase' as const, margin: '-14px 0 24px' }
 const paragraph = { color: '#333333', lineHeight: '1.8', marginBottom: '20px', fontSize: '15px' }
 const small = { color: '#888888', fontSize: '12px', lineHeight: '1.6' }
-const expiration = { color: '#595959', fontSize: '12px', lineHeight: '1.6' }
-const fallback = { color: '#595959', fontSize: '12px', lineHeight: '1.6', margin: '0 0 24px', overflowWrap: 'anywhere' as const, wordBreak: 'break-all' as const }
+const expiration = { color: '#595959', fontSize: '12px', lineHeight: '1.6', textAlign: 'center' as const, margin: '0 0 24px' }
+const fallback = { color: '#595959', fontSize: '12px', lineHeight: '1.6', margin: '0 0 8px', textAlign: 'center' as const }
+const plainLink = { color: '#1a1a1a', textDecoration: 'underline' }
 const button = { backgroundColor: '#1a1a1a', color: '#faf9f7', padding: '14px 28px', fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase' as const, textDecoration: 'none' }

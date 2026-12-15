@@ -1326,4 +1326,5 @@
 
 ## Achille Salvagni gallery sharing
 - [x] Private maker preview: admin invites by email from the maker's Trade page; guests see profile and pieces without prices and comment on the page or a piece; admin reads, replies, marks done and ends access. Verified guest and admin flows in the browser; invitation email delivery not sent for real.
+- [x] Maker preview link is now the readable maker address with an emailed 6-digit code before entry (old long links redirect); verified gate, wrong/uninvited refusals, entry, comment and real code email. Live site needs publishing for the page to exist there.
 - [x] Project "Achille Salvagni · Gallery presentation" with folder "Achille Salvagni · All pieces" (14 pieces) created in the owner's studio; verified signed in on Projects, the project and the folder. Not shared with anyone yet.

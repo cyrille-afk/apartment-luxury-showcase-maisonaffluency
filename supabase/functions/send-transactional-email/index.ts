@@ -206,15 +206,17 @@ Deno.serve(async (req) => {
       const token = String(templateData.token ?? '')
       if (!m || !/^[0-9a-f]{48}$/.test(token)) return deny(403, 'Forbidden')
       const { data: inv } = await svc.from('maker_preview_invites')
-        .select('email, token_hash, status, created_at, designer:designers(name, display_name)').eq('id', m[1]).maybeSingle()
+        .select('email, token_hash, status, created_at, designer:designers(name, display_name, slug)').eq('id', m[1]).maybeSingle()
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))))
         .map((b) => b.toString(16).padStart(2, '0')).join('')
       if (!inv || inv.status !== 'active' || inv.token_hash !== hash || Date.now() - Date.parse(inv.created_at) > 15 * 60 * 1000) return deny(403, 'Forbidden')
       const maker = (inv as any).designer ?? {}
+      if (!maker.slug) return deny(403, 'Forbidden')
       recipientEmail = inv.email
       templateData = {
         makerName: String(maker.display_name || maker.name || 'your atelier').trim(),
-        link: `https://www.maisonaffluency.com/shared/maker/${token}`,
+        // Short readable address; it is not a credential (access needs the emailed code).
+        link: `https://www.maisonaffluency.com/shared/maker/${encodeURIComponent(String(maker.slug))}`,
       }
     } else if (!privileged) {
       if (templateName === 'welcome-registration') {
