@@ -1,5 +1,10 @@
 # Roadmap
 
+## Slide 5 supplied photos
+- [x] Add Ref1 left / Ref2 right with Search by Category opening the armchairs category; preserve the natural photos and frosted button.
+- [x] Verified fifth-slide photos, pagination, equal desktop panels / mobile first photo and Armchairs navigation at 1280×1800 and 390×844; seven carousel tests pass.
+- [ ] Confirm the optional headline choice with the user.
+
 ## Singapore Gallery introduction
 - [x] Rename the desktop heading and tab, remove only the video, and preserve the introduction copy in all public languages.
 - [x] Verified at 1399×1028 in English, French, Chinese and Indonesian: exact headings/tabs, all introduction text retained, no video or overflow. Curator/Singapore Gallery/Living Room navigation, 14 focused tests and build checks pass.

@@ -5,6 +5,8 @@ import bedroomPortrait from "@/assets/homepage-bedroom-portrait.jpg.asset.json";
 import bedsideLampPortrait from "@/assets/homepage-bedside-lamp-portrait.jpg.asset.json";
 import deskChandelierPortrait from "@/assets/homepage-desk-chandelier-portrait.jpg.asset.json";
 import bookshelfArtworkPortrait from "@/assets/homepage-bookshelf-artwork-portrait.jpg.asset.json";
+import armchairMirrorPortrait from "@/assets/homepage-armchair-mirror-portrait.jpg.asset.json";
+import shelvingDetailPortrait from "@/assets/homepage-shelving-detail-portrait.jpg.asset.json";
 import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { trackEvent } from "@/lib/analytics";
@@ -51,7 +53,7 @@ const scrollToMeetDesigners = () => {
 
 type HeroSlide = { headline: [string, string]; subheadline: string; cta: string; href: string; images: { url: string; alt: string }[] };
 
-// Slides 1–2 are single landscape photos; slides 3–4 are 50/50 portrait
+// Slides 1–2 are single landscape photos; slides 3–5 are 50/50 portrait
 // diptychs whose second panel is hidden (and never fetched) below 768px.
 const heroSlides: HeroSlide[] = [
   { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Discover Our Gallery", href: "/gallery", images: [] },
@@ -63,6 +65,10 @@ const heroSlides: HeroSlide[] = [
   { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "Explore our masters and Contemporary Talents", href: "/designers", images: [
     { url: deskChandelierPortrait.url, alt: "Desk and curved sofa beneath a sculptural chandelier beside a floral mural" },
     { url: bookshelfArtworkPortrait.url, alt: "Bookshelf with design books beneath a textured gold artwork" },
+  ] },
+  { headline: ["", ""], subheadline: "", cta: "Search by Category", href: "/products-category/seating/armchairs", images: [
+    { url: armchairMirrorPortrait.url, alt: "Sculptural armchair beside an antique mirror and green ceramic vase" },
+    { url: shelvingDetailPortrait.url, alt: "Wooden shelving with books and an amber glass vessel" },
   ] },
 ];
 
@@ -181,9 +187,9 @@ const Hero = () => {
             <div key={slide.cta} data-testid={`hero-copy-${index + 1}`}
               aria-hidden={activeSlide !== index} inert={activeSlide !== index}
               className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-              <h1 className="hero-editorial-text text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
+              {slide.headline.some(Boolean) ? <h1 className="hero-editorial-text text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
                 {index === 0 && isChinese ? <>当代大师。<br />经典设计。</> : <>{t(slide.headline[0] ?? "")}<br />{t(slide.headline[1] ?? "")}</>}
-              </h1>
+              </h1> : <div aria-hidden="true" className="h-[2.5em] text-3xl md:text-4xl lg:text-5xl" />}
               <div className="mt-6 flex w-full max-w-3xl flex-col items-start md:mt-10">
                 <div className="min-h-[4.875em] text-sm md:text-xl lg:text-2xl">
                 {(index === 0 || slide.subheadline) && (

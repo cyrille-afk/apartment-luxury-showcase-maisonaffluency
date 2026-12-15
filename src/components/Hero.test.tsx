@@ -21,6 +21,7 @@ describe("hero slideshow visitor controls", () => {
     [1, "Discover Our Gallery", "/gallery"],
     [2, "Browse Curated Alternatives", "/search?room=living-room&view=grid"],
     [4, "Explore our masters and Contemporary Talents", "/designers"],
+    [5, "Search by Category", "/products-category/seating/armchairs"],
   ])("slide %s opens its requested destination", (slide, label, href) => {
     render(<Hero />);
     fireEvent.click(screen.getByRole("button", { name: `Go to slide ${slide}` }));
@@ -51,6 +52,6 @@ describe("hero slideshow visitor controls", () => {
     act(() => vi.advanceTimersByTime(24000));
     expect(screen.getByRole("button", { name: "Go to slide 1" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
-    expect(screen.getByRole("button", { name: "Go to slide 4" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Go to slide 5" })).toHaveAttribute("aria-pressed", "true");
   });
 });
