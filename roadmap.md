@@ -10,6 +10,7 @@
 - [x] Added and verified “Sculptural Seating. Everyday Icons.” without a subheadline on desktop/mobile; Armchairs navigation and seven tests pass.
 
 ## Singapore Gallery introduction
+- [x] Frame the statement with white exhibition paper, editorial typography and a Curators continuation; verified 760px card, 560px narrative, four paragraphs and tab switching at 1280px and 1024px.
 - [x] Rename the desktop heading and tab, remove only the video, and preserve the introduction copy in all public languages.
 - [x] Verified at 1399×1028 in English, French, Chinese and Indonesian: exact headings/tabs, all introduction text retained, no video or overflow. Curator/Singapore Gallery/Living Room navigation, 14 focused tests and build checks pass.
 

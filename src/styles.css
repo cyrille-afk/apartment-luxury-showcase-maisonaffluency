@@ -2,6 +2,26 @@
 @import "tailwindcss" source("../src");
 @config "../tailwind.legacy.config.ts";
 
+/* Singapore exhibition statement keeps its architectural paper in both themes. */
+.singapore-exhibition {
+  --exhibition-paper: oklch(1 0 0);
+  --exhibition-stone: oklch(0.978 0.003 85);
+  --exhibition-ink: oklch(0.205 0 0);
+  --exhibition-body: oklch(0.371 0 0);
+  --exhibition-muted: oklch(0.556 0 0);
+  --exhibition-rule: oklch(0.87 0 0);
+  --exhibition-border: oklch(0.922 0 0 / 80%);
+  --exhibition-closing: oklch(0.97 0 0);
+  --exhibition-shadow: 0 4px 30px oklch(0 0 0 / 2.5%);
+  background: var(--exhibition-stone);
+}
+.singapore-exhibition-card { background: var(--exhibition-paper); border-color: var(--exhibition-border); box-shadow: var(--exhibition-shadow); }
+.singapore-exhibition-title { color: var(--exhibition-ink); }
+.singapore-exhibition-subtitle { color: var(--exhibition-muted); }
+.singapore-exhibition-rule { background: var(--exhibition-rule); }
+.singapore-exhibition-narrative { color: var(--exhibition-body); }
+.singapore-exhibition-closing { border-color: var(--exhibition-closing); }
+
 /* Fixed-resolution developer deck; the case-study paper is theme-independent. */
 .developer-pitch {
   --pitch-paper: #FAF9F6;

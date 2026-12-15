@@ -183,18 +183,20 @@ type Hotspot = {
 
 type ScenePick = { hotspot: Hotspot; product: PublicLightboxItem; image: string };
 
-function SingaporeGallerySection() {
+function SingaporeGallerySection({ onExploreCurators }: { onExploreCurators: () => void }) {
   const { language, t } = usePublicLanguage();
 
   return (
-    <motion.div key="tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-[1500px] px-4 pb-12 pt-3 md:px-10 md:pb-16 md:pt-0">
-      <div className="mx-auto mb-6 mt-8 max-w-6xl text-center md:mb-6 md:mt-8">
-        <p className="font-body text-sm font-normal uppercase tracking-[0.35em] text-foreground md:text-base">{t("Maison Affluency · Singapore")}</p>
-        <p className="mx-auto mt-2 w-full text-center font-body text-[11px] font-light leading-relaxed tracking-[0.12em] text-muted-foreground md:whitespace-nowrap">{t("A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship")}</p>
+    <motion.div key="tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="singapore-exhibition px-6 py-14 lg:py-20">
+      <article className="singapore-exhibition-card mx-auto max-w-[760px] border px-8 py-12 md:px-16 md:py-16">
+      <div className="text-center">
+        <h2 className="singapore-exhibition-title font-body text-sm font-normal uppercase tracking-[0.25em] md:text-base">{t("Maison Affluency · Singapore")}</h2>
+        <p className="singapore-exhibition-subtitle mt-2.5 font-serif text-sm italic">{t("A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship")}</p>
       </div>
+      <div aria-hidden="true" className="singapore-exhibition-rule mx-auto my-8 h-px w-12" />
       <div
         aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : language === "fr" ? "À propos de la résidence Maison Affluency" : language === "id" ? "Tentang residensi Maison Affluency" : "About the Maison Affluency residence"}
-        className="box-content mx-auto mt-6 max-w-6xl space-y-6 px-3 font-body text-sm font-light leading-relaxed text-muted-foreground md:px-8"
+        className="singapore-exhibition-narrative mx-auto max-w-[560px] space-y-5 text-left font-body text-[14.5px] font-normal leading-[1.85]"
       >
         {language === "id" ? (
           <>
@@ -258,6 +260,12 @@ function SingaporeGallerySection() {
           </>
         )}
       </div>
+      <div className="singapore-exhibition-closing mt-10 border-t pt-6 text-center">
+        <button type="button" onClick={onExploreCurators} className="singapore-exhibition-title font-body text-[11px] uppercase tracking-[0.2em] transition-opacity hover:opacity-60 focus-visible:outline-offset-4">
+          {language === "zh-CN" ? "探索策展人" : language === "fr" ? "Découvrir les curateurs" : language === "id" ? "Jelajahi para kurator" : "Explore the Curators"} <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      </article>
     </motion.div>
   );
 }
@@ -717,7 +725,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
       </nav>}
 
       <AnimatePresence mode="wait" initial={false}>
-        {galleryState.kind === "tour" ? <SingaporeGallerySection /> : galleryState.kind === "curators" ? <CuratorsCanvas /> : (
+        {galleryState.kind === "tour" ? <SingaporeGallerySection onExploreCurators={() => setGalleryState({ kind: "curators" })} /> : galleryState.kind === "curators" ? <CuratorsCanvas /> : (
           <motion.div key={space.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative mx-auto w-full max-w-[1280px]">
               <div className={`relative mx-auto w-full max-w-full ${activeSceneIsPortrait ? "md:border-x md:border-border/40" : hasScenePicks ? "md:w-full" : "md:w-fit"}`}>
               <div className={`flex w-full items-center justify-between border-b border-border/60 px-4 md:px-0 ${discoveryRoom ? "py-2" : "mt-4 pb-2"}`}>

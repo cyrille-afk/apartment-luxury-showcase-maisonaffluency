@@ -29,6 +29,7 @@
 - Menus share NAVIGATION_DATA links/count identities. Every desktop mega-menu anchors to the header via data-full-width-menu (not the padded row), with 40px side padding and subtle backdrop; All Categories centres its content at 1440px, while individual product panels and By Rooms span the header edge to edge. Product panels use a 224px left list and one image column per visible subcategory (productMenuColumns, max six, three below lg) with fixed-height object-cover cards — no empty slots, natural panel height. visibleCatalogueDirectoryLinks hides confirmed zero-count links and cards while preserving unknown counts — loading is not emptiness.
 
 - Mobile homepage and /gallery use `Gallery`; desktop uses `InteractiveGalleryLookbook`.
+- SingaporeGallerySection keeps localized narrative intact inside the scoped exhibition-paper tokens; its closing control selects the existing Curators state, never a separate route — preserves gallery navigation and language coverage.
 - Derive desktop side picks from photo hotspot coordinates against the public catalog, with image fallback; never expose trade-only picks.
 - Desktop gallery chevrons cross four photos, then wrap through seven rooms; leave mobile accordion untouched.
 - Hide desktop side picks only on first Living photo; keep all other one-column picks and curated order; preserve pins.
