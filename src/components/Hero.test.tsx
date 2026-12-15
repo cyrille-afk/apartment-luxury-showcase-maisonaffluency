@@ -25,7 +25,7 @@ describe("hero slideshow visitor controls", () => {
   it.each([
     [1, "Discover Our Gallery", "/gallery"],
     [2, "Browse Curated Alternatives", "/search?room=living-room&view=grid"],
-    [4, "Explore our masters and Contemporary Talents", "/designers"],
+    [4, "Masters and Contemporary Talents", "/designers"],
     [5, "Search by Category", "/products-category/seating/armchairs"],
   ])("slide %s opens its requested destination", (slide, label, href) => {
     render(<Hero />);

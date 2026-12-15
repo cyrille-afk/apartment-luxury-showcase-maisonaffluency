@@ -62,7 +62,7 @@ const heroSlides: HeroSlide[] = [
     { url: bedroomPortrait.url, alt: "Bedroom with a hand-painted mural and sculptural pendant" },
     { url: bedsideLampPortrait.url, alt: "Bedside lamp and sculptural cabinet against a hand-painted mural" },
   ] },
-  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "Explore our masters and Contemporary Talents", href: "/designers", images: [
+  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "Masters and Contemporary Talents", href: "/designers", images: [
     { url: deskChandelierPortrait.url, alt: "Desk and curved sofa beneath a sculptural chandelier beside a floral mural" },
     { url: bookshelfArtworkPortrait.url, alt: "Bookshelf with design books beneath a textured gold artwork" },
   ] },
@@ -219,7 +219,7 @@ const Hero = () => {
                     if (index === 0) trackEvent("click_meet_designers", { event_category: "CTA", event_label: "HeroCTA" });
                     navigate(slide.href);
                   }}
-                  className="ma-home-hero-primary hero-collection-action group flex max-w-full items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] backdrop-blur-md transition-all duration-300 ease-out mt-16 md:mt-[7.5rem]">
+                  className="ma-home-hero-primary hero-collection-action group flex max-w-full items-center gap-3 border px-5 py-2.5 font-body text-[10px] font-medium uppercase tracking-[0.18em] backdrop-blur-md transition-all duration-300 ease-out mt-24 md:gap-4 md:px-7 md:py-3 md:text-xs md:tracking-[0.2em] md:mt-[7.5rem]">
                   <span className="min-w-0 text-left">{t(slide.cta)}</span>
                   <span aria-hidden="true" className="inline-block shrink-0 transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
                 </button>
