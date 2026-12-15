@@ -209,6 +209,7 @@ import { Route as IdProductsCategoryCategorySlugRouteImport } from './routes/id_
 import { Route as IdProductsProductSlugRouteImport } from './routes/id_.products_.$productSlug'
 import { Route as ProductsCategoryCategorySlugSubcategorySlugRouteImport } from './routes/products-category_.$categorySlug_.$subcategorySlug'
 import { Route as SharedBoardTokenRouteImport } from './routes/shared_.board_.$token'
+import { Route as SharedMakerTokenRouteImport } from './routes/shared_.maker_.$token'
 import { Route as StudiosSlugInsightsRouteImport } from './routes/studios_.$slug_.insights'
 import { Route as TradeAdminAccountIdentitiesRouteImport } from './routes/trade.admin_.account-identities'
 import { Route as TradeAdminAcquisitionsRouteImport } from './routes/trade.admin_.acquisitions'
@@ -1327,6 +1328,11 @@ const SharedBoardTokenRoute = SharedBoardTokenRouteImport.update({
   path: '/shared/board/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SharedMakerTokenRoute = SharedMakerTokenRouteImport.update({
+  id: '/shared_/maker_/$token',
+  path: '/shared/maker/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudiosSlugInsightsRoute = StudiosSlugInsightsRouteImport.update({
   id: '/studios_/$slug_/insights',
   path: '/studios/$slug/insights',
@@ -2107,6 +2113,7 @@ export interface FileRoutesByFullPath {
   '/id/products/$productSlug': typeof IdProductsProductSlugRoute
   '/products-category/$categorySlug/$subcategorySlug': typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   '/shared/board/$token': typeof SharedBoardTokenRoute
+  '/shared/maker/$token': typeof SharedMakerTokenRoute
   '/studios/$slug/insights': typeof StudiosSlugInsightsRoute
   '/trade/admin/account-identities': typeof TradeAdminAccountIdentitiesRoute
   '/trade/admin/acquisitions': typeof TradeAdminAcquisitionsRoute
@@ -2414,6 +2421,7 @@ export interface FileRoutesByTo {
   '/id/products/$productSlug': typeof IdProductsProductSlugRoute
   '/products-category/$categorySlug/$subcategorySlug': typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   '/shared/board/$token': typeof SharedBoardTokenRoute
+  '/shared/maker/$token': typeof SharedMakerTokenRoute
   '/studios/$slug/insights': typeof StudiosSlugInsightsRoute
   '/trade/admin/account-identities': typeof TradeAdminAccountIdentitiesRoute
   '/trade/admin/acquisitions': typeof TradeAdminAcquisitionsRoute
@@ -2724,6 +2732,7 @@ export interface FileRoutesById {
   '/id_/products_/$productSlug': typeof IdProductsProductSlugRoute
   '/products-category_/$categorySlug_/$subcategorySlug': typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   '/shared_/board_/$token': typeof SharedBoardTokenRoute
+  '/shared_/maker_/$token': typeof SharedMakerTokenRoute
   '/studios_/$slug_/insights': typeof StudiosSlugInsightsRoute
   '/trade/admin_/account-identities': typeof TradeAdminAccountIdentitiesRoute
   '/trade/admin_/acquisitions': typeof TradeAdminAcquisitionsRoute
@@ -3035,6 +3044,7 @@ export interface FileRouteTypes {
     | '/id/products/$productSlug'
     | '/products-category/$categorySlug/$subcategorySlug'
     | '/shared/board/$token'
+    | '/shared/maker/$token'
     | '/studios/$slug/insights'
     | '/trade/admin/account-identities'
     | '/trade/admin/acquisitions'
@@ -3342,6 +3352,7 @@ export interface FileRouteTypes {
     | '/id/products/$productSlug'
     | '/products-category/$categorySlug/$subcategorySlug'
     | '/shared/board/$token'
+    | '/shared/maker/$token'
     | '/studios/$slug/insights'
     | '/trade/admin/account-identities'
     | '/trade/admin/acquisitions'
@@ -3651,6 +3662,7 @@ export interface FileRouteTypes {
     | '/id_/products_/$productSlug'
     | '/products-category_/$categorySlug_/$subcategorySlug'
     | '/shared_/board_/$token'
+    | '/shared_/maker_/$token'
     | '/studios_/$slug_/insights'
     | '/trade/admin_/account-identities'
     | '/trade/admin_/acquisitions'
@@ -3891,6 +3903,7 @@ export interface RootRouteChildren {
   IdProductsProductSlugRoute: typeof IdProductsProductSlugRoute
   ProductsCategoryCategorySlugSubcategorySlugRoute: typeof ProductsCategoryCategorySlugSubcategorySlugRoute
   SharedBoardTokenRoute: typeof SharedBoardTokenRoute
+  SharedMakerTokenRoute: typeof SharedMakerTokenRoute
   StudiosSlugInsightsRoute: typeof StudiosSlugInsightsRoute
   TradeConciergeSidebarRoute: typeof TradeConciergeSidebarRoute
   ViewingRoomProposalTokenRoute: typeof ViewingRoomProposalTokenRoute
@@ -5312,6 +5325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SharedBoardTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shared_/maker_/$token': {
+      id: '/shared_/maker_/$token'
+      path: '/shared/maker/$token'
+      fullPath: '/shared/maker/$token'
+      preLoaderRoute: typeof SharedMakerTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/studios_/$slug_/insights': {
       id: '/studios_/$slug_/insights'
       path: '/studios/$slug/insights'
@@ -6562,6 +6582,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsCategoryCategorySlugSubcategorySlugRoute:
     ProductsCategoryCategorySlugSubcategorySlugRoute,
   SharedBoardTokenRoute: SharedBoardTokenRoute,
+  SharedMakerTokenRoute: SharedMakerTokenRoute,
   StudiosSlugInsightsRoute: StudiosSlugInsightsRoute,
   TradeConciergeSidebarRoute: TradeConciergeSidebarRoute,
   ViewingRoomProposalTokenRoute: ViewingRoomProposalTokenRoute,

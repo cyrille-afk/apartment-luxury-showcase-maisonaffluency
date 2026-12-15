@@ -6257,6 +6257,118 @@ export type Database = {
           },
         ]
       }
+      maker_preview_comments: {
+        Row: {
+          author_email: string
+          body: string
+          created_at: string
+          designer_id: string
+          from_staff: boolean
+          id: string
+          invite_id: string | null
+          pick_id: string | null
+          resolved_at: string | null
+          _maker_preview_comment_json: Json | null
+        }
+        ComputedFields: "_maker_preview_comment_json"
+        Insert: {
+          author_email: string
+          body: string
+          created_at?: string
+          designer_id: string
+          from_staff?: boolean
+          id?: string
+          invite_id?: string | null
+          pick_id?: string | null
+          resolved_at?: string | null
+        }
+        Update: {
+          author_email?: string
+          body?: string
+          created_at?: string
+          designer_id?: string
+          from_staff?: boolean
+          id?: string
+          invite_id?: string | null
+          pick_id?: string | null
+          resolved_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maker_preview_comments_designer_id_fkey"
+            columns: ["designer_id"]
+            isOneToOne: false
+            referencedRelation: "designers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maker_preview_comments_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "maker_preview_invites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maker_preview_comments_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "curator_pick_slug_audit"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maker_preview_comments_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "designer_curator_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maker_preview_invites: {
+        Row: {
+          created_at: string
+          designer_id: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          last_seen_at: string | null
+          status: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          designer_id: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          last_seen_at?: string | null
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          designer_id?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          last_seen_at?: string | null
+          status?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maker_preview_invites_designer_id_fkey"
+            columns: ["designer_id"]
+            isOneToOne: false
+            referencedRelation: "designers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       manual_freight_requests: {
         Row: {
           amount_cents: number | null
@@ -15161,6 +15273,35 @@ export type Database = {
         Returns: boolean
       }
       _internal_job_token: { Args: Record<PropertyKey, never>; Returns: string }
+      _maker_preview_comment_json: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["maker_preview_comments"]["Row"],
+            Database["public"]["Tables"]["maker_preview_comments"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      _maker_preview_invite: {
+        Args: { _token: string }
+        Returns: {
+          created_at: string
+          designer_id: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          last_seen_at: string | null
+          status: string
+          token_hash: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "maker_preview_invites"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       _norm_board_path: { Args: { _p: string }; Returns: string }
       _norm_designer_name: { Args: { txt: string }; Returns: string }
       _room_json_fields: {
@@ -15362,6 +15503,10 @@ export type Database = {
           _variant_label?: string
         }
         Returns: string
+      }
+      add_maker_preview_comment: {
+        Args: { _body: string; _pick_id: string; _token: string }
+        Returns: Json
       }
       admin_ai_usage_summary: {
         Args: { _from: string; _to: string }
@@ -15716,6 +15861,10 @@ export type Database = {
       country_for_phone: { Args: { p_phone: string }; Returns: string }
       create_board_invite: {
         Args: { _board_id: string; _email: string; _role: string }
+        Returns: Json
+      }
+      create_maker_preview_invite: {
+        Args: { _designer_id: string; _email: string }
         Returns: Json
       }
       create_named_quote_share: {
@@ -16275,6 +16424,7 @@ export type Database = {
         Args: { _details?: Json; _route: string }
         Returns: undefined
       }
+      maker_preview_view: { Args: { _token: string }; Returns: Json }
       map_country_to_region_tier: {
         Args: { _country: string }
         Returns: Database["public"]["Enums"]["region_tier"]

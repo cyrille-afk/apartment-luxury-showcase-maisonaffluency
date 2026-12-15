@@ -25,6 +25,7 @@ import ProductCardDescriptionOverlay from "@/components/ui/ProductCardDescriptio
 import { getSubcategories, type TradeProduct } from "@/lib/tradeProducts";
 import { tradeCardMetadata, suppressTradeCardBrand } from "@/lib/tradeCardMetadata";
 import { useTradeProducts } from "@/hooks/useTradeProducts";
+import MakerPreviewShare from "@/components/trade/MakerPreviewShare";
 import { useDesigner } from "@/hooks/useDesigner";
 import { useDesignerGalleryPicks } from "@/hooks/useDesignerGalleryPicks";
 import { creditsDesigner } from "@/lib/designerCollaboration";
@@ -697,7 +698,10 @@ const StudioGallery = () => {
           </p>
         </div>
         {isAdmin && (
-          <CsvPriceImport minimal onComplete={() => refreshPrices()} />
+          <div className="flex items-center gap-2">
+            {routeBrandSlug && galleryDesigner && <MakerPreviewShare designerId={galleryDesigner.id} designerName={galleryDesigner.display_name || galleryDesigner.name} />}
+            <CsvPriceImport minimal onComplete={() => refreshPrices()} />
+          </div>
         )}
       </div>
 

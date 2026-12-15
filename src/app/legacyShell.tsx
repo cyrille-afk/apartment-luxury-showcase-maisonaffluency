@@ -200,6 +200,7 @@ export const TradeProjectStudio = lazy(() => import("@/pages/TradeProjectStudio"
 export const ClientBoardViewer = lazy(() => import("@/pages/ClientBoardViewer"));
 export const SharedAILayout = lazy(() => import("@/pages/SharedAILayout"));
 export const SharedProcurementBoard = lazy(() => import("@/pages/SharedProcurementBoard"));
+export const SharedMakerPreview = lazy(() => import("@/pages/SharedMakerPreview"));
 export const TradeInsights = lazy(() => import("@/pages/TradeInsights"));
 export const TradeDesigners = lazy(() => import("@/pages/TradeDesigners"));
 export const TradeConcierge = lazy(() => import("@/pages/TradeConcierge"));

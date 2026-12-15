@@ -198,6 +198,24 @@ Deno.serve(async (req) => {
         itemCount: itemCountError ? undefined : itemCount ?? undefined,
         link: `https://www.maisonaffluency.com/shared/board/${slug || token}`,
       }
+    } else if (templateName === 'maker-preview-invite') {
+      // Administrators only; the link and recipient always come from the stored
+      // invitation so a caller cannot redirect it or mail an arbitrary address.
+      if (!privileged || !callerId) return deny(403, 'Forbidden')
+      const m = /^maker-preview-invite-([0-9a-f-]{36})$/i.exec(String(idempotencyKey))
+      const token = String(templateData.token ?? '')
+      if (!m || !/^[0-9a-f]{48}$/.test(token)) return deny(403, 'Forbidden')
+      const { data: inv } = await svc.from('maker_preview_invites')
+        .select('email, token_hash, status, created_at, designer:designers(name, display_name)').eq('id', m[1]).maybeSingle()
+      const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))))
+        .map((b) => b.toString(16).padStart(2, '0')).join('')
+      if (!inv || inv.status !== 'active' || inv.token_hash !== hash || Date.now() - Date.parse(inv.created_at) > 15 * 60 * 1000) return deny(403, 'Forbidden')
+      const maker = (inv as any).designer ?? {}
+      recipientEmail = inv.email
+      templateData = {
+        makerName: String(maker.display_name || maker.name || 'your atelier').trim(),
+        link: `https://www.maisonaffluency.com/shared/maker/${token}`,
+      }
     } else if (!privileged) {
       if (templateName === 'welcome-registration') {
         const m = /^welcome-reg-([0-9a-f-]{36})$/i.exec(String(idempotencyKey))

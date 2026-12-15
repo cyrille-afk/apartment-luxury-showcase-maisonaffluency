@@ -34,6 +34,7 @@ import { template as instantTransferTaxUpdated } from './instant-transfer-tax-up
 import { template as orderReceived } from './order-received.tsx'
 import { template as tradeProgramInvitation } from './trade-program-invitation.tsx'
 import { template as boardCollaboratorInvite } from './board-collaborator-invite.tsx'
+import { template as makerPreviewInvite } from './maker-preview-invite.tsx'
 import { template as studioTeammateInvite } from './studio-teammate-invite.tsx'
 import { template as boardAccessCode } from './board-access-code.tsx'
 import { template as viewingRoomInvitation } from './viewing-room-invitation.tsx'
@@ -83,6 +84,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'order-received': orderReceived,
   'trade-program-invitation': tradeProgramInvitation,
   'board-collaborator-invite': boardCollaboratorInvite,
+  'maker-preview-invite': makerPreviewInvite,
   'studio-teammate-invite': studioTeammateInvite,
   'board-access-code': boardAccessCode,
   'viewing-room-invitation': viewingRoomInvitation,

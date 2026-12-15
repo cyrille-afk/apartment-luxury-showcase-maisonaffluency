@@ -1323,3 +1323,7 @@
 - [x] Translate 126 published public designer profiles and five articles as separate revision-checked projections.
 - [x] Finish integrity corrections: all populated product description rows covered, 123 materials rows; English source comparison shows zero changes.
 - [x] Run desktop/mobile ID and English public-template checks, dedicated screenshot flows and 44 focused tests. Intermittent preview navigation stalls and valid access for protected links prevent an all-URLs verification claim; no visitor submissions made.
+
+## Achille Salvagni gallery sharing
+- [x] Private maker preview: admin invites by email from the maker's Trade page; guests see profile and pieces without prices and comment on the page or a piece; admin reads, replies, marks done and ends access. Verified guest and admin flows in the browser; invitation email delivery not sent for real.
+- [ ] Dedicated project folder holding all Achille Salvagni pieces — waits on the owner's go-ahead and folder name.
