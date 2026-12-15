@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import panoramicLiving from "@/assets/homepage-window-living-room.jpg.asset.json";
 import bedroomPortrait from "@/assets/homepage-bedroom-portrait.jpg.asset.json";
 import bedsideLampPortrait from "@/assets/homepage-bedside-lamp-portrait.jpg.asset.json";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import deskChandelierPortrait from "@/assets/homepage-desk-chandelier-portrait.jpg.asset.json";
+import bookshelfArtworkPortrait from "@/assets/homepage-bookshelf-artwork-portrait.jpg.asset.json";
 import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { trackEvent } from "@/lib/analytics";
@@ -48,8 +49,6 @@ const scrollToMeetDesigners = () => {
   });
 };
 
-const portrait = (id: string) => cloudinaryUrl(id, { width: 1200, quality: "auto:good" });
-
 type HeroSlide = { headline: [string, string]; subheadline: string; cta: string; href: string; images: { url: string; alt: string }[] };
 
 // Slides 1–2 are single landscape photos; slides 3–4 are 50/50 portrait
@@ -62,8 +61,8 @@ const heroSlides: HeroSlide[] = [
     { url: bedsideLampPortrait.url, alt: "Bedside lamp and sculptural cabinet against a hand-painted mural" },
   ] },
   { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "View Designers", href: "/designers", images: [
-    { url: portrait("intimate-table-detail_aqxvvm"), alt: "Sculptural marble and bronze dining table before a Tuscan mural" },
-    { url: portrait("AffluencySG_204_1_qbbpqb"), alt: "Close-up of shagreen cabinet doors with brass detailing" },
+    { url: deskChandelierPortrait.url, alt: "Desk and curved sofa beneath a sculptural chandelier beside a floral mural" },
+    { url: bookshelfArtworkPortrait.url, alt: "Bookshelf with design books beneath a textured gold artwork" },
   ] },
 ];
 

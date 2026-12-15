@@ -1,5 +1,9 @@
 # Roadmap
 
+## Slide 4 supplied photos
+- [x] Use AffluencySG_067 left and AffluencySG_069 right, preserving headline, no subheadline, CTA and layout.
+- [x] Verified decoded slide 4 photos, desktop 50/50 layout and mobile first-photo display at 1280×1800, 1399×1028 and 390×844; slides 2–3 unchanged. Carousel tests and build checks pass.
+
 ## Homepage supplied photo assignments
 - [x] Replace slide 2 with uploaded Ref1 and slide 3 with uploaded Ref2 left / Ref3 right; retain slide 4, copy, layout and CTA styling.
 - [x] Verified decoded uploaded photos, desktop split geometry and mobile first-panel display at 1280×1800, 1399×1028 and 390×844; slide 4 unchanged. Carousel tests and build checks pass.
