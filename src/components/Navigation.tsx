@@ -192,7 +192,7 @@ const RoomVisualPreview = ({ room, selectedRoomSlug, preparedScene, onPieceNavig
   const roomSlug = selectedRoomSlug ?? (room === "living" ? "living-room" : room === "dining" ? "dining-room" : room);
   const roomHref = `/search?room=${roomSlug}&view=grid`;
   return (
-  <div data-room-preview className="sticky top-6 flex min-w-0 flex-1 flex-col items-center self-start bg-[hsl(var(--collection-card-canvas))] px-6 py-6 transition-all duration-300">
+  <div data-room-preview className="sticky top-0 flex min-w-0 flex-1 flex-col items-center self-start bg-background transition-all duration-300">
     <div className="w-full">
       <div className="relative mb-5 h-[clamp(200px,38vh,520px)] w-full overflow-hidden rounded-sm bg-[hsl(var(--alternative-frame))]">
           <a href={roomHref} aria-label={`Explore the ${roomSlug.replace(/-/g, " ")} curation`}
@@ -278,8 +278,9 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
     return <ProductCategoryDropdown menu={menu} visit={menuVisit} rotationState={rotationState} cards={cards} onCategoryLink={onCategoryLink} />;
   }
   return (
-    <div data-header-panel className="relative flex min-h-[470px] items-start overflow-visible bg-[hsl(var(--collection-card-canvas))]">
-      <div className="w-56 shrink-0 self-stretch border-r border-border/60 py-6 pl-6 pr-4">
+    <div data-header-panel className="border-t border-border/40 bg-background">
+      <div className="mx-auto flex min-h-[470px] w-full max-w-[1440px] items-start px-10 py-10">
+      <div className="w-56 shrink-0 self-stretch border-r border-border/60 pr-8">
         <button type="button" onClick={onFullCatalogue} className="group -mx-3 -my-2 flex w-[calc(100%+1.5rem)] flex-col items-start px-3 py-3 text-left transition-colors hover:bg-[hsl(var(--accent))]/40 focus-visible:outline-hidden">
           <span className="font-display text-sm font-bold uppercase tracking-[0.18em] text-foreground group-hover:text-primary">{t("All Categories")}</span>
           <span className="mt-1 font-body text-[10px] italic tracking-wide text-muted-foreground">{t("Full Catalogue")}{typeof rawCatalogCount === "number" ? ` (${rawCatalogCount})` : ""}</span>
@@ -317,7 +318,10 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
         </div>
         </>)}
       </div>
-      <RoomVisualPreview key={previewRoom} room={previewNav} selectedRoomSlug={previewRoom} preparedScene={roomScenes[previewRoom]} onPieceNavigate={onPieceNavigate} onRoomNavigate={onRoomNavigate} />
+      <div className="flex min-w-0 flex-1 self-stretch pl-8">
+        <RoomVisualPreview key={previewRoom} room={previewNav} selectedRoomSlug={previewRoom} preparedScene={roomScenes[previewRoom]} onPieceNavigate={onPieceNavigate} onRoomNavigate={onRoomNavigate} />
+      </div>
+      </div>
     </div>
   );
 };
@@ -1064,7 +1068,7 @@ const Navigation = (_props: NavigationProps) => {
 
   return <>
     {anyDropdownOpen && (
-      <NavigationBackdrop onDismiss={closeAllDropdowns} subtle={megaMenuOpen && activeRoomMenu === "furniture"} />
+      <NavigationBackdrop onDismiss={closeAllDropdowns} subtle={megaMenuOpen} />
     )}
     <nav data-site-header data-global-overlay="true" data-header-keyboard={headerKeyboardInteraction ? "true" : undefined} data-header-surface={_props.surface} data-homepage={isHome ? "true" : "false"} data-designers-page={basePath === "/designers" ? "true" : undefined} data-menu-active={anyDropdownOpen ? "true" : undefined} data-header-scrolled={headerScrolled ? "true" : undefined} onPointerEnter={warmMenus} onFocusCapture={warmMenus} onTouchStartCapture={warmMenus} className="global-overlay-header absolute inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
 
@@ -1683,7 +1687,7 @@ const Navigation = (_props: NavigationProps) => {
             </div>
           </div>
 
-          <nav ref={desktopRoomNavRef} data-header-primary-row data-full-width-menu={megaMenuOpen && activeRoomMenu === "furniture" ? "true" : undefined} aria-label="Product collections" className="header-collection-row relative">
+          <nav ref={desktopRoomNavRef} data-header-primary-row data-full-width-menu={megaMenuOpen && activeRoomMenu ? "true" : undefined} aria-label="Product collections" className="header-collection-row relative">
             <div className="header-main-links flex items-center gap-4 xl:gap-6">
               {desktopProductMenus.map((menu) => (
                 <React.Fragment key={menu.key}>
@@ -1709,7 +1713,7 @@ const Navigation = (_props: NavigationProps) => {
                   </Button>
 
                   {megaMenuOpen && activeRoomMenu === menu.key && (
-                    <div ref={megaMenuRef} data-room-menu={menu.key} className={cn("absolute top-full z-50 bg-background max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain", menu.key === "furniture" ? "left-0 right-0 w-full shadow-lg" : "left-1/2 mt-1 w-[min(74rem,calc(100vw-48px))] shadow-xl")} style={menu.key === "furniture" ? undefined : { translate: "-50% 0" }}>
+                    <div ref={megaMenuRef} data-room-menu={menu.key} className="absolute left-0 right-0 top-full z-50 w-full bg-background shadow-lg max-h-[calc(100dvh-var(--header-h)-1rem)] overflow-y-auto overscroll-contain">
                       <ProductDropdownPanel
                         menuKey={menu.key}
                         menuVisit={menuVisits[menu.key] ?? 0}

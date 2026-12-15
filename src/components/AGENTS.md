@@ -25,7 +25,7 @@
 
 # Gallery (Gallery.tsx / InteractiveGalleryLookbook.tsx)
 
-- Menus share NAVIGATION_DATA links/count identities. All Categories anchors to the header via data-full-width-menu (not the padded row), with centred 1440px/40px content and subtle backdrop. visibleCatalogueDirectoryLinks hides only confirmed zeros, preserving unknown counts and other menus — loading is not emptiness.
+- Menus share NAVIGATION_DATA links/count identities. Every desktop mega-menu anchors to the header via data-full-width-menu (not the padded row), with centred 1440px/40px content and subtle backdrop; individual product panels use a 224px left list and responsive 3/6-column image grid. visibleCatalogueDirectoryLinks hides confirmed zero-count links and cards while preserving unknown counts — loading is not emptiness.
 
 - Mobile homepage and /gallery use `Gallery`; desktop uses `InteractiveGalleryLookbook`.
 - Derive desktop side picks from photo hotspot coordinates against the public catalog, with image fallback; never expose trade-only picks.

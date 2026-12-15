@@ -24,7 +24,7 @@ export const CATALOGUE_DIRECTORY_COLUMNS = buildCatalogueDirectory(NAVIGATION_DA
 export const catalogueDirectoryCountKey = (link: ProductMenuLink) => `${link.category}:${link.subcategory ?? ""}`;
 
 /** An unavailable count is not evidence that a subcategory is empty. */
-export function visibleCatalogueDirectoryLinks(links: ProductMenuLink[], counts?: Record<string, number>) {
+export function visibleCatalogueDirectoryLinks<T extends ProductMenuLink>(links: T[], counts?: Record<string, number>): T[] {
   return links.filter((link) => counts?.[catalogueDirectoryCountKey(link)] !== 0);
 }
 

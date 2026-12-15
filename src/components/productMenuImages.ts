@@ -57,8 +57,8 @@ export function selectProductMenuImages(cards: ProductMenuCard[], visit: number,
   });
 }
 
-export function productMenuImageSizes(columns: number): string {
-  const count = Math.max(1, columns);
-  const fixedSpace = 256 + (count - 1) * 16;
-  return `(min-width: 1232px) ${Math.ceil((1184 - fixedSpace) / count)}px, calc((100vw - ${fixedSpace + 48}px) / ${count})`;
+export function productMenuImageSizes(_columns: number): string {
+  // Six tracks at lg, three below; 80px page padding, 224px sidebar and
+  // 32px grid offset are shared by every full-width product menu.
+  return "(min-width: 1440px) 167px, (min-width: 1024px) calc((100vw - 436px) / 6), calc((100vw - 376px) / 3)";
 }

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { useCategoryMenuCounts } from "@/hooks/useRoomMenuCounts";
+import { catalogueDirectoryCountKey, visibleCatalogueDirectoryLinks } from "./catalogueDirectory";
 import { selectProductMenuImages, productMenuImageSizes, type ProductMenuCard, type ProductMenuLink, type ProductMenuRotationState } from "./productMenuImages";
 import { seatingCardImage, seatingCardSrcSet } from "./seatingMenuImages";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
@@ -17,38 +18,43 @@ export default function ProductCategoryDropdown({ menu, visit, rotationState, ca
   const { t } = usePublicLanguage();
   const isSeating = menu.key === "seating";
   const links = menu.links;
-  const { data: counts } = useCategoryMenuCounts(links.map((link) => ({ ...link, key: link.label })));
-  const cards = useMemo(() => selectProductMenuImages(pools, visit, rotationState), [pools, visit, rotationState]);
+  const { data: counts } = useCategoryMenuCounts(links.map((link) => ({ ...link, key: catalogueDirectoryCountKey(link) })));
+  const selectedCards = useMemo(() => selectProductMenuImages(pools, visit, rotationState), [pools, visit, rotationState]);
+  const visibleLinks = visibleCatalogueDirectoryLinks(links, counts);
+  const cards = visibleCatalogueDirectoryLinks(selectedCards, counts);
   const trackImage = (label: string, interaction: "hover" | "click", index: number) => {
     if (isSeating) window.__lovableEvents?.track?.("project.seating_featured_image_interacted", { subcategory: label, interaction, image_index: index });
   };
   return (
-    <div data-header-panel data-product-grid-panel={menu.key} className="relative grid grid-cols-[11rem_minmax(0,1fr)] gap-6 overflow-visible border-t border-border/50 bg-background p-7 shadow-xl">
-      <div data-product-menu-sidebar data-seating-sidebar={isSeating ? "" : undefined} className="min-h-[220px] border-r border-border/60 pr-4">
-        <div className="mb-5 font-body text-xs font-semibold uppercase tracking-widest text-foreground">{t(menu.title)}</div>
-        <div className="flex flex-col gap-0.5">
-          {links.map((link) => (
-            <Button key={link.label} type="button" variant="ghost"
-              onClick={() => {
-                if (isSeating) window.__lovableEvents?.track?.("project.seating_subcategory_clicked", { subcategory: link.label });
-                onCategoryLink(link.category, link.subcategory);
-              }}
-              className="h-auto justify-between gap-2 whitespace-normal rounded-none px-0 py-1 text-left font-body text-xs font-normal tracking-normal text-muted-foreground transition-colors duration-200 hover:bg-transparent hover:text-foreground focus-visible:outline-hidden">
-              <span>{t(link.label)}</span>
-              {!isSeating && typeof counts?.[link.label] === "number" && <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground">{counts[link.label]}</span>}
-            </Button>
-          ))}
+    <div data-header-panel data-product-grid-panel={menu.key} className="border-t border-border/40 bg-background">
+      <div className="mx-auto flex w-full max-w-[1440px] items-stretch px-10 py-10">
+        <div data-product-menu-sidebar data-seating-sidebar={isSeating ? "" : undefined} className="min-h-[220px] w-56 shrink-0 border-r border-border/60 pr-8">
+          <div className="mb-5 font-body text-xs font-semibold uppercase tracking-widest text-foreground">{t(menu.title)}</div>
+          <div className="flex flex-col gap-0.5">
+            {visibleLinks.map((link) => {
+              const count = counts?.[catalogueDirectoryCountKey(link)];
+              return (
+                <Button key={link.label} type="button" variant="ghost"
+                  onClick={() => {
+                    if (isSeating) window.__lovableEvents?.track?.("project.seating_subcategory_clicked", { subcategory: link.label });
+                    onCategoryLink(link.category, link.subcategory);
+                  }}
+                  className="grid h-auto w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 whitespace-normal rounded-none px-0 py-1 text-left font-body text-xs font-normal tracking-normal text-muted-foreground transition-colors duration-200 hover:bg-transparent hover:text-foreground focus-visible:outline-hidden">
+                  <span className="min-w-0">{t(link.label)}</span>
+                  {typeof count === "number" && <span className="shrink-0 text-[10px] tabular-nums opacity-60">{count}</span>}
+                </Button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-      <div data-product-menu-grid data-seating-grid={isSeating ? "" : undefined} className="relative min-h-0 min-w-0">
-        <div className="absolute inset-0 grid auto-cols-fr grid-flow-col gap-4">
+        <div data-product-menu-grid data-seating-grid={isSeating ? "" : undefined} className="grid min-w-0 flex-1 grid-cols-3 gap-5 pl-8 lg:grid-cols-6">
           {cards.map((card) => {
             const { index, image } = card;
             return (
               <Button key={card.label} type="button" variant="ghost"
                 onMouseEnter={() => trackImage(card.label, "hover", index)}
                 onClick={() => { trackImage(card.label, "click", index); onCategoryLink(card.category, card.subcategory); }}
-                className="group flex h-full min-h-0 min-w-0 flex-col items-stretch justify-start gap-0 rounded-none p-0 hover:bg-transparent focus-visible:outline-hidden">
+                className="group flex h-full min-h-[220px] min-w-0 flex-col items-stretch justify-start gap-0 rounded-none p-0 hover:bg-transparent focus-visible:outline-hidden">
                 <span className="block min-h-0 w-full flex-1 overflow-hidden bg-accent/30">
                   {image && <img src={seatingCardImage(image)} srcSet={seatingCardSrcSet(image)} sizes={productMenuImageSizes(cards.length)} loading="lazy" decoding="async" width={320} height={400} alt={t(card.label)} className="h-full w-full object-contain transition-opacity duration-500 ease-out group-hover:opacity-90 motion-reduce:transition-none" />}
                 </span>
