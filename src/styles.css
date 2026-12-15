@@ -792,11 +792,33 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
   html[data-public-language="fr"] .global-overlay-header [data-header-top-row] > div:last-child { gap: 10px; }
   html[data-public-language="fr"] .global-overlay-header [data-header-top-row] > div:last-child :is(button, a):not([data-header-panel] *) { font-size: 10px !important; letter-spacing: 0.08em !important; }
 }
-/* One desktop surface contract overrides the legacy page-specific glass.
+/* Ordinary pages always use paper/ink, independent of hover or page theme. */
+[data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:not([data-homepage="true"]):not([data-designers-page="true"]) {
+  --header-current-ink: var(--homepage-header-ink) !important;
+  --header-editorial-divider: var(--header-white-editorial-divider);
+  --trade-badge-fill: transparent;
+  --trade-badge-border: var(--header-trade-badge-ink);
+  --trade-badge-blur: none;
+  --trade-badge-hover-fill: var(--header-trade-badge-hover);
+  color: var(--homepage-header-ink) !important;
+  background-color: var(--homepage-header-paper) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+  border-bottom: 1px solid var(--header-white-divider);
+}
+[data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:not([data-homepage="true"]):not([data-designers-page="true"])
+  :is([data-header-top-row], [data-header-primary-row], [data-header-contact-row], .header-collection-row, [data-header-mobile-row])
+  :is(button, a, span, em, svg):not([data-header-panel] *):not([role="menu"] *) {
+  color: var(--homepage-header-ink) !important;
+}
+/* Only homepage slides and the designers landing use transparent desktop ink.
    The gradient is only a contrast scrim, never a filled/blurred header. */
 @media (min-width: 1100px) {
   [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header {
     position: fixed;
+  }
+  [data-site-header][data-global-overlay="true"][data-homepage].global-overlay-header:is([data-homepage="true"], [data-designers-page="true"]) {
     --header-current-ink: var(--header-dark-ink) !important;
     --header-editorial-divider: var(--header-transparent-editorial-divider);
     --trade-badge-fill: var(--header-trade-glass);

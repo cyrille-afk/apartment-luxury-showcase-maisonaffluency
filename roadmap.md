@@ -1,5 +1,9 @@
 # Roadmap
 
+## Header page surfaces
+- [x] Restrict transparent desktop headers to homepage slides and the designers landing; use white/dark text for all other pages without hover.
+- [x] Verified category, Gallery, Contact, Journal and translated routes stay white without hover; homepage and EN/CN/ID designers landings stay transparent, turn white on hover/scroll and return on leave. Mobile white headers checked.
+
 ## Slide 5 supplied photos
 - [x] Add Ref1 left / Ref2 right with Search by Category opening the armchairs category; preserve the natural photos and frosted button.
 - [x] Verified fifth-slide photos, pagination, equal desktop panels / mobile first photo and Armchairs navigation at 1280×1800 and 390×844; seven carousel tests pass.
