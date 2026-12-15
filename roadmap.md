@@ -1326,4 +1326,4 @@
 
 ## Achille Salvagni gallery sharing
 - [x] Private maker preview: admin invites by email from the maker's Trade page; guests see profile and pieces without prices and comment on the page or a piece; admin reads, replies, marks done and ends access. Verified guest and admin flows in the browser; invitation email delivery not sent for real.
-- [ ] Dedicated project folder holding all Achille Salvagni pieces — waits on the owner's go-ahead and folder name.
+- [x] Project "Achille Salvagni · Gallery presentation" with folder "Achille Salvagni · All pieces" (14 pieces) created in the owner's studio; verified signed in on Projects, the project and the folder. Not shared with anyone yet.
