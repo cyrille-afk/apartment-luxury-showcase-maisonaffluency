@@ -78,7 +78,17 @@ const Hero = () => {
   const isChinese = language === "zh-CN";
   const [showImageFallback, setShowImageFallback] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+  // Keep the outgoing CTA interactive until its crossfade finishes. Otherwise
+  // the incoming CTA invisibly inherits clicks aimed at the still-visible one.
+  const [interactiveSlide, setInteractiveSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (interactiveSlide === activeSlide) return;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+    const timer = window.setTimeout(() => setInteractiveSlide(activeSlide), duration);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, interactiveSlide]);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -185,8 +195,8 @@ const Hero = () => {
         <div className="grid w-full max-w-xl md:max-w-4xl md:text-left">
           {heroSlides.map((slide, index) => (
             <div key={slide.cta} data-testid={`hero-copy-${index + 1}`}
-              aria-hidden={activeSlide !== index} inert={activeSlide !== index}
-              className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+              aria-hidden={interactiveSlide !== index} inert={interactiveSlide !== index}
+              className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "opacity-0"} ${interactiveSlide === index ? "" : "pointer-events-none"}`}>
               {slide.headline.some(Boolean) ? <h1 className="hero-editorial-text text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
                 {index === 0 && isChinese ? <>当代大师。<br />经典设计。</> : <>{t(slide.headline[0] ?? "")}<br />{t(slide.headline[1] ?? "")}</>}
               </h1> : <div aria-hidden="true" className="h-[2.5em] text-3xl md:text-4xl lg:text-5xl" />}

@@ -17,6 +17,11 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("hero slideshow visitor controls", () => {
+  const goToSlide = (slide: number) => {
+    fireEvent.click(screen.getByRole("button", { name: `Go to slide ${slide}` }));
+    act(() => vi.advanceTimersByTime(700));
+  };
+
   it.each([
     [1, "Discover Our Gallery", "/gallery"],
     [2, "Browse Curated Alternatives", "/search?room=living-room&view=grid"],
@@ -24,15 +29,29 @@ describe("hero slideshow visitor controls", () => {
     [5, "Search by Category", "/products-category/seating/armchairs"],
   ])("slide %s opens its requested destination", (slide, label, href) => {
     render(<Hero />);
-    fireEvent.click(screen.getByRole("button", { name: `Go to slide ${slide}` }));
+    goToSlide(Number(slide));
     fireEvent.click(screen.getByRole("button", { name: String(label) }));
     expect(navigate).toHaveBeenCalledWith(href);
+  });
+  it("keeps Slide 5's Armchairs destination clickable throughout the crossfade to Slide 1", () => {
+    render(<Hero />);
+    goToSlide(5);
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+
+    expect(screen.getByTestId("hero-copy-1")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("hero-copy-5")).toHaveAttribute("aria-hidden", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Search by Category" }));
+    expect(navigate).toHaveBeenCalledWith("/products-category/seating/armchairs");
+
+    act(() => vi.advanceTimersByTime(700));
+    expect(screen.getByTestId("hero-copy-1")).toHaveAttribute("aria-hidden", "false");
+    expect(screen.getByTestId("hero-copy-5")).toHaveAttribute("aria-hidden", "true");
   });
   it("Shop By Rooms opens room choices without navigating to Gallery", () => {
     const rooms = vi.fn();
     window.addEventListener("open-by-rooms", rooms);
     render(<Hero />);
-    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
+    goToSlide(3);
     fireEvent.click(screen.getByRole("button", { name: "Shop By Rooms" }));
     expect(rooms).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
