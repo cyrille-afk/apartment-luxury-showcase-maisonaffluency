@@ -2,19 +2,41 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Hero from "./Hero";
 
-vi.mock("@/lib/router-compat", () => ({ useNavigate: () => vi.fn() }));
+const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
+vi.mock("@/lib/router-compat", () => ({ useNavigate: () => navigate }));
 vi.mock("@/contexts/PublicLanguageContext", () => ({ usePublicLanguage: () => ({ language: "en", t: (text: string) => text }) }));
 vi.mock("@/lib/iosChrome", () => ({ setDarkIosChrome: vi.fn(), clearDarkIosChrome: vi.fn() }));
 vi.mock("@/lib/cloudinary", () => ({ cloudinaryUrl: (id: string) => `/${id}.jpg` }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
 beforeEach(() => {
+  navigate.mockClear();
   vi.useFakeTimers();
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("hero slideshow visitor controls", () => {
+  it.each([
+    [1, "Discover Our Gallery", "/gallery"],
+    [2, "Browse Curated Alternatives", "/search?room=living-room&view=grid"],
+    [4, "Explore our masters and designers", "/designers"],
+  ])("slide %s opens its requested destination", (slide, label, href) => {
+    render(<Hero />);
+    fireEvent.click(screen.getByRole("button", { name: `Go to slide ${slide}` }));
+    fireEvent.click(screen.getByRole("button", { name: String(label) }));
+    expect(navigate).toHaveBeenCalledWith(href);
+  });
+  it("Shop By Rooms opens room choices without navigating to Gallery", () => {
+    const rooms = vi.fn();
+    window.addEventListener("open-by-rooms", rooms);
+    render(<Hero />);
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shop By Rooms" }));
+    expect(rooms).toHaveBeenCalledOnce();
+    expect(navigate).not.toHaveBeenCalled();
+    window.removeEventListener("open-by-rooms", rooms);
+  });
   it("advances automatically but manual pagination stops further advances", () => {
     render(<Hero />);
     act(() => vi.advanceTimersByTime(8000));

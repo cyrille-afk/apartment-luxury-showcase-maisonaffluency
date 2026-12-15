@@ -1,5 +1,9 @@
 # Roadmap
 
+## Carousel CTA destinations
+- [x] Update four labels; Gallery on slide 1, retain slide 2 living-room browsing, open By Rooms choices on slide 3, Designers landing on slide 4.
+- [x] Clicked all four CTAs at 1280×1800, 1399×1028 and 390×844; confirmed Gallery, living-room search, By Rooms choices with bedroom navigation, and Designers. Mobile button fits; six carousel tests and build pass.
+
 ## Natural carousel photos
 - [x] Remove photo-wide overlays and bottom fades; replace subtitle backing with text-local shadows, preserving photos, layout and frosted CTA.
 - [x] Verified all four slides at 1280×1800, 1399×1028 and 390×844: no photo-wide shading or image filters, text-local shadows and visible CTAs; navigation/reduced-motion tests pass and build checks pass.

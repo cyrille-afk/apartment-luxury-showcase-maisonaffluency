@@ -726,6 +726,7 @@ const Navigation = (_props: NavigationProps) => {
   };
   const resetMobilePanels = () => {
     setCategoryPanelOpen(false);
+    setMobileRoomsExpanded(false);
     setExpandedCategory(null);
     setContactExpanded(false);
   };
@@ -742,6 +743,7 @@ const Navigation = (_props: NavigationProps) => {
 
   // Allow other components (e.g. FloatingScrollNav on Gallery) to open the
   // mobile menu via a custom event.
+  const [mobileRoomsExpanded, setMobileRoomsExpanded] = useState(false);
   useEffect(() => {
     const openMenu = () => setIsOpen(true);
     const openCategories = () => {
@@ -749,11 +751,26 @@ const Navigation = (_props: NavigationProps) => {
       setCategoryPanelOpen(true);
       setExpandedCategory(null);
     };
+    const openRooms = () => {
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        setContactMenuOpen(false);
+        setAccountMenuOpen(false);
+        setTradeMenuOpen(false);
+        setActiveRoomMenu("rooms");
+        setMegaMenuOpen(true);
+      } else {
+        setCategoryPanelOpen(false);
+        setMobileRoomsExpanded(true);
+        setIsOpen(true);
+      }
+    };
     window.addEventListener("open-main-menu", openMenu);
     window.addEventListener("open-all-categories", openCategories);
+    window.addEventListener("open-by-rooms", openRooms);
     return () => {
       window.removeEventListener("open-main-menu", openMenu);
       window.removeEventListener("open-all-categories", openCategories);
+      window.removeEventListener("open-by-rooms", openRooms);
     };
   }, []);
 
@@ -1158,6 +1175,18 @@ const Navigation = (_props: NavigationProps) => {
                 <PublicLanguageSwitcher onSelect={closeMobileMenu} />
               </div>
               <div className="flex flex-col gap-0 pb-40">
+                {mobileRoomsExpanded && (
+                  <div className="mb-4 border-b border-border/30 pb-4">
+                    <p className="font-body text-[15px] font-semibold uppercase tracking-wide">{t("By Rooms")}</p>
+                    {SHOP_BY_ROOM_LINKS.map((room) => (
+                      <button key={room.slug} type="button"
+                        onClick={() => { closeMobileMenu(); navigateToRoom(room.slug); }}
+                        className="flex min-h-11 w-full items-center justify-between py-2 text-left font-body text-sm uppercase tracking-wide">
+                        {t(room.label)}<ChevronRight className="h-4 w-4" />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {/* New In — first */}
                 <button
                   onClick={() => handleNavClick("/new-in")}

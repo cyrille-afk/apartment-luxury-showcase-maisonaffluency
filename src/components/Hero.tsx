@@ -54,13 +54,13 @@ type HeroSlide = { headline: [string, string]; subheadline: string; cta: string;
 // Slides 1–2 are single landscape photos; slides 3–4 are 50/50 portrait
 // diptychs whose second panel is hidden (and never fetched) below 768px.
 const heroSlides: HeroSlide[] = [
-  { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Explore the Collection", href: "/designers", images: [] },
-  { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Discover Seating & Tables", href: "/search?room=living-room&view=grid", images: [{ url: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables" }] },
-  { headline: ["Intimate Sanctuaries.", "Collectible Craft."], subheadline: "Bespoke lighting, hand-painted murals, and private commissions.", cta: "Explore By Rooms", href: "/gallery", images: [
+  { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Discover Our Gallery", href: "/gallery", images: [] },
+  { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Browse Curated Alternatives", href: "/search?room=living-room&view=grid", images: [{ url: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables" }] },
+  { headline: ["Intimate Sanctuaries.", "Collectible Craft."], subheadline: "Bespoke lighting, hand-painted murals, and private commissions.", cta: "Shop By Rooms", href: "", images: [
     { url: bedroomPortrait.url, alt: "Bedroom with a hand-painted mural and sculptural pendant" },
     { url: bedsideLampPortrait.url, alt: "Bedside lamp and sculptural cabinet against a hand-painted mural" },
   ] },
-  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "View Designers", href: "/designers", images: [
+  { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "Explore our masters and designers", href: "/designers", images: [
     { url: deskChandelierPortrait.url, alt: "Desk and curved sofa beneath a sculptural chandelier beside a floral mural" },
     { url: bookshelfArtworkPortrait.url, alt: "Bookshelf with design books beneath a textured gold artwork" },
   ] },
@@ -193,15 +193,19 @@ const Hero = () => {
                 )}
                 </div>
                 <button type="button"
-                  onPointerEnter={index === 0 ? prefetchDesigners : undefined}
-                  onTouchStart={index === 0 ? prefetchDesigners : undefined}
+                  onPointerEnter={index === 3 ? prefetchDesigners : undefined}
+                  onTouchStart={index === 3 ? prefetchDesigners : undefined}
                   onClick={() => {
+                    if (index === 2) {
+                      window.dispatchEvent(new Event("open-by-rooms"));
+                      return;
+                    }
                     if (index === 0) trackEvent("click_meet_designers", { event_category: "CTA", event_label: "HeroCTA" });
                     navigate(slide.href);
                   }}
-                  className="ma-home-hero-primary hero-collection-action group flex items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] backdrop-blur-md transition-all duration-300 ease-out mt-16 md:mt-[7.5rem]">
-                  <span>{t(slide.cta)}</span>
-                  <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
+                  className="ma-home-hero-primary hero-collection-action group flex max-w-full items-center gap-4 border px-7 py-3 font-body text-xs font-medium uppercase tracking-[0.2em] backdrop-blur-md transition-all duration-300 ease-out mt-16 md:mt-[7.5rem]">
+                  <span className="min-w-0 text-left">{t(slide.cta)}</span>
+                  <span aria-hidden="true" className="inline-block shrink-0 transition-transform duration-500 ease-out group-hover:translate-x-1.5">→</span>
                 </button>
               </div>
             </div>
