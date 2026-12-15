@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import panoramicLiving from "@/assets/homepage-panoramic-living.jpg.asset.json";
+import panoramicLiving from "@/assets/homepage-window-living-room.jpg.asset.json";
+import bedroomPortrait from "@/assets/homepage-bedroom-portrait.jpg.asset.json";
+import bedsideLampPortrait from "@/assets/homepage-bedside-lamp-portrait.jpg.asset.json";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { useNavigate } from "@/lib/router-compat";
 import { scrollToSection } from "@/lib/scrollToSection";
@@ -56,8 +58,8 @@ const heroSlides: HeroSlide[] = [
   { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Explore the Collection", href: "/designers", images: [] },
   { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Discover Seating & Tables", href: "/search?room=living-room&view=grid", images: [{ url: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables" }] },
   { headline: ["Intimate Sanctuaries.", "Collectible Craft."], subheadline: "Bespoke lighting, hand-painted murals, and private commissions.", cta: "Explore By Rooms", href: "/gallery", images: [
-    { url: portrait("boudoir_ll5spn"), alt: "Boudoir with a curved sofa, hand-painted mural and sculptural chandelier" },
-    { url: portrait("details-lamp_clzcrk"), alt: "Close-up of a glowing cut-glass table lamp" },
+    { url: bedroomPortrait.url, alt: "Bedroom with a hand-painted mural and sculptural pendant" },
+    { url: bedsideLampPortrait.url, alt: "Bedside lamp and sculptural cabinet against a hand-painted mural" },
   ] },
   { headline: ["Tactile Mastery.", "Artisan Detail."], subheadline: "", cta: "View Designers", href: "/designers", images: [
     { url: portrait("intimate-table-detail_aqxvvm"), alt: "Sculptural marble and bronze dining table before a Tuscan mural" },

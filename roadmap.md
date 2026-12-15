@@ -1,5 +1,9 @@
 # Roadmap
 
+## Homepage supplied photo assignments
+- [x] Replace slide 2 with uploaded Ref1 and slide 3 with uploaded Ref2 left / Ref3 right; retain slide 4, copy, layout and CTA styling.
+- [x] Verified decoded uploaded photos, desktop split geometry and mobile first-panel display at 1280×1800, 1399×1028 and 390×844; slide 4 unchanged. Carousel tests and build checks pass.
+
 ## Homepage editorial carousel
 - [x] Add supplied photos, per-slide copy/destinations and adaptive scrims without changing the established typography or CTA.
 - [x] Verified all three slides, loaded photos, aligned CTAs, both new destinations, wraparound pagination and desktop/mobile bounds at 1280×1800, 1197×1028 and 390×844. Two autoplay/manual-pause/reduced-motion tests pass; build checks pass.
