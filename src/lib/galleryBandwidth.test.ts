@@ -10,7 +10,14 @@ describe("high-bandwidth gallery photo delivery", () => {
     expect(lookbook).toContain('const large = (id: string) => cloudinaryUrl(id, { width: 1920');
     expect(lookbook).toContain('src={displayImage(pageScene.id)}');
     expect(lookbook).toContain('src={large(expandedScene.id)}');
-    expect(lookbook).toContain('poster={displayImage("bespoke-sofa_gxidtx")}');
+  });
+
+  it("keeps the Singapore Gallery introduction without the former video", () => {
+    expect(lookbook).toContain('"Discover our Gallery and Its Curators"');
+    expect(lookbook).toContain('label: "Singapore Gallery"');
+    expect(lookbook).not.toContain("<video");
+    expect(lookbook).not.toContain("APARTMENT_TOUR_VIDEO_URL");
+    expect(lookbook).toContain("In Singapore, District 10 stands as the pinnacle of Prestige");
   });
 
   it("does not preload fixed-width copies of the first gallery section", () => {

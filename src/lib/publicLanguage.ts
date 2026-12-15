@@ -587,6 +587,8 @@ const ZH_TEXT: Record<string, string> = {
   "Interactive Gallery": "互动画廊",
   "Gallery timeline": "画廊导览栏",
   "Gallery Tour": "画廊导览",
+  "Singapore Gallery": "新加坡画廊",
+  "Discover our Gallery and Its Curators": "探索画廊与策展团队",
   "The Curators": "策展团队",
   "Maison Affluency · Singapore": "Maison Affluency · 新加坡",
   "A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship": "私人导览，领略收藏级设计、定制室内空间与匠人工坊的精湛工艺",

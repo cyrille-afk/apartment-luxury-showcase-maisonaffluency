@@ -1,7 +1,7 @@
 import { isRenamedStaticDuplicate } from "@/lib/tradeStaticDuplicates";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, GalleryHorizontal, Images, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, GalleryHorizontal, Images, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cloudinaryUrl } from "@/lib/cloudinary";
@@ -14,8 +14,6 @@ import { isPublicGalleryMaker, publicGalleryPicks } from "@/lib/publicGalleryCat
 import { queryKeys } from "@/lib/queryKeys";
 import { getAllTradeProducts } from "@/lib/tradeProducts";
 import { resolveCuratorPickDescription } from "@/lib/curatorPickDescription";
-import { APARTMENT_TOUR_VIDEO_URL } from "@/lib/apartmentTourVideo";
-import { attachMilestoneTracking, trackVideoEvent } from "@/lib/videoTracking";
 import { fetchPublicMicMacPins, mergeGalleryPins } from "@/lib/publicGalleryHotspots";
 import { curatingTeam } from "@/components/CuratingTeam";
 import { getParentCategoryFromSubcategory as parentOfSub } from "@/lib/categoryNormalization";
@@ -185,110 +183,14 @@ type Hotspot = {
 
 type ScenePick = { hotspot: Hotspot; product: PublicLightboxItem; image: string };
 
-function GalleryTour() {
+function SingaporeGallerySection() {
   const { language, t } = usePublicLanguage();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
-
-  const playImmersively = useCallback(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    video.muted = false;
-    video.volume = 1;
-
-    if (video.requestFullscreen) {
-      void video.requestFullscreen().catch(() => undefined);
-    } else {
-      const safariVideo = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
-      safariVideo.webkitEnterFullscreen?.();
-    }
-
-    void video.play().catch(() => setIsPlaying(false));
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.volume = 1;
-    video.muted = false;
-    const resetToStart = () => {
-      video.pause();
-      video.currentTime = 0;
-      setIsPlaying(false);
-      setHasStarted(false);
-    };
-    const onPlay = () => {
-      setIsPlaying(true);
-      setHasStarted(true);
-      trackVideoEvent("play", "showroom-tour");
-    };
-    const onPause = () => {
-      setIsPlaying(false);
-      trackVideoEvent("pause", "showroom-tour");
-    };
-    const onFullscreenChange = () => {
-      if (document.fullscreenElement !== video) resetToStart();
-    };
-    const onWebkitEndFullscreen = () => resetToStart();
-    video.addEventListener("play", onPlay);
-    video.addEventListener("pause", onPause);
-    video.addEventListener("ended", resetToStart);
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    video.addEventListener("webkitendfullscreen", onWebkitEndFullscreen);
-    const detachMilestones = attachMilestoneTracking(video, "showroom-tour");
-    return () => {
-      video.removeEventListener("play", onPlay);
-      video.removeEventListener("pause", onPause);
-      video.removeEventListener("ended", resetToStart);
-      document.removeEventListener("fullscreenchange", onFullscreenChange);
-      video.removeEventListener("webkitendfullscreen", onWebkitEndFullscreen);
-      detachMilestones();
-    };
-  }, []);
 
   return (
     <motion.div key="tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-[1500px] px-4 pb-12 pt-3 md:px-10 md:pb-16 md:pt-0">
       <div className="mx-auto mb-6 mt-8 max-w-6xl text-center md:mb-6 md:mt-8">
         <p className="font-body text-sm font-normal uppercase tracking-[0.35em] text-foreground md:text-base">{t("Maison Affluency · Singapore")}</p>
         <p className="mx-auto mt-2 w-full text-center font-body text-[11px] font-light leading-relaxed tracking-[0.12em] text-muted-foreground md:whitespace-nowrap">{t("A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship")}</p>
-      </div>
-      <div className="w-full bg-muted/30 p-3 md:p-8">
-        <div className="relative mx-auto aspect-video w-full max-w-6xl overflow-hidden bg-foreground">
-          <video
-            ref={videoRef}
-            controls={hasStarted}
-            playsInline
-            preload="none"
-            poster={displayImage("bespoke-sofa_gxidtx")}
-            onClick={() => {
-              if (videoRef.current?.paused) playImmersively();
-            }}
-            className="aspect-video w-full object-cover"
-          >
-            <source src={APARTMENT_TOUR_VIDEO_URL} type="video/mp4" />
-          </video>
-          {!hasStarted && (
-            <img
-              src={displayImage("bespoke-sofa_gxidtx")}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 aspect-video h-full w-full object-cover"
-            />
-          )}
-          {!isPlaying && (
-            <Button
-              type="button"
-              variant="default"
-              onClick={playImmersively}
-              aria-label="Play gallery tour fullscreen with sound"
-              className="absolute left-1/2 top-1/2 z-10 size-14 -translate-x-1/2 -translate-y-1/2 rounded-none border border-background/20 bg-foreground p-0 text-background shadow-none transition-colors duration-300 hover:border-background/40 hover:bg-foreground/90"
-            >
-              <Play className="size-5 fill-current" strokeWidth={0} aria-hidden="true" />
-            </Button>
-          )}
-        </div>
       </div>
       <div
         aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : language === "fr" ? "À propos de la résidence Maison Affluency" : language === "id" ? "Tentang residensi Maison Affluency" : "About the Maison Affluency residence"}
@@ -674,7 +576,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
   };
 
   const ribbonItems = [
-    { key: "tour", label: "Gallery Tour", onClick: () => setGalleryState({ kind: "tour" }), active: galleryState.kind === "tour" },
+    { key: "tour", label: "Singapore Gallery", onClick: () => setGalleryState({ kind: "tour" }), active: galleryState.kind === "tour" },
     { key: "curators", label: "The Curators", onClick: () => setGalleryState({ kind: "curators" }), active: galleryState.kind === "curators" },
     ...SPACES.map((item, index) => ({ key: item.key, label: item.label, onClick: () => selectSpace(index), active: galleryState.kind === "room" && roomSpaceIndex === index })),
   ];
@@ -682,12 +584,12 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
   const activeTitle = galleryState.kind === "room"
     ? activePage.title
     : galleryState.kind === "tour"
-      ? "Gallery Tour"
+      ? "Discover our Gallery and Its Curators"
       : "The Curators";
   const activeCategory = galleryState.kind === "room"
     ? space.label
     : galleryState.kind === "tour"
-      ? "Gallery Tour"
+      ? "Singapore Gallery"
       : "The Curators";
   const activeScene = galleryState.kind === "room" ? activePage.scenes[0] : undefined;
   const activeSceneReady = !!activeScene && hotspotsReady && catalogReady && loadedScenes.has(activeScene.id);
@@ -815,7 +717,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
       </nav>}
 
       <AnimatePresence mode="wait" initial={false}>
-        {galleryState.kind === "tour" ? <GalleryTour /> : galleryState.kind === "curators" ? <CuratorsCanvas /> : (
+        {galleryState.kind === "tour" ? <SingaporeGallerySection /> : galleryState.kind === "curators" ? <CuratorsCanvas /> : (
           <motion.div key={space.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative mx-auto w-full max-w-[1280px]">
               <div className={`relative mx-auto w-full max-w-full ${activeSceneIsPortrait ? "md:border-x md:border-border/40" : hasScenePicks ? "md:w-full" : "md:w-fit"}`}>
               <div className={`flex w-full items-center justify-between border-b border-border/60 px-4 md:px-0 ${discoveryRoom ? "py-2" : "mt-4 pb-2"}`}>

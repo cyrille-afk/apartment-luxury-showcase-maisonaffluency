@@ -932,6 +932,8 @@ export const PUBLIC_TEXT_ID: Record<string, string> = {
   "Gallery photo": "Foto galeri", // s_eceb6f69a8c9ae4b
   "Gallery timeline": "Linimasa galeri", // s_84a686d8c95b2fcb
   "Gallery Tour": "Tur Galeri", // s_1ef5ed21a64cbeee
+  "Singapore Gallery": "Galeri Singapura",
+  "Discover our Gallery and Its Curators": "Temukan Galeri dan Para Kurator Kami",
   "Go to image __MA_VALUE_0__": "Buka gambar __MA_VALUE_0__", // s_14e13cfaa80b9466
   "Go to page __MA_VALUE_0__": "Buka halaman __MA_VALUE_0__", // s_2151abded196b3c0
   "Golden Hour": "Cahaya Keemasan", // s_63142ef20caab7ff

@@ -529,6 +529,8 @@ export const PUBLIC_TEXT_FR: Record<string, string> = {
   "Interactive Gallery": "Galerie interactive",
   "Gallery timeline": "Parcours de la galerie",
   "Gallery Tour": "Visite de la galerie",
+  "Singapore Gallery": "Galerie de Singapour",
+  "Discover our Gallery and Its Curators": "Découvrez notre galerie et ses curateurs",
   "The Curators": "Les curateurs",
   "Maison Affluency · Singapore": "Maison Affluency · Singapour",
   "A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship": "Une visite privée consacrée au design de collection, aux intérieurs sur mesure et au savoir-faire artisanal",
