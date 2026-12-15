@@ -53,8 +53,8 @@ const scrollToMeetDesigners = () => {
 
 type HeroSlide = { headline: [string, string]; subheadline: string; cta: string; href: string; images: { url: string; alt: string }[] };
 
-// Slides 1–2 are single landscape photos; slides 3–5 are 50/50 portrait
-// diptychs whose second panel is hidden (and never fetched) below 768px.
+// Slides 1–2 are single landscape photos; slides 3–4 use a 70/30 editorial
+// split and slide 5 stays 50/50. Second panels are hidden below 768px.
 const heroSlides: HeroSlide[] = [
   { headline: ["Modern Masters.", "Iconic Design."], subheadline: "", cta: "Discover Our Gallery", href: "/gallery", images: [] },
   { headline: ["Sculptural Living.", "Timeless Form."], subheadline: "Curved silhouettes, rare stones, and artisan textiles.", cta: "Browse Curated Alternatives", href: "/search?room=living-room&view=grid", images: [{ url: panoramicLiving.url, alt: "Panoramic window living room with curved seating and sculptural stone tables" }] },
@@ -179,7 +179,7 @@ const Hero = () => {
 
       {heroSlides.map((slide, index) => slide.images.length > 0 && (
         <div key={slide.cta} data-testid={`hero-image-${index + 1}`} aria-hidden="true"
-          className={`absolute inset-0 grid h-full w-full grid-cols-1 gap-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${slide.images.length > 1 ? "md:grid-cols-2 md:gap-[2px] md:bg-black/20" : ""} ${activeSlide === index ? "opacity-100" : "opacity-0"}`}>
+          className={`absolute inset-0 grid h-full w-full grid-cols-1 gap-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${slide.images.length > 1 ? (index === 2 || index === 3 ? "md:grid-cols-[7fr_3fr] md:gap-[1.5px] md:bg-black/20" : "md:grid-cols-2 md:gap-[2px] md:bg-black/20") : ""} ${activeSlide === index ? "opacity-100" : "opacity-0"}`}>
           {slide.images.map((image, panel) => (
             <img key={image.url} src={image.url} alt={t(image.alt)}
               fetchPriority="low" decoding="async" loading={panel > 0 ? "lazy" : undefined}
@@ -230,17 +230,17 @@ const Hero = () => {
 
       </div>
 
-      <div role="group" aria-label="Hero slideshow" className="hero-editorial-pagination absolute bottom-8 left-6 z-10 flex items-center gap-0 text-white md:left-10 md:gap-1">
-        <button type="button" aria-label="Previous slide" onClick={() => selectSlide(activeSlide - 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronLeft size={16} /></button>
+      <div role="group" aria-label="Hero slideshow" className="hero-editorial-pagination absolute bottom-8 left-6 z-10 flex items-center gap-0 text-white md:left-10 md:gap-3.5">
+        <button type="button" aria-label="Previous slide" onClick={() => selectSlide(activeSlide - 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronLeft className="size-4 text-white" strokeWidth={2.25} /></button>
         {heroSlides.map((slide, index) => (
           <button key={slide.cta} type="button" aria-label={`Go to slide ${index + 1}`} aria-pressed={activeSlide === index}
-            onClick={() => selectSlide(index)} className="inline-flex size-5 md:size-8 items-center justify-center focus-visible:outline focus-visible:outline-white">
-            <span className={`size-1.5 rounded-full bg-white transition-opacity duration-700 ${activeSlide === index ? "opacity-100" : "opacity-40"}`} />
+            onClick={() => selectSlide(index)} className="group inline-flex size-5 md:size-8 items-center justify-center focus-visible:outline focus-visible:outline-white">
+            <span className={`size-2 rounded-full transition-[transform,background-color] duration-700 ${activeSlide === index ? "scale-110 bg-white" : "bg-white/55 group-hover:bg-white/90"}`} />
           </button>
         ))}
-        <button type="button" aria-label="Next slide" onClick={() => selectSlide(activeSlide + 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronRight size={16} /></button>
+        <button type="button" aria-label="Next slide" onClick={() => selectSlide(activeSlide + 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronRight className="size-4 text-white" strokeWidth={2.25} /></button>
       </div>
-      <p className="hero-editorial-text hero-editorial-signature pointer-events-none absolute bottom-8 right-6 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:right-10">
+      <p className="hero-editorial-text hero-editorial-signature pointer-events-none absolute bottom-16 right-6 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:bottom-8 md:right-10">
         CURATED BY MAISON AFFLUENCY
       </p>
     </section>
