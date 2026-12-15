@@ -3,7 +3,7 @@
 ## Slide 5 supplied photos
 - [x] Add Ref1 left / Ref2 right with Search by Category opening the armchairs category; preserve the natural photos and frosted button.
 - [x] Verified fifth-slide photos, pagination, equal desktop panels / mobile first photo and Armchairs navigation at 1280×1800 and 390×844; seven carousel tests pass.
-- [ ] Confirm the optional headline choice with the user.
+- [x] Added and verified “Sculptural Seating. Everyday Icons.” without a subheadline on desktop/mobile; Armchairs navigation and seven tests pass.
 
 ## Singapore Gallery introduction
 - [x] Rename the desktop heading and tab, remove only the video, and preserve the introduction copy in all public languages.

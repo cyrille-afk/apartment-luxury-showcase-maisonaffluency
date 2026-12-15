@@ -66,7 +66,7 @@ const heroSlides: HeroSlide[] = [
     { url: deskChandelierPortrait.url, alt: "Desk and curved sofa beneath a sculptural chandelier beside a floral mural" },
     { url: bookshelfArtworkPortrait.url, alt: "Bookshelf with design books beneath a textured gold artwork" },
   ] },
-  { headline: ["", ""], subheadline: "", cta: "Search by Category", href: "/products-category/seating/armchairs", images: [
+  { headline: ["Sculptural Seating.", "Everyday Icons."], subheadline: "", cta: "Search by Category", href: "/products-category/seating/armchairs", images: [
     { url: armchairMirrorPortrait.url, alt: "Sculptural armchair beside an antique mirror and green ceramic vase" },
     { url: shelvingDetailPortrait.url, alt: "Wooden shelving with books and an amber glass vessel" },
   ] },
