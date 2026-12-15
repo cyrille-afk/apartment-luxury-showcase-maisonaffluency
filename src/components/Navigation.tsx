@@ -279,7 +279,7 @@ const ProductDropdownPanel = ({ menuKey, menuVisit, rotationState, cards, roomSc
   }
   return (
     <div data-header-panel className="border-t border-border/40 bg-background">
-      <div className="mx-auto flex min-h-[470px] w-full max-w-[1440px] items-start px-10 py-10">
+      <div className="flex min-h-[470px] w-full items-start px-10 py-10">
       <div className="w-56 shrink-0 self-stretch border-r border-border/60 pr-8">
         <button type="button" onClick={onFullCatalogue} className="group -mx-3 -my-2 flex w-[calc(100%+1.5rem)] flex-col items-start px-3 py-3 text-left transition-colors hover:bg-[hsl(var(--accent))]/40 focus-visible:outline-hidden">
           <span className="font-display text-sm font-bold uppercase tracking-[0.18em] text-foreground group-hover:text-primary">{t("All Categories")}</span>

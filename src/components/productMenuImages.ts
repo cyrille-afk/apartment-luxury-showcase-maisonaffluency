@@ -57,8 +57,21 @@ export function selectProductMenuImages(cards: ProductMenuCard[], visit: number,
   });
 }
 
-export function productMenuImageSizes(_columns: number): string {
-  // Six tracks at lg, three below; 80px page padding, 224px sidebar and
-  // 32px grid offset are shared by every full-width product menu.
-  return "(min-width: 1440px) 167px, (min-width: 1024px) calc((100vw - 436px) / 6), calc((100vw - 376px) / 3)";
+/** One track per visible card, capped at six, so no slot stays empty. */
+export function productMenuColumns(cardCount: number): number {
+  return Math.min(6, Math.max(1, cardCount));
 }
+
+export function productMenuImageSizes(columns: number): string {
+  // Panels span the header: 80px page padding, 224px sidebar, 32px grid
+  // offset and 24px gaps. Below lg the grid never exceeds three tracks.
+  const narrow = Math.min(3, columns);
+  return `(min-width: 1024px) calc((100vw - ${336 + (columns - 1) * 24}px) / ${columns}), calc((100vw - ${336 + (narrow - 1) * 24}px) / ${narrow})`;
+}
+
+// Uncropped by the CDN: the fixed-height card frames the photo with object-cover.
+const MENU_CARD_WIDTHS = [320, 480, 640, 960, 1280];
+export const productMenuCardImage = (url: string, width = 640) =>
+  url.replace("/image/upload/", `/image/upload/c_limit,w_${width},q_auto,f_auto/`);
+export const productMenuCardSrcSet = (url: string) =>
+  url.includes("/image/upload/") ? MENU_CARD_WIDTHS.map((width) => `${productMenuCardImage(url, width)} ${width}w`).join(", ") : undefined;
