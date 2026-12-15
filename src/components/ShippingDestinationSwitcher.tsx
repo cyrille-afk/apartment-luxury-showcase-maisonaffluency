@@ -86,7 +86,7 @@ export default function ShippingDestinationSwitcher({ className, compact, flagCl
         {isoToFlag(current.iso)}
       </span>
       {compact && showIso && (
-        <span className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground whitespace-nowrap">
+        <span className="font-body text-[11px] uppercase tracking-[0.18em] text-foreground whitespace-nowrap max-[1149px]:hidden">
           {current.iso}
         </span>
       )}

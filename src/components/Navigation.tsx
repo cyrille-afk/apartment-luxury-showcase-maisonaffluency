@@ -61,6 +61,7 @@ const GalleryDetailsFloatingNav = React.lazy(() => import("@/components/GalleryD
 import ShippingDestinationSwitcher from "@/components/ShippingDestinationSwitcher";
 import CartNavButton from "@/components/CartNavButton";
 import PublicLanguageSwitcher from "@/components/PublicLanguageSwitcher";
+import HeaderDestinationLanguageControls from "@/components/HeaderDestinationLanguageControls";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { isPublicHomePath } from "@/lib/publicLanguage";
 import { englishPublicPath } from "@/lib/publicLocalizedRoutes";
@@ -1509,16 +1510,8 @@ const Navigation = (_props: NavigationProps) => {
           </div>
           {/* ROW 2 — wordmark centered independently of its date badge */}
           <div data-header-top-row className="relative flex min-h-16 items-center justify-between py-3">
-            <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-4 xl:gap-7">
-                <div className="flex shrink-0 items-center gap-2.5 xl:gap-4">
-                  {language === "en" && (
-                    <>
-                      <ShippingDestinationSwitcher compact showIso hoverPreview flagClassName="text-base lg:text-lg" />
-                      <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
-                    </>
-                  )}
-                  <PublicLanguageSwitcher />
-                </div>
+            <div className="header-utility-left relative z-20 flex shrink-0 items-center gap-1.5 xl:gap-2">
+                <HeaderDestinationLanguageControls />
                 <span className="header-utility-divider mx-1 h-4 w-px bg-current opacity-25 shrink-0" aria-hidden="true" />
                 <div
                   className="header-trade-entry flex items-center"

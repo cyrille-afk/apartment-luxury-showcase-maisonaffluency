@@ -18,7 +18,7 @@ const LANGUAGE_DISPLAY = {
   id: { flag: "🇮🇩", code: "ID", native: "Bahasa Indonesia", compact: "Bahasa", name: "Indonesian" },
 } as const;
 
-export default function PublicLanguageSwitcher({ className, onSelect }: { className?: string; onSelect?: () => void }) {
+export default function PublicLanguageSwitcher({ className, onSelect, compactDesktop = false }: { className?: string; onSelect?: () => void; compactDesktop?: boolean }) {
   const { language, setLanguage } = usePublicLanguage();
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,9 +52,9 @@ export default function PublicLanguageSwitcher({ className, onSelect }: { classN
                   <span aria-hidden="true" className="text-base lg:text-lg leading-none">{display.flag}</span>
                   <span className="font-body text-[11px] font-normal uppercase tracking-[0.18em] whitespace-nowrap">{display.code}</span>
                 </span>
-                <span className="h-3 w-px bg-current opacity-35 shrink-0" aria-hidden="true" />
+                <span className={cn("h-3 w-px shrink-0 bg-current opacity-35", compactDesktop && "hidden min-[1500px]:block")} aria-hidden="true" />
                 <span className="flex items-center gap-1">
-                  <span lang={language} className="text-[11px] font-medium tracking-normal whitespace-nowrap">{display.compact}</span>
+                  <span lang={language} className={cn("text-[11px] font-medium tracking-normal whitespace-nowrap", compactDesktop && "hidden min-[1500px]:inline")}>{display.compact}</span>
                   <ChevronDown className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 </span>
               </>
