@@ -1,5 +1,9 @@
 # Roadmap
 
+## Natural carousel photos
+- [x] Remove photo-wide overlays and bottom fades; replace subtitle backing with text-local shadows, preserving photos, layout and frosted CTA.
+- [x] Verified all four slides at 1280×1800, 1399×1028 and 390×844: no photo-wide shading or image filters, text-local shadows and visible CTAs; navigation/reduced-motion tests pass and build checks pass.
+
 ## Slide 4 supplied photos
 - [x] Use AffluencySG_067 left and AffluencySG_069 right, preserving headline, no subheadline, CTA and layout.
 - [x] Verified decoded slide 4 photos, desktop 50/50 layout and mobile first-photo display at 1280×1800, 1399×1028 and 390×844; slides 2–3 unchanged. Carousel tests and build checks pass.

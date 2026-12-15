@@ -172,17 +172,6 @@ const Hero = () => {
         </div>
       ))}
 
-      {/* One shared top + left scrim keeps the white header and copy legible
-          on every slide, wherever a diptych seam or bright tone falls. */}
-      <div className="hero-scrim-editorial pointer-events-none absolute inset-0" aria-hidden="true" />
-
-      {/* Legibility scrim: bottom-45% fade on mobile/PWA, subtler 35% fade on desktop */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/60 via-black/15 to-transparent md:h-[35%] md:from-black/40 md:via-transparent md:to-transparent"
-        aria-hidden="true"
-      />
-
-
       {/* Text overlay — desktop sits in a viewport-adaptive upper-middle lane;
           mobile/PWA uses a bottom-aligned editorial link stack over the wallpaper. */}
       <div className="ma-home-hero-copy relative z-10 flex flex-1 flex-col items-start justify-start px-6 h-full min-h-0 pt-[calc(env(safe-area-inset-top)+14rem)] pb-0 md:h-full md:min-h-0 md:justify-start md:px-32 md:pb-20 md:pt-[clamp(calc(var(--header-h)+40px),28vh,320px)] lg:px-48">
@@ -192,13 +181,13 @@ const Hero = () => {
             <div key={slide.cta} data-testid={`hero-copy-${index + 1}`}
               aria-hidden={activeSlide !== index} inert={activeSlide !== index}
               className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${activeSlide === index ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-              <h1 className="text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
+              <h1 className="hero-editorial-text text-3xl leading-tight text-white md:text-4xl font-serif lg:text-5xl">
                 {index === 0 && isChinese ? <>当代大师。<br />经典设计。</> : <>{t(slide.headline[0] ?? "")}<br />{t(slide.headline[1] ?? "")}</>}
               </h1>
               <div className="mt-6 flex w-full max-w-3xl flex-col items-start md:mt-10">
                 <div className="min-h-[4.875em] text-sm md:text-xl lg:text-2xl">
                 {(index === 0 || slide.subheadline) && (
-                <p className="relative inline-block max-w-xl text-left font-serif text-sm font-medium leading-relaxed text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] before:absolute before:-inset-x-3 before:-inset-y-2 before:-z-10 before:rounded-sm before:bg-black/35 before:content-[''] before:backdrop-blur-[1px] before:[mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)] md:text-xl lg:text-2xl">
+                <p className="hero-editorial-text relative inline-block max-w-xl text-left font-serif text-sm font-medium leading-relaxed text-white md:text-xl lg:text-2xl">
                   {index === 0 ? (isChinese ? <>甄选大师杰作、经典复刻与当代设计，<br />为全球建筑项目呈现非凡之作。</> : <>{t("A curated collection of masterworks")}<br />{t("reeditions and contemporary design")}<br />{t("for global architectural projects.")}</>) : t(slide.subheadline)}
                 </p>
                 )}
@@ -221,7 +210,7 @@ const Hero = () => {
 
       </div>
 
-      <div role="group" aria-label="Hero slideshow" className="absolute bottom-8 left-6 z-10 flex items-center gap-0 text-white md:left-10 md:gap-1">
+      <div role="group" aria-label="Hero slideshow" className="hero-editorial-pagination absolute bottom-8 left-6 z-10 flex items-center gap-0 text-white md:left-10 md:gap-1">
         <button type="button" aria-label="Previous slide" onClick={() => selectSlide(activeSlide - 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronLeft size={16} /></button>
         {heroSlides.map((slide, index) => (
           <button key={slide.cta} type="button" aria-label={`Go to slide ${index + 1}`} aria-pressed={activeSlide === index}
@@ -231,7 +220,7 @@ const Hero = () => {
         ))}
         <button type="button" aria-label="Next slide" onClick={() => selectSlide(activeSlide + 1)} className="inline-flex size-6 md:size-9 items-center justify-center hover:opacity-70 focus-visible:outline focus-visible:outline-white"><ChevronRight size={16} /></button>
       </div>
-      <p className="hero-editorial-signature pointer-events-none absolute bottom-8 right-6 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:right-10">
+      <p className="hero-editorial-text hero-editorial-signature pointer-events-none absolute bottom-8 right-6 z-10 m-0 font-body text-[10px] font-light uppercase tracking-[0.22em] md:right-10">
         CURATED BY MAISON AFFLUENCY
       </p>
     </section>

@@ -521,10 +521,9 @@ body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-he
 @media (min-width: 768px) {
   body:has(.global-overlay-header[data-designers-page="true"]) #designers-hover-hero > .absolute.pointer-events-none > .relative { padding-top: calc(var(--header-h) + 24px); }
 }
-/* One top + left contrast layer shared by every hero slide. */
-.hero-scrim-editorial {
-  background-image: linear-gradient(to bottom, rgb(0 0 0 / 45%), rgb(0 0 0 / 15%) 50%, transparent), linear-gradient(to right, rgb(0 0 0 / 50%), rgb(0 0 0 / 20%) 50%, transparent);
-}
+/* Contrast stays around the lettering, never across the photographs. */
+.hero-editorial-text { text-shadow: 0 1px 3px rgb(0 0 0 / 55%), 0 2px 10px rgb(0 0 0 / 25%); }
+.hero-editorial-pagination { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%)); }
 .hero-editorial-signature { color: color-mix(in oklab, var(--header-dark-ink) 80%, transparent); }
 .header-trade-entry { position: relative; }
 .header-trade-menu { position: fixed; top: var(--header-h); left: 40px; margin-top: 8px; padding-top: 0; }
