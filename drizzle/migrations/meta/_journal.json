@@ -2675,6 +2675,13 @@
       "when": 1797402646148,
       "tag": "0381_add_weekly_trade_dispatch_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 382,
+      "version": "7",
+      "when": 1797403512846,
+      "tag": "0382_add_weekly_trade_dispatch_queue",
+      "breakpoints": true
     }
   ]
 }

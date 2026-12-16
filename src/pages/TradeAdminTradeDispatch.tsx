@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarClock, Check, ChevronsUpDown, Loader2, Monitor, Send, Smartphone } from "lucide-react";
+import { CalendarClock, Check, ChevronsUpDown, Loader2, Monitor, Send, Smartphone, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ import {
   DISPATCH_MAX_BYTES, dispatchBytes, dispatchDesignerUrl, dispatchLimit, dispatchLinks, dispatchProductUrl,
   emptyDispatch, normalizeDispatch, plainText, renderTradeDispatch, type TradeDispatchContent,
 } from "@/lib/tradeDispatchEmail";
-import { getTradeDispatchSchedule, getTradeDispatchSummary, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
+import { getTradeDispatchSchedule, getTradeDispatchSummary, removeTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
 
 const DRAFT_KEY = "ma-trade-dispatch-draft-v1";
 const PREVIEW_LINKS = dispatchLinks("0".repeat(64));
@@ -53,6 +53,7 @@ export default function TradeAdminTradeDispatch() {
   const sendFn = useServerFn(sendTradeDispatch);
   const scheduleFn = useServerFn(getTradeDispatchSchedule);
   const saveScheduleFn = useServerFn(saveTradeDispatchSchedule);
+  const removeQueueFn = useServerFn(removeTradeDispatchQueueItem);
 
   const [content, setContent] = useState<TradeDispatchContent>(emptyDispatch);
   const [pick, setPick] = useState<PickOption | null>(null);
@@ -246,13 +247,25 @@ export default function TradeAdminTradeDispatch() {
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
       setNotice(result.ok
-        ? { tone: "ok", text: "Saved for next Tuesday. No email was sent now." }
+        ? { tone: "ok", text: `Queued for ${new Date(`${result.queuedFor}T12:00:00`).toLocaleDateString("en-SG", { day: "numeric", month: "long", year: "numeric" })}. No email was sent now.` }
         : { tone: "error", text: result.error });
     },
     onError: () => setNotice({ tone: "error", text: "The weekly schedule could not be saved. Please try again." }),
   });
 
-  const busy = test.isPending || send.isPending || saveSchedule.isPending;
+  const removeQueue = useMutation({
+    mutationFn: (id: string) => removeQueueFn({ data: { id } }),
+    onMutate: () => setNotice(null),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+      setNotice(result.ok && result.removed
+        ? { tone: "ok", text: "Queued dispatch removed. No email was sent." }
+        : { tone: "error", text: result.ok ? "That dispatch is no longer removable." : result.error });
+    },
+    onError: () => setNotice({ tone: "error", text: "The queued dispatch could not be removed. Please try again." }),
+  });
+
+  const busy = test.isPending || send.isPending || saveSchedule.isPending || removeQueue.isPending;
   const set = (field: keyof TradeDispatchContent) => (event: { target: { value: string } }) =>
     setContent((current) => ({ ...current, [field]: event.target.value }));
 
@@ -353,22 +366,34 @@ export default function TradeAdminTradeDispatch() {
           <div className="space-y-3 rounded-md border border-border px-4 py-4">
             <div className="flex flex-wrap items-center gap-2">
               <CalendarClock className="h-4 w-4 text-muted-foreground" />
-              <span className="font-body text-sm text-foreground">Weekly schedule</span>
+              <span className="font-body text-sm text-foreground">Upcoming dispatches</span>
               <Badge variant="secondary" data-testid="dispatch-schedule-status">
-                {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : !schedule.data?.enabled ? "Not enabled" : schedule.data.alreadySent ? "Needs next piece" : "Enabled"}
+                {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : !schedule.data?.enabled ? "Not enabled" : `${schedule.data.queue.length} queued`}
               </Badge>
             </div>
-            <p className="font-body text-xs text-muted-foreground">Tuesdays between 09:00 and 09:59 Singapore time. Each saved piece is sent once: save a new piece every week, or that Tuesday sends nothing. Saving does not send now.</p>
-            {schedule.data?.enabled ? (
-              <p className={`font-body text-xs ${schedule.data.alreadySent ? "text-destructive" : "text-muted-foreground"}`}>
-                {schedule.data.alreadySent ? "Already sent" : "Next Tuesday"}: {schedule.data.subject}
-                {schedule.data.alreadySent ? ". Choose and save the next piece; until then nothing is sent." : ""}
-              </p>
-            ) : null}
+            <p className="font-body text-xs text-muted-foreground">Each Tuesday between 09:00 and 09:59 Singapore time sends the next queued piece once. Add as many weeks as you like; an empty queue sends nothing.</p>
+            {schedule.data?.queue.length ? (
+              <ol className="divide-y divide-border border-y border-border" aria-label="Queued dispatches">
+                {schedule.data.queue.map((item) => (
+                  <li key={item.id} className="flex items-start gap-3 py-3" data-testid="dispatch-queue-item">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-body text-xs font-medium text-foreground">
+                        {new Date(`${item.scheduledFor}T12:00:00`).toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+                      </p>
+                      <p className="mt-0.5 font-body text-sm text-foreground">{item.productTitle}</p>
+                      <p className="font-body text-xs text-muted-foreground">{item.designerName}{item.status === "sending" ? " · Send in progress" : ""}</p>
+                    </div>
+                    <Button variant="ghost" size="icon" aria-label={`Remove ${item.productTitle} from queue`} disabled={busy || item.status !== "queued"} onClick={() => removeQueue.mutate(item.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ol>
+            ) : schedule.data?.enabled ? <p className="font-body text-xs text-muted-foreground">No upcoming pieces. Nothing will be sent until you add one.</p> : null}
             {schedule.isError ? <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void schedule.refetch()}>Retry</Button> : null}
             <Button variant="outline" className="w-full" disabled={!ready || busy || !recipients} onClick={() => setScheduleConfirmOpen(true)}>
               {saveSchedule.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Save as Next Tuesday&rsquo;s Dispatch
+              Add to Weekly Queue
             </Button>
           </div>
 
@@ -465,14 +490,14 @@ export default function TradeAdminTradeDispatch() {
       <AlertDialog open={scheduleConfirmOpen} onOpenChange={setScheduleConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Save next Tuesday&rsquo;s dispatch for {recipients} recipient{recipients === 1 ? "" : "s"}?</AlertDialogTitle>
+            <AlertDialogTitle>Add this dispatch to the weekly queue?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{checked.content.subject}” will be sent once, next Tuesday between 09:00 and 09:59 Singapore time, to approved Trade members{includeNewsletter ? " and newsletter subscribers" : ""}. No email will be sent now.
+              “{checked.content.subject}” will take the next available Tuesday after the pieces already queued, sending between 09:00 and 09:59 Singapore time to approved Trade members{includeNewsletter ? " and newsletter subscribers" : ""}. The current audience is {recipients} recipient{recipients === 1 ? "" : "s"}. No email will be sent now.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => saveSchedule.mutate()}>Save for next Tuesday</AlertDialogAction>
+            <AlertDialogAction onClick={() => saveSchedule.mutate()}>Add to queue</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

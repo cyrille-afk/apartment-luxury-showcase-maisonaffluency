@@ -12747,6 +12747,43 @@ export type Database = {
         }
         Relationships: []
       }
+      trade_dispatch_queue: {
+        Row: {
+          completed_at: string | null
+          content: NonNullable<Json>
+          created_at: string
+          created_by: string
+          id: string
+          include_newsletter: boolean
+          pick_id: string | null
+          scheduled_for: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          created_by: string
+          id?: string
+          include_newsletter?: boolean
+          pick_id?: string | null
+          scheduled_for: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          created_by?: string
+          id?: string
+          include_newsletter?: boolean
+          pick_id?: string | null
+          scheduled_for?: string
+          status?: string
+        }
+        Relationships: []
+      }
       trade_dispatch_schedules: {
         Row: {
           content: NonNullable<Json>
@@ -15944,6 +15981,26 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      claim_trade_dispatch_issue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          completed_at: string | null
+          content: NonNullable<Json>
+          created_at: string
+          created_by: string
+          id: string
+          include_newsletter: boolean
+          pick_id: string | null
+          scheduled_for: string
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "trade_dispatch_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_webhook_events: {
         Args: { batch_size?: number }
         Returns: {
@@ -15998,6 +16055,10 @@ export type Database = {
         Returns: Json
       }
       commit_admin_price_save: { Args: { _id: string }; Returns: Json }
+      complete_trade_dispatch_issue: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
       compute_curator_pick_slug: {
         Args: { _subtitle: string; _title: string }
         Returns: string

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { dispatchSummary, readDispatchSchedule, saveDispatchSchedule, sendDispatch, sendDispatchTest } from "./tradeDispatch.server";
+import { dispatchSummary, readDispatchSchedule, removeDispatchQueueItem, saveDispatchSchedule, sendDispatch, sendDispatchTest } from "./tradeDispatch.server";
 
 type RoleClient = {
   rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" | "super_admin" }) => PromiseLike<{ data: boolean | null; error: unknown }>;
@@ -46,6 +46,15 @@ export const saveTradeDispatchSchedule = createServerFn({ method: "POST" })
     const denied = await adminError(context.supabase as unknown as RoleClient, context.userId);
     if (denied) return { ok: false as const, error: denied };
     return saveDispatchSchedule({ ...data, userId: context.userId });
+  });
+
+export const removeTradeDispatchQueueItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    const denied = await adminError(context.supabase as unknown as RoleClient, context.userId);
+    if (denied) return { ok: false as const, error: denied };
+    return removeDispatchQueueItem(data.id);
   });
 
 export const sendTradeDispatchTest = createServerFn({ method: "POST" })
