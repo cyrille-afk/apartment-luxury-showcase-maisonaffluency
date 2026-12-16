@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { fillTradeProductImageFallbacks } from "@/lib/tradeProductImageFallback";
+import { sharedStudioDisplayName } from "@/lib/sharedStudioBrand";
 
 interface Board {
   id: string;
@@ -188,8 +189,9 @@ const ClientBoardViewer = () => {
 
   const studioLogo = board?.studio_logo_url || null;
   const studioName = board?.studio_name?.trim() || null;
+  const displayStudioName = studioName ? sharedStudioDisplayName(studioName) : null;
   const whiteLabel = !!board?.hide_maison_branding;
-  const headerBrandLabel = whiteLabel ? (studioName || "Curated Selection") : "Maison Affluency";
+  const headerBrandLabel = whiteLabel ? (displayStudioName || "Curated Selection") : "Maison Affluency";
 
   return (
     <>
@@ -208,7 +210,7 @@ const ClientBoardViewer = () => {
               ) : null}
               <div className="min-w-0">
                 <span className="font-display text-sm text-foreground tracking-wide block truncate">
-                  {whiteLabel ? (studioName || frenchCopy("Curated Selection")) : frenchCopy("Maison Affluency")}
+                  {whiteLabel ? (displayStudioName || frenchCopy("Curated Selection")) : frenchCopy("Maison Affluency")}
                 </span>
                 {!whiteLabel && (
                   <span className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em]">

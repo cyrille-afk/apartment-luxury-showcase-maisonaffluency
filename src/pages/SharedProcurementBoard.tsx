@@ -21,6 +21,7 @@ import WorkspacePresentation from "@/components/trade/visualiser/WorkspacePresen
 import { parseWorkspacePresentation, type WorkspacePresentation as Presentation } from "@/lib/workspacePresentation";
 import { sharedVisualiserRoom, type SharedVisualiserRoom } from "@/lib/sharedVisualiserRoom";
 import { sharedBoardPrice } from "@/lib/sharedBoardPrice";
+import { sharedStudioDisplayName } from "@/lib/sharedStudioBrand";
 
 type Item = {
   id: string; product_id: string; product_name: string; image_url: string | null; msrp_cents: number | null; msrp_from?: boolean; currency: string;
@@ -258,7 +259,7 @@ export default function SharedProcurementBoard() {
 
       <header className="mx-auto max-w-6xl px-6 pb-10 pt-14 text-center">
         {data.studio_logo_url && <img src={trimLogoUrl(data.studio_logo_url) ?? ""} alt={data.studio_name} className="mx-auto mb-6 h-14 object-contain" />}
-        <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground">{data.studio_name}</p>
+        <p className="font-body text-[10px] uppercase tracking-[0.24em] text-muted-foreground">{sharedStudioDisplayName(data.studio_name)}</p>
         <h1 className="mt-3 font-display text-3xl text-foreground md:text-4xl">{data.project_name || data.board_title}</h1>
         {data.project_name && <p className="mt-2 font-body text-xs uppercase tracking-[0.18em] text-muted-foreground">{data.board_title}</p>}
         {data.client_name && <p className="mt-2 font-body text-sm text-muted-foreground">Prepared for {data.client_name}</p>}

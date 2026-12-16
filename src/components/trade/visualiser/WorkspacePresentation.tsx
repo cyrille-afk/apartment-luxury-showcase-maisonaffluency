@@ -4,6 +4,7 @@ import { Map, Layers, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkspacePresentation as Presentation } from "@/lib/workspacePresentation";
 import { formatRoomDimensions } from "@/lib/activeProjectLayout";
+import { sharedStudioDisplayName } from "@/lib/sharedStudioBrand";
 import SharedVisualiserScene from "./SharedVisualiserScene";
 const noop = () => {};
 export default function WorkspacePresentation({ data }: { data: Presentation }) {
@@ -15,7 +16,7 @@ export default function WorkspacePresentation({ data }: { data: Presentation }) 
     <Helmet><title>{data.title} — {data.studioName || "Private project"}</title><meta name="robots" content="noindex,nofollow" /></Helmet>
     <header className="mx-auto max-w-6xl px-6 pt-12 pb-8 text-center">
       {data.studioLogo && <img src={data.studioLogo} alt={data.studioName} className="mx-auto mb-5 h-14 max-w-full object-contain" />}
-      <p className="text-xs uppercase text-muted-foreground">{data.studioName}</p>
+      <p className="text-xs uppercase text-muted-foreground">{sharedStudioDisplayName(data.studioName)}</p>
       <h1 className="mt-3 break-words font-display text-3xl">{data.title}</h1>
       <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-3.5 w-3.5" />Read-only presentation</p>
     </header>

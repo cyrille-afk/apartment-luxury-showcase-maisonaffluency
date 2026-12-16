@@ -1354,5 +1354,8 @@
 ## iPhone dispatch portrait
 - [x] Preserved the approved desktop dispatch and gave the designer portrait an uncropped 360 × 488 canvas with matching HTML dimensions; verified full-head renders at 390px and desktop widths with no overflow. All dispatch paths share the renderer. Corrected Kerstens test delivered to the owner only; no member send.
 
+## Shared-link studio name
+- [x] Recipient-facing board, legacy-board and room links now show Maison Affluency beneath its logo for all Affluency ETC Pte Ltd punctuation/casing variants; other studios' white labels and financial-document legal names are unchanged. Two branding rules and seven shared-board regressions pass. Verified the Achille Salvagni Gallery header with its real board data at 1399 × 940: MAISON AFFLUENCY visible, legal label absent, logo decoded and no page errors.
+
 ## Kerstens single-stone finish selectors
 - [x] Mono STS and Mono CLS now retain their five material samples inside one Select Your Stone Finish selector; the redundant Select Your Base family list is gone. Real-name normalization maps Muschel Type S Sandblasted — Open Pore and Grand Antique Honed back to Muschel Type 'S' and Grand Antique Marble for variant selection. 115 finish/variant regressions and typecheck pass. Real public desktop checks confirm both pages, all five finishes and both formerly unmatched selections; 390px has one selector, no Base list, overflow or page errors. The shared Trade rule is covered by tests, but its private pages redirected the available account to studio setup and were not browser-verified.
