@@ -22,7 +22,7 @@ import {
   DISPATCH_MAX_BYTES, dispatchBytes, dispatchDesignerUrl, dispatchLimit, dispatchLinks, dispatchProductUrl,
   emptyDispatch, normalizeDispatch, plainText, renderTradeDispatch, type TradeDispatchContent,
 } from "@/lib/tradeDispatchEmail";
-import { getTradeDispatchSchedule, getTradeDispatchSummary, removeTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
+import { getTradeDispatchSchedule, getTradeDispatchSummary, removeTradeDispatchQueueItem, rescheduleTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
 
 const DRAFT_KEY = "ma-trade-dispatch-draft-v1";
 const PREVIEW_LINKS = dispatchLinks("0".repeat(64));
@@ -54,6 +54,7 @@ export default function TradeAdminTradeDispatch() {
   const scheduleFn = useServerFn(getTradeDispatchSchedule);
   const saveScheduleFn = useServerFn(saveTradeDispatchSchedule);
   const removeQueueFn = useServerFn(removeTradeDispatchQueueItem);
+  const rescheduleQueueFn = useServerFn(rescheduleTradeDispatchQueueItem);
 
   const [content, setContent] = useState<TradeDispatchContent>(emptyDispatch);
   const [pick, setPick] = useState<PickOption | null>(null);
@@ -265,7 +266,22 @@ export default function TradeAdminTradeDispatch() {
     onError: () => setNotice({ tone: "error", text: "The queued dispatch could not be removed. Please try again." }),
   });
 
-  const busy = test.isPending || send.isPending || saveSchedule.isPending || removeQueue.isPending;
+  const rescheduleQueue = useMutation({
+    mutationFn: ({ id, scheduledFor }: { id: string; scheduledFor: string }) => rescheduleQueueFn({ data: { id, scheduledFor } }),
+    onMutate: () => setNotice(null),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+      setNotice(result.ok
+        ? { tone: "ok", text: `Dispatch moved to ${new Date(`${result.scheduledFor}T12:00:00`).toLocaleDateString("en-SG", { day: "numeric", month: "long", year: "numeric" })}. No email was sent.` }
+        : { tone: "error", text: result.error });
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+      setNotice({ tone: "error", text: "The dispatch date could not be changed. Please try again." });
+    },
+  });
+
+  const busy = test.isPending || send.isPending || saveSchedule.isPending || removeQueue.isPending || rescheduleQueue.isPending;
   const set = (field: keyof TradeDispatchContent) => (event: { target: { value: string } }) =>
     setContent((current) => ({ ...current, [field]: event.target.value }));
 
@@ -371,15 +387,29 @@ export default function TradeAdminTradeDispatch() {
                 {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : !schedule.data?.enabled ? "Not enabled" : `${schedule.data.queue.length} queued`}
               </Badge>
             </div>
-            <p className="font-body text-xs text-muted-foreground">Each Tuesday between 09:00 and 09:59 Singapore time sends the next queued piece once. Add as many weeks as you like; an empty queue sends nothing.</p>
+            <p className="font-body text-xs text-muted-foreground">Each Tuesday between 09:00 and 09:59 Singapore time sends the next queued piece once. Add as many weeks as you like, change any upcoming Tuesday below, or remove a piece; an empty queue sends nothing.</p>
             {schedule.data?.queue.length ? (
               <ol className="divide-y divide-border border-y border-border" aria-label="Queued dispatches">
                 {schedule.data.queue.map((item) => (
                   <li key={item.id} className="flex items-start gap-3 py-3" data-testid="dispatch-queue-item">
                     <div className="min-w-0 flex-1">
-                      <p className="font-body text-xs font-medium text-foreground">
-                        {new Date(`${item.scheduledFor}T12:00:00`).toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
-                      </p>
+                      <Input
+                        type="date"
+                        aria-label={`Date for ${item.productTitle}`}
+                        className="h-8 w-[150px] font-body text-xs"
+                        value={item.scheduledFor}
+                        disabled={busy || item.status !== "queued"}
+                        onChange={(event) => {
+                          const scheduledFor = event.target.value;
+                          if (!scheduledFor) return;
+                          if (new Date(`${scheduledFor}T00:00:00.000Z`).getUTCDay() !== 2) {
+                            setNotice({ tone: "error", text: "Dispatches can be scheduled only on Tuesdays." });
+                            void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+                            return;
+                          }
+                          rescheduleQueue.mutate({ id: item.id, scheduledFor });
+                        }}
+                      />
                       <p className="mt-0.5 font-body text-sm text-foreground">{item.productTitle}</p>
                       <p className="font-body text-xs text-muted-foreground">{item.designerName}{item.status === "sending" ? " · Send in progress" : ""}</p>
                     </div>

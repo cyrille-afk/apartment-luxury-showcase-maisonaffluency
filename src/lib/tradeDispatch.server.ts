@@ -300,6 +300,21 @@ export async function saveDispatchSchedule(args: {
   return { ok: true, schedule: schedule.schedule, queuedFor: scheduledFor };
 }
 
+export async function rescheduleDispatchQueueItem(id: string, scheduledFor: string): Promise<DispatchResult<{ scheduledFor: string }>> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledFor) || Number.isNaN(Date.parse(`${scheduledFor}T00:00:00.000Z`))) {
+    return { ok: false, error: "Choose a valid Tuesday." };
+  }
+  if (new Date(`${scheduledFor}T00:00:00.000Z`).getUTCDay() !== 2) return { ok: false, error: "Dispatches can be scheduled only on Tuesdays." };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Singapore", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  if (scheduledFor <= today) return { ok: false, error: "Choose a future Tuesday." };
+  const { data, error } = await supabaseAdmin.from("trade_dispatch_queue").update({ scheduled_for: scheduledFor })
+    .eq("id", id).eq("status", "queued").select("id");
+  if (error?.code === "23505") return { ok: false, error: "Another piece is already scheduled for that Tuesday." };
+  if (error) return { ok: false, error: "Could not change that dispatch date." };
+  if (!data?.length) return { ok: false, error: "That dispatch is no longer available to reschedule." };
+  return { ok: true, scheduledFor };
+}
+
 export async function removeDispatchQueueItem(id: string): Promise<DispatchResult<{ removed: boolean }>> {
   const { data, error } = await supabaseAdmin.from("trade_dispatch_queue").delete()
     .eq("id", id).eq("status", "queued").select("id");

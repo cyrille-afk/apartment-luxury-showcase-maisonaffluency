@@ -6,7 +6,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { from: mocks.from, rpc: mocks.rpc },
 }));
 
-import { nextDispatchTuesday, sendSavedWeeklyDispatch } from "@/lib/tradeDispatch.server";
+import { nextDispatchTuesday, rescheduleDispatchQueueItem, sendSavedWeeklyDispatch } from "@/lib/tradeDispatch.server";
 import { tuesdayMorning } from "@/lib/workflows";
 
 const queueId = "11111111-1111-4111-8111-111111111111";
@@ -85,6 +85,25 @@ describe("queued Weekly Trade Dispatch", () => {
   it("moves to the following Tuesday when adding on a Tuesday", () => {
     expect(nextDispatchTuesday("2026-12-15")).toBe("2026-12-22");
     expect(nextDispatchTuesday("2026-12-22")).toBe("2026-12-29");
+  });
+
+  it("allows only future Tuesdays when changing a queued date", async () => {
+    await expect(rescheduleDispatchQueueItem(queueId, "2026-12-30")).resolves.toEqual({
+      ok: false, error: "Dispatches can be scheduled only on Tuesdays.",
+    });
+    await expect(rescheduleDispatchQueueItem(queueId, "2020-01-07")).resolves.toEqual({
+      ok: false, error: "Choose a future Tuesday.",
+    });
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it("refuses a Tuesday already occupied by another piece", async () => {
+    mocks.from.mockReturnValue({
+      update: () => ({ eq: () => ({ eq: () => ({ select: async () => ({ data: null, error: { code: "23505" } }) }) }) }),
+    });
+    await expect(rescheduleDispatchQueueItem(queueId, "2099-01-06")).resolves.toEqual({
+      ok: false, error: "Another piece is already scheduled for that Tuesday.",
+    });
   });
 
   it("sends nothing when the queue is empty or disabled", async () => {
