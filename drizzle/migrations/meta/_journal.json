@@ -2696,6 +2696,13 @@
       "when": 1797410521313,
       "tag": "0384_private_link_sessions_per_visit",
       "breakpoints": true
+    },
+    {
+      "idx": 385,
+      "version": "7",
+      "when": 1797411725787,
+      "tag": "0385_maker_preview_piece_finish_details",
+      "breakpoints": true
     }
   ]
 }

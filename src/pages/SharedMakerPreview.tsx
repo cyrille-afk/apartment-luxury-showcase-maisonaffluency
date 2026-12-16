@@ -6,17 +6,11 @@ import { Input } from "@/components/ui/input";
 import { addMakerPreviewComment, legacyMakerPreviewSlug, readMakerPreview, requestMakerPreviewCode, verifyMakerPreviewCode } from "@/lib/makerPreviewAccess.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import MakerPieceWindow, { type MakerPreviewPiece } from "@/components/makerPreview/MakerPieceWindow";
 import EditorialBiographyColumns from "@/components/EditorialBiographyColumns";
 import { MAKER_COMMENT_MAX, isLegacyMakerPreviewToken, biographyParagraphs, commentsFor, validMakerComment, type MakerPreviewComment } from "@/lib/makerPreview";
 
-type Variant = { label: string | null; base: string | null; top: string | null };
-type Piece = {
-  id: string; title: string; subtitle: string | null; category: string | null; subcategory: string | null;
-  materials: string | null; materials_description: string | null; dimensions: string | null; description: string | null;
-  edition: string | null; lead_time: string | null; origin: string | null;
-  image_url: string | null; hover_image_url: string | null; gallery_images: string[]; variants: Variant[];
-};
+type Piece = MakerPreviewPiece;
 type Preview = {
   viewer_email: string; expires_at: string;
   designer: { name: string; specialty: string | null; biography: string | null; image_url: string | null; hero_image_url: string | null } | null;
@@ -122,7 +116,6 @@ export default function SharedMakerPreview() {
   // undefined = loading, null = needs the email code, false = old link that no longer resolves.
   const [data, setData] = useState<Preview | null | false | undefined>(undefined);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [photo, setPhoto] = useState(0);
   const [fullBio, setFullBio] = useState(false);
 
   useEffect(() => {
@@ -150,7 +143,6 @@ export default function SharedMakerPreview() {
   }, [slug, addComment]);
 
   const piece = useMemo(() => (data ? data.pieces.find(item => item.id === openId) : null) ?? null, [data, openId]);
-  const photos = useMemo(() => piece ? Array.from(new Set([piece.image_url, piece.hover_image_url, ...piece.gallery_images].filter((url): url is string => !!url))) : [], [piece]);
 
   if (data === undefined) return <main className="grid min-h-screen place-items-center bg-background"><p className={eyebrow}>Loading private preview…</p></main>;
   if (data === null) return <AccessGate slug={slug} onVerified={() => setReload(value => value + 1)} />;
@@ -216,7 +208,7 @@ export default function SharedMakerPreview() {
           {data.pieces.map(item => {
             const count = commentsFor(data.comments, item.id).length;
             return <li key={item.id}>
-              <button type="button" onClick={() => { setPhoto(0); setOpenId(item.id); }} className="group block w-full text-left">
+              <button type="button" onClick={() => setOpenId(item.id)} className="group block w-full text-left">
                 <span className="relative block aspect-square bg-muted">
                   {item.image_url && <img src={item.image_url} alt={item.title} loading="lazy" className="h-full w-full object-contain transition-opacity group-hover:opacity-90" />}
                   {count > 0 && <span className="absolute right-2 top-2 flex items-center gap-1 bg-foreground px-2 py-1 font-body text-[10px] text-background"><MessageSquare className="h-3 w-3" />{count}</span>}
@@ -234,40 +226,9 @@ export default function SharedMakerPreview() {
         <p className={eyebrow}>Private preview · access until {day(data.expires_at)}</p>
       </footer>
 
-      <Dialog open={!!piece} onOpenChange={open => { if (!open) setOpenId(null); }}>
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto rounded-none">
-          {piece && <div className="grid gap-8 md:grid-cols-2">
-            <div>
-              <div className="aspect-square bg-muted">{photos[photo] && <img src={photos[photo]} alt={piece.title} className="h-full w-full object-contain" />}</div>
-              {photos.length > 1 && <div className="mt-2 flex flex-wrap gap-2">
-                {photos.map((url, index) => <button key={url} type="button" aria-label={`Photo ${index + 1}`} aria-pressed={index === photo} onClick={() => setPhoto(index)}
-                  className={`h-14 w-14 bg-muted ${index === photo ? "ring-1 ring-foreground" : "opacity-70 hover:opacity-100"}`}><img src={url} alt="" loading="lazy" className="h-full w-full object-cover" /></button>)}
-              </div>}
-            </div>
-            <div className="space-y-5">
-              <div>
-                <DialogTitle className="font-display text-2xl font-normal">{piece.title}</DialogTitle>
-                <DialogDescription className="mt-1 font-body text-xs text-muted-foreground">{[piece.subtitle, piece.category, piece.subcategory].filter(Boolean).join(" · ") || designer.name}</DialogDescription>
-              </div>
-              <dl className="space-y-1.5 font-body text-sm">
-                {([["Edition", piece.edition], ["Dimensions", piece.dimensions], ["Materials", piece.materials_description || piece.materials], ["Lead time", piece.lead_time], ["Origin", piece.origin]] as const)
-                  .filter(([, value]) => !!value).map(([name, value]) => <div key={name} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3"><dt className="text-muted-foreground">{name}</dt><dd>{value}</dd></div>)}
-              </dl>
-              {piece.variants.length > 0 && <div>
-                <p className={eyebrow}>Sizes and finishes shown</p>
-                <ul className="mt-2 space-y-1 font-body text-xs text-foreground/80">
-                  {piece.variants.map((variant, index) => <li key={index}>{[variant.label, variant.base, variant.top].map(part => part?.trim()).filter(Boolean).join(" · ")}</li>)}
-                </ul>
-              </div>}
-              {piece.description && <p className="whitespace-pre-wrap font-body text-sm leading-relaxed text-foreground/80">{piece.description.replace(/<[^>]*>/g, "")}</p>}
-              <div className="border-t border-border pt-5">
-                <p className={`mb-3 ${eyebrow}`}>Comments on this piece</p>
-                <Thread key={piece.id} comments={commentsFor(data.comments, piece.id)} onSend={body => send(piece.id, body)} label={`Comment on ${piece.title}`} />
-              </div>
-            </div>
-          </div>}
-        </DialogContent>
-      </Dialog>
+      {piece && <MakerPieceWindow key={piece.id} piece={piece} designerName={designer.name} onClose={() => setOpenId(null)}>
+        <Thread comments={commentsFor(data.comments, piece.id)} onSend={body => send(piece.id, body)} label={`Comment on ${piece.title}`} />
+      </MakerPieceWindow>}
     </main>
   );
 }

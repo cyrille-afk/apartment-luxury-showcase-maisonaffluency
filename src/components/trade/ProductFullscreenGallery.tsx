@@ -66,7 +66,7 @@ export default function ProductFullscreenGallery({ open, onClose, images, alt, r
   };
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={frenchTemplate("__MA_VALUE_0__ — full-screen gallery", [alt])} className="fixed inset-0 z-[2147483000] flex flex-col bg-background">
+    <div role="dialog" aria-modal="true" aria-label={frenchTemplate("__MA_VALUE_0__ — full-screen gallery", [alt])} className="pointer-events-auto fixed inset-0 z-[2147483000] flex flex-col bg-background">
       <div className="flex items-center justify-between px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <span className="font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground" aria-live="polite">
           {is3d ? frenchCopy("3D model") : frenchTemplate("Photo __MA_VALUE_0__ / __MA_VALUE_1__", [photo + 1, images.length])}

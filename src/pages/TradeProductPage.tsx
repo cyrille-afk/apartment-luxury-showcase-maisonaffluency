@@ -66,7 +66,8 @@ import { buildProductBreadcrumbs } from "@/lib/productBreadcrumbs";
 import QuoteDrawer from "@/components/trade/QuoteDrawer";
 import CustomRequestModal from "@/components/trade/CustomRequestModal";
 import CurrencyToggle, { type DisplayCurrency, formatPriceConverted, useFxRates, convertCents } from "@/components/trade/CurrencyToggle";
-import { productDisplayPolicy } from "@/lib/productDisplayMode";
+import { useTradeDisplayCurrency } from "@/hooks/useTradeDisplayCurrency";
+import { productDisplayPolicy, TRADE_LEDGER_CURRENCY } from "@/lib/productDisplayMode";
 import { isEcartReedition } from "@/lib/editionLabel";
 import { productAttribution } from "@/lib/productAttribution";
 import { ProductTitleBlock } from "@/components/trade/ProductTitleBlock";
@@ -659,7 +660,11 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
   const designNotes = useProductDesignNotes((data as any)?.product?.id);
 
   // ── Pricing display state ──
-  const displayCurrency = productDisplayPolicy(false, "EUR").currency as DisplayCurrency;
+  // Studio shows prices in the member's chosen currency; quotes, carts and saved
+  // snapshots keep recording the contract ledger currency.
+  const [chosenCurrency, setDisplayCurrency] = useTradeDisplayCurrency();
+  const displayCurrency = productDisplayPolicy(false, "EUR", chosenCurrency).currency as DisplayCurrency;
+  const ledgerCurrency = TRADE_LEDGER_CURRENCY as DisplayCurrency;
   const [selectedVariantIdx, setSelectedVariantIdx] = useState<number | null>(null);
   const [selectedBase, setSelectedBase] = useState<string | null>(null);
   const [selectedTop, setSelectedTop] = useState<string | null>(null);
@@ -1063,8 +1068,8 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
       if (!quoteId) {
         const quoteCurrencies = ["SGD", "USD", "EUR", "GBP"];
         const productCurrency = data?.pricing?.currency || "EUR";
-        const initialCurrency = quoteCurrencies.includes(displayCurrency)
-          ? displayCurrency
+        const initialCurrency = quoteCurrencies.includes(ledgerCurrency)
+          ? ledgerCurrency
           : quoteCurrencies.includes(productCurrency)
             ? productCurrency
             : "EUR";
@@ -2187,7 +2192,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
     // keep the original rate + FX factor on the line so the cart can show
     // exactly what was converted and at which rate.
     const srcCcy = (pricing?.currency || "USD").toUpperCase();
-    const tgtCcy = displayCurrency === "original" ? srcCcy : displayCurrency;
+    const tgtCcy: string = ledgerCurrency;
     const converted = convertCents(unit, srcCcy, tgtCcy as DisplayCurrency, fxRates);
     const didConvert = tgtCcy !== srcCcy && converted !== unit;
 
@@ -2256,6 +2261,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
       netCents,
       currency: pricing.currency as string,
       netLabel: formatPriceConverted(netCents, pricing.currency, displayCurrency, fxRates, unit),
+      ledgerNetLabel: formatPriceConverted(netCents, pricing.currency, ledgerCurrency, fxRates, unit),
       clientLabel: formatPriceConverted(clientMultiplier === 1 ? retailCents : Math.round(netCents * clientMultiplier), pricing.currency, displayCurrency, fxRates, unit),
       retailLabel: formatPriceConverted(retailCents, pricing.currency, displayCurrency, fxRates, unit),
     };
@@ -2296,9 +2302,9 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
       (selectedWoodPrice?.name || selectedBase) && { label: felixFinishLabel(selectedWoodPrice ? felixSectionLabels.woodLabel : getBasePlaceholder(product), "Frame Finish"), name: selectedWoodPrice?.name || selectedBaseDisplay || selectedBase || "", imageUrl: selectedWoodPrice?.image_url || felixBaseSwatch?.image_url },
       !selectedFabric && (selectedTopSwatch?.name || selectedTop) && { label: felixFinishLabel(getTopPlaceholder(product), "Top Finish"), name: selectedTopSwatch?.name || selectedTopDisplay || felixTopSwatch?.name || selectedTop || "", imageUrl: selectedTopSwatch?.image_url || felixTopSwatch?.image_url },
     ].filter((finish): finish is { label: string; name: string; imageUrl: string | null | undefined } => !!finish),
-    tradePriceLabel: priceLabels?.netLabel ?? null,
-    unitPriceCents: priceLabels ? convertCents(priceLabels.netCents, priceLabels.currency, displayCurrency, fxRates) : null,
-    priceCurrency: displayCurrency === "original" ? priceLabels?.currency ?? pricing?.currency ?? "EUR" : displayCurrency,
+    tradePriceLabel: priceLabels?.ledgerNetLabel ?? null,
+    unitPriceCents: priceLabels ? convertCents(priceLabels.netCents, priceLabels.currency, ledgerCurrency, fxRates) : null,
+    priceCurrency: ledgerCurrency,
     quantity,
     leadTimeLabel: product.lead_time,
   };
@@ -2808,7 +2814,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 />
               </div>
               <div className="shrink-0 mt-1 flex items-center gap-2">
-                <span className="font-body text-[11px] text-muted-foreground" title={frenchCopy("Contract baseline currency")}><FrenchText text={"EUR"} /></span>
+                <CurrencyToggle value={displayCurrency} onChange={setDisplayCurrency} compact />
               </div>
             </div>
 

@@ -1366,3 +1366,8 @@
 - [x] Three-section email "maker-gallery-presentation" sends from the site: administrators only, names/counts/links rebuilt from stored records, refused unless the recipient is invited to all three links (uninvited address refused in a live check). Rendered at 760px and 375px without overflow. Test delivered to cyrille@maisonaffluency.com only.
 - [ ] Invite the real Achille Salvagni addresses to all three links and send them the email. Waits on the owner approving the test and supplying the addresses.
 - [x] Guests no longer see the staff-only material-tagging note under a 3D model. Still open: in the test browser a note "This finish couldn't be prepared for AR" appears under the model on the Kerstens pieces; cause not confirmed on a real device.
+
+## Trade piece page and maker preview (16 Dec)
+- [x] Photo counter follows the photo shown on the Trade piece page.
+- [x] Studio Mode currency switch on Trade piece pages; quotes, cart and saved snapshots stay EUR.
+- [x] Rebuild the private maker preview's piece window to match the Trade piece page (gallery, counter, finish selectors; no prices or ordering; keep comments).
