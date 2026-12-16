@@ -136,6 +136,8 @@ interface Props {
   autoOpen?: boolean;
   autoRotate?: boolean;
   clientEditorial?: boolean;
+  /** Guests never see notes addressed to staff (material-role tagging hints). */
+  hideStaffNotes?: boolean;
   furnitureCategory?: string;
   furnitureDimensions?: { width: number; depth: number; height: number };
   /**
@@ -214,6 +216,7 @@ const Product3DViewer: React.FC<Props> = ({
   baseMaterialNameIncludes,
   topMaterialNameIncludes,
   materialRoles,
+  hideStaffNotes = false,
   onMaterialsDiscovered,
   autoOpen = false,
   autoRotate = true,
@@ -838,7 +841,7 @@ const Product3DViewer: React.FC<Props> = ({
         </Accordion>
       )}
 
-      {opened && !clientEditorial && !hasExplicitRoles && noTargets && (
+      {opened && !clientEditorial && !hideStaffNotes && !hasExplicitRoles && noTargets && (
         <div className="px-3 py-2 border-t border-border bg-[hsl(var(--warning)/0.08)]">
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--warning))]" />
@@ -847,7 +850,7 @@ const Product3DViewer: React.FC<Props> = ({
           </div>
         </div>
       )}
-      {opened && !clientEditorial && !hasExplicitRoles && autoTagged && (
+      {opened && !clientEditorial && !hideStaffNotes && !hasExplicitRoles && autoTagged && (
         <div className="px-3 py-2 border-t border-border bg-muted/40">
           <p className="font-body text-[10px] leading-snug text-muted-foreground">
             <FrenchText text={"Material roles auto-detected from texture names / base colours. For a permanent mapping, ask an admin to tag roles in the GLB manager."} /></p>

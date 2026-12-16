@@ -394,6 +394,7 @@ export default function FinishesDrawer({
               topTextureUrl={textures.top ?? null}
               backrestTextureUrl={"backrest" in textures ? textures.backrest ?? null : null}
               materialRoles={glb.material_roles || undefined}
+              hideStaffNotes={clientMode}
               autoOpen
               arHandoff={{ kind: "board", id: arItemId ?? productId, product: productId, finish: shownAxes?.label ?? (activeVariant ? finishLabel(activeVariant) : ""), ...(activeVariant?.label ? { size: activeVariant.label } : {}), ...(shownAxes?.top || picked.top?.name || activeVariant?.top ? { top: shownAxes?.top ?? picked.top?.name ?? activeVariant?.top ?? "" } : {}), ...(shownAxes?.base || picked.base?.name || activeVariant?.base ? { base: shownAxes?.base ?? picked.base?.name ?? activeVariant?.base ?? "" } : {}) }}
             />
