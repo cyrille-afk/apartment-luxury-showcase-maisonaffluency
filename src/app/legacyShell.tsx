@@ -104,6 +104,8 @@ export const TradeAdminPrivacyRequests = lazy(() => import("@/pages/TradeAdminPr
 export const TradeAdminSubProcessors = lazy(() => import("@/pages/TradeAdminSubProcessors"));
 export const TradeAdminOutbound = lazy(() => import("@/pages/TradeAdminOutbound"));
 export const TradeAdminEmailDeliverability = lazy(() => import("@/pages/TradeAdminEmailDeliverability"));
+export const TradeAdminTradeDispatch = lazy(() => import("@/pages/TradeAdminTradeDispatch"));
+export const TradeDispatchPreferences = lazy(() => import("@/pages/TradeDispatchPreferences"));
 export const TradeAdminKpiLedger = lazy(() => import("@/pages/TradeAdminKpiLedger"));
 export const TradeAdminAcquisitions = lazy(() => import("@/pages/TradeAdminAcquisitions"));
 export const TradeAdminFelixUsage = lazy(() => import("@/pages/TradeAdminFelixUsage"));

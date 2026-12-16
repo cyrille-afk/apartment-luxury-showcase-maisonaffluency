@@ -12722,6 +12722,89 @@ export type Database = {
           },
         ]
       }
+      trade_dispatch_preferences: {
+        Row: {
+          created_at: string
+          email: string
+          token: string
+          unsubscribed_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          token: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          token?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      trade_dispatches: {
+        Row: {
+          attempt_key: string
+          completed_at: string | null
+          content: NonNullable<Json>
+          created_at: string
+          designer_name: string
+          failed_count: number
+          id: string
+          include_newsletter: boolean
+          issue_label: string
+          pick_id: string | null
+          product_title: string
+          recipient_count: number
+          sent_by: string
+          sent_count: number
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_key: string
+          completed_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          designer_name: string
+          failed_count?: number
+          id?: string
+          include_newsletter?: boolean
+          issue_label?: string
+          pick_id?: string | null
+          product_title: string
+          recipient_count?: number
+          sent_by: string
+          sent_count?: number
+          status?: string
+          subject: string
+        }
+        Update: {
+          attempt_key?: string
+          completed_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          designer_name?: string
+          failed_count?: number
+          id?: string
+          include_newsletter?: boolean
+          issue_label?: string
+          pick_id?: string | null
+          product_title?: string
+          recipient_count?: number
+          sent_by?: string
+          sent_count?: number
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       trade_documents: {
         Row: {
           brand_name: string
@@ -16969,6 +17052,10 @@ export type Database = {
         }
       }
       scan_sec_query: { Args: { _sql: string }; Returns: Json[] }
+      set_trade_dispatch_preference: {
+        Args: { p_subscribed: boolean; p_token: string }
+        Returns: Json
+      }
       settle_product_image_worker: {
         Args: { worker_lease: string }
         Returns: undefined
@@ -17037,6 +17124,15 @@ export type Database = {
         Returns: number
       }
       tier_rank: { Args: { _tier: string }; Returns: number }
+      trade_dispatch_audience: {
+        Args: { p_include_newsletter: boolean }
+        Returns: {
+          email: string
+          first_name: string
+          token: string
+        }[]
+      }
+      trade_dispatch_preference: { Args: { p_token: string }; Returns: Json }
       trade_emit_delivery_escalation: {
         Args: {
           p_item_id: string

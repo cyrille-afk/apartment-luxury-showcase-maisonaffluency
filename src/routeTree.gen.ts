@@ -29,6 +29,7 @@ import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as DesignersHeroLockRouteImport } from './routes/designers-hero-lock'
 import { Route as DevCheckoutTestRouteImport } from './routes/dev-checkout-test'
 import { Route as DeveloperPitchRouteImport } from './routes/developer-pitch'
+import { Route as DispatchPreferencesRouteImport } from './routes/dispatch-preferences'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HomeRouteImport } from './routes/home'
@@ -197,6 +198,7 @@ import { Route as ZhSearchRouteImport } from './routes/zh_.search'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable_.oauth_.consent'
 import { Route as AdminComplianceSubProcessorsRouteImport } from './routes/admin_.compliance_.sub-processors'
 import { Route as ApiPublicCatalogueImagesRouteImport } from './routes/api/public/catalogue-images'
+import { Route as ApiPublicDispatchUnsubscribeRouteImport } from './routes/api/public/dispatch-unsubscribe'
 import { Route as ApiPublicPartnershipInquiriesRouteImport } from './routes/api/public/partnership-inquiries'
 import { Route as ApiPublicWebsiteSmsRouteImport } from './routes/api/public/website-sms'
 import { Route as DesignersSlugProductSlugRouteImport } from './routes/designers_.$slug_.$productSlug'
@@ -272,6 +274,7 @@ import { Route as TradeAdminTiersRouteImport } from './routes/trade.admin_.tiers
 import { Route as TradeAdminToolsRouteImport } from './routes/trade.admin_.tools'
 import { Route as TradeAdminTourAnalyticsRouteImport } from './routes/trade.admin_.tour-analytics'
 import { Route as TradeAdminTradeApplicationsRouteImport } from './routes/trade.admin_.trade-applications'
+import { Route as TradeAdminTradeDispatchRouteImport } from './routes/trade.admin_.trade-dispatch'
 import { Route as TradeAdminTradeReviewRouteImport } from './routes/trade.admin_.trade-review'
 import { Route as TradeAdminWhatsappAlertsRouteImport } from './routes/trade.admin_.whatsapp-alerts'
 import { Route as TradeBoardsIdRouteImport } from './routes/trade.boards_.$id'
@@ -416,6 +419,11 @@ const DevCheckoutTestRoute = DevCheckoutTestRouteImport.update({
 const DeveloperPitchRoute = DeveloperPitchRouteImport.update({
   id: '/developer-pitch',
   path: '/developer-pitch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispatchPreferencesRoute = DispatchPreferencesRouteImport.update({
+  id: '/dispatch-preferences',
+  path: '/dispatch-preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritesRoute = FavoritesRouteImport.update({
@@ -1262,6 +1270,12 @@ const ApiPublicCatalogueImagesRoute =
     path: '/api/public/catalogue-images',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDispatchUnsubscribeRoute =
+  ApiPublicDispatchUnsubscribeRouteImport.update({
+    id: '/api/public/dispatch-unsubscribe',
+    path: '/api/public/dispatch-unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPartnershipInquiriesRoute =
   ApiPublicPartnershipInquiriesRouteImport.update({
     id: '/api/public/partnership-inquiries',
@@ -1667,6 +1681,11 @@ const TradeAdminTradeApplicationsRoute =
     path: '/admin/trade-applications',
     getParentRoute: () => TradeRoute,
   } as any)
+const TradeAdminTradeDispatchRoute = TradeAdminTradeDispatchRouteImport.update({
+  id: '/admin_/trade-dispatch',
+  path: '/admin/trade-dispatch',
+  getParentRoute: () => TradeRoute,
+} as any)
 const TradeAdminTradeReviewRoute = TradeAdminTradeReviewRouteImport.update({
   id: '/admin_/trade-review',
   path: '/admin/trade-review',
@@ -1933,6 +1952,7 @@ export interface FileRoutesByFullPath {
   '/designers-hero-lock': typeof DesignersHeroLockRoute
   '/dev-checkout-test': typeof DevCheckoutTestRoute
   '/developer-pitch': typeof DeveloperPitchRoute
+  '/dispatch-preferences': typeof DispatchPreferencesRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/home': typeof HomeRoute
@@ -2101,6 +2121,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/compliance/sub-processors': typeof AdminComplianceSubProcessorsRoute
   '/api/public/catalogue-images': typeof ApiPublicCatalogueImagesRoute
+  '/api/public/dispatch-unsubscribe': typeof ApiPublicDispatchUnsubscribeRoute
   '/api/public/partnership-inquiries': typeof ApiPublicPartnershipInquiriesRoute
   '/api/public/website-sms': typeof ApiPublicWebsiteSmsRoute
   '/designers/$slug/$productSlug': typeof DesignersSlugProductSlugRoute
@@ -2176,6 +2197,7 @@ export interface FileRoutesByFullPath {
   '/trade/admin/tools': typeof TradeAdminToolsRoute
   '/trade/admin/tour-analytics': typeof TradeAdminTourAnalyticsRoute
   '/trade/admin/trade-applications': typeof TradeAdminTradeApplicationsRoute
+  '/trade/admin/trade-dispatch': typeof TradeAdminTradeDispatchRoute
   '/trade/admin/trade-review': typeof TradeAdminTradeReviewRoute
   '/trade/admin/whatsapp-alerts': typeof TradeAdminWhatsappAlertsRoute
   '/trade/boards/$id': typeof TradeBoardsIdRoute
@@ -2242,6 +2264,7 @@ export interface FileRoutesByTo {
   '/designers-hero-lock': typeof DesignersHeroLockRoute
   '/dev-checkout-test': typeof DevCheckoutTestRoute
   '/developer-pitch': typeof DeveloperPitchRoute
+  '/dispatch-preferences': typeof DispatchPreferencesRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/home': typeof HomeRoute
@@ -2409,6 +2432,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/compliance/sub-processors': typeof AdminComplianceSubProcessorsRoute
   '/api/public/catalogue-images': typeof ApiPublicCatalogueImagesRoute
+  '/api/public/dispatch-unsubscribe': typeof ApiPublicDispatchUnsubscribeRoute
   '/api/public/partnership-inquiries': typeof ApiPublicPartnershipInquiriesRoute
   '/api/public/website-sms': typeof ApiPublicWebsiteSmsRoute
   '/designers/$slug/$productSlug': typeof DesignersSlugProductSlugRoute
@@ -2484,6 +2508,7 @@ export interface FileRoutesByTo {
   '/trade/admin/tools': typeof TradeAdminToolsRoute
   '/trade/admin/tour-analytics': typeof TradeAdminTourAnalyticsRoute
   '/trade/admin/trade-applications': typeof TradeAdminTradeApplicationsRoute
+  '/trade/admin/trade-dispatch': typeof TradeAdminTradeDispatchRoute
   '/trade/admin/trade-review': typeof TradeAdminTradeReviewRoute
   '/trade/admin/whatsapp-alerts': typeof TradeAdminWhatsappAlertsRoute
   '/trade/boards/$id': typeof TradeBoardsIdRoute
@@ -2552,6 +2577,7 @@ export interface FileRoutesById {
   '/designers-hero-lock': typeof DesignersHeroLockRoute
   '/dev-checkout-test': typeof DevCheckoutTestRoute
   '/developer-pitch': typeof DeveloperPitchRoute
+  '/dispatch-preferences': typeof DispatchPreferencesRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/home': typeof HomeRoute
@@ -2720,6 +2746,7 @@ export interface FileRoutesById {
   '/.lovable_/oauth_/consent': typeof DotlovableOauthConsentRoute
   '/admin_/compliance_/sub-processors': typeof AdminComplianceSubProcessorsRoute
   '/api/public/catalogue-images': typeof ApiPublicCatalogueImagesRoute
+  '/api/public/dispatch-unsubscribe': typeof ApiPublicDispatchUnsubscribeRoute
   '/api/public/partnership-inquiries': typeof ApiPublicPartnershipInquiriesRoute
   '/api/public/website-sms': typeof ApiPublicWebsiteSmsRoute
   '/designers_/$slug_/$productSlug': typeof DesignersSlugProductSlugRoute
@@ -2795,6 +2822,7 @@ export interface FileRoutesById {
   '/trade/admin_/tools': typeof TradeAdminToolsRoute
   '/trade/admin_/tour-analytics': typeof TradeAdminTourAnalyticsRoute
   '/trade/admin_/trade-applications': typeof TradeAdminTradeApplicationsRoute
+  '/trade/admin_/trade-dispatch': typeof TradeAdminTradeDispatchRoute
   '/trade/admin_/trade-review': typeof TradeAdminTradeReviewRoute
   '/trade/admin_/whatsapp-alerts': typeof TradeAdminWhatsappAlertsRoute
   '/trade/boards_/$id': typeof TradeBoardsIdRoute
@@ -2864,6 +2892,7 @@ export interface FileRouteTypes {
     | '/designers-hero-lock'
     | '/dev-checkout-test'
     | '/developer-pitch'
+    | '/dispatch-preferences'
     | '/favorites'
     | '/gallery'
     | '/home'
@@ -3032,6 +3061,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/admin/compliance/sub-processors'
     | '/api/public/catalogue-images'
+    | '/api/public/dispatch-unsubscribe'
     | '/api/public/partnership-inquiries'
     | '/api/public/website-sms'
     | '/designers/$slug/$productSlug'
@@ -3107,6 +3137,7 @@ export interface FileRouteTypes {
     | '/trade/admin/tools'
     | '/trade/admin/tour-analytics'
     | '/trade/admin/trade-applications'
+    | '/trade/admin/trade-dispatch'
     | '/trade/admin/trade-review'
     | '/trade/admin/whatsapp-alerts'
     | '/trade/boards/$id'
@@ -3173,6 +3204,7 @@ export interface FileRouteTypes {
     | '/designers-hero-lock'
     | '/dev-checkout-test'
     | '/developer-pitch'
+    | '/dispatch-preferences'
     | '/favorites'
     | '/gallery'
     | '/home'
@@ -3340,6 +3372,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/admin/compliance/sub-processors'
     | '/api/public/catalogue-images'
+    | '/api/public/dispatch-unsubscribe'
     | '/api/public/partnership-inquiries'
     | '/api/public/website-sms'
     | '/designers/$slug/$productSlug'
@@ -3415,6 +3448,7 @@ export interface FileRouteTypes {
     | '/trade/admin/tools'
     | '/trade/admin/tour-analytics'
     | '/trade/admin/trade-applications'
+    | '/trade/admin/trade-dispatch'
     | '/trade/admin/trade-review'
     | '/trade/admin/whatsapp-alerts'
     | '/trade/boards/$id'
@@ -3482,6 +3516,7 @@ export interface FileRouteTypes {
     | '/designers-hero-lock'
     | '/dev-checkout-test'
     | '/developer-pitch'
+    | '/dispatch-preferences'
     | '/favorites'
     | '/gallery'
     | '/home'
@@ -3650,6 +3685,7 @@ export interface FileRouteTypes {
     | '/.lovable_/oauth_/consent'
     | '/admin_/compliance_/sub-processors'
     | '/api/public/catalogue-images'
+    | '/api/public/dispatch-unsubscribe'
     | '/api/public/partnership-inquiries'
     | '/api/public/website-sms'
     | '/designers_/$slug_/$productSlug'
@@ -3725,6 +3761,7 @@ export interface FileRouteTypes {
     | '/trade/admin_/tools'
     | '/trade/admin_/tour-analytics'
     | '/trade/admin_/trade-applications'
+    | '/trade/admin_/trade-dispatch'
     | '/trade/admin_/trade-review'
     | '/trade/admin_/whatsapp-alerts'
     | '/trade/boards_/$id'
@@ -3793,6 +3830,7 @@ export interface RootRouteChildren {
   DesignersHeroLockRoute: typeof DesignersHeroLockRoute
   DevCheckoutTestRoute: typeof DevCheckoutTestRoute
   DeveloperPitchRoute: typeof DeveloperPitchRoute
+  DispatchPreferencesRoute: typeof DispatchPreferencesRoute
   FavoritesRoute: typeof FavoritesRoute
   GalleryRoute: typeof GalleryRoute
   HomeRoute: typeof HomeRoute
@@ -3891,6 +3929,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   AdminComplianceSubProcessorsRoute: typeof AdminComplianceSubProcessorsRoute
   ApiPublicCatalogueImagesRoute: typeof ApiPublicCatalogueImagesRoute
+  ApiPublicDispatchUnsubscribeRoute: typeof ApiPublicDispatchUnsubscribeRoute
   ApiPublicPartnershipInquiriesRoute: typeof ApiPublicPartnershipInquiriesRoute
   ApiPublicWebsiteSmsRoute: typeof ApiPublicWebsiteSmsRoute
   DesignersSlugProductSlugRoute: typeof DesignersSlugProductSlugRoute
@@ -4063,6 +4102,13 @@ declare module '@tanstack/react-router' {
       path: '/developer-pitch'
       fullPath: '/developer-pitch'
       preLoaderRoute: typeof DeveloperPitchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispatch-preferences': {
+      id: '/dispatch-preferences'
+      path: '/dispatch-preferences'
+      fullPath: '/dispatch-preferences'
+      preLoaderRoute: typeof DispatchPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favorites': {
@@ -5241,6 +5287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCatalogueImagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/dispatch-unsubscribe': {
+      id: '/api/public/dispatch-unsubscribe'
+      path: '/api/public/dispatch-unsubscribe'
+      fullPath: '/api/public/dispatch-unsubscribe'
+      preLoaderRoute: typeof ApiPublicDispatchUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/partnership-inquiries': {
       id: '/api/public/partnership-inquiries'
       path: '/api/public/partnership-inquiries'
@@ -5766,6 +5819,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeAdminTradeApplicationsRouteImport
       parentRoute: typeof TradeRoute
     }
+    '/trade/admin_/trade-dispatch': {
+      id: '/trade/admin_/trade-dispatch'
+      path: '/admin/trade-dispatch'
+      fullPath: '/trade/admin/trade-dispatch'
+      preLoaderRoute: typeof TradeAdminTradeDispatchRouteImport
+      parentRoute: typeof TradeRoute
+    }
     '/trade/admin_/trade-review': {
       id: '/trade/admin_/trade-review'
       path: '/admin/trade-review'
@@ -6256,6 +6316,7 @@ interface TradeRouteChildren {
   TradeAdminToolsRoute: typeof TradeAdminToolsRoute
   TradeAdminTourAnalyticsRoute: typeof TradeAdminTourAnalyticsRoute
   TradeAdminTradeApplicationsRoute: typeof TradeAdminTradeApplicationsRoute
+  TradeAdminTradeDispatchRoute: typeof TradeAdminTradeDispatchRoute
   TradeAdminTradeReviewRoute: typeof TradeAdminTradeReviewRoute
   TradeAdminWhatsappAlertsRoute: typeof TradeAdminWhatsappAlertsRoute
   TradeBoardsIdRoute: typeof TradeBoardsIdRoute
@@ -6415,6 +6476,7 @@ const TradeRouteChildren: TradeRouteChildren = {
   TradeAdminToolsRoute: TradeAdminToolsRoute,
   TradeAdminTourAnalyticsRoute: TradeAdminTourAnalyticsRoute,
   TradeAdminTradeApplicationsRoute: TradeAdminTradeApplicationsRoute,
+  TradeAdminTradeDispatchRoute: TradeAdminTradeDispatchRoute,
   TradeAdminTradeReviewRoute: TradeAdminTradeReviewRoute,
   TradeAdminWhatsappAlertsRoute: TradeAdminWhatsappAlertsRoute,
   TradeBoardsIdRoute: TradeBoardsIdRoute,
@@ -6470,6 +6532,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignersHeroLockRoute: DesignersHeroLockRoute,
   DevCheckoutTestRoute: DevCheckoutTestRoute,
   DeveloperPitchRoute: DeveloperPitchRoute,
+  DispatchPreferencesRoute: DispatchPreferencesRoute,
   FavoritesRoute: FavoritesRoute,
   GalleryRoute: GalleryRoute,
   HomeRoute: HomeRoute,
@@ -6568,6 +6631,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   AdminComplianceSubProcessorsRoute: AdminComplianceSubProcessorsRoute,
   ApiPublicCatalogueImagesRoute: ApiPublicCatalogueImagesRoute,
+  ApiPublicDispatchUnsubscribeRoute: ApiPublicDispatchUnsubscribeRoute,
   ApiPublicPartnershipInquiriesRoute: ApiPublicPartnershipInquiriesRoute,
   ApiPublicWebsiteSmsRoute: ApiPublicWebsiteSmsRoute,
   DesignersSlugProductSlugRoute: DesignersSlugProductSlugRoute,

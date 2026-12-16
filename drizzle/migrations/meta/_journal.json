@@ -2661,6 +2661,13 @@
       "when": 1797378147215,
       "tag": "0379_maker_preview_email_code_access",
       "breakpoints": true
+    },
+    {
+      "idx": 380,
+      "version": "7",
+      "when": 1797385385863,
+      "tag": "0380_trade_dispatch",
+      "breakpoints": true
     }
   ]
 }

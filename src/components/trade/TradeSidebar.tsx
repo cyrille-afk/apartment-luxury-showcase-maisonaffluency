@@ -29,6 +29,7 @@ import { SidebarPwaBadge } from "@/components/trade/PwaInstall";
 import { useClientTierUpgrades } from "@/hooks/useClientTierUpgrades";
 import { TRADE_SANDBOX_ONLY } from "@/lib/tradeSandboxOnly";
 import { Scan } from "lucide-react";
+import { Send } from "lucide-react";
 import { usePendingInquiryCount } from "@/hooks/usePendingInquiryCount";
 import { readLastVisitedFolder } from "@/lib/lastVisitedFolder";
 import { resolveTearsheetActiveFolder } from "@/lib/tearsheetActiveFolder";
@@ -639,6 +640,17 @@ export function TradeSidebar() {
                     >
                       <BarChart3 className="h-4 w-4 shrink-0" />
                       {!collapsed && <span><FrenchText text={"Alert Email Deliverability"} /></span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <NavLink to="/trade/admin/trade-dispatch"
+                      className="flex items-start gap-3 px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground transition-colors"
+                      activeClassName="text-foreground font-medium"
+                    >
+                      <Send className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span>Trade Dispatch</span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

@@ -1,0 +1,51 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { dispatchSummary, sendDispatch, sendDispatchTest } from "./tradeDispatch.server";
+
+type RoleClient = {
+  rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" | "super_admin" }) => PromiseLike<{ data: boolean | null; error: unknown }>;
+};
+
+/** A failed lookup is reported as temporary, never as "not an admin". */
+async function adminError(supabase: RoleClient, userId: string): Promise<string | null> {
+  const [admin, superAdmin] = await Promise.all([
+    supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+    supabase.rpc("has_role", { _user_id: userId, _role: "super_admin" }),
+  ]);
+  if (admin.error && superAdmin.error) return "Could not verify your permissions, please retry.";
+  return admin.data || superAdmin.data ? null : "Admin access required.";
+}
+
+const contentSchema = z.record(z.string(), z.string().max(2000));
+
+export const getTradeDispatchSummary = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const denied = await adminError(context.supabase as unknown as RoleClient, context.userId);
+    if (denied) return { ok: false as const, error: denied };
+    return dispatchSummary();
+  });
+
+export const sendTradeDispatchTest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ content: contentSchema, to: z.string().trim().min(3).max(254) }))
+  .handler(async ({ data, context }) => {
+    const denied = await adminError(context.supabase as unknown as RoleClient, context.userId);
+    if (denied) return { ok: false as const, error: denied };
+    return sendDispatchTest(data.content, data.to);
+  });
+
+export const sendTradeDispatch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    content: contentSchema,
+    attemptKey: z.string().uuid(),
+    pickId: z.string().uuid().nullable(),
+    includeNewsletter: z.boolean(),
+  }))
+  .handler(async ({ data, context }) => {
+    const denied = await adminError(context.supabase as unknown as RoleClient, context.userId);
+    if (denied) return { ok: false as const, error: denied };
+    return sendDispatch({ ...data, userId: context.userId });
+  });
