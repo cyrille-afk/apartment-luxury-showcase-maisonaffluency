@@ -1335,4 +1335,4 @@
 
 ## Weekly Trade Dispatch
 - [x] Admin composer (Admin → Trade Dispatch) with product selector, editable copy, recipient count, live desktop/mobile preview, confirmed send, dispatch log and dispatch-only unsubscribe/preferences page. Verified signed in as the owner; four email regressions pass; unsubscribe, resubscribe and one-click unsubscribe verified.
-- [ ] Real delivery: Resend refuses dispatch@maisonaffluency.com because that domain is not verified there. Waits on the owner naming or verifying the sending domain; then set the sender address, send a test, and publish so unsubscribe links work on the live site.
+- [ ] Real delivery: the connected Resend key now has full access. The maisonaffluency.com ownership TXT is published and detected, but Resend blocked the root-domain claim with `recent_owner_activity`; no test or member send occurred. Await the owner's choice between a separate dispatch subdomain and continuing the root-domain claim, then verify, send one private test, and publish so unsubscribe links work on the live site.
