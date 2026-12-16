@@ -2466,6 +2466,8 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
     // a click still selects. In live 3D mode the hover drives the model instead.
     const thumbStageIdx = !live3d && hoverPreviewIdx !== null && hoverPreviewIdx < visibleImages.length ? hoverPreviewIdx : null;
     const stagePhotoIdx = thumbStageIdx ?? (hoverVisibleIdx >= 0 && !(asset === "3d" && viewer3dOpen) ? hoverVisibleIdx : photoIdx);
+    // The counter names the photo on the stage, so a hovered thumbnail and its number never disagree.
+    const showing3d = asset === "3d" && !!r3d && (viewer3dOpen || hoverVisibleIdx < 0);
     // Configuration carried by a photo: pictured finishes + the mapped variant (size).
     const configForPhoto = (i: number) => {
       const ri = realIdx(i);
@@ -2536,7 +2538,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
           </div>
           </div>
           <div className="relative flex aspect-[4/3] max-h-[calc(100vh-14rem)] min-w-0 flex-1 items-center justify-center overflow-hidden bg-muted/40">
-            {asset === "3d" && r3d && (viewer3dOpen || hoverVisibleIdx < 0) ? (
+            {showing3d && r3d ? (
               <div className="aspect-square h-full max-h-full max-w-full">
                 <Product3DViewer
                   key={viewer3dKey}
@@ -2559,7 +2561,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
             {(visibleImages.length + (r3d ? 1 : 0)) > 1 && (
               <div className="pointer-events-none absolute bottom-4 left-4 z-20">
                 <span data-testid="gallery-counter" className="inline-block rounded-full bg-background/70 px-2.5 py-1 font-body text-[11px] font-light tracking-widest text-muted-foreground tabular-nums backdrop-blur-sm">
-                  {asset === "3d" ? 1 : (photoIdx ?? 0) + 1 + (r3d ? 1 : 0)} / {visibleImages.length + (r3d ? 1 : 0)}
+                  {showing3d ? 1 : (stagePhotoIdx ?? photoIdx ?? 0) + 1 + (r3d ? 1 : 0)} / {visibleImages.length + (r3d ? 1 : 0)}
                 </span>
               </div>
             )}
