@@ -280,7 +280,7 @@ export default function SharedProcurementBoard() {
           const price = sharedBoardPrice(item, fo);
           const pieceCatalog = catalog?.[item.product_id];
           const hasModel = !!pieceCatalog?.glbs?.some((model) => model.glb_url?.trim());
-          const canOpenDetails = !data.view_only && (!!pieceCatalog?.variants?.length || hasModel);
+          const canOpenDetails = !data.view_only && !!pieceCatalog;
           const detailsLabel = hasModel ? "View in 3D" : "Details & Finishes";
           const openDetails = () => setDrawerFor(item.id);
           return (

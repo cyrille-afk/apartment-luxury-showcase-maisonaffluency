@@ -10,7 +10,7 @@ vi.mock("@/lib/router-compat", () => ({ useParams: () => mocks.params, useNaviga
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "client" } }) }));
 vi.mock("react-helmet-async", () => ({ Helmet: () => null }));
 vi.mock("@/hooks/use-toast", () => ({ toast: vi.fn() }));
-vi.mock("@/components/trade/procurement/FinishesDrawer", () => ({ default: () => null, resolveFinishFrom: vi.fn() }));
+vi.mock("@/components/trade/procurement/FinishesDrawer", () => ({ default: ({ open, productName }: { open: boolean; productName: string }) => open ? <div role="dialog" aria-label={productName} /> : null, resolveFinishFrom: vi.fn() }));
 vi.mock("@/components/trade/procurement/ProcurementBoardPanel", () => ({ FinishChips: () => null }));
 vi.mock("@/components/trade/visualiser/SharedVisualiserScene", () => ({ default: () => null }));
 vi.mock("@/components/trade/visualiser/WorkspacePresentation", () => ({ default: () => null }));
@@ -61,6 +61,14 @@ describe("saved client board feedback", () => {
     render(<SharedProcurementBoard />);
     await verifyVisit();
     await screen.findByRole("button", { name: "View in 3D for Madison Avenue Side Table" });
+  });
+  it("opens inspection for a fixed-finish piece without alternative finishes or a model", async () => {
+    mocks.variants = [];
+    render(<SharedProcurementBoard />);
+    await verifyVisit();
+    fireEvent.click(await screen.findByRole("button", { name: "Details & Finishes for Madison Avenue Side Table" }));
+    await screen.findByRole("dialog", { name: "Madison Avenue Side Table" });
+    expect(screen.queryByRole("button", { name: "View in 3D for Madison Avenue Side Table" })).toBeNull();
   });
   it("does not treat an empty model address as an attached model", async () => {
     mocks.glbs = [{ glb_url: " " }];

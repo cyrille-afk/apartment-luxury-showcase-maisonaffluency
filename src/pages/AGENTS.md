@@ -1,5 +1,5 @@
 # Page rules
-- SharedProcurementBoard derives its inspection label/icon from nonempty token-projected model URLs, not finish variants; model-only pieces remain inspectable — finish availability must never imply 3D availability.
+- SharedProcurementBoard offers inspection for every token-projected catalogue piece, including fixed-finish pieces; its label/icon derives only from nonempty model URLs — missing alternative finishes must not hide inspection or imply 3D availability.
 - AI Render Studio drafts use aiRenderDraft to persist durable image links only; compact legacy drafts before storage reclamation and protect the source draft from eviction — generated base64 must never erase uploaded source work.
 - Proposal/Scene editors use fullscreen portalled Dialogs; empty rooms persist bound to their render with preparation/retry — shell transforms and refresh must not hide editing.
 - Specification Tools completion is explicit, project-scoped and stored per stage under project view/edit RLS; tool visits never imply completion, and independent stage writes preserve collaborators' other progress. The project overview partitions the same saved progress into completed/remaining stages, never inferring completion from project status.
