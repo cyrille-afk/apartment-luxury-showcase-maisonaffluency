@@ -187,16 +187,16 @@ function SingaporeGallerySection({ onExploreCurators }: { onExploreCurators: () 
   const { language, t } = usePublicLanguage();
 
   return (
-    <motion.div key="tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="singapore-exhibition px-6 py-14 lg:py-20">
-      <article className="singapore-exhibition-card mx-auto max-w-[760px] border px-8 py-12 md:px-16 md:py-16">
+    <motion.div key="tour" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="singapore-exhibition px-6 py-8 lg:py-10">
+      <article className="singapore-exhibition-card mx-auto w-full max-w-[920px] border px-8 py-9 md:px-14 md:py-11">
       <div className="text-center">
         <h2 className="singapore-exhibition-title font-body text-sm font-normal uppercase tracking-[0.25em] md:text-base">{t("Maison Affluency · Singapore")}</h2>
         <p className="singapore-exhibition-subtitle mt-2.5 font-serif text-sm italic">{t("A private walkthrough of collectible design, bespoke interiors and artisan craftsmanship")}</p>
       </div>
-      <div aria-hidden="true" className="singapore-exhibition-rule mx-auto my-8 h-px w-12" />
+      <div aria-hidden="true" className="singapore-exhibition-rule mx-auto my-5 h-px w-12" />
       <div
         aria-label={language === "zh-CN" ? "关于 Maison Affluency 新加坡私邸画廊" : language === "fr" ? "À propos de la résidence Maison Affluency" : language === "id" ? "Tentang residensi Maison Affluency" : "About the Maison Affluency residence"}
-        className="singapore-exhibition-narrative mx-auto max-w-[560px] space-y-5 text-left font-body text-[14.5px] font-normal leading-[1.85]"
+        className="singapore-exhibition-narrative mx-auto max-w-[680px] space-y-4 text-left font-body text-[14.5px] font-normal leading-[1.75]"
       >
         {language === "id" ? (
           <>
@@ -260,7 +260,7 @@ function SingaporeGallerySection({ onExploreCurators }: { onExploreCurators: () 
           </>
         )}
       </div>
-      <div className="singapore-exhibition-closing mt-10 border-t pt-6 text-center">
+      <div className="singapore-exhibition-closing mt-7 border-t pt-5 text-center">
         <button type="button" onClick={onExploreCurators} className="singapore-exhibition-title font-body text-[11px] uppercase tracking-[0.2em] transition-opacity hover:opacity-60 focus-visible:outline-offset-4">
           {language === "zh-CN" ? "探索策展人" : language === "fr" ? "Découvrir les curateurs" : language === "id" ? "Jelajahi para kurator" : "Explore the Curators"} <span aria-hidden="true">→</span>
         </button>
