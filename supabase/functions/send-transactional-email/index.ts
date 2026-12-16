@@ -8,6 +8,7 @@ import { prepareTradeActivation, revokePreviousTradeSetup } from '../_shared/tra
 import { welcomeDesignerData } from '../_shared/welcomeDesignerCount.ts'
 import { displayNameForContact } from '../_shared/quoteContactDisplay.ts'
 import { canSendStudioInvite } from './studioInvite.ts'
+import { makerPresentationGaps, makerPresentationRefusal } from './makerPresentation.ts'
 import { validInquiryReply, inquiryReplyRecipient } from '../_shared/inquiryReply.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
@@ -217,6 +218,46 @@ Deno.serve(async (req) => {
         makerName: String(maker.display_name || maker.name || 'your atelier').trim(),
         // Short readable address; it is not a credential (access needs the emailed code).
         link: `https://www.maisonaffluency.com/shared/maker/${encodeURIComponent(String(maker.slug))}`,
+      }
+    } else if (templateName === 'maker-gallery-presentation') {
+      // Administrators only. Names, counts and all three addresses are rebuilt from
+      // stored records, and the recipient must already hold live access to each page.
+      if (!privileged || !callerId) return deny(403, 'Forbidden')
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      const { designerId, boardId, exampleBoardId } = templateData
+      if (![designerId, boardId, exampleBoardId].every((v) => typeof v === 'string' && uuid.test(v)) || boardId === exampleBoardId) return deny(400, 'Invalid presentation')
+      const email = String(recipientEmail ?? '').trim().toLowerCase()
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return deny(400, 'Invalid recipient')
+      const now = new Date().toISOString()
+      const [maker, makerInvites, boardInvites, items] = await Promise.all([
+        svc.from('designers').select('name, display_name, slug').eq('id', designerId).maybeSingle(),
+        svc.from('maker_preview_invites').select('id').eq('designer_id', designerId).ilike('email', email).eq('status', 'active').gt('expires_at', now).limit(1),
+        svc.from('board_invites').select('board_id').in('board_id', [boardId, exampleBoardId]).ilike('email', email).neq('status', 'revoked').gt('expires_at', now),
+        svc.from('client_board_items').select('board_id, product:trade_products(brand_name)').in('board_id', [boardId, exampleBoardId]),
+      ])
+      if (maker.error || makerInvites.error || boardInvites.error || items.error) return deny(500, 'Could not read the presentation')
+      if (!maker.data?.slug) return deny(404, 'Maker not found')
+      const invited = new Set((boardInvites.data ?? []).map((row) => row.board_id))
+      const refusal = makerPresentationRefusal(makerPresentationGaps({
+        makerPreview: (makerInvites.data?.length ?? 0) > 0, presentation: invited.has(boardId), example: invited.has(exampleBoardId),
+      }))
+      if (refusal) return deny(409, refusal)
+      const [boardSlug, exampleSlug] = await Promise.all([
+        svc.rpc('_board_slug', { _board_id: boardId }), svc.rpc('_board_slug', { _board_id: exampleBoardId }),
+      ])
+      if (!boardSlug.data || !exampleSlug.data) return deny(404, 'Presentation not found')
+      const rows = (items.data ?? []) as any[]
+      const exampleRows = rows.filter((row) => row.board_id === exampleBoardId)
+      const exampleName = String(exampleRows.find((row) => row.product?.brand_name)?.product?.brand_name ?? '').trim()
+      if (!exampleName) return deny(409, 'The 3D example presentation has no pieces.')
+      recipientEmail = email
+      templateData = {
+        makerName: String(maker.data.display_name || maker.data.name || 'your atelier').trim(),
+        makerLink: `https://www.maisonaffluency.com/shared/maker/${encodeURIComponent(String(maker.data.slug))}`,
+        boardLink: `https://www.maisonaffluency.com/shared/board/${boardSlug.data}`,
+        pieceCount: rows.filter((row) => row.board_id === boardId).length,
+        exampleName, exampleLink: `https://www.maisonaffluency.com/shared/board/${exampleSlug.data}`,
+        examplePieceCount: exampleRows.length,
       }
     } else if (!privileged) {
       if (templateName === 'welcome-registration') {

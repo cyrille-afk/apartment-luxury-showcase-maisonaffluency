@@ -1359,3 +1359,9 @@
 
 ## Kerstens single-stone finish selectors
 - [x] Mono STS and Mono CLS now retain their five material samples inside one Select Your Stone Finish selector; the redundant Select Your Base family list is gone. Real-name normalization maps Muschel Type S Sandblasted — Open Pore and Grand Antique Honed back to Muschel Type 'S' and Grand Antique Marble for variant selection. 115 finish/variant regressions and typecheck pass. Real public desktop checks confirm both pages, all five finishes and both formerly unmatched selections; 390px has one selector, no Base list, overflow or page errors. The shared Trade rule is covered by tests, but its private pages redirected the available account to studio setup and were not browser-verified.
+
+## Achille Salvagni team email (three sections)
+- [x] Section 3 link: project "Kerstens · Gallery presentation" with shared folder "Kerstens · 3D pieces" (Mono CLS Console, Mono STS, Rift CTS, Rift CTW Coffee Table, Yoma CLW Console, the five Kerstens pieces with 3D models) created in the owner's studio; cyrille@maisonaffluency.com invited as the only recipient for now.
+- [ ] Verify the Kerstens presentation opens with View in 3D and finish choices, then hand over the three-section email text with the three links.
+- [ ] Invite the real Achille Salvagni addresses to all three links. Waits on the owner supplying them.
+- [ ] Owner chose sending from the site: build the three-section email, send a test to cyrille@maisonaffluency.com only, and hold any Achille Salvagni send until the owner approves the test and supplies addresses.

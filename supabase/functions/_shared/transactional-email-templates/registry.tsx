@@ -35,6 +35,7 @@ import { template as orderReceived } from './order-received.tsx'
 import { template as tradeProgramInvitation } from './trade-program-invitation.tsx'
 import { template as boardCollaboratorInvite } from './board-collaborator-invite.tsx'
 import { template as makerPreviewInvite } from './maker-preview-invite.tsx'
+import { template as makerGalleryPresentation } from './maker-gallery-presentation.tsx'
 import { template as makerPreviewAccessCode } from './maker-preview-access-code.tsx'
 import { template as studioTeammateInvite } from './studio-teammate-invite.tsx'
 import { template as boardAccessCode } from './board-access-code.tsx'
@@ -86,6 +87,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'trade-program-invitation': tradeProgramInvitation,
   'board-collaborator-invite': boardCollaboratorInvite,
   'maker-preview-invite': makerPreviewInvite,
+  'maker-gallery-presentation': makerGalleryPresentation,
   'maker-preview-access-code': makerPreviewAccessCode,
   'studio-teammate-invite': studioTeammateInvite,
   'board-access-code': boardAccessCode,
