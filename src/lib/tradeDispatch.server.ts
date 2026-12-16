@@ -178,12 +178,14 @@ export async function sendDispatch(args: {
 
 export type DispatchQueueItem = {
   id: string;
+  pickId: string | null;
   scheduledFor: string;
   subject: string;
   productTitle: string;
   designerName: string;
   includeNewsletter: boolean;
   status: string;
+  content: TradeDispatchContent;
 };
 
 export type DispatchScheduleStatus = {
@@ -219,6 +221,7 @@ export function nextDispatchTuesday(today: string, latestQueued?: string): strin
 
 function queueItem(row: {
   id: string;
+  pick_id: string | null;
   scheduled_for: string;
   content: unknown;
   include_newsletter: boolean;
@@ -227,19 +230,21 @@ function queueItem(row: {
   const content = normalizeDispatch(row.content).content;
   return {
     id: row.id,
+    pickId: row.pick_id,
     scheduledFor: row.scheduled_for,
     subject: content.subject,
     productTitle: content.productTitle,
     designerName: content.designerName,
     includeNewsletter: row.include_newsletter,
     status: row.status,
+    content,
   };
 }
 
 export async function readDispatchSchedule(): Promise<DispatchResult<{ schedule: DispatchScheduleStatus | null }>> {
   const [{ data, error }, queued] = await Promise.all([
     supabaseAdmin.from("trade_dispatch_schedules").select("enabled, include_newsletter, updated_at").eq("id", "weekly").maybeSingle(),
-    supabaseAdmin.from("trade_dispatch_queue").select("id, scheduled_for, content, include_newsletter, status")
+    supabaseAdmin.from("trade_dispatch_queue").select("id, pick_id, scheduled_for, content, include_newsletter, status")
       .in("status", ["queued", "sending"]).order("scheduled_for").order("created_at"),
   ]);
   if (error || queued.error) return { ok: false, error: "Could not load the dispatch queue." };
@@ -313,6 +318,23 @@ export async function rescheduleDispatchQueueItem(id: string, scheduledFor: stri
   if (error) return { ok: false, error: "Could not change that dispatch date." };
   if (!data?.length) return { ok: false, error: "That dispatch is no longer available to reschedule." };
   return { ok: true, scheduledFor };
+}
+
+export async function refreshDispatchQueueItem(args: {
+  id: string;
+  pickId: string;
+  content: unknown;
+}): Promise<DispatchResult<{ scheduledFor: string }>> {
+  const prepared = prepare(args.content);
+  if (!prepared.ok) return prepared;
+  const { data, error } = await supabaseAdmin.from("trade_dispatch_queue")
+    .update({ content: { ...prepared.content } })
+    .eq("id", args.id).eq("pick_id", args.pickId).eq("status", "queued")
+    .select("scheduled_for");
+  if (error) return { ok: false, error: "Could not refresh that queued dispatch." };
+  const row = data?.[0];
+  if (!row) return { ok: false, error: "That dispatch is no longer available to refresh." };
+  return { ok: true, scheduledFor: row.scheduled_for };
 }
 
 export async function removeDispatchQueueItem(id: string): Promise<DispatchResult<{ removed: boolean }>> {

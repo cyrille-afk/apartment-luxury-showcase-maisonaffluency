@@ -6,7 +6,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { from: mocks.from, rpc: mocks.rpc },
 }));
 
-import { nextDispatchTuesday, rescheduleDispatchQueueItem, sendSavedWeeklyDispatch } from "@/lib/tradeDispatch.server";
+import { nextDispatchTuesday, refreshDispatchQueueItem, rescheduleDispatchQueueItem, sendSavedWeeklyDispatch } from "@/lib/tradeDispatch.server";
 import { tuesdayMorning } from "@/lib/workflows";
 
 const queueId = "11111111-1111-4111-8111-111111111111";
@@ -104,6 +104,28 @@ describe("queued Weekly Trade Dispatch", () => {
     await expect(rescheduleDispatchQueueItem(queueId, "2099-01-06")).resolves.toEqual({
       ok: false, error: "Another piece is already scheduled for that Tuesday.",
     });
+  });
+
+  it("refreshes only the same queued piece's content, preserving its Tuesday and audience", async () => {
+    const select = vi.fn(async () => ({ data: [{ scheduled_for: "2026-12-22" }], error: null }));
+    const eqStatus = vi.fn(() => ({ select }));
+    const eqPick = vi.fn(() => ({ eq: eqStatus }));
+    const eqId = vi.fn(() => ({ eq: eqPick }));
+    const update = vi.fn((_value: Record<string, unknown>) => ({ eq: eqId }));
+    mocks.from.mockReturnValue({ update });
+    const refreshed = { ...content, heroCaption: "Cosmedin in Bronze · Achille Salvagni Atelier", swatchName1: "Bronze" };
+
+    await expect(refreshDispatchQueueItem({ id: queueId, pickId: createdBy, content: refreshed })).resolves.toEqual({
+      ok: true, scheduledFor: "2026-12-22",
+    });
+    expect(update).toHaveBeenCalledWith({ content: expect.objectContaining({
+      heroCaption: "Cosmedin in Bronze · Achille Salvagni Atelier", swatchName1: "Bronze",
+    }) });
+    expect(update.mock.calls[0]?.[0]).not.toHaveProperty("scheduled_for");
+    expect(update.mock.calls[0]?.[0]).not.toHaveProperty("include_newsletter");
+    expect(eqId).toHaveBeenCalledWith("id", queueId);
+    expect(eqPick).toHaveBeenCalledWith("pick_id", createdBy);
+    expect(eqStatus).toHaveBeenCalledWith("status", "queued");
   });
 
   it("sends nothing when the queue is empty or disabled", async () => {

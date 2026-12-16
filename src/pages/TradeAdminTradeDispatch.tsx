@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarClock, Check, ChevronsUpDown, Loader2, Monitor, Send, Smartphone, Trash2 } from "lucide-react";
+import { CalendarClock, Check, ChevronsUpDown, Loader2, Monitor, RefreshCw, Send, Smartphone, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ import {
   emptyDispatch, normalizeDispatch, plainText, renderTradeDispatch, type TradeDispatchContent,
 } from "@/lib/tradeDispatchEmail";
 import { dispatchProductFields } from "@/lib/tradeDispatchProduct";
-import { getTradeDispatchSchedule, getTradeDispatchSummary, removeTradeDispatchQueueItem, rescheduleTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
+import { getTradeDispatchSchedule, getTradeDispatchSummary, refreshTradeDispatchQueueItem, removeTradeDispatchQueueItem, rescheduleTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
 import { groupDispatchCatalogue, type DispatchCatalogueRow } from "@/lib/tradeDispatchCatalogue";
 
 const DRAFT_KEY = "ma-trade-dispatch-draft-v1";
@@ -30,6 +30,10 @@ const PREVIEW_LINKS = dispatchLinks("0".repeat(64));
 
 type PickOption = { id: string; title: string; designer: string; designerId: string | null };
 type Draft = { content: TradeDispatchContent; pick: PickOption | null; includeNewsletter: boolean };
+type QueueItem = {
+  id: string; pickId: string | null; scheduledFor: string; productTitle: string; designerName: string;
+  status: string; content: TradeDispatchContent;
+};
 type Notice = { tone: "ok" | "error"; text: string } | null;
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
@@ -53,6 +57,7 @@ export default function TradeAdminTradeDispatch() {
   const saveScheduleFn = useServerFn(saveTradeDispatchSchedule);
   const removeQueueFn = useServerFn(removeTradeDispatchQueueItem);
   const rescheduleQueueFn = useServerFn(rescheduleTradeDispatchQueueItem);
+  const refreshQueueFn = useServerFn(refreshTradeDispatchQueueItem);
 
   const [content, setContent] = useState<TradeDispatchContent>(emptyDispatch);
   const [pick, setPick] = useState<PickOption | null>(null);
@@ -152,37 +157,33 @@ export default function TradeAdminTradeDispatch() {
     return [...groups.entries()];
   }, [filteredDesigners]);
 
-  const choose = async (option: PickOption) => {
-    setPickerOpen(false);
-    setFilling(true);
-    setNotice(null);
-    try {
-      const { data: p, error } = await supabase
-        .from("designer_curator_picks")
-        .select("id, title, slug, designer_id, image_url, gallery_images, dimensions, materials, lead_time, edition, edition_number, edition_signing, description, size_variants")
-        .eq("id", option.id)
-        .single();
-      if (error || !p) throw new Error("load");
-      const maker = p.designer_id
-        ? (await supabase.from("designers").select("name, slug, image_url, biography").eq("id", p.designer_id).maybeSingle()).data
-        : null;
-      // The same Curator Notes and finish samples the product page shows for this piece.
-      const [notes, finishes] = await Promise.all([
-        supabase.from("product_design_notes").select("form, texture").eq("pick_id", p.id).maybeSingle(),
-        supabase.from("product_fabrics").select("sort_order, image_indices, fabric:fabrics(name, image_url, category, is_active)")
-          .eq("pick_id", p.id).order("sort_order"),
-      ]);
-      if (notes.error || finishes.error) throw new Error("load");
-      const title = p.title.trim();
-      const designer = maker?.name ?? option.designer;
-      const swatches = (finishes.data ?? []).flatMap((row) =>
-        row.fabric && row.fabric.is_active !== false
-          ? [{ name: row.fabric.name, image_url: row.fabric.image_url, category: row.fabric.category, image_indices: row.image_indices }]
-          : []);
-      setPick({ id: p.id, title, designer, designerId: p.designer_id });
-      attemptKey.current = crypto.randomUUID();
-      setContent((current) => ({
-        ...current,
+  const loadProduct = async (option: PickOption, base: TradeDispatchContent) => {
+    const { data: p, error } = await supabase
+      .from("designer_curator_picks")
+      .select("id, title, slug, designer_id, image_url, gallery_images, dimensions, materials, lead_time, edition, edition_number, edition_signing, description, size_variants")
+      .eq("id", option.id)
+      .single();
+    if (error || !p) throw new Error("load");
+    const maker = p.designer_id
+      ? (await supabase.from("designers").select("name, slug, image_url, biography").eq("id", p.designer_id).maybeSingle()).data
+      : null;
+    // The same Curator Notes and finish samples the product page shows for this piece.
+    const [notes, finishes] = await Promise.all([
+      supabase.from("product_design_notes").select("form, texture").eq("pick_id", p.id).maybeSingle(),
+      supabase.from("product_fabrics").select("sort_order, image_indices, fabric:fabrics(name, image_url, category, is_active)")
+        .eq("pick_id", p.id).order("sort_order"),
+    ]);
+    if (notes.error || finishes.error) throw new Error("load");
+    const title = p.title.trim();
+    const designer = maker?.name ?? option.designer;
+    const swatches = (finishes.data ?? []).flatMap((row) =>
+      row.fabric && row.fabric.is_active !== false
+        ? [{ name: row.fabric.name, image_url: row.fabric.image_url, category: row.fabric.category, image_indices: row.image_indices }]
+        : []);
+    return {
+      pick: { id: p.id, title, designer, designerId: p.designer_id },
+      content: {
+        ...base,
         subject: `${title} by ${designer} · Trade Dispatch`.slice(0, dispatchLimit("subject")),
         productTitle: title,
         designerName: designer,
@@ -191,7 +192,19 @@ export default function TradeAdminTradeDispatch() {
         designerUrl: maker?.slug ? dispatchDesignerUrl(maker.slug) : "",
         designerPortrait: maker?.image_url ?? "",
         designerBio: plainText(maker?.biography, 280),
-      }));
+      },
+    };
+  };
+
+  const choose = async (option: PickOption) => {
+    setPickerOpen(false);
+    setFilling(true);
+    setNotice(null);
+    try {
+      const loaded = await loadProduct(option, content);
+      setPick(loaded.pick);
+      attemptKey.current = crypto.randomUUID();
+      setContent(loaded.content);
     } catch {
       setNotice({ tone: "error", text: "That piece could not be loaded. Please choose it again." });
     } finally {
@@ -274,7 +287,31 @@ export default function TradeAdminTradeDispatch() {
     },
   });
 
-  const busy = test.isPending || send.isPending || saveSchedule.isPending || removeQueue.isPending || rescheduleQueue.isPending;
+  const refreshQueue = useMutation({
+    mutationFn: async (item: QueueItem) => {
+      if (!item.pickId) throw new Error("This hand-written issue has no product page to refresh.");
+      const loaded = await loadProduct({
+        id: item.pickId, title: item.productTitle, designer: item.designerName, designerId: null,
+      }, item.content);
+      const result = await refreshQueueFn({
+        data: { id: item.id, pickId: item.pickId, content: { ...loaded.content } },
+      });
+      return { result, item };
+    },
+    onMutate: () => setNotice(null),
+    onSuccess: ({ result, item }) => {
+      void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+      setNotice(result.ok
+        ? { tone: "ok", text: `${item.productTitle} refreshed from its product page for ${new Date(`${result.scheduledFor}T12:00:00`).toLocaleDateString("en-SG", { day: "numeric", month: "long", year: "numeric" })}. No email was sent.` }
+        : { tone: "error", text: result.error });
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+      setNotice({ tone: "error", text: "The product details could not be refreshed. The queued email was left unchanged." });
+    },
+  });
+
+  const busy = test.isPending || send.isPending || saveSchedule.isPending || removeQueue.isPending || rescheduleQueue.isPending || refreshQueue.isPending;
   const set = (field: keyof TradeDispatchContent) => (event: { target: { value: string } }) =>
     setContent((current) => ({ ...current, [field]: event.target.value }));
 
@@ -453,7 +490,7 @@ export default function TradeAdminTradeDispatch() {
                 {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : !schedule.data?.enabled ? "Not enabled" : `${schedule.data.queue.length} queued`}
               </Badge>
             </div>
-            <p className="font-body text-xs text-muted-foreground">Each Tuesday between 09:00 and 09:59 Singapore time sends the next queued piece once. Add as many weeks as you like, change any upcoming Tuesday below, or remove a piece; an empty queue sends nothing.</p>
+            <p className="font-body text-xs text-muted-foreground">Each Tuesday between 09:00 and 09:59 Singapore time sends the next queued piece once. Add weeks, change a Tuesday, refresh a piece from its current product page, or remove it; an empty queue sends nothing.</p>
             {schedule.data?.queue.length ? (
               <ol className="divide-y divide-border border-y border-border" aria-label="Queued dispatches">
                 {schedule.data.queue.map((item) => (
@@ -479,9 +516,26 @@ export default function TradeAdminTradeDispatch() {
                       <p className="mt-0.5 font-body text-sm text-foreground">{item.productTitle}</p>
                       <p className="font-body text-xs text-muted-foreground">{item.designerName}{item.status === "sending" ? " · Send in progress" : ""}</p>
                     </div>
-                    <Button variant="ghost" size="icon" aria-label={`Remove ${item.productTitle} from queue`} disabled={busy || item.status !== "queued"} onClick={() => removeQueue.mutate(item.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {item.pickId ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2 font-body text-xs"
+                          aria-label={`Refresh ${item.productTitle} from product page`}
+                          disabled={busy || item.status !== "queued"}
+                          onClick={() => refreshQueue.mutate(item)}
+                        >
+                          {refreshQueue.isPending && refreshQueue.variables?.id === item.id
+                            ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                            : <RefreshCw className="mr-1 h-3.5 w-3.5" />}
+                          Refresh
+                        </Button>
+                      ) : null}
+                      <Button variant="ghost" size="icon" aria-label={`Remove ${item.productTitle} from queue`} disabled={busy || item.status !== "queued"} onClick={() => removeQueue.mutate(item.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ol>
