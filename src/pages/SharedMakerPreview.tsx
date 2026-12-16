@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { usePrivateLinkVisit } from "@/hooks/usePrivateLinkVisit";
 import { useNavigate, useParams } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { addMakerPreviewComment, legacyMakerPreviewSlug, readMakerPreview, requestMakerPreviewCode, verifyMakerPreviewCode } from "@/lib/makerPreviewAccess.functions";
@@ -53,8 +54,8 @@ function Thread({ comments, onSend, label }: { comments: MakerPreviewComment[]; 
   );
 }
 
-/** Email + emailed 6-digit code; the verified session is kept in an HttpOnly cookie by the server. */
-function AccessGate({ slug, onVerified }: { slug: string; onVerified: () => void }) {
+/** Email + emailed code; only this mounted visit retains the returned verification proof. */
+function AccessGate({ slug, onVerified }: { slug: string; onVerified: (token: string) => void }) {
   const requestCode = useServerFn(requestMakerPreviewCode);
   const verifyCode = useServerFn(verifyMakerPreviewCode);
   const [email, setEmail] = useState("");
@@ -75,7 +76,7 @@ function AccessGate({ slug, onVerified }: { slug: string; onVerified: () => void
       if (step === "email") { await requestCode({ data: { slug, email: address } }); setStep("code"); }
       else {
         const result = await verifyCode({ data: { slug, email: address, code } });
-        if (result.ok) { onVerified(); return; }
+        if (result.ok && result.token) { onVerified(result.token); return; }
         setError("That code is incorrect or has expired. Check it, or request a new one.");
       }
     } catch { setError(step === "email" ? "We could not send a code. Please try again in a moment." : "We could not check the code. Please try again."); }
@@ -112,7 +113,7 @@ export default function SharedMakerPreview() {
   const readPreview = useServerFn(readMakerPreview);
   const addComment = useServerFn(addMakerPreviewComment);
   const legacySlug = useServerFn(legacyMakerPreviewSlug);
-  const [reload, setReload] = useState(0);
+  const [token, setToken] = usePrivateLinkVisit(slug);
   // undefined = loading, null = needs the email code, false = old link that no longer resolves.
   const [data, setData] = useState<Preview | null | false | undefined>(undefined);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -126,26 +127,28 @@ export default function SharedMakerPreview() {
         if (!active) return;
         if (found) navigate(`/shared/maker/${found}`, { replace: true }); else setData(false);
       }).catch(() => { if (active) setData(false); });
+    } else if (!token) {
+      setData(null);
     } else {
-      void readPreview({ data: { slug } }).then(result => { if (active) setData((result as Preview | null) ?? null); })
+      void readPreview({ data: { slug, token } }).then(result => { if (active) setData((result as Preview | null) ?? null); })
         .catch(() => { if (active) setData(null); });
     }
     return () => { active = false; };
-  }, [slug, reload, legacySlug, readPreview, navigate]);
+  }, [slug, token, legacySlug, readPreview, navigate]);
 
   const send = useCallback(async (pieceId: string | null, body: string) => {
     try {
-      const saved = await addComment({ data: { slug, pieceId, body } });
+      const saved = await addComment({ data: { slug, token, pieceId, body } });
       if (!saved) return false;
       setData(current => current ? { ...current, comments: [...current.comments, saved as MakerPreviewComment] } : current);
       return true;
     } catch { return false; }
-  }, [slug, addComment]);
+  }, [slug, token, addComment]);
 
   const piece = useMemo(() => (data ? data.pieces.find(item => item.id === openId) : null) ?? null, [data, openId]);
 
   if (data === undefined) return <main className="grid min-h-screen place-items-center bg-background"><p className={eyebrow}>Loading private preview…</p></main>;
-  if (data === null) return <AccessGate slug={slug} onVerified={() => setReload(value => value + 1)} />;
+  if ((!token && !isLegacyMakerPreviewToken(slug)) || data === null) return <AccessGate key={slug} slug={slug} onVerified={setToken} />;
   if (!data || !data.designer) return (
     <main className="grid min-h-screen place-items-center bg-background px-6 text-center">
       <div className="max-w-md space-y-3">

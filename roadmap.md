@@ -1,4 +1,5 @@
 # Roadmap
+- [x] All three private links require fresh verification on reopening: live database code verification, old cookies, new tabs, history returns and reloads checked in one browser. Twenty focused access/feedback tests and build checks pass; temporary invitations removed.
 - [x] Verified updated Salvagni presentation records, added Gregoire/Elizabeth access to all three private links, checked each rendered greeting, and confirmed all three personalized emails marked sent. Sender boot/live checks, focused tests and build checks pass.
 - [x] Room photo arrows grouped outside the left edge with alternatives on the right; verified both navigation directions at 1024, 1280, 1399 and 1920px and unchanged phone swiping/vertical scrolling. Build OK.
 - [x] Room alternatives remain outside photos at 1024, 1280 and 1920px; phone touch gestures traverse all four views both ways for Living Room, Dining Room, Bedroom and Office without changing rooms or intercepting vertical scrolling. Six regressions pass; build OK.

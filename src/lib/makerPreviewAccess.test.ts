@@ -11,6 +11,8 @@ beforeEach(() => { vi.clearAllMocks(); mocks.getCookie.mockReturnValue(undefined
 
 describe("private maker preview access", () => {
   it("opens nothing from the readable link alone", async () => {
+    // A prior visit's valid cookie must not grant a freshly opened page access.
+    mocks.getCookie.mockReturnValue("a".repeat(48));
     expect(await call(readMakerPreview, { slug })).toBeNull();
     expect(await call(addMakerPreviewComment, { slug, pieceId: null, body: "Note" })).toBeNull();
     expect(mocks.rpc).not.toHaveBeenCalled();
@@ -26,16 +28,28 @@ describe("private maker preview access", () => {
     expect(await call(requestMakerPreviewCode, { slug, email: "stranger@example.com" })).toEqual({ ok: true });
     expect(mocks.invoke).not.toHaveBeenCalled();
   });
-  it("grants a session only after a correct code, kept in an HttpOnly cookie", async () => {
+  it("grants the current page a proof only after a correct code, paired with an HttpOnly cookie", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: null });
     expect(await call(verifyMakerPreviewCode, { slug, email: "staff@example.com", code: "000000" })).toEqual({ ok: false });
     expect(mocks.setCookie).not.toHaveBeenCalled();
-    mocks.rpc.mockResolvedValue({ data: "secret-session", error: null });
-    expect(await call(verifyMakerPreviewCode, { slug, email: "staff@example.com", code: "482913" })).toEqual({ ok: true });
-    expect(mocks.setCookie).toHaveBeenCalledWith(`ma_maker_${slug}`, "secret-session", expect.objectContaining({ httpOnly: true, secure: true }));
-    // Every visit asks for a new code: the cookie must not outlive the browser session.
+    const token = "a".repeat(48);
+    mocks.rpc.mockResolvedValue({ data: token, error: null });
+    expect(await call(verifyMakerPreviewCode, { slug, email: "staff@example.com", code: "482913" })).toEqual({ ok: true, token });
+    expect(mocks.setCookie).toHaveBeenCalledWith(`ma_maker_${slug}`, token, expect.objectContaining({ httpOnly: true, secure: true }));
     expect(mocks.setCookie.mock.calls[0]![2]).not.toHaveProperty("maxAge");
     expect(mocks.setCookie.mock.calls[0]![2]).not.toHaveProperty("expires");
+  });
+  it("reads and comments only with the current page proof matching its scoped cookie", async () => {
+    const token = "a".repeat(48);
+    mocks.getCookie.mockReturnValue(token);
+    expect(await call(readMakerPreview, { slug, token: "b".repeat(48) })).toBeNull();
+    expect(await call(addMakerPreviewComment, { slug, token: "b".repeat(48), pieceId: null, body: "Note" })).toBeNull();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValue({ data: { viewer_email: "staff@example.com" }, error: null });
+    expect(await call(readMakerPreview, { slug, token })).toEqual({ viewer_email: "staff@example.com" });
+    expect(mocks.rpc).toHaveBeenCalledWith("maker_preview_view", { _token: token });
+    mocks.rpc.mockResolvedValue({ data: { id: "saved-comment" }, error: null });
+    expect(await call(addMakerPreviewComment, { slug, token, pieceId: null, body: "Note" })).toEqual({ id: "saved-comment" });
   });
   it("recognises earlier long links so they are sent to the readable address", () => {
     expect(isLegacyMakerPreviewToken("16133c66baffe237e3b5769145ce2a81bfd3bfd2ebd6353c")).toBe(true);

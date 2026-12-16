@@ -1,1 +1,2 @@
 - Indonesian materials text: product_materials_content_id (approved, source-hash matched) via useIndonesianMaterials; falls back to English if the source changes.
+- usePrivateLinkVisit holds verification only in mounted React state and clears on pagehide or persisted pageshow, not visibilitychange — reopening relocks private links without interrupting email checks in another tab.

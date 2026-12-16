@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { boardSessionCookie, boardSessionCookieName } from "@/lib/boardGuestSession";
+import { useServerFn } from "@tanstack/react-start";
+import { usePrivateLinkVisit } from "@/hooks/usePrivateLinkVisit";
+import { legacyBoardLinkSlug } from "@/lib/privateBoardAccess.functions";
 import { readArViewerHandoff } from "@/lib/arViewerHandoff";
 import { trimLogoUrl } from "@/lib/cloudinaryLogo";
 import { productAttribution } from "@/lib/productAttribution";
@@ -49,16 +51,22 @@ export default function SharedProcurementBoard() {
   const second = boardSlug;
   const param = second ? `${projectSlug}/${second}` : first;
   const isLegacy = !second && /^[0-9a-f]{48}$/.test(first);
-  const [token, setToken] = useState<string>(() => (isLegacy ? first : ""));
-  const [sessionReady, setSessionReady] = useState(isLegacy);
-  useEffect(() => {
-    if (!isLegacy) setToken(readSession(param) ?? "");
-    setSessionReady(true);
-  }, [isLegacy, param]);
+  const [token, setToken] = usePrivateLinkVisit(param);
+  const resolveLegacySlug = useServerFn(legacyBoardLinkSlug);
   const { user } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState<Shared | null | undefined>(undefined);
   const [loadError, setLoadError] = useState(false);
+  useEffect(() => {
+    if (!isLegacy) return;
+    let active = true;
+    void resolveLegacySlug({ data: { token: first } }).then(slug => {
+      if (!active) return;
+      if (slug) navigate(`/shared/board/${slug}${window.location.search}`, { replace: true });
+      else setData(null);
+    }).catch(() => { if (active) { setLoadError(true); setData(null); } });
+    return () => { active = false; };
+  }, [isLegacy, first, resolveLegacySlug, navigate]);
   const [signupOpen, setSignupOpen] = useState(false);
   const [microPrompt, setMicroPrompt] = useState(false);
   const [commentFor, setCommentFor] = useState<string | null>(null);
@@ -83,7 +91,7 @@ export default function SharedProcurementBoard() {
   useEffect(() => {
     let active = true;
     setPresentation(null); setPresentationLoading(true);
-    if (!token) return;
+    if (!token) { setPresentationLoading(false); return; }
     supabase.rpc("get_shared_workspace", { _token: token }).then(({ data: result }) => {
       if (!active) return;
       if (result) { try { setPresentation(parseWorkspacePresentation(result)); } catch { setLoadError(true); } }
@@ -113,17 +121,9 @@ export default function SharedProcurementBoard() {
     setLoadError(false);
     const { data: d, error } = await supabase.rpc("get_shared_board" as any, { _token: token });
     if (error) { setLoadError(true); setData(null); return; }
-    if (!d && !isLegacy) { clearSession(param); setToken(""); return; }
-    // Legacy token links: remember the session and mask the address as the project slug.
-    if (d && isLegacy) {
-      const sh = d as Shared;
-      const slug = sh.project_name ? `${slugify(sh.project_name)}/${slugify(sh.board_title)}` : `board/${slugify(sh.board_title)}`;
-      // Router navigation (not raw history.replaceState): a raw URL swap made the router
-      // re-match mid-render and crashed React, freezing every control on the client board.
-      writeSession(slug, token); navigate(`/shared/board/${slug}${window.location.search}`, { replace: true });
-    }
+    if (!d) { setToken(""); return; }
     setData((d as Shared) ?? null);
-  }, [token, isLegacy, param, navigate]);
+  }, [token, setToken]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -223,8 +223,8 @@ export default function SharedProcurementBoard() {
   const drawerItem = data?.items.find((i) => i.id === drawerFor) ?? null;
   const contractorLocked = data?.role === "contractor" && !(user && data.claimed);
 
-  if (!sessionReady) return <div className="min-h-screen bg-background" />;
-  if (!token) return <AccessGate slug={param} onVerified={(t) => { writeSession(param, t); setToken(t); }} />;
+  if (!token && !isLegacy) return <AccessGate key={param} slug={param} onVerified={setToken} />;
+  if (isLegacy && data !== null) return <div className="min-h-screen bg-background" />;
   if (presentationLoading) return <div className="min-h-screen bg-background" />;
   if (presentation) return <WorkspacePresentation data={presentation} />;
   if (data === undefined) return <div className="min-h-screen bg-background" />;
@@ -494,21 +494,6 @@ function ContractorAdd({ token, onAdded }: { token: string; onAdded: () => void 
       )}
     </div>
   );
-}
-
-function readSession(slug: string) {
-  const m = document.cookie.match(new RegExp(`(?:^|; )${boardSessionCookieName(slug)}=([0-9a-f]{48})`));
-  return m ? m[1] : "";
-}
-function writeSession(slug: string, token: string) {
-  document.cookie = boardSessionCookie(slug, token, location.protocol === "https:");
-}
-function clearSession(slug: string) {
-  document.cookie = `${boardSessionCookieName(slug)}=; Path=/shared/board; Max-Age=0; SameSite=Strict`;
-}
-
-function slugify(t: string) {
-  return (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
 function AccessGate({ slug, onVerified }: { slug: string; onVerified: (token: string) => void }) {

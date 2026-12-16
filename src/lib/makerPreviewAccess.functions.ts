@@ -6,13 +6,16 @@ import { z } from "zod";
 const slug = z.string().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const email = z.string().trim().toLowerCase().email().max(255);
 const cookieName = (value: string) => `ma_maker_${value}`;
+const token = z.string().regex(/^[0-9a-f]{48}$/).optional();
 
 export const readMakerPreview = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ slug }).parse(input))
+  .inputValidator((input: unknown) => z.object({ slug, token }).parse(input))
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     const session = getCookie(cookieName(data.slug));
-    if (!session) return null;
+    // The cookie alone never opens a new visit. The current page must also hold
+    // the token returned by its own successful code verification, in memory only.
+    if (!data.token || session !== data.token) return null;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: preview, error } = await supabaseAdmin.rpc("maker_preview_view", { _token: session });
     if (error) throw new Error("The preview could not be loaded. Please try again.");
@@ -45,17 +48,17 @@ export const verifyMakerPreviewCode = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: session, error } = await supabaseAdmin.rpc("maker_preview_access_verify", { _slug: data.slug, _email: data.email, _code: data.code });
     if (error || !session) return { ok: false };
-    // No maxAge: the browser forgets the visit when it closes, so the next one asks for a new code.
+    // Pair the HttpOnly cookie with a page-local proof; a reopened page has no proof.
     setCookie(cookieName(data.slug), session, { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "strict", path: "/" });
-    return { ok: true };
+    return { ok: true, token: session };
   });
 
 export const addMakerPreviewComment = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ slug, pieceId: z.string().uuid().nullable(), body: z.string().trim().min(1).max(2000) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ slug, token, pieceId: z.string().uuid().nullable(), body: z.string().trim().min(1).max(2000) }).parse(input))
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     const session = getCookie(cookieName(data.slug));
-    if (!session) return null;
+    if (!data.token || session !== data.token) return null;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: saved, error } = await supabaseAdmin.rpc("add_maker_preview_comment", { _token: session, _pick_id: data.pieceId as string, _body: data.body });
     if (error || !saved) return null;
