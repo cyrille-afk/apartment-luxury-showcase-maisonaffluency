@@ -7,6 +7,7 @@ import { addMakerPreviewComment, legacyMakerPreviewSlug, readMakerPreview, reque
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import EditorialBiographyColumns from "@/components/EditorialBiographyColumns";
 import { MAKER_COMMENT_MAX, isLegacyMakerPreviewToken, biographyParagraphs, commentsFor, validMakerComment, type MakerPreviewComment } from "@/lib/makerPreview";
 
 type Variant = { label: string | null; base: string | null; top: string | null };
@@ -165,6 +166,8 @@ export default function SharedMakerPreview() {
 
   const { designer } = data;
   const bio = biographyParagraphs(designer.biography);
+  const bioBlockCount = (designer.biography ?? "").split(/\n\s*\n/).filter(block => block.trim()).length;
+  const canExpandBio = bio.length > 2 || bioBlockCount > bio.length;
   const cover = designer.hero_image_url || designer.image_url;
 
   return (
@@ -178,14 +181,24 @@ export default function SharedMakerPreview() {
         <p className={eyebrow}>Trade Program · Maker page</p>
         <h1 className="mt-2 font-display text-3xl font-normal md:text-4xl">{designer.name}</h1>
         {designer.specialty && <p className="mt-2 font-body text-sm italic text-muted-foreground">{designer.specialty}</p>}
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
-          {cover && <img src={cover} alt={designer.name} className="aspect-[4/3] w-full bg-muted object-cover"
-            onError={event => { const fallback = designer.image_url; if (fallback && event.currentTarget.src !== fallback) event.currentTarget.src = fallback; }} />}
-          <div className="space-y-4">
-            {(fullBio ? bio : bio.slice(0, 2)).map((paragraph, index) => <p key={index} className="font-body text-sm leading-[1.85] text-foreground/80">{paragraph}</p>)}
-            {bio.length > 2 && <button type="button" onClick={() => setFullBio(value => !value)} className="font-body text-[11px] uppercase tracking-[0.2em] underline underline-offset-4">{fullBio ? "Show less" : "Read the full biography"}</button>}
+        {fullBio ? (
+          <EditorialBiographyColumns
+            biography={designer.biography || ""}
+            designerName={designer.name}
+            containerClassName="w-full pt-0"
+            closePortraitLabel="Show less"
+            onClosePortrait={() => setFullBio(false)}
+          />
+        ) : (
+          <div className="mt-8 grid gap-8 md:grid-cols-2">
+            {cover && <img src={cover} alt={designer.name} className="aspect-[4/3] w-full bg-muted object-cover"
+              onError={event => { const fallback = designer.image_url; if (fallback && event.currentTarget.src !== fallback) event.currentTarget.src = fallback; }} />}
+            <div className="space-y-4">
+              {bio.slice(0, 2).map((paragraph, index) => <p key={index} className="font-body text-sm leading-[1.85] text-foreground/80">{paragraph}</p>)}
+              {canExpandBio && <button type="button" onClick={() => setFullBio(true)} className="font-body text-[11px] uppercase tracking-[0.2em] underline underline-offset-4">Read the full biography</button>}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       <section className="border-y border-border bg-muted/40">

@@ -10,9 +10,10 @@
  *      markdown links; they always live on their own line).
  *   2. `[Source: …]` / `[Sources: …]` citation brackets → removed entirely
  *      (with the preceding space, if any).
- *   3. Bare URL lines whose host is NOT a known media host → removed.
+ *   3. Bare URL lines whose host is NOT a known media host → removed, unless
+ *      the URL itself points to a supported image file.
  *   4. Standalone media URL lines (optionally followed by ` | caption | align`)
- *      are preserved verbatim.
+ *      are preserved verbatim, including externally hosted editorial photos.
  *
  * Mirrors the Postgres function `public.sanitize_biography_citations`.
  * Keep both in sync if you change the rules.
@@ -25,10 +26,12 @@ const MARKDOWN_LINK_RE = /\[([^\]]+)\]\(https?:\/\/[^)]+\)/g;
 const SOURCE_BRACKET_RE = /\s*\[Sources?:[^\]]*\]/gi;
 const BARE_URL_LINE_RE = /^[ \t]*(https?:\/\/[^|\n]*[^\s|])(\s*\|[^\n]*)?[ \t]*$/;
 
+const IMAGE_PATH_RE = /\.(?:avif|gif|jpe?g|png|webp)$/i;
+
 const isMediaUrl = (url: string): boolean => {
   try {
-    const host = new URL(url).hostname;
-    return MEDIA_HOST_RE.test(host);
+    const parsed = new URL(url);
+    return MEDIA_HOST_RE.test(parsed.hostname) || IMAGE_PATH_RE.test(parsed.pathname);
   } catch {
     return false;
   }

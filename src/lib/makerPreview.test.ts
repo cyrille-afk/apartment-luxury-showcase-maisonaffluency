@@ -23,6 +23,14 @@ describe("maker preview rules", () => {
   it("shows biographies as plain paragraphs without markup", () => {
     expect(biographyParagraphs("<strong>'Quote'</strong> — A\n\nSecond <em>one</em>.")).toEqual(["'Quote' — A", "Second one."]);
   });
+  it("keeps Achille Salvagni's photo and YouTube addresses out of the plain-text teaser", () => {
+    expect(biographyParagraphs([
+      "The atelier's story.",
+      "https://ifdm.design/wp-content/uploads/2022/10/Achille-Salvagni.jpg | Achille Salvagni",
+      "https://youtu.be/OaRgw7VoeY0?si=2TMVFBCk7obs8G-b | Achille Salvagni Portrait",
+      "Crafted in Rome.",
+    ].join("\n\n"))).toEqual(["The atelier's story.", "Crafted in Rome."]);
+  });
   it("refuses empty and over-long comments", () => {
     expect(validMakerComment("  ")).toBe(false);
     expect(validMakerComment("Change the photo")).toBe(true);

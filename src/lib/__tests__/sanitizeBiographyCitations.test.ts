@@ -31,6 +31,11 @@ describe("sanitizeBiographyCitations", () => {
     expect(sanitizeBiographyCitations(input)).toBe(input);
   });
 
+  it("preserves Achille Salvagni's externally hosted editorial photograph", () => {
+    const input = "A.\nhttps://ifdm.design/wp-content/uploads/2022/10/Achille-Salvagni.jpg | Achille Salvagni\nB.";
+    expect(sanitizeBiographyCitations(input)).toBe(input);
+  });
+
   it("collapses extra blank lines created by removals", () => {
     const input = "Para 1.\n\nhttps://example.com\n\nPara 2.";
     expect(sanitizeBiographyCitations(input)).toBe("Para 1.\n\nPara 2.");

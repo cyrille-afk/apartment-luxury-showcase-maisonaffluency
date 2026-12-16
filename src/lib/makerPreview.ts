@@ -23,10 +23,20 @@ export function makerInviteState(invite: { status: string; expires_at: string },
   return Date.parse(invite.expires_at) <= now ? "expired" : "active";
 }
 
+/** Media belongs to the expanded editorial renderer, never the plain-text teaser. */
+function isBiographyMediaParagraph(paragraph: string): boolean {
+  const url = paragraph.split(/\s*\|\s*/)[0]?.trim() ?? "";
+  return /^https?:\/\/\S+\.(?:avif|gif|jpe?g|png|webp)(?:\?\S*)?$/i.test(url)
+    || /^https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)[\w-]{11}\S*$/i.test(url)
+    || /^https?:\/\/(?:www\.)?vimeo\.com\/\d+\S*$/i.test(url)
+    || /^https?:\/\/res\.cloudinary\.com\/.+\/(?:image|video)\/upload\/\S+$/i.test(url);
+}
+
 /** Stored biographies carry light markup; previews show plain paragraphs only. */
 export function biographyParagraphs(biography: string | null | undefined): string[] {
   return (biography ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").replace(/\*\*|__/g, "")
-    .split(/\n\s*\n/).map(paragraph => paragraph.replace(/\s+/g, " ").trim()).filter(Boolean);
+    .split(/\n\s*\n/).map(paragraph => paragraph.replace(/\s+/g, " ").trim()).filter(Boolean)
+    .filter(paragraph => !isBiographyMediaParagraph(paragraph));
 }
 
 export function validMakerComment(body: string): boolean {
