@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Room alternatives remain outside photos at 1024, 1280 and 1920px; phone touch gestures traverse all four views both ways for Living Room, Dining Room, Bedroom and Office without changing rooms or intercepting vertical scrolling. Six regressions pass; build OK.
 - [x] Shared piece cards use swatch-led Details & Finishes unless a nonempty model URL is attached; seven regressions pass and browser checks with controlled guest data verify both labels and opening finish inspection. Build OK.
 
 ## Header page surfaces

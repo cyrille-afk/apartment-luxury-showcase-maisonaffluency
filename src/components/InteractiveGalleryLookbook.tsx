@@ -1,4 +1,5 @@
 import { isRenamedStaticDuplicate } from "@/lib/tradeStaticDuplicates";
+import { gallerySwipeDirection, roomPhotoIndex } from "./galleryInteraction";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, GalleryHorizontal, Images, X } from "lucide-react";
@@ -346,10 +347,8 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
   const [dockRotation, setDockRotation] = useState(0);
   // X-close re-arms hover so hovering a pin reopens the dock; Escape keeps it suppressed.
   const [dockClosedViaX, setDockClosedViaX] = useState(false);
-  // Dock placement: beside the picture when space allows, flipped left otherwise,
-  // else floating over the picture's right edge — the picture itself never moves.
-  const [dockSide, setDockSide] = useState<"right" | "left" | "overlay">("right");
-  const dockAnchorRef = useRef<HTMLDivElement | null>(null);
+  const photoTouch = useRef<{ id: number; x: number; y: number } | null>(null);
+  const suppressPhotoClick = useRef(false);
   const [lightboxProduct, setLightboxProduct] = useState<PublicLightboxItem | null>(null);
   const [expandedScene, setExpandedScene] = useState<Scene | null>(null);
   const [expandedLoadedScene, setExpandedLoadedScene] = useState<string | null>(null);
@@ -533,6 +532,10 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
     if (galleryState.kind !== "room") return;
     setActivePin(null);
     setLightboxProduct(null);
+    if (discoveryRoom) {
+      setSceneIdx(roomPhotoIndex(sceneIdx, direction, galleryPages.length));
+      return;
+    }
     const nextIndex = sceneIdx + direction;
     if (nextIndex >= 0 && nextIndex < galleryPages.length) {
       setSceneIdx(nextIndex);
@@ -541,7 +544,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
     const nextSpaceIndex = (roomSpaceIndex + direction + SPACES.length) % SPACES.length;
     setGalleryState({ kind: "room", spaceIndex: nextSpaceIndex });
     setSceneIdx(direction > 0 ? 0 : SPACES[nextSpaceIndex].scenes.length - 1);
-  }, [galleryState.kind, galleryPages.length, roomSpaceIndex, sceneIdx]);
+  }, [galleryState.kind, galleryPages.length, roomSpaceIndex, sceneIdx, discoveryRoom]);
 
   const stepExpanded = useCallback((direction: number) => {
     if (!expandedScene || galleryState.kind !== "room" || galleryPages.length === 0) return;
@@ -666,23 +669,6 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [overlayOpen, lightboxProduct]);
-  useEffect(() => {
-    if (!overlayOpen) return;
-    const measure = () => {
-      const rect = dockAnchorRef.current?.getBoundingClientRect();
-      if (!rect || rect.width === 0) return;
-      const gap = 32;
-      const panelW = 340;
-      if (window.innerWidth - rect.right - gap >= panelW) setDockSide("right");
-      else if (rect.left - gap >= panelW) setDockSide("left");
-      else setDockSide("overlay");
-    };
-    measure();
-    const t1 = window.setTimeout(measure, 400);
-    const t2 = window.setTimeout(measure, 1200);
-    window.addEventListener("resize", measure);
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.removeEventListener("resize", measure); };
-  }, [overlayOpen, activeScene?.id]);
 
   const renderScenePick = ({ hotspot, product, image }: ScenePick) => (
     <Button key={hotspot.id} type="button" variant="ghost" onClick={() => openHotspot(hotspot)} aria-label={`View ${hotspot.product_name} details`} className="h-auto min-w-0 w-full flex-col items-start rounded-none p-0 text-left hover:bg-transparent">
@@ -756,17 +742,33 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                         <div className="grid grid-cols-1 content-center gap-y-8">{featuredLeftPicks.map(renderScenePick)}</div>
                     </aside>
                   )}
-                  <div className="relative flex min-w-0 flex-1 items-start justify-center">
+                  <div className={`relative flex min-w-0 flex-1 items-start justify-center ${portraitDock ? "lg:pr-[372px]" : ""}`}>
                    <AnimatePresence mode="wait">
                      {activePage.scenes.map((pageScene) => (
                         <motion.div
-                         ref={dockAnchorRef}
                          key={pageScene.id}
                          initial={{ opacity: 0 }}
                          animate={{ opacity: 1 }}
                          exit={{ opacity: 0 }}
                          transition={{ duration: 0.45 }}
-                          className="relative mx-auto w-full overflow-hidden bg-transparent md:w-fit md:max-w-full md:overflow-visible"
+                          className="relative mx-auto w-full touch-pan-y overflow-hidden bg-transparent md:w-fit md:max-w-full md:overflow-visible"
+                          onTouchStart={(event) => {
+                            suppressPhotoClick.current = false;
+                            const touch = event.touches[0];
+                            photoTouch.current = !isDesktopViewport && event.touches.length === 1 && touch ? { id: touch.identifier, x: touch.clientX, y: touch.clientY } : null;
+                          }}
+                          onTouchEnd={(event) => {
+                            const start = photoTouch.current;
+                            photoTouch.current = null;
+                            const touch = start && Array.from(event.changedTouches).find(t => t.identifier === start.id);
+                            if (!start || !touch) return;
+                            const direction = gallerySwipeDirection(touch.clientX - start.x, touch.clientY - start.y);
+                            if (direction) { suppressPhotoClick.current = true; step(direction); }
+                          }}
+                          onTouchCancel={() => { photoTouch.current = null; }}
+                          onClickCapture={(event) => {
+                            if (suppressPhotoClick.current) { event.preventDefault(); event.stopPropagation(); suppressPhotoClick.current = false; }
+                          }}
                        >
                           {(() => {
                             const sceneReady = hotspotsReady && catalogReady && loadedScenes.has(pageScene.id);
@@ -867,7 +869,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 16 }}
                             transition={{ duration: 0.3, ease: "easeOut" }}
-                            className={`absolute top-0 z-40 hidden h-full w-[340px] flex-col gap-4 rounded-sm border border-[#2D2D30] bg-[#1E1E1F] px-4 pb-4 pt-0 text-[#F9F9F7] lg:flex ${dockSide === "right" ? "left-[calc(100%+2rem)]" : dockSide === "left" ? "right-[calc(100%+2rem)]" : "right-0"}`}
+                            className="absolute left-[calc(100%+2rem)] top-0 z-40 hidden h-full w-[340px] flex-col gap-4 rounded-sm border border-[#2D2D30] bg-[#1E1E1F] px-4 pb-4 pt-0 text-[#F9F9F7] lg:flex"
                           >
                             <div className="-mx-4 flex w-auto shrink-0 items-center justify-between gap-3 rounded-t-sm border-b border-[#EBEAE4] bg-[#F9F9F7] p-4">
                               <div className="min-w-0 font-body text-[10px] font-semibold uppercase leading-relaxed tracking-widest text-[#1E1E1F]">{language === "zh-CN" ? `${t("Curated alternatives")}：${selectedHotspot.product_name}` : `${t("Curated alternatives")}: ${selectedHotspot.product_name}`}</div>
