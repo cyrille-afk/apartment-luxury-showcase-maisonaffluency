@@ -60,7 +60,7 @@ const Email = ({ makerName = 'your atelier', makerLink = '#', boardLink = '#', p
         </Part>
 
         <Text style={note}>
-          For your privacy, each link asks for your email address and sends you a 6-digit code to confirm it is you. Your access lasts 30 days; please do not forward these links.
+          For your privacy, each link asks for your email address and sends you a 6-digit code to confirm it is you. A new code is requested each time you reopen a link, and your invitation stays valid for 30 days; please do not forward these links.
         </Text>
         <Hr style={divider} />
         <Text style={small}>Maison Affluency Singapore · <em>Unique by Design</em></Text>

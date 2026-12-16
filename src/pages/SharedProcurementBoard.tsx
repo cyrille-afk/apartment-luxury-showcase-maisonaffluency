@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { boardSessionCookie, boardSessionCookieName } from "@/lib/boardGuestSession";
 import { readArViewerHandoff } from "@/lib/arViewerHandoff";
 import { trimLogoUrl } from "@/lib/cloudinaryLogo";
 import { productAttribution } from "@/lib/productAttribution";
@@ -495,18 +496,15 @@ function ContractorAdd({ token, onAdded }: { token: string; onAdded: () => void 
   );
 }
 
-// Per-guest, per-board session cookie; each verified email gets its own token.
-const cookieName = (slug: string) => `ma_bs_${slug.replace(/[^a-z0-9]+/gi, "_")}`;
 function readSession(slug: string) {
-  const m = document.cookie.match(new RegExp(`(?:^|; )${cookieName(slug)}=([0-9a-f]{48})`));
+  const m = document.cookie.match(new RegExp(`(?:^|; )${boardSessionCookieName(slug)}=([0-9a-f]{48})`));
   return m ? m[1] : "";
 }
 function writeSession(slug: string, token: string) {
-  const secure = location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${cookieName(slug)}=${token}; Path=/shared/board; Max-Age=${60 * 60 * 24 * 30}; SameSite=Strict${secure}`;
+  document.cookie = boardSessionCookie(slug, token, location.protocol === "https:");
 }
 function clearSession(slug: string) {
-  document.cookie = `${cookieName(slug)}=; Path=/shared/board; Max-Age=0; SameSite=Strict`;
+  document.cookie = `${boardSessionCookieName(slug)}=; Path=/shared/board; Max-Age=0; SameSite=Strict`;
 }
 
 function slugify(t: string) {

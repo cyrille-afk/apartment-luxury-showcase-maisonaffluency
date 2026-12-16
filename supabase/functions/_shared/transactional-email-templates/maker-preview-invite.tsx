@@ -32,7 +32,7 @@ const Email = ({ makerName = 'your atelier', link = '#' }: Props) => (
         <Text style={fallback}>
           Or open <Link href={link} style={plainLink}>{link.replace(/^https?:\/\//, '')}</Link>
         </Text>
-        <Text style={expiration}>For your privacy, we will email you a 6-digit code to confirm it is you. Your access lasts 30 days.</Text>
+        <Text style={expiration}>For your privacy, we will email you a 6-digit code to confirm it is you. A new code is requested each time you reopen the link, and your invitation stays valid for 30 days.</Text>
         <Hr style={divider} />
         <Text style={small}>Maison Affluency Singapore · <em>Unique by Design</em></Text>
       </Container>

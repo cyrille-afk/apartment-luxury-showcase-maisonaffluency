@@ -45,7 +45,8 @@ export const verifyMakerPreviewCode = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: session, error } = await supabaseAdmin.rpc("maker_preview_access_verify", { _slug: data.slug, _email: data.email, _code: data.code });
     if (error || !session) return { ok: false };
-    setCookie(cookieName(data.slug), session, { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 30 });
+    // No maxAge: the browser forgets the visit when it closes, so the next one asks for a new code.
+    setCookie(cookieName(data.slug), session, { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "strict", path: "/" });
     return { ok: true };
   });
 

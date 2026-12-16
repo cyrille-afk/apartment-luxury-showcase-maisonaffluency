@@ -33,6 +33,9 @@ describe("private maker preview access", () => {
     mocks.rpc.mockResolvedValue({ data: "secret-session", error: null });
     expect(await call(verifyMakerPreviewCode, { slug, email: "staff@example.com", code: "482913" })).toEqual({ ok: true });
     expect(mocks.setCookie).toHaveBeenCalledWith(`ma_maker_${slug}`, "secret-session", expect.objectContaining({ httpOnly: true, secure: true }));
+    // Every visit asks for a new code: the cookie must not outlive the browser session.
+    expect(mocks.setCookie.mock.calls[0]![2]).not.toHaveProperty("maxAge");
+    expect(mocks.setCookie.mock.calls[0]![2]).not.toHaveProperty("expires");
   });
   it("recognises earlier long links so they are sent to the readable address", () => {
     expect(isLegacyMakerPreviewToken("16133c66baffe237e3b5769145ce2a81bfd3bfd2ebd6353c")).toBe(true);

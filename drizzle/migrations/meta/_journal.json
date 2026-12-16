@@ -2689,6 +2689,13 @@
       "when": 1797409584150,
       "tag": "0383_preserve_external_biography_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 384,
+      "version": "7",
+      "when": 1797410521313,
+      "tag": "0384_private_link_sessions_per_visit",
+      "breakpoints": true
     }
   ]
 }
