@@ -174,7 +174,7 @@ export default function TradeAdminTradeDispatch() {
         heroCaption: `${title}, ${designer}`.slice(0, dispatchLimit("heroCaption")),
         curatorialNote: plainText(p.description, 520),
         detailImage: details[0] ?? "",
-        detailImage2: details[1] ?? "",
+        detailImage2: "",
         materials: plainText(p.materials, dispatchLimit("materials")),
         dimensions: plainText(p.dimensions, dispatchLimit("dimensions")),
         leadTime: plainText(p.lead_time, dispatchLimit("leadTime")),
@@ -300,8 +300,7 @@ export default function TradeAdminTradeDispatch() {
               <Field id="dispatch-dimensions" label="Dimensions"><Input id="dispatch-dimensions" value={content.dimensions} onChange={set("dimensions")} maxLength={dispatchLimit("dimensions")} /></Field>
               <Field id="dispatch-caption" label="Hero caption"><Input id="dispatch-caption" value={content.heroCaption} onChange={set("heroCaption")} maxLength={dispatchLimit("heroCaption")} /></Field>
               <Field id="dispatch-hero" label="Hero image address"><Input id="dispatch-hero" value={content.heroImage} onChange={set("heroImage")} /></Field>
-              <Field id="dispatch-detail1" label="Detail image 1"><Input id="dispatch-detail1" value={content.detailImage} onChange={set("detailImage")} /></Field>
-              <Field id="dispatch-detail2" label="Detail image 2"><Input id="dispatch-detail2" value={content.detailImage2} onChange={set("detailImage2")} /></Field>
+              <Field id="dispatch-detail1" label="Supporting detail image"><Input id="dispatch-detail1" value={content.detailImage} onChange={set("detailImage")} /></Field>
               <Field id="dispatch-portrait" label="Designer portrait address"><Input id="dispatch-portrait" value={content.designerPortrait} onChange={set("designerPortrait")} /></Field>
               <Field id="dispatch-bio" label="Designer bio" hint="About three lines.">
                 <Textarea id="dispatch-bio" rows={4} value={content.designerBio} onChange={set("designerBio")} maxLength={dispatchLimit("designerBio")} />

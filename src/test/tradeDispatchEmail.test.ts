@@ -3,6 +3,7 @@ import {
   DISPATCH_FIELDS,
   DISPATCH_MAX_BYTES,
   dispatchBytes,
+  dispatchImagePlan,
   dispatchLimit,
   dispatchLinks,
   dispatchProductUrl,
@@ -38,6 +39,16 @@ describe("Weekly Trade Dispatch email", () => {
     expect(html).toContain("Manage Trade Preferences");
     expect(html).toContain("https://www.maisonaffluency.com/trade/products/achille-salvagni-atelier/cosmedin?");
     expect(html).toContain("VIEW TEARSHEET &amp; TRADE PRICING");
+  });
+
+  it("keeps one supporting photo and never promotes the second image slot", () => {
+    const content = {
+      ...base(),
+      detailImage: "https://res.cloudinary.com/x/image/upload/v1/detail.png",
+      detailImage2: "https://res.cloudinary.com/x/image/upload/v1/repeated-hero.png",
+    };
+    expect(dispatchImagePlan(content)).toEqual({ hero: content.heroImage, detail: content.detailImage });
+    expect(dispatchImagePlan({ ...content, detailImage: content.heroImage })).toEqual({ hero: content.heroImage, detail: "" });
   });
 
   it("escapes typed copy so it cannot inject markup", () => {
