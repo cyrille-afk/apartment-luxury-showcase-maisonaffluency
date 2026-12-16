@@ -70,18 +70,10 @@
     "nodes": [
       {
         "id": "node-0",
-        "label": "create-dispatch-reference",
-        "uuid": {
-          "stepId": "create-dispatch-reference",
-          "description": "Creates one unique reference for this weekly run so a repeated send attempt cannot create a second dispatch record."
-        }
-      },
-      {
-        "id": "node-1",
-        "label": "Send saved weekly issue",
+        "label": "Send next queued issue",
         "step": {
-          "stepId": "send-saved-weekly-issue",
-          "description": "Sends the latest issue that an administrator explicitly saved and enabled.\n- Uses approved Trade members with Trade access, adding newsletter subscribers only when the saved audience includes them.\n- Excludes unsubscribed and bounced addresses.\n- Sends nothing when no issue is enabled or no recipients are eligible.\n- Records accepted and failed sends in the dispatch history.",
+          "stepId": "send-next-queued-issue",
+          "description": "Claims and sends the next due issue that an administrator explicitly queued.\n- Each queue entry has its own Tuesday and stable send reference, so it goes out once only.\n- Uses approved Trade members with Trade access, adding newsletter subscribers only for an entry saved with that audience.\n- Excludes unsubscribed and bounced addresses.\n- Sends nothing when the queue is empty, disabled or no recipients are eligible.\n- Records accepted and failed sends in the dispatch history and marks the queue entry complete.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -92,7 +84,7 @@
         }
       },
       {
-        "id": "node-2",
+        "id": "node-1",
         "label": "Helper calls and dynamic expressions are not followed",
         "unknown": {}
       }
@@ -101,11 +93,6 @@
       {
         "source": "node-0",
         "target": "node-1",
-        "order": {}
-      },
-      {
-        "source": "node-1",
-        "target": "node-2",
         "order": {}
       }
     ],
