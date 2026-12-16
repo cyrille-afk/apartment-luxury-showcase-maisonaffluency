@@ -23,6 +23,12 @@ export const isStoneFinishPalette = (options: string[]): boolean =>
   options.length > 0 && options.every((option) =>
     /\b(stone|marble|travertine|onyx|muschel|limestone|granite|quartzite|alabaster|terrazzo|basalt)\b/i.test(option));
 
+/** The recorded stone family a named finish belongs to ("Grand Antique Honed" → "Grand Antique Marble"), or null when none matches. */
+export const stoneFinishFamily = (finish: string, families: string[]): string | null => {
+  const match = normalizeFinishOption(finish, families);
+  return families.find((family) => norm(family) === norm(match)) ?? null;
+};
+
 /**
  * Build a swatch-name filter for one variant axis (Base or Top).
  *

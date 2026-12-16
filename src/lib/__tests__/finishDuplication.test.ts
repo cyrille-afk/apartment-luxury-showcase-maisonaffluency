@@ -8,6 +8,7 @@ import {
   everyOptionCoveredBySwatches,
   someOptionCoveredBySwatches,
   isStoneFinishPalette,
+  stoneFinishFamily,
 } from "../finishDuplication";
 
 
@@ -265,5 +266,18 @@ describe("finish dropdown de-duplication", () => {
         }),
       ).toBe(false);
     });
+  });
+});
+
+describe("one-stone pieces on shared presentations", () => {
+  const families = ["Brown Travertine", "Grand Antique Marble", "Muschel Type 'S'", "White Onyx"];
+  it("maps each named stone finish to the recorded family that carries its size and price", () => {
+    expect(stoneFinishFamily("Grand Antique Honed", families)).toBe("Grand Antique Marble");
+    expect(stoneFinishFamily("Muschel Type S Sandblasted — Open Pore", families)).toBe("Muschel Type 'S'");
+    expect(stoneFinishFamily("Brown Travertine Honed — Open Pore", families)).toBe("Brown Travertine");
+    expect(stoneFinishFamily("White Onyx Honed", families)).toBe("White Onyx");
+  });
+  it("returns no family for a finish the piece does not record", () => {
+    expect(stoneFinishFamily("Calacatta Viola", families)).toBeNull();
   });
 });

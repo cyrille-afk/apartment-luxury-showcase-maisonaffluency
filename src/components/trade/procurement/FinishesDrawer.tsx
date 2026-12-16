@@ -10,6 +10,7 @@ import Product3DViewer from "@/components/trade/Product3DViewer";
 import { boardPiecePhoto } from "./boardPiecePhoto";
 import BoardAxisFinishes, { boardAxisSelection, readBoardAxisNames, resolveBoardAxisSelection, type BoardAxisVariant } from "./BoardAxisFinishes";
 import { readArViewerHandoff, type ArViewerHandoff } from "@/lib/arViewerHandoff";
+import { isStoneFinishPalette, stoneFinishFamily } from "@/lib/finishDuplication";
 
 type Glb = { variant_label: string; glb_url: string; is_default: boolean; material_roles: any };
 type Swatch = { name: string; image_url: string | null; category: string | null; price_tier_label?: string | null };
@@ -313,12 +314,22 @@ export default function FinishesDrawer({
     );
   };
 
+  // One-stone pieces (variants name only stone families, samples are all stone) get a single
+  // stone-finish list: the chosen sample covers the whole piece and maps back to its priced family.
+  const stoneFamilies = Array.from(new Map(variants.filter((v) => v.base).map((v) => [norm(v.base), v.base as string])).values());
+  const singleStone = swatches.length > 0 && !variants.some((v) => v.top || (v.axes?.length ?? 0) === 3)
+    && swatches.every((s) => roleOf(s.category) === "top") && isStoneFinishPalette(stoneFamilies);
   const activeVariant = preview
     ?? variants.find((v) => finishLabel(v) === current)
     ?? (() => {
       const [pair] = (current || "").split(" · ");
       const [ct, cb] = pair.split(" / ");
       const t = initialTop || ct, b = initialBase || cb;
+      if (singleStone && t) {
+        const family = b || stoneFinishFamily(t, stoneFamilies);
+        const stone = variants.find((v) => norm(v.base) === norm(family ?? undefined));
+        if (stone) return { ...stone, top: t };
+      }
       const hit = variants.find((v) => norm(v.top) === norm(t) && norm(v.base) === norm(b)) || matchTopVariant(variants, t, b) || variants.find((v) => norm(v.base) === norm(b));
       return hit ? { ...hit, top: t || hit.top, base: b || hit.base } : null;
     })()
@@ -346,6 +357,7 @@ export default function FinishesDrawer({
     // A picked top may be upholstery (sofas) or a stone/wood surface (tables) — route it by its category.
     if (picked.top?.image_url) out[roleOf(picked.top.category) === "fabric" ? "fabric" : "top"] = picked.top.image_url;
     if (picked.base?.image_url) out.base = picked.base.image_url;
+    if (singleStone && out.top) out.base = out.top;
     if (shownAxes) {
       const axes: typeof out = {};
       if (shownAxes.top_image) axes.fabric = shownAxes.top_image;
@@ -354,7 +366,7 @@ export default function FinishesDrawer({
       return axes;
     }
     return out;
-  }, [activeVariant, swatches, picked, shownAxes]);
+  }, [activeVariant, swatches, picked, shownAxes, singleStone]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -413,7 +425,9 @@ export default function FinishesDrawer({
               {axisVariants.length > 0 ? <BoardAxisFinishes key={`${productId}:${arRestored.current ?? ""}`} variants={axisVariants} initial={shownAxes} onChange={(variant, colours) => {
                 const selection = boardAxisSelection(variant, colours, imageFor(variant));
                 setPreview(variant); setAxisPreview(selection); onSelect(selection);
-              }} /> : (() => { const upholstered = swatches.some((s) => roleOf(s.category) === "fabric"); return ([
+              }} /> : (() => { const upholstered = swatches.some((s) => roleOf(s.category) === "fabric"); return singleStone ? [
+                { key: "top" as const, title: "Select Your Stone Finish", role: "top" },
+              ] : ([
                 { key: "top" as const, title: upholstered ? "Upholstery" : "Top Finish", role: upholstered ? "fabric" : "top" },
                 { key: "base" as const, title: upholstered ? "Frame Finish" : "Base Finish", role: "base" },
               ]); })().map(({ key, title, role }) => {
@@ -426,6 +440,15 @@ export default function FinishesDrawer({
                 const choose = (sw: Swatch) => {
                   setPicked((p) => ({ ...p, [key]: sw }));
                   setOpenAxis(null);
+                  if (singleStone) {
+                    const family = stoneFinishFamily(sw.name, stoneFamilies);
+                    const pool = variants.filter((x) => norm(x.base) === norm(family ?? undefined));
+                    const stone = pool.find((x) => norm(x.label) === norm(activeVariant?.label)) ?? pool[0];
+                    if (!stone) return;
+                    setPreview({ ...stone, top: sw.name });
+                    onSelect({ label: sw.name, price_cents: stone.price_cents ?? null, image_url: imageFor(stone), top: sw.name, base: stone.base ?? null, top_image: sw.image_url, base_image: sw.image_url });
+                    return;
+                  }
                   const other = key === "top" ? "base" : "top";
                   const otherName = picked[other]?.name || activeVariant?.[other];
                   const fabricName = key === "top" ? sw.name : picked.top?.name || activeVariant?.top;
@@ -512,7 +535,7 @@ export default function FinishesDrawer({
                   </div>
                   <div className="min-w-0">
                     <p className="font-display text-sm font-semibold text-foreground leading-tight">
-                      {shownAxes ? [shownAxes.top, shownAxes.extra?.[0]?.name, shownAxes.base].filter(Boolean).join(" / ") : [activeVariant.top, activeVariant.base].filter(Boolean).join(" / ")}
+                      {shownAxes ? [shownAxes.top, shownAxes.extra?.[0]?.name, shownAxes.base].filter(Boolean).join(" / ") : singleStone ? activeVariant.top || activeVariant.base : [activeVariant.top, activeVariant.base].filter(Boolean).join(" / ")}
                     </p>
                     {activeVariant.label && (
                       <p className="mt-0.5 font-body text-[11px] text-muted-foreground">{activeVariant.label}</p>

@@ -1362,6 +1362,6 @@
 
 ## Achille Salvagni team email (three sections)
 - [x] Section 3 link: project "Kerstens · Gallery presentation" with shared folder "Kerstens · 3D pieces" (Mono CLS Console, Mono STS, Rift CTS, Rift CTW Coffee Table, Yoma CLW Console, the five Kerstens pieces with 3D models) created in the owner's studio; cyrille@maisonaffluency.com invited as the only recipient for now.
-- [ ] Verify the Kerstens presentation opens with View in 3D and finish choices, then hand over the three-section email text with the three links.
-- [ ] Invite the real Achille Salvagni addresses to all three links. Waits on the owner supplying them.
-- [ ] Owner chose sending from the site: build the three-section email, send a test to cyrille@maisonaffluency.com only, and hold any Achille Salvagni send until the owner approves the test and supplies addresses.
+- [x] Kerstens presentation verified as an invited guest: five View in 3D buttons, the Mono CLS model opens, and its finish panel now has one Select Your Stone Finish list (five finishes) instead of Top/Base lists; Grand Antique Honed and Muschel selections map to their priced families. No page errors.
+- [x] Three-section email "maker-gallery-presentation" sends from the site: administrators only, names/counts/links rebuilt from stored records, refused unless the recipient is invited to all three links (uninvited address refused in a live check). Rendered at 760px and 375px without overflow. Test delivered to cyrille@maisonaffluency.com only.
+- [ ] Invite the real Achille Salvagni addresses to all three links and send them the email. Waits on the owner approving the test and supplying the addresses.
