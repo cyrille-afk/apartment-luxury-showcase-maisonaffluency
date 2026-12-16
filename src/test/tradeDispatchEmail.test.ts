@@ -96,12 +96,23 @@ describe("Weekly Trade Dispatch email", () => {
     const hero = "https://res.cloudinary.com/x/image/upload/v1/hero.png";
     const portrait = "https://res.cloudinary.com/x/image/upload/w_800,q_auto,c_fill,g_face,f_auto/designer";
     expect(emailHeroImage(hero)).toBe("https://res.cloudinary.com/x/image/upload/c_pad,w_1200,h_720,b_rgb:D6CDC8,q_auto,f_jpg/v1/hero.png");
-    expect(emailPortraitImage(portrait, 360)).toBe("https://res.cloudinary.com/x/image/upload/c_limit,w_360,q_auto,f_jpg/designer");
+    expect(emailPortraitImage(portrait, 360)).toBe("https://res.cloudinary.com/x/image/upload/c_pad,w_360,h_488,b_auto,q_auto,f_jpg/designer");
     const html = renderTradeDispatch(normalizeDispatch({ ...base(), heroImage: hero, designerPortrait: portrait }).content, links);
     expect(html).toContain('class="hero-image"');
     expect(html).toContain('width="600" height="360"');
     expect(html).toContain(".hero-image{height:220px!important;}");
     expect(html).not.toContain("height:120px;object-fit:cover");
+  });
+
+  it("gives iPhone mail an uncropped portrait canvas with matching intrinsic dimensions", () => {
+    const portrait = "https://res.cloudinary.com/x/image/upload/w_800,c_fill,g_face/designer";
+    const html = renderTradeDispatch(normalizeDispatch({ ...base(), designerPortrait: portrait }).content, links);
+    expect(emailPortraitImage(portrait, 360)).toContain("c_pad,w_360,h_488");
+    expect(emailPortraitImage(portrait, 360)).not.toContain("c_fill");
+    expect(emailPortraitImage(portrait, 360)).not.toContain("g_face");
+    expect(html).toContain('class="designer-portrait"');
+    expect(html).toContain('width="144" height="195"');
+    expect(html).toContain(".designer-portrait{width:144px!important;height:auto!important;}");
   });
 
   it("wraps a long product title instead of clipping it", () => {

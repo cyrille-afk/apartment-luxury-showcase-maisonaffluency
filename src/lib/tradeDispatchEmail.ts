@@ -148,11 +148,12 @@ export function emailHeroImage(url: string): string {
   return `${original.prefix}c_pad,w_1200,h_720,b_rgb:D6CDC8,q_auto,f_jpg/${original.source}`;
 }
 
-/** Preserve the portrait's original ratio, even when its catalogue address contains a face crop. */
+/** Preserve the whole portrait on a fixed vertical canvas; matching HTML dimensions prevent iPhone mail reflow crops. */
 export function emailPortraitImage(url: string, width: number): string {
   const original = cloudinaryOriginal(url);
   if (!original) return url;
-  return `${original.prefix}c_limit,w_${width},q_auto,f_jpg/${original.source}`;
+  const height = Math.round(width * (488 / 360));
+  return `${original.prefix}c_pad,w_${width},h_${height},b_auto,q_auto,f_jpg/${original.source}`;
 }
 
 /** Gallery strip tile: the whole photograph on an equal square, padded with its own tone rather than cropped. */
@@ -313,7 +314,7 @@ export function renderTradeDispatch(c: TradeDispatchContent, links: TradeDispatc
   const spotlight = c.designerBio || c.designerPortrait
     ? `<tr><td class="px" style="padding:30px 40px 30px 40px;border-top:1px solid ${RULE};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-${c.designerPortrait ? `<td class="designer-media" width="168" valign="top" style="width:168px;padding:0 24px 0 0;"><img class="designer-portrait" src="${esc(emailPortraitImage(c.designerPortrait, 360))}" width="144" alt="${esc(c.designerName)}" style="display:block;width:144px;max-width:100%;height:auto;border:0;"></td>` : ""}
+${c.designerPortrait ? `<td class="designer-media" width="168" valign="top" style="width:168px;padding:0 24px 0 0;"><img class="designer-portrait" src="${esc(emailPortraitImage(c.designerPortrait, 360))}" width="144" height="195" alt="${esc(c.designerName)}" style="display:block;width:144px;max-width:100%;height:auto;border:0;"></td>` : ""}
 <td class="designer-copy" valign="top" style="font-family:${SANS};">
 <div style="font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:${MUTED};padding-bottom:8px;">The designer</div>
 ${c.designerBio ? `<div style="font-size:14px;line-height:1.65;color:${BODY};">${esc(c.designerBio)}</div>` : ""}
