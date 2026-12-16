@@ -31,7 +31,7 @@ function scheduleRow(enabled: boolean, includeNewsletter = false) {
   };
 }
 
-function mockDatabase(schedule: ReturnType<typeof scheduleRow> | null, insertError: { code: string } | null = null) {
+function mockDatabase(schedule: ReturnType<typeof scheduleRow> | null, insertError: { code: string } | null = null, earlier: { id: string }[] = []) {
   const insert = vi.fn(() => ({
     select: () => ({
       single: async () => ({ data: insertError ? null : { id: "dispatch-id" }, error: insertError }),
@@ -42,7 +42,10 @@ function mockDatabase(schedule: ReturnType<typeof scheduleRow> | null, insertErr
     if (table === "trade_dispatch_schedules") {
       return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: schedule, error: null }) }) }) };
     }
-    if (table === "trade_dispatches") return { insert, update };
+    if (table === "trade_dispatches") {
+      const select = () => ({ gt: () => ({ eq: () => ({ limit: async () => ({ data: earlier, error: null }) }) }) });
+      return { insert, update, select };
+    }
     throw new Error(`Unexpected table: ${table}`);
   });
   return { insert, update };
@@ -107,6 +110,16 @@ describe("saved Weekly Trade Dispatch schedule", () => {
       recipient_count: 1,
     }));
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("never sends the same saved piece on a second Tuesday", async () => {
+    const { insert } = mockDatabase(scheduleRow(true), null, [{ id: "earlier-dispatch" }]);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(sendSavedWeeklyDispatch(attemptKey)).resolves.toMatchObject({ ok: true, status: "skipped", sent: 0 });
+    expect(insert).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("does not contact Resend again for a duplicate dispatch reference", async () => {

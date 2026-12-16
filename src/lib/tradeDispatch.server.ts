@@ -181,23 +181,42 @@ export type DispatchScheduleStatus = {
   includeNewsletter: boolean;
   subject: string;
   updatedAt: string;
+  /** True once this saved piece has gone out: the next Tuesday sends nothing until a new piece is saved. */
+  alreadySent: boolean;
 };
+
+/** A piece goes to members once: matched by catalogue piece, or by subject for hand-written issues. Null when the check failed. */
+async function issueAlreadySent(pickId: string | null, subject: string): Promise<boolean | null> {
+  const { data, error } = await supabaseAdmin
+    .from("trade_dispatches")
+    .select("id")
+    .gt("sent_count", 0)
+    .eq(pickId ? "pick_id" : "subject", pickId ?? subject)
+    .limit(1);
+  if (error) return null;
+  return (data ?? []).length > 0;
+}
 
 export async function readDispatchSchedule(): Promise<DispatchResult<{ schedule: DispatchScheduleStatus | null }>> {
   const { data, error } = await supabaseAdmin
     .from("trade_dispatch_schedules")
-    .select("enabled, include_newsletter, content, updated_at")
+    .select("enabled, include_newsletter, content, pick_id, updated_at")
     .eq("id", "weekly")
     .maybeSingle();
   if (error) return { ok: false, error: "Could not load the weekly schedule." };
+  if (!data) return { ok: true, schedule: null };
+  const subject = normalizeDispatch(data.content).content.subject;
+  const alreadySent = await issueAlreadySent(data.pick_id, subject);
+  if (alreadySent === null) return { ok: false, error: "Could not load the weekly schedule." };
   return {
     ok: true,
-    schedule: data ? {
+    schedule: {
       enabled: data.enabled,
       includeNewsletter: data.include_newsletter,
-      subject: normalizeDispatch(data.content).content.subject,
+      subject,
       updatedAt: data.updated_at,
-    } : null,
+      alreadySent,
+    },
   };
 }
 
@@ -209,6 +228,9 @@ export async function saveDispatchSchedule(args: {
 }): Promise<DispatchResult<{ schedule: DispatchScheduleStatus }>> {
   const prepared = prepare(args.content);
   if (!prepared.ok) return prepared;
+  const alreadySent = await issueAlreadySent(args.pickId, prepared.content.subject);
+  if (alreadySent === null) return { ok: false, error: "Could not save the weekly schedule; nothing was sent." };
+  if (alreadySent) return { ok: false, error: "This piece has already been sent to members. Choose a different piece for next Tuesday." };
   const { data, error } = await supabaseAdmin
     .from("trade_dispatch_schedules")
     .upsert({
@@ -230,6 +252,7 @@ export async function saveDispatchSchedule(args: {
       includeNewsletter: data.include_newsletter,
       subject: normalizeDispatch(data.content).content.subject,
       updatedAt: data.updated_at,
+      alreadySent: false,
     },
   };
 }
@@ -251,6 +274,11 @@ export async function sendSavedWeeklyDispatch(attemptKey: string): Promise<Sched
   if (error) return { ok: false, error: "Could not load the weekly schedule; nothing was sent." };
   if (!data?.enabled) {
     return { ok: true, status: "skipped", recipients: 0, sent: 0, failed: 0, detail: "No enabled weekly issue is saved." };
+  }
+  const alreadySent = await issueAlreadySent(data.pick_id, normalizeDispatch(data.content).content.subject);
+  if (alreadySent === null) return { ok: false, error: "Could not check earlier dispatches; nothing was sent." };
+  if (alreadySent) {
+    return { ok: true, status: "skipped", recipients: 0, sent: 0, failed: 0, detail: "The saved piece has already been sent; no new piece was saved for this week." };
   }
   const result = await sendDispatch({
     content: data.content,

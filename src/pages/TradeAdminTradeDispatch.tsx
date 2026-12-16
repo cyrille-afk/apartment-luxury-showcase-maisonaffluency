@@ -246,7 +246,7 @@ export default function TradeAdminTradeDispatch() {
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
       setNotice(result.ok
-        ? { tone: "ok", text: "Weekly schedule saved and enabled. No email was sent now." }
+        ? { tone: "ok", text: "Saved for next Tuesday. No email was sent now." }
         : { tone: "error", text: result.error });
     },
     onError: () => setNotice({ tone: "error", text: "The weekly schedule could not be saved. Please try again." }),
@@ -355,17 +355,20 @@ export default function TradeAdminTradeDispatch() {
               <CalendarClock className="h-4 w-4 text-muted-foreground" />
               <span className="font-body text-sm text-foreground">Weekly schedule</span>
               <Badge variant="secondary" data-testid="dispatch-schedule-status">
-                {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : schedule.data?.enabled ? "Enabled" : "Not enabled"}
+                {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : !schedule.data?.enabled ? "Not enabled" : schedule.data.alreadySent ? "Needs next piece" : "Enabled"}
               </Badge>
             </div>
-            <p className="font-body text-xs text-muted-foreground">Every Tuesday between 09:00 and 09:59 Singapore time. Saving the current preview enables the schedule without sending now.</p>
+            <p className="font-body text-xs text-muted-foreground">Tuesdays between 09:00 and 09:59 Singapore time. Each saved piece is sent once: save a new piece every week, or that Tuesday sends nothing. Saving does not send now.</p>
             {schedule.data?.enabled ? (
-              <p className="font-body text-xs text-muted-foreground">Saved issue: {schedule.data.subject}</p>
+              <p className={`font-body text-xs ${schedule.data.alreadySent ? "text-destructive" : "text-muted-foreground"}`}>
+                {schedule.data.alreadySent ? "Already sent" : "Next Tuesday"}: {schedule.data.subject}
+                {schedule.data.alreadySent ? ". Choose and save the next piece; until then nothing is sent." : ""}
+              </p>
             ) : null}
             {schedule.isError ? <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void schedule.refetch()}>Retry</Button> : null}
             <Button variant="outline" className="w-full" disabled={!ready || busy || !recipients} onClick={() => setScheduleConfirmOpen(true)}>
               {saveSchedule.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Save &amp; Enable Weekly Schedule
+              Save as Next Tuesday&rsquo;s Dispatch
             </Button>
           </div>
 
@@ -462,14 +465,14 @@ export default function TradeAdminTradeDispatch() {
       <AlertDialog open={scheduleConfirmOpen} onOpenChange={setScheduleConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Enable the weekly schedule for {recipients} recipient{recipients === 1 ? "" : "s"}?</AlertDialogTitle>
+            <AlertDialogTitle>Save next Tuesday&rsquo;s dispatch for {recipients} recipient{recipients === 1 ? "" : "s"}?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{checked.content.subject}” will be saved for Tuesdays between 09:00 and 09:59 Singapore time, sent to approved Trade members{includeNewsletter ? " and newsletter subscribers" : ""}. No email will be sent now.
+              “{checked.content.subject}” will be sent once, next Tuesday between 09:00 and 09:59 Singapore time, to approved Trade members{includeNewsletter ? " and newsletter subscribers" : ""}. No email will be sent now.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => saveSchedule.mutate()}>Enable weekly schedule</AlertDialogAction>
+            <AlertDialogAction onClick={() => saveSchedule.mutate()}>Save for next Tuesday</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
