@@ -32,7 +32,7 @@ const NOISE_WORDS = [
   // Generic filenames
   "img", "image", "dsc", "dscf", "photo", "photos", "picture", "pictures",
   "pic", "pxl", "whatsapp", "telegram", "signal", "wechat", "untitled",
-  "download", "file", "asset", "copy", "final", "finalfinal", "v1", "v2", "v3",
+  "download", "file", "asset", "copy", "final", "finalfinal", "scaled", "v1", "v2", "v3",
   // Prepositions used in timestamps
   "at",
 ];
