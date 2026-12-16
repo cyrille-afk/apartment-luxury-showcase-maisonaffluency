@@ -8,6 +8,9 @@
  * by redirecting them to the canonical address.
  */
 export const LEGACY_PRODUCT_SLUGS: Record<string, Record<string, string>> = {
+  "achille-salvagni-atelier": {
+    "ninfa-centrepiece": "sotirio-red-parchment-2019",
+  },
   "damien-langlois-meurinne": {
     g: "gleam-suspension",
     a: "another-day-table-lamp",
