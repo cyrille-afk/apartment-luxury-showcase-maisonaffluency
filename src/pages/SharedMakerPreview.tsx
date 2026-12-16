@@ -177,7 +177,7 @@ export default function SharedMakerPreview() {
           <EditorialBiographyColumns
             biography={designer.biography || ""}
             designerName={designer.name}
-            containerClassName="w-full pt-0"
+            containerClassName="mt-8 w-full pt-0"
             closePortraitLabel="Show less"
             onClosePortrait={() => setFullBio(false)}
           />
