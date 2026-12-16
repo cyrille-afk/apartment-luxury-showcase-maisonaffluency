@@ -5,7 +5,7 @@ import { productAttribution } from "@/lib/productAttribution";
 import { useNavigate, useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { AnimatePresence, motion } from "framer-motion";
-import { Box, Heart, MessageSquare, ThumbsDown, ThumbsUp, Plus, X } from "lucide-react";
+import { Box, SwatchBook, Heart, MessageSquare, ThumbsDown, ThumbsUp, Plus, X } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -276,16 +276,19 @@ export default function SharedProcurementBoard() {
           const credits = productAttribution({ ...item, title: item.product_name, designerName: item.designer_name, brandName: item.brand_name, houseName: item.house_name });
           const fo = resolved[item.id];
           const price = sharedBoardPrice(item, fo);
-          const canOpenDetails = !data.view_only && !!catalog?.[item.product_id]?.variants?.length;
+          const pieceCatalog = catalog?.[item.product_id];
+          const hasModel = !!pieceCatalog?.glbs?.some((model) => model.glb_url?.trim());
+          const canOpenDetails = !data.view_only && (!!pieceCatalog?.variants?.length || hasModel);
+          const detailsLabel = hasModel ? "View in 3D" : "Details & Finishes";
           const openDetails = () => setDrawerFor(item.id);
           return (
           <motion.article key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.4) }}>
             <div className="relative aspect-[4/5] bg-[hsl(var(--product-canvas))] p-6">
               {(fo?.image_url || item.image_url) && (canOpenDetails ? <Button type="button" variant="ghost" data-allow-guest="" onClick={openDetails} aria-label={`View details for ${item.product_name}`} className="block h-full w-full cursor-pointer rounded-none p-0 hover:bg-transparent"><img src={fo?.image_url || item.image_url || ""} alt={item.product_name} className="h-full w-full object-contain" loading="lazy" /></Button> : <img src={fo?.image_url || item.image_url || ""} alt={item.product_name} className="h-full w-full object-contain" loading="lazy" />)}
               {canOpenDetails && (
-                <button type="button" data-allow-guest="" onClick={openDetails} aria-label={`3D View — choose finishes for ${item.product_name}`}
+                <button type="button" data-allow-guest="" onClick={openDetails} aria-label={`${detailsLabel} for ${item.product_name}`}
                   className="absolute left-3 top-3 flex items-center gap-1.5 border border-border/60 bg-background/90 px-2.5 py-1.5 font-body text-[10px] uppercase tracking-[0.16em] text-foreground backdrop-blur transition-colors hover:border-foreground">
-                  <Box className="h-3.5 w-3.5" /> 3D View
+                  {hasModel ? <Box className="h-3.5 w-3.5" /> : <SwatchBook className="h-3.5 w-3.5" />} {detailsLabel}
                 </button>
               )}
             </div>

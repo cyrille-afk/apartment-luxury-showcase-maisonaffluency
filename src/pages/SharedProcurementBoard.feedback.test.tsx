@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), comments: [] as { id: string; comment: string; created_at: string }[] }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), comments: [] as { id: string; comment: string; created_at: string }[], glbs: [] as { glb_url: string }[], variants: [{ top: "Marble", base: "Bronze" }] as { top: string; base: string }[] }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc } }));
 const navigateMock = vi.fn();
 vi.mock("@/lib/router-compat", () => ({ useParams: () => ({ token: "a".repeat(48) }), useNavigate: () => navigateMock }));
@@ -17,6 +17,8 @@ import SharedProcurementBoard from "./SharedProcurementBoard";
 describe("saved client board feedback", () => {
   beforeEach(() => {
     mocks.comments = [];
+    mocks.glbs = [];
+    mocks.variants = [{ top: "Marble", base: "Bronze" }];
     mocks.rpc.mockReset();
     mocks.rpc.mockImplementation(async (name: string, args: { _comment?: string }) => {
       if (name === "submit_board_feedback") {
@@ -27,10 +29,28 @@ describe("saved client board feedback", () => {
         board_title: "Man of Parts", studio_name: "Studio", project_name: null, role: "client", claimed: true, hide_maison_branding: true,
         items: [{ id: "madison", product_id: "table", product_name: "Madison Avenue Side Table", currency: "EUR", approval_status: "approved", my_reaction: "up", my_comments: [...mocks.comments] }],
       } };
+      if (name === "get_shared_board_finishes") return { data: { table: { variants: mocks.variants, glbs: mocks.glbs, swatches: [], gallery_images: [], variant_image_map: {}, currency: "EUR", lead: null } } };
       return { data: null };
     });
   });
   afterEach(cleanup);
+  it("offers finish details without advertising 3D when no model is attached", async () => {
+    render(<SharedProcurementBoard />);
+    await screen.findByRole("button", { name: "Details & Finishes for Madison Avenue Side Table" });
+    expect(screen.queryByRole("button", { name: "View in 3D for Madison Avenue Side Table" })).toBeNull();
+  });
+  it("offers 3D inspection for an attached model even without finish variants", async () => {
+    mocks.glbs = [{ glb_url: "https://example.com/table.glb" }];
+    mocks.variants = [];
+    render(<SharedProcurementBoard />);
+    await screen.findByRole("button", { name: "View in 3D for Madison Avenue Side Table" });
+  });
+  it("does not treat an empty model address as an attached model", async () => {
+    mocks.glbs = [{ glb_url: " " }];
+    render(<SharedProcurementBoard />);
+    await screen.findByRole("button", { name: "Details & Finishes for Madison Avenue Side Table" });
+    expect(screen.queryByRole("button", { name: "View in 3D for Madison Avenue Side Table" })).toBeNull();
+  });
   it("reads submitted comments back and preserves them when the client reopens the board", async () => {
     const view = render(<SharedProcurementBoard />);
     await screen.findByRole("heading", { name: "Madison Avenue Side Table" });

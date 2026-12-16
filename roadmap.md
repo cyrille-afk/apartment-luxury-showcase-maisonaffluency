@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Shared piece cards use swatch-led Details & Finishes unless a nonempty model URL is attached; seven regressions pass and browser checks with controlled guest data verify both labels and opening finish inspection. Build OK.
 
 ## Header page surfaces
 - [x] Restrict transparent desktop headers to homepage slides and the designers landing; use white/dark text for all other pages without hover.
