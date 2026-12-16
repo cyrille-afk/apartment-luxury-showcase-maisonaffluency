@@ -111,6 +111,34 @@ export function emailImage(url: string, width: number, square = false): string {
   return `${url.slice(0, at + marker.length)}${sizing}/${rest}`;
 }
 
+function cloudinaryOriginal(url: string): { prefix: string; source: string } | null {
+  const marker = "/image/upload/";
+  const at = url.indexOf(marker);
+  if (!url.includes("res.cloudinary.com") || at < 0) return null;
+  const prefix = url.slice(0, at + marker.length);
+  let source = url.slice(at + marker.length);
+  const first = source.split("/")[0] ?? "";
+  // Catalogue profile images may already carry a square/face crop. Email needs the original pixels.
+  if (!/^v\d+$/.test(first) && /(?:^|,)(?:c|w|h|q|f|g|b|ar|dpr)_/.test(first)) {
+    source = source.slice(first.length + 1);
+  }
+  return { prefix, source };
+}
+
+/** A shallow landscape canvas keeps the entire product visible and the title near the first screen. */
+export function emailHeroImage(url: string): string {
+  const original = cloudinaryOriginal(url);
+  if (!original) return url;
+  return `${original.prefix}c_pad,w_1200,h_720,b_rgb:D6CDC8,q_auto,f_jpg/${original.source}`;
+}
+
+/** Preserve the portrait's original ratio, even when its catalogue address contains a face crop. */
+export function emailPortraitImage(url: string, width: number): string {
+  const original = cloudinaryOriginal(url);
+  if (!original) return url;
+  return `${original.prefix}c_limit,w_${width},q_auto,f_jpg/${original.source}`;
+}
+
 const TRACKING = "utm_source=trade-dispatch&utm_medium=email&utm_campaign=weekly-dispatch";
 
 export function dispatchProductUrl(designerSlug: string, productSlug: string): string {
@@ -213,7 +241,7 @@ export function renderTradeDispatch(c: TradeDispatchContent, links: TradeDispatc
   const spotlight = c.designerBio || c.designerPortrait
     ? `<tr><td class="px" style="padding:30px 40px 30px 40px;border-top:1px solid ${RULE};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-${c.designerPortrait ? `<td class="designer-media" width="144" valign="top" style="width:144px;padding:0 24px 0 0;"><img src="${esc(emailImage(c.designerPortrait, 240, true))}" width="120" height="120" alt="${esc(c.designerName)}" style="display:block;width:120px;height:120px;object-fit:cover;border:0;"></td>` : ""}
+${c.designerPortrait ? `<td class="designer-media" width="168" valign="top" style="width:168px;padding:0 24px 0 0;"><img class="designer-portrait" src="${esc(emailPortraitImage(c.designerPortrait, 360))}" width="144" alt="${esc(c.designerName)}" style="display:block;width:144px;max-width:100%;height:auto;border:0;"></td>` : ""}
 <td class="designer-copy" valign="top" style="font-family:${SANS};">
 <div style="font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:${MUTED};padding-bottom:8px;">The designer</div>
 ${c.designerBio ? `<div style="font-size:14px;line-height:1.65;color:${BODY};">${esc(c.designerBio)}</div>` : ""}
@@ -234,7 +262,9 @@ img{-ms-interpolation-mode:bicubic;}
 .spec{padding-top:22px!important;}
 .designer-media,.designer-copy{display:block!important;width:100%!important;padding:0!important;}
 .designer-media{padding-bottom:20px!important;}
-.title{font-size:22px!important;}
+ .title{font-size:22px!important;}
+.hero-image{height:220px!important;}
+.designer-portrait{width:144px!important;height:auto!important;}
 .cta{width:100%!important;}
 }
 </style></head>
@@ -247,10 +277,10 @@ img{-ms-interpolation-mode:bicubic;}
 <div style="font-family:${SANS};font-size:10px;letter-spacing:2.4px;color:${MUTED};padding-top:8px;">TRADE DISPATCH &middot; SINGAPORE | PARIS</div>
 </td></tr>
 ${c.issueLabel ? `<tr><td align="center" style="padding:16px 24px 16px 24px;font-family:${SANS};font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:${MUTED};">${esc(c.issueLabel)}</td></tr>` : ""}
-<tr><td><a href="${esc(c.productUrl)}" style="text-decoration:none;"><img src="${esc(emailImage(images.hero, 1200))}" width="600" alt="${esc(`${c.productTitle} by ${c.designerName}`)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>
+<tr><td><a href="${esc(c.productUrl)}" style="text-decoration:none;"><img class="hero-image" src="${esc(emailHeroImage(images.hero))}" width="600" height="360" alt="${esc(`${c.productTitle} by ${c.designerName}`)}" style="display:block;width:100%;max-width:600px;height:360px;object-fit:contain;background-color:#D6CDC8;border:0;"></a></td></tr>
 ${c.heroCaption ? `<tr><td class="px" style="padding:9px 40px 0 40px;font-family:${SANS};font-size:11px;line-height:1.5;color:${MUTED};font-style:italic;">${esc(c.heroCaption)}</td></tr>` : ""}
 <tr><td class="px" style="padding:30px 40px 12px 40px;">
-<div class="title" style="font-family:${SERIF};font-size:24px;line-height:1.3;color:${INK};">${esc(c.productTitle)}</div>
+<div class="title" style="font-family:${SERIF};font-size:24px;line-height:1.3;color:${INK};overflow-wrap:break-word;word-break:normal;">${esc(c.productTitle)}</div>
 <div style="font-family:${SANS};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${MUTED};padding:8px 0 20px 0;">${esc(c.designerName)}</div>
 ${paragraphs(c.curatorialNote, noteStyle)}
 </td></tr>

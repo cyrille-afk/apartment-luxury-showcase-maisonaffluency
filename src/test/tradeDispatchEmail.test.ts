@@ -7,6 +7,8 @@ import {
   dispatchLimit,
   dispatchLinks,
   dispatchProductUrl,
+  emailHeroImage,
+  emailPortraitImage,
   emptyDispatch,
   normalizeDispatch,
   renderTradeDispatch,
@@ -49,6 +51,25 @@ describe("Weekly Trade Dispatch email", () => {
     };
     expect(dispatchImagePlan(content)).toEqual({ hero: content.heroImage, detail: content.detailImage });
     expect(dispatchImagePlan({ ...content, detailImage: content.heroImage })).toEqual({ hero: content.heroImage, detail: "" });
+  });
+
+  it("uses a shorter uncropped hero and preserves the original portrait ratio", () => {
+    const hero = "https://res.cloudinary.com/x/image/upload/v1/hero.png";
+    const portrait = "https://res.cloudinary.com/x/image/upload/w_800,q_auto,c_fill,g_face,f_auto/designer";
+    expect(emailHeroImage(hero)).toBe("https://res.cloudinary.com/x/image/upload/c_pad,w_1200,h_720,b_rgb:D6CDC8,q_auto,f_jpg/v1/hero.png");
+    expect(emailPortraitImage(portrait, 360)).toBe("https://res.cloudinary.com/x/image/upload/c_limit,w_360,q_auto,f_jpg/designer");
+    const html = renderTradeDispatch(normalizeDispatch({ ...base(), heroImage: hero, designerPortrait: portrait }).content, links);
+    expect(html).toContain('class="hero-image"');
+    expect(html).toContain('width="600" height="360"');
+    expect(html).toContain(".hero-image{height:220px!important;}");
+    expect(html).not.toContain("height:120px;object-fit:cover");
+  });
+
+  it("wraps a long product title instead of clipping it", () => {
+    const title = "An Exceptionally Long Collectible Console Title That Must Wrap";
+    const html = renderTradeDispatch(normalizeDispatch({ ...base(), productTitle: title }).content, links);
+    expect(html).toContain("overflow-wrap:break-word");
+    expect(html).toContain(title);
   });
 
   it("escapes typed copy so it cannot inject markup", () => {
