@@ -15,3 +15,16 @@ describe("audited Rift CTS material indices", () => {
     expect(editorialUnnamedMaterialRole("https://example.org/new-rift.glb", 0, 7)).toBeNull();
   });
 });
+describe("audited Kerstens presentation models", () => {
+  const roles = (file: string, count: number) => Array.from({ length: count }, (_, i) => editorialUnnamedMaterialRole(`https://example.org/${file}?v=1`, i, count));
+  it("treats every textured part of the one-stone Mono pieces as stone", () => {
+    expect(roles("w-80-x-d-42-x-h-80-cm-1793879920321.glb", 2)).toEqual(["top", "top"]);
+    expect(roles("w-34-x-d-26-x-h-40-cm-1793880384653.glb", 3)).toEqual(["top", "top", "ignore"]);
+  });
+  it("treats the all-oak Rift CTW as wood only", () => {
+    expect(roles("w-200-x-d-82-x-h-28-cm-1793878862308.glb", 4)).toEqual(["base", "base", "base", "base"]);
+  });
+  it("separates Yoma oak from travertine and leaves the dark fronts alone", () => {
+    expect(roles("default-1793853218274.glb", 8)).toEqual(["base", "base", "base", "base", "top", "top", "ignore", "ignore"]);
+  });
+});

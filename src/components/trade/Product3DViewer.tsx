@@ -486,7 +486,7 @@ const Product3DViewer: React.FC<Props> = ({
         if (materialRoles && Object.prototype.hasOwnProperty.call(materialRoles, name)) {
           return materialRoles[name];
         }
-        if (clientEditorial && !hasExplicitRoles) return editorialUnnamedMaterialRole(url, materials.indexOf(m), materials.length);
+        if (!hasExplicitRoles && !name) return editorialUnnamedMaterialRole(url, materials.indexOf(m), materials.length);
         return null;
       };
 
@@ -512,7 +512,8 @@ const Product3DViewer: React.FC<Props> = ({
       let ignored: any[];
       let backrestMatched: any[] = [];
 
-      if (hasExplicitRoles || (clientEditorial && materials.some(m => roleOf(m) !== null))) {
+      const audited = !hasExplicitRoles && materials.some(m => roleOf(m) !== null);
+      if (hasExplicitRoles || audited) {
         // Explicit map wins. Unmapped materials default to "ignore".
         fabricMatched = materials.filter((m) => roleOf(m) === "fabric" || (roleOf(m) === "backrest" && !backrestTextureUrl));
         backrestMatched = backrestTextureUrl ? materials.filter((m) => roleOf(m) === "backrest") : [];
@@ -561,9 +562,13 @@ const Product3DViewer: React.FC<Props> = ({
       };
 
       let textureFailed = false;
+      const layerCovers = (textureUrl: string) => ([[fabricTargets, fabricTextureUrl], [baseTargets, baseTextureUrl], [topTargets, topTextureUrl]] as const)
+        .some(([targets, layerUrl]) => layerUrl === textureUrl && targets.length > 0);
       const applyOne = async (targets: any[], textureUrl: string, matte = false) => {
         if (cancelled || run !== textureRun) return;
-        if (!targets.length || !mv.createTexture) { textureFailed = true; return; }
+        // A sample sent to two layers (one-stone pieces) only fails when no layer could take it.
+        if (!targets.length) { if (!layerCovers(textureUrl)) textureFailed = true; return; }
+        if (!mv.createTexture) { textureFailed = true; return; }
         const texture = await mv.createTexture(textureUrl);
         if (cancelled || run !== textureRun || mv.model !== model) return;
         if (!texture) { textureFailed = true; return; }
@@ -597,7 +602,7 @@ const Product3DViewer: React.FC<Props> = ({
         },
       });
       setAutoTagged(
-        !hasExplicitRoles &&
+        !hasExplicitRoles && !audited &&
           (fabricMatched.length > 0 || baseMatched.length > 0 || topMatched.length > 0),
       );
       setNoTargets(
