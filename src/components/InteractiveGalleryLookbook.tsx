@@ -742,7 +742,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                         <div className="grid grid-cols-1 content-center gap-y-8">{featuredLeftPicks.map(renderScenePick)}</div>
                     </aside>
                   )}
-                  <div className={`relative flex min-w-0 flex-1 items-start justify-center ${portraitDock ? "lg:pr-[372px]" : ""}`}>
+                  <div className={`relative flex min-w-0 flex-1 items-start justify-center ${portraitDock ? "lg:pl-[100px] lg:pr-[372px]" : ""}`}>
                    <AnimatePresence mode="wait">
                      {activePage.scenes.map((pageScene) => (
                         <motion.div
@@ -852,12 +852,14 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                 <Images size={20} strokeWidth={1.5} />
                               </Button>
                             </div>
-                          <Button type="button" size="icon" variant="default" aria-label="Previous gallery photo" title="Previous gallery photo" onClick={() => step(-1)} className="absolute left-0 top-1/2 z-20 hidden h-12 w-10 -translate-y-1/2 rounded-none bg-foreground text-background shadow-none hover:bg-foreground/85 md:flex">
+                          <div className={portraitDock ? "absolute right-[calc(100%+1rem)] top-1/2 z-20 hidden -translate-y-1/2 gap-1 lg:flex" : "contents"}>
+                          <Button type="button" size="icon" variant="default" aria-label="Previous gallery photo" title="Previous gallery photo" onClick={() => step(-1)} className={`${portraitDock ? "shrink-0" : "absolute left-0 top-1/2 z-20 -translate-y-1/2"} hidden h-12 w-10 rounded-none bg-foreground text-background shadow-none hover:bg-foreground/85 md:flex`}>
                             <ChevronLeft className="size-5" strokeWidth={1.5} aria-hidden="true" />
                           </Button>
-                          <Button type="button" size="icon" variant="default" aria-label="Next gallery photo" title="Next gallery photo" onClick={() => step(1)} className="absolute right-0 top-1/2 z-20 hidden h-12 w-10 -translate-y-1/2 rounded-none bg-foreground text-background shadow-none hover:bg-foreground/85 md:flex">
+                          <Button type="button" size="icon" variant="default" aria-label="Next gallery photo" title="Next gallery photo" onClick={() => step(1)} className={`${portraitDock ? "shrink-0" : "absolute right-0 top-1/2 z-20 -translate-y-1/2"} hidden h-12 w-10 rounded-none bg-foreground text-background shadow-none hover:bg-foreground/85 md:flex`}>
                             <ChevronRight className="size-5" strokeWidth={1.5} aria-hidden="true" />
                           </Button>
+                          </div>
                             </>;
                           })()}
                       {portraitDock && overlayOpen && selectedHotspot && (
