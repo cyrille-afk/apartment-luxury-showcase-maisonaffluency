@@ -12,8 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -23,11 +22,12 @@ import {
   emptyDispatch, normalizeDispatch, plainText, renderTradeDispatch, type TradeDispatchContent,
 } from "@/lib/tradeDispatchEmail";
 import { getTradeDispatchSchedule, getTradeDispatchSummary, removeTradeDispatchQueueItem, rescheduleTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
+import { groupDispatchCatalogue, type DispatchCatalogueRow } from "@/lib/tradeDispatchCatalogue";
 
 const DRAFT_KEY = "ma-trade-dispatch-draft-v1";
 const PREVIEW_LINKS = dispatchLinks("0".repeat(64));
 
-type PickOption = { id: string; title: string; designer: string };
+type PickOption = { id: string; title: string; designer: string; designerId: string | null };
 type Draft = { content: TradeDispatchContent; pick: PickOption | null; includeNewsletter: boolean };
 type Notice = { tone: "ok" | "error"; text: string } | null;
 
@@ -61,8 +61,8 @@ export default function TradeAdminTradeDispatch() {
   const [includeNewsletter, setIncludeNewsletter] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [term, setTerm] = useState("");
+  const [designerSearch, setDesignerSearch] = useState("");
+  const [selectedDesignerId, setSelectedDesignerId] = useState<string | null>(null);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [testEmail, setTestEmail] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -91,11 +91,6 @@ export default function TradeAdminTradeDispatch() {
   useEffect(() => {
     if (user?.email) setTestEmail((current) => current || (user.email ?? ""));
   }, [user?.email]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setTerm(search.trim().replace(/[%,()*]/g, " ").trim()), 250);
-    return () => window.clearTimeout(timer);
-  }, [search]);
-
   const summary = useQuery({
     queryKey: ["trade-dispatch-summary"],
     enabled,
@@ -131,35 +126,33 @@ export default function TradeAdminTradeDispatch() {
     },
   });
 
-  const options = useQuery({
-    queryKey: ["trade-dispatch-products", term],
+  const catalogue = useQuery({
+    queryKey: ["trade-dispatch-catalogue"],
     enabled: enabled && pickerOpen,
-    queryFn: async (): Promise<PickOption[]> => {
-      let query = supabase
+    queryFn: async () => {
+      const { data, error } = await supabase
         .from("designer_curator_picks")
-        .select("id, title, designer_id")
+        .select("id, title, designer_id, image_url, designers!inner(name)")
         .not("is_hidden", "is", true)
-        .order("title")
-        .order("id")
-        .limit(40);
-      if (term) {
-        const makers = await supabase.from("designers").select("id").ilike("name", `%${term}%`).limit(25);
-        const ids = (makers.data ?? []).map((m) => m.id);
-        query = ids.length
-          ? query.or(`title.ilike.%${term}%,designer_id.in.(${ids.join(",")})`)
-          : query.ilike("title", `%${term}%`);
-      }
-      const { data, error } = await query;
+        .limit(5000);
       if (error) throw error;
-      const designerIds = [...new Set(data.map((p) => p.designer_id).filter((id): id is string => !!id))];
-      const names = new Map<string, string>();
-      if (designerIds.length) {
-        const res = await supabase.from("designers").select("id, name").in("id", designerIds);
-        for (const d of res.data ?? []) names.set(d.id, d.name);
-      }
-      return data.map((p) => ({ id: p.id, title: p.title.trim(), designer: (p.designer_id && names.get(p.designer_id)) || "" }));
+      return groupDispatchCatalogue((data ?? []) as DispatchCatalogueRow[]);
     },
   });
+
+  const filteredDesigners = useMemo(() => {
+    const needle = designerSearch.trim().toLocaleLowerCase("en");
+    return (catalogue.data ?? []).filter((designer) => !needle || designer.name.toLocaleLowerCase("en").includes(needle));
+  }, [catalogue.data, designerSearch]);
+  const activeDesigner = filteredDesigners.find((designer) => designer.id === selectedDesignerId) ?? filteredDesigners[0] ?? null;
+  const designerGroups = useMemo(() => {
+    const groups = new Map<string, typeof filteredDesigners>();
+    for (const designer of filteredDesigners) {
+      const initial = designer.name.charAt(0).toLocaleUpperCase("en") || "#";
+      groups.set(initial, [...(groups.get(initial) ?? []), designer]);
+    }
+    return [...groups.entries()];
+  }, [filteredDesigners]);
 
   const choose = async (option: PickOption) => {
     setPickerOpen(false);
@@ -178,7 +171,7 @@ export default function TradeAdminTradeDispatch() {
       const title = p.title.trim();
       const designer = maker?.name ?? option.designer;
       const details = strings(p.gallery_images).filter((url) => url !== p.image_url);
-      setPick({ id: p.id, title, designer });
+      setPick({ id: p.id, title, designer, designerId: p.designer_id });
       attemptKey.current = crypto.randomUUID();
       setContent((current) => ({
         ...current,
@@ -298,32 +291,96 @@ export default function TradeAdminTradeDispatch() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
         <section aria-label="Composer" className="space-y-5">
-          <Field id="dispatch-product" label="Featured piece">
-            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-              <PopoverTrigger asChild>
-                <Button id="dispatch-product" variant="outline" role="combobox" aria-expanded={pickerOpen} className="w-full justify-between font-body font-normal">
-                  <span className="truncate">{pick ? `${pick.title} — ${pick.designer}` : "Choose a piece from the catalogue"}</span>
+          <Field id="dispatch-product" label="Featured piece" hint="Choose a designer first, then select a piece by its photo.">
+            <Dialog
+              open={pickerOpen}
+              onOpenChange={(open) => {
+                setPickerOpen(open);
+                if (open) {
+                  setDesignerSearch("");
+                  setSelectedDesignerId(pick?.designerId ?? null);
+                }
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button id="dispatch-product" variant="outline" className="w-full justify-between font-body font-normal">
+                  <span className="truncate">{pick ? `${pick.title} — ${pick.designer}` : "Browse designers A–Z"}</span>
                   {filling ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />}
                 </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <Command shouldFilter={false}>
-                  <CommandInput placeholder="Search by piece or designer" value={search} onValueChange={setSearch} />
-                  <CommandList>
-                    <CommandEmpty>{options.isFetching ? "Searching…" : options.isError ? "The catalogue could not be loaded." : "No piece found."}</CommandEmpty>
-                    <CommandGroup>
-                      {(options.data ?? []).map((option) => (
-                        <CommandItem key={option.id} value={option.id} onSelect={() => void choose(option)}>
-                          <Check className={`mr-2 h-4 w-4 ${pick?.id === option.id ? "opacity-100" : "opacity-0"}`} />
-                          <span className="truncate">{option.title}</span>
-                          <span className="ml-2 truncate text-xs text-muted-foreground">{option.designer}</span>
-                        </CommandItem>
+              </DialogTrigger>
+              <DialogContent className="flex h-[90svh] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+                <DialogHeader className="border-b border-border px-6 py-5 pr-12">
+                  <DialogTitle className="font-display text-xl font-normal">Choose a featured piece</DialogTitle>
+                  <DialogDescription className="font-body">Designers are listed A–Z. Select one to see all available pieces with their photos.</DialogDescription>
+                </DialogHeader>
+                <div className="grid min-h-0 flex-1 grid-rows-[minmax(180px,32vh)_minmax(0,1fr)] md:grid-cols-[260px_minmax(0,1fr)] md:grid-rows-1">
+                  <aside className="flex min-h-0 flex-col border-b border-border md:border-b-0 md:border-r">
+                    <div className="border-b border-border p-3">
+                      <Input aria-label="Find a designer" placeholder="Find a designer" value={designerSearch} onChange={(event) => setDesignerSearch(event.target.value)} />
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto p-2" aria-label="Designers A to Z">
+                      {catalogue.isLoading ? <p className="p-3 font-body text-sm text-muted-foreground">Loading designers…</p> : null}
+                      {catalogue.isError ? (
+                        <div className="p-3">
+                          <p className="font-body text-sm text-destructive">The catalogue could not be loaded.</p>
+                          <Button variant="link" className="h-auto p-0" onClick={() => void catalogue.refetch()}>Retry</Button>
+                        </div>
+                      ) : null}
+                      {!catalogue.isLoading && !catalogue.isError && designerGroups.length === 0 ? <p className="p-3 font-body text-sm text-muted-foreground">No designer matches that search.</p> : null}
+                      {designerGroups.map(([initial, designers]) => (
+                        <div key={initial} className="mb-2">
+                          <p className="px-3 pb-1 pt-2 font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{initial}</p>
+                          {designers.map((designer) => (
+                            <button
+                              key={designer.id}
+                              type="button"
+                              aria-pressed={activeDesigner?.id === designer.id}
+                              className={`flex w-full items-center justify-between gap-3 rounded-sm px-3 py-2 text-left font-body text-sm transition-colors ${activeDesigner?.id === designer.id ? "bg-secondary text-secondary-foreground" : "hover:bg-muted"}`}
+                              onClick={() => setSelectedDesignerId(designer.id)}
+                            >
+                              <span>{designer.name}</span>
+                              <span className="shrink-0 text-xs text-muted-foreground">{designer.pieces.length}</span>
+                            </button>
+                          ))}
+                        </div>
                       ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
+                    </div>
+                  </aside>
+                  <section className="min-h-0 overflow-y-auto p-5" aria-label={activeDesigner ? `Pieces by ${activeDesigner.name}` : "Catalogue pieces"}>
+                    {activeDesigner ? (
+                      <>
+                        <div className="mb-4 flex items-baseline justify-between gap-4">
+                          <h3 className="font-display text-lg text-foreground">{activeDesigner.name}</h3>
+                          <p className="shrink-0 font-body text-xs text-muted-foreground">{activeDesigner.pieces.length} piece{activeDesigner.pieces.length === 1 ? "" : "s"}</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                          {activeDesigner.pieces.map((option) => (
+                            <button
+                              key={option.id}
+                              type="button"
+                              className={`group relative overflow-hidden rounded-md border bg-background text-left transition-colors hover:border-foreground ${pick?.id === option.id ? "border-foreground" : "border-border"}`}
+                              onClick={() => void choose(option)}
+                            >
+                              <div className="aspect-[4/3] w-full bg-muted/40 p-2">
+                                {option.imageUrl ? (
+                                  <img src={option.imageUrl} alt={option.title} loading="lazy" className="h-full w-full object-contain" />
+                                ) : (
+                                  <span className="flex h-full items-center justify-center font-body text-xs text-muted-foreground">No catalogue photo</span>
+                                )}
+                              </div>
+                              <div className="flex items-start justify-between gap-2 p-3">
+                                <span className="font-body text-sm leading-snug text-foreground">{option.title}</span>
+                                {pick?.id === option.id ? <Check className="h-4 w-4 shrink-0" aria-label="Currently selected" /> : null}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    ) : !catalogue.isLoading && !catalogue.isError ? <p className="py-16 text-center font-body text-sm text-muted-foreground">Choose a designer to see their pieces.</p> : null}
+                  </section>
+                </div>
+              </DialogContent>
+            </Dialog>
           </Field>
 
           <Field id="dispatch-subject" label="Subject line">
