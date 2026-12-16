@@ -12,7 +12,7 @@ import {
 } from "./tradeDispatchEmail";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/resend";
-const FROM = "Maison Affluency <dispatch@maisonaffluency.com>";
+const FROM = "Maison Affluency <weekly@dispatch.maisonaffluency.com>";
 const REPLY_TO = "cyrille@maisonaffluency.com";
 const BATCH = 100;
 const EMAIL_RE = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
@@ -59,7 +59,7 @@ async function resend(path: string, body: unknown, idempotencyKey?: string) {
 /** One plain sentence for the admin; the full provider reply stays in the server log. */
 function refusal(status: number, text: string): string {
   if (/not verified/i.test(text)) {
-    return "Resend has not verified the sending address dispatch@maisonaffluency.com yet. Verify that domain in Resend, then try again.";
+    return "Resend has not verified weekly@dispatch.maisonaffluency.com yet. Verify dispatch.maisonaffluency.com in Resend, then try again.";
   }
   if (status === 429) return "Resend is limiting sends right now. Wait a minute, then try again.";
   if (status === 401 || status === 403) return "Resend refused the connection's permission to send. Reconnect Resend, then try again.";
