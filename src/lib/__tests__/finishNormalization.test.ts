@@ -52,6 +52,14 @@ describe("normalizeFinishToken", () => {
     expect(normalizeFinishToken("Ash", ["Oak", "Walnut"])).toBe("Ash");
   });
 
+  it.each([
+    ["Muschel Type S Sandblasted — Open Pore", "Muschel Type 'S'"],
+    ["Grand Antique Honed", "Grand Antique Marble"],
+  ])("maps Kerstens colourway %s to its priced stone family and back", (colourway, family) => {
+    expect(normalizeFinishToken(colourway, [family])).toBe(family);
+    expect(normalizeFinishToken(family, [colourway])).toBe(colourway);
+  });
+
   it("returns the input when no library is provided", () => {
     expect(normalizeFinishToken("Kynos", [])).toBe("Kynos");
   });

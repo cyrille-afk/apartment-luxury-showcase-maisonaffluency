@@ -73,7 +73,7 @@ import { ProductTitleBlock } from "@/components/trade/ProductTitleBlock";
 import PageLoadingSkeleton from "@/components/PageLoadingSkeleton";
 import ProductDetailSkeleton from "@/components/product/ProductDetailSkeleton";
 import { sanitizeBiographyCitations } from "@/lib/sanitizeBiographyCitations";
-import { everyOptionCoveredBySwatches } from "@/lib/finishDuplication";
+import { everyOptionCoveredBySwatches, isStoneFinishPalette } from "@/lib/finishDuplication";
 import { normalizeFinishOption } from "@/lib/finishNormalization";
 import ExpandableSpec from "@/components/ExpandableSpec";
 import LegendDisclosure from "@/components/LegendDisclosure";
@@ -2061,6 +2061,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
   const normFinish = (s: string) => (s || "").trim().toLowerCase();
   const allBasesHaveSwatches =
     everyOptionCoveredBySwatches(baseOptions, linkedWoodFinishes);
+  const singleStonePalette = isBaseOnly && allBasesHaveSwatches && isStoneFinishPalette(baseOptions);
   // When FinishSelector is present and exposes wood swatches, treat it as the
   // single source for the frame-finish axis — suppress the duplicate base
   // dropdown even if not every base option has a perfectly-matching swatch.
@@ -2866,7 +2867,7 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                       woodLabelOverride: (product as any).wood_label_override,
                     }).upholsteryLabel
                   }
-                  woodLabel={(product as any).wood_label_override?.trim() ? (product as any).wood_label_override.trim() : isBaseOnly && !suppressBaseAsFinish ? "Material Samples" : isOolMinibar ? getBasePlaceholder(product) :
+                  woodLabel={(product as any).wood_label_override?.trim() ? (product as any).wood_label_override.trim() : singleStonePalette ? "Select Your Stone Finish" : isBaseOnly && !suppressBaseAsFinish ? "Material Samples" : isOolMinibar ? getBasePlaceholder(product) :
                     resolveFinishSectionLabels({
                       baseAxisLabel: product.base_axis_label,
                       topAxisLabel: product.top_axis_label,

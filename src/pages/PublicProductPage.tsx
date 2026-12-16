@@ -77,6 +77,7 @@ import {
   everyOptionCoveredBySwatches,
   someOptionCoveredBySwatches,
   shouldSuppressSingleAsFinish,
+  isStoneFinishPalette,
   makeSwatchAxisFilter,
 } from "@/lib/finishDuplication";
 import { useAuth } from "@/hooks/useAuth";
@@ -608,6 +609,7 @@ const VariantFinishSelectors: React.FC<{ section?: "primary" | "supplemental" | 
     ? linkedWoodFinishes.filter((n) => !topSwatchFilter(n))
     : linkedWoodFinishes;
   const allBasesHaveSwatches = baseOptions.length > 0 && everyOptionCoveredBySwatches(baseOptions, baseSwatchPool);
+  const singleStonePalette = isBaseOnly && allBasesHaveSwatches && isStoneFinishPalette(baseOptions);
   const topAxisHasSwatches = !topAxisIsDim && topOptions.length > 0 && someOptionCoveredBySwatches(topOptions, linkedWoodFinishes);
   const suppressBaseAsFinish = !baseAxisIsDim && (
     allBasesHaveSwatches
@@ -674,7 +676,7 @@ const VariantFinishSelectors: React.FC<{ section?: "primary" | "supplemental" | 
           }).upholsteryLabel
         }
         secondaryUpholsteryLabel={frameOnLabel ? getTopPlaceholder(product) : null}
-        woodLabel={framePickerLabel?.trim() ? framePickerLabel.trim() : isBaseOnly && !suppressBaseAsFinish ? "Material Samples" : isOolMinibar ? getBasePlaceholder(product) :
+        woodLabel={framePickerLabel?.trim() ? framePickerLabel.trim() : singleStonePalette ? "Select Your Stone Finish" : isBaseOnly && !suppressBaseAsFinish ? "Material Samples" : isOolMinibar ? getBasePlaceholder(product) :
           resolveFinishSectionLabels({
             baseAxisLabel: product.base_axis_label,
             topAxisLabel: product.top_axis_label,

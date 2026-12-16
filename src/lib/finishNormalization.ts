@@ -49,9 +49,16 @@ const FUZZ_MAX = 2;
 
 // Supplier names may put the material first or last: "Ash Wood - Blackened"
 // and "Blackened Ash Wood" identify the same finish, not separate options.
-const wordKey = (value: string) => value.normalize("NFD")
+const orderedWordKey = (value: string) => value.normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+  .split(/[^a-z0-9]+/).filter(Boolean).join(" ");
+
+const wordKey = (value: string) => orderedWordKey(value).split(" ").filter(Boolean).sort().join(" ");
+
+// A priced stone family may include its generic material ("Grand Antique
+// Marble") while its actual colourway says "Grand Antique Honed". Compare
+// that family prefix without treating the surface treatment as a new stone.
+const stoneFamilyKey = (value: string) => orderedWordKey(value).replace(/\s+(?:marble|stone)$/, "");
 
 /**
  * Map a single finish token to its canonical library spelling.
@@ -88,6 +95,35 @@ export const normalizeFinishToken = (token: string, library: string[]): string =
     }
   }
   if (sub) return sub.name;
+
+  // Punctuation and surface-treatment suffixes must not break an otherwise
+  // exact family prefix ("Muschel Type 'S'" ↔ "Muschel Type S Sandblasted").
+  const ordered = orderedWordKey(t);
+  let prefixed: { name: string; delta: number } | null = null;
+  for (const l of library) {
+    const candidate = orderedWordKey(l);
+    if (!ordered || !candidate) continue;
+    if (candidate === ordered || candidate.startsWith(`${ordered} `) || ordered.startsWith(`${candidate} `)) {
+      const delta = Math.abs(candidate.length - ordered.length);
+      if (!prefixed || delta < prefixed.delta) prefixed = { name: l, delta };
+    }
+  }
+  if (prefixed) return prefixed.name;
+
+  const family = stoneFamilyKey(t);
+  if (family.includes(" ")) {
+    let familyMatch: { name: string; delta: number } | null = null;
+    for (const l of library) {
+      const candidate = orderedWordKey(l);
+      const candidateFamily = stoneFamilyKey(l);
+      if (!candidateFamily) continue;
+      if (candidate.startsWith(`${family} `) || ordered.startsWith(`${candidateFamily} `)) {
+        const delta = Math.abs(candidate.length - ordered.length);
+        if (!familyMatch || delta < familyMatch.delta) familyMatch = { name: l, delta };
+      }
+    }
+    if (familyMatch) return familyMatch.name;
+  }
 
   const key = wordKey(t);
   const reordered = library.find((l) => wordKey(l) === key);

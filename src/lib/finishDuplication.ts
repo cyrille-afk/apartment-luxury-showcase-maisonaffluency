@@ -18,6 +18,11 @@ const norm = (s: string) => (s || "").trim().toLowerCase();
 export const isFinishAxisLabel = (label: string) =>
   /\b(frame|wood|finish|feet|foot|leg|base|legs|plinth|socle)\b/i.test(label || "");
 
+/** A base-only palette made entirely of stone families uses one stone-finish picker. */
+export const isStoneFinishPalette = (options: string[]): boolean =>
+  options.length > 0 && options.every((option) =>
+    /\b(stone|marble|travertine|onyx|muschel|limestone|granite|quartzite|alabaster|terrazzo|basalt)\b/i.test(option));
+
 /**
  * Build a swatch-name filter for one variant axis (Base or Top).
  *

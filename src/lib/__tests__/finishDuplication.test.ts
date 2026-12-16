@@ -7,6 +7,7 @@ import {
   shouldSuppressTopAsFinish,
   everyOptionCoveredBySwatches,
   someOptionCoveredBySwatches,
+  isStoneFinishPalette,
 } from "../finishDuplication";
 
 
@@ -27,6 +28,14 @@ describe("finish dropdown de-duplication", () => {
   it("does not hide Cloud's unpictured White finish behind partial samples", () => {
     expect(everyOptionCoveredBySwatches(["Pink Travertine", "Silver Travertine", "White Travertine"], ["Pink Travertine", "Grey Travertine", "Silver Travertine"])).toBe(false);
   });
+  it("recognizes Kerstens' four priced stone families beneath all five actual finishes", () => {
+    const options = ["Brown Travertine", "White Onyx", "Muschel Type 'S'", "Grand Antique Marble"];
+    const samples = ["White Onyx Honed", "Brown Travertine Sandblasted — Open Pore", "Brown Travertine Honed — Open Pore", "Muschel Type S Sandblasted — Open Pore", "Grand Antique Honed"];
+    expect(isStoneFinishPalette(options)).toBe(true);
+    expect(everyOptionCoveredBySwatches(options, samples)).toBe(true);
+    expect(isStoneFinishPalette(["Oak", "Walnut"])).toBe(false);
+  });
+
   describe("isFinishAxisLabel", () => {
     it.each(["Frame", "Wood", "Finish", "Feet", "Leg", "Base", "Legs"])(
       "%s is a finish axis",
