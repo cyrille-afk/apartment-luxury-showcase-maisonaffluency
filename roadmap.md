@@ -1334,4 +1334,5 @@
 - [x] Project "Achille Salvagni · Gallery presentation" with folder "Achille Salvagni · All pieces" (14 pieces) created in the owner's studio; verified signed in on Projects, the project and the folder. Not shared with anyone yet.
 
 ## Weekly Trade Dispatch
-- [ ] Admin composer with product selector, editable copy, recipient count, live desktop/mobile preview, test send and confirmed send through Resend; dispatch log and dispatch-only unsubscribe/preferences page.
+- [x] Admin composer (Admin → Trade Dispatch) with product selector, editable copy, recipient count, live desktop/mobile preview, confirmed send, dispatch log and dispatch-only unsubscribe/preferences page. Verified signed in as the owner; four email regressions pass; unsubscribe, resubscribe and one-click unsubscribe verified.
+- [ ] Real delivery: Resend refuses dispatch@maisonaffluency.com because that domain is not verified there. Waits on the owner naming or verifying the sending domain; then set the sender address, send a test, and publish so unsubscribe links work on the live site.

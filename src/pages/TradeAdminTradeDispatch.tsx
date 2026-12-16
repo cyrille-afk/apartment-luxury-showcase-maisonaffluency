@@ -217,7 +217,7 @@ export default function TradeAdminTradeDispatch() {
       attemptKey.current = crypto.randomUUID();
       setNotice(result.failed === 0
         ? { tone: "ok", text: `Dispatch sent to ${result.sent} recipient${result.sent === 1 ? "" : "s"}.` }
-        : { tone: "error", text: `Sent to ${result.sent} of ${result.recipients}; ${result.failed} were refused by Resend ${result.detail}` });
+        : { tone: "error", text: `Sent to ${result.sent} of ${result.recipients}; ${result.failed} were not accepted. ${result.detail}` });
     },
     // The outcome is unknown, so the same send reference is kept: retrying cannot send twice.
     onError: () => {
@@ -241,7 +241,7 @@ export default function TradeAdminTradeDispatch() {
         <p className="mt-1 font-body text-sm text-muted-foreground">One piece, one note, sent to approved Trade members.</p>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
         <section aria-label="Composer" className="space-y-5">
           <Field id="dispatch-product" label="Featured piece">
             <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
@@ -357,7 +357,7 @@ export default function TradeAdminTradeDispatch() {
               {(bytes / 1024).toFixed(1)} KB of 65 KB
             </span>
           </div>
-          <div className="overflow-x-auto rounded-md border border-border bg-muted/40 p-4">
+          <div className="overflow-x-auto rounded-md border border-border bg-muted/40 p-2">
             {pick || content.productTitle ? (
               <iframe
                 title="Email preview"
@@ -365,7 +365,7 @@ export default function TradeAdminTradeDispatch() {
                 sandbox="allow-popups allow-popups-to-escape-sandbox"
                 srcDoc={html.replace("<head>", '<head><base target="_blank">')}
                 className="mx-auto block h-[1100px] border-0 bg-white"
-                style={{ width: device === "desktop" ? 640 : 375 }}
+                style={{ width: device === "desktop" ? 624 : 375 }}
               />
             ) : (
               <p className="py-24 text-center font-body text-sm text-muted-foreground">Choose a piece to see the email.</p>

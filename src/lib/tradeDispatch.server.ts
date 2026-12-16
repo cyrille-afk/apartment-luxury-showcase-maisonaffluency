@@ -56,6 +56,16 @@ async function resend(path: string, body: unknown, idempotencyKey?: string) {
   return { ok: res.ok, status: res.status, text };
 }
 
+/** One plain sentence for the admin; the full provider reply stays in the server log. */
+function refusal(status: number, text: string): string {
+  if (/not verified/i.test(text)) {
+    return "Resend has not verified the sending address dispatch@maisonaffluency.com yet. Verify that domain in Resend, then try again.";
+  }
+  if (status === 429) return "Resend is limiting sends right now. Wait a minute, then try again.";
+  if (status === 401 || status === 403) return "Resend refused the connection's permission to send. Reconnect Resend, then try again.";
+  return `Resend could not accept the email (code ${status}). Please try again shortly.`;
+}
+
 async function audience(includeNewsletter: boolean): Promise<Recipient[] | null> {
   const { data, error } = await supabaseAdmin.rpc("trade_dispatch_audience", {
     p_include_newsletter: includeNewsletter,
@@ -97,7 +107,7 @@ export async function sendDispatchTest(input: unknown, toRaw: string): Promise<D
     .maybeSingle();
   if (!pref?.token) return { ok: false, error: "Could not prepare the test email." };
   const out = await resend("/emails", message(prepared.content, to, pref.token, `[TEST] ${prepared.content.subject}`));
-  if (!out.ok) return { ok: false, error: `Resend refused the test email [${out.status}]: ${out.text.slice(0, 300)}` };
+  if (!out.ok) return { ok: false, error: refusal(out.status, out.text) };
   return { ok: true, to };
 }
 
@@ -149,7 +159,7 @@ export async function sendDispatch(args: {
     if (out.ok) sent += chunk.length;
     else {
       failed += chunk.length;
-      if (!detail) detail = `[${out.status}] ${out.text.slice(0, 300)}`;
+      if (!detail) detail = refusal(out.status, out.text);
     }
   }
 
