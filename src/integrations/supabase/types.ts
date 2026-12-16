@@ -12747,6 +12747,37 @@ export type Database = {
         }
         Relationships: []
       }
+      trade_dispatch_schedules: {
+        Row: {
+          content: NonNullable<Json>
+          enabled: boolean
+          id: string
+          include_newsletter: boolean
+          pick_id: string | null
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: NonNullable<Json>
+          enabled?: boolean
+          id?: string
+          include_newsletter?: boolean
+          pick_id?: string | null
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          enabled?: boolean
+          id?: string
+          include_newsletter?: boolean
+          pick_id?: string | null
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       trade_dispatches: {
         Row: {
           attempt_key: string

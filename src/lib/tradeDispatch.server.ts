@@ -176,6 +176,93 @@ export async function sendDispatch(args: {
   return { ok: true, recipients: recipients.length, sent, failed, detail };
 }
 
+export type DispatchScheduleStatus = {
+  enabled: boolean;
+  includeNewsletter: boolean;
+  subject: string;
+  updatedAt: string;
+};
+
+export async function readDispatchSchedule(): Promise<DispatchResult<{ schedule: DispatchScheduleStatus | null }>> {
+  const { data, error } = await supabaseAdmin
+    .from("trade_dispatch_schedules")
+    .select("enabled, include_newsletter, content, updated_at")
+    .eq("id", "weekly")
+    .maybeSingle();
+  if (error) return { ok: false, error: "Could not load the weekly schedule." };
+  return {
+    ok: true,
+    schedule: data ? {
+      enabled: data.enabled,
+      includeNewsletter: data.include_newsletter,
+      subject: normalizeDispatch(data.content).content.subject,
+      updatedAt: data.updated_at,
+    } : null,
+  };
+}
+
+export async function saveDispatchSchedule(args: {
+  content: unknown;
+  pickId: string | null;
+  includeNewsletter: boolean;
+  userId: string;
+}): Promise<DispatchResult<{ schedule: DispatchScheduleStatus }>> {
+  const prepared = prepare(args.content);
+  if (!prepared.ok) return prepared;
+  const { data, error } = await supabaseAdmin
+    .from("trade_dispatch_schedules")
+    .upsert({
+      id: "weekly",
+      enabled: true,
+      content: { ...prepared.content },
+      pick_id: args.pickId,
+      include_newsletter: args.includeNewsletter,
+      updated_by: args.userId,
+      updated_at: new Date().toISOString(),
+    })
+    .select("enabled, include_newsletter, content, updated_at")
+    .single();
+  if (error || !data) return { ok: false, error: "Could not save the weekly schedule; nothing was sent." };
+  return {
+    ok: true,
+    schedule: {
+      enabled: data.enabled,
+      includeNewsletter: data.include_newsletter,
+      subject: normalizeDispatch(data.content).content.subject,
+      updatedAt: data.updated_at,
+    },
+  };
+}
+
+export type ScheduledDispatchResult = DispatchResult<{
+  status: "sent" | "skipped";
+  recipients: number;
+  sent: number;
+  failed: number;
+  detail: string;
+}>;
+
+export async function sendSavedWeeklyDispatch(attemptKey: string): Promise<ScheduledDispatchResult> {
+  const { data, error } = await supabaseAdmin
+    .from("trade_dispatch_schedules")
+    .select("enabled, content, pick_id, include_newsletter, updated_by")
+    .eq("id", "weekly")
+    .maybeSingle();
+  if (error) return { ok: false, error: "Could not load the weekly schedule; nothing was sent." };
+  if (!data?.enabled) {
+    return { ok: true, status: "skipped", recipients: 0, sent: 0, failed: 0, detail: "No enabled weekly issue is saved." };
+  }
+  const result = await sendDispatch({
+    content: data.content,
+    attemptKey,
+    pickId: data.pick_id,
+    includeNewsletter: data.include_newsletter,
+    userId: data.updated_by,
+  });
+  if (!result.ok) return result;
+  return { ...result, ok: true, status: "sent" };
+}
+
 export async function unsubscribeDispatchToken(token: string): Promise<"done" | "invalid" | "error"> {
   if (!DISPATCH_TOKEN_RE.test(token)) return "invalid";
   const { data, error } = await supabaseAdmin.rpc("set_trade_dispatch_preference", {

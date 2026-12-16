@@ -7,6 +7,7 @@
 import path from "node:path";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
+import { workflowsPlugin } from "@lovable.dev/workflows-sdk/vite";
 import { emitOgManifestPlugin, emitVersionPlugin, environmentRobotsPlugin } from "./vite.plugins";
 import { visualiserSourceLabels } from "./visualiserSourceLabels";
 
@@ -30,7 +31,7 @@ export default defineConfig({
   },
   vite: {
     define: { "import.meta.env.VITE_APP_BUILD_ID": JSON.stringify(buildId), "import.meta.env.VITE_APP_BUILD_TIME": JSON.stringify(new Date().toISOString()) },
-    plugins: [mcpPlugin(), emitVersionPlugin(buildId), emitOgManifestPlugin(), environmentRobotsPlugin(), visualiserSourceLabels()],
+    plugins: [workflowsPlugin(), mcpPlugin(), emitVersionPlugin(buildId), emitOgManifestPlugin(), environmentRobotsPlugin(), visualiserSourceLabels()],
     // React Email's parser needs entities v4.5.0; nested v5+ copies removed lib/decode.js.
     resolve: {
       // Exact-match only: a bare "entities" prefix alias hijacks parse5's newer nested entities/* imports.

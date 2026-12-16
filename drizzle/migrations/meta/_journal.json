@@ -2668,6 +2668,13 @@
       "when": 1797385385863,
       "tag": "0380_trade_dispatch",
       "breakpoints": true
+    },
+    {
+      "idx": 381,
+      "version": "7",
+      "when": 1797402646148,
+      "tag": "0381_add_weekly_trade_dispatch_schedule",
+      "breakpoints": true
     }
   ]
 }

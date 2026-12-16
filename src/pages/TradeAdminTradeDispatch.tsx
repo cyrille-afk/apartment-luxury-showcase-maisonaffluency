@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ChevronsUpDown, Loader2, Monitor, Send, Smartphone } from "lucide-react";
+import { CalendarClock, Check, ChevronsUpDown, Loader2, Monitor, Send, Smartphone } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ import {
   DISPATCH_MAX_BYTES, dispatchBytes, dispatchDesignerUrl, dispatchLimit, dispatchLinks, dispatchProductUrl,
   emptyDispatch, normalizeDispatch, plainText, renderTradeDispatch, type TradeDispatchContent,
 } from "@/lib/tradeDispatchEmail";
-import { getTradeDispatchSummary, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
+import { getTradeDispatchSchedule, getTradeDispatchSummary, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
 
 const DRAFT_KEY = "ma-trade-dispatch-draft-v1";
 const PREVIEW_LINKS = dispatchLinks("0".repeat(64));
@@ -51,6 +51,8 @@ export default function TradeAdminTradeDispatch() {
   const summaryFn = useServerFn(getTradeDispatchSummary);
   const testFn = useServerFn(sendTradeDispatchTest);
   const sendFn = useServerFn(sendTradeDispatch);
+  const scheduleFn = useServerFn(getTradeDispatchSchedule);
+  const saveScheduleFn = useServerFn(saveTradeDispatchSchedule);
 
   const [content, setContent] = useState<TradeDispatchContent>(emptyDispatch);
   const [pick, setPick] = useState<PickOption | null>(null);
@@ -62,6 +64,7 @@ export default function TradeAdminTradeDispatch() {
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [testEmail, setTestEmail] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [scheduleConfirmOpen, setScheduleConfirmOpen] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [filling, setFilling] = useState(false);
   const attemptKey = useRef<string>("");
@@ -98,6 +101,16 @@ export default function TradeAdminTradeDispatch() {
       const result = await summaryFn();
       if (!result.ok) throw new Error(result.error);
       return result;
+    },
+  });
+
+  const schedule = useQuery({
+    queryKey: ["trade-dispatch-schedule"],
+    enabled,
+    queryFn: async () => {
+      const result = await scheduleFn();
+      if (!result.ok) throw new Error(result.error);
+      return result.schedule;
     },
   });
 
@@ -226,7 +239,20 @@ export default function TradeAdminTradeDispatch() {
     },
   });
 
-  const busy = test.isPending || send.isPending;
+  const saveSchedule = useMutation({
+    mutationFn: () =>
+      saveScheduleFn({ data: { content: { ...checked.content }, pickId: pick?.id ?? null, includeNewsletter } }),
+    onMutate: () => setNotice(null),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: ["trade-dispatch-schedule"] });
+      setNotice(result.ok
+        ? { tone: "ok", text: "Weekly schedule saved and enabled. No email was sent now." }
+        : { tone: "error", text: result.error });
+    },
+    onError: () => setNotice({ tone: "error", text: "The weekly schedule could not be saved. Please try again." }),
+  });
+
+  const busy = test.isPending || send.isPending || saveSchedule.isPending;
   const set = (field: keyof TradeDispatchContent) => (event: { target: { value: string } }) =>
     setContent((current) => ({ ...current, [field]: event.target.value }));
 
@@ -324,6 +350,25 @@ export default function TradeAdminTradeDispatch() {
             </label>
           </div>
 
+          <div className="space-y-3 rounded-md border border-border px-4 py-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <CalendarClock className="h-4 w-4 text-muted-foreground" />
+              <span className="font-body text-sm text-foreground">Weekly schedule</span>
+              <Badge variant="secondary" data-testid="dispatch-schedule-status">
+                {schedule.isLoading ? "Checking…" : schedule.isError ? "Unavailable" : schedule.data?.enabled ? "Enabled" : "Not enabled"}
+              </Badge>
+            </div>
+            <p className="font-body text-xs text-muted-foreground">Every Tuesday between 09:00 and 09:59 Singapore time. Saving the current preview enables the schedule without sending now.</p>
+            {schedule.data?.enabled ? (
+              <p className="font-body text-xs text-muted-foreground">Saved issue: {schedule.data.subject}</p>
+            ) : null}
+            {schedule.isError ? <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void schedule.refetch()}>Retry</Button> : null}
+            <Button variant="outline" className="w-full" disabled={!ready || busy || !recipients} onClick={() => setScheduleConfirmOpen(true)}>
+              {saveSchedule.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Save &amp; Enable Weekly Schedule
+            </Button>
+          </div>
+
           <div className="min-h-[2.75rem]" role="status" aria-live="polite">
             {notice ? (
               <p className={`font-body text-sm ${notice.tone === "ok" ? "text-foreground" : "text-destructive"}`}>{notice.text}</p>
@@ -410,6 +455,21 @@ export default function TradeAdminTradeDispatch() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={() => send.mutate()}>Send dispatch</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={scheduleConfirmOpen} onOpenChange={setScheduleConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Enable the weekly schedule for {recipients} recipient{recipients === 1 ? "" : "s"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{checked.content.subject}” will be saved for Tuesdays between 09:00 and 09:59 Singapore time, sent to approved Trade members{includeNewsletter ? " and newsletter subscribers" : ""}. No email will be sent now.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => saveSchedule.mutate()}>Enable weekly schedule</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

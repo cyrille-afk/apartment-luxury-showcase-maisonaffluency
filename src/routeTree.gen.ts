@@ -299,6 +299,7 @@ import { Route as ViewingRoomProposalTokenRouteImport } from './routes/viewing-r
 import { Route as ZhDesignersSlugRouteImport } from './routes/zh_.designers_.$slug'
 import { Route as ZhProductsCategoryCategorySlugRouteImport } from './routes/zh_.products-category_.$categorySlug'
 import { Route as ZhProductsProductSlugRouteImport } from './routes/zh_.products_.$productSlug'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 import { Route as ApiProcurementAcknowledgePoIdRouteImport } from './routes/api_.procurement_.acknowledge_.$poId'
 import { Route as IdDesignersSlugProductSlugRouteImport } from './routes/id_.designers_.$slug_.$productSlug'
 import { Route as IdDesignersSlugBiographyRouteImport } from './routes/id_.designers_.$slug_.biography'
@@ -1810,6 +1811,12 @@ const ZhProductsProductSlugRoute = ZhProductsProductSlugRouteImport.update({
   path: '/zh/products/$productSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiProcurementAcknowledgePoIdRoute =
   ApiProcurementAcknowledgePoIdRouteImport.update({
     id: '/api_/procurement_/acknowledge_/$poId',
@@ -2222,6 +2229,7 @@ export interface FileRoutesByFullPath {
   '/zh/designers/$slug': typeof ZhDesignersSlugRoute
   '/zh/products-category/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
   '/zh/products/$productSlug': typeof ZhProductsProductSlugRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/procurement/acknowledge/$poId': typeof ApiProcurementAcknowledgePoIdRoute
   '/id/designers/$slug/$productSlug': typeof IdDesignersSlugProductSlugRoute
   '/id/designers/$slug/biography': typeof IdDesignersSlugBiographyRoute
@@ -2533,6 +2541,7 @@ export interface FileRoutesByTo {
   '/zh/designers/$slug': typeof ZhDesignersSlugRoute
   '/zh/products-category/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
   '/zh/products/$productSlug': typeof ZhProductsProductSlugRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/procurement/acknowledge/$poId': typeof ApiProcurementAcknowledgePoIdRoute
   '/id/designers/$slug/$productSlug': typeof IdDesignersSlugProductSlugRoute
   '/id/designers/$slug/biography': typeof IdDesignersSlugBiographyRoute
@@ -2847,6 +2856,7 @@ export interface FileRoutesById {
   '/zh_/designers_/$slug': typeof ZhDesignersSlugRoute
   '/zh_/products-category_/$categorySlug': typeof ZhProductsCategoryCategorySlugRoute
   '/zh_/products_/$productSlug': typeof ZhProductsProductSlugRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api_/procurement_/acknowledge_/$poId': typeof ApiProcurementAcknowledgePoIdRoute
   '/id_/designers_/$slug_/$productSlug': typeof IdDesignersSlugProductSlugRoute
   '/id_/designers_/$slug_/biography': typeof IdDesignersSlugBiographyRoute
@@ -3162,6 +3172,7 @@ export interface FileRouteTypes {
     | '/zh/designers/$slug'
     | '/zh/products-category/$categorySlug'
     | '/zh/products/$productSlug'
+    | '/api/workflows/$workflowId/steps'
     | '/api/procurement/acknowledge/$poId'
     | '/id/designers/$slug/$productSlug'
     | '/id/designers/$slug/biography'
@@ -3473,6 +3484,7 @@ export interface FileRouteTypes {
     | '/zh/designers/$slug'
     | '/zh/products-category/$categorySlug'
     | '/zh/products/$productSlug'
+    | '/api/workflows/$workflowId/steps'
     | '/api/procurement/acknowledge/$poId'
     | '/id/designers/$slug/$productSlug'
     | '/id/designers/$slug/biography'
@@ -3786,6 +3798,7 @@ export interface FileRouteTypes {
     | '/zh_/designers_/$slug'
     | '/zh_/products-category_/$categorySlug'
     | '/zh_/products_/$productSlug'
+    | '/api/workflows/$workflowId/steps'
     | '/api_/procurement_/acknowledge_/$poId'
     | '/id_/designers_/$slug_/$productSlug'
     | '/id_/designers_/$slug_/biography'
@@ -3949,6 +3962,7 @@ export interface RootRouteChildren {
   ZhDesignersSlugRoute: typeof ZhDesignersSlugRoute
   ZhProductsCategoryCategorySlugRoute: typeof ZhProductsCategoryCategorySlugRoute
   ZhProductsProductSlugRoute: typeof ZhProductsProductSlugRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
   ApiProcurementAcknowledgePoIdRoute: typeof ApiProcurementAcknowledgePoIdRoute
   IdDesignersSlugProductSlugRoute: typeof IdDesignersSlugProductSlugRoute
   IdDesignersSlugBiographyRoute: typeof IdDesignersSlugBiographyRoute
@@ -5994,6 +6008,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhProductsProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api_/procurement_/acknowledge_/$poId': {
       id: '/api_/procurement_/acknowledge_/$poId'
       path: '/api/procurement/acknowledge/$poId'
@@ -6653,6 +6674,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZhDesignersSlugRoute: ZhDesignersSlugRoute,
   ZhProductsCategoryCategorySlugRoute: ZhProductsCategoryCategorySlugRoute,
   ZhProductsProductSlugRoute: ZhProductsProductSlugRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
   ApiProcurementAcknowledgePoIdRoute: ApiProcurementAcknowledgePoIdRoute,
   IdDesignersSlugProductSlugRoute: IdDesignersSlugProductSlugRoute,
   IdDesignersSlugBiographyRoute: IdDesignersSlugBiographyRoute,
