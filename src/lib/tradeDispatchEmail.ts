@@ -15,6 +15,17 @@ export interface TradeDispatchContent {
   curatorialNote: string;
   detailImage: string;
   detailImage2: string;
+  detailImage3: string;
+  swatchName1: string;
+  swatchImage1: string;
+  swatchName2: string;
+  swatchImage2: string;
+  swatchName3: string;
+  swatchImage3: string;
+  swatchName4: string;
+  swatchImage4: string;
+  swatchName5: string;
+  swatchImage5: string;
   materials: string;
   dimensions: string;
   leadTime: string;
@@ -40,6 +51,17 @@ const LIMITS: Record<keyof TradeDispatchContent, number> = {
   curatorialNote: 900,
   detailImage: 600,
   detailImage2: 600,
+  detailImage3: 600,
+  swatchName1: 80,
+  swatchImage1: 600,
+  swatchName2: 80,
+  swatchImage2: 600,
+  swatchName3: 80,
+  swatchImage3: 600,
+  swatchName4: 80,
+  swatchImage4: 600,
+  swatchName5: 80,
+  swatchImage5: 600,
   materials: 400,
   dimensions: 300,
   leadTime: 120,
@@ -59,7 +81,14 @@ export function emptyDispatch(): TradeDispatchContent {
   return out;
 }
 
-const IMAGE_FIELDS: (keyof TradeDispatchContent)[] = ["heroImage", "detailImage", "detailImage2", "designerPortrait"];
+/** The product page shows at most this many finish samples in the email. */
+export const DISPATCH_SWATCH_SLOTS = [1, 2, 3, 4, 5] as const;
+export type DispatchSwatchSlot = (typeof DISPATCH_SWATCH_SLOTS)[number];
+const GALLERY_FIELDS = ["detailImage", "detailImage2", "detailImage3"] as const;
+const IMAGE_FIELDS: (keyof TradeDispatchContent)[] = [
+  "heroImage", ...GALLERY_FIELDS, "designerPortrait",
+  ...DISPATCH_SWATCH_SLOTS.map((slot) => `swatchImage${slot}` as const),
+];
 const LINK_FIELDS: (keyof TradeDispatchContent)[] = ["productUrl", "designerUrl"];
 const MULTILINE: (keyof TradeDispatchContent)[] = ["curatorialNote", "designerBio"];
 const REQUIRED: [keyof TradeDispatchContent, string][] = [
@@ -98,19 +127,6 @@ export function plainText(source: string | null | undefined, max: number): strin
   return `${cut.slice(0, space > 0 ? space : max).replace(/[,;:\s]+$/, "")}…`;
 }
 
-/** Ask the image host for an email-sized JPEG when the address has no sizing of its own. */
-export function emailImage(url: string, width: number, square = false): string {
-  const marker = "/image/upload/";
-  const at = url.indexOf(marker);
-  if (!url.includes("res.cloudinary.com") || at < 0) return url;
-  const rest = url.slice(at + marker.length);
-  if (!/^v\d+\//.test(rest)) return url;
-  const sizing = square
-    ? `c_fill,g_face,w_${width},h_${width},q_auto,f_jpg`
-    : `c_limit,w_${width},q_auto,f_jpg`;
-  return `${url.slice(0, at + marker.length)}${sizing}/${rest}`;
-}
-
 function cloudinaryOriginal(url: string): { prefix: string; source: string } | null {
   const marker = "/image/upload/";
   const at = url.indexOf(marker);
@@ -137,6 +153,20 @@ export function emailPortraitImage(url: string, width: number): string {
   const original = cloudinaryOriginal(url);
   if (!original) return url;
   return `${original.prefix}c_limit,w_${width},q_auto,f_jpg/${original.source}`;
+}
+
+/** Gallery strip tile: the whole photograph on an equal square, padded with its own tone rather than cropped. */
+export function emailGalleryImage(url: string): string {
+  const original = cloudinaryOriginal(url);
+  if (!original) return url;
+  return `${original.prefix}c_pad,w_340,h_340,b_auto,q_auto,f_jpg/${original.source}`;
+}
+
+/** Finish sample thumbnail, double density for a 56px square. */
+export function emailSwatchImage(url: string): string {
+  const original = cloudinaryOriginal(url);
+  if (!original) return url;
+  return `${original.prefix}c_fill,w_112,h_112,q_auto,f_jpg/${original.source}`;
 }
 
 const TRACKING = "utm_source=trade-dispatch&utm_medium=email&utm_campaign=weekly-dispatch";
@@ -202,40 +232,82 @@ function paragraphs(text: string, style: string): string {
     .join("");
 }
 
-function specRow(label: string, value: string): string {
-  if (!value) return "";
-  return `<tr><td style="padding:0 0 14px 0;font-family:${SANS};">
-<div style="font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:${MUTED};line-height:1.4;">${label}</div>
-<div style="font-size:14px;line-height:1.55;color:${BODY};padding-top:3px;">${esc(value)}</div></td></tr>`;
+const LABEL = `font-family:${SANS};font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:${MUTED};line-height:1.4;`;
+
+/** Hero plus up to three further photographs; nothing repeats. */
+export function dispatchImagePlan(
+  c: Pick<TradeDispatchContent, "heroImage" | "detailImage" | "detailImage2" | "detailImage3">,
+): { hero: string; gallery: string[] } {
+  const gallery: string[] = [];
+  for (const field of GALLERY_FIELDS) {
+    const url = c[field];
+    if (url && url !== c.heroImage && !gallery.includes(url)) gallery.push(url);
+  }
+  return { hero: c.heroImage, gallery };
 }
 
-export function dispatchImagePlan(c: Pick<TradeDispatchContent, "heroImage" | "detailImage">): { hero: string; detail: string } {
-  return {
-    hero: c.heroImage,
-    detail: c.detailImage && c.detailImage !== c.heroImage ? c.detailImage : "",
-  };
+/** A finish sample needs both its photograph and its name. */
+export function dispatchSwatches(c: TradeDispatchContent): { name: string; image: string }[] {
+  const out: { name: string; image: string }[] = [];
+  for (const slot of DISPATCH_SWATCH_SLOTS) {
+    const name = c[`swatchName${slot}`];
+    const image = c[`swatchImage${slot}`];
+    if (name && image) out.push({ name, image });
+  }
+  return out;
+}
+
+function galleryStrip(c: TradeDispatchContent, gallery: string[]): string {
+  if (gallery.length === 0) return "";
+  const cells = [0, 1, 2].map((i) => {
+    const url = gallery[i];
+    const cell = url
+      ? `<a href="${esc(c.productUrl)}" style="text-decoration:none;"><img src="${esc(emailGalleryImage(url))}" width="166" alt="${esc(`${c.productTitle}, view ${i + 2}`)}" style="display:block;width:100%;height:auto;border:0;"></a>`
+      : "&nbsp;";
+    return `<td valign="top" style="font-size:0;line-height:0;">${cell}</td>`;
+  });
+  const gap = `<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td>`;
+  return `<tr><td class="px" style="padding:6px 40px 10px 40px;">
+<table role="presentation" class="gallery" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;"><tr>${cells.join(gap)}</tr></table></td></tr>`;
+}
+
+function specification(c: TradeDispatchContent): string {
+  const meta = ([["Edition", c.edition], ["Lead time", c.leadTime], ["Dimensions", c.dimensions]] as const).filter(([, value]) => value);
+  const swatches = dispatchSwatches(c);
+  if (meta.length === 0 && swatches.length === 0 && !c.materials) return "";
+
+  const bar = meta.length
+    ? `<table role="presentation" class="meta" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-top:1px solid ${RULE};border-bottom:1px solid ${RULE};"><tr>${meta
+        .map(([label, value], i) => `<td valign="top" style="padding:14px 10px 14px ${i ? "14px" : "0"};${i ? `border-left:1px solid ${RULE};` : ""}font-family:${SANS};">
+<div style="${LABEL}">${label}</div>
+<div style="font-size:13.5px;line-height:1.5;color:${BODY};padding-top:4px;overflow-wrap:break-word;">${esc(value).replace(/ \/ /g, "<br>")}</div></td>`)
+        .join("")}</tr></table>`
+    : "";
+
+  let finishes = "";
+  if (swatches.length) {
+    const cells = DISPATCH_SWATCH_SLOTS.map((_, i) => {
+      const swatch = swatches[i];
+      return `<td align="center" valign="top" style="padding:10px 3px 0 3px;font-family:${SANS};">${swatch
+        ? `<img src="${esc(emailSwatchImage(swatch.image))}" width="56" height="56" alt="${esc(swatch.name)}" style="display:block;margin:0 auto;width:56px;height:56px;box-sizing:border-box;border:1px solid ${RULE};">
+<div class="swatch-name" style="font-size:9.5px;line-height:1.35;color:${MUTED};padding-top:6px;text-align:center;overflow-wrap:break-word;">${esc(swatch.name)}</div>`
+        : "&nbsp;"}</td>`;
+    }).join("");
+    finishes = `<div style="${LABEL}padding-top:18px;">Material finishes</div>
+<table role="presentation" class="swatches" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;"><tr>${cells}</tr></table>`;
+  } else if (c.materials) {
+    finishes = `<div style="${LABEL}padding-top:18px;">Materials</div>
+<div style="font-family:${SANS};font-size:13.5px;line-height:1.55;color:${BODY};padding-top:4px;">${esc(c.materials)}</div>`;
+  }
+
+  return `<tr><td class="px" style="padding:12px 40px 8px 40px;">${bar}${finishes}</td></tr>`;
 }
 
 export function renderTradeDispatch(c: TradeDispatchContent, links: TradeDispatchLinks): string {
-  const specs = specRow("Material", c.materials) + specRow("Dimensions", c.dimensions) +
-    specRow("Lead time", c.leadTime) + specRow("Edition", c.edition);
   const quote = `${WHATSAPP}?text=${encodeURIComponent(`Hello, I would like finish samples or a concierge quote for ${c.productTitle} by ${c.designerName}.`)}`;
   const noteStyle = `margin:0 0 14px 0;font-family:${SANS};font-size:14.5px;line-height:1.65;color:${BODY};`;
   const images = dispatchImagePlan(c);
-
-  // One supporting photograph is enough; a second full-width slot repeated hero imagery.
-  let craft = "";
-  if (images.detail && specs) {
-    craft = `<tr><td class="px" style="padding:8px 40px 8px 40px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td class="col" width="50%" valign="top" style="width:50%;padding:0 14px 0 0;"><img src="${esc(emailImage(images.detail, 600))}" width="246" alt="${esc(c.productTitle)} detail" style="display:block;width:100%;max-width:100%;height:auto;border:0;"></td>
-<td class="col spec" width="50%" valign="top" style="width:50%;padding:0 0 0 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${specs}</table></td>
-</tr></table></td></tr>`;
-  } else if (specs) {
-    craft = `<tr><td class="px" style="padding:8px 40px 8px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${specs}</table></td></tr>`;
-  } else if (images.detail) {
-    craft = `<tr><td class="px" style="padding:8px 40px 8px 40px;"><img src="${esc(emailImage(images.detail, 1100))}" width="520" alt="${esc(c.productTitle)} detail" style="display:block;width:100%;height:auto;border:0;"></td></tr>`;
-  }
+  const craft = galleryStrip(c, images.gallery) + specification(c);
 
   const exploreUrl = c.designerUrl || c.productUrl;
   const spotlight = c.designerBio || c.designerPortrait
@@ -258,8 +330,7 @@ img{-ms-interpolation-mode:bicubic;}
 .container{width:100%!important;}
 .outer{padding:0!important;}
 .px{padding-left:22px!important;padding-right:22px!important;}
-.col{display:block!important;width:100%!important;padding:0!important;}
-.spec{padding-top:22px!important;}
+.swatch-name{font-size:8.5px!important;}
 .designer-media,.designer-copy{display:block!important;width:100%!important;padding:0!important;}
 .designer-media{padding-bottom:20px!important;}
  .title{font-size:22px!important;}
@@ -300,10 +371,12 @@ ${spotlight}
 
 export function renderTradeDispatchText(c: TradeDispatchContent, links: TradeDispatchLinks): string {
   const specs = [
-    c.materials && `Material: ${c.materials}`,
-    c.dimensions && `Dimensions: ${c.dimensions}`,
-    c.leadTime && `Lead time: ${c.leadTime}`,
     c.edition && `Edition: ${c.edition}`,
+    c.leadTime && `Lead time: ${c.leadTime}`,
+    c.dimensions && `Dimensions: ${c.dimensions}`,
+    dispatchSwatches(c).length
+      ? `Finishes: ${dispatchSwatches(c).map((s) => s.name).join(", ")}`
+      : c.materials && `Materials: ${c.materials}`,
   ].filter(Boolean);
   return [
     "MAISON AFFLUENCY · TRADE DISPATCH",

@@ -18,9 +18,10 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  DISPATCH_MAX_BYTES, dispatchBytes, dispatchDesignerUrl, dispatchLimit, dispatchLinks, dispatchProductUrl,
+  DISPATCH_MAX_BYTES, dispatchBytes, dispatchDesignerUrl, dispatchLimit, dispatchLinks, dispatchProductUrl, dispatchSwatches,
   emptyDispatch, normalizeDispatch, plainText, renderTradeDispatch, type TradeDispatchContent,
 } from "@/lib/tradeDispatchEmail";
+import { dispatchProductFields } from "@/lib/tradeDispatchProduct";
 import { getTradeDispatchSchedule, getTradeDispatchSummary, removeTradeDispatchQueueItem, rescheduleTradeDispatchQueueItem, saveTradeDispatchSchedule, sendTradeDispatch, sendTradeDispatchTest } from "@/lib/tradeDispatch.functions";
 import { groupDispatchCatalogue, type DispatchCatalogueRow } from "@/lib/tradeDispatchCatalogue";
 
@@ -30,9 +31,6 @@ const PREVIEW_LINKS = dispatchLinks("0".repeat(64));
 type PickOption = { id: string; title: string; designer: string; designerId: string | null };
 type Draft = { content: TradeDispatchContent; pick: PickOption | null; includeNewsletter: boolean };
 type Notice = { tone: "ok" | "error"; text: string } | null;
-
-const strings = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.startsWith("https://")) : [];
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -161,16 +159,26 @@ export default function TradeAdminTradeDispatch() {
     try {
       const { data: p, error } = await supabase
         .from("designer_curator_picks")
-        .select("id, title, slug, designer_id, image_url, gallery_images, dimensions, materials, lead_time, edition, description")
+        .select("id, title, slug, designer_id, image_url, gallery_images, dimensions, materials, lead_time, edition, edition_number, edition_signing, description, size_variants")
         .eq("id", option.id)
         .single();
       if (error || !p) throw new Error("load");
       const maker = p.designer_id
         ? (await supabase.from("designers").select("name, slug, image_url, biography").eq("id", p.designer_id).maybeSingle()).data
         : null;
+      // The same Curator Notes and finish samples the product page shows for this piece.
+      const [notes, finishes] = await Promise.all([
+        supabase.from("product_design_notes").select("form, texture").eq("pick_id", p.id).maybeSingle(),
+        supabase.from("product_fabrics").select("sort_order, image_indices, fabric:fabrics(name, image_url, category, is_active)")
+          .eq("pick_id", p.id).order("sort_order"),
+      ]);
+      if (notes.error || finishes.error) throw new Error("load");
       const title = p.title.trim();
       const designer = maker?.name ?? option.designer;
-      const details = strings(p.gallery_images).filter((url) => url !== p.image_url);
+      const swatches = (finishes.data ?? []).flatMap((row) =>
+        row.fabric && row.fabric.is_active !== false
+          ? [{ name: row.fabric.name, image_url: row.fabric.image_url, category: row.fabric.category, image_indices: row.image_indices }]
+          : []);
       setPick({ id: p.id, title, designer, designerId: p.designer_id });
       attemptKey.current = crypto.randomUUID();
       setContent((current) => ({
@@ -178,15 +186,7 @@ export default function TradeAdminTradeDispatch() {
         subject: `${title} by ${designer} · Trade Dispatch`.slice(0, dispatchLimit("subject")),
         productTitle: title,
         designerName: designer,
-        heroImage: p.image_url ?? "",
-        heroCaption: `${title}, ${designer}`.slice(0, dispatchLimit("heroCaption")),
-        curatorialNote: plainText(p.description, 520),
-        detailImage: details[0] ?? "",
-        detailImage2: "",
-        materials: plainText(p.materials, dispatchLimit("materials")),
-        dimensions: plainText(p.dimensions, dispatchLimit("dimensions")),
-        leadTime: plainText(p.lead_time, dispatchLimit("leadTime")),
-        edition: plainText(p.edition, dispatchLimit("edition")),
+        ...dispatchProductFields(p, notes.data, swatches, designer),
         productUrl: maker?.slug && p.slug ? dispatchProductUrl(maker.slug, p.slug) : "",
         designerUrl: maker?.slug ? dispatchDesignerUrl(maker.slug) : "",
         designerPortrait: maker?.image_url ?? "",
@@ -412,7 +412,16 @@ export default function TradeAdminTradeDispatch() {
               <Field id="dispatch-dimensions" label="Dimensions"><Input id="dispatch-dimensions" value={content.dimensions} onChange={set("dimensions")} maxLength={dispatchLimit("dimensions")} /></Field>
               <Field id="dispatch-caption" label="Hero caption"><Input id="dispatch-caption" value={content.heroCaption} onChange={set("heroCaption")} maxLength={dispatchLimit("heroCaption")} /></Field>
               <Field id="dispatch-hero" label="Hero image address"><Input id="dispatch-hero" value={content.heroImage} onChange={set("heroImage")} /></Field>
-              <Field id="dispatch-detail1" label="Supporting detail image"><Input id="dispatch-detail1" value={content.detailImage} onChange={set("detailImage")} /></Field>
+              <Field id="dispatch-detail1" label="Gallery image 1"><Input id="dispatch-detail1" value={content.detailImage} onChange={set("detailImage")} /></Field>
+              <Field id="dispatch-detail2" label="Gallery image 2"><Input id="dispatch-detail2" value={content.detailImage2} onChange={set("detailImage2")} /></Field>
+              <Field id="dispatch-detail3" label="Gallery image 3"><Input id="dispatch-detail3" value={content.detailImage3} onChange={set("detailImage3")} /></Field>
+              <div className="space-y-1.5">
+                <p className="font-body text-xs uppercase tracking-[0.14em] text-muted-foreground">Finish samples</p>
+                <p className="font-body text-sm text-foreground" data-testid="dispatch-swatches">
+                  {dispatchSwatches(content).map((swatch) => swatch.name).join(" · ") || "None recorded for this piece; the Materials text is shown instead."}
+                </p>
+                <p className="font-body text-xs text-muted-foreground">Taken from the piece's product page when you choose it.</p>
+              </div>
               <Field id="dispatch-portrait" label="Designer portrait address"><Input id="dispatch-portrait" value={content.designerPortrait} onChange={set("designerPortrait")} /></Field>
               <Field id="dispatch-bio" label="Designer bio" hint="About three lines.">
                 <Textarea id="dispatch-bio" rows={4} value={content.designerBio} onChange={set("designerBio")} maxLength={dispatchLimit("designerBio")} />
