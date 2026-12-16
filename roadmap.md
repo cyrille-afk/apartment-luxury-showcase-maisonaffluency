@@ -1371,3 +1371,7 @@
 - [x] Photo counter follows the photo shown on the Trade piece page.
 - [x] Studio Mode currency switch on Trade piece pages; quotes, cart and saved snapshots stay EUR.
 - [x] Rebuild the private maker preview's piece window to match the Trade piece page (gallery, counter, finish selectors; no prices or ordering; keep comments).
+
+## Achille Salvagni photo and Sotirio corrections
+- [x] Append the supplied AS logo to all twelve catalogue pieces and Trade mirrors; check every final photo.
+- [x] Replace Sotirio’s incorrect finish controls with Base: Bronze and Lampshade: Silk and parchment; verified signed in with no finish picker and the logo at 4 / 4.

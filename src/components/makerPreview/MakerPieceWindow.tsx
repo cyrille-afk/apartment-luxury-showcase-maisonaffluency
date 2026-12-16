@@ -3,6 +3,7 @@ import { Check, ChevronRight, Layers, Maximize2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import ProductFullscreenGallery from "@/components/trade/ProductFullscreenGallery";
 import { cn } from "@/lib/utils";
+import { fixedMaterialRows } from "@/lib/fixedMaterialRows";
 import { formatDimensionsMultiline, formatImperialDimensions } from "@/lib/formatDimensions";
 import { formatHandcrafted } from "@/lib/formatHandcrafted";
 import {
@@ -151,7 +152,7 @@ export default function MakerPieceWindow({ piece, designerName, onClose, childre
                 <p className="whitespace-pre-line font-body text-[15px] text-foreground/80">{dimensions}</p>
                 {imperial && <p className="mt-1 whitespace-pre-line font-body text-xs text-muted-foreground">{imperial}</p>}
               </div>}
-              {(piece.materials_description || piece.materials) && <p className={cn("py-4 font-body text-sm leading-relaxed text-foreground/80", row)}>{piece.materials_description || piece.materials}</p>}
+              {fixedMaterialRows(piece.materials)?.map(text => <p key={text} className={cn("py-4 font-body text-sm leading-relaxed text-foreground/80", row)}>{text}</p>) ?? ((piece.materials_description || piece.materials) && <p className={cn("py-4 font-body text-sm leading-relaxed text-foreground/80", row)}>{piece.materials_description || piece.materials}</p>)}
               {piece.lead_time && <p className={cn("py-4 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground", row)}>Production lead time: {piece.lead_time}</p>}
             </div>
 

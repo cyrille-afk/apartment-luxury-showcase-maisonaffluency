@@ -1,4 +1,5 @@
 import { useFrenchTemplate } from "@/components/FrenchText";
+import { fixedMaterialRows } from "@/lib/fixedMaterialRows";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
 /**
  * TradeProductPage — full product sheet for trade users.
@@ -3067,6 +3068,8 @@ const TradeProductPage: React.FC<{ embeddedProduct?: { id?: string; designerSlug
                 />
               )}
               {!isRugSqmActive && !isDualAxis && !isBaseOnly && !hasSingleAxisSplit && !hasLinkedFabrics && linkedWoodFinishes.length === 0 && product.materials && (() => {
+                const fixedRows = fixedMaterialRows(product.materials);
+                if (fixedRows) return fixedRows.map(text => <ExpandableSpec key={text} icon={specIcon("⬗")} text={text} />);
                 const parsed = parseMaterialsFallback(product.materials);
                 return (
                   <ExpandableSpec

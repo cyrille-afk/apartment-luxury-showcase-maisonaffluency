@@ -1,4 +1,5 @@
 import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
+import { fixedMaterialRows } from "@/lib/fixedMaterialRows";
 import { useProductDesignNotes } from "@/hooks/useProductDesignNotes";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { CldPicture } from "@/components/ui/CldPicture";
@@ -951,6 +952,8 @@ const VariantFinishSelectors: React.FC<{ section?: "primary" | "supplemental" | 
         />
       ) : product.materials && !hasLinkedFabrics && !isProductUpholstered(product) && linkedWoodFinishes.length === 0 ? (
         (() => {
+          const fixedRows = fixedMaterialRows(product.materials);
+          if (fixedRows) return fixedRows.map(text => <ExpandableSpec key={text} icon={specIcon("⬗")} text={text} />);
           const parsed = parseMaterialsFallback(product.materials);
           return (
             <ExpandableSpec
