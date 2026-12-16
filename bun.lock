@@ -18,7 +18,7 @@
         "@lovable.dev/email-js": "^0.6.0",
         "@lovable.dev/mcp-js": "^3.0.4",
         "@lovable.dev/webhooks-js": "^0.0.3",
-        "@lovable.dev/workflows-sdk": "0.0.0-dev.76",
+        "@lovable.dev/workflows-sdk": "0.0.0-dev.78",
         "@nasedkinpv/opensubdiv-wasm": "0.2.0",
         "@radix-ui/react-accordion": "^1.2.12",
         "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -460,7 +460,7 @@
 
     "@lovable.dev/webhooks-js": ["@lovable.dev/webhooks-js@0.0.3", "", {}, "sha512-RfaqUdXkNPb5KZIeT8aZMRIZFyknZmNsTGqn5IvDW+HYcxLohlYXoiPLiWF+ku0aCORtuQNrofu8L6RF1PsudA=="],
 
-    "@lovable.dev/workflows-sdk": ["@lovable.dev/workflows-sdk@0.0.0-dev.76", "", { "dependencies": { "@lovable.dev/ai-gateway": ">=0.1.11 <1.0.0", "@standard-schema/spec": "^1.1.0", "@tanstack/workflow-core": "0.0.4" }, "peerDependencies": { "typescript": ">=5.4", "vite": ">=7.3.1 <9" }, "optionalPeers": ["typescript", "vite"], "bin": { "lovable-workflows-generate-manifests": "./dist/cli/generate-manifests.js" } }, "sha512-Ack9zkDFUz8x8I23KHuajgAHqH25fbePUJxGxha54DKoUXV3hi95qyPqj19iTj2wyIo+bj+qcC8Mu6EVbiikqA=="],
+    "@lovable.dev/workflows-sdk": ["@lovable.dev/workflows-sdk@0.0.0-dev.78", "", { "dependencies": { "@lovable.dev/ai-gateway": ">=0.1.11 <1.0.0", "@standard-schema/spec": "^1.1.0", "@tanstack/workflow-core": "0.0.5" }, "peerDependencies": { "typescript": ">=5.4", "vite": ">=7.3.1 <9" }, "optionalPeers": ["typescript", "vite"], "bin": { "lovable-workflows-generate-manifests": "./dist/cli/generate-manifests.js" } }, "sha512-EsU9hb5CQ6eiZsG6I1abhXyIayoR5jUJPWT+ebSYlXrpz9wdCeVxLFqXKrvWhUqUfeA5VWJOwK0AwT48ZmjMrg=="],
 
     "@mediapipe/tasks-vision": ["@mediapipe/tasks-vision@0.10.17", "https://europe-west4-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/@mediapipe/tasks-vision/-/tasks-vision-0.10.17.tgz", {}, "sha512-CZWV/q6TTe8ta61cZXjfnnHsfWIdFhms03M9T7Cnd5y2mdpylJM0rF1qRq+wsQVRMLz1OYPVEBU9ph2Bx8cxrg=="],
 
@@ -946,7 +946,7 @@
 
     "@tanstack/virtual-file-routes": ["@tanstack/virtual-file-routes@1.162.0", "https://europe-west1-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/@tanstack/virtual-file-routes/-/virtual-file-routes-1.162.0.tgz", {}, "sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA=="],
 
-    "@tanstack/workflow-core": ["@tanstack/workflow-core@0.0.4", "", { "dependencies": { "@standard-schema/spec": "^1.1.0" }, "peerDependencies": { "@opentelemetry/api": "^1.9.0" } }, "sha512-Ytl8uF1v+xKDCez1P7Qcfoe6OZ2HskQzfey8Kci5h83UoEOt8azi/KmfrkrE28ev46QPSqkOn4tTLvILgCi67w=="],
+    "@tanstack/workflow-core": ["@tanstack/workflow-core@0.0.5", "", { "dependencies": { "@standard-schema/spec": "^1.1.0" }, "peerDependencies": { "@opentelemetry/api": "^1.9.0" } }, "sha512-mW45+l1K9NuLqX9Zqi4xpiwU2HxdM+iO6qcBoO6owS0WYBzwpPoTS78eRNcH5mry8tNCFVhHid8rtkG08ftJnw=="],
 
     "@testing-library/dom": ["@testing-library/dom@10.4.2", "https://europe-west4-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/@testing-library/dom/-/dom-10.4.2.tgz", { "dependencies": { "@babel/code-frame": "^7.10.4", "@babel/runtime": "^7.12.5", "@types/aria-query": "^5.0.1", "aria-query": "5.3.0", "dom-accessibility-api": "^0.5.9", "lz-string": "^1.5.0", "picocolors": "1.1.1", "pretty-format": "^27.0.2" } }, "sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q=="],
 

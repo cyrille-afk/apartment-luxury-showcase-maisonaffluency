@@ -7,6 +7,7 @@ import {
 import type { TemplateEntry } from './registry.tsx'
 
 interface Props {
+  recipientName?: string
   makerName?: string
   makerLink?: string
   boardLink?: string
@@ -31,7 +32,7 @@ const Part = ({ step, title, children, link, cta }: { step: string; title: strin
   </Section>
 )
 
-const Email = ({ makerName = 'your atelier', makerLink = '#', boardLink = '#', pieceCount, exampleName = 'another atelier', exampleLink = '#', examplePieceCount }: Props) => (
+const Email = ({ recipientName, makerName = 'your atelier', makerLink = '#', boardLink = '#', pieceCount, exampleName = 'another atelier', exampleLink = '#', examplePieceCount }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>{makerName} at Maison Affluency: your page, your interactive presentation and a 3D example</Preview>
@@ -43,6 +44,7 @@ const Email = ({ makerName = 'your atelier', makerLink = '#', boardLink = '#', p
         <Hr style={divider} />
         <Heading style={heading}>{makerName}</Heading>
         <Text style={selection}>Three private links for your team</Text>
+        {recipientName && <Text style={paragraph}>Dear {recipientName},</Text>}
         <Text style={paragraph}>
           We would like to show you how {makerName} is presented to the architects and interior designers of our Trade Program, and how their clients choose your pieces. Each link below is private to you.
         </Text>

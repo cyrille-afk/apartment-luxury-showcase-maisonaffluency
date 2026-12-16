@@ -252,6 +252,7 @@ Deno.serve(async (req) => {
       if (!exampleName) return deny(409, 'The 3D example presentation has no pieces.')
       recipientEmail = email
       templateData = {
+        recipientName: displayNameForContact(templateData.recipientName, email) || undefined,
         makerName: String(maker.data.display_name || maker.data.name || 'your atelier').trim(),
         makerLink: `https://www.maisonaffluency.com/shared/maker/${encodeURIComponent(String(maker.data.slug))}`,
         boardLink: `https://www.maisonaffluency.com/shared/board/${boardSlug.data}`,
