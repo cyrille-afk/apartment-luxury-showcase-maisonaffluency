@@ -221,7 +221,9 @@ export default function TradeAdminTradeDispatch() {
   const extra = summary.data ? summary.data.withNewsletter - summary.data.members : 0;
 
   const test = useMutation({
-    mutationFn: () => testFn({ data: { content: { ...checked.content }, to: testEmail } }),
+    // A queued piece tests its own reviewed snapshot; otherwise the composer's copy is sent.
+    mutationFn: (queued?: QueueItem) =>
+      testFn({ data: { content: { ...(queued ? normalizeDispatch(queued.content).content : checked.content) }, to: testEmail } }),
     onMutate: () => setNotice(null),
     onSuccess: (result) =>
       setNotice(result.ok ? { tone: "ok", text: `Test email sent to ${result.to}.` } : { tone: "error", text: result.error }),
@@ -532,6 +534,19 @@ export default function TradeAdminTradeDispatch() {
                           Refresh
                         </Button>
                       ) : null}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2 font-body text-xs"
+                        aria-label={`Send test email of ${item.productTitle}`}
+                        disabled={busy || !testEmail.includes("@")}
+                        onClick={() => test.mutate(item)}
+                      >
+                        {test.isPending && test.variables?.id === item.id
+                          ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                          : <Send className="mr-1 h-3.5 w-3.5" />}
+                        Test
+                      </Button>
                       <Button variant="ghost" size="icon" aria-label={`Remove ${item.productTitle} from queue`} disabled={busy || item.status !== "queued"} onClick={() => removeQueue.mutate(item.id)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -558,10 +573,15 @@ export default function TradeAdminTradeDispatch() {
           <div className="space-y-3">
             <div className="flex gap-2">
               <Input type="email" aria-label="Test email address" placeholder="you@maisonaffluency.com" value={testEmail} onChange={(event) => setTestEmail(event.target.value)} />
-              <Button variant="outline" className="shrink-0" disabled={!ready || busy || !testEmail.includes("@")} onClick={() => test.mutate()}>
-                {test.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Send Test Email to Me
+              <Button variant="outline" className="shrink-0" disabled={!ready || busy || !testEmail.includes("@")} onClick={() => test.mutate(undefined)}>
+                {test.isPending && !test.variables ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Send Test Email to Me
               </Button>
             </div>
+            {!ready && !pick ? (
+              <p className="font-body text-xs text-muted-foreground" data-testid="dispatch-test-hint">
+                This button tests the piece being composed above; choose a designer and a piece first. To test a piece already in the queue, use Test beside it.
+              </p>
+            ) : null}
             <Button className="w-full" disabled={!ready || busy || !recipients} onClick={() => setConfirmOpen(true)}>
               {send.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
               Send Weekly Dispatch to Trade Members
