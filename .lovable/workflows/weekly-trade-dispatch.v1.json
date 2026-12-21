@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "0.0.0-dev.78",
+  "sdkVersion": "1.1.0",
   "workflowId": "weekly-trade-dispatch",
   "description": "Sends the admin-reviewed Weekly Trade Dispatch to its saved recipient audience.",
   "workflowVersion": "v1",
