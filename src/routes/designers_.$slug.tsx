@@ -1,7 +1,6 @@
 import { unavailablePageHead } from "@/lib/seoState";
-import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { PageLoadingSkeleton, PublicDesignerProfile } from "@/app/legacyShell";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
+import DesignerProfileRoute from "@/components/seo/DesignerProfileRoute";
 import { getDesignerHead } from "@/lib/designerSeo.functions";
 import { publicPageLinks } from "@/lib/publicLocalizedRoutes";
 
@@ -41,7 +40,8 @@ export const Route = createFileRoute("/designers_/$slug")({
       ],
     };
   },
-  component: () => (
-    <Suspense fallback={<PageLoadingSkeleton />}><PublicDesignerProfile /></Suspense>
-  ),
+  component: () => {
+    const { seo } = getRouteApi("/designers_/$slug").useLoaderData();
+    return <DesignerProfileRoute seo={seo} />;
+  },
 });

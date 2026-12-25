@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Designer Trade discovery
+- [x] Render the public-only invitation in initial English/Chinese/Indonesian HTML outside the delayed profile; verify no-JavaScript content, one hydrated invitation, application navigation and missing/restricted exclusions; 14 regressions pass.
 - [x] Add localized professional sourcing invitations with Trade Program and application links, preserving original biographies, metadata and restricted profiles.
 - [x] Replace speculative short-profile filler with factual collection guidance; verify English, Chinese, Indonesian, mobile, application navigation and anonymous restricted profiles; 12 metadata regressions pass.
 - [x] Payment health timeouts show CHECK FAILED and unconfirmed readings in email/Slack and the queue screen; eight rendered-email/reading regressions, deployed sender checks and signed-in simulated-timeout browser check pass. Historical records untouched.

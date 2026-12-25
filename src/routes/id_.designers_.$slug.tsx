@@ -1,6 +1,5 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { PublicDesignerProfile, PageLoadingSkeleton } from "@/app/legacyShell";
+import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
+import DesignerProfileRoute from "@/components/seo/DesignerProfileRoute";
 import { getDesignerHead } from "@/lib/designerSeo.functions";
 import { indonesianPublicHead, unavailableIndonesianHead } from "@/lib/indonesianPublicHead";
 export const Route = createFileRoute("/id_/designers_/$slug")({
@@ -15,5 +14,8 @@ export const Route = createFileRoute("/id_/designers_/$slug")({
       path: `/id/designers/${params.slug}`, image: seo.image, type: "profile" })
       : unavailableIndonesianHead("Profil desainer tidak tersedia");
   },
-  component: () => <Suspense fallback={<PageLoadingSkeleton />}><PublicDesignerProfile /></Suspense>,
+  component: () => {
+    const { seo } = getRouteApi("/id_/designers_/$slug").useLoaderData();
+    return <DesignerProfileRoute seo={seo} />;
+  },
 });

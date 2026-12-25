@@ -249,7 +249,7 @@ const SLUG_ALIASES: Record<string, string> = {
   "alex-proba-cc-tapis": "alex-proba",
 };
 
-const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolean }) => {
+const PublicDesignerProfile = ({ presentation = false, invitationRendered = false }: { presentation?: boolean; invitationRendered?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
   const queryClient = useQueryClient();
   const { isTradeUser, isAdmin, loading: authLoading, user } = useAuth();
@@ -1130,7 +1130,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
 
         <div className={cn(
           "mx-auto pb-[calc(env(safe-area-inset-bottom,0px)+3rem)] md:pb-20 space-y-1 md:space-y-1.5",
-          presentation ? "pt-8 md:pt-12" : "pt-[var(--header-h)]",
+          presentation ? "pt-8 md:pt-12" : invitationRendered ? "pt-0" : "pt-[var(--header-h)]",
           useNewInSpotlightFormat
             ? "w-full max-w-[1380px] px-6 bg-transparent"
             : "w-full max-w-[1380px] px-4 md:px-6"
@@ -1185,7 +1185,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
             )}
           </div>
 
-          {!presentation && <DesignerTradeInvitation designerName={name} />}
+          {!presentation && !invitationRendered && <DesignerTradeInvitation designerName={name} />}
 
           {!useNewInSpotlightFormat && designer && (
             <div className="hidden md:block w-full">
