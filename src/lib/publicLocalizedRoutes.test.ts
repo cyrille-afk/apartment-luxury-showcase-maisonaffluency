@@ -14,9 +14,10 @@ describe("dedicated Chinese addresses", () => {
   });
   it("pairs Chinese with the unchanged English default", () => {
     expect(publicLanguageLinks("/zh/products-category/seating").map(link => link.href)).toEqual([
-      "https://www.maisonaffluency.com/products-category/seating",
-      "https://www.maisonaffluency.com/zh/products-category/seating",
-      "https://www.maisonaffluency.com/products-category/seating",
+      "https://maisonaffluency.com/products-category/seating",
+      "https://maisonaffluency.com/zh/products-category/seating",
+      "https://maisonaffluency.com/id/products-category/seating",
+      "https://maisonaffluency.com/products-category/seating",
     ]);
   });
 });

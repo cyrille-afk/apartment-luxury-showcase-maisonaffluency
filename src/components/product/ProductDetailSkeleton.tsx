@@ -86,7 +86,6 @@ const ProductDetailSkeleton = ({ variant = "page", heroImage }: ProductDetailSke
         </div>
       </div>
 
-      <span className="sr-only">Loading product details…</span>
     </div>
   );
 };

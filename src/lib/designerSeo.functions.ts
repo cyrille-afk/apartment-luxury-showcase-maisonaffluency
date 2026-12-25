@@ -24,7 +24,7 @@ export const getDesignerHead = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<DesignerHeadData | null> => {
     const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
     const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-    if (!url || !key) return null;
+    if (!url || !key) throw new Error("Designer metadata unavailable");
     const supabase = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
@@ -34,8 +34,10 @@ export const getDesignerHead = createServerFn({ method: "GET" })
       .eq("slug", data.slug)
       .eq("trade_only", false)
       .eq("is_published", true)
+      .abortSignal(AbortSignal.timeout(8000))
       .maybeSingle();
-    if (error || !designer) return null;
+    if (error) throw new Error("Designer metadata unavailable");
+    if (!designer) return null;
 
     const name = displayName(designer.name);
     const isChild = isChildBrandDesigner(designer);

@@ -3,7 +3,7 @@
  * a share-ready image in the server-rendered HTML (what WhatsApp sees).
  *
  * Run: bun scripts/verify-designer-og.ts [baseUrl]
- *   baseUrl defaults to https://www.maisonaffluency.com (use http://localhost:8080 for preview).
+ *   baseUrl defaults to https://maisonaffluency.com (use http://localhost:8080 for preview).
  * Options via env: OG_LIMIT=20 (check first N designers), OG_SKIP_IMAGES=1.
  * Exits 1 if any profile fails.
  */
@@ -12,7 +12,7 @@ import { designerSeoDescription, displayName } from "@/lib/designerSeo";
 import { isChildBrandDesigner } from "@/lib/designerHierarchy";
 import { getDesignerOpenGraph } from "@/lib/designerOpenGraph";
 
-const BASE = (process.argv[2] || "https://www.maisonaffluency.com").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://maisonaffluency.com").replace(/\/$/, "");
 const UA = "WhatsApp/2.23.20.0 A";
 const MAX_IMAGE_BYTES = 300_000;
 const LIMIT = Number(process.env.OG_LIMIT || 0);

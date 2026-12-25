@@ -2493,7 +2493,7 @@ export function AIConcierge({
   // Forward-to-human handoff: fires when the designer taps the
   // "Forward to Human Concierge" CTA (typically after uploading a floor plan
   // or complex technical drawing). We do NOT round-trip through the LLM —
-  // instead we (1) log an escalation server-side so the District 9 team gets
+  // instead we (1) log an escalation server-side so the District 10 team gets
   // notified, and (2) push an instant, deterministic confirmation reply so
   // the designer never wonders whether the request landed in a black hole.
   // "Generate Custom Quote" — replaces the pill row with an inline loading
@@ -2733,7 +2733,7 @@ export function AIConcierge({
     const confirmation = [
       `**Request transmitted successfully.**`,
       ``,
-      `I have compiled ${cityLine} and forwarded your uploaded files to our **District 9 curatorial team**.`,
+      `I have compiled ${cityLine} and forwarded your uploaded files to our **District 10 curatorial team**.`,
       ``,
       slaLine,
       internationalBlock,
@@ -2767,7 +2767,7 @@ export function AIConcierge({
     const provisionalId = `MA-${Date.now().toString(36).slice(-6).toUpperCase()}`;
     setHandoffTicket({ id: provisionalId, summary });
 
-    // Fire-and-forget escalation so the District 9 team is notified.
+    // Fire-and-forget escalation so the District 10 team is notified.
     try {
       const { data: sess } = await supabase.auth.getSession();
       const token = sess.session?.access_token;
@@ -4570,7 +4570,7 @@ export function AIConcierge({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setCnViewingOpen(true)}
                   className="text-[11px] px-2 py-1 rounded-md border border-accent/60 text-accent bg-accent/5 hover:bg-accent/10 transition-colors font-body whitespace-nowrap"
-                  title={frenchCopy("Book Singapore District 9 viewing")}
+                  title={frenchCopy("Book Singapore District 10 viewing")}
                 >
                   预约鉴赏
                 </button>

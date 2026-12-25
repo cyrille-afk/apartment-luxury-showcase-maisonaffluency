@@ -1,3 +1,5 @@
+import SEOHead from "@/components/seo/SEOHead";
+import { STATIC_PAGE_HEADS } from "@/lib/pageHead";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import { useFrenchCopy } from "@/components/FrenchText";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
@@ -559,16 +561,13 @@ const TradeLanding = () => {
 
   return (
     <>
+      <SEOHead title={language === "en" ? STATIC_PAGE_HEADS.tradeProgram.title : frenchCopy("Trade Program — Maison Affluency")} description={language === "en" ? STATIC_PAGE_HEADS.tradeProgram.description : frenchCopy("Join Maison Affluency's Trade Program for architects and interior designers — exclusive pricing, dedicated advisors, custom sourcing, and insured shipping.")} />
       <Helmet>
-        <title data-public-localized="true">{language === "zh-CN" ? frenchCopy("行业客户计划 — Maison Affluency") : frenchCopy("Trade Program — Maison Affluency")}</title>
-        <meta data-public-localized="true" name="description" content={language === "zh-CN" ? "加入 Maison Affluency 行业客户计划，享受专属价格、客户顾问、定制采购与运输保险服务。面向建筑师与室内设计师。" : "Join Maison Affluency's Trade Program for architects and interior designers — exclusive pricing, dedicated advisors, custom sourcing, and insured shipping."} />
-        <meta data-public-localized="true" property="og:title" content={language === "zh-CN" ? "行业客户计划 — Maison Affluency" : "Trade Program — Maison Affluency"} />
-        <meta data-public-localized="true" property="og:description" content={language === "zh-CN" ? "建筑师与室内设计师专属计划：行业客户价格、定制服务与全球配送。" : "Trade pricing, bespoke services and global shipping for architects and interior designers."} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
           "name": "Trade Program — Maison Affluency",
-          "url": "https://www.maisonaffluency.com/trade-program",
+          "url": "https://maisonaffluency.com/trade-program",
           "description": "Exclusive trade program for architects and interior designers offering trade pricing, dedicated client advisors, custom requests, material libraries, and consolidated insured shipping.",
           "publisher": { "@type": "Organization", "name": "Maison Affluency" },
           "mainEntity": {
@@ -577,7 +576,7 @@ const TradeLanding = () => {
             "provider": {
               "@type": "Organization",
               "name": "Maison Affluency",
-              "url": "https://www.maisonaffluency.com"
+              "url": "https://maisonaffluency.com"
             },
             "description": "B2B programme for interior designers, architects, and luxury hospitality professionals. Includes trade pricing, bespoke quotations, dedicated client advisors, custom sourcing, samples & swatches, and consolidated insured shipping.",
             "areaServed": { "@type": "Place", "name": "Asia-Pacific" },

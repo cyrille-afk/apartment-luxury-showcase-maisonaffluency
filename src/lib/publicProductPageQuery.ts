@@ -74,6 +74,7 @@ export async function fetchPublicProductPage(
       ? supabase
           .from("designer_curator_picks_public" as any)
           .select(publicPickFields)
+          .abortSignal(AbortSignal.timeout(8000))
           .eq("designer_id", designer.id)
           .order("sort_order", { ascending: true })
       : Promise.resolve({ data: [] as any[] }),
@@ -88,6 +89,7 @@ export async function fetchPublicProductPage(
       : Promise.resolve({ data: [] as any[] }),
   ]);
 
+  if ("error" in picksResult && picksResult.error) throw new Error("The collection could not be loaded");
   let picks = picksResult.data as any[] | null;
   const tradeMatches = tradeMatchesResult.data as any[] | null;
 
@@ -155,6 +157,7 @@ export async function fetchPublicProductPage(
         const { data: familyPicks } = await supabase
           .from("designer_curator_picks_public" as any)
           .select(publicPickFields)
+          .abortSignal(AbortSignal.timeout(8000))
           .in("designer_id", familyIds)
           .order("sort_order", { ascending: true });
         const found = matchPick(familyPicks as any[] | null);
@@ -173,11 +176,13 @@ export async function fetchPublicProductPage(
     if (cachedCatalog) {
       globalPicks = cachedCatalog.picks.filter((p) => p.slug === productSlug).slice(0, 1) as any[];
     } else {
-      const { data } = await supabase
+      const { data, error: globalError } = await supabase
         .from("designer_curator_picks_public" as any)
         .select(publicPickFields)
+          .abortSignal(AbortSignal.timeout(8000))
         .eq("slug", productSlug)
         .limit(1);
+      if (globalError) throw new Error("The collection could not be loaded");
       globalPicks = data as any[] | null;
     }
     const found = matchPick(globalPicks);
@@ -191,11 +196,13 @@ export async function fetchPublicProductPage(
   // an editor corrects a product slug. If the cached snapshot has no match,
   // read that one canonical product live instead of returning a false 404.
   if (!product && cachedCatalog) {
-    const { data: livePicks } = await supabase
+    const { data: livePicks, error: liveError } = await supabase
       .from("designer_curator_picks_public" as any)
       .select(publicPickFields)
+          .abortSignal(AbortSignal.timeout(8000))
       .eq("slug", productSlug)
       .limit(1);
+    if (liveError) throw new Error("The collection could not be loaded");
     const found = matchPick(livePicks as any[] | null);
     if (found) {
       picks = livePicks as any[];
@@ -208,13 +215,15 @@ export async function fetchPublicProductPage(
   // The manifest carries only listing fields — hydrate the matched product with
   // its full detail row (single indexed lookup, not a list scan).
   if (cachedCatalog && product) {
-    const { data: fullRow } = await supabase
+    const { data: fullRow, error: detailError } = await supabase
       .from("designer_curator_picks_public" as any)
       .select(publicPickFields)
+          .abortSignal(AbortSignal.timeout(8000))
       .eq("id", (product as any).id)
       .maybeSingle();
     // A cached listing row is not permission to render a product that has just
     // been made Trade Only or hidden. The live safe projection is authoritative.
+    if (detailError) throw new Error("The collection could not be loaded");
     if (!fullRow) return null;
     product = { ...(product as any), ...(fullRow as any) };
   }

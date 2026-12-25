@@ -18,9 +18,11 @@ interface DotCircleLoaderProps {
   size?: Size;
   className?: string;
   label?: string;
+  /** Public-page skeletons keep the accessible label without indexable text nodes. */
+  textless?: boolean;
 }
 
-export function DotCircleLoader({ className, label = "Loading" }: DotCircleLoaderProps) {
+export function DotCircleLoader({ className, label = "Loading", textless = false }: DotCircleLoaderProps) {
   const px = LOGO_PX;
   return (
     <div
@@ -38,7 +40,7 @@ export function DotCircleLoader({ className, label = "Loading" }: DotCircleLoade
         decoding="async"
         className="h-full w-full object-contain animate-[spin_2.5s_linear_infinite] motion-reduce:animate-[spin_6s_linear_infinite]"
       />
-      <span className="sr-only">{label}</span>
+      {!textless && <span className="sr-only">{label}</span>}
     </div>
   );
 }

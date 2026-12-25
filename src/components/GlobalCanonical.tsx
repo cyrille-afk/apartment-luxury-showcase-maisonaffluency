@@ -1,3 +1,4 @@
+import { useMatches } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
@@ -31,6 +32,8 @@ export function useSelfCanonical(): string {
 export function GlobalCanonical() {
   const { pathname } = useLocation();
   const canonical = buildCanonicalUrl(pathname);
+  const matches = useMatches();
+  const hasRouteCanonical = matches.some((match) => Array.isArray(match.links) && match.links.some((link) => link?.rel === "canonical"));
   const [isNotFound, setIsNotFound] = useState(false);
 
   useEffect(() => {
@@ -44,7 +47,7 @@ export function GlobalCanonical() {
   }, [pathname]);
 
   // Private shared boards (noindex, may be white-labelled) publish no canonical.
-  if (isNotFound || pathname.startsWith("/shared/")) return null;
+  if (hasRouteCanonical || isNotFound || pathname.startsWith("/shared/")) return null;
 
   return (
     <Helmet>

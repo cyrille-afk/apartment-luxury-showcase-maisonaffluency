@@ -296,6 +296,7 @@ function RootErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+      <meta name="robots" content="noindex, follow" />
       <div className="max-w-md text-center">
         <h1 className="font-display text-2xl">This page didn&apos;t load</h1>
         <p className="mt-3 font-body text-sm text-muted-foreground">

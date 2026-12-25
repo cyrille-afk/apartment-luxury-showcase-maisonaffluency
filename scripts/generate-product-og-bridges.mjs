@@ -28,7 +28,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const OUT_DIR = resolve(ROOT, "public/share/og");
 
-const SITE = "https://www.maisonaffluency.com";
+const SITE = "https://maisonaffluency.com";
+const MAX_BRIDGE_PAGES = 20_000;
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "https://dcrauiygaezoduwdjmsm.supabase.co";
 const ANON_KEY =
@@ -231,6 +232,7 @@ async function main() {
   const noImage = [];
   const validationFailures = [];
 
+  if ((data?.length ?? 0) > MAX_BRIDGE_PAGES) throw new Error(`Bridge inventory exceeds ${MAX_BRIDGE_PAGES}; refusing excess static output`);
   for (const row of data ?? []) {
     const designerName = row.designer?.display_name || row.designer?.name;
     if (!designerName) continue;

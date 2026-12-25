@@ -1,6 +1,6 @@
 import { absoluteUrl } from "@/config/site";
-import { seoDescription, seoText } from "@/lib/seoText";
-import { publicLanguageLinks } from "./publicLocalizedRoutes";
+import { seoDescription } from "@/lib/seoText";
+import { publicPageLinks } from "./publicLocalizedRoutes";
 
 /**
  * Server-rendered social preview tags (WhatsApp, LinkedIn, Slack read only the
@@ -17,8 +17,8 @@ export type PageHeadInput = {
 };
 
 export function buildPageHead({ title, description, path, image, imageAlt, type = "website" }: PageHeadInput) {
-  title = seoText(title, 60);
-  description = seoDescription(description, "Explore the curated furniture and design collection at Maison Affluency.");
+  title = title.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  description = description.trim() || seoDescription(null, "Explore the curated furniture and design collection at Maison Affluency.");
   const url = absoluteUrl(path);
   const meta: Array<Record<string, string>> = [
     { title },
@@ -43,7 +43,7 @@ export function buildPageHead({ title, description, path, image, imageAlt, type 
       { name: "twitter:image", content: image },
     );
   }
-  return { meta, links: publicLanguageLinks(path) };
+  return { meta, links: publicPageLinks(path) };
 }
 
 const CLD = "https://res.cloudinary.com/dif1oamtj/image/upload/w_1200,h_630,c_fill,q_auto:best,f_jpg";
@@ -51,12 +51,12 @@ const HOME_IMAGE = `${CLD}/v1772516480/WhatsApp_Image_2026-03-03_at_1.40.10_PM_c
 const DESIGNERS_IMAGE = `${CLD}/v1774310625/20250822-designer-x-ai-gfx-test-09b_esclp8.jpg`;
 const GALLERY_IMAGE = `${CLD}/living-room-hero_zxfcxl.jpg`;
 const TOUR_IMAGE = "https://res.cloudinary.com/dif1oamtj/image/upload/w_1200,h_630,c_fill,g_auto,q_auto,f_jpg/bespoke-sofa_gxidtx.jpg";
-const TRADE_IMAGE = "https://www.maisonaffluency.com/trade-program-hero-authentic-v3.jpg";
+const TRADE_IMAGE = "https://maisonaffluency.com/trade-program-hero-authentic-v3.jpg";
 
 export const STATIC_PAGE_HEADS = {
   home: {
-    title: "Maison Affluency | Luxury Furniture & Collectible Design",
-    description: "Discover exceptional collectible furniture, bespoke interiors, and contemporary design by world-renowned designers and ateliers. Based in Singapore.",
+    title: "Maison Affluency | Luxury Furniture & Collectible Design Singapore",
+    description: "Discover curated masterworks, iconic re-editions, and contemporary collectible furniture in Singapore for global architectural and interior design projects.",
     path: "/",
     image: HOME_IMAGE,
   },
@@ -74,8 +74,8 @@ export const STATIC_PAGE_HEADS = {
     image: DESIGNERS_IMAGE,
   },
   tradeProgram: {
-    title: "Trade Program — Maison Affluency",
-    description: "Join Maison Affluency's Trade Program for architects and interior designers — exclusive pricing, dedicated advisors, custom sourcing, and insured shipping.",
+    title: "Affluency Trade Program | Luxury Interior Design & Procurement Singapore",
+    description: "Join the Maison Affluency Trade Program for exclusive access to 300+ collectible furniture designers, 3D/AR spatial tools, and dedicated project procurement.",
     path: "/trade-program",
     image: TRADE_IMAGE,
   },

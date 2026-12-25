@@ -46,9 +46,9 @@ const Journal = () => {
           "@context": "https://schema.org",
           "@type": "Blog",
           "name": "Maison Affluency Journal",
-          "url": "https://www.maisonaffluency.com/journal",
+          "url": "https://maisonaffluency.com/journal",
           "description": "Design stories, designer interviews, and curatorial insights from Singapore's premier collectible furniture destination.",
-          "publisher": { "@type": "Organization", "name": "Maison Affluency", "url": "https://www.maisonaffluency.com" },
+          "publisher": { "@type": "Organization", "name": "Maison Affluency", "url": "https://maisonaffluency.com" },
         })}</script>
       </Helmet>
 

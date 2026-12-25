@@ -16,7 +16,7 @@ export const Route = createFileRoute("/trade_/login")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "index, follow" },
-    { property: "og:url", content: "https://www.maisonaffluency.com/trade/login" },
+    { property: "og:url", content: "https://maisonaffluency.com/trade/login" },
   ] }),
   component: () => (
     <Suspense fallback={null}><TradeLogin /></Suspense>

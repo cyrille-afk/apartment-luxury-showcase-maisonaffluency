@@ -71,3 +71,8 @@ export function publicLanguageLinks(path: string) {
     { rel: "alternate", hrefLang: "x-default", href: en },
   ];
 }
+
+/** Leaf-route canonical plus existing language alternates; private callers keep the alternate-only helper. */
+export function publicPageLinks(path: string) {
+  return [{ rel: "canonical", href: absoluteUrl(path) }, ...publicLanguageLinks(path)];
+}

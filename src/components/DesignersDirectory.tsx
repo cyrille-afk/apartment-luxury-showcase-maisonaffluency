@@ -1,3 +1,4 @@
+import CatalogueReadFailure from "@/components/seo/CatalogueReadFailure";
 import React, { useMemo, useState, useCallback, useRef, useEffect, createContext, useContext } from "react";
 import { FrenchText } from "@/components/FrenchText";
 import { CldPicture } from "@/components/ui/CldPicture";
@@ -491,7 +492,7 @@ function ParentSubGrid({ parentName, onClose, autoScroll }: { parentName: string
         </div>
         {designers.length === 0 ? (
           <div className="text-center py-6">
-            <span className="font-body text-xs text-muted-foreground/50">Loading…</span>
+            <div role="status" aria-busy="true" aria-label="Loading designers"><DotCircleLoader textless size="md" /></div>
           </div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2 md:gap-3">
@@ -1559,7 +1560,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
   const filterScrollYRef = useRef(0);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
 
-  const { data: allDesigners = [], isLoading } = useAllDesigners();
+  const { data: allDesigners = [], isLoading, isError: designersFailed, refetch: retryDesigners } = useAllDesigners();
   const { data: curatorPicksData = [] } = useDesignerCategories();
   const { data: fallbackGalleryIndexByDesigner = {} } = useDesignerHotspotFallbacks();
   const { data: firstPickImageByDesigner = {} } = useDesignerFirstPickImage();
@@ -1651,7 +1652,7 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
   const facetFinish = searchParams.get("finish");
   const activeFilterCount = (selectedCategory || selectedSubcategory ? 1 : 0) + (facetCountry ? 1 : 0) + (facetFinish ? 1 : 0);
 
-  const { data: fullPicks = [], isLoading: fullPicksLoading, isFetching: fullPicksFetching } = useFullCuratorPicks(mode === "products" && !!(selectedCategory || selectedSubcategory || facetCountry || facetFinish));
+  const { data: fullPicks = [], isLoading: fullPicksLoading, isFetching: fullPicksFetching, isError: picksFailed, refetch: retryPicks } = useFullCuratorPicks(mode === "products" && !!(selectedCategory || selectedSubcategory || facetCountry || facetFinish));
   const picksLoading = fullPicksLoading || (fullPicksFetching && fullPicks.length === 0);
 
   const { data: finishMap } = useDesignerFinishFamilies();
@@ -1963,6 +1964,10 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
   }, [searchQuery, alphaGroups]);
 
   const totalCount = filteredItems.length;
+
+  if (designersFailed || (mode === "products" && picksFailed)) {
+    return <CatalogueReadFailure onRetry={() => { void retryDesigners(); void retryPicks(); }} />;
+  }
 
   return (
     <FirstPickImageContext.Provider value={firstPickImageByDesigner}>
@@ -2292,13 +2297,13 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
             </CategorySidebar>
             <div className="flex-1 min-w-0">
               {isLoading && (
-                <div className="flex items-center justify-center py-32">
-                  <DotCircleLoader size="md" />
+                <div role="status" aria-busy="true" aria-label="Loading designers" className="flex items-center justify-center py-32">
+                  <DotCircleLoader textless size="md" />
                 </div>
               )}
               {!isLoading && mode === "products" && picksLoading ? (
-                <div className="flex items-center justify-center py-32" aria-label={t("Loading pieces")}>
-                  <DotCircleLoader size="md" />
+                <div className="flex items-center justify-center py-32" aria-busy="true" aria-label={t("Loading pieces")}>
+                  <DotCircleLoader textless size="md" />
                 </div>
               ) : !isLoading && filteredPicks ? (
                 filteredPicks.length === 0 ? (
@@ -2349,12 +2354,12 @@ const DesignersDirectory: React.FC<DesignersDirectoryProps> = ({
             {/* Mobile A-Z jump bar removed per design — letter section headers (A, B, C…) remain in the list below. */}
             {isLoading && (
               <div className="flex items-center justify-center py-32">
-                <DotCircleLoader size="md" />
+                <DotCircleLoader textless size="md" />
               </div>
             )}
               {!isLoading && mode === "products" && picksLoading ? (
-                <div className="flex items-center justify-center py-32" aria-label={t("Loading pieces")}>
-                  <DotCircleLoader size="md" />
+                <div className="flex items-center justify-center py-32" aria-busy="true" aria-label={t("Loading pieces")}>
+                  <DotCircleLoader textless size="md" />
                 </div>
               ) : !isLoading && filteredPicks ? (
               filteredPicks.length === 0 ? (

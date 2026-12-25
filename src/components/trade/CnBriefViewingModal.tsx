@@ -18,7 +18,7 @@ interface Props {
   messages: Msg[];
 }
 
-// "Book Singapore District 9 viewing" hand-off modal.
+// "Book Singapore District 10 viewing" hand-off modal.
 // Bilingual copy (EN + 中文) — trade users in the CN portal expect both.
 // Fires concierge-cn-brief with viewing_requested:true, which inserts a
 // director brief and emails the Greater China desk immediately.
@@ -68,7 +68,7 @@ export function CnBriefViewingModal({ open, onOpenChange, sessionId, invitedName
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle><FrenchText text={"预约新加坡第九区鉴赏 · Book a Singapore District 9 Viewing"} /></DialogTitle>
+          <DialogTitle><FrenchText text={"预约新加坡第十区鉴赏 · Book a Singapore District 10 Viewing"} /></DialogTitle>
           <DialogDescription>
             <FrenchText text={"Our director will personally curate the in-situ pieces and confirm within 12 hours."} /></DialogDescription>
         </DialogHeader>

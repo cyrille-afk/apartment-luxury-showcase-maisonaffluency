@@ -8,7 +8,7 @@
  * prerendered, because it runs immediately after prerender-routes.mjs and
  * derives routes from the same source-of-truth queries.
  *
- * The sitemap points to canonical URLs on https://www.maisonaffluency.com.
+ * The sitemap points to canonical URLs on https://maisonaffluency.com.
  */
 import { writeFile, mkdir, readFile } from "node:fs/promises";
 import fs from "node:fs";
@@ -33,8 +33,8 @@ try {
 // TanStack Start serves static files from dist/client; fall back to dist for older layouts.
 const DIST = fs.existsSync(path.join(ROOT, "dist", "client")) ? path.join(ROOT, "dist", "client") : path.join(ROOT, "dist");
 // Single global production origin. Every <loc> in the tree is built from this
-// exact prefix — never a relative path, never a staging/preview host, always www.
-const BASE_URL = "https://www.maisonaffluency.com";
+// exact prefix — never a relative path, never a staging/preview host, always non-www.
+const BASE_URL = "https://maisonaffluency.com";
 
 // ----- Domain lock ----------------------------------------------------------
 // A sitemap may only ever be generated for the production domain. If the build

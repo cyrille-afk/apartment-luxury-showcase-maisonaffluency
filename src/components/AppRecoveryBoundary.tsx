@@ -1,3 +1,5 @@
+import { HelmetProvider } from "react-helmet-async";
+import SEOHead from "@/components/seo/SEOHead";
 import { translatePublicText, type PublicLanguage } from "@/lib/publicLanguage";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
@@ -58,6 +60,7 @@ export default class AppRecoveryBoundary extends Component<Props, State> {
     const language: PublicLanguage = stored === "id" || stored === "fr" || stored === "zh-CN" ? stored : "en";
     const t = (text: string) => translatePublicText(language, text);
     return (
+      <HelmetProvider><SEOHead failed />
       <main className="min-h-screen bg-background text-foreground flex flex-col px-6 sm:px-10">
         <header className="w-full max-w-6xl mx-auto border-b border-border py-7 sm:py-9">
           <a href="/" className="font-display uppercase text-lg sm:text-xl text-foreground" aria-label="Maison Affluency home">
@@ -79,7 +82,7 @@ export default class AppRecoveryBoundary extends Component<Props, State> {
         <footer className="w-full max-w-6xl mx-auto border-t border-border py-7 font-body text-xs text-muted-foreground">
           Maison Affluency
         </footer>
-      </main>
+      </main></HelmetProvider>
     );
   }
 }

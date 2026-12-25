@@ -1378,3 +1378,9 @@
 ## Achille Salvagni photo and Sotirio corrections
 - [x] Append the supplied AS logo to all twelve catalogue pieces and Trade mirrors; check every final photo.
 - [x] Replace Sotirio’s incorrect finish controls with Base: Bronze and Lampshade: Silk and parchment; verified signed in with no finish picker and the logo at 4 / 4.
+
+## SEO metadata and local signals
+- [x] Align exact page titles, designer snippets and loading/error indexing without exposing Trade Only profiles.
+- [x] Align canonical, sitemap and structured-data origins and correct District 10 copy.
+- [x] Verify metadata, failure recovery, translations and restricted access (31 tests, browser checks and 3,995-URL sitemap validation).
+- [ ] Set maisonaffluency.com as primary under More → Domains (owner action; currently redirects to www).

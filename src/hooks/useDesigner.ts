@@ -154,7 +154,7 @@ export function designerQueryOptions(
       if (HIDDEN_DESIGNER_SLUGS.has(slug)) return null;
       let q = supabase.from("designers").select("*").eq("slug", slug);
       if (!includeTradeOnly) q = q.eq("trade_only", false);
-      const { data, error } = await q.maybeSingle();
+      const { data, error } = await q.abortSignal(AbortSignal.timeout(8000)).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       return {
@@ -164,6 +164,7 @@ export function designerQueryOptions(
       } as Designer;
     },
     enabled: !!slug,
+    retry: false,
   });
 }
 

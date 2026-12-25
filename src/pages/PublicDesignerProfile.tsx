@@ -1,3 +1,5 @@
+import SEOHead from "@/components/seo/SEOHead";
+import CatalogueReadFailure from "@/components/seo/CatalogueReadFailure";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -326,7 +328,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
     () => searchParams.get("from_product") || consumeProductBackRef(slug),
     [searchParams, slug]
   );
-  const { data: designer, isLoading } = useDesigner(slug, { includeTradeOnly: isTradeUser || isAdmin });
+  const { data: designer, isLoading, isError: designerFailed, refetch: retryDesigner } = useDesigner(slug, { includeTradeOnly: isTradeUser || isAdmin });
   const { language, t } = usePublicLanguage();
   const { content: localizedContent, isLoading: translationLoading } = useDesignerContentTranslation(designer);
   const [pickCols, setPickCols] = useState<"auto" | "two" | "one" | "four">("auto");
@@ -514,10 +516,12 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
 
   // Installed PWA has no iOS Safari chrome, so we can afford a taller hero.
 
+  if (designerFailed) return <CatalogueReadFailure onRetry={() => { void retryDesigner(); }} />;
+
   if (isLoading) {
     return (
-      <div className="min-h-dvh bg-background flex items-center justify-center">
-        <DotCircleLoader size="md" />
+      <div role="status" aria-busy="true" aria-label="Loading designer profile" className="min-h-dvh bg-background flex items-center justify-center">
+        <DotCircleLoader textless size="md" />
       </div>
     );
   }
@@ -1164,17 +1168,15 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.maisonaffluency.com" },
-            { "@type": "ListItem", position: 2, name: "Designers", item: "https://www.maisonaffluency.com/designers" },
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://maisonaffluency.com" },
+            { "@type": "ListItem", position: 2, name: "Designers", item: "https://maisonaffluency.com/designers" },
             { "@type": "ListItem", position: 3, name: displayName(name), item: canonical },
           ],
         };
         return (
           <>
+          <SEOHead title={seoTitle} description={desc} restricted={Boolean(designer.trade_only)} />
           <Helmet key={location.pathname}>
-            <title>{seoTitle}</title>
-            <meta data-public-localized="true" name="description" content={desc} />
-            <meta name="robots" content="index, follow" />
             <script type="application/ld+json">{JSON.stringify(personLd)}</script>
             <script type="application/ld+json">{JSON.stringify(crumbsLd)}</script>
           </Helmet>
@@ -1359,8 +1361,8 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                   )}
                 </div>
                 <ShareMenu
-                  url={`https://www.maisonaffluency.com${buildDesignerBridgePath("og")}`}
-                  message={`${designer.name} — Maison Affluency: https://www.maisonaffluency.com${buildDesignerBridgePath("og")}`}
+                  url={`https://maisonaffluency.com${buildDesignerBridgePath("og")}`}
+                  message={`${designer.name} — Maison Affluency: https://maisonaffluency.com${buildDesignerBridgePath("og")}`}
                   className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-foreground/5 text-foreground/70 hover:bg-foreground/10 transition-colors"
                   iconSize="w-4 h-4"
                   showLabel={false}
@@ -1396,8 +1398,8 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
                   )}
                   <div className="mt-8">
                     <ShareMenu
-                      url={`https://www.maisonaffluency.com${buildDesignerBridgePath("og")}`}
-                      message={`${designer.name} — Maison Affluency: https://www.maisonaffluency.com${buildDesignerBridgePath("og")}`}
+                      url={`https://maisonaffluency.com${buildDesignerBridgePath("og")}`}
+                      message={`${designer.name} — Maison Affluency: https://maisonaffluency.com${buildDesignerBridgePath("og")}`}
                       imageUrl={heroImage || undefined}
                       imageName={name}
                     />

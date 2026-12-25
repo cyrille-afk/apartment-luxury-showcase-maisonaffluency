@@ -1,8 +1,9 @@
+import { unavailablePageHead } from "@/lib/seoState";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { PageLoadingSkeleton, PublicDesignerProfile } from "@/app/legacyShell";
 import { getDesignerHead } from "@/lib/designerSeo.functions";
-import { publicLanguageLinks } from "@/lib/publicLocalizedRoutes";
+import { publicPageLinks } from "@/lib/publicLocalizedRoutes";
 
 export const Route = createFileRoute("/designers_/$slug")({
   // Server-rendered per-designer preview tags; a lookup failure must never block the page.
@@ -13,13 +14,14 @@ export const Route = createFileRoute("/designers_/$slug")({
       return { seo: null };
     }
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const seo = loaderData?.seo;
-    if (!seo) return {};
+    if (!seo) return unavailablePageHead(params.slug, `/designers/${params.slug}`);
     return {
-      links: publicLanguageLinks(new URL(seo.url).pathname),
+      links: publicPageLinks(new URL(seo.url).pathname),
       meta: [
         { title: seo.seoTitle },
+        { name: "robots", content: "index, follow, max-image-preview:large" },
         { name: "description", content: seo.description },
         { property: "og:type", content: seo.type },
         { property: "og:site_name", content: "Maison Affluency" },

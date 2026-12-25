@@ -33,7 +33,7 @@ const PrivacyPolicy = () => {
               ? "Maison Affluency 如何收集、使用和保护您的个人及企业数据。"
               : translatePublicText(language, "How Maison Affluency collects, uses and protects your personal and corporate data.")}
         />
-        <meta property="og:url" content="https://www.maisonaffluency.com/privacy" />
+        <meta property="og:url" content="https://maisonaffluency.com/privacy" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary" />
       </Helmet>

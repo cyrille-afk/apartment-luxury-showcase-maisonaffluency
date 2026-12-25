@@ -1,3 +1,4 @@
+import SEOHead from "./SEOHead";
 import { Helmet } from "react-helmet-async";
 import { categoryHeadData } from "@/lib/categoryHead";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
@@ -21,7 +22,7 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
     ? `/products-category/${categorySlug}/${subcategorySlug}`
     : `/products-category/${categorySlug}`;
   const location = useLocation();
-  const canonical = `https://www.maisonaffluency.com${location.pathname}`;
+  const canonical = `https://maisonaffluency.com${location.pathname}`;
   const englishHead = categoryHeadData(category, subcategory, path);
   const label = subcategory || category;
   const title = language === "zh-CN" || language === "id" ? `${t(label)} — Maison Affluency` : englishHead.title;
@@ -42,15 +43,15 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
     description,
     inLanguage: language,
     url: canonical,
-    isPartOf: { "@type": "WebSite", name: "Maison Affluency", url: "https://www.maisonaffluency.com" },
+    isPartOf: { "@type": "WebSite", name: "Maison Affluency", url: "https://maisonaffluency.com" },
   };
 
   const crumbsLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: t("Home"), item: "https://www.maisonaffluency.com" },
-      { "@type": "ListItem", position: 2, name: t(category), item: `https://www.maisonaffluency.com/products-category/${categorySlug}` },
+      { "@type": "ListItem", position: 1, name: t("Home"), item: "https://maisonaffluency.com" },
+      { "@type": "ListItem", position: 2, name: t(category), item: `https://maisonaffluency.com/products-category/${categorySlug}` },
       ...(subcategory && subcategorySlug
         ? [{ "@type": "ListItem", position: 3, name: t(subcategory), item: canonical }]
         : []),
@@ -58,15 +59,12 @@ export default function CategorySeo({ category, subcategory, categorySlug, subca
   };
 
   return (
+    <>
+    <SEOHead title={title} description={description} />
     <Helmet>
-      <title>{title}</title>
-      <meta data-public-localized="true" name="description" content={description} />
-      <meta data-public-localized="true" property="og:title" content={title} />
-      <meta data-public-localized="true" property="og:description" content={description} />
-      <meta data-public-localized="true" name="twitter:title" content={title} />
-      <meta data-public-localized="true" name="twitter:description" content={description} />
       <script type="application/ld+json">{JSON.stringify(collectionLd)}</script>
       <script type="application/ld+json">{JSON.stringify(crumbsLd)}</script>
     </Helmet>
+    </>
   );
 }

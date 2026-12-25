@@ -11,7 +11,7 @@ interface Props {
 
 /**
  * Region-aware logistics disclosure for authenticated trade users.
- * ASEAN → Singapore District 9 hub white-glove delivery.
+ * ASEAN → Singapore District 10 hub white-glove delivery.
  * GCC   → air-freight metrics, Singapore tax configuration hidden.
  */
 export function RegionalLogisticsNote({ className = "", compact = false }: Props) {

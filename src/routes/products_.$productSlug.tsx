@@ -1,3 +1,4 @@
+import { unavailablePageHead } from "@/lib/seoState";
 import { createFileRoute } from "@tanstack/react-router";
 import { buildPageHead } from "@/lib/pageHead";
 import { getProductHead } from "@/lib/pageHead.functions";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/products_/$productSlug")({
       return { seo: null };
     }
   },
-  head: ({ loaderData }) => (loaderData?.seo ? buildPageHead(loaderData.seo) : {}),
+  head: ({ loaderData, params }) => (loaderData?.seo ? buildPageHead(loaderData.seo) : unavailablePageHead(params.productSlug, `/products/${params.productSlug}`)),
   component: () => (
     <Suspense fallback={<PageLoadingSkeleton />}><ProductPageContainer isInsideTradePortal={false} /></Suspense>
   ),

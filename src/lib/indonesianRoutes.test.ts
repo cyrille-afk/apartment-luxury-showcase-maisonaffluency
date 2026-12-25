@@ -20,15 +20,15 @@ describe("Indonesian public addresses", () => {
   it("lists every language version in hreflang, Chinese only where it exists", () => {
     const langs = (path: string) => publicLanguageLinks(path).map((l) => `${l.hrefLang}:${l.href}`);
     expect(langs("/id/designers/kira")).toEqual([
-      "en:https://www.maisonaffluency.com/designers/kira",
-      "zh-CN:https://www.maisonaffluency.com/zh/designers/kira",
-      "id:https://www.maisonaffluency.com/id/designers/kira",
-      "x-default:https://www.maisonaffluency.com/designers/kira",
+      "en:https://maisonaffluency.com/designers/kira",
+      "zh-CN:https://maisonaffluency.com/zh/designers/kira",
+      "id:https://maisonaffluency.com/id/designers/kira",
+      "x-default:https://maisonaffluency.com/designers/kira",
     ]);
     expect(langs("/journal")).toEqual([
-      "en:https://www.maisonaffluency.com/journal",
-      "id:https://www.maisonaffluency.com/id/journal",
-      "x-default:https://www.maisonaffluency.com/journal",
+      "en:https://maisonaffluency.com/journal",
+      "id:https://maisonaffluency.com/id/journal",
+      "x-default:https://maisonaffluency.com/journal",
     ]);
     expect(publicLanguageLinks("/trade/login")).toEqual([]);
   });

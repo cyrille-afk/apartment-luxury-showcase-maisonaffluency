@@ -49,3 +49,5 @@
 - 3D models whose materials have no names get finish roles from the audited per-file index table in editorialModelMaterials.ts (exact file name + material count), in every viewer; a sample sent to two layers fails only when no layer takes it — unnamed materials cannot be tagged by name, and guessing repaints the wrong part.
 - Private board and maker-preview verification lives only in usePrivateLinkVisit for the mounted page and clears on pagehide/bfcache restoration; maker reads/comments require matching page-local proof and HttpOnly cookie. Never restore proof from storage, cookies or URLs; legacy board tokens resolve only a readable slug — reopening must require a new code.
 - Explicit newline-separated part-labelled materials render through fixedMaterialRows as fixed specifications on Trade, public and maker-preview pieces, never inferred finish choices — material composition is not configurability.
+
+- Public SEO uses leaf heads for initial HTML and SEOHead mirrors existing tags without duplicates; failed reads are noindex and restricted biographies stay out of anonymous metadata — preserves crawler parity without widening access.

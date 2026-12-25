@@ -1,3 +1,4 @@
+import { designerSeoTitle } from "./designerSeo";
 import { absoluteUrl } from "@/config/site";
 import { toOgImage } from "@/lib/ogImage";
 import emmaHero from "@/assets/og/emma-donnersberg-hero-og.jpg.asset.json";
@@ -21,8 +22,8 @@ export function getDesignerOpenGraph(designer: DesignerOpenGraphInput) {
   const emma = designer.slug === "emma-donnersberg";
   const image = emma ? EMMA_PREVIEW.image : toOgImage(designer.heroImage);
   return {
-    title: emma ? EMMA_PREVIEW.title : `${designer.name} — Maison Affluency`,
-    description: emma ? EMMA_PREVIEW.description : designer.description,
+    title: designerSeoTitle(designer.name),
+    description: designer.description,
     image,
     imageType: /res\.cloudinary\.com.*f_jpg|\.jpe?g(?:\?|$)/i.test(image) ? "image/jpeg" : undefined,
     imageAlt: emma ? "Emma Donnersberg living-room interior" : designer.name,

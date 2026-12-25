@@ -5712,7 +5712,7 @@ export const PUBLIC_TEXT_ID_REMAINING: Record<string, string> = {
   "行业客户计划 — Maison Affluency": "Program Profesional — Maison Affluency",
   "请填写称呼与联系方式 · Please add a name and one contact.": "Silakan cantumkan nama dan salah satu kontak.",
   "邮箱 · Email": "Email",
-  "预约新加坡第九区鉴赏 · Book a Singapore District 9 Viewing": "Jadwalkan Kunjungan Distrik 9 Singapura",
+  "预约新加坡第十区鉴赏 · Book a Singapore District 10 Viewing": "Jadwalkan Kunjungan Distrik 10 Singapura",
   "📍 Viewing": "📍 Sesi Melihat Langsung",
   "🔒 Trade-only": "🔒 Khusus Profesional",
   "Unique Piece": "Karya Unik",
