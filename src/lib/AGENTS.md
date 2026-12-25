@@ -51,3 +51,4 @@
 - Explicit newline-separated part-labelled materials render through fixedMaterialRows as fixed specifications on Trade, public and maker-preview pieces, never inferred finish choices — material composition is not configurability.
 
 - Public SEO uses leaf heads for initial HTML and SEOHead mirrors existing tags without duplicates; failed reads are noindex and restricted biographies stay out of anonymous metadata — preserves crawler parity without widening access.
+- IndexNow: statement-level triggers on designers, designer_curator_picks_public and journal_articles post changed ids to /api/public/notify-search-engines (internal job token); searchEngineNotify re-reads live publication state and mirrors the sitemap address rules — callers never decide what is public, so Trade Only/hidden records are never submitted.

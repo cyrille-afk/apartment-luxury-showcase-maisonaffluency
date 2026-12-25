@@ -199,6 +199,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable_
 import { Route as AdminComplianceSubProcessorsRouteImport } from './routes/admin_.compliance_.sub-processors'
 import { Route as ApiPublicCatalogueImagesRouteImport } from './routes/api/public/catalogue-images'
 import { Route as ApiPublicDispatchUnsubscribeRouteImport } from './routes/api/public/dispatch-unsubscribe'
+import { Route as ApiPublicNotifySearchEnginesRouteImport } from './routes/api/public/notify-search-engines'
 import { Route as ApiPublicPartnershipInquiriesRouteImport } from './routes/api/public/partnership-inquiries'
 import { Route as ApiPublicWebsiteSmsRouteImport } from './routes/api/public/website-sms'
 import { Route as DesignersSlugProductSlugRouteImport } from './routes/designers_.$slug_.$productSlug'
@@ -1277,6 +1278,12 @@ const ApiPublicDispatchUnsubscribeRoute =
     path: '/api/public/dispatch-unsubscribe',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicNotifySearchEnginesRoute =
+  ApiPublicNotifySearchEnginesRouteImport.update({
+    id: '/api/public/notify-search-engines',
+    path: '/api/public/notify-search-engines',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPartnershipInquiriesRoute =
   ApiPublicPartnershipInquiriesRouteImport.update({
     id: '/api/public/partnership-inquiries',
@@ -2129,6 +2136,7 @@ export interface FileRoutesByFullPath {
   '/admin/compliance/sub-processors': typeof AdminComplianceSubProcessorsRoute
   '/api/public/catalogue-images': typeof ApiPublicCatalogueImagesRoute
   '/api/public/dispatch-unsubscribe': typeof ApiPublicDispatchUnsubscribeRoute
+  '/api/public/notify-search-engines': typeof ApiPublicNotifySearchEnginesRoute
   '/api/public/partnership-inquiries': typeof ApiPublicPartnershipInquiriesRoute
   '/api/public/website-sms': typeof ApiPublicWebsiteSmsRoute
   '/designers/$slug/$productSlug': typeof DesignersSlugProductSlugRoute
@@ -2441,6 +2449,7 @@ export interface FileRoutesByTo {
   '/admin/compliance/sub-processors': typeof AdminComplianceSubProcessorsRoute
   '/api/public/catalogue-images': typeof ApiPublicCatalogueImagesRoute
   '/api/public/dispatch-unsubscribe': typeof ApiPublicDispatchUnsubscribeRoute
+  '/api/public/notify-search-engines': typeof ApiPublicNotifySearchEnginesRoute
   '/api/public/partnership-inquiries': typeof ApiPublicPartnershipInquiriesRoute
   '/api/public/website-sms': typeof ApiPublicWebsiteSmsRoute
   '/designers/$slug/$productSlug': typeof DesignersSlugProductSlugRoute
@@ -2756,6 +2765,7 @@ export interface FileRoutesById {
   '/admin_/compliance_/sub-processors': typeof AdminComplianceSubProcessorsRoute
   '/api/public/catalogue-images': typeof ApiPublicCatalogueImagesRoute
   '/api/public/dispatch-unsubscribe': typeof ApiPublicDispatchUnsubscribeRoute
+  '/api/public/notify-search-engines': typeof ApiPublicNotifySearchEnginesRoute
   '/api/public/partnership-inquiries': typeof ApiPublicPartnershipInquiriesRoute
   '/api/public/website-sms': typeof ApiPublicWebsiteSmsRoute
   '/designers_/$slug_/$productSlug': typeof DesignersSlugProductSlugRoute
@@ -3072,6 +3082,7 @@ export interface FileRouteTypes {
     | '/admin/compliance/sub-processors'
     | '/api/public/catalogue-images'
     | '/api/public/dispatch-unsubscribe'
+    | '/api/public/notify-search-engines'
     | '/api/public/partnership-inquiries'
     | '/api/public/website-sms'
     | '/designers/$slug/$productSlug'
@@ -3384,6 +3395,7 @@ export interface FileRouteTypes {
     | '/admin/compliance/sub-processors'
     | '/api/public/catalogue-images'
     | '/api/public/dispatch-unsubscribe'
+    | '/api/public/notify-search-engines'
     | '/api/public/partnership-inquiries'
     | '/api/public/website-sms'
     | '/designers/$slug/$productSlug'
@@ -3698,6 +3710,7 @@ export interface FileRouteTypes {
     | '/admin_/compliance_/sub-processors'
     | '/api/public/catalogue-images'
     | '/api/public/dispatch-unsubscribe'
+    | '/api/public/notify-search-engines'
     | '/api/public/partnership-inquiries'
     | '/api/public/website-sms'
     | '/designers_/$slug_/$productSlug'
@@ -3943,6 +3956,7 @@ export interface RootRouteChildren {
   AdminComplianceSubProcessorsRoute: typeof AdminComplianceSubProcessorsRoute
   ApiPublicCatalogueImagesRoute: typeof ApiPublicCatalogueImagesRoute
   ApiPublicDispatchUnsubscribeRoute: typeof ApiPublicDispatchUnsubscribeRoute
+  ApiPublicNotifySearchEnginesRoute: typeof ApiPublicNotifySearchEnginesRoute
   ApiPublicPartnershipInquiriesRoute: typeof ApiPublicPartnershipInquiriesRoute
   ApiPublicWebsiteSmsRoute: typeof ApiPublicWebsiteSmsRoute
   DesignersSlugProductSlugRoute: typeof DesignersSlugProductSlugRoute
@@ -5308,6 +5322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDispatchUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/notify-search-engines': {
+      id: '/api/public/notify-search-engines'
+      path: '/api/public/notify-search-engines'
+      fullPath: '/api/public/notify-search-engines'
+      preLoaderRoute: typeof ApiPublicNotifySearchEnginesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/partnership-inquiries': {
       id: '/api/public/partnership-inquiries'
       path: '/api/public/partnership-inquiries'
@@ -6653,6 +6674,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminComplianceSubProcessorsRoute: AdminComplianceSubProcessorsRoute,
   ApiPublicCatalogueImagesRoute: ApiPublicCatalogueImagesRoute,
   ApiPublicDispatchUnsubscribeRoute: ApiPublicDispatchUnsubscribeRoute,
+  ApiPublicNotifySearchEnginesRoute: ApiPublicNotifySearchEnginesRoute,
   ApiPublicPartnershipInquiriesRoute: ApiPublicPartnershipInquiriesRoute,
   ApiPublicWebsiteSmsRoute: ApiPublicWebsiteSmsRoute,
   DesignersSlugProductSlugRoute: DesignersSlugProductSlugRoute,
