@@ -19,6 +19,7 @@ import { requireCronOrAdmin } from "../_shared/auth.ts";
 
 import { corsHeaders } from "npm:@supabase/supabase-js@2.108.2/cors";
 import { checkStripeDeliveries } from "../_shared/stripeDeliveryMonitor.ts";
+import { parseWorkerProbe, workerProbeReadings, probeStatusLabel, type HealthProbe } from "../_shared/workerProbe.ts";
 
 const OPS_RECIPIENTS = ["cyrille@maisonaffluency.com", "gregoire@maisonaffluency.com"];
 const ADMIN_URL = "https://www.maisonaffluency.com/trade/admin/queue";
@@ -29,14 +30,6 @@ const STALL_MINUTES = 15;
 const HEARTBEAT_STALE_MINUTES = 30;
 /** One alert per hour per condition signature. */
 const ALERT_THROTTLE_MINUTES = 60;
-
-interface HealthProbe {
-  healthy: boolean;
-  boot: { stripe: boolean; error: string | null };
-  database: { ok: boolean; error: string | null };
-  pending: number;
-  oldest_pending_age_seconds: number;
-}
 
 export interface EvaluateArgs {
   probe: HealthProbe | null;
@@ -124,17 +117,19 @@ serve(async (req) => {
     });
     const text = await resp.text();
     try {
-      probe = JSON.parse(text) as HealthProbe;
+      probe = parseWorkerProbe(JSON.parse(text));
+      if (!probe) probeError = `HTTP ${resp.status}: invalid health check response`;
     } catch {
       probeError = `HTTP ${resp.status}: ${text.slice(0, 300)}`;
     }
-    if (probe && !resp.ok && probe.healthy === undefined) {
+    if (probe && !resp.ok && probe.healthy === true) {
       probeError = `HTTP ${resp.status}`;
       probe = null;
     }
   } catch (e) {
     probeError = e instanceof Error ? e.message : String(e);
   }
+  const readings = workerProbeReadings(probe, probeError);
 
   // ---- 2. Heartbeat -------------------------------------------------------
   const { data: health } = await supabase
@@ -162,8 +157,9 @@ serve(async (req) => {
   const summary = {
     healthy: evaluation.healthy,
     reasons: evaluation.reasons,
-    pending: probe?.pending ?? null,
-    oldest_pending_minutes: evaluation.oldestPendingMinutes,
+    check_failed: readings.checkFailed,
+    pending: readings.pending,
+    oldest_pending_minutes: readings.oldestPendingMinutes,
     last_success_at: health?.last_success_at ?? null,
     consecutive_failures: health?.consecutive_failures ?? 0,
     checked_at: now.toISOString(),
@@ -230,11 +226,13 @@ serve(async (req) => {
             {
               type: "section",
               fields: [
-                { type: "mrkdwn", text: `*Pending events*\n${probe?.pending ?? "unknown"}` },
-                { type: "mrkdwn", text: `*Oldest pending*\n${evaluation.oldestPendingMinutes} min` },
+                { type: "mrkdwn", text: `*Health check*\n${readings.checkFailed ? "CHECK FAILED — readings unconfirmed" : "Completed"}` },
+                { type: "mrkdwn", text: `*Pending events*\n${readings.pending ?? "Unconfirmed"}` },
+                { type: "mrkdwn", text: `*Oldest pending*\n${readings.oldestPendingMinutes === null ? "Unconfirmed" : `${readings.oldestPendingMinutes} min`}` },
                 { type: "mrkdwn", text: `*Last success*\n${health?.last_success_at ?? "never"}` },
                 { type: "mrkdwn", text: `*Consecutive failures*\n${health?.consecutive_failures ?? 0}` },
-                { type: "mrkdwn", text: `*Startup check*\n${probe?.boot?.stripe === false ? "FAILED" : "OK"}` },
+                { type: "mrkdwn", text: `*Startup check*\n${probeStatusLabel(readings.bootOk)}` },
+                { type: "mrkdwn", text: `*Database*\n${probeStatusLabel(readings.databaseOk)}` },
                 { type: "mrkdwn", text: `*Checked at*\n${now.toISOString()}` },
               ],
             },
@@ -280,10 +278,7 @@ serve(async (req) => {
               missingLiveEvents: delivery.missingLiveEventIds.length,
               signatureRejections: delivery.signatureRejections,
               reasons: evaluation.reasons,
-              bootOk: probe?.boot?.stripe !== false,
-              databaseOk: probe?.database?.ok !== false,
-              pending: probe?.pending ?? 0,
-              oldestPendingMinutes: evaluation.oldestPendingMinutes,
+              ...readings,
               lastSuccessAt: health?.last_success_at ?? null,
               consecutiveFailures: health?.consecutive_failures ?? 0,
               errorMessage: probeError ?? probe?.boot?.error ?? health?.last_error ?? null,

@@ -154,7 +154,7 @@ function MetricCard({
           critical && (value ?? 0) > 0 ? "text-destructive" : "text-foreground"
         }`}
       >
-        {loading ? "—" : (value ?? 0)}
+        {loading ? "—" : (value ?? "Unconfirmed")}
       </div>
     </Card>
   );
@@ -180,7 +180,7 @@ export default function TradeAdminQueue() {
     enabled,
   );
 
-  const { data: overview, isLoading: overviewLoading } = useQuery({
+  const { data: overview, isLoading: overviewLoading, isError: overviewFailed } = useQuery({
     queryKey: ["admin-queue-overview"],
     enabled,
     refetchInterval: 15000,
@@ -191,7 +191,7 @@ export default function TradeAdminQueue() {
     },
   });
 
-  const { data: parked, isLoading: parkedLoading } = useQuery({
+  const { data: parked, isLoading: parkedLoading, isError: parkedFailed } = useQuery({
     queryKey: ["admin-queue-parked"],
     enabled,
     refetchInterval: 15000,
@@ -258,20 +258,21 @@ export default function TradeAdminQueue() {
 
       <div className="mb-8">
         <h1 className="font-serif text-3xl"><FrenchText text={"Event Queue Control"} /></h1>
-        <p className="mt-2 text-sm text-muted-foreground"> <FrenchText text={"Asynchronous payment and fulfilment jobs. Parked jobs have exhausted their automatic retry pool and require manual review."} /> {overview?.cron_armed ? frenchCopy(" Safety timer armed.") : frenchCopy(" Safety timer idle.")}
+        <p className="mt-2 text-sm text-muted-foreground"> <FrenchText text={"Asynchronous payment and fulfilment jobs. Parked jobs have exhausted their automatic retry pool and require manual review."} /> {overviewFailed || !overview ? " Safety timer unconfirmed." : overview.cron_armed ? frenchCopy(" Safety timer armed.") : frenchCopy(" Safety timer idle.")}
         </p>
       </div>
 
       <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Pending" value={overview?.pending} loading={overviewLoading} />
-        <MetricCard label="Processing" value={overview?.processing} loading={overviewLoading} />
-        <MetricCard label="Parked for review" value={overview?.parked} critical loading={overviewLoading} />
-        <MetricCard label="Succeeded (24h)" value={overview?.processed_24h} loading={overviewLoading} />
+        <MetricCard label="Pending" value={overviewFailed ? undefined : overview?.pending} loading={overviewLoading} />
+        <MetricCard label="Processing" value={overviewFailed ? undefined : overview?.processing} loading={overviewLoading} />
+        <MetricCard label="Parked for review" value={overviewFailed ? undefined : overview?.parked} critical loading={overviewLoading} />
+        <MetricCard label="Succeeded (24h)" value={overviewFailed ? undefined : overview?.processed_24h} loading={overviewLoading} />
       </div>
 
       {(() => {
-        const h = overview?.worker_health ?? null;
-        const age = overview?.pending_age ?? null;
+        const h = overviewFailed ? null : overview?.worker_health ?? null;
+        const age = overviewFailed ? null : overview?.pending_age ?? null;
+        const unconfirmed = overviewFailed || !h || !age;
         const oldestMinutes = Math.floor((age?.oldest_pending_age_seconds ?? 0) / 60);
         const lastSuccessMinutes = h?.last_success_at
           ? Math.floor((Date.now() - new Date(h.last_success_at).getTime()) / 60000)
@@ -284,13 +285,13 @@ export default function TradeAdminQueue() {
         return (
           <>
             <div className="mb-4 flex items-center gap-2">
-              <HeartPulse className={`h-4 w-4 ${unhealthy ? "text-destructive" : "text-emerald-600"}`} />
+              <HeartPulse className={`h-4 w-4 ${unconfirmed ? "text-muted-foreground" : unhealthy ? "text-destructive" : "text-emerald-600"}`} />
               <h2 className="font-serif text-xl"><FrenchText text={"Worker health"} /></h2>
               <Badge
                 variant="outline"
-                className={unhealthy ? "border-destructive/40 text-destructive animate-pulse" : "border-emerald-500/40 text-emerald-600"}
+                className={unconfirmed ? "border-border text-muted-foreground" : unhealthy ? "border-destructive/40 text-destructive animate-pulse" : "border-emerald-500/40 text-emerald-600"}
               >
-                {unhealthy ? frenchCopy("Attention required") : frenchCopy("Healthy")}
+                {overviewFailed ? "Check failed — Unconfirmed" : unconfirmed ? "Unconfirmed" : unhealthy ? frenchCopy("Attention required") : frenchCopy("Healthy")}
               </Badge>
             </div>
 
@@ -298,8 +299,8 @@ export default function TradeAdminQueue() {
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
                   <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Startup check"} /></div>
-                  <div className={`mt-2 font-serif text-2xl ${bootFailed ? "text-destructive" : "text-emerald-600"}`}>
-                    {h == null ? "—" : bootFailed ? frenchCopy("Failed") : frenchCopy("OK")}
+                  <div className={`mt-2 font-serif text-2xl ${!h ? "text-muted-foreground" : bootFailed ? "text-destructive" : "text-emerald-600"}`}>
+                    {h == null ? "Unconfirmed" : bootFailed ? frenchCopy("Failed") : frenchCopy("OK")}
                   </div>
                 </div>
                 <div>
@@ -317,7 +318,7 @@ export default function TradeAdminQueue() {
                 <div>
                   <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Consecutive failures"} /></div>
                   <div className={`mt-2 font-serif text-2xl ${failing ? "text-destructive" : ""}`}>
-                    {h?.consecutive_failures ?? 0}
+                    {h?.consecutive_failures ?? "Unconfirmed"}
                   </div>
                 </div>
               </div>
@@ -348,7 +349,7 @@ export default function TradeAdminQueue() {
 
       <Card className="mb-10 p-5">
         {(() => {
-          const l = overview?.ack_latency;
+          const l = overviewFailed ? null : overview?.ack_latency;
           const breach = (l?.over_2s ?? 0) > 0;
           return (
             <>
@@ -367,13 +368,13 @@ export default function TradeAdminQueue() {
                 ))}
                 <div>
                   <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground"><FrenchText text={"Over 2s"} /></div>
-                  <div className={`mt-2 font-serif text-2xl ${breach ? "text-destructive" : "text-emerald-600"}`}>
-                    {l?.over_2s ?? 0}
+                  <div className={`mt-2 font-serif text-2xl ${!l ? "text-muted-foreground" : breach ? "text-destructive" : "text-emerald-600"}`}>
+                    {l?.over_2s ?? "Unconfirmed"}
                   </div>
                 </div>
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
-                {l?.samples
+                {!l ? "Acknowledgement readings unconfirmed." : l.samples
                   ? `${l.samples} live webhook${l.samples === 1 ? "" : frenchCopy("s")} measured. ${
                       breach
                         ? frenchCopy("One or more acknowledgements exceeded the 2 second Stripe SLA.")
@@ -392,7 +393,9 @@ export default function TradeAdminQueue() {
       </div>
 
       <Card className="mb-10 overflow-hidden">
-        {!overview?.recent?.length ? (
+        {overviewFailed || !overview ? (
+          <div className="p-8 text-sm text-muted-foreground">Event readings unconfirmed.</div>
+        ) : !overview.recent?.length ? (
           <div className="p-8 text-sm text-muted-foreground"><FrenchText text={"No events recorded yet."} /></div>
         ) : (
           <div className="overflow-x-auto">
@@ -439,10 +442,12 @@ export default function TradeAdminQueue() {
       </div>
 
       <Card className="overflow-hidden">
-        {parkedLoading ? (
+        {parkedFailed ? (
+          <div className="p-8 text-sm text-muted-foreground">Check failed — parked jobs unconfirmed.</div>
+        ) : parkedLoading ? (
           <div className="p-8 text-sm text-muted-foreground"><FrenchText text={"Loading parked jobs…"} /></div>
         ) : !parked?.length ? (
-          <div className="p-8 text-sm text-muted-foreground"> <FrenchText text={"No parked jobs. Every queued event has been processed."} /> </div>
+          <div className="p-8 text-sm text-muted-foreground">No parked jobs.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] text-sm">

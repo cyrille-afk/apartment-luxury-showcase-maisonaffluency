@@ -5,6 +5,7 @@ import {
   Body, Button, Container, Head, Heading, Html, Preview, Section, Text, Hr,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.tsx'
+import { probeStatusLabel } from '../workerProbe.ts'
 
 interface Props {
   deliveryAlert?: boolean
@@ -12,10 +13,11 @@ interface Props {
   signatureRejections?: number
   headline?: string
   reasons?: string[]
-  bootOk?: boolean
-  databaseOk?: boolean
-  pending?: number
-  oldestPendingMinutes?: number
+  checkFailed?: boolean
+  bootOk?: boolean | null
+  databaseOk?: boolean | null
+  pending?: number | null
+  oldestPendingMinutes?: number | null
   lastSuccessAt?: string | null
   consecutiveFailures?: number
   errorMessage?: string | null
@@ -34,10 +36,11 @@ const WebhookWorkerUnhealthyEmail = ({
   signatureRejections = 0,
   headline = 'Webhook worker is unhealthy',
   reasons = [],
-  bootOk = true,
-  databaseOk = true,
-  pending = 0,
-  oldestPendingMinutes = 0,
+  checkFailed = false,
+  bootOk = null,
+  databaseOk = null,
+  pending = null,
+  oldestPendingMinutes = null,
   lastSuccessAt = null,
   consecutiveFailures = 0,
   errorMessage = null,
@@ -52,7 +55,7 @@ const WebhookWorkerUnhealthyEmail = ({
       <Container style={container}>
         <Heading style={h1}>⚠️ {headline}</Heading>
         <Text style={text}>
-          {deliveryAlert ? 'Live Stripe notifications may not be reaching Maison Affluency, or signed requests are being rejected unusually often. Payment updates may be delayed; review the reasons below.' : 'The asynchronous payment queue worker failed its scheduled health check. Paid orders may be sitting unprocessed.'}
+          {checkFailed ? 'CHECK FAILED — the payment health check could not be completed. Startup, database and pending-event readings are unconfirmed. This does not establish that any paid orders are unprocessed.' : deliveryAlert ? 'Live Stripe notifications may not be reaching Maison Affluency, or signed requests are being rejected unusually often. Payment updates may be delayed; review the reasons below.' : 'The asynchronous payment queue worker failed its scheduled health check. Paid orders may be sitting unprocessed.'}
         </Text>
 
         <Section style={card}>
@@ -60,10 +63,11 @@ const WebhookWorkerUnhealthyEmail = ({
             <Row label="Missing live events" value={missingLiveEvents} />
             <Row label="Signature rejections (15 min)" value={signatureRejections} />
           </> : null}
-          <Row label="Startup check" value={bootOk ? 'OK' : 'FAILED'} />
-          <Row label="Database" value={databaseOk ? 'OK' : 'FAILED'} />
-          <Row label="Pending events" value={pending} />
-          <Row label="Oldest pending" value={`${oldestPendingMinutes} min`} />
+          <Row label="Health check" value={checkFailed ? 'CHECK FAILED' : 'Completed'} />
+          <Row label="Startup check" value={probeStatusLabel(checkFailed ? null : bootOk)} />
+          <Row label="Database" value={probeStatusLabel(checkFailed ? null : databaseOk)} />
+          <Row label="Pending events" value={checkFailed || databaseOk !== true ? 'Unconfirmed' : pending ?? 'Unconfirmed'} />
+          <Row label="Oldest pending" value={checkFailed || databaseOk !== true || oldestPendingMinutes === null ? 'Unconfirmed' : `${oldestPendingMinutes} min`} />
           <Row label="Last successful run" value={lastSuccessAt ?? 'never recorded'} />
           <Row label="Consecutive failures" value={consecutiveFailures} />
           <Row label="Checked at" value={timestamp} />

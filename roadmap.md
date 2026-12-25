@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Payment health timeouts show CHECK FAILED and unconfirmed readings in email/Slack and the queue screen; eight rendered-email/reading regressions, deployed sender checks and signed-in simulated-timeout browser check pass. Historical records untouched.
 - [x] All three private links require fresh verification on reopening: live database code verification, old cookies, new tabs, history returns and reloads checked in one browser. Twenty focused access/feedback tests and build checks pass; temporary invitations removed.
 - [x] Verified updated Salvagni presentation records, added Gregoire/Elizabeth access to all three private links, checked each rendered greeting, and confirmed all three personalized emails marked sent. Sender boot/live checks, focused tests and build checks pass.
 - [x] Room photo arrows grouped outside the left edge with alternatives on the right; verified both navigation directions at 1024, 1280, 1399 and 1920px and unchanged phone swiping/vertical scrolling. Build OK.
