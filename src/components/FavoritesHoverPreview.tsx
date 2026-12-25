@@ -4,12 +4,16 @@ import { useNavigate } from "@/lib/router-compat";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
 import { supabase } from "@/integrations/supabase/client";
 import { cloudinaryUrl } from "@/lib/cloudinary";
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 
 interface RecentPick {
   id: string;
-  title: string;
+  title: string | null;
   subtitle: string | null;
   image_url: string;
+  designerName: string | null;
+  materials: string | null;
+  category: string | null;
 }
 
 interface Props {
@@ -32,6 +36,7 @@ function readRecentIds(): string[] {
 }
 
 const FavoritesHoverPreview = ({ favCount, children }: Props) => {
+  const imageAlt = usePublicImageAlt();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [picks, setPicks] = useState<RecentPick[] | null>(null);
@@ -49,11 +54,26 @@ const FavoritesHoverPreview = ({ favCount, children }: Props) => {
     (async () => {
       const { data } = await supabase
         .from("designer_curator_picks_public")
-        .select("id, title, subtitle, image_url")
+        .select("id, title, subtitle, image_url, designer_id, materials, materials_description, category, subcategory")
         .in("id", ids);
       if (cancelled) return;
-      const byId = new Map((data || []).map((d: any) => [d.id, d]));
-      const ordered = ids.map((id) => byId.get(id)).filter(Boolean) as RecentPick[];
+
+      const designerIds = [...new Set((data || []).map((d) => d.designer_id).filter((id): id is string => id !== null))];
+      const { data: designers } = designerIds.length > 0
+        ? await supabase.from("designers").select("id, name").in("id", designerIds)
+        : { data: [] };
+      if (cancelled) return;
+      const designerNames = new Map((designers || []).map((d) => [d.id, d.name]));
+      const byId = new Map((data || []).map((d): [string, RecentPick] => [d.id, {
+        id: d.id,
+        title: d.title,
+        subtitle: d.subtitle,
+        image_url: d.image_url ?? "",
+        designerName: d.designer_id ? designerNames.get(d.designer_id) ?? null : null,
+        materials: d.materials || d.materials_description,
+        category: d.subcategory || d.category,
+      }]));
+      const ordered = ids.map((id) => byId.get(id)).filter((pick): pick is RecentPick => Boolean(pick));
 
       // Self-heal: prune IDs that no longer resolve so the count matches reality.
       try {
@@ -125,7 +145,7 @@ const FavoritesHoverPreview = ({ favCount, children }: Props) => {
                           )
                         : cloudinaryUrl(p.image_url, { width: 240, height: 240, crop: "fill", quality: "auto", format: "auto" })
                     }
-                    alt={p.title}
+                    alt={imageAlt.piece({ title: p.title, designerName: p.designerName, materials: p.materials, category: p.category })}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
