@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.1.0",
+  "sdkVersion": "1.4.0",
   "workflowId": "weekly-trade-dispatch",
   "description": "Sends the admin-reviewed Weekly Trade Dispatch to its saved recipient audience.",
   "workflowVersion": "v1",
@@ -66,7 +66,7 @@
   "graph": {
     "source": "inferred",
     "scope": "handler",
-    "complete": false,
+    "complete": true,
     "nodes": [
       {
         "id": "node-0",
@@ -82,23 +82,10 @@
             "timeoutMs": 600000
           }
         }
-      },
-      {
-        "id": "node-1",
-        "label": "Helper calls and dynamic expressions are not followed",
-        "unknown": {}
       }
     ],
-    "edges": [
-      {
-        "source": "node-0",
-        "target": "node-1",
-        "order": {}
-      }
-    ],
-    "diagnostics": [
-      "Helper calls and dynamic expressions are not followed"
-    ]
+    "edges": [],
+    "diagnostics": []
   },
   "current": true,
   "routePath": "/api/workflows"
