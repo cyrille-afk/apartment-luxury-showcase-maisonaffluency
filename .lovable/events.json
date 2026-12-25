@@ -1107,6 +1107,79 @@
         }
       }
     },
+    "project.trade_application_submitted": {
+      "event_schema_version": 1,
+      "description": "A new Trade Program application was received from the public application form; repeat submissions of an already received application are not counted. Carries where the visit began.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_channel": {
+            "enum": [
+              "search",
+              "ai",
+              "social",
+              "referral",
+              "direct",
+              "internal"
+            ],
+            "type": "string"
+          },
+          "entry_page_type": {
+            "enum": [
+              "designer",
+              "product",
+              "trade_program",
+              "other"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_channel",
+          "entry_page_type"
+        ],
+        "type": "object"
+      }
+    },
+    "project.trade_invitation_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor followed the Trade Program invitation shown on a public designer page. Carries where the visit began.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_channel": {
+            "enum": [
+              "search",
+              "ai",
+              "social",
+              "referral",
+              "direct",
+              "internal"
+            ],
+            "type": "string"
+          },
+          "page_type": {
+            "enum": [
+              "designer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_type",
+          "entry_channel"
+        ],
+        "type": "object"
+      }
+    },
     "project.viewing_room_alternative_picked": {
       "event_schema_version": 1,
       "description": "A buyer opens an alternative's finishes or successfully selects it in Stage 3, including restoring the original.",

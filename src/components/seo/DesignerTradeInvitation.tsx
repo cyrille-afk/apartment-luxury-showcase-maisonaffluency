@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/lib/router-compat";
+import { getVisitEntry } from "@/lib/visitAttribution";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 
 const copy = {
@@ -42,7 +43,7 @@ export default function DesignerTradeInvitation({ designerName }: { designerName
           <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground">{text.detail}</p>
         </div>
         <div className="flex flex-col items-start gap-3">
-          <Link to={programPath} className="inline-flex items-center gap-2 border border-foreground/25 px-4 py-3 font-body text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to={programPath} onClickCapture={() => { window.__lovableEvents?.track?.("project.trade_invitation_clicked", { page_type: "designer", entry_channel: getVisitEntry()?.channel ?? "direct" }); }} className="inline-flex items-center gap-2 border border-foreground/25 px-4 py-3 font-body text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {text.explore}<ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </Link>
         </div>

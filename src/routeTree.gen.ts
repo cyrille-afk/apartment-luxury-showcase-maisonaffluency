@@ -261,6 +261,7 @@ import { Route as TradeAdminPurgeCacheRouteImport } from './routes/trade.admin_.
 import { Route as TradeAdminQueueRouteImport } from './routes/trade.admin_.queue'
 import { Route as TradeAdminRagDebugRouteImport } from './routes/trade.admin_.rag-debug'
 import { Route as TradeAdminSalesFunnelRouteImport } from './routes/trade.admin_.sales-funnel'
+import { Route as TradeAdminSearchAttributionRouteImport } from './routes/trade.admin_.search-attribution'
 import { Route as TradeAdminServiceRequestsRouteImport } from './routes/trade.admin_.service-requests'
 import { Route as TradeAdminSharePreviewRouteImport } from './routes/trade.admin_.share-preview'
 import { Route as TradeAdminShippingRatesRouteImport } from './routes/trade.admin_.shipping-rates'
@@ -1615,6 +1616,12 @@ const TradeAdminSalesFunnelRoute = TradeAdminSalesFunnelRouteImport.update({
   path: '/admin/sales-funnel',
   getParentRoute: () => TradeRoute,
 } as any)
+const TradeAdminSearchAttributionRoute =
+  TradeAdminSearchAttributionRouteImport.update({
+    id: '/admin_/search-attribution',
+    path: '/admin/search-attribution',
+    getParentRoute: () => TradeRoute,
+  } as any)
 const TradeAdminServiceRequestsRoute =
   TradeAdminServiceRequestsRouteImport.update({
     id: '/admin_/service-requests',
@@ -2198,6 +2205,7 @@ export interface FileRoutesByFullPath {
   '/trade/admin/queue': typeof TradeAdminQueueRoute
   '/trade/admin/rag-debug': typeof TradeAdminRagDebugRoute
   '/trade/admin/sales-funnel': typeof TradeAdminSalesFunnelRoute
+  '/trade/admin/search-attribution': typeof TradeAdminSearchAttributionRoute
   '/trade/admin/service-requests': typeof TradeAdminServiceRequestsRoute
   '/trade/admin/share-preview': typeof TradeAdminSharePreviewRoute
   '/trade/admin/shipping-rates': typeof TradeAdminShippingRatesRoute
@@ -2511,6 +2519,7 @@ export interface FileRoutesByTo {
   '/trade/admin/queue': typeof TradeAdminQueueRoute
   '/trade/admin/rag-debug': typeof TradeAdminRagDebugRoute
   '/trade/admin/sales-funnel': typeof TradeAdminSalesFunnelRoute
+  '/trade/admin/search-attribution': typeof TradeAdminSearchAttributionRoute
   '/trade/admin/service-requests': typeof TradeAdminServiceRequestsRoute
   '/trade/admin/share-preview': typeof TradeAdminSharePreviewRoute
   '/trade/admin/shipping-rates': typeof TradeAdminShippingRatesRoute
@@ -2827,6 +2836,7 @@ export interface FileRoutesById {
   '/trade/admin_/queue': typeof TradeAdminQueueRoute
   '/trade/admin_/rag-debug': typeof TradeAdminRagDebugRoute
   '/trade/admin_/sales-funnel': typeof TradeAdminSalesFunnelRoute
+  '/trade/admin_/search-attribution': typeof TradeAdminSearchAttributionRoute
   '/trade/admin_/service-requests': typeof TradeAdminServiceRequestsRoute
   '/trade/admin_/share-preview': typeof TradeAdminSharePreviewRoute
   '/trade/admin_/shipping-rates': typeof TradeAdminShippingRatesRoute
@@ -3144,6 +3154,7 @@ export interface FileRouteTypes {
     | '/trade/admin/queue'
     | '/trade/admin/rag-debug'
     | '/trade/admin/sales-funnel'
+    | '/trade/admin/search-attribution'
     | '/trade/admin/service-requests'
     | '/trade/admin/share-preview'
     | '/trade/admin/shipping-rates'
@@ -3457,6 +3468,7 @@ export interface FileRouteTypes {
     | '/trade/admin/queue'
     | '/trade/admin/rag-debug'
     | '/trade/admin/sales-funnel'
+    | '/trade/admin/search-attribution'
     | '/trade/admin/service-requests'
     | '/trade/admin/share-preview'
     | '/trade/admin/shipping-rates'
@@ -3772,6 +3784,7 @@ export interface FileRouteTypes {
     | '/trade/admin_/queue'
     | '/trade/admin_/rag-debug'
     | '/trade/admin_/sales-funnel'
+    | '/trade/admin_/search-attribution'
     | '/trade/admin_/service-requests'
     | '/trade/admin_/share-preview'
     | '/trade/admin_/shipping-rates'
@@ -5756,6 +5769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeAdminSalesFunnelRouteImport
       parentRoute: typeof TradeRoute
     }
+    '/trade/admin_/search-attribution': {
+      id: '/trade/admin_/search-attribution'
+      path: '/admin/search-attribution'
+      fullPath: '/trade/admin/search-attribution'
+      preLoaderRoute: typeof TradeAdminSearchAttributionRouteImport
+      parentRoute: typeof TradeRoute
+    }
     '/trade/admin_/service-requests': {
       id: '/trade/admin_/service-requests'
       path: '/admin/service-requests'
@@ -6344,6 +6364,7 @@ interface TradeRouteChildren {
   TradeAdminQueueRoute: typeof TradeAdminQueueRoute
   TradeAdminRagDebugRoute: typeof TradeAdminRagDebugRoute
   TradeAdminSalesFunnelRoute: typeof TradeAdminSalesFunnelRoute
+  TradeAdminSearchAttributionRoute: typeof TradeAdminSearchAttributionRoute
   TradeAdminServiceRequestsRoute: typeof TradeAdminServiceRequestsRoute
   TradeAdminSharePreviewRoute: typeof TradeAdminSharePreviewRoute
   TradeAdminShippingRatesRoute: typeof TradeAdminShippingRatesRoute
@@ -6504,6 +6525,7 @@ const TradeRouteChildren: TradeRouteChildren = {
   TradeAdminQueueRoute: TradeAdminQueueRoute,
   TradeAdminRagDebugRoute: TradeAdminRagDebugRoute,
   TradeAdminSalesFunnelRoute: TradeAdminSalesFunnelRoute,
+  TradeAdminSearchAttributionRoute: TradeAdminSearchAttributionRoute,
   TradeAdminServiceRequestsRoute: TradeAdminServiceRequestsRoute,
   TradeAdminSharePreviewRoute: TradeAdminSharePreviewRoute,
   TradeAdminShippingRatesRoute: TradeAdminShippingRatesRoute,

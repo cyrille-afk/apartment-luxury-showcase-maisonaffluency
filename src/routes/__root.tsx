@@ -1,4 +1,5 @@
 import { prefixedLanguageOf } from "@/lib/publicLocalizedRoutes";
+import { captureVisitEntry } from "@/lib/visitAttribution";
 import { useEffect, useState, Suspense, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -175,6 +176,8 @@ function RootShell({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     setHydrated(true);
+    // Records where this visit began, before any in-site navigation.
+    captureVisitEntry();
     // Ends the "still loading" bar: from here every tap is handled.
     document.documentElement.classList.add("app-ready");
   }, []);

@@ -51,6 +51,7 @@ const commerceGroup: AdminCard[] = [
 
 const analyticsGroup: AdminCard[] = [
   { title: "Stage 3 Engagement", description: "Hotspot activations, alternative selections and completed swaps over time", url: "/trade/admin/stage-3-analytics", icon: MousePointerClick },
+  { title: "Search to Trade", description: "Weekly search visits to designer and piece pages, and the Trade applications they led to", url: "/trade/admin/search-attribution", icon: BarChart3 },
   { title: "AR Experience", description: "Dated AR launch attempts, confirmed opens and fallback-rate trends", url: "/trade/admin/ar-analytics", icon: ScanLine },
   { title: "Directory Activity", description: "Search edits, A–Z selections, profile views and modal dismissals over time", url: "/trade/admin/directory-activity", icon: BarChart3 },
   { title: "Stripe Monitoring", description: "Live delivery health, signature errors, and processing delays", url: "/trade/admin/stripe-metrics", icon: BarChart3 },
