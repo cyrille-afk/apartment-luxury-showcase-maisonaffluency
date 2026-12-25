@@ -71,6 +71,7 @@ import { resolveDefaultVariant } from "@/lib/variantDefault";
 import { formatHandcrafted } from "@/lib/formatHandcrafted";
 import { rememberProductBackRef } from "@/lib/designerBackRef";
 import { toOgImage } from "@/lib/ogImage";
+import { pieceGalleryImageAlt, pieceImageAlt } from "@/lib/imageAlt";
 import SpecGlyph from "@/components/product/SpecGlyph";
 import AlsoContainsFinishes from "@/components/product/AlsoContainsFinishes";
 import FavoriteFolderPicker from "@/components/FavoriteFolderPicker";
@@ -1911,6 +1912,13 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
   // main viewport to that variant's mapped index.
   const visibleImageIndices: number[] | null = null;
   const visibleImages = images;
+  // One curatorial description for the lead photo, its gallery views and the structured data.
+  const pieceAlt = pieceImageAlt({
+    title: product.title,
+    designerName: designerDisplay,
+    materials: product.materials || product.materials_description,
+    category: product.subcategory || product.category,
+  });
   const visibleActiveIndex = galleryActiveIndex;
 
 
@@ -2486,7 +2494,17 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
           "@type": "Product",
           name: product.title || pageTitle,
           description: desc,
-          image: ldImages.length ? ldImages : undefined,
+          image: ldImages.length
+            ? ldImages.map((url, index) => ({
+                "@type": "ImageObject",
+                url,
+                contentUrl: url,
+                caption: pieceGalleryImageAlt(pieceAlt, index),
+                creator: { "@type": "Organization", name: designerDisplay },
+                copyrightHolder: { "@type": "Organization", name: "Maison Affluency" },
+                creditText: "Maison Affluency",
+              }))
+            : undefined,
           brand: { "@type": "Brand", name: designerDisplay },
           category: product.subcategory || product.category || undefined,
           material: product.materials || product.materials_description || undefined,
@@ -2614,7 +2632,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
             >
               <ProductImageGallery
                 images={visibleImages}
-                alt={product.title}
+                alt={pieceAlt}
                 activeIndex={visibleActiveIndex}
                 activeIndexNonce={galleryJumpNonce}
                 onIndexChange={(i) =>
@@ -3296,7 +3314,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                           <div className="relative aspect-square rounded-luxury-sharp overflow-hidden bg-muted/30 border border-border">
                             <CldPicture
                               src={rp.image_url}
-                              alt={rp.title}
+                              alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay })}
                               className="absolute inset-0 w-full h-full object-cover" />
                           </div>
                           <div className="mt-2 text-center">
@@ -3336,7 +3354,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                         <div className="relative aspect-square rounded-luxury-sharp overflow-hidden bg-muted/30 border border-border group-hover:border-foreground/40 transition-colors">
                           <CldPicture
                             src={rp.image_url}
-                            alt={rp.title}
+                            alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay })}
                             className={cn(
                               "absolute inset-0 w-full h-full object-cover transition-opacity duration-500",
                               rp.hover_image_url ? "group-hover:opacity-0" : "group-hover:scale-105"
@@ -3344,7 +3362,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                           {rp.hover_image_url && (
                             <CldPicture
                               src={rp.hover_image_url}
-                              alt={rp.title}
+                              alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay })}
                               className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                           )}
                         </div>

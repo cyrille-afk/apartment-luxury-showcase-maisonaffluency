@@ -52,3 +52,4 @@
 
 - Public SEO uses leaf heads for initial HTML and SEOHead mirrors existing tags without duplicates; failed reads are noindex and restricted biographies stay out of anonymous metadata — preserves crawler parity without widening access.
 - IndexNow: statement-level triggers on designers, designer_curator_picks_public and journal_articles post changed ids to /api/public/notify-search-engines (internal job token); searchEngineNotify re-reads live publication state and mirrors the sitemap address rules — callers never decide what is public, so Trade Only/hidden records are never submitted.
+- Image descriptions come only from scripts/image-alt.mjs (re-exported by imageAlt.ts) for alt text, ImageObject captions and sitemap image titles; catalogue photos go through OptimizedImage/optimizedImage.ts, which chains its resize after existing Cloudinary transformations instead of rewriting them — keeps one wording everywhere and preserves stored crops.

@@ -1,3 +1,4 @@
+import { designerImageAlt } from "@/lib/imageAlt";
 import { useMemo, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ChevronDown, Search, X } from "lucide-react";
@@ -161,7 +162,7 @@ export function ParentHouseOverview({ parentName }: { parentName: string }) {
                       >
                         <img
                           src={d.image}
-                          alt={d.name}
+                          alt={designerImageAlt(d.name)}
                           loading="lazy"
                           className="w-full h-full object-cover"
                         />

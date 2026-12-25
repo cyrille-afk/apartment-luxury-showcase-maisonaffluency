@@ -1,3 +1,4 @@
+import { designerImageAlt, pieceImageAlt } from "@/lib/imageAlt";
 import SEOHead from "@/components/seo/SEOHead";
 import DesignerTradeInvitation from "@/components/seo/DesignerTradeInvitation";
 import CatalogueReadFailure from "@/components/seo/CatalogueReadFailure";
@@ -902,7 +903,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
           {(wideHeroImage || heroImage) && (
             <CldPicture
               src={wideHeroImage || heroImage}
-              alt={`${name} interior`}
+              alt={designerImageAlt(name)}
               className="w-full h-full object-cover"
  priority />
           )}
@@ -953,7 +954,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
               <div className="relative w-screen left-1/2 -ml-[50vw] h-[72dvh] max-h-[calc(100dvh-22rem)] min-h-[320px] overflow-hidden bg-muted">
                 <CldPicture
                   src={wideHeroImage}
-                  alt={`${name} interior`}
+                  alt={designerImageAlt(name)}
                   className="absolute inset-0 w-full h-full object-cover"
                   style={{ objectPosition: (designer as any).hero_image_position || "center bottom" }}
   priority />
@@ -1222,7 +1223,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
                   {heroImage && (
                     <CldPicture
                       src={heroImage}
-                      alt={name}
+                      alt={designerImageAlt(name)}
                       className="absolute inset-0 w-full h-full object-cover"
                       style={{ objectPosition: (designer as any).hero_image_position || "center bottom" }}
   priority />
@@ -1354,7 +1355,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
                     {heroImage && (
                       <CldPicture
                         src={heroImage}
-                        alt={name}
+                        alt={designerImageAlt(name)}
                         className="w-full h-auto object-contain"
  priority />
                     )}
@@ -1774,7 +1775,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
                           alternateSrc={alternateImage ? responsiveCloudinaryUrl(alternateImage, 600) : null}
                           alternateSrcSet={alternateImage ? pickSrcSet(alternateImage) : undefined}
                           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 25vw"
-                          alt={pick.title}
+                          alt={pieceImageAlt({ title: pick.title, designerName: name, materials: pick.materials, category: pick.subcategory || pick.category })}
                           primaryClassName="!h-full !w-full !max-h-full !max-w-full !object-contain object-center mix-blend-multiply !p-6"
                           alternateClassName="!h-full !w-full !max-h-full !max-w-full !object-contain object-center mix-blend-multiply !p-6"
                           alternateStyle={(() => { const t = pick.tags?.find((t) => t.startsWith("hover-pos:")); return t ? { objectPosition: t.replace("hover-pos:", "") } : undefined; })()}

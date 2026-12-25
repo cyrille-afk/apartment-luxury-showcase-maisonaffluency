@@ -1,3 +1,4 @@
+import { designerImageAlt } from "@/lib/imageAlt";
 import { motion } from "framer-motion";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { Link, useNavigate } from "@/lib/router-compat";
@@ -2642,7 +2643,7 @@ const FeaturedDesigners = () => {
                       {designer.image ? (
                         <CldPicture
                           src={designer.image}
-                          alt={designer.name}
+                          alt={designerImageAlt(designer.name)}
                           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]"
                           style={(designer as any).imagePosition ? { objectPosition: (designer as any).imagePosition } : undefined} />
                       ) : (
@@ -2806,7 +2807,7 @@ const FeaturedDesigners = () => {
                       {designer.image ? (
                         <CldPicture
                           src={designer.image}
-                          alt={designer.name}
+                          alt={designerImageAlt(designer.name)}
                           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]"
                           style={(designer as any).imagePosition ? { objectPosition: (designer as any).imagePosition } : undefined} />
                       ) : (

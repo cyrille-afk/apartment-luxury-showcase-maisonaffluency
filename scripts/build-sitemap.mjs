@@ -14,6 +14,7 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { designerImageAlt, pieceGalleryImageAlt, pieceImageAlt } from "./image-alt.mjs";
 import { accountSitemapRoutes, legalSitemapRoutes, categorySitemapRoutes, chineseSitemapRoutes, indonesianSitemapRoutes, readSitemapPages } from "./sitemap-data.mjs";
 
 const ROOT = process.cwd();
@@ -110,14 +111,40 @@ function assertCanonicalPath(loc) {
   return loc;
 }
 
-function urlEntry(loc, lastmod, changefreq, priority) {
+// Google image sitemap extension. Google reads <image:loc>; <image:title>
+// carries the same curatorial description the page uses as alt text.
+const IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1";
+const MAX_IMAGES_PER_URL = 1000;
+
+/** Distinct absolute https photos for one page, each with its description. */
+function pageImages(urls, titleFor) {
+  const seen = new Set();
+  const images = [];
+  for (const url of urls) {
+    if (typeof url !== "string" || !/^https:\/\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    images.push({ loc: url, title: titleFor(images.length) });
+    if (images.length >= MAX_IMAGES_PER_URL) break;
+  }
+  return images;
+}
+
+function imageEntries(images) {
+  return (images || []).map((image) => `
+    <image:image>
+      <image:loc>${escapeXml(image.loc)}</image:loc>
+      <image:title>${escapeXml(image.title)}</image:title>
+    </image:image>`).join("");
+}
+
+function urlEntry(loc, lastmod, changefreq, priority, images) {
   const path = assertCanonicalPath(loc);
   return `  <url>
     <loc>${BASE_URL}${escapeXml(path)}</loc>${
       lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""
     }
     <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
+    <priority>${priority}</priority>${imageEntries(images)}
   </url>`;
 }
 
@@ -139,7 +166,7 @@ async function loadDynamicRoutes() {
   try {
     const data = await readSitemapPages((from, to) => supabase
       .from("designers")
-      .select("slug, updated_at")
+      .select("slug, updated_at, name, hero_image_url, wide_hero_image_url, image_url")
       .eq("is_published", true)
       .eq("trade_only", false)
       .not("slug", "is", null).order("slug").range(from, to));
@@ -150,6 +177,7 @@ async function loadDynamicRoutes() {
         lastmod: (d.updated_at ?? "").split("T")[0],
         changefreq: "monthly",
         priority: "0.7",
+        images: pageImages([d.hero_image_url, d.wide_hero_image_url, d.image_url], () => designerImageAlt(d.name)),
       });
     }
     console.log(`[sitemap] designers: ${data?.length ?? 0}`);
@@ -249,17 +277,23 @@ async function loadDynamicRoutes() {
   const { data: credits, error: creditsError } = await supabase.rpc("public_catalog_designer_credits");
   if (creditsError) throw creditsError;
   const makers = new Map((credits || []).map((maker) => [maker.id, maker.slug]));
+  const makerNames = new Map((credits || []).map((maker) => [maker.id, maker.display_name || maker.name]));
   const picks = await readSitemapPages((from, to) => supabase
-    .from("designer_curator_picks_public").select("id, slug, designer_id")
+    .from("designer_curator_picks_public").select("id, slug, designer_id, title, materials, category, subcategory, image_url, hover_image_url, gallery_images")
     .not("slug", "is", null).order("id").range(from, to));
   for (const pick of picks) {
     const makerSlug = makers.get(pick.designer_id);
     if (!pick.slug || !makerSlug) continue;
-    routes.push({ loc: `/designers/${makerSlug}/${pick.slug}`, changefreq: "weekly", priority: "0.6" });
+    const alt = pieceImageAlt({ title: pick.title, designerName: makerNames.get(pick.designer_id), materials: pick.materials, category: pick.subcategory || pick.category });
+    const gallery = Array.isArray(pick.gallery_images) ? pick.gallery_images.filter(Boolean) : [];
+    routes.push({
+      loc: `/designers/${makerSlug}/${pick.slug}`, changefreq: "weekly", priority: "0.6",
+      images: pageImages(gallery.length ? gallery : [pick.image_url, pick.hover_image_url], (index) => pieceGalleryImageAlt(alt, index)),
+    });
   }
   // Biography addresses are public only for the same published profiles.
   routes.push(...routes.filter((row) => /^\/designers\/[^/]+$/.test(row.loc))
-    .map((row) => ({ ...row, loc: `${row.loc}/biography` })));
+    .map(({ images: _images, ...row }) => ({ ...row, loc: `${row.loc}/biography` })));
   return routes;
 }
 
@@ -304,10 +338,10 @@ async function main() {
       return true;
     })
     // Only a real, record-specific updated_at may become <lastmod>.
-    .map((r) => urlEntry(r.loc, r.lastmod || null, r.changefreq, r.priority));
+    .map((r) => urlEntry(r.loc, r.lastmod || null, r.changefreq, r.priority, r.images));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="${IMAGE_NS}">
 ${[...staticEntries, ...dynamicEntries].join("\n")}
 </urlset>`;
 

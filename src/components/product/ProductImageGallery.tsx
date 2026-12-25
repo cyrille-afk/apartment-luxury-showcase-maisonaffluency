@@ -1,3 +1,6 @@
+import OptimizedImage from "@/components/OptimizedImage";
+import { optimizedCloudinaryUrl, optimizedImageSources } from "@/lib/optimizedImage";
+import { pieceGalleryImageAlt } from "@/lib/imageAlt";
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, Expand, Images } from "lucide-react";
@@ -53,6 +56,9 @@ interface ProductImageGalleryProps {
  * iOS/Android transition feel. The incoming image is decoded before the
  * fade starts so the dissolve never flashes an empty frame.
  */
+/** The lead photo fills half the page on desktop and the full width on phones. */
+const LEAD_SIZES = "(min-width: 1024px) 50vw, 100vw";
+
 const CrossfadeImage: React.FC<{ src: string; alt: string; pointerEventsNone?: boolean; backdropClass?: string }> = ({
   src,
   alt,
@@ -85,7 +91,12 @@ const CrossfadeImage: React.FC<{ src: string; alt: string; pointerEventsNone?: b
       requestAnimationFrame(() => !cancelled && setFading(true));
     };
     const preload = new Image();
-    preload.src = src;
+    const lead = optimizedImageSources(src, { sizes: LEAD_SIZES });
+    if (lead.srcSet) {
+      preload.sizes = lead.sizes ?? "100vw";
+      preload.srcset = lead.srcSet;
+    }
+    preload.src = lead.src;
     if (preload.decode) preload.decode().then(start).catch(start);
     else {
       preload.onload = start;
@@ -126,9 +137,13 @@ const CrossfadeImage: React.FC<{ src: string; alt: string; pointerEventsNone?: b
 
   return (
     <span className="absolute inset-0 flex items-center justify-center">
-      <img
+      <OptimizedImage
         src={current}
         alt={alt}
+        width={1200}
+        height={1200}
+        sizes={LEAD_SIZES}
+        priority
         draggable={false}
         className={cn(base, "opacity-100")}
       />
@@ -142,7 +157,7 @@ const CrossfadeImage: React.FC<{ src: string; alt: string; pointerEventsNone?: b
           )}
           aria-hidden="true"
         >
-          <img src={incoming} alt="" draggable={false} className={base} />
+          <OptimizedImage src={incoming} alt="" width={1200} height={1200} sizes={LEAD_SIZES} loading="eager" draggable={false} className={base} />
         </span>
       )}
     </span>
@@ -430,8 +445,10 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                 )}
               >
                 <img
-                  src={img}
+                  src={optimizedCloudinaryUrl(img, 240)}
                   alt=""
+                  width={96}
+                  height={96}
                   className="w-full h-full object-cover"
                   loading={i < 5 || Math.abs(i - activeIndex) <= 2 ? "eager" : "lazy"}
                   fetchPriority={
@@ -473,13 +490,15 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
               <div className="flex h-full touch-pan-y">
                 {images.map((img, i) => (
                   <div key={`${img}-${i}`} className="flex h-full min-w-0 flex-[0_0_100%] items-center justify-center">
-                    <img
+                    <OptimizedImage
                       src={img}
-                      alt={i === 0 ? alt : `${alt} — view ${i + 1}`}
+                      alt={pieceGalleryImageAlt(alt, i)}
+                      width={1200}
+                      height={1200}
+                      sizes={LEAD_SIZES}
                       draggable={false}
+                      priority={i === 0}
                       loading={i <= 1 ? "eager" : "lazy"}
-                      fetchPriority={i === 0 ? "high" : "auto"}
-                      decoding="async"
                       className="h-full w-full select-none object-contain object-center p-6 rounded-luxury-sharp"
                     />
                   </div>
@@ -602,7 +621,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                 <React.Fragment key={offset}>
                   {next && (
                     <img
-                      src={next}
+                      {...optimizedImageSources(next, { sizes: LEAD_SIZES })}
                       alt=""
                       loading="eager"
                       fetchPriority="high"
@@ -611,7 +630,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                   )}
                   {prev && (
                     <img
-                      src={prev}
+                      {...optimizedImageSources(prev, { sizes: LEAD_SIZES })}
                       alt=""
                       loading="eager"
                       fetchPriority={offset === 1 ? "high" : "auto"}

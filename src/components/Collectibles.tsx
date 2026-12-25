@@ -1,3 +1,4 @@
+import { designerImageAlt } from "@/lib/imageAlt";
 import { motion } from "framer-motion";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { useNavigate } from "@/lib/router-compat";
@@ -1107,7 +1108,7 @@ const Collectibles = () => {
                              {/* Designer portrait thumbnail + IG handle — bottom-right */}
                              <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-1">
                                <div className="w-24 h-24 md:w-28 md:h-28 rounded overflow-hidden border-2 border-white backdrop-blur-sm shadow-md">
-                                 <CldPicture src={designer.image} alt={designer.name} className="w-full h-full object-cover" />
+                                 <CldPicture src={designer.image} alt={designerImageAlt(designer.name)} className="w-full h-full object-cover" />
                                </div>
                                {(() => {
                                  const igLink = designer.links?.find(l => l.type === "Instagram" && l.url);
@@ -1221,7 +1222,7 @@ const Collectibles = () => {
                            {/* Designer portrait + IG handle — bottom-right */}
                            <div className="absolute bottom-2 right-2 z-10 flex flex-col items-end gap-1">
                              <div className="w-20 h-20 rounded overflow-hidden border-2 border-white backdrop-blur-sm shadow-md">
-                               <CldPicture src={designer.image} alt={designer.name} className="w-full h-full object-cover" />
+                               <CldPicture src={designer.image} alt={designerImageAlt(designer.name)} className="w-full h-full object-cover" />
                              </div>
                              {(() => {
                                const igLink = designer.links?.find(l => l.type === "Instagram" && l.url);

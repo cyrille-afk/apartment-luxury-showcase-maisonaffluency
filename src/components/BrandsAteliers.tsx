@@ -1,3 +1,4 @@
+import { designerImageAlt } from "@/lib/imageAlt";
 import React from "react";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
@@ -2130,7 +2131,7 @@ function ParentBrandSubDesignersGrid({ config, onClose }: { config: ParentBrandC
                   {d.image ? (
                     <CldPicture
                       src={d.image}
-                      alt={d.name}
+                      alt={designerImageAlt(d.name)}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover/sub:scale-110" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-muted/5">
@@ -2362,7 +2363,7 @@ function AlphaStrip({
                 {bg && (
                   <CldPicture
                     src={bg}
-                    alt={brand.name}
+                    alt={designerImageAlt(brand.name)}
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full pointer-events-none select-none object-cover"
                     style={{ objectPosition: objectPos }} />
@@ -2517,7 +2518,7 @@ function EcartAccordion({ onOpenPicks }: { onOpenPicks: (name: string) => void }
                       {d.image ? (
                         <CldPicture
                           src={d.image}
-                          alt={d.name}
+                          alt={designerImageAlt(d.name)}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover/sub:scale-110" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-muted/5">
