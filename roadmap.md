@@ -1,5 +1,9 @@
 # Roadmap
 
+## Weekly Search to Trade refresh
+- [x] Re-query current and previous Singapore weeks with the existing attribution rules; verify search arrivals, onward visits and live application counts.
+- [x] Refresh the Admin search snapshot timestamp (counts unchanged) and save the current weekly summary; report validation, nine attribution regressions and build checks pass.
+
 ## Initial catalogue imagery
 - [x] Render public designer/product galleries and localized ImageObject captions before JavaScript; retain existing interactive layouts and access rules.
 - [x] Verify eight EN/ZH/ID raw-HTML and no-JavaScript galleries, nine restricted/missing profile exclusions, parent-house imagery, interactive gallery controls, French/mobile rendering and 44 regression tests; build checks pass.

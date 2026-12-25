@@ -6,7 +6,7 @@ import type { SearchVisitSnapshot } from './searchAttribution';
 // identifier is stored. Not a live feed — replace with a freshly queried
 // snapshot when the owner asks for an update.
 export const searchAttributionSnapshot: SearchVisitSnapshot = {
-  capturedAt: '2026-12-25T08:30:00Z',
+  capturedAt: '2026-12-25T09:57:34Z',
   weeks: [
     { week: '2026-12-21', complete: false, designerPageVisits: 6, piecePageVisits: 14, continuedToTradeProgram: 0, invitationClicks: null, applicationsSubmitted: null },
     { week: '2026-12-14', complete: true, designerPageVisits: 6, piecePageVisits: 14, continuedToTradeProgram: 0, invitationClicks: null, applicationsSubmitted: null },
