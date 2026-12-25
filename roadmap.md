@@ -1,4 +1,8 @@
 # Roadmap
+
+## Designer Trade discovery
+- [x] Add localized professional sourcing invitations with Trade Program and application links, preserving original biographies, metadata and restricted profiles.
+- [x] Replace speculative short-profile filler with factual collection guidance; verify English, Chinese, Indonesian, mobile, application navigation and anonymous restricted profiles; 12 metadata regressions pass.
 - [x] Payment health timeouts show CHECK FAILED and unconfirmed readings in email/Slack and the queue screen; eight rendered-email/reading regressions, deployed sender checks and signed-in simulated-timeout browser check pass. Historical records untouched.
 - [x] All three private links require fresh verification on reopening: live database code verification, old cookies, new tabs, history returns and reloads checked in one browser. Twenty focused access/feedback tests and build checks pass; temporary invitations removed.
 - [x] Verified updated Salvagni presentation records, added Gregoire/Elizabeth access to all three private links, checked each rendered greeting, and confirmed all three personalized emails marked sent. Sender boot/live checks, focused tests and build checks pass.

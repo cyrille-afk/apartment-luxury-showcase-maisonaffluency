@@ -1,4 +1,5 @@
 import SEOHead from "@/components/seo/SEOHead";
+import DesignerTradeInvitation from "@/components/seo/DesignerTradeInvitation";
 import CatalogueReadFailure from "@/components/seo/CatalogueReadFailure";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { CldPicture } from "@/components/ui/CldPicture";
@@ -131,70 +132,9 @@ function pickSrcSet(url: string): string {
 }
 
 
-// Visible fallback paragraph to lift designer pages out of "thin content" when
-// the source biography is brief. Rendered only when the user-visible biography
-// has fewer than ~60 words; never overrides existing rich biographies.
-function slugIndex(slug: string | null | undefined, n: number): number {
-  if (!n) return 0;
-  const s = (slug || "").toLowerCase();
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return ((h % n) + n) % n;
-}
-
-// Extract the leading product-category keyword from a free-text specialty
-// ("Lighting, lacquer, parchment" → "lighting"). Falls back to generic
-// "collectible design" when nothing usable is present.
-function categoryKeyword(specialty?: string | null): string {
-  const raw = (specialty || "").toLowerCase().replace(/[^a-z, &/-]+/g, " ").trim();
-  if (!raw) return "collectible design";
-  const first = raw.split(/[,/]| and /)[0].trim();
-  return first || "collectible design";
-}
-
-
-function buildThinContentFallback(args: {
-  name: string;
-  founder?: string | null;
-  specialty?: string | null;
-  isChildDesigner?: boolean;
-  slug?: string | null;
-}): string {
-  const cleanName = displayName(args.name);
-  const cleanFounder = args.founder?.trim();
-  const specialty = args.specialty?.trim().replace(/\.$/, "");
-  const kw = categoryKeyword(specialty);
-  const kwPlural = /s$/.test(kw) ? kw : `${kw} pieces`;
-
-  const leads = args.isChildDesigner && cleanFounder
-    ? [
-        `${cleanName} designs for ${cleanFounder}, a maison championed by Maison Affluency Singapore for its collectible vision.`,
-        `${cleanName} authors ${kwPlural} for ${cleanFounder} — a partnership Maison Affluency Singapore presents to interior architects and private collectors.`,
-        `Under ${cleanFounder}, ${cleanName} develops ${kw} that Maison Affluency Singapore curates for residential and hospitality projects in Asia and beyond.`,
-      ]
-    : [
-        `${cleanName} is featured by Maison Affluency Singapore for a body of work that resonates with our curatorial vision.`,
-        `${cleanName} produces collectible ${kw} that Maison Affluency Singapore offers to designers, architects and private clients worldwide.`,
-        `Maison Affluency Singapore represents ${cleanName}, whose ${kw} sits at the intersection of authorship, material research and slow craftsmanship.`,
-      ];
-  const middles = specialty
-    ? [
-        `Their practice spans ${specialty.toLowerCase()}, conceived as collectible pieces for interiors that reward attention.`,
-        `The studio's vocabulary — ${specialty.toLowerCase()} — is built around limited runs, considered materials and details that age beautifully.`,
-        `Each commission interprets ${specialty.toLowerCase()} as collectible design: small editions, signed work, and an unmistakable hand.`,
-      ]
-    : [
-        `Their practice favours collectible pieces — furniture, lighting and decorative objects conceived for interiors that reward attention.`,
-        `The studio works in limited editions across furniture, lighting and decorative objects, with material integrity at the centre of every commission.`,
-        `Work moves between furniture, lighting and decorative objects, each piece conceived as a collectible rather than a catalogue item.`,
-      ];
-  const closes = [
-    `Each work is selected for material integrity, authorship and the way it ages — qualities we present in person at the Maison Affluency apartment Gallery in Singapore and to trade clients worldwide.`,
-    `Maison Affluency offers trade pricing, lead times and full specification on request — meet the work in our Singapore apartment Gallery or via virtual presentation.`,
-    `Available to interior designers, architects and private collectors through Maison Affluency Singapore, with white-label documentation and worldwide delivery.`,
-  ];
-  const i = slugIndex(args.slug, 3);
-  return `${leads[i]} ${middles[i]} ${closes[i]}`;
+// Short profiles keep the source biography intact; no invented maker history.
+function buildThinContentFallback(args: { name: string }): string {
+  return `Explore ${displayName(args.name)} in the Maison Affluency collection. Browse the selected pieces below, then explore the Trade Program for your residential project.`;
 }
 
 function ProfileCollapsible({
@@ -728,7 +668,7 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
   const bioWordCount = (displayBiography || "").replace(/<[^>]+>/g, " ").replace(/https?:\S+/g, "").trim().split(/\s+/).filter(Boolean).length;
   const showThinContentFallback = language === "en" && !translationLoading && bioWordCount < 60;
   const thinContentFallback = showThinContentFallback
-    ? buildThinContentFallback({ name: designer.name, founder: designer.founder, specialty: designer.specialty, isChildDesigner, slug: designer.slug })
+    ? buildThinContentFallback({ name: designer.name })
     : "";
 
   /* "New In" editorial format (portrait left, name + bio right) */
@@ -1244,6 +1184,8 @@ const PublicDesignerProfile = ({ presentation = false }: { presentation?: boolea
               </Link>
             )}
           </div>
+
+          {!presentation && <DesignerTradeInvitation designerName={name} />}
 
           {!useNewInSpotlightFormat && designer && (
             <div className="hidden md:block w-full">
