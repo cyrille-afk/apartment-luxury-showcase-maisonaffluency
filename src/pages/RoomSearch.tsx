@@ -61,8 +61,8 @@ const ROOM_VIGNETTES: Partial<Record<RoomSlug, string>> = {
   office: officeVignette,
 };
 
-const SITE_ORIGIN = "https://www.maisonaffluency.com";
-const DEFAULT_TITLE = "Maison Affluency | Luxury Collectible Design Singapore";
+const SITE_ORIGIN = "https://maisonaffluency.com";
+const DEFAULT_TITLE = "Maison Affluency | Luxury Furniture & Collectible Design Singapore";
 
 /** Head tags this component manages, with the static index.html defaults to restore on unmount. */
 const MANAGED_TAGS: Array<{ attr: "name" | "property"; key: string; fallback: string | null }> = [

@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   let title = "Maison Affluency — Curated Luxury Design & Collectible Furniture";
-  let description = "From Couture Furniture and Collectible Designs in situ, to the world's most distinguished Furniture Houses and Artisan Workshops. Based in Singapore's District 9.";
+  let description = "From Couture Furniture and Collectible Designs in situ, to the world's most distinguished Furniture Houses and Artisan Workshops. Based in Singapore's District 10.";
   let canonical = SITE + path;
   let ogImage = "https://res.cloudinary.com/dif1oamtj/image/upload/w_1200,h_630,c_fill,g_auto,q_auto:best,f_jpg/maison-affluency-og";
   let bodyContent = "";
@@ -273,7 +273,7 @@ Deno.serve(async (req) => {
 
     bodyContent = `
       <h1>Maison Affluency — Curated Luxury Design &amp; Collectible Furniture</h1>
-      <p>From Couture Furniture and Collectible Designs in situ, to the world's most distinguished Furniture Houses and Artisan Workshops. Based in Singapore's District 9.</p>
+      <p>From Couture Furniture and Collectible Designs in situ, to the world's most distinguished Furniture Houses and Artisan Workshops. Based in Singapore's District 10.</p>
 
       <h2>Explore</h2>
       <nav>

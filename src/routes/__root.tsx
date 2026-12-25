@@ -65,9 +65,9 @@ import {
 // ported from main.tsx — browser start-up safeguards must run before any page code.
 if (typeof window !== "undefined") bootClient();
 
-const SITE_TITLE = "Maison Affluency | Luxury Collectible Design Singapore";
+const SITE_TITLE = "Maison Affluency | Luxury Furniture & Collectible Design Singapore";
 const SITE_DESCRIPTION =
-  "Curated luxury collectible furniture, bespoke interiors, and contemporary design by world-renowned designers and ateliers in Singapore.";
+  "Discover curated masterworks, iconic re-editions, and contemporary collectible furniture in Singapore for global architectural and interior design projects.";
 const HERO = "https://res.cloudinary.com/dif1oamtj/image/upload/c_scale%2Cw_{w}%2Cq_auto:good%2Cf_avif/v1781920000/AffluencySG_194-22.jpg_macpwj";
 const hero = (w: number) => HERO.replace("{w}", String(w));
 
@@ -81,6 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "app-build-id", content: String(import.meta.env["VITE_APP_BUILD_ID"] ?? "dev") },
       { name: "viewport", content: "width=device-width, initial-scale=1.0, viewport-fit=cover" },
       { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "Maison Affluency" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
       {
