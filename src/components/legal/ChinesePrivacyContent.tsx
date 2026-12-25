@@ -9,7 +9,7 @@ const ChinesePrivacyContent = () => (
     </section>
     <section>
       <h2 className="font-display text-lg text-foreground mb-3">2. 精细化 Cookie 与跟踪机制</h2>
-      <p className="mb-4">我们将自动数据收集工具分为四个不同类别。您可以随时点击屏幕左下角常驻的<strong className="text-foreground">隐私保护图标</strong>，修改或撤回您的偏好。</p>
+      <p className="mb-4">我们将自动数据收集工具分为四个不同类别。您可以随时打开主页面页脚的<strong className="text-foreground">Cookie Settings</strong>，修改或撤回您的偏好。</p>
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left text-sm">
           <thead className="bg-muted/50"><tr>

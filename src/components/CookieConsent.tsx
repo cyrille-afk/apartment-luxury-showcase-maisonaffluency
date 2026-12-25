@@ -46,7 +46,7 @@ const CATEGORIES: {
     key: "analytics",
     label: "Analytics",
     description:
-      "Anonymous measurement of pages and journeys so we can improve the experience.",
+      "Measures pages and journeys. With Analytics consent, remembers search or AI arrivals on designer and piece pages for up to 90 days in this browser to connect later Trade applications. Turning Analytics off removes that memory.",
   },
   {
     key: "marketing",
@@ -137,13 +137,19 @@ const CookieConsent = () => {
               <p className="text-xs text-neutral-400 font-light leading-relaxed">
                 We use strictly necessary cookies to run this site. With your permission we
                 also use functional, analytics and marketing cookies. You can change or
-                withdraw your choice at any time.{" "}
+                withdraw your choice at any time through Cookie Settings in the main footer.{" "}
                 <a
                   href="/privacy"
                   className="underline underline-offset-2 text-neutral-300 hover:text-white transition-colors duration-300"
                 >
                   Privacy policy
                 </a>
+              </p>
+              <p className="text-xs text-neutral-400 font-light leading-relaxed">
+                With Analytics consent, we remember search or AI arrivals on designer and
+                piece pages for up to 90 days to connect a later Trade application. This
+                works only in the same browser on the same device. Rejecting prevents
+                this memory; withdrawing removes it. You can still apply without accepting.
               </p>
             </div>
 

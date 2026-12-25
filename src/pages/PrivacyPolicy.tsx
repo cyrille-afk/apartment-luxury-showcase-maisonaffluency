@@ -5,6 +5,7 @@ import DataRightsRequest from "@/components/privacy/DataRightsRequest";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import ChinesePrivacyContent from "@/components/legal/ChinesePrivacyContent";
 import IndonesianPrivacyContent from "@/components/legal/IndonesianPrivacyContent";
+import SearchAttributionPrivacy from "@/components/legal/SearchAttributionPrivacy";
 import { translatePublicText } from "@/lib/publicLanguage";
 
 const PrivacyPolicy = () => {
@@ -47,13 +48,15 @@ const PrivacyPolicy = () => {
 
           <h1 className="font-display text-3xl md:text-4xl mb-2">{isFrench ? "Maison Affluency — Politique de confidentialité et de cookies" : isChinese ? "Maison Affluency — 隐私与 Cookie 政策" : translatePublicText(language, "Maison Affluency — Privacy & Cookie Policy")}</h1>
           <div className="text-muted-foreground text-sm mb-12 space-y-1">
-            <p><span className="font-medium text-foreground">{isFrench ? "Dernière mise à jour :" : isChinese ? "最后更新：" : translatePublicText(language, "Last Updated:")}</span> {isFrench ? "20 septembre 2026" : isChinese ? "2026 年 9 月 20 日" : translatePublicText(language, "20 September 2026")}</p>
-            <p><span className="font-medium text-foreground">{isFrench ? "Date d’entrée en vigueur :" : isChinese ? "生效日期：" : translatePublicText(language, "Effective Date:")}</span> {isFrench ? "20 septembre 2026" : isChinese ? "2026 年 9 月 20 日" : translatePublicText(language, "20 September 2026")}</p>
+            <p><span className="font-medium text-foreground">{isFrench ? "Dernière mise à jour :" : isChinese ? "最后更新：" : translatePublicText(language, "Last Updated:")}</span> {isFrench ? "25 décembre 2026" : isChinese ? "2026 年 12 月 25 日" : translatePublicText(language, "25 December 2026")}</p>
+            <p><span className="font-medium text-foreground">{isFrench ? "Date d’entrée en vigueur :" : isChinese ? "生效日期：" : translatePublicText(language, "Effective Date:")}</span> {isFrench ? "25 décembre 2026" : isChinese ? "2026 年 12 月 25 日" : translatePublicText(language, "25 December 2026")}</p>
             <p><span className="font-medium text-foreground">{isFrench ? "Responsable du traitement des données :" : isChinese ? "数据控制方：" : translatePublicText(language, "Data Controller:")}</span> Maison Affluency Private Limited ({isFrench ? "UEN de Singapour" : isChinese ? "新加坡 UEN" : translatePublicText(language, "Singapore UEN")}: 201717288Z)</p>
             <p><span className="font-medium text-foreground">{isFrench ? "Contact :" : isChinese ? "联系方式：" : translatePublicText(language, "Contact:")}</span>{" "}
               <a href="mailto:privacy@maisonaffluency.com" className="text-primary hover:underline">privacy@maisonaffluency.com</a>
             </p>
           </div>
+
+          <SearchAttributionPrivacy language={language} />
 
           {language === "id" ? (
             <IndonesianPrivacyContent />
@@ -72,7 +75,7 @@ const PrivacyPolicy = () => {
               <section>
                 <h2 className="font-display text-lg text-foreground mb-3">2. Infrastructure granulaire de cookies et de suivi</h2>
                 <p className="mb-4">
-                  Nous classons nos dispositifs automatisés de collecte de données en quatre catégories distinctes. Vous pouvez modifier ou retirer vos préférences à tout moment en cliquant sur l’<strong className="text-foreground">icône permanente de protection de la vie privée</strong> située dans le coin inférieur gauche de votre écran.
+                  Nous classons nos dispositifs automatisés de collecte de données en quatre catégories distinctes. Vous pouvez modifier ou retirer vos préférences à tout moment en ouvrant <strong className="text-foreground">Cookie Settings</strong> dans le pied de page principal.
                 </p>
 
                 <div className="overflow-x-auto rounded-lg border border-border">
@@ -219,7 +222,7 @@ const PrivacyPolicy = () => {
               <section>
                 <h2 className="font-display text-lg text-foreground mb-3">2. Granular Cookie & Tracking Infrastructure</h2>
                 <p className="mb-4">
-                  We classify our automated data collection tokens into four distinct tiers. You can modify or withdraw your preferences at any time by clicking the permanent <strong className="text-foreground">Privacy Shield Icon</strong> in the bottom-left corner of your screen.
+                  We classify our automated data collection tokens into four distinct tiers. You can modify or withdraw your preferences at any time by opening <strong className="text-foreground">Cookie Settings</strong> in the main footer.
                 </p>
 
                 <div className="overflow-x-auto rounded-lg border border-border">

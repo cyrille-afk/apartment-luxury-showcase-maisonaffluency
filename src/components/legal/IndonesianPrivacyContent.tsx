@@ -16,7 +16,7 @@ const IndonesianPrivacyContent = () => (
               <section>
                 <h2 className="font-display text-lg text-foreground mb-3">2. Infrastruktur Cookie & Pelacakan Terperinci</h2>
                 <p className="mb-4">
-                  Kami mengklasifikasikan token pengumpulan data otomatis kami ke dalam empat tingkatan yang berbeda. Anda dapat mengubah atau mencabut preferensi Anda kapan saja dengan mengeklik <strong className="text-foreground">Ikon Perisai Privasi</strong> permanen di sudut kiri bawah layar Anda.
+                  Kami mengklasifikasikan token pengumpulan data otomatis kami ke dalam empat tingkatan yang berbeda. Anda dapat mengubah atau mencabut preferensi Anda kapan saja dengan membuka <strong className="text-foreground">Cookie Settings</strong> di footer utama.
                 </p>
 
                 <div className="overflow-x-auto rounded-lg border border-border">
