@@ -1,4 +1,5 @@
 import { designerImageAlt } from "@/lib/imageAlt";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { motion } from "framer-motion";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { Link, useNavigate } from "@/lib/router-compat";
@@ -1953,6 +1954,7 @@ function slugifyProduct(s: string) {
 }
 
 const FeaturedDesigners = () => {
+  const { language } = usePublicLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const navigate = useNavigate();
@@ -2643,7 +2645,7 @@ const FeaturedDesigners = () => {
                       {designer.image ? (
                         <CldPicture
                           src={designer.image}
-                          alt={designerImageAlt(designer.name)}
+                          alt={designerImageAlt(designer.name, language)}
                           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]"
                           style={(designer as any).imagePosition ? { objectPosition: (designer as any).imagePosition } : undefined} />
                       ) : (
@@ -2807,7 +2809,7 @@ const FeaturedDesigners = () => {
                       {designer.image ? (
                         <CldPicture
                           src={designer.image}
-                          alt={designerImageAlt(designer.name)}
+                          alt={designerImageAlt(designer.name, language)}
                           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]"
                           style={(designer as any).imagePosition ? { objectPosition: (designer as any).imagePosition } : undefined} />
                       ) : (

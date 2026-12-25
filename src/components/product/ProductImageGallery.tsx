@@ -492,7 +492,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({ images, alt, 
                   <div key={`${img}-${i}`} className="flex h-full min-w-0 flex-[0_0_100%] items-center justify-center">
                     <OptimizedImage
                       src={img}
-                      alt={pieceGalleryImageAlt(alt, i)}
+                      alt={pieceGalleryImageAlt(alt, i, language)}
                       width={1200}
                       height={1200}
                       sizes={LEAD_SIZES}

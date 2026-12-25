@@ -29,7 +29,7 @@ describe("French description display", () => {
   });
   it("opens the approved Indonesian description without changing names or quantity", async () => {
     display("id");
-    fireEvent.click(screen.getByRole("button", { name: "Read product description" }));
+    fireEvent.click(screen.getByRole("button", { name: "Baca deskripsi produk" }));
     expect(await screen.findByText(id)).toBeTruthy();
   });
 });

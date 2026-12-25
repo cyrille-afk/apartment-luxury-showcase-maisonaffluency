@@ -1427,6 +1427,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
       ? { productId: data.product.id, sourceTable: "designer_curator_picks" }
       : undefined,
   );
+  const localizedAltMaterials = useIndonesianMaterials(data?.product?.id, data?.product?.materials_description);
   const localizedDescription = localizedProductContent.description;
   const localizedMetaDescription = localizedProductContent.metaDescription;
   const designNotes = useProductDesignNotes(data?.product?.id);
@@ -1916,9 +1917,9 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
   const pieceAlt = pieceImageAlt({
     title: product.title,
     designerName: designerDisplay,
-    materials: product.materials || product.materials_description,
+    materials: product.materials || localizedAltMaterials || product.materials_description,
     category: product.subcategory || product.category,
-  });
+  }, language, t);
   const visibleActiveIndex = galleryActiveIndex;
 
 
@@ -2499,7 +2500,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                 "@type": "ImageObject",
                 url,
                 contentUrl: url,
-                caption: pieceGalleryImageAlt(pieceAlt, index),
+                caption: pieceGalleryImageAlt(pieceAlt, index, language),
                 creator: { "@type": "Organization", name: designerDisplay },
                 copyrightHolder: { "@type": "Organization", name: "Maison Affluency" },
                 creditText: "Maison Affluency",
@@ -3314,7 +3315,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                           <div className="relative aspect-square rounded-luxury-sharp overflow-hidden bg-muted/30 border border-border">
                             <CldPicture
                               src={rp.image_url}
-                              alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay })}
+                              alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay }, language, t)}
                               className="absolute inset-0 w-full h-full object-cover" />
                           </div>
                           <div className="mt-2 text-center">
@@ -3354,7 +3355,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                         <div className="relative aspect-square rounded-luxury-sharp overflow-hidden bg-muted/30 border border-border group-hover:border-foreground/40 transition-colors">
                           <CldPicture
                             src={rp.image_url}
-                            alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay })}
+                            alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay }, language, t)}
                             className={cn(
                               "absolute inset-0 w-full h-full object-cover transition-opacity duration-500",
                               rp.hover_image_url ? "group-hover:opacity-0" : "group-hover:scale-105"
@@ -3362,7 +3363,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
                           {rp.hover_image_url && (
                             <CldPicture
                               src={rp.hover_image_url}
-                              alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay })}
+                              alt={pieceImageAlt({ title: rp.title, designerName: designerDisplay }, language, t)}
                               className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                           )}
                         </div>

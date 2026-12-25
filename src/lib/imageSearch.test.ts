@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { designerImageAlt, pieceGalleryImageAlt, pieceImageAlt } from "./imageAlt";
 import { optimizedCloudinaryUrl, optimizedImageSources } from "./optimizedImage";
+import { translatePublicText } from "./publicLanguage";
 
 const C = "https://res.cloudinary.com/dif1oamtj/image/upload";
 
@@ -23,6 +24,33 @@ describe("curatorial image descriptions", () => {
   });
   it("describes designer portraits and banners", () => {
     expect(designerImageAlt("Felix Agostini")).toBe("Felix Agostini — Collectible Furniture & Lighting Designer at Maison Affluency");
+  });
+  it("localizes Chinese descriptions and uses reviewed metadata translations", () => {
+    const translate = (text: string) => translatePublicText("zh-CN", text);
+    const alt = pieceImageAlt({ title: "Drop", designerName: "Achille Salvagni", materials: "Bronze", category: "Side Tables" }, "zh-CN", translate);
+    expect(alt).toBe("Drop，Achille Salvagni 设计 — 青铜边几，Maison Affluency 新加坡");
+    expect(pieceGalleryImageAlt(alt, 1, "zh-CN")).toBe(`${alt} — 视图 2`);
+    expect(designerImageAlt("Achille Salvagni", "zh-CN")).toBe("Achille Salvagni — Maison Affluency 收藏级家具与灯具设计师");
+  });
+  it("localizes French descriptions without changing piece or designer names", () => {
+    const translate = (text: string) => translatePublicText("fr", text);
+    const alt = pieceImageAlt({ title: "Cenote", designerName: "Studio X", materials: "Leather", category: "Vases & Vessels" }, "fr", translate);
+    expect(alt).toBe("Cenote par Studio X — Cuir Vases & récipients, Maison Affluency Singapour");
+    expect(pieceGalleryImageAlt(alt, 2, "fr")).toBe(`${alt} — vue 3`);
+    expect(designerImageAlt("Studio X", "fr")).toBe("Studio X — Designer de mobilier et de luminaires de collection chez Maison Affluency");
+  });
+  it("localizes Indonesian descriptions and preserves untranslated metadata as the fallback", () => {
+    const translate = (text: string) => translatePublicText("id", text);
+    expect(pieceImageAlt({ title: "Nautilus", designerName: "Atelier Février", materials: "Hand-Knotted", category: "Hand-Knotted Rugs" }, "id", translate))
+      .toBe("Nautilus oleh Atelier Février — Hand-Knotted Karpet Rajut Tangan, Maison Affluency Singapura");
+    expect(pieceImageAlt({ title: "Nautilus", designerName: "Atelier Février", materials: "Honed Roman Travertine", category: "Side Tables" }, "id", translate))
+      .toBe("Nautilus oleh Atelier Février — Honed Roman Travertine Meja Samping, Maison Affluency Singapura");
+    expect(pieceGalleryImageAlt("Nautilus", 1, "id")).toBe("Nautilus — tampilan 2");
+    expect(designerImageAlt("Atelier Février", "id")).toBe("Atelier Février — Desainer Furnitur & Lampu Koleksi di Maison Affluency");
+  });
+  it("keeps recorded metadata when a translator returns nothing useful", () => {
+    expect(pieceImageAlt({ title: "Drop", materials: "Bronze", category: "Side Tables" }, "fr", () => " "))
+      .toBe("Drop — Bronze Side Tables, Maison Affluency Singapour");
   });
 });
 

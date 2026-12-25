@@ -1,4 +1,5 @@
 import { designerImageAlt } from "@/lib/imageAlt";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import React from "react";
 import { CldPicture } from "@/components/ui/CldPicture";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
@@ -2088,6 +2089,7 @@ type ConsolidatedBrand = {
 
 // ─── Parent Brand Sub-Designers Grid ─────────────────────────────────────────
 function ParentBrandSubDesignersGrid({ config, onClose }: { config: ParentBrandConfig; onClose: () => void }) {
+  const { language } = usePublicLanguage();
   const { data: dbDesigners = [] } = useParentBrandDesigners(config.staticDesigners ? null : config.dbParentName);
   const designers = config.staticDesigners || dbDesigners;
 
@@ -2131,7 +2133,7 @@ function ParentBrandSubDesignersGrid({ config, onClose }: { config: ParentBrandC
                   {d.image ? (
                     <CldPicture
                       src={d.image}
-                      alt={designerImageAlt(d.name)}
+                      alt={designerImageAlt(d.name, language)}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover/sub:scale-110" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-muted/5">
@@ -2190,6 +2192,7 @@ function AlphaStrip({
   initialExpandBrand?: string | null;
   onExpandConsumed?: () => void;
 }) {
+  const { language } = usePublicLanguage();
   const stripRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
@@ -2363,7 +2366,7 @@ function AlphaStrip({
                 {bg && (
                   <CldPicture
                     src={bg}
-                    alt={designerImageAlt(brand.name)}
+                    alt={designerImageAlt(brand.name, language)}
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full pointer-events-none select-none object-cover"
                     style={{ objectPosition: objectPos }} />
@@ -2468,6 +2471,7 @@ function AlphaStrip({
 
 // ─── Ecart Accordion ─────────────────────────────────────────────────────────
 function EcartAccordion({ onOpenPicks }: { onOpenPicks: (name: string) => void }) {
+  const { language } = usePublicLanguage();
   const [open, setOpen] = useState(false);
 
   return (
@@ -2518,7 +2522,7 @@ function EcartAccordion({ onOpenPicks }: { onOpenPicks: (name: string) => void }
                       {d.image ? (
                         <CldPicture
                           src={d.image}
-                          alt={designerImageAlt(d.name)}
+                          alt={designerImageAlt(d.name, language)}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover/sub:scale-110" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-muted/5">

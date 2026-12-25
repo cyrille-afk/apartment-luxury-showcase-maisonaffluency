@@ -324,7 +324,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                   alternateSrc={alternateImage ? responsiveCloudinaryUrl(alternateImage, 600) : null}
                   alternateSrcSet={alternateImage ? pickSrcSet(alternateImage) : undefined}
                   sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 25vw"
-                  alt={pieceImageAlt({ title: pick.title, designerName: displayName, materials: (pick as { materials?: string | null }).materials, category: (pick as { subcategory?: string | null }).subcategory || (pick as { category?: string | null }).category })}
+                  alt={pieceImageAlt({ title: pick.title, designerName: displayName, materials: (pick as { materials?: string | null }).materials, category: (pick as { subcategory?: string | null }).subcategory || (pick as { category?: string | null }).category }, language, t)}
                   primaryClassName="!h-full !w-full !max-h-full !max-w-full !object-contain object-center mix-blend-multiply !p-6"
                   alternateClassName="!h-full !w-full !max-h-full !max-w-full !object-contain object-center mix-blend-multiply !p-6"
                 />
@@ -467,7 +467,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
               <div className="flex h-[320px] w-full items-center justify-start overflow-hidden bg-[hsl(var(--canvas))]">
                 <CldPicture
                   src={portraitImage}
-                  alt={designerImageAlt(displayName)}
+                  alt={designerImageAlt(displayName, language)}
                   className="max-h-full max-w-full object-contain"
                   style={{ objectPosition: (designer as any).hero_image_position || "center" }}
                 />
@@ -572,7 +572,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
             <div className="aspect-[3/2] md:aspect-[4/5] overflow-hidden rounded-none bg-muted relative">
               <CldPicture
                 src={portraitImage}
-                alt={designerImageAlt(displayName)}
+                alt={designerImageAlt(displayName, language)}
                 className="w-full h-full object-cover"
                 style={{ objectPosition: (designer as any).hero_image_position || "center" }}
               />

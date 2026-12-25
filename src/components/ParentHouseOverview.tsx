@@ -1,4 +1,5 @@
 import { designerImageAlt } from "@/lib/imageAlt";
+import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { useMemo, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ChevronDown, Search, X } from "lucide-react";
@@ -17,6 +18,7 @@ const fold = (s: string) =>
  * the roster is large enough to warrant them.
  */
 export function ParentHouseOverview({ parentName }: { parentName: string }) {
+  const { language } = usePublicLanguage();
   const { data: designers = [] } = useParentBrandDesigners(parentName);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -162,7 +164,7 @@ export function ParentHouseOverview({ parentName }: { parentName: string }) {
                       >
                         <img
                           src={d.image}
-                          alt={designerImageAlt(d.name)}
+                          alt={designerImageAlt(d.name, language)}
                           loading="lazy"
                           className="w-full h-full object-cover"
                         />
