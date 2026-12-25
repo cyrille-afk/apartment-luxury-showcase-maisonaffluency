@@ -76,6 +76,37 @@ function Report() {
         </tbody>
       </table>
     </div>
+    <section aria-labelledby="landing-breakdown-title" className="space-y-4">
+      <div>
+        <h2 id="landing-breakdown-title" className="font-display text-2xl">Designer & product breakdown</h2>
+        <p className="text-sm text-muted-foreground mt-2">Qualification: Unconfirmed. Search arrivals, application-page visits and submissions do not establish that a visitor is a qualified architect or interior designer.</p>
+      </div>
+      <p className="text-xs text-muted-foreground max-w-3xl">Arrival counts and onward visits belong to the arrival week. Received applications belong to their submission week and are matched using their recorded search origin, including later visits. These are not an arrival-cohort conversion rate. Language versions and biography pages of the same origin are combined.</p>
+      <div className="overflow-x-auto border-y border-border">
+        <table className="w-full min-w-[900px] text-sm">
+          <caption className="sr-only">Weekly designer and product search arrivals through to Trade applications</caption>
+          <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
+            {['Week of', 'Search landing page', 'Arrivals (snapshot)', 'Reached application page (snapshot)', 'Applications received (live)', 'Of which on a later visit', 'Qualification'].map((label) => <th key={label} scope="col" className="py-3 px-3 font-normal">{label}</th>)}
+          </tr></thead>
+          <tbody>{data.landingBreakdown.map((row) => <tr key={JSON.stringify([row.week, row.pageType, row.slug])} className="border-b border-border last:border-b-0">
+            <td className="py-3 px-3 whitespace-nowrap">{weekLabel(row.week)}{visits.get(row.week)?.complete === false ? <span className="text-xs text-muted-foreground"> · part week</span> : null}</td>
+            <th scope="row" className="py-3 px-3 text-left font-normal max-w-sm">
+              <span className="block text-xs text-muted-foreground">{row.pageType === 'designer' ? 'Designer' : 'Product'}</span>
+              <span className="break-words">{row.slug?.replaceAll('__', ' / ').replaceAll('-', ' ') ?? 'Landing page not recorded'}</span>
+              {row.landingPaths.map((path) => <span key={path} className="block text-xs text-muted-foreground break-all mt-1">{path}</span>)}
+              {row.landingPaths.length === 0 ? <span className="block text-xs text-muted-foreground mt-1">Recorded application origin; no matching arrival snapshot.</span> : null}
+            </th>
+            <td className="py-3 px-3">{cell(row.arrivals)}</td>
+            <td className="py-3 px-3">{cell(row.reachedApplicationPage)}</td>
+            <td className="py-3 px-3">{row.applications}</td>
+            <td className="py-3 px-3">{row.returnedLater}</td>
+            <td className="py-3 px-3 text-muted-foreground">{row.qualification}</td>
+          </tr>)}</tbody>
+        </table>
+        {data.landingBreakdown.length === 0 ? <p className="text-sm text-muted-foreground p-4">No landing-page arrivals or search-attributed applications are available for these weeks.</p> : null}
+      </div>
+      <p className="text-xs text-muted-foreground max-w-3xl">Reached application page means the visit continued to the Trade Program page, where the application form is shown, or its legacy application address. It does not mean the form was started. A dash means no matching visit snapshot is available, not zero. Submissions use received application records; qualification remains Unconfirmed even after submission. Restricted-page arrivals remain in this private report without changing catalogue access.</p>
+    </section>
     <footer className="text-xs text-muted-foreground space-y-2 max-w-3xl">
       <p>Search visits were read from the published site on {stamp(data.snapshot.capturedAt)} and are not live; a dash means that week has not been read, or the moment was not yet being recorded. Applications update on every load.</p>
       <p>An application is credited to search when the applicant's visit began on a designer or piece page reached from a search engine or AI assistant, and they applied in that visit or returned on the same device and browser within 90 days. Later visits are connected only for visitors who accepted analytics in the privacy notice. Applications from before 25 December 2026 carry no origin. Visits are not people; known bots are excluded.</p>

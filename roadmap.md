@@ -1,5 +1,9 @@
 # Roadmap
 
+## Weekly landing-page breakdown
+- [x] Add per-designer/product weekly arrivals, onward application-page visits and received submissions, preserving unconfirmed qualification and unknown data.
+- [x] Verify 38 published landing-page rows across two Singapore weeks, 16 grouping/attribution tests and the signed-in desktop/mobile report; build checks pass and independent review is clean.
+
 ## Weekly Search to Trade refresh
 - [x] Re-query current and previous Singapore weeks with the existing attribution rules; verify search arrivals, onward visits and live application counts.
 - [x] Refresh the Admin search snapshot timestamp (counts unchanged) and save the current weekly summary; report validation, nine attribution regressions and build checks pass.

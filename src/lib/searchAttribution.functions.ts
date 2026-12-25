@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { recentWeeks, weekStartInstant, weeklyApplicationOrigins, type ApplicationRow, type SearchAttributionReport } from './searchAttribution';
+import { recentWeeks, weekStartInstant, weeklyApplicationOrigins, weeklyLandingBreakdown, type ApplicationRow, type SearchAttributionReport } from './searchAttribution';
 
 const WEEKS = 12;
 const PAGE = 500;
@@ -31,5 +31,5 @@ export const getSearchAttribution = createServerFn({ method: 'POST' })
       from += data.length;
     }
     const { searchAttributionSnapshot } = await import('./searchAttributionSnapshot.server');
-    return { snapshot: searchAttributionSnapshot, weeks: weeklyApplicationOrigins(rows, now, WEEKS) };
+    return { snapshot: searchAttributionSnapshot, weeks: weeklyApplicationOrigins(rows, now, WEEKS), landingBreakdown: weeklyLandingBreakdown(searchAttributionSnapshot, rows, now, WEEKS) };
   });

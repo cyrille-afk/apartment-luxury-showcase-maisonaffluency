@@ -1,4 +1,4 @@
-import { parseApplicationSource } from "./visitAttribution";
+import { classifyPage, parseApplicationSource } from "./visitAttribution";
 
 /** Weeks run Monday to Sunday in Singapore time (UTC+8, no daylight saving). */
 const SGT_MS = 8 * 3600_000;
@@ -57,5 +57,57 @@ export interface SearchVisitWeek {
   invitationClicks: number | null;
   applicationsSubmitted: number | null;
 }
-export interface SearchVisitSnapshot { capturedAt: string; weeks: SearchVisitWeek[] }
-export interface SearchAttributionReport { snapshot: SearchVisitSnapshot; weeks: WeeklyApplications[] }
+export interface SearchLandingVisit {
+  week: string;
+  landingPath: string;
+  arrivals: number;
+  /** Visits reaching the Trade Program page containing the application form. Not form starts. */
+  reachedApplicationPage: number;
+}
+export interface SearchVisitSnapshot { capturedAt: string; weeks: SearchVisitWeek[]; landingPages: SearchLandingVisit[] }
+export interface WeeklyLandingBreakdown {
+  week: string;
+  pageType: "designer" | "product";
+  slug: string | null;
+  landingPaths: string[];
+  arrivals: number | null;
+  reachedApplicationPage: number | null;
+  applications: number;
+  returnedLater: number;
+  qualification: "Unconfirmed";
+}
+
+/** Arrival metrics use arrival week; received applications use submission week. Never infer qualification. */
+export function weeklyLandingBreakdown(snapshot: SearchVisitSnapshot, applications: ApplicationRow[], now: Date, count = 12): WeeklyLandingBreakdown[] {
+  const weeks = new Set(recentWeeks(now, count));
+  const rows = new Map<string, WeeklyLandingBreakdown>();
+  const getRow = (week: string, pageType: "designer" | "product", slug: string | null) => {
+    const key = JSON.stringify([week, pageType, slug]);
+    let row = rows.get(key);
+    if (!row) {
+      row = { week, pageType, slug, landingPaths: [], arrivals: null, reachedApplicationPage: null, applications: 0, returnedLater: 0, qualification: "Unconfirmed" };
+      rows.set(key, row);
+    }
+    return row;
+  };
+  for (const visit of snapshot.landingPages) {
+    if (!weeks.has(visit.week)) continue;
+    const origin = classifyPage(visit.landingPath);
+    if (origin.pageType !== "designer" && origin.pageType !== "product") continue;
+    const row = getRow(visit.week, origin.pageType, origin.slug);
+    row.arrivals = (row.arrivals ?? 0) + visit.arrivals;
+    row.reachedApplicationPage = (row.reachedApplicationPage ?? 0) + visit.reachedApplicationPage;
+    if (!row.landingPaths.includes(visit.landingPath)) row.landingPaths.push(visit.landingPath);
+  }
+  for (const application of applications) {
+    const week = singaporeWeekStart(new Date(application.created_at));
+    const origin = parseApplicationSource(application.source);
+    if (!weeks.has(week) || !origin) continue;
+    const row = getRow(week, origin.pageType, origin.slug);
+    row.applications += 1;
+    if (origin.returning) row.returnedLater += 1;
+  }
+  return [...rows.values()].sort((a, b) => b.week.localeCompare(a.week) || b.applications - a.applications || (b.arrivals ?? -1) - (a.arrivals ?? -1) || `${a.pageType}:${a.slug ?? ""}`.localeCompare(`${b.pageType}:${b.slug ?? ""}`));
+}
+
+export interface SearchAttributionReport { snapshot: SearchVisitSnapshot; weeks: WeeklyApplications[]; landingBreakdown: WeeklyLandingBreakdown[] }
