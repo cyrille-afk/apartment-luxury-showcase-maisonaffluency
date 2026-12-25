@@ -37,13 +37,13 @@ function Report() {
       <div className="border border-border rounded-md p-5"><p className="text-xs text-muted-foreground">Began with a search visit to a designer or piece page</p><p className="font-display text-3xl mt-3">{attributed}</p></div>
     </div>
     <div className="overflow-x-auto border-y border-border">
-      <table className="w-full min-w-[820px] text-sm">
+      <table className="w-full min-w-[940px] text-sm">
         <caption className="sr-only">Weekly search visits and Trade applications</caption>
         <thead>
           <tr className="text-left text-xs text-muted-foreground">
             <th scope="col" rowSpan={2} className="py-3 pr-4 font-normal align-bottom">Week of</th>
             <th scope="colgroup" colSpan={5} className="py-2 px-3 font-normal border-l border-border">Search visits (snapshot)</th>
-            <th scope="colgroup" colSpan={3} className="py-2 px-3 font-normal border-l border-border">Applications received (live)</th>
+            <th scope="colgroup" colSpan={4} className="py-2 px-3 font-normal border-l border-border">Applications received (live)</th>
           </tr>
           <tr className="text-left text-xs text-muted-foreground border-b border-border">
             <th scope="col" className="py-2 px-3 font-normal border-l border-border">Designer pages</th>
@@ -54,6 +54,7 @@ function Report() {
             <th scope="col" className="py-2 px-3 font-normal border-l border-border">All</th>
             <th scope="col" className="py-2 px-3 font-normal">Via designer page</th>
             <th scope="col" className="py-2 px-3 font-normal">Via piece page</th>
+            <th scope="col" className="py-2 px-3 font-normal">Of which on a later visit</th>
           </tr>
         </thead>
         <tbody>
@@ -69,6 +70,7 @@ function Report() {
               <td className="py-3 px-3 border-l border-border">{w.applications}</td>
               <td className="py-3 px-3">{w.viaDesignerPage}</td>
               <td className="py-3 px-3">{w.viaPiecePage}{w.landingPages.length > 0 ? <span className="block text-xs text-muted-foreground">{w.landingPages.join(', ')}</span> : null}</td>
+              <td className="py-3 px-3">{w.returnedLater}</td>
             </tr>;
           })}
         </tbody>
@@ -76,7 +78,7 @@ function Report() {
     </div>
     <footer className="text-xs text-muted-foreground space-y-2 max-w-3xl">
       <p>Search visits were read from the published site on {stamp(data.snapshot.capturedAt)} and are not live; a dash means that week has not been read, or the moment was not yet being recorded. Applications update on every load.</p>
-      <p>An application is credited to search when the applicant's visit began on a designer or piece page reached from a search engine or AI assistant, and they applied in the same browser tab. Applications from before 25 December 2026 carry no origin. Visits are not people; known bots are excluded.</p>
+      <p>An application is credited to search when the applicant's visit began on a designer or piece page reached from a search engine or AI assistant, and they applied in that visit or returned on the same device and browser within 90 days. Later visits are connected only for visitors who accepted analytics in the privacy notice. Applications from before 25 December 2026 carry no origin. Visits are not people; known bots are excluded.</p>
     </footer>
   </main>;
 }

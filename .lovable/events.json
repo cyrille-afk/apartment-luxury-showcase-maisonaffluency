@@ -1108,8 +1108,8 @@
       }
     },
     "project.trade_application_submitted": {
-      "event_schema_version": 1,
-      "description": "A new Trade Program application was received from the public application form; repeat submissions of an already received application are not counted. Carries where the visit began.",
+      "event_schema_version": 2,
+      "description": "A new Trade Program application was received from the public application form; repeat submissions of an already received application are not counted. Carries where the visit began, and whether it is credited to a search arrival from an earlier visit.",
       "privacy": {
         "contains_pii": false,
         "purpose": "product_analytics"
@@ -1136,6 +1136,9 @@
               "other"
             ],
             "type": "string"
+          },
+          "returning_search_visit": {
+            "type": "boolean"
           }
         },
         "required": [

@@ -1,5 +1,5 @@
 import SEOHead from "@/components/seo/SEOHead";
-import { applicationSourceCode, getVisitEntry } from "@/lib/visitAttribution";
+import { applicationSourceCode, getApplicationOrigin, getVisitEntry } from "@/lib/visitAttribution";
 import { STATIC_PAGE_HEADS } from "@/lib/pageHead";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import { useFrenchCopy } from "@/components/FrenchText";
@@ -519,8 +519,9 @@ const TradeLanding = () => {
     const tokenKey = `ma_trade_signup_token_${email.trim().toLowerCase()}`;
     const continuationToken = (() => { try { return localStorage.getItem(tokenKey) || undefined; } catch { return undefined; } })();
     const visitEntry = getVisitEntry();
+    const searchOrigin = getApplicationOrigin();
     const { data: signupData, error } = await supabase.functions.invoke("trade-program-signup", {
-      body: { email, completeApplication: true, source: (searchParams.get("source") || "").slice(0, 80) || applicationSourceCode(visitEntry) || undefined, intent: (searchParams.get("intent") || "").slice(0, 80) || undefined, contactName, country, companyName, phoneNumber, websiteUrl, businessRegNumber, document, "cf-turnstile-response": turnstileToken, ...(continuationToken ? { continuationToken } : {}) },
+      body: { email, completeApplication: true, source: (searchParams.get("source") || "").slice(0, 80) || applicationSourceCode(searchOrigin?.entry ?? null, searchOrigin?.returning) || undefined, intent: (searchParams.get("intent") || "").slice(0, 80) || undefined, contactName, country, companyName, phoneNumber, websiteUrl, businessRegNumber, document, "cf-turnstile-response": turnstileToken, ...(continuationToken ? { continuationToken } : {}) },
     });
     setJoinLoading(false);
     setTurnstileToken("");
@@ -535,6 +536,7 @@ const TradeLanding = () => {
       window.__lovableEvents?.track?.("project.trade_application_submitted", {
         entry_channel: visitEntry?.channel ?? "direct",
         entry_page_type: visitEntry?.pageType ?? "other",
+        returning_search_visit: searchOrigin?.returning === true,
       });
     }
     setApplicationSubmitted(true);

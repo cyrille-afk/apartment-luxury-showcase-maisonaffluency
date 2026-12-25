@@ -19,6 +19,8 @@ export interface WeeklyApplications {
   applications: number;
   viaDesignerPage: number;
   viaPiecePage: number;
+  /** Of the two counts above, applications made on a later visit than the search arrival. */
+  returnedLater: number;
   /** Landing pages of that week's search-attributed applications. */
   landingPages: string[];
 }
@@ -29,7 +31,7 @@ export function recentWeeks(now: Date, count: number): string[] {
 }
 
 export function weeklyApplicationOrigins(rows: ApplicationRow[], now: Date, count = 12): WeeklyApplications[] {
-  const weeks = new Map<string, WeeklyApplications>(recentWeeks(now, count).map((week) => [week, { week, applications: 0, viaDesignerPage: 0, viaPiecePage: 0, landingPages: [] }]));
+  const weeks = new Map<string, WeeklyApplications>(recentWeeks(now, count).map((week) => [week, { week, applications: 0, viaDesignerPage: 0, viaPiecePage: 0, returnedLater: 0, landingPages: [] }]));
   for (const row of rows) {
     const bucket = weeks.get(singaporeWeekStart(new Date(row.created_at)));
     if (!bucket) continue;
@@ -37,6 +39,7 @@ export function weeklyApplicationOrigins(rows: ApplicationRow[], now: Date, coun
     const origin = parseApplicationSource(row.source);
     if (!origin) continue;
     if (origin.pageType === "designer") bucket.viaDesignerPage += 1; else bucket.viaPiecePage += 1;
+    if (origin.returning) bucket.returnedLater += 1;
     if (origin.slug) bucket.landingPages.push(origin.slug.replace("__", " / "));
   }
   return [...weeks.values()];
