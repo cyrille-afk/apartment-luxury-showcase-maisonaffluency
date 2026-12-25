@@ -9,7 +9,6 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
-  useRouter,
   useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
@@ -23,6 +22,7 @@ import BuildUpdateBanner from "@/components/BuildUpdateBanner";
 import CookieConsent from "@/components/CookieConsent";
 import { PublicLanguageProvider } from "@/contexts/PublicLanguageContext";
 import AppRecoveryBoundary from "@/components/AppRecoveryBoundary";
+import RouteRecoverySkeleton from "@/components/RouteRecoverySkeleton";
 import { PwaPendingAuthConsumer } from "@/components/PwaPendingAuthConsumer";
 import { mobileManifestHref } from "@/lib/pwaLaunchManifest";
 import { watchAppStylesheetReady } from "@/lib/appStylesheetReady";
@@ -292,36 +292,10 @@ function RootComponent() {
 }
 
 function RootErrorComponent({ error, reset }: ErrorComponentProps) {
-  const router = useRouter();
   useEffect(() => {
     console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
-      <meta name="robots" content="noindex, follow" />
-      <div className="max-w-md text-center">
-        <h1 className="font-display text-2xl">This page didn&apos;t load</h1>
-        <p className="mt-3 font-body text-sm text-muted-foreground">
-          Something went wrong on our end. You can try again or head back home.
-        </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <button
-            type="button"
-            className="bg-primary px-4 py-2 font-body text-xs uppercase tracking-[0.14em] text-primary-foreground"
-            onClick={() => {
-              void router.invalidate();
-              reset();
-            }}
-          >
-            Try again
-          </button>
-          <a href="/" className="border border-border px-4 py-2 font-body text-xs uppercase tracking-[0.14em]">
-            Go home
-          </a>
-        </div>
-      </div>
-    </main>
-  );
+  return <RouteRecoverySkeleton reset={reset} />;
 }
