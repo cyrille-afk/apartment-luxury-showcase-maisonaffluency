@@ -6,26 +6,26 @@ const copy = {
   en: {
     heading: "For architects & interior designers",
     lead: "Considering {name} for a residential project?",
-    detail: "Explore the Maison Affluency Trade Program: a curated collection of masterworks, reeditions and contemporary design, Felix mood boards and client presentations, and floor-plan-to-3D tools. Approved members can request trade pricing and bespoke quotations.",
-    explore: "Explore the Trade Program", apply: "Apply for Trade access",
+    detail: "Bring your residential projects into a complete Trade workspace—from sourcing and specification to client presentations and procurement. Build project folders and mood boards, compare pieces and finishes, visualise rooms in 3D, and prepare branded specifications, FF&E schedules and quotations. Manage budgets, orders and delivery alongside Felix sourcing assistance, a dedicated advisor, material samples, bespoke requests and trade pricing.",
+    explore: "Explore the Trade Program",
   },
   "zh-CN": {
     heading: "面向建筑师与室内设计师",
     lead: "正在为住宅项目考虑 {name}？",
-    detail: "探索 Maison Affluency 贸易计划：甄选大师杰作、经典复刻与当代设计，使用 Felix 情绪板与客户演示，以及从平面图到 3D 的工具。获批会员可申请贸易价格与定制报价。",
-    explore: "探索贸易计划", apply: "申请贸易权限",
+    detail: "在完整的贸易工作空间中推进住宅项目，涵盖选品、规格编制、客户演示与采购。创建项目文件夹与情绪板，比较单品和饰面，以 3D 呈现空间，并制作带工作室品牌的规格文件、FF&E 清单与报价。管理预算、订单及交付，同时享有 Felix 选品协助、专属顾问、材料样品、定制服务与贸易价格。",
+    explore: "探索贸易计划",
   },
   id: {
     heading: "Untuk arsitek & desainer interior",
     lead: "Mempertimbangkan {name} untuk proyek hunian?",
-    detail: "Jelajahi Trade Program Maison Affluency: koleksi terkurasi karya maestro, reedisi dan desain kontemporer, mood board Felix dan presentasi klien, serta alat denah-ke-3D. Anggota yang disetujui dapat meminta harga trade dan penawaran khusus.",
-    explore: "Jelajahi Trade Program", apply: "Ajukan akses Trade",
+    detail: "Kembangkan proyek hunian Anda dalam ruang kerja Trade yang lengkap—mulai dari pencarian produk dan penyusunan spesifikasi hingga presentasi klien dan pengadaan. Buat folder proyek dan mood board, bandingkan produk dan finishing, visualisasikan ruang dalam 3D, serta siapkan spesifikasi beridentitas studio, jadwal FF&E dan penawaran. Kelola anggaran, pesanan dan pengiriman, didukung bantuan pencarian produk Felix, penasihat khusus, sampel material, permintaan khusus dan harga trade.",
+    explore: "Jelajahi Trade Program",
   },
   fr: {
     heading: "Pour les architectes et décorateurs d’intérieur",
     lead: "Vous envisagez {name} pour un projet résidentiel ?",
-    detail: "Découvrez le Trade Program Maison Affluency : une collection de chefs-d’œuvre, de rééditions et de design contemporain, les planches d’ambiance Felix et les présentations clients, ainsi que les outils de conversion de plans en 3D. Les membres agréés peuvent demander des tarifs professionnels et des devis sur mesure.",
-    explore: "Découvrir le Trade Program", apply: "Demander un accès Trade",
+    detail: "Développez vos projets résidentiels dans un espace Trade complet, de la recherche de pièces et des spécifications aux présentations clients et aux achats. Créez des dossiers de projet et des planches d’ambiance, comparez les pièces et les finitions, visualisez les espaces en 3D et préparez des spécifications à votre image, des tableaux FF&E et des devis. Gérez budgets, commandes et livraisons, avec l’aide de Felix pour la sélection, un conseiller dédié, des échantillons de matériaux, des demandes sur mesure et des tarifs professionnels.",
+    explore: "Découvrir le Trade Program",
   },
 };
 
@@ -45,7 +45,6 @@ export default function DesignerTradeInvitation({ designerName }: { designerName
           <Link to={programPath} className="inline-flex items-center gap-2 border border-foreground/25 px-4 py-3 font-body text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {text.explore}<ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </Link>
-          <Link to={`${programPath}?intent=apply`} className="font-body text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{text.apply}</Link>
         </div>
       </div>
     </section>

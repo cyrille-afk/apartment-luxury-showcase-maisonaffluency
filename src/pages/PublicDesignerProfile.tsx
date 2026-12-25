@@ -1130,7 +1130,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
 
         <div className={cn(
           "mx-auto pb-[calc(env(safe-area-inset-bottom,0px)+3rem)] md:pb-20 space-y-1 md:space-y-1.5",
-          presentation ? "pt-8 md:pt-12" : invitationRendered ? "pt-0" : "pt-[var(--header-h)]",
+          presentation ? "pt-8 md:pt-12" : invitationRendered ? "pt-6" : "pt-[calc(var(--header-h)+1.5rem)]",
           useNewInSpotlightFormat
             ? "w-full max-w-[1380px] px-6 bg-transparent"
             : "w-full max-w-[1380px] px-4 md:px-6"

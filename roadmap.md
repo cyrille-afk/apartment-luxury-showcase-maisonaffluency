@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Designer Trade discovery
+- [x] Give the designer return link 24px breathing room, describe the complete Trade workspace in all four languages and remove the duplicate Apply action. Initial EN/CN/ID HTML, one hydrated action, Trade navigation, desktop/mobile and anonymous restricted profiles verified; 14 regressions pass.
 - [x] Render the public-only invitation in initial English/Chinese/Indonesian HTML outside the delayed profile; verify no-JavaScript content, one hydrated invitation, application navigation and missing/restricted exclusions; 14 regressions pass.
 - [x] Add localized professional sourcing invitations with Trade Program and application links, preserving original biographies, metadata and restricted profiles.
 - [x] Replace speculative short-profile filler with factual collection guidance; verify English, Chinese, Indonesian, mobile, application navigation and anonymous restricted profiles; 12 metadata regressions pass.

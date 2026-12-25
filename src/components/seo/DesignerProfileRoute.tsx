@@ -12,7 +12,7 @@ export function publicInvitationName(seo: { seoTitle: string } | null | undefine
 export default function DesignerProfileRoute({ seo }: { seo: { seoTitle: string } | null | undefined }) {
   const name = publicInvitationName(seo);
   return <>
-    {name && <div className="bg-background text-foreground"><div className="mx-auto w-full max-w-[1380px] px-4 md:px-6 pt-[var(--header-h)]"><DesignerTradeInvitation designerName={name} /></div></div>}
+    {name && <div className="bg-background text-foreground"><div className="mx-auto w-full max-w-[1380px] px-4 md:px-6 pt-[calc(var(--header-h)+1.5rem)]"><DesignerTradeInvitation designerName={name} /></div></div>}
     <Suspense fallback={<PageLoadingSkeleton />}><PublicDesignerProfile invitationRendered={Boolean(name)} /></Suspense>
   </>;
 }
