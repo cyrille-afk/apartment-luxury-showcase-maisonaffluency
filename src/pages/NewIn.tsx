@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useRef, useLayoutEffect } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import ShareMenu from "@/components/ShareMenu";
-import { Helmet } from "react-helmet-async";
+import SEOHead from "@/components/seo/SEOHead";
+import { STATIC_PAGE_HEADS } from "@/lib/pageHead";
 import useEmblaCarousel from "embla-carousel-react";
 import Navigation from "@/components/Navigation";
 import NewInSpotlight from "@/components/NewInSpotlight";
@@ -228,29 +229,17 @@ const NewIn = () => {
     }
   }, [returnDesigner, designers]);
 
-  const firstDesigner = designers[0];
-
-  const firstDesignerName = firstDesigner?.display_name || firstDesigner?.name;
-  const pageTitle = language === "zh-CN"
-    ? `${t("New In")}${firstDesignerName ? ` — ${firstDesignerName}` : ""} | Maison Affluency`
-    : firstDesignerName ? `New In — ${firstDesignerName} | Maison Affluency` : "New In | Maison Affluency";
-
-  const pageDescription = language === "zh-CN"
-    ? firstDesignerName ? `探索 ${firstDesignerName} 在 Maison Affluency 的精选系列。` : "探索 Maison Affluency 的新设计师与精选系列。"
-    : firstDesignerName ? `Discover ${firstDesignerName} — explore their curated collection at Maison Affluency.` : "Discover new designers and curated collections at Maison Affluency.";
-
-  const ogImage = firstDesigner?.hero_image_url || firstDesigner?.image_url || "";
+  const metadata = language === "zh-CN" ? {
+    title: "新品与精选系列 — Maison Affluency",
+    description: "探索 Maison Affluency 最新设计师、收藏级家具与精选系列。",
+  } : language === "id" ? {
+    title: "Terbaru & Koleksi Pilihan — Maison Affluency",
+    description: "Jelajahi desainer terbaru, furnitur koleksi, dan koleksi pilihan Maison Affluency.",
+  } : { title: t(STATIC_PAGE_HEADS.newIn.title), description: t(STATIC_PAGE_HEADS.newIn.description) };
 
   return (
     <>
-      <Helmet>
-        <title>{pageTitle}</title>
-        <meta data-public-localized="true" name="description" content={pageDescription} />
-        <meta data-public-localized="true" property="og:title" content={pageTitle} />
-        <meta data-public-localized="true" property="og:description" content={pageDescription} />
-        <meta data-public-localized="true" name="twitter:title" content={pageTitle} />
-        <meta data-public-localized="true" name="twitter:description" content={pageDescription} />
-      </Helmet>
+      <SEOHead title={metadata.title} description={metadata.description} />
 
       <Navigation />
       <main className="min-h-screen bg-background">

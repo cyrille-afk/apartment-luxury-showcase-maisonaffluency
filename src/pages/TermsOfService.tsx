@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet-async";
+import SEOHead from "@/components/seo/SEOHead";
 import { Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
@@ -13,28 +13,11 @@ const TermsOfService = () => {
 
   return (
     <>
-      <Helmet>
-        <title>{isFrench ? "Conditions d’utilisation | Maison Affluency" : isChinese ? "服务条款 | Maison Affluency" : translatePublicText(language, "Terms of Service | Maison Affluency")}</title>
-        <meta
-          name="description"
-          content={isFrench
+      <SEOHead title={language === "id" ? "Ketentuan Layanan — Maison Affluency" : isFrench ? "Conditions d’utilisation | Maison Affluency" : isChinese ? "服务条款 | Maison Affluency" : translatePublicText(language, "Terms of Service | Maison Affluency")} description={language === "id" ? "Ketentuan layanan yang berlaku untuk penggunaan situs dan pemesanan di Maison Affluency." : isFrench
             ? "Conditions d’utilisation de Maison Affluency — les règles régissant l’utilisation de notre site et de notre portail professionnel."
             : isChinese
               ? "Maison Affluency 服务条款——规范使用我们的网站及专业贸易平台的条款。"
-              : translatePublicText(language, "Terms of Service for Maison Affluency — the terms governing use of our website and trade portal.")}
-        />
-        <meta property="og:title" content={isFrench ? "Conditions d’utilisation — Maison Affluency" : isChinese ? "服务条款 — Maison Affluency" : translatePublicText(language, "Terms of Service — Maison Affluency")} />
-        <meta
-          property="og:description"
-          content={isFrench
-            ? "Les règles régissant l’utilisation du site et du portail professionnel Maison Affluency."
-            : isChinese
-              ? "规范使用 Maison Affluency 网站及专业贸易平台的条款。"
-              : translatePublicText(language, "The terms governing use of the Maison Affluency website and trade portal.")}
-        />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary" />
-      </Helmet>
+              : translatePublicText(language, "Terms of Service for Maison Affluency — the terms governing use of our website and trade portal.")} />
 
       <div className="min-h-screen bg-background text-foreground">
         <div className="max-w-3xl mx-auto px-6 py-16 md:py-24">

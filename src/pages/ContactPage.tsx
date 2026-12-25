@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Helmet } from "react-helmet-async";
+import SEOHead from "@/components/seo/SEOHead";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ContactInquiry from "@/components/ContactInquiry";
@@ -13,13 +13,7 @@ const ContactPage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>{t("Contact — Maison Affluency")}</title>
-        <meta
-          name="description"
-          content={t("Contact Maison Affluency by appointment in Singapore and Paris. Private concierge for bespoke inquiries, custom specifications, and designer collaborations.")}
-        />
-      </Helmet>
+      <SEOHead title={t("Contact — Maison Affluency")} description={t("Contact Maison Affluency by appointment in Singapore and Paris. Private concierge for bespoke inquiries, custom specifications, and designer collaborations.")} />
 
       <div className="min-h-screen bg-background text-foreground">
         <Navigation />

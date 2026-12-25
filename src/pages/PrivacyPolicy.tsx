@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet-async";
+import SEOHead from "@/components/seo/SEOHead";
 import { Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import DataRightsRequest from "@/components/privacy/DataRightsRequest";
@@ -15,29 +15,11 @@ const PrivacyPolicy = () => {
 
   return (
     <>
-      <Helmet>
-        <title>{isFrench ? "Politique de confidentialité et de cookies | Maison Affluency" : isChinese ? "隐私与 Cookie 政策 | Maison Affluency" : translatePublicText(language, "Privacy & Cookie Policy | Maison Affluency")}</title>
-        <meta
-          name="description"
-          content={isFrench
+      <SEOHead title={language === "id" ? "Kebijakan Privasi & Cookie — Maison Affluency" : isFrench ? "Politique de confidentialité et de cookies | Maison Affluency" : isChinese ? "隐私与 Cookie 政策 | Maison Affluency" : translatePublicText(language, "Privacy & Cookie Policy | Maison Affluency")} description={language === "id" ? "Cara Maison Affluency mengumpulkan, menggunakan, dan melindungi data pribadi Anda, serta penggunaan cookie." : isFrench
             ? "Politique de confidentialité et de cookies de Maison Affluency — comment nous collectons, utilisons et protégeons vos données personnelles et d’entreprise."
             : isChinese
               ? "Maison Affluency 隐私与 Cookie 政策——说明我们如何收集、使用和保护您的个人及企业数据。"
-              : translatePublicText(language, "Privacy and Cookie Policy for Maison Affluency — how we collect, use, and protect your personal and corporate data.")}
-        />
-        <meta property="og:title" content={isFrench ? "Politique de confidentialité et de cookies — Maison Affluency" : isChinese ? "隐私与 Cookie 政策 — Maison Affluency" : translatePublicText(language, "Privacy & Cookie Policy — Maison Affluency")} />
-        <meta
-          property="og:description"
-          content={isFrench
-            ? "Comment Maison Affluency collecte, utilise et protège vos données personnelles et d’entreprise."
-            : isChinese
-              ? "Maison Affluency 如何收集、使用和保护您的个人及企业数据。"
-              : translatePublicText(language, "How Maison Affluency collects, uses and protects your personal and corporate data.")}
-        />
-        <meta property="og:url" content="https://maisonaffluency.com/privacy" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary" />
-      </Helmet>
+              : translatePublicText(language, "Privacy and Cookie Policy for Maison Affluency — how we collect, use, and protect your personal and corporate data.")} />
 
       <div className="min-h-screen bg-background text-foreground">
         <div className="max-w-3xl mx-auto px-6 py-16 md:py-24">

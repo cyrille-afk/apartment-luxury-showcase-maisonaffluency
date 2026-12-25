@@ -103,6 +103,16 @@ export const STATIC_PAGE_HEADS = {
     path: "/contact",
     image: HOME_IMAGE,
   },
+  privacy: {
+    title: "Privacy & Cookie Policy | Maison Affluency",
+    description: "Privacy and Cookie Policy for Maison Affluency — how we collect, use, and protect your personal and corporate data.",
+    path: "/privacy",
+  },
+  terms: {
+    title: "Terms of Service | Maison Affluency",
+    description: "Terms of Service for Maison Affluency — the terms governing use of our website and trade portal.",
+    path: "/terms",
+  },
   apartmentTour: {
     title: "A Private Apartment Tour — Maison Affluency",
     description: "An exclusive cinematic tour of a bespoke Singapore apartment curated by Maison Affluency — collectible furniture and artisan craftsmanship.",

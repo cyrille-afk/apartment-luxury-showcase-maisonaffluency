@@ -78,7 +78,6 @@ const STATIC_ROUTES = [
   { loc: "/trade-program", changefreq: "monthly", priority: "0.8" },
   ...legalSitemapRoutes,
   ...accountSitemapRoutes,
-  { loc: "/trade/spec-sheet", changefreq: "weekly", priority: "0.8" },
   { loc: "/new-in", changefreq: "weekly", priority: "0.9" },
   { loc: "/apartment-tour", changefreq: "monthly", priority: "0.8" },
   { loc: "/studios", changefreq: "weekly", priority: "0.8" },
@@ -236,7 +235,7 @@ async function loadDynamicRoutes() {
     // Small pages + id-only ordering: sorting the view by updated_at is heavy
     // enough to hit the server statement timeout on larger catalogues.
     const pageSize = 250;
-    for (let from = 0; ; from += pageSize) {
+    for (let from = 0; ; ) {
       let data = null;
       let lastError = null;
       for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -254,8 +253,10 @@ async function loadDynamicRoutes() {
         await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
       }
       if (lastError) throw lastError;
-      products.push(...(data ?? []));
-      if (!data || data.length < pageSize) break;
+      if (!data) throw new Error("Sitemap products returned no confirmed rows");
+      if (data.length === 0) break;
+      products.push(...data);
+      from += data.length;
     }
 
     for (const p of products) {

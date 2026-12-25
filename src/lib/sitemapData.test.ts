@@ -30,8 +30,8 @@ describe("sitemap completeness", () => {
     expect(routes.map(row => row.loc)).not.toContain("/zh/trade/login");
     expect(routes.some(row => "lastmod" in row)).toBe(false);
   });
-  it("includes the public sign-in landing but excludes password recovery and retired registration", () => {
-    expect(accountSitemapRoutes.map((row) => row.loc)).toEqual(["/trade/login"]);
+  it("excludes account entry points from search-discovery sitemap entries", () => {
+    expect(accountSitemapRoutes.map((row) => row.loc)).toEqual([]);
     expect(accountSitemapRoutes.map((row) => row.loc)).not.toContain("/reset-password");
     expect(accountSitemapRoutes.map((row) => row.loc)).not.toContain("/trade/register");
   });
@@ -46,10 +46,19 @@ describe("sitemap completeness", () => {
     const calls: number[] = [];
     const rows = await readSitemapPages(async (from: number) => {
       calls.push(from);
-      return { data: from === 0 ? [{ id: 1 }, { id: 2 }] : [{ id: 3 }], error: null };
+      return { data: from === 0 ? [{ id: 1 }, { id: 2 }] : from === 2 ? [{ id: 3 }] : [], error: null };
     }, 2);
     expect(rows).toHaveLength(3);
-    expect(calls).toEqual([0, 2]);
+    expect(calls).toEqual([0, 2, 3]);
+  });
+  it("continues after a response shorter than the requested page size", async () => {
+    const calls: number[] = [];
+    const rows = await readSitemapPages(async (from: number) => {
+      calls.push(from);
+      return { data: from < 3 ? [{ id: from + 1 }] : [], error: null };
+    }, 250);
+    expect(rows.map(row => row.id)).toEqual([1, 2, 3]);
+    expect(calls).toEqual([0, 1, 2, 3]);
   });
   it("rejects a later failed page rather than publishing partial results", async () => {
     await expect(readSitemapPages(async (from: number) => from === 0

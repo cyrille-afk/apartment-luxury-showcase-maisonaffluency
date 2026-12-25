@@ -1,5 +1,9 @@
 # Roadmap
 
+## Published crawler alignment
+- [x] Review live metadata, robots.txt and sitemap; correct duplicate public-page tags, legal leaf metadata and non-discovery sitemap entries.
+- [x] Verify initial and rendered metadata on 11 English/Chinese/Indonesian pages, live restricted profiles, 3,993 sitemap URLs and 5,108 images; 36 regression tests pass.
+
 ## Designer Trade discovery
 - [x] Give the designer return link 24px breathing room, describe the complete Trade workspace in all four languages and remove the duplicate Apply action. Initial EN/CN/ID HTML, one hydrated action, Trade navigation, desktop/mobile and anonymous restricted profiles verified; 14 regressions pass.
 - [x] Render the public-only invitation in initial English/Chinese/Indonesian HTML outside the delayed profile; verify no-JavaScript content, one hydrated invitation, application navigation and missing/restricted exclusions; 14 regressions pass.

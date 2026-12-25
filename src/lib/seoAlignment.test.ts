@@ -10,6 +10,16 @@ describe("approved SEO alignment", () => {
   it("keeps the entire requested homepage title", () => {
     expect(buildPageHead(STATIC_PAGE_HEADS.home).meta[0]).toEqual({title: "Maison Affluency | Luxury Furniture & Collectible Design Singapore"});
   });
+  it("gives legal pages their own matching initial and social metadata", () => {
+    for (const input of [STATIC_PAGE_HEADS.privacy, STATIC_PAGE_HEADS.terms]) {
+      const head = buildPageHead(input);
+      expect(head.meta).toContainEqual({ title: input.title });
+      expect(head.meta).toContainEqual({ name: "description", content: input.description });
+      expect(head.meta).toContainEqual({ property: "og:description", content: input.description });
+      expect(head.meta).toContainEqual({ property: "og:url", content: absoluteUrl(input.path) });
+      expect(head.links.filter(link => link.rel === "canonical")).toEqual([{ rel: "canonical", href: absoluteUrl(input.path) }]);
+    }
+  });
   it("keeps the entire requested Trade Program title and description", () => {
     const head = buildPageHead(STATIC_PAGE_HEADS.tradeProgram);
     expect(head.meta[0]).toEqual({ title: "Affluency Trade Program | Luxury Interior Design & Procurement Singapore" });

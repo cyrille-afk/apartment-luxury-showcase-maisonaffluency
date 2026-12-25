@@ -1,8 +1,7 @@
 import taxonomy from "../src/data/productTaxonomy.json" with { type: "json" };
 
-// Sign-in is an indexable public landing; registration redirects to the
-// application page, and password recovery must never be indexed.
-export const accountSitemapRoutes = [{ loc: "/trade/login", changefreq: "monthly", priority: "0.5" }];
+// Account entry points are not search-discovery destinations.
+export const accountSitemapRoutes = [];
 
 // French and Chinese legal translations share these English addresses;
 // Indonesian counterparts are derived by indonesianSitemapRoutes below.
@@ -45,11 +44,12 @@ export function indonesianSitemapRoutes(routes) {
 /** A query failure must abort generation, never silently drop a content family. */
 export async function readSitemapPages(queryPage, pageSize = 250) {
   const rows = [];
-  for (let from = 0; ; from += pageSize) {
+  for (let from = 0; ; ) {
     const { data, error } = await queryPage(from, from + pageSize - 1);
     if (error) throw error;
     if (!Array.isArray(data)) throw new Error("Sitemap query returned no confirmed rows");
     rows.push(...data);
-    if (data.length < pageSize) return rows;
+    if (data.length === 0) return rows;
+    from += data.length;
   }
 }
