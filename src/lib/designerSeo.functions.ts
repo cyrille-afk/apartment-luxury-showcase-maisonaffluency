@@ -6,7 +6,7 @@ import { isChildBrandDesigner } from "@/lib/designerHierarchy";
 import { getDesignerOpenGraph } from "@/lib/designerOpenGraph";
 import { designerChineseSeo, designerIndonesianSeo } from "./publicSeoLanguage";
 
-export type DesignerHeadData = ReturnType<typeof getDesignerOpenGraph> & { seoTitle: string };
+export type DesignerHeadData = ReturnType<typeof getDesignerOpenGraph> & { seoTitle: string; imagery: import("./publicCatalogueImagery").CatalogueImagery };
 
 /**
  * Public designer metadata for server-rendered link previews (WhatsApp,
@@ -30,7 +30,7 @@ export const getDesignerHead = createServerFn({ method: "GET" })
     });
     const { data: designer, error } = await supabase
       .from("designers")
-      .select("slug, name, founder, specialty, biography, hero_image_url, image_url, is_independent")
+      .select("id, slug, name, display_name, founder, specialty, biography, hero_image_url, wide_hero_image_url, biography_images, image_url, is_independent")
       .eq("slug", data.slug)
       .eq("trade_only", false)
       .eq("is_published", true)
@@ -39,6 +39,8 @@ export const getDesignerHead = createServerFn({ method: "GET" })
     if (error) throw new Error("Designer metadata unavailable");
     if (!designer) return null;
 
+    const { designerInitialImagery } = await import("./publicCatalogueImagery.server");
+    const imagery = await designerInitialImagery(supabase, designer);
     const name = displayName(designer.name);
     const isChild = isChildBrandDesigner(designer);
     const description = designerSeoDescription({
@@ -57,16 +59,17 @@ export const getDesignerHead = createServerFn({ method: "GET" })
     });
     if (data.language === "zh-CN") {
       const localized = designerChineseSeo(name, designer.founder);
-      return { ...og, title: localized.title, seoTitle: localized.title, description: localized.description,
+      return { ...og, imagery, title: localized.title, seoTitle: localized.title, description: localized.description,
         url: og.url.replace("/designers/", "/zh/designers/") };
     }
     if (data.language === "id") {
       const localized = designerIndonesianSeo(name, designer.founder);
-      return { ...og, title: localized.title, seoTitle: localized.title, description: localized.description,
+      return { ...og, imagery, title: localized.title, seoTitle: localized.title, description: localized.description,
         url: og.url.replace("/designers/", "/id/designers/") };
     }
     return {
       ...og,
+      imagery,
       seoTitle: designerSeoTitle(name, designer.founder, isChild, designer.slug, designer.specialty),
     };
   });

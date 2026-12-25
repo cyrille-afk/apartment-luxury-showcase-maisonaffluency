@@ -1,6 +1,5 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { ProductPageContainer, PageLoadingSkeleton } from "@/app/legacyShell";
+import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
+import ProductProfileRoute from "@/components/seo/ProductProfileRoute";
 import { getProductHead } from "@/lib/pageHead.functions";
 import { chinesePublicHead } from "@/lib/chinesePublicHead";
 import { fetchPublicProductPage } from "@/lib/publicProductPageQuery";
@@ -17,5 +16,8 @@ export const Route = createFileRoute("/zh_/products_/$productSlug")({
   },
   head: ({ loaderData }) => loaderData?.seo ? chinesePublicHead(loaderData.seo)
     : { meta: [{ title: "作品不可用 — Maison Affluency" }, { name: "robots", content: "noindex, follow" }] },
-  component: () => <Suspense fallback={<PageLoadingSkeleton />}><ProductPageContainer isInsideTradePortal={false} /></Suspense>,
+  component: () => {
+    const { seo } = getRouteApi("/zh_/products_/$productSlug").useLoaderData();
+    return <ProductProfileRoute imagery={seo?.imagery} />;
+  },
 });

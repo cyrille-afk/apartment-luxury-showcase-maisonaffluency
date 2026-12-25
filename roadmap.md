@@ -1,5 +1,9 @@
 # Roadmap
 
+## Initial catalogue imagery
+- [x] Render public designer/product galleries and localized ImageObject captions before JavaScript; retain existing interactive layouts and access rules.
+- [x] Verify eight EN/ZH/ID raw-HTML and no-JavaScript galleries, nine restricted/missing profile exclusions, parent-house imagery, interactive gallery controls, French/mobile rendering and 44 regression tests; build checks pass.
+
 ## Published crawler alignment
 - [x] Review live metadata, robots.txt and sitemap; correct duplicate public-page tags, legal leaf metadata and non-discovery sitemap entries.
 - [x] Verify initial and rendered metadata on 11 English/Chinese/Indonesian pages, live restricted profiles, 3,993 sitemap URLs and 5,108 images; 36 regression tests pass.

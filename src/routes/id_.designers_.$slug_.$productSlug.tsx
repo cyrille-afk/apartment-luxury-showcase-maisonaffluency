@@ -1,6 +1,5 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { ProductPageContainer, PageLoadingSkeleton } from "@/app/legacyShell";
+import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
+import ProductProfileRoute from "@/components/seo/ProductProfileRoute";
 import { getProductHead } from "@/lib/pageHead.functions";
 import { indonesianPublicHead, unavailableIndonesianHead } from "@/lib/indonesianPublicHead";
 import { fetchPublicProductPage } from "@/lib/publicProductPageQuery";
@@ -16,5 +15,8 @@ export const Route = createFileRoute("/id_/designers_/$slug_/$productSlug")({
     return { seo };
   },
   head: ({ loaderData }) => loaderData?.seo ? indonesianPublicHead(loaderData.seo) : unavailableIndonesianHead("Karya tidak tersedia"),
-  component: () => <Suspense fallback={<PageLoadingSkeleton />}><ProductPageContainer isInsideTradePortal={false} /></Suspense>,
+  component: () => {
+    const { seo } = getRouteApi("/id_/designers_/$slug_/$productSlug").useLoaderData();
+    return <ProductProfileRoute imagery={seo?.imagery} />;
+  },
 });

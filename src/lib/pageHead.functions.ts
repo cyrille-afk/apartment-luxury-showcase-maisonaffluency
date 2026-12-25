@@ -5,6 +5,7 @@ import { toOgImage } from "@/lib/ogImage";
 import type { PageHeadInput } from "@/lib/pageHead";
 import { productSeoText, seoDescription, seoTitle } from "@/lib/seoText";
 import { formatDesignerDisplayName } from "@/lib/designerDisplayName";
+import { productImagery, type CatalogueImagery } from "./publicCatalogueImagery";
 import { productChineseSeo, productIndonesianSeo } from "./publicSeoLanguage";
 
 /**
@@ -62,13 +63,13 @@ export const getJournalHead = createServerFn({ method: "GET" })
     };
   });
 
-type Pick = { slug: string | null; title: string; subtitle: string | null; image_url: string | null; description: string | null; materials: string | null; designer_id: string | null };
+type Pick = { hover_image_url?: string | null; gallery_images?: string[] | null; materials_description?: string | null; category?: string | null; subcategory?: string | null; slug: string | null; title: string; subtitle: string | null; image_url: string | null; description: string | null; materials: string | null; designer_id: string | null };
 
 export const getLegacyProductHead = createServerFn({ method: "GET" })
   .inputValidator((input: { id: string }) => {
     return { id: String(input?.id || "") };
   })
-  .handler(async ({ data }): Promise<PageHeadInput | null> => {
+  .handler(async ({ data }): Promise<(PageHeadInput & { imagery: CatalogueImagery }) | null> => {
     // Unknown or non-UUID ids (e.g. a mistyped /product/<slug>) fall back to the generic head, never a 500.
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.id)) return null;
     const client = publicClient();
@@ -76,14 +77,14 @@ export const getLegacyProductHead = createServerFn({ method: "GET" })
     // Resolve only through public projections; never expose private Trade fields.
     const { data: twin } = await client.from("trade_products_public_rrp").select("source_pick_id").eq("id", data.id).maybeSingle();
     const { data: row } = await client.from("designer_curator_picks_public" as never)
-      .select("slug, title, subtitle, image_url, description, materials, designer_id")
+      .select("slug, title, subtitle, image_url, hover_image_url, gallery_images, description, materials, materials_description, category, subcategory, designer_id")
       .eq("id", twin?.source_pick_id || data.id).maybeSingle();
     const pick = row as unknown as Pick | null;
     if (!pick) return null;
     const { data: credits } = await client.rpc("public_catalog_designer_credits");
     const designer = (credits ?? []).find((credit) => credit.id === pick.designer_id);
     const text = productSeoText({ name: pick.title, maker: designer?.display_name || designer?.name, description: pick.description, materials: pick.materials });
-    return { ...text, path: `/product/${data.id}`, image: shareImage(pick.image_url), type: "product" };
+    return { ...text, imagery: productImagery(pick, formatDesignerDisplayName(designer?.name)), path: `/product/${data.id}`, image: shareImage(pick.image_url), type: "product" };
   });
 
 export const getProductHead = createServerFn({ method: "GET" })
@@ -92,10 +93,10 @@ export const getProductHead = createServerFn({ method: "GET" })
     productSlug: slugOf(input?.productSlug),
     language: (input.language === "zh-CN" || input.language === "id" ? input.language : "en") as "en" | "zh-CN" | "id",
   }))
-  .handler(async ({ data }): Promise<PageHeadInput | null> => {
+  .handler(async ({ data }): Promise<(PageHeadInput & { imagery: CatalogueImagery }) | null> => {
     const supabase = publicClient();
     if (!supabase) return null;
-    const fields = "slug, title, subtitle, image_url, description, materials, designer_id";
+    const fields = "slug, title, subtitle, image_url, hover_image_url, gallery_images, description, materials, materials_description, category, subcategory, designer_id";
     const view = "designer_curator_picks_public" as never;
     const { data: credits } = await supabase.rpc("public_catalog_designer_credits");
     const designerCredits = credits ?? [];
@@ -129,5 +130,7 @@ export const getProductHead = createServerFn({ method: "GET" })
     const localized = data.language === "zh-CN" ? productChineseSeo(name, maker)
       : data.language === "id" ? productIndonesianSeo(name, maker) : { title, description };
     const prefix = data.language === "zh-CN" ? "/zh" : data.language === "id" ? "/id" : "";
-    return { ...localized, path: `${prefix}${path}`, image: shareImage(pick.image_url), imageAlt: title, type: "product" };
+    const imageMaker = designerCredits.find(credit => credit.id === pick?.designer_id);
+    const imagery = productImagery(pick, formatDesignerDisplayName(imageMaker?.name || maker));
+    return { ...localized, imagery, path: `${prefix}${path}`, image: shareImage(pick.image_url), imageAlt: title, type: "product" };
   });

@@ -20,6 +20,7 @@ import { useClientSafeMode } from "@/lib/clientSafeMode";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublicProductPage } from "@/lib/publicProductPageQuery";
 import { resolveLegacyProductSlug } from "@/lib/legacyProductSlugs";
+import { useCatalogueInitialGallery } from "@/components/seo/CatalogueInitialContent";
 import PageLoadingSkeleton from "@/components/PageLoadingSkeleton";
 
 /** Variant A: spacious editorial gallery layout for the public site. */
@@ -35,6 +36,7 @@ interface ProductPageContainerProps {
 export default function ProductPageContainer({
   isInsideTradePortal,
 }: ProductPageContainerProps) {
+  const initialGallery = useCatalogueInitialGallery();
   const { pathname, search, state } = useLocation();
   const { slug: designerSlug, productSlug } = useParams<{ slug?: string; productSlug?: string }>();
   const { user, isTradeUser, isAdmin, isSuperAdmin, tradeStatus, rolesLoaded } = useAuth();
@@ -107,7 +109,7 @@ export default function ProductPageContainer({
 
   return (
     <ProductConfigProvider isInsideTradePortal={insideTradePortal}>
-      <Suspense fallback={<PageLoadingSkeleton />}>
+      <Suspense fallback={initialGallery || <PageLoadingSkeleton />}>
         {insideTradePortal && (!clientSafe || workspaceOpen) ? <TradePortalDashboardLayout /> : <PublicEditorialLayout presentation={insideTradePortal && clientSafe} />}
       </Suspense>
     </ProductConfigProvider>

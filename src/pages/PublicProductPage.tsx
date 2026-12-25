@@ -1,3 +1,4 @@
+import { useCatalogueInitialGallery } from "@/components/seo/CatalogueInitialContent";
 import SEOHead from "@/components/seo/SEOHead";
 import CatalogueReadFailure from "@/components/seo/CatalogueReadFailure";
 import { useDesignerContentTranslation } from "@/hooks/useDesignerContentTranslation";
@@ -1315,6 +1316,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
   const { language, t } = usePublicLanguage();
   const { id: tradeProductId, slug: designerSlug, productSlug } = useParams<{ id?: string; slug?: string; productSlug: string }>();
   const navigate = useNavigate();
+  const initialGallery = useCatalogueInitialGallery();
   const queryClient = useQueryClient();
   const location = useLocation();
   const isLegacyArnoldClamChairRoute =
@@ -1837,6 +1839,7 @@ const PublicProductPageContent: React.FC<{ presentation?: boolean }> = ({ presen
   if (activeResult.isError) return <CatalogueReadFailure onRetry={() => { void activeResult.refetch(); }} />;
 
   if (isLoading) {
+    if (initialGallery) return <>{initialGallery}</>;
     return (
       <div className="min-h-[100dvh] bg-background">
         <Navigation />

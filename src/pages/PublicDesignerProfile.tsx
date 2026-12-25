@@ -1,3 +1,4 @@
+import { useCatalogueInitialGallery } from "@/components/seo/CatalogueInitialContent";
 import { designerImageAlt, pieceImageAlt } from "@/lib/imageAlt";
 import SEOHead from "@/components/seo/SEOHead";
 import DesignerTradeInvitation from "@/components/seo/DesignerTradeInvitation";
@@ -252,6 +253,7 @@ const SLUG_ALIASES: Record<string, string> = {
 
 const PublicDesignerProfile = ({ presentation = false, invitationRendered = false }: { presentation?: boolean; invitationRendered?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
+  const initialGallery = useCatalogueInitialGallery();
   const queryClient = useQueryClient();
   const { isTradeUser, isAdmin, loading: authLoading, user } = useAuth();
   if (slug && SLUG_ALIASES[slug]) {
@@ -460,6 +462,7 @@ const PublicDesignerProfile = ({ presentation = false, invitationRendered = fals
   if (designerFailed) return <CatalogueReadFailure onRetry={() => { void retryDesigner(); }} />;
 
   if (isLoading) {
+    if (initialGallery) return <>{initialGallery}</>;
     return (
       <div role="status" aria-busy="true" aria-label="Loading designer profile" className="min-h-dvh bg-background flex items-center justify-center">
         <DotCircleLoader textless size="md" />

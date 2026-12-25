@@ -1,9 +1,8 @@
 import { unavailablePageHead } from "@/lib/seoState";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { buildPageHead } from "@/lib/pageHead";
 import { getProductHead } from "@/lib/pageHead.functions";
-import { Suspense } from "react";
-import { PageLoadingSkeleton, ProductPageContainer } from "@/app/legacyShell";
+import ProductProfileRoute from "@/components/seo/ProductProfileRoute";
 
 export const Route = createFileRoute("/designers_/$slug_/$productSlug")({
   loader: async ({ params }) => {
@@ -14,7 +13,8 @@ export const Route = createFileRoute("/designers_/$slug_/$productSlug")({
     }
   },
   head: ({ loaderData, params }) => (loaderData?.seo ? buildPageHead(loaderData.seo) : unavailablePageHead(params.productSlug, `/designers/${params.slug}/${params.productSlug}`)),
-  component: () => (
-    <Suspense fallback={<PageLoadingSkeleton />}><ProductPageContainer isInsideTradePortal={false} /></Suspense>
-  ),
+  component: () => {
+    const { seo } = getRouteApi("/designers_/$slug_/$productSlug").useLoaderData();
+    return <ProductProfileRoute imagery={seo?.imagery} />;
+  },
 });
