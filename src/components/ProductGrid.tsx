@@ -1,3 +1,4 @@
+import { pieceImageAlt } from "@/lib/imageAlt";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Heart, X, Scale, SlidersHorizontal } from "lucide-react";
@@ -606,7 +607,7 @@ function singularizeSub(s: string): string {
                 <CatalogCardImages
                   primary={item.pick.image!}
                   alternate={item.pick.hoverImage}
-                  alt={`${item.pick.title} by ${item.designerName} — collectible design furniture`}
+                  alt={pieceImageAlt({ title: item.pick.title, designerName: item.designerName, materials: item.pick.materials, category: item.pick.subcategory || item.pick.category }, language, t)}
                   sizes={`(max-width: 768px) 50vw, ${roomSlug ? '27vw' : gridCols === 4 ? '25vw' : '33vw'}`}
                   room={Boolean(roomSlug)}
                 />

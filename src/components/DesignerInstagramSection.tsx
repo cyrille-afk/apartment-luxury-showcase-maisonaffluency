@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { memo, useState } from "react";
 import { Instagram, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
@@ -19,6 +20,7 @@ const InstagramTile = ({
   designerName: string;
   hiddenOnMobile: boolean;
 }) => {
+  const imageAlt = usePublicImageAlt();
   const [failed, setFailed] = useState(false);
   const baseCls = `group relative block aspect-square overflow-hidden bg-muted ${hiddenOnMobile ? "hidden md:block" : ""}`;
 
@@ -28,7 +30,7 @@ const InstagramTile = ({
         <>
           <img
             src={post.image_url}
-            alt={post.caption || `${designerName} — Instagram`}
+            alt={post.caption || imageAlt.designer(designerName)}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             loading="lazy"
             onError={() => setFailed(true)}

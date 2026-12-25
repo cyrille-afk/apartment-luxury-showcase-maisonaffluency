@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ export default function SwipeAlternateProductImage({
   contain = false,
   fill = true,
 }: SwipeAlternateProductImageProps) {
+  const imageAlt = usePublicImageAlt();
   const [showAlternate, setShowAlternate] = useState(false);
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [alternateLoaded, setAlternateLoaded] = useState(false);
@@ -121,7 +123,7 @@ export default function SwipeAlternateProductImage({
           src={alternateSrc}
           srcSet={alternateSrcSet}
           sizes={sizes}
-          alt={`${alt} alternate view`}
+          alt={imageAlt.view(alt, 1)}
           className={cn(
             contain
               ? fill

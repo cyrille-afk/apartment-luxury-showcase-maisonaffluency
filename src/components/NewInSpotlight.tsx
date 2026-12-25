@@ -519,7 +519,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                         >
                           <CldPicture
                             src={post.image_url!}
-                            alt={post.caption || `${displayName} — From the Studio`}
+                            alt={post.caption || designerImageAlt(displayName, language)}
                             priority
                             widths={[128, 192]}
                             mobileWidths={[128, 192]}
@@ -675,7 +675,7 @@ const NewInSpotlight = ({ designer, showEyebrow = true, variant = "default", pro
                     >
                       <CldPicture
                         src={post.image_url!}
-                        alt={post.caption || `${displayName} — From the Studio`}
+                        alt={post.caption || designerImageAlt(displayName, language)}
                         priority
                         widths={[128, 192]}
                         mobileWidths={[128, 192]}

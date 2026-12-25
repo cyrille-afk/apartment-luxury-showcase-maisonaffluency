@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { useState, useEffect, useMemo } from "react";
 import { FrenchText } from "@/components/FrenchText";
 import { CldPicture } from "@/components/ui/CldPicture";
@@ -57,6 +58,7 @@ interface FavPick {
 }
 
 const PublicFavorites = () => {
+  const imageAlt = usePublicImageAlt();
   const { user, loading: authLoading } = useAuth();
   const savedSync = useCustomerSavedSync();
   const syncLoading = authLoading || savedSync.status === "loading" || savedSync.userId !== (user?.id ?? null);
@@ -346,7 +348,7 @@ const PublicFavorites = () => {
                     >
                       <CldPicture
                         src={pick.image_url}
-                        alt={pick.title}
+                        alt={imageAlt.piece({ title: pick.title, designerName: pick.designer_name, materials: pick.materials, category: pick.subcategory || pick.category })}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <ProductCardDescriptionOverlay description={pick.description} />
                     </div>

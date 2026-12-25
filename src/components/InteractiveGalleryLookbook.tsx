@@ -1,3 +1,4 @@
+import { pieceImageAlt } from "@/lib/imageAlt";
 import { isRenamedStaticDuplicate } from "@/lib/tradeStaticDuplicates";
 import { gallerySwipeDirection, roomPhotoIndex } from "./galleryInteraction";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -675,7 +676,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
       <div className="w-full bg-[hsl(var(--product-canvas))] p-3 lg:p-4">
         <img
           src={image}
-          alt={hotspot.product_name}
+          alt={pieceImageAlt({ title: hotspot.product_name, designerName: hotspot.designer_name, materials: hotspot.materials, category: product.subcategory || product.category }, language, t)}
           loading="lazy"
           onError={(event) => {
             if (hotspot.product_image_url && event.currentTarget.src !== hotspot.product_image_url) {
@@ -827,7 +828,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                                         {dockAlternatives.map((pick) => (
                                           <Button key={pick.id} type="button" variant="ghost" onClick={() => setLightboxProduct(pick)} aria-label={`View ${pick.title} details`} className="h-auto min-w-0 w-full flex-col items-stretch rounded-sm bg-[hsl(var(--product-canvas))] p-2 text-left hover:bg-[hsl(var(--product-canvas))] hover:brightness-[0.97] md:p-3">
                                             <span className="flex aspect-square w-full items-center justify-center overflow-hidden">
-                                              <img src={pick.image_url} alt={pick.title} loading="lazy" className="max-h-full max-w-full object-contain" />
+                                              <img src={pick.image_url} alt={pieceImageAlt({ title: pick.title, designerName: pick.brand_name.split(" - ")[0], materials: pick.materials, category: pick.subcategory || pick.category }, language, t)} loading="lazy" className="max-h-full max-w-full object-contain" />
                                             </span>
                                             <span className="mt-2 flex items-start justify-between gap-2 px-0.5">
                                               <span className="min-w-0">
@@ -881,7 +882,7 @@ export default function InteractiveGalleryLookbook({ initialView = "tour", disco
                               {dockAlternatives.map((pick) => (
                                 <Button key={pick.id} type="button" variant="ghost" onClick={() => setLightboxProduct(pick)} aria-label={`View ${pick.title} details`} className="flex h-auto min-h-0 min-w-0 w-full flex-1 flex-col items-stretch rounded-sm border border-[#EBEAE4] bg-[#F9F9F7] p-3 text-left shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:bg-[#F9F9F7] hover:brightness-[0.97]">
                                   <span className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
-                                    <img src={pick.image_url} alt={pick.title} loading="lazy" className="max-h-full max-w-full object-contain" />
+                                    <img src={pick.image_url} alt={pieceImageAlt({ title: pick.title, designerName: pick.brand_name.split(" - ")[0], materials: pick.materials, category: pick.subcategory || pick.category }, language, t)} loading="lazy" className="max-h-full max-w-full object-contain" />
                                   </span>
                                   <span className="mt-2 flex shrink-0 items-start justify-between gap-2 px-0.5">
                                     <span className="min-w-0">

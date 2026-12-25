@@ -1,3 +1,4 @@
+import { pieceImageAlt } from "@/lib/imageAlt";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useLocation, useNavigate } from "@/lib/router-compat";
 import { X, FileDown, Heart, Scale, ArrowRight, ChevronLeft, ChevronRight, Award, Compass, FileText, Info } from "lucide-react";
@@ -700,7 +701,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                         className="group flex w-[calc(25%-12px)] shrink-0 flex-col text-left"
                       >
                         <div className="mb-3 flex aspect-[4/5] w-full items-center justify-center overflow-hidden bg-[hsl(var(--alternative-frame))]">
-                          <img src={rp.image_url} alt={rp.title} loading="lazy" className="max-h-[88%] max-w-[88%] object-contain mix-blend-multiply transition-transform group-hover:scale-[1.02]" />
+                          <img src={rp.image_url} alt={pieceImageAlt({ title: rp.title, designerName: rp.brand_name.split(" - ")[0], materials: rp.materials, category: rp.subcategory || rp.category }, language, t)} loading="lazy" className="max-h-[88%] max-w-[88%] object-contain mix-blend-multiply transition-transform group-hover:scale-[1.02]" />
                         </div>
                         <span className="mb-0.5 whitespace-normal break-words font-body text-[12px] font-bold uppercase leading-tight tracking-wider text-foreground">{rp.brand_name}</span>
                         <span className="whitespace-normal break-words font-body text-[12px] font-light leading-snug text-muted-foreground">{rp.title}</span>
@@ -795,7 +796,7 @@ const PublicProductLightbox = ({ product: propProduct, allPicks = [], onClose, o
                     <img
                       key={currentImageUrl /* re-mount on finish swap so loader resets */}
                       src={currentImageUrl}
-                      alt={product.title}
+                      alt={pieceImageAlt({ title: product.title, designerName: designerDisplay, materials: product.materials, category: product.subcategory || product.category }, language, t)}
                       onLoad={() => { setImageLoaded(true); setImageFailed(false); }}
                       onError={() => { setImageFailed(true); setImageLoaded(true); }}
                       className={cn(

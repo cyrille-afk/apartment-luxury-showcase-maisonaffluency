@@ -1,8 +1,10 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { Scale, X } from "lucide-react";
 import { useCompare } from "@/contexts/CompareContext";
 import { createPortal } from "react-dom";
 
 const CompareFab = () => {
+  const imageAlt = usePublicImageAlt();
   const { items, setIsComparing, clearAll } = useCompare();
 
   if (items.length === 0) return null;
@@ -40,7 +42,7 @@ const CompareFab = () => {
             >
               <img
                 src={item.pick.image}
-                alt={item.pick.title}
+                alt={imageAlt.piece({ title: item.pick.title, designerName: item.designerName, materials: item.pick.materials, category: item.pick.subcategory || item.pick.category })}
                 className="w-full h-full object-cover"
               />
             </div>

@@ -1,3 +1,4 @@
+import { pieceImageAlt } from "@/lib/imageAlt";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
@@ -65,7 +66,7 @@ export default function CuratedPairings({ open, title, brand, excludedIds, onDis
       <div className="mt-8 grid grid-cols-2 gap-5 md:gap-8 lg:grid-cols-3">
         {pieces.map((piece) => <article key={piece.id} className="flex min-w-0 flex-col border-b border-border/60 pb-5">
           <Button variant="ghost" onClick={() => setConfiguring(piece)} aria-label={`Configure ${piece.title}`} className="block aspect-square h-auto w-full overflow-hidden rounded-none bg-muted/20 p-0">
-            <img src={piece.image} alt={piece.title} className="h-full w-full object-contain" />
+            <img src={piece.image} alt={pieceImageAlt({ title: piece.title, designerName: piece.brand, materials: piece.materials, category: piece.subcategory || piece.category }, language, t)} className="h-full w-full object-contain" />
           </Button>
           <p className="mt-5 font-body text-[10px] uppercase tracking-widest text-muted-foreground">{piece.brand}</p>
           <h3 className="mt-2 font-display text-lg leading-snug">{piece.title}</h3>

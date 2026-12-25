@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { designerImageAlt } from "@/lib/imageAlt";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { motion } from "framer-motion";
@@ -424,6 +425,7 @@ const resolveCollectiblePickDescription = (
 const Collectibles = () => {
   const navigate = useNavigate();
   const { language } = usePublicLanguage();
+  const imageAlt = usePublicImageAlt();
   const ref = useRef<HTMLElement>(null);
   const visibleCollectibles = useVisibleCollectibleDesigners();
   const rosterRef = useRef(visibleCollectibles);
@@ -1047,7 +1049,7 @@ const Collectibles = () => {
                     >
                       <div className="aspect-square bg-muted/20 overflow-hidden relative">
                         {pick.image ? (
-                          <CldPicture src={pick.image} alt={pick.title} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]" />
+                          <CldPicture src={pick.image} alt={imageAlt.piece({ title: pick.title, designerName: designer.name, materials: pick.materials, category: pick.subcategory || pick.category })} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-muted/10"><span className="font-display text-3xl text-muted-foreground/20">{pick.title.charAt(0)}</span></div>
                         )}
@@ -1086,7 +1088,7 @@ const Collectibles = () => {
                         >
                           <div className="aspect-square bg-muted/20 overflow-hidden relative">
                             {heroProduct?.image ? (
-                              <CldPicture src={heroProduct.image} alt={heroProduct.title} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]" />
+                              <CldPicture src={heroProduct.image} alt={imageAlt.piece({ title: heroProduct.title, designerName: designer.name, materials: heroProduct.materials, category: heroProduct.subcategory || heroProduct.category })} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center bg-muted/10"><span className="font-display text-3xl text-muted-foreground/20">{designer.name.charAt(0)}</span></div>
                             )}
@@ -1181,7 +1183,7 @@ const Collectibles = () => {
                     className="group block w-full text-left rounded-xl overflow-hidden border border-border bg-background"
                   >
                     <div className="aspect-square bg-muted/20 overflow-hidden relative">
-                      {pick.image && <CldPicture src={pick.image} alt={pick.title} className="w-full h-full object-cover" />}
+                      {pick.image && <CldPicture src={pick.image} alt={imageAlt.piece({ title: pick.title, designerName: designer.name, materials: pick.materials, category: pick.subcategory || pick.category })} className="w-full h-full object-cover" />}
                       <div className="absolute inset-x-0 bottom-0 px-3 pt-8 pb-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
                         <p className="font-display text-xs text-white tracking-wide leading-tight drop-shadow-sm">{pick.title}</p>
                         <p className="font-body text-[8px] text-white/50 mt-0.5 uppercase tracking-wider">
@@ -1210,7 +1212,7 @@ const Collectibles = () => {
                       >
                         <div className="aspect-square bg-muted/20 overflow-hidden relative">
                           {heroProduct?.image ? (
-                            <CldPicture src={heroProduct.image} alt={heroProduct.title} className="w-full h-full object-cover" />
+                            <CldPicture src={heroProduct.image} alt={imageAlt.piece({ title: heroProduct.title, designerName: designer.name, materials: heroProduct.materials, category: heroProduct.subcategory || heroProduct.category })} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-muted/10"><span className="font-display text-2xl text-muted-foreground/20">{designer.name.charAt(0)}</span></div>
                           )}
@@ -1363,7 +1365,7 @@ const Collectibles = () => {
                           <PinchZoomImage 
                             key={curatorPickIndex}
                             src={currentPick?.image} 
-                            alt={currentPick?.title} 
+                            alt={currentPick ? imageAlt.piece({ title: currentPick.title, designerName: curatorPicksDesigner.name, materials: currentPick.materials, category: currentPick.subcategory || currentPick.category }) : ""} 
                             className={`object-contain transition-all duration-300 select-none ${isZoomed ? 'max-w-none w-[150vw] md:w-auto md:max-w-full md:max-h-[80vh]' : 'max-w-[85vw] max-h-[55vh] md:max-w-[70vw] md:max-h-[60vh]'} ${isFiltered ? 'blur-sm opacity-40' : ''} ${picksHovered && currentPick?.hoverImage ? 'opacity-0' : 'opacity-100'}`}
                             draggable={false}
                             onZoomChange={(z) => { imageZoomedRef.current = z; }}
@@ -1371,7 +1373,7 @@ const Collectibles = () => {
                           {currentPick?.hoverImage && (
                             <CldPicture
                               src={currentPick.hoverImage}
-                              alt={`${currentPick?.title} - alternate view`}
+                              alt={imageAlt.view(imageAlt.piece({ title: currentPick.title, designerName: curatorPicksDesigner.name, materials: currentPick.materials, category: currentPick.subcategory || currentPick.category }), 1)}
                               className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-500 select-none pointer-events-none ${picksHovered ? 'opacity-100' : 'opacity-0'} ${isZoomed ? 'max-w-none' : ''}`}
                               draggable={false} />
                           )}
@@ -1548,7 +1550,7 @@ const Collectibles = () => {
                               : 'ring-1 ring-white/20 opacity-50 hover:opacity-90 hover:ring-white/50'
                           } ${!matches ? 'blur-[2px] opacity-30' : ''}`}
                         >
-                          <CldPicture src={pick.image} alt={pick.title} sizes="(max-width: 767px) 40px, 48px" className="w-full h-full object-cover" />
+                          <CldPicture src={pick.image} alt={imageAlt.piece({ title: pick.title, designerName: curatorPicksDesigner.name, materials: pick.materials, category: pick.subcategory || pick.category })} sizes="(max-width: 767px) 40px, 48px" className="w-full h-full object-cover" />
                         </button>
                         );
                       })}

@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -112,6 +113,7 @@ const GalleryHotspots = ({ imageIdentifier, visible, onCloseLightbox, onAddToQuo
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { isSuperAdmin } = useAuth();
+  const imageAlt = usePublicImageAlt();
   const [hotspots, setHotspots] = useState<Hotspot[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -558,7 +560,7 @@ const GalleryHotspots = ({ imageIdentifier, visible, onCloseLightbox, onAddToQuo
                     <>
                       {hotspot.product_image_url && (
                         <div className="w-full h-40 overflow-hidden bg-muted/10">
-                          <img src={hotspot.product_image_url} alt={hotspot.product_name} className="w-full h-full object-contain" />
+                          <img src={hotspot.product_image_url} alt={imageAlt.piece({ title: hotspot.product_name, designerName: hotspot.designer_name, materials: hotspot.materials })} className="w-full h-full object-contain" />
                         </div>
                       )}
                       <div className="p-5">

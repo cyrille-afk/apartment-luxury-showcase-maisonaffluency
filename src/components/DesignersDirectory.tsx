@@ -1,4 +1,5 @@
-import { designerImageAlt } from "@/lib/imageAlt";
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
+import { designerImageAlt, pieceImageAlt } from "@/lib/imageAlt";
 import CatalogueReadFailure from "@/components/seo/CatalogueReadFailure";
 import React, { useMemo, useState, useCallback, useRef, useEffect, createContext, useContext } from "react";
 import { FrenchText } from "@/components/FrenchText";
@@ -563,6 +564,7 @@ function handleDesignerShare(e: React.MouseEvent, item: Designer, displayName: s
 function ParentBrandCard({ item, isOpen, onToggle, designerCount, hasIgPosts, priority = false }: { item: Designer; isOpen: boolean; onToggle: () => void; designerCount: number; hasIgPosts?: boolean; /** Above-the-fold (first grid row) — load eagerly. */ priority?: boolean }) {
   const displayName = item.display_name || item.name;
   const cardImageUrl = item.image_url || item.hero_image_url;
+  const imageAlt = usePublicImageAlt();
   const instagramLink = hasIgPosts ? undefined : (INSTAGRAM_LINKS[item.slug] || (item.links as any[])?.find((l: any) => l.type === "Instagram" || l.type === "instagram")?.url);
   const cardRef = useRef<HTMLDivElement>(null);
   const prevOpenRef = useRef(isOpen);
@@ -603,7 +605,7 @@ function ParentBrandCard({ item, isOpen, onToggle, designerCount, hasIgPosts, pr
     <div ref={cardRef} data-card-kind="parent" data-designer-slug={item.slug} className="col-span-1 md:col-span-2 group self-stretch rounded-none overflow-hidden border border-border hover:border-foreground/30 transition-all hover:shadow-xl bg-background cursor-pointer">
       <div className="relative overflow-hidden aspect-[4/3] md:aspect-auto md:h-[400px] group">
         {cardImageUrl ? (
-          <img {...cldResponsiveImg(cardImageUrl, { widths: [480, 720, 960, 1280], sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 720px" })} alt={item.name} draggable={false} className="w-full h-full object-cover object-center scale-105 group-hover:scale-100 transition-transform duration-[1100ms] ease-out" loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "low"} />
+          <img {...cldResponsiveImg(cardImageUrl, { widths: [480, 720, 960, 1280], sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 720px" })} alt={imageAlt.designer(item.name)} draggable={false} className="w-full h-full object-cover object-center scale-105 group-hover:scale-100 transition-transform duration-[1100ms] ease-out" loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "low"} />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-muted/10 group-hover:bg-muted/20 transition-colors">
             <span className="font-display text-3xl text-muted-foreground/20">{item.name.charAt(0)}</span>
@@ -649,6 +651,7 @@ function ParentBrandCard({ item, isOpen, onToggle, designerCount, hasIgPosts, pr
 function SingleDesignerCard({ item, fallbackGalleryIndexByDesigner, hasIgPosts, priority = false }: { item: Designer; fallbackGalleryIndexByDesigner?: Record<string, number[]>; hasIgPosts?: boolean; /** Above-the-fold (first grid row) — load eagerly. */ priority?: boolean }) {
   const { displayName } = parseDesignerDisplayName(item);
   const { t } = usePublicLanguage();
+  const imageAlt = usePublicImageAlt();
   const { toast } = useToast();
   const navigate = useNavigate();
   const cardImageUrl = item.image_url || item.hero_image_url;
@@ -682,7 +685,7 @@ function SingleDesignerCard({ item, fallbackGalleryIndexByDesigner, hasIgPosts, 
 
       <div className="relative overflow-hidden aspect-[4/5] md:aspect-auto md:h-[400px] group bg-muted/20">
         {cardImageUrl ? (
-          <img {...cldResponsiveImg(cardImageUrl, { widths: [320, 480, 640, 960], sizes: "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px" })} alt={item.name} draggable={false} className="w-full h-full object-cover object-center scale-105 group-hover:scale-100 transition-transform duration-[1100ms] ease-out" loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "low"} />
+          <img {...cldResponsiveImg(cardImageUrl, { widths: [320, 480, 640, 960], sizes: "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px" })} alt={imageAlt.designer(item.name)} draggable={false} className="w-full h-full object-cover object-center scale-105 group-hover:scale-100 transition-transform duration-[1100ms] ease-out" loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "low"} />
 
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-muted/10 group-hover:bg-muted/20 transition-colors">
@@ -1425,7 +1428,7 @@ const PickCard = ({ pick, onFavorite, isFavorited, rrp, hideFavorite }: { pick: 
           <>
             <CldPicture
               src={pick.image_url}
-              alt={pick.title}
+              alt={pieceImageAlt({ title: pick.title, designerName: pick.designer_name, materials: pick.materials, category: pick.subcategory || pick.category }, language, t)}
               className={cn(
                 "h-full w-full object-contain object-center mix-blend-multiply p-6 transition-all duration-700 group-hover:scale-[1.03]",
                 pick.hover_image_url && "group-hover:opacity-0"

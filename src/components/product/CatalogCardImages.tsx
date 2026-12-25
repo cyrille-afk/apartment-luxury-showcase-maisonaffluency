@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { memo, useEffect, useRef, useState } from "react";
 import { cldResponsiveImg } from "@/lib/cloudinary";
 import { cn } from "@/lib/utils";
@@ -7,6 +8,7 @@ interface Props { primary: string; alternate?: string; alt: string; sizes: strin
 /** Fetch the hidden responsive alternate when its batch mounts. Keep the cutout
  * visible until the actual candidate has decoded, including on network errors. */
 function CatalogCardImages({ primary, alternate, alt, sizes, room }: Props) {
+  const imageAlt = usePublicImageAlt();
   const alternateRef = useRef<HTMLImageElement>(null);
   const [decodedSource, setDecodedSource] = useState("");
   const candidateKey = `${alternate || ""}|${sizes}`;
@@ -33,7 +35,7 @@ function CatalogCardImages({ primary, alternate, alt, sizes, room }: Props) {
       loading="lazy" decoding="async" />
     {alternate && <img ref={alternateRef}
       {...cldResponsiveImg(alternate, { widths: [300, 400, 600, 800], sizes })}
-      alt={`${alt} — alternate view`} aria-hidden="true" data-alternate-ready={ready}
+      alt={imageAlt.view(alt, 1)} aria-hidden="true" data-alternate-ready={ready}
       className={cn(imageClass, "pointer-events-none opacity-0", ready && "group-hover:opacity-100 group-focus-visible:opacity-100")}
       loading="eager" fetchPriority="low" decoding="async" />}
   </>;

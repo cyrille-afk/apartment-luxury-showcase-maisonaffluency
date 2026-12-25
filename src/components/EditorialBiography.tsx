@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Play, ChevronDown, Volume2, VolumeX } from "lucide-react";
@@ -330,6 +331,7 @@ export function VideoBlock({
   bare?: boolean;
 }) {
   const { t } = usePublicLanguage();
+  const imageAlt = usePublicImageAlt();
   const caption = overrideCaption ?? captionFromUrl(url);
   const embedUrl = getEmbedUrl(url);
   const [playing, setPlaying] = useState(false);
@@ -520,7 +522,7 @@ export function VideoBlock({
             >
               <img
                 src={optimizeImageUrl(currentPosterUrl)}
-                alt={caption || `${designerName} — video cover`}
+                alt={caption || imageAlt.designer(designerName)}
                 className={showsBareCover ? "w-full h-auto object-contain block" : "w-full h-full object-cover"}
                 loading="eager"
                 fetchPriority="high"
@@ -582,7 +584,7 @@ export function VideoBlock({
             >
               <img
                 src={optimizeImageUrl(currentPosterUrl)}
-                alt={caption || `${designerName} — video cover`}
+                alt={caption || imageAlt.designer(designerName)}
                 className="w-full h-full object-contain bg-black"
                 loading="eager"
                 fetchPriority="high"
@@ -610,7 +612,7 @@ export function VideoBlock({
             {currentPosterUrl ? (
               <img
                 src={optimizeImageUrl(currentPosterUrl)}
-                alt={caption || `${designerName} — video cover`}
+                alt={caption || imageAlt.designer(designerName)}
                 className={showsBareCover ? "w-full h-auto object-contain block" : "w-full h-full object-contain bg-black"}
                 loading="lazy"
                 onError={handlePosterError}
@@ -672,6 +674,7 @@ function SplitImageBlock({
   size?: string | null;
 }) {
   const caption = overrideCaption ?? captionFromUrl(url);
+  const imageAlt = usePublicImageAlt();
   const imageOnRight = forceAlign ? forceAlign === "right" : index % 2 === 1;
   const isSmall = size === "small";
   const isPercent = size && /^\d{1,3}%$/.test(size);
@@ -687,7 +690,7 @@ function SplitImageBlock({
       <div className={`rounded-xl overflow-hidden bg-muted/10 ${isSmall ? "max-w-[200px] mx-auto md:mx-0" : ""}`}>
         <img
           src={optimizeImageUrl(url)}
-          alt={caption || `${designerName} — editorial`}
+          alt={caption || imageAlt.designer(designerName)}
           className={`w-full h-auto object-contain ${isSmall ? "max-h-[180px]" : "max-h-[240px]"}`}
           loading="lazy"
         />
@@ -747,6 +750,7 @@ function SplitImageBlock({
 /*  Full-width Image Block — used on mobile or when no paired text    */
 /* ------------------------------------------------------------------ */
 function FullWidthImageBlock({ url, designerName, index, overrideCaption }: { url: string; designerName: string; index: number; overrideCaption?: string | null }) {
+  const imageAlt = usePublicImageAlt();
   const caption = overrideCaption ?? captionFromUrl(url);
   return (
     <motion.figure
@@ -759,7 +763,7 @@ function FullWidthImageBlock({ url, designerName, index, overrideCaption }: { ur
       <div className="rounded-xl overflow-hidden bg-muted/10 max-w-[480px] mx-auto">
         <img
           src={optimizeImageUrl(url)}
-          alt={caption || `${designerName} — editorial`}
+          alt={caption || imageAlt.designer(designerName)}
           className="w-full h-auto max-h-[380px] object-contain"
           loading="lazy"
         />

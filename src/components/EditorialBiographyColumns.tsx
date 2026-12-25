@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { ArrowRight, X } from "lucide-react";
@@ -145,6 +146,7 @@ function MediaCell({
   index: number;
   className?: string;
 }) {
+  const imageAlt = usePublicImageAlt();
   const rawCaption =
     block.caption || captionFromUrl(block.url) || (block.kind === "video" ? "" : "");
   const label = rawCaption ? rawCaption.toUpperCase() : "";
@@ -169,7 +171,7 @@ function MediaCell({
     <figure className={cn("h-auto m-0 w-full", className)}>
       <img
         src={optimizeImageUrl(block.url)}
-        alt={block.caption || `${designerName} — editorial`}
+        alt={block.caption || imageAlt.designer(designerName)}
         className="w-full h-auto object-contain rounded-none"
         loading="lazy"
         decoding="async"

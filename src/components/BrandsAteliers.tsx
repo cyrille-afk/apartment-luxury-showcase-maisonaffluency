@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { designerImageAlt } from "@/lib/imageAlt";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import React from "react";
@@ -2563,6 +2564,7 @@ function EcartAccordion({ onOpenPicks }: { onOpenPicks: (name: string) => void }
 
 // ─── Main component ──────────────────────────────────────────────────────────
 const BrandsAteliers = () => {
+  const imageAlt = usePublicImageAlt();
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const { isPinned, togglePin, items: compareItems } = useCompare();
@@ -3384,7 +3386,7 @@ const BrandsAteliers = () => {
                               <CldPicture
                                 key={picksIndex}
                                 src={picksDesigner.curatorPicks[picksIndex]?.image}
-                                alt={picksDesigner.curatorPicks[picksIndex]?.title}
+                                alt={imageAlt.piece({ title: picksDesigner.curatorPicks[picksIndex]?.title, designerName: picksDesigner.name, materials: picksDesigner.curatorPicks[picksIndex]?.materials, category: picksDesigner.curatorPicks[picksIndex]?.subcategory || picksDesigner.curatorPicks[picksIndex]?.category })}
                                 className={`object-contain select-none transition-all duration-300 ${picksImageLoaded ? '' : 'absolute opacity-0 pointer-events-none'} ${picksZoomed ? 'max-h-[88vh] max-w-[90vw]' : 'max-w-[85vw] max-h-[55vh]'}`}
                                 draggable={false}
                                 decoding="sync"
@@ -3396,7 +3398,7 @@ const BrandsAteliers = () => {
                                 <PinchZoomImage
                                   key={picksIndex}
                                   src={picksDesigner.curatorPicks[picksIndex]?.image}
-                                  alt={picksDesigner.curatorPicks[picksIndex]?.title}
+                                  alt={imageAlt.piece({ title: picksDesigner.curatorPicks[picksIndex]?.title, designerName: picksDesigner.name, materials: picksDesigner.curatorPicks[picksIndex]?.materials, category: picksDesigner.curatorPicks[picksIndex]?.subcategory || picksDesigner.curatorPicks[picksIndex]?.category })}
                                   className={`object-contain select-none transition-opacity duration-500 ${picksImageLoaded ? '' : 'absolute opacity-0 pointer-events-none'} ${picksHovered && picksDesigner.curatorPicks[picksIndex]?.hoverImage ? 'opacity-0' : 'opacity-100'} ${picksZoomed ? 'max-h-[88vh] max-w-[90vw]' : 'max-w-[70vw] max-h-[60vh]'}`}
                                   draggable={false}
                                   decoding="sync"
@@ -3408,7 +3410,7 @@ const BrandsAteliers = () => {
                                 {picksDesigner.curatorPicks[picksIndex]?.hoverImage && (
                                   <CldPicture
                                     src={picksDesigner.curatorPicks[picksIndex].hoverImage}
-                                    alt={`${picksDesigner.curatorPicks[picksIndex]?.title} - alternate view`}
+                                    alt={imageAlt.view(imageAlt.piece({ title: picksDesigner.curatorPicks[picksIndex]?.title, designerName: picksDesigner.name, materials: picksDesigner.curatorPicks[picksIndex]?.materials, category: picksDesigner.curatorPicks[picksIndex]?.subcategory || picksDesigner.curatorPicks[picksIndex]?.category }), 1)}
                                     className={`absolute inset-0 w-full h-full object-contain select-none transition-opacity duration-500 pointer-events-none ${picksHovered ? 'opacity-100' : 'opacity-0'} ${picksZoomed ? 'max-h-[88vh] max-w-[90vw]' : 'max-w-[70vw] max-h-[60vh]'}`}
                                     draggable={false} />
                                 )}
@@ -3635,7 +3637,7 @@ const BrandsAteliers = () => {
                               <button key={idx} onClick={() => { setPicksIndex(idx); setPicksZoomed(false); }} aria-label={`View ${pick.title}`}
                                 className={`flex-shrink-0 rounded-md overflow-hidden border-2 transition-all duration-200 ${picksIndex === idx ? 'border-white/80 scale-105' : 'border-transparent opacity-50 hover:opacity-80'}`}>
                                 {pick.image ? (
-                                  <CldPicture src={pick.image} alt={pick.title} className="w-12 h-12 md:w-14 md:h-14 object-cover" decoding="async" />
+                                  <CldPicture src={pick.image} alt={imageAlt.piece({ title: pick.title, designerName: picksDesigner.name, materials: pick.materials, category: pick.subcategory || pick.category })} className="w-12 h-12 md:w-14 md:h-14 object-cover" decoding="async" />
                                 ) : (
                                   <div className="w-12 h-12 md:w-14 md:h-14 bg-white/10 flex items-center justify-center">
                                     <span className="text-white/40 text-[6px] text-center leading-tight px-0.5">{pick.title}</span>

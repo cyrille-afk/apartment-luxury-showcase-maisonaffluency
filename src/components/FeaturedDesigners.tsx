@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { designerImageAlt } from "@/lib/imageAlt";
 import { usePublicLanguage } from "@/contexts/PublicLanguageContext";
 import { motion } from "framer-motion";
@@ -1955,6 +1956,7 @@ function slugifyProduct(s: string) {
 
 const FeaturedDesigners = () => {
   const { language } = usePublicLanguage();
+  const imageAlt = usePublicImageAlt();
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const navigate = useNavigate();
@@ -2597,7 +2599,7 @@ const FeaturedDesigners = () => {
                       {pick.image ? (
                         <CldPicture
                           src={pick.image}
-                          alt={pick.title}
+                          alt={imageAlt.piece({ title: pick.title, designerName: designer.name, materials: pick.materials, category: pick.subcategory || pick.category })}
                           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[0.65]" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-muted/10 group-hover:bg-muted/20 transition-colors">
@@ -2772,7 +2774,7 @@ const FeaturedDesigners = () => {
                       {pick.image ? (
                         <CldPicture
                           src={pick.image}
-                          alt={pick.title}
+                          alt={imageAlt.piece({ title: pick.title, designerName: designer.name, materials: pick.materials, category: pick.subcategory || pick.category })}
                           className="w-full h-full object-cover transition-all duration-700" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-muted/10">
@@ -2959,7 +2961,7 @@ const FeaturedDesigners = () => {
                           <>
                             <CldPicture
                               src={currentPick?.image}
-                              alt={currentPick?.title || "Curator's pick"}
+                              alt={currentPick ? imageAlt.piece({ title: currentPick.title, designerName: curatorPicksDesigner.name, materials: currentPick.materials, category: currentPick.subcategory || currentPick.category }) : ""}
                               sizes="(max-width: 767px) 90vw, (max-width: 1024px) 80vw, 60vw"
                               className={`rounded-lg shadow-2xl cursor-zoom-in object-contain ${isZoomed ? 'max-h-[90vh] max-w-[90vw]' : 'max-w-[85vw] max-h-[55vh] md:max-w-[70vw] md:max-h-[60vh]'} ${isFiltered ? 'blur-sm opacity-40 transition-[filter,opacity] duration-300' : ''} ${picksHovered && currentPick?.hoverImage ? 'opacity-0 transition-opacity duration-500' : 'opacity-100 transition-opacity duration-500'}`}
                               decoding="sync"
@@ -2968,7 +2970,7 @@ const FeaturedDesigners = () => {
                             {currentPick?.hoverImage && (
                               <CldPicture
                                 src={currentPick.hoverImage}
-                                alt={`${currentPick?.title} - alternate view`}
+                                alt={imageAlt.view(imageAlt.piece({ title: currentPick.title, designerName: curatorPicksDesigner.name, materials: currentPick.materials, category: currentPick.subcategory || currentPick.category }), 1)}
                                 className={`absolute inset-0 w-full h-full object-contain rounded-lg select-none pointer-events-none transition-opacity duration-500 ${picksHovered ? 'opacity-100' : 'opacity-0'} ${isZoomed ? 'max-h-[90vh] max-w-[90vw]' : 'max-w-[85vw] max-h-[55vh] md:max-w-[70vw] md:max-h-[60vh]'}`}
                                 draggable={false} />
                             )}
@@ -3209,7 +3211,7 @@ const FeaturedDesigners = () => {
                               >
                                 <CldPicture
                                   src={pick.image}
-                                  alt={pick.title || `Pick ${idx + 1}`}
+                                  alt={imageAlt.piece({ title: pick.title, designerName: curatorPicksDesigner.name, materials: pick.materials, category: pick.subcategory || pick.category })}
                                   sizes="(max-width: 767px) 48px, 56px"
                                   className="w-12 h-12 md:w-14 md:h-14 object-cover" />
                               </button>

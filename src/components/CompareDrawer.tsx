@@ -1,3 +1,4 @@
+import { usePublicImageAlt } from "@/hooks/usePublicImageAlt";
 import { DotCircleLoader } from "@/components/ui/dot-circle-loader";
 import { X, Layers, MessageSquareQuote, ShoppingCart, Trash2, Loader2 } from "lucide-react";
 import { useCompare } from "@/contexts/CompareContext";
@@ -14,6 +15,7 @@ import { createActiveDraftQuote, fetchActiveDraftQuoteId } from "@/lib/activePro
 const CompareImage = ({ item }: { item: ReturnType<typeof useCompare>["items"][0] }) => {
   const { removeItem } = useCompare();
   const [hovered, setHovered] = useState(false);
+  const imageAlt = usePublicImageAlt();
   const hasHover = !!item.pick.hoverImage;
 
   return (
@@ -24,7 +26,7 @@ const CompareImage = ({ item }: { item: ReturnType<typeof useCompare>["items"][0
     >
       <img
         src={item.pick.image}
-        alt={item.pick.title}
+        alt={imageAlt.piece({ title: item.pick.title, designerName: item.designerName, materials: item.pick.materials, category: item.pick.subcategory || item.pick.category })}
         className={cn(
           "max-w-[85%] max-h-[85%] object-contain transition-opacity duration-300",
           hovered && hasHover ? "opacity-0" : "opacity-100"
@@ -33,7 +35,7 @@ const CompareImage = ({ item }: { item: ReturnType<typeof useCompare>["items"][0
       {hasHover && (
         <img
           src={item.pick.hoverImage}
-          alt={`${item.pick.title} - in context`}
+          alt={imageAlt.view(imageAlt.piece({ title: item.pick.title, designerName: item.designerName, materials: item.pick.materials, category: item.pick.subcategory || item.pick.category }), 1)}
           className={cn(
             "absolute inset-0 m-auto max-w-[85%] max-h-[85%] object-contain pointer-events-none transition-opacity duration-300",
             hovered ? "opacity-100" : "opacity-0"
