@@ -18,7 +18,7 @@
         "@lovable.dev/email-js": "0.20.0",
         "@lovable.dev/mcp-js": "^3.0.4",
         "@lovable.dev/webhooks-js": "^0.0.3",
-        "@lovable.dev/workflows-sdk": "1.1.0",
+        "@lovable.dev/workflows-sdk": "1.4.0",
         "@nasedkinpv/opensubdiv-wasm": "0.2.0",
         "@radix-ui/react-accordion": "^1.2.12",
         "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -460,7 +460,7 @@
 
     "@lovable.dev/webhooks-js": ["@lovable.dev/webhooks-js@0.0.3", "", {}, "sha512-RfaqUdXkNPb5KZIeT8aZMRIZFyknZmNsTGqn5IvDW+HYcxLohlYXoiPLiWF+ku0aCORtuQNrofu8L6RF1PsudA=="],
 
-    "@lovable.dev/workflows-sdk": ["@lovable.dev/workflows-sdk@1.1.0", "", { "dependencies": { "@lovable.dev/ai-gateway": ">=0.1.11 <1.0.0", "@standard-schema/spec": "^1.1.0", "@tanstack/workflow-core": "0.0.5" }, "peerDependencies": { "typescript": ">=5.4", "vite": ">=7.3.1 <9" }, "optionalPeers": ["typescript", "vite"], "bin": { "lovable-workflows-generate-manifests": "./dist/cli/generate-manifests.js" } }, "sha512-OZj3VubpBXzCzzG5EohjsfZcsxrWu7bgWYWbBKvmwtlU6X3EolkXcSIoXPxjTrhdjVEj/xJ3EF7IWAvM8eo+kQ=="],
+    "@lovable.dev/workflows-sdk": ["@lovable.dev/workflows-sdk@1.4.0", "", { "dependencies": { "@lovable.dev/ai-gateway": ">=0.1.11 <1.0.0", "@standard-schema/spec": "^1.1.0", "@tanstack/workflow-core": "0.0.5" }, "peerDependencies": { "typescript": ">=5.4", "vite": ">=7.3.1 <9" }, "optionalPeers": ["typescript", "vite"], "bin": { "lovable-workflows-generate-manifests": "./dist/cli/generate-manifests.js" } }, "sha512-b+cfxj9obtty+Xs0Z1ziEWGA9yHXUnOv3ErTUuzNBtA4yXdmH1HCoKXPwfFd4bZ1VT6YMJtrH1eI4PG9eO+wnA=="],
 
     "@mediapipe/tasks-vision": ["@mediapipe/tasks-vision@0.10.17", "https://europe-west4-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/@mediapipe/tasks-vision/-/tasks-vision-0.10.17.tgz", {}, "sha512-CZWV/q6TTe8ta61cZXjfnnHsfWIdFhms03M9T7Cnd5y2mdpylJM0rF1qRq+wsQVRMLz1OYPVEBU9ph2Bx8cxrg=="],
 
