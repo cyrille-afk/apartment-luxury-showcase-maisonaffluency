@@ -28,7 +28,10 @@ export function InquiryReplyDialog({ inquiry, onClose }: { inquiry: ReplyInquiry
     let saved: { subject?: string; body?: string; key?: string } = {};
     try { saved = JSON.parse(sessionStorage.getItem(storageKey) || "{}"); } catch { /* empty draft */ }
     setSubject(saved.subject || `Re: ${inquiry.subject || inquiry.product_name || "Your Maison Affluency inquiry"}`);
-    setBody(saved.body || "");
+    // An intentionally cleared or edited saved draft must not be replaced.
+    setBody(saved.body ?? (inquiry.product_name
+      ? `Thank you for your interest in ${inquiry.product_name}.\n\nTo help us prepare an accurate quotation, please confirm your preferred dimensions and the full delivery address. Please also let us know if you have a preferred delivery date.\n\nWe will review these details and come back to you.`
+      : "Thank you for contacting Maison Affluency.\n\nCould you share any further details about your request and how we can help?\n\nWe look forward to hearing from you."));
     setKey(saved.key || `inquiry-reply-${inquiry.id}-${crypto.randomUUID()}`);
     setReady(true);
   }, [inquiry?.id, storageKey]);
@@ -62,6 +65,10 @@ export function InquiryReplyDialog({ inquiry, onClose }: { inquiry: ReplyInquiry
     <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto" hideClose={sending}>
       <DialogHeader><DialogTitle><FrenchText text={"Reply to "} />{inquiry?.name}</DialogTitle><DialogDescription>{inquiry?.email}</DialogDescription></DialogHeader>
       <div className="space-y-4">
+        <div className="rounded-md border border-border bg-muted/20 px-3 py-2 text-sm">
+          <span className="text-muted-foreground">From: </span>
+          <span className="break-all">Maison Affluency &lt;noreply@www.maisonaffluency.com&gt;</span>
+        </div>
         {queued ? <p role="status" className="text-sm text-foreground"><FrenchText text={"Reply queued. Sending status appears below."} /></p> : <form className="space-y-4" onSubmit={async event => {
           event.preventDefault(); if (!inquiry || sending || !ready) return;
           setSending(true); setError("");
@@ -78,7 +85,7 @@ export function InquiryReplyDialog({ inquiry, onClose }: { inquiry: ReplyInquiry
           finally { setSending(false); }
         }}>
           <div><label htmlFor="inquiry-reply-subject" className="mb-1 block text-sm"><FrenchText text={"Subject"} /></label><Input id="inquiry-reply-subject" value={subject} maxLength={200} required disabled={sending || !ready} onChange={e => { setSubject(e.target.value); setKey(`inquiry-reply-${inquiry?.id}-${crypto.randomUUID()}`); }} /></div>
-          <div><label htmlFor="inquiry-reply-message" className="mb-1 block text-sm"><FrenchText text={"Your reply"} /></label><Textarea id="inquiry-reply-message" value={body} rows={8} maxLength={20000} required disabled={sending || !ready} onChange={e => { setBody(e.target.value); setKey(`inquiry-reply-${inquiry?.id}-${crypto.randomUUID()}`); }} /></div>
+          <div><label htmlFor="inquiry-reply-message" className="mb-1 block text-sm"><FrenchText text={"Your reply"} /></label><Textarea id="inquiry-reply-message" value={body} rows={8} maxLength={20000} required disabled={sending || !ready} onChange={e => { setBody(e.target.value); setKey(`inquiry-reply-${inquiry?.id}-${crypto.randomUUID()}`); }} /><p className="mt-2 text-xs text-muted-foreground">Suggested text — edit before sending. The email adds the greeting and Maison Affluency signature. This is a plain reply; no quote or PDF is attached.</p></div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose} disabled={sending}><FrenchText text={"Cancel"} /></Button><Button type="submit" disabled={sending || !ready || !body.trim() || !subject.trim()}><Send />{sending ? frenchCopy("Sending…") : frenchCopy("Send reply")}</Button></div>
         </form>}
