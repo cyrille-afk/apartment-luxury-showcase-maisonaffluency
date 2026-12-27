@@ -65,6 +65,7 @@ import { QuoteDisplayCurrencyToggle } from "@/components/trade/QuoteDisplayCurre
 import { DEFAULT_GBP_LANDED_CBM, GBP_LANDED_KG_PER_CBM, useGbpLandedCost, fmtGbp, fetchFx, FX_BUFFER } from "@/hooks/useGbpLandedCost";
 import { usePerLineShipping } from "@/hooks/usePerLineShipping";
 import { toIsoCountry, computePerLineShipments } from "@/lib/perLineShipping";
+import { inferInquiryCountry, requestedFinishSizeOptions, INQUIRY_COUNTRIES, type RequestedSizeOption } from "@/lib/inquiryQuoteDefaults";
 import { parseCrateSpecs, cratesForSize, crateTotals } from "@/lib/crateSpecs";
 import { prefillLineShippingFromCatalog } from "@/lib/prefillLineShipping";
 import { labelForMode } from "@/lib/shippingEstimator";
@@ -265,6 +266,9 @@ const resolveSelectedVariantDimensions = (
   }
 
   const uniqueDims = Array.from(new Set(matches.map((row) => row.dims)));
+  // Several sizes fit the selection and nothing singles one out: show the
+  // catalogue's full size list rather than presenting the first as chosen.
+  if (uniqueDims.length > 1) return null;
   return uniqueDims[0] || null;
 };
 
@@ -506,6 +510,14 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
   const [editingGstRate, setEditingGstRate] = useState(false);
   const [payingStripe, setPayingStripe] = useState(false);
   const [freightRevision, setFreightRevision] = useState(0);
+  /** Admin's explicit choice to send while freight is unknown; the PDF then says so. */
+  const [freightDeferred, setFreightDeferred] = useState(false);
+  /** Quote drafted from a public request (Inquiries inbox). */
+  const [fromInquiry, setFromInquiry] = useState(false);
+  /** Set when the delivery country was read from the request, not an address. */
+  const [inferredCountrySource, setInferredCountrySource] = useState<string | null>(null);
+  const [sizeSaving, setSizeSaving] = useState<string | null>(null);
+  useEffect(() => { setFreightDeferred(false); }, [quoteId]);
   const [projectId, setProjectId] = useState<string | null>(null);
   const isQuoteAdmin = isAdmin || isSuperAdmin;
   const [previewTradeHeader, setPreviewTradeHeader] = useState(false);
@@ -760,7 +772,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           .select("*, trade_products(product_name, brand_name, trade_price_cents, rrp_price_cents, price_per_sqm_cents, price_unit, currency, image_url, dimensions, materials, lead_time, sku, origin, stock_status_override, lead_weeks_min_override, lead_weeks_max_override, source_pick_id, size_variants), fabric:fabrics!fabric_id(name, tier, price_per_lm_cents, currency, image_url), wood_fabric:fabrics!wood_fabric_id(name, image_url)")
           .eq("quote_id", quoteId)
           .order("created_at", { ascending: true }),
-        supabase.from("trade_quotes").select("felix_snapshot, currency, exchange_rate_at_creation, exchange_rate_base_currency, exchange_rate_locked_at, client_name, client_id, admin_notes, project_id, insurance_enabled, insurance_tier, insurance_rate_bps, insurance_notes, issue_date, submitted_at, responded_at, confirmed_at, landed_cost_cbm, landed_cost_kg, landed_cost_mode, ship_to_same_as_bill, incoterm, ship_to_name, ship_to_attention, ship_to_address1, ship_to_address2, ship_to_city, ship_to_state, ship_to_postal_code, ship_to_country, ship_to_phone, ship_to_email, ship_to_notes, ceiling_ledger_mode, target_ceiling_cents, client_markup_pct, ceiling_trade_discount_pct, ceiling_tier_label, pdf_locale, source_inquiry:inquiries!trade_quotes_source_inquiry_id_fkey(name, email, phone)").eq("id", quoteId).single(),
+        supabase.from("trade_quotes").select("felix_snapshot, currency, exchange_rate_at_creation, exchange_rate_base_currency, exchange_rate_locked_at, client_name, client_id, admin_notes, project_id, insurance_enabled, insurance_tier, insurance_rate_bps, insurance_notes, issue_date, submitted_at, responded_at, confirmed_at, landed_cost_cbm, landed_cost_kg, landed_cost_mode, ship_to_same_as_bill, incoterm, ship_to_name, ship_to_attention, ship_to_address1, ship_to_address2, ship_to_city, ship_to_state, ship_to_postal_code, ship_to_country, ship_to_phone, ship_to_email, ship_to_notes, ceiling_ledger_mode, target_ceiling_cents, client_markup_pct, ceiling_trade_discount_pct, ceiling_tier_label, pdf_locale, quote_kind, status, source_inquiry_id, source_inquiry:inquiries!trade_quotes_source_inquiry_id_fkey(name, email, phone, message)").eq("id", quoteId).single(),
         user ? supabase.from("profiles").select("company, first_name, last_name").eq("id", user.id).single() : null,
       ]);
       let loadedItems = (itemsRes.data as QuoteItemWithProduct[]) || [];
@@ -1037,7 +1049,25 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if ((quoteRes.data as any)?.admin_notes) setAdminNotes((quoteRes.data as any).admin_notes);
       if ((quoteRes.data as any)?.project_id !== undefined) setProjectId((quoteRes.data as any).project_id);
       const q = quoteRes.data as any;
-      if (q?.felix_snapshot) setTradeDiscount(false);
+      // Private-client (public) quotes open at full retail; the switch stays available.
+      if (q?.felix_snapshot || q?.quote_kind === "public") setTradeDiscount(false);
+      setFromInquiry(Boolean(q?.source_inquiry_id));
+      setInferredCountrySource(null);
+      // A request carries no address: read the delivery country from its
+      // project location or the phone's dialing code, once, while still a draft.
+      if (q && q.source_inquiry_id && q.status === "draft" && !q.ship_to_country && !q.client_id) {
+        const inquiry = Array.isArray(q.source_inquiry) ? q.source_inquiry[0] : q.source_inquiry;
+        const inferred = inferInquiryCountry({ message: inquiry?.message, phone: q.ship_to_phone || inquiry?.phone });
+        if (inferred) {
+          const { error: countryErr } = await supabase.from("trade_quotes")
+            .update({ ship_to_country: inferred.name, ship_to_same_as_bill: false } as any).eq("id", quoteId);
+          if (!countryErr) {
+            q.ship_to_country = inferred.name;
+            q.ship_to_same_as_bill = false;
+            setInferredCountrySource(inferred.source);
+          }
+        }
+      }
       setCeilingMode(q?.ceiling_ledger_mode === "itemized" || q?.ceiling_ledger_mode === "target_ceiling" ? q.ceiling_ledger_mode : "inherit");
       setQuoteCeilingCents(q?.target_ceiling_cents == null ? null : Number(q.target_ceiling_cents));
       setQuoteMarkupPct(q?.client_markup_pct == null ? null : Number(q.client_markup_pct));
@@ -2086,7 +2116,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       shippingShipmentCount: livePerLine.shipments.length,
       shippingModeLabel,
       shippingModeBreakdown,
-      freightAudit: buildQuoteFreightAudit(livePerLine, destIso, freightDestination.source, currency, fxQuoteEur, effectivePdfLocale),
+      // No estimate to explain when freight is deliberately left out.
+      ...(freightDeferred && !(shippingEstimateCents > 0) ? {} : { freightAudit: buildQuoteFreightAudit(livePerLine, destIso, freightDestination.source, currency, fxQuoteEur, effectivePdfLocale) }),
+      shippingQuotedSeparately: freightDeferred && !(shippingEstimateCents > 0),
       insuranceLabel: insuranceEnabled ? insLabel : null,
       insuranceRateBps: insuranceEnabled ? insuranceRateBps : 0,
       insuranceEnabled,
@@ -2479,6 +2511,48 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     ...extraCharges,
   ];
 
+  /** Sizes still to choose on lines where the request named a finish only. */
+  const sizeOptionsFor = (item: QuoteItemWithProduct): RequestedSizeOption[] => {
+    if (!fromInquiry || !isDraft) return [];
+    const variants = (item.trade_products as any)?.size_variants;
+    const options = requestedFinishSizeOptions(Array.isArray(variants) ? variants : [], item.variant_label);
+    return options.length > 1 ? options : [];
+  };
+  const unresolvedSizeLines = items
+    .filter((item) => sizeOptionsFor(item).length > 0)
+    .map((item) => item.trade_products?.product_name?.trim() || "A line");
+
+  /** Record the chosen size(s): label and that size's catalogue price for the requested finish. */
+  const applyRequestedSizes = async (item: QuoteItemWithProduct, chosen: RequestedSizeOption[]) => {
+    const [first, ...rest] = chosen;
+    if (isReadOnly || sizeSaving || !first) return;
+    setSizeSaving(item.id);
+    try {
+      const productCurrency = item.trade_products?.currency || null;
+      const patchFor = (option: RequestedSizeOption) => ({
+        variant_label: option.label,
+        ...(option.priceCents != null ? { unit_price_cents: option.priceCents, unit_price_currency: productCurrency } : {}),
+      });
+      const { error } = await supabase.from("trade_quote_items").update(patchFor(first) as any).eq("id", item.id);
+      if (error) throw error;
+      if (rest.length > 0) {
+        const { error: insertErr } = await supabase.from("trade_quote_items").insert(rest.map((option) => ({
+          quote_id: quoteId,
+          product_id: (item as any).product_id,
+          quantity: item.quantity,
+          notes: item.notes,
+          ...patchFor(option),
+        })) as any);
+        if (insertErr) throw insertErr;
+      }
+      setReloadKey((k) => k + 1);
+    } catch (err: any) {
+      toast({ title: frenchCopy("Save failed"), description: err?.message || "Could not save the size.", variant: "destructive" });
+    } finally {
+      setSizeSaving(null);
+    }
+  };
+
   /**
    * Pre-send guard: recompute the PDF totals from the very arguments about to
    * be printed and compare them with the editor's numbers, plus tier ladder,
@@ -2491,14 +2565,22 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         .from("trade_quote_extras" as any)
         .select("label, amount_cents, currency, quantity")
         .eq("quote_id", quoteId);
-      if (freightMissing) {
+      if (unresolvedSizeLines.length > 0) {
+        toast({
+          title: frenchCopy("Size not selected — nothing sent"),
+          description: `${unresolvedSizeLines.join(", ")}: the client named a finish but no size. Choose a size on the line, or quote every size.`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      if (freightMissing && !freightDeferred) {
         const manualFreight = ((extraRowsRaw as any[]) || []).some(
           (r) => /freight|shipping|transport|delivery/i.test(String(r.label || "")) && Number(r.amount_cents) > 0,
         );
         if (!manualFreight) {
           toast({
             title: frenchCopy("Freight missing — nothing sent"),
-            description: `${freightRouteLabel}. Add the forwarder's freight amount under Additional charges (label it "Freight") before sending.`,
+            description: `${freightRouteLabel}. Add the forwarder's freight amount under Additional charges (label it "Freight"), or tick "Send without freight" to state that shipping is quoted separately.`,
             variant: "destructive",
           });
           return false;
@@ -3193,6 +3275,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                       {shipTo.address2 && <><br />{shipTo.address2}</>}
                       {(shipTo.city || shipTo.postal_code) && <><br />{[shipTo.postal_code, shipTo.city].filter(Boolean).join(" ")}{shipTo.state ? `, ${shipTo.state}` : ""}</>}
                       {shipTo.country && <><br />{shipTo.country}</>}
+                      {shipTo.country && inferredCountrySource && !shipTo.address1 && (
+                        <span className="text-muted-foreground"> — <FrenchText text={`from the ${inferredCountrySource}; confirm with the client`} /></span>
+                      )}
                       {shipTo.phone && <><br /><FrenchText text={"Tel: "} />{shipTo.phone}</>}
                       {shipTo.email && <><br />{shipTo.email}</>}
                     </p>
@@ -3792,6 +3877,39 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                                     <span className="text-muted-foreground"><FrenchText text={"Finish:"} /></span> {finishOnly}
                                   </p>
                                 )}
+                                {(() => {
+                                  const sizeOptions = sizeOptionsFor(item);
+                                  if (sizeOptions.length === 0) return null;
+                                  const busy = sizeSaving === item.id;
+                                  const optionCcy = product?.currency || currency;
+                                  return (
+                                    <div role="alert" className="mt-2 rounded-md border border-destructive/40 bg-destructive/5 p-2 font-body text-[10px] md:text-[11px] text-foreground">
+                                      <p className="font-medium"><FrenchText text={"Size not selected by the client"} /></p>
+                                      <p className="text-muted-foreground"><FrenchText text={"The price shown is the piece's starting price, not this finish. Choose a size, or quote every size."} /></p>
+                                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                        {sizeOptions.map((option) => (
+                                          <button
+                                            key={option.label}
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => applyRequestedSizes(item, [option])}
+                                            className="rounded-md border border-border bg-background px-2 py-1 text-left hover:border-foreground disabled:opacity-50"
+                                          >
+                                            {option.size}{option.priceCents != null ? ` · ${formatPriceRaw(option.priceCents, optionCcy)} ${optionCcy}` : ""}
+                                          </button>
+                                        ))}
+                                        <button
+                                          type="button"
+                                          disabled={busy}
+                                          onClick={() => applyRequestedSizes(item, sizeOptions)}
+                                          className="rounded-md border border-foreground bg-foreground px-2 py-1 text-background disabled:opacity-50"
+                                        >
+                                          <FrenchText text={`Quote all ${sizeOptions.length} sizes`} />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                                 {dimsMetric && (
                                   <p className="font-body text-[10px] md:text-[11px] text-muted-foreground mt-1 break-words">
                                     <span className="text-muted-foreground"><FrenchText text={"Dimensions:"} /></span>{" "}
@@ -4549,7 +4667,18 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                   <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
                   <div className="font-body text-xs text-foreground">
                     <p className="font-medium">{freightRouteLabel}</p>
-                    <p className="text-muted-foreground"><FrenchText text={"Shipping is not included in this total. Request a freight quote and add the amount below as a \"Freight\" charge — sending is blocked until then."} /></p>
+                    <p className="text-muted-foreground"><FrenchText text={"Shipping is not included in this total. Add the forwarder's amount below as a \"Freight\" charge, or send without it."} /></p>
+                    {!isReadOnly && (
+                      <label className="mt-2 flex items-start gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={freightDeferred}
+                          onChange={(e) => setFreightDeferred(e.target.checked)}
+                        />
+                        <span><FrenchText text={"Send without freight — the PDF states that shipping is quoted separately and not included in the total."} /></span>
+                      </label>
+                    )}
                   </div>
                 </div>
               )}
@@ -4799,7 +4928,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                         <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
                           <FrenchText text={"Delivery country"} /></label>
                         <select
-                          value={(shipTo.country || "").toUpperCase()}
+                          value={toIsoCountry(shipTo.country || "", "")}
                           onChange={async (e) => {
                             const iso = e.target.value;
                             setShipTo((s) => ({ ...s, country: iso }));
@@ -4833,6 +4962,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                           <option value="SG"><FrenchText text={"Singapore"} /></option>
                           <option value="AU"><FrenchText text={"Australia"} /></option>
                           <option value="JP"><FrenchText text={"Japan"} /></option>
+                          {INQUIRY_COUNTRIES
+                            .filter((c) => !["GB", "HK", "FR", "DE", "IT", "ES", "BE", "NL", "CH", "US", "CA", "AE", "SG", "AU", "JP"].includes(c.iso))
+                            .sort((a, b) => a.name.localeCompare(b.name))
+                            .map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}
                         </select>
                         <span className="text-[11px] text-muted-foreground">
                           <FrenchText text={"Or open the Ship-to panel above for a full address."} /></span>

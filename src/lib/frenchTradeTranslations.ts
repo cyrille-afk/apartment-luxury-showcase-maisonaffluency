@@ -4280,6 +4280,8 @@ export const FRENCH_TRADE_TEXT: Record<string, string> = {
   "No saved room views. Save a Project Snapshot to include a room.": "Aucune vue de pièce enregistrée. Enregistrez un instantané du projet pour inclure une pièce.",
   "Create read-only link": "Créer un lien en lecture seule",
   "Shipping estimate": "Estimation des frais d’expédition",
+  "Shipping & delivery": "Expédition et livraison",
+  "Quoted separately — not included": "Devis séparé — non inclus",
   "Origin country": "Pays d’origine",
   "Destination country": "Pays de destination",
   "Category (for duty)": "Catégorie (pour les droits de douane)",

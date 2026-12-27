@@ -121,6 +121,8 @@ export interface QuotePdfArgs {
   /** Freight estimate in quote currency; included in Order total and 60/40 split. */
   shippingEstimateCents?: number;
   shippingShipmentCount?: number;
+  /** Freight unknown and deliberately left out: the totals say so instead of staying silent. */
+  shippingQuotedSeparately?: boolean;
   freightAudit?: QuoteFreightAudit;
   /** When all shipments share a single mode, the totals row reflects it
    *  (e.g. "Air freight estimate", "Sea LCL estimate"). Falls back to
@@ -1364,6 +1366,13 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
     });
   }
   const shippingEstimateCents = totals.shippingEstimateCents;
+  if (shippingEstimateCents <= 0 && args.shippingQuotedSeparately) {
+    rows.push({
+      label: pdfCopy(doc, "Shipping & delivery"),
+      value: pdfCopy(doc, "Quoted separately — not included"),
+      muted: true,
+    });
+  }
   if (shippingEstimateCents > 0) {
     const baseLabel = args.shippingModeLabel
       ? pdfTemplate(doc, "__MA_VALUE_0__ estimate", [args.shippingModeLabel])

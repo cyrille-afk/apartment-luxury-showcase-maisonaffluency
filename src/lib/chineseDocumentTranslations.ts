@@ -110,6 +110,8 @@ export const CHINESE_DOCUMENT_TEXT: Record<string, string> = {
   "Shipping and FX are estimates at quote date and are locked in if the deposit is received within 7 days of issue. Otherwise, around 2 weeks before the end of the lead time, Maison Affluency re-quotes freight at live carrier rates and FX, then emails the balance invoice unless the admin overrides the schedule.": "运费和汇率均为报价当日的估算值；如在报价单出具后 7 天内收到订金，则予以锁定。否则，Maison Affluency 将在交货周期结束前约 2 周，根据承运商实时费率和汇率重新核算运费，然后通过电子邮件发送尾款发票，除非管理员另行调整该时间安排。",
   "Shipping and FX shown are estimates at quote date and are locked in if payment is received within 7 days of issue. After that, freight is re-quoted at live carrier rates and FX before dispatch, and any variance is settled via a separate adjustment invoice.": "所示运费及汇率为报价当日的估算值，如在报价出具后7天内收到付款，则予以锁定。此后，将在发货前按承运商实时报价及当时汇率重新核算运费，任何差额均通过单独的调整发票结算。",
   "Shipping estimate": "预估运费",
+  "Shipping & delivery": "运输与交付",
+  "Quoted separately — not included": "另行报价 — 未包含在内",
   "Shipping to GB": "运送至GB",
   "Shipping to HK": "运送至HK",
   "Shipping: __MA_VALUE_0__ · __MA_VALUE_1____MA_VALUE_2____MA_VALUE_3__": "运费: __MA_VALUE_0__ · __MA_VALUE_1____MA_VALUE_2____MA_VALUE_3__",
