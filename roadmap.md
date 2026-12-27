@@ -1,5 +1,10 @@
 # Roadmap
 
+## WhatsApp quote-request city
+- [x] Submit a replacement quote-request template with Project City; retain the approved five-field template during review.
+- [x] Verify submitted-city parsing and five/six-field mapping (13 regressions), clean build/review, sender boot and deployed HTTP 200.
+- [ ] Meta approval is pending; the deployed sender switches automatically after approval. Recipient delivery awaits a future real quote request; the existing request is not resent.
+
 ## Weekly landing-page breakdown
 - [x] Add per-designer/product weekly arrivals, onward application-page visits and received submissions, preserving unconfirmed qualification and unknown data.
 - [x] Verify 38 published landing-page rows across two Singapore weeks, 16 grouping/attribution tests and the signed-in desktop/mobile report; build checks pass and independent review is clean.

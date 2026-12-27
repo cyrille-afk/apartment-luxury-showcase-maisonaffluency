@@ -10,6 +10,7 @@ import {
 } from "../_shared/twilioWhatsAppSender.ts";
 import { googleAccessInquiryAlert, GOOGLE_ACCESS_TEMPLATE_SID } from "../_shared/googleAccessInquiryAlert.ts";
 import { resolveViewingRoomAdvisor } from "../_shared/viewingRoomAdvisor.ts";
+import { submittedProjectCity, quoteTemplateVariables } from "../_shared/quoteRequestCity.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -77,21 +78,24 @@ const TWILIO_GATEWAY_URL = "https://connector-gateway.lovable.dev/twilio";
 // inbound reply (Twilio error 63016) — a template is the only reliable path.
 const QUOTE_TEMPLATE_SID = Deno.env.get("TWILIO_WHATSAPP_QUOTE_TEMPLATE_SID")
   ?? "HXd883a51839c6572cbe49532461adc4d5";
+// Keep the legacy approved template available until Meta approves the city version.
+const QUOTE_CITY_TEMPLATE_SID = "HX1f4a6c5270f7f170a9915a3ffb160076";
 
 // Cached template approval state. WhatsApp only accepts a template send once
 // Meta has approved it, so we ask Twilio for the live approval status and only
 // switch away from freeform when it reports "approved".
-let templateApproval: { approved: boolean; status: string; checkedAt: number } | null = null;
+const templateApprovals = new Map<string, { approved: boolean; status: string; checkedAt: number }>();
 const APPROVAL_TTL_MS = 10 * 60 * 1000;
 
-async function isTemplateApproved(lovableKey: string, twilioKey: string) {
-  if (!QUOTE_TEMPLATE_SID) return { approved: false, status: "no_template_sid" };
+async function isTemplateApproved(lovableKey: string, twilioKey: string, contentSid: string) {
+  if (!contentSid) return { approved: false, status: "no_template_sid" };
+  const templateApproval = templateApprovals.get(contentSid);
   if (templateApproval && Date.now() - templateApproval.checkedAt < APPROVAL_TTL_MS) {
     return { approved: templateApproval.approved, status: templateApproval.status };
   }
   try {
     const res = await fetch(
-      `${TWILIO_GATEWAY_URL}/content/v1/Content/${QUOTE_TEMPLATE_SID}/ApprovalRequests`,
+      `${TWILIO_GATEWAY_URL}/content/v1/Content/${contentSid}/ApprovalRequests`,
       {
         headers: {
           "Authorization": `Bearer ${lovableKey}`,
@@ -107,7 +111,7 @@ async function isTemplateApproved(lovableKey: string, twilioKey: string) {
     const json = await res.json();
     const status = String(json?.whatsapp?.status ?? "unknown").toLowerCase();
     const approved = status === "approved";
-    templateApproval = { approved, status, checkedAt: Date.now() };
+    templateApprovals.set(contentSid, { approved, status, checkedAt: Date.now() });
     return { approved, status };
   } catch (err) {
     console.error("Template approval lookup error:", err);
@@ -130,6 +134,7 @@ async function sendQuoteWhatsAppAlert(
     company?: string;
     productName?: string;
     selectedFinish?: string;
+    projectCity?: string;
     kind?: "quote" | "trade_application";
     subject?: string;
   },
@@ -150,6 +155,7 @@ async function sendQuoteWhatsAppAlert(
     "3": clean(inquiry.selectedFinish) || "As presented",
     "4": clean(inquiry.email),
     "5": clean(inquiry.phone) || "—",
+    "6": clean(inquiry.projectCity) || "Not provided",
   };
 
   const body = kind === "trade_application"
@@ -171,6 +177,7 @@ async function sendQuoteWhatsAppAlert(
       `• *Finish:* ${vars["3"]}`,
       `• *Client Email:* ${vars["4"]}`,
       `• *Client Phone:* ${vars["5"]}`,
+      `• *Project City:* ${vars["6"]}`,
       "",
       "Open the internal Admin Dashboard panel at /trade/admin/trade-review to review and reply.",
     ].join("\n");
@@ -198,11 +205,13 @@ async function sendQuoteWhatsAppAlert(
       usedTemplate = r.usedTemplate;
       result = r;
     } else {
-      approval = await isTemplateApproved(lovableKey, twilioKey);
+      const cityApproval = await isTemplateApproved(lovableKey, twilioKey, QUOTE_CITY_TEMPLATE_SID);
+      const contentSid = cityApproval.approved ? QUOTE_CITY_TEMPLATE_SID : QUOTE_TEMPLATE_SID;
+      approval = cityApproval.approved ? cityApproval : await isTemplateApproved(lovableKey, twilioKey, contentSid);
       usedTemplate = approval.approved;
       firstError = approval.approved ? null : `template not used (status: ${approval.status})`;
       result = usedTemplate
-        ? await sendAdminWhatsApp({ body, contentSid: QUOTE_TEMPLATE_SID, contentVariables: vars, statusCallback })
+        ? await sendAdminWhatsApp({ body, contentSid, contentVariables: quoteTemplateVariables(vars, contentSid === QUOTE_CITY_TEMPLATE_SID), statusCallback })
         : await sendAdminWhatsApp({ body, statusCallback });
       if (!result.ok && usedTemplate) {
         firstError = result.error ?? "template send failed";
@@ -508,6 +517,7 @@ const handler = async (req: Request): Promise<Response> => {
         company: companyName,
         productName,
         selectedFinish: resolvedFinish,
+        projectCity: submittedProjectCity(message),
         subject,
         kind: isTradeApplication ? "trade_application" : "quote",
       }).catch((err) => console.error("Inquiry WhatsApp alert unhandled:", err));
