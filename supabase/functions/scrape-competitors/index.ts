@@ -1,3 +1,4 @@
+import { isSchedulerCall } from "../_shared/auth.ts";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { usageTrackedFetch } from "../_shared/usageTracking.ts";
 const aiFetch = usageTrackedFetch("scrape-competitors", logAiUsage);
@@ -99,7 +100,7 @@ Deno.serve(async (req) => {
   // ---- Auth: cron secret or admin JWT ----
   const cronSecret = Deno.env.get("CRON_SECRET");
   const provided = req.headers.get("x-cron-secret");
-  const isCron = !!(cronSecret && provided && provided === cronSecret);
+  const isCron = !!(cronSecret && provided && provided === cronSecret) || await isSchedulerCall(req);
   const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   if (!isCron) {

@@ -1,3 +1,4 @@
+import { isSchedulerCall } from '../_shared/auth.ts'
 // Daily sweep of the sales funnel: chases shoppers and clients who stalled, and
 // alerts the trade desk about internal items that have not progressed.
 // Invoked by pg_cron with the shared CRON_SECRET header.
@@ -24,7 +25,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
   const secret = req.headers.get('x-cron-secret')
-  if (!secret || secret !== Deno.env.get('CRON_SECRET')) {
+  if (!(await isSchedulerCall(req)) && (!secret || secret !== Deno.env.get('CRON_SECRET'))) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

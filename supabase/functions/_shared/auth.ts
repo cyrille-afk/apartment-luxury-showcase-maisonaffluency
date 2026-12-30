@@ -222,3 +222,18 @@ export function isServiceCall(req: Request): boolean {
   const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   return !!k && req.headers.get("Authorization") === `Bearer ${k}`;
 }
+
+/**
+ * True when the request carries the database scheduler's own token
+ * (`x-internal-token`, held in internal_job_tokens — never in project files).
+ */
+export async function isSchedulerCall(req: Request): Promise<boolean> {
+  const internal = req.headers.get("x-internal-token");
+  if (!internal || internal.length < 32) return false;
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return false;
+  const svc = createClient(url, key);
+  const { data } = await svc.from("internal_job_tokens").select("token").eq("name", "scheduler").maybeSingle();
+  return !!data?.token && data.token === internal;
+}

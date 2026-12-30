@@ -1,3 +1,4 @@
+import { isSchedulerCall } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -15,7 +16,7 @@ Deno.serve(async (req) => {
     // Cron bypass: scheduled invocations authenticate via X-Cron-Secret header.
     const cronSecret = Deno.env.get("CRON_SECRET");
     const providedCronSecret = req.headers.get("x-cron-secret");
-    const isCronCall = !!(cronSecret && providedCronSecret && providedCronSecret === cronSecret);
+    const isCronCall = !!(cronSecret && providedCronSecret && providedCronSecret === cronSecret) || await isSchedulerCall(req);
 
     if (!isCronCall) {
       const authHeader = req.headers.get("Authorization");

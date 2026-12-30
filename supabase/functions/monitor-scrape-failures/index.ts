@@ -1,3 +1,4 @@
+import { isSchedulerCall } from '../_shared/auth.ts'
 // Polls recent net._http_response rows for scrape-products non-2xx responses
 // and triggers an email alert via send-transactional-email.
 // Invoked by pg_cron shortly after the daily scrape.
@@ -16,7 +17,7 @@ Deno.serve(async (req) => {
 
   // Cron-only: require shared secret
   const cronSecret = req.headers.get('x-cron-secret')
-  if (!cronSecret || cronSecret !== Deno.env.get('CRON_SECRET')) {
+  if (!(await isSchedulerCall(req)) && (!cronSecret || cronSecret !== Deno.env.get('CRON_SECRET'))) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
