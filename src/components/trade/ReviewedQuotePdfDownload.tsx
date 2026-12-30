@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { quotePdfDownloadArgs } from "@/lib/quotePdfDownload";
 import type { QuotePdfArgs } from "@/lib/quotePdf";
 
-export default function ReviewedQuotePdfDownload({ args, validate }: {
+export default function ReviewedQuotePdfDownload({ args, validate, freightMissing = false }: {
   args: QuotePdfArgs;
+  freightMissing?: boolean;
   validate: (args: QuotePdfArgs) => Promise<boolean>;
 }) {
+  const downloadArgs = useMemo(() => quotePdfDownloadArgs(args, freightMissing), [args, freightMissing]);
   const validator = useRef(validate);
   const [retry, setRetry] = useState(0);
   const [prepared, setPrepared] = useState<{ args: QuotePdfArgs; blob: Blob } | null>(null);
@@ -17,15 +20,15 @@ export default function ReviewedQuotePdfDownload({ args, validate }: {
     setError(null);
     setPrepared(null);
     (async () => {
-      if (!(await validator.current(args))) throw new Error("Resolve the quote checks in the editor, then review again.");
+      if (!(await validator.current(downloadArgs))) throw new Error("Resolve the quote checks in the editor, then review again.");
       const { buildQuotePdf } = await import("@/lib/quotePdf");
-      const doc = await buildQuotePdf(args);
+      const doc = await buildQuotePdf(downloadArgs);
       if (!cancelled) setPrepared({ args, blob: doc.output("blob") });
     })().catch((err: unknown) => {
       if (!cancelled) setError(err instanceof Error ? err.message : "Could not prepare the quote PDF.");
     });
     return () => { cancelled = true; };
-  }, [args, retry]);
+  }, [args, downloadArgs, retry]);
   const ready = prepared?.args === args ? prepared.blob : null;
   const download = async () => {
     if (!ready) return;
@@ -46,6 +49,7 @@ export default function ReviewedQuotePdfDownload({ args, validate }: {
       {error ? <RefreshCw className="h-3.5 w-3.5" /> : ready ? <Download className="h-3.5 w-3.5" /> : <Loader2 className="h-3.5 w-3.5 animate-spin" />}
       {error ? "Retry client PDF" : ready ? "Download client PDF" : "Preparing client PDF…"}
     </Button>
+    {downloadArgs.shippingQuotedSeparately && <p className="font-body text-xs text-muted-foreground">Shipping quoted separately — not included in the total.</p>}
     {error && <p role="alert" className="font-body text-xs text-destructive">{error}</p>}
   </div>;
 }

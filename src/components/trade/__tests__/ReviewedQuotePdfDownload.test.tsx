@@ -41,3 +41,11 @@ describe("Reviewed quote PDF export", () => {
     expect(screen.getByRole("button", { name: "Preparing client PDF…" })).toBeDisabled();
   });
 });
+it("prepares a freight-excluded client PDF without requiring a send-without-freight choice", async () => {
+  build.mockResolvedValue({ output: () => new Blob(["%PDF-reviewed"]) });
+  const validate = vi.fn().mockResolvedValue(true);
+  render(<ReviewedQuotePdfDownload args={args} freightMissing validate={validate} />);
+  await waitFor(() => expect(screen.getByRole("button", { name: "Download client PDF" })).toBeEnabled());
+  expect(build).toHaveBeenCalledWith(expect.objectContaining({ shippingQuotedSeparately: true }));
+  expect(screen.getByText("Shipping quoted separately — not included in the total.")).toBeInTheDocument();
+});

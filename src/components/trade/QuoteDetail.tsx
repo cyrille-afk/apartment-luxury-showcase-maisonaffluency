@@ -49,6 +49,7 @@ import AlphabetProductPicker, { type PickerItem } from "@/components/trade/Alpha
 import { QuoteBrandingControl, QuoteBrandingHeader, useQuoteBranding } from "./QuoteBranding";
 import { downloadProcurementWorkbook, autoPoNumber, type ProcurementLine } from "@/lib/procurementExcel";
 import { downloadQuotePdf, previewQuotePdfUrl, type QuotePdfLine, type QuotePdfArgs } from "@/lib/quotePdf";
+import { quotePdfDownloadArgs } from "@/lib/quotePdfDownload";
 import { publishQuotePdf } from "@/lib/publishQuotePdf";
 import { checkQuoteConsistency, summariseIssues } from "@/lib/quoteConsistency";
 import { computePdfTotals } from "@/lib/quoteConsistency";
@@ -2363,9 +2364,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
   const handleDownloadPdf = async () => {
     try {
-      const args = await buildPdfArgs();
-      if (!(await runPreSendChecks(args))) return;
+      const args = quotePdfDownloadArgs(await buildPdfArgs(), freightMissing);
+      if (!(await runPreSendChecks(args, true))) return;
       await downloadQuotePdf(args);
+      if (freightMissing && !freightDeferred && args.shippingQuotedSeparately) {
+        toast({ title: frenchCopy("PDF downloaded"), description: "Shipping is quoted separately and not included. Nothing was sent to the client." });
+        return;
+      }
       try {
         await publishQuotePdf(quoteId, args);
       } catch (pubErr) {
@@ -2392,9 +2397,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     setPreviewOpen(true);
     setPreviewLoading(true);
     try {
-      const args = await buildPdfArgs();
+      const args = quotePdfDownloadArgs(await buildPdfArgs(), freightMissing);
       // Preview is read-only: report problems but never block the preview.
-      void runPreSendChecks(args);
+      void runPreSendChecks(args, true);
       const url = await previewQuotePdfUrl(args);
       setPreviewUrl(url);
     } catch (err: any) {
@@ -2580,7 +2585,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
    * currency conversion and deposit integrity. Returns false when a blocking
    * problem was found (the caller aborts the download/publish/email).
    */
-  const runPreSendChecks = async (args: QuotePdfArgs): Promise<boolean> => {
+  const runPreSendChecks = async (args: QuotePdfArgs, forDownload = false): Promise<boolean> => {
     try {
       const { data: extraRowsRaw } = await supabase
         .from("trade_quote_extras" as any)
@@ -2594,7 +2599,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         });
         return false;
       }
-      if (freightMissing && !freightDeferred) {
+      if (freightMissing && !freightDeferred && !forDownload) {
         const manualFreight = ((extraRowsRaw as any[]) || []).some(
           (r) => /freight|shipping|transport|delivery/i.test(String(r.label || "")) && Number(r.amount_cents) > 0,
         );
@@ -5546,7 +5551,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             )}
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setQuoteReviewOpen(false)}><Edit3 className="h-3.5 w-3.5" /><FrenchText text={"Back to editing"} /></Button>
-              {quoteReviewArgs && <ReviewedQuotePdfDownload args={quoteReviewArgs} validate={runPreSendChecks} />}
+              {quoteReviewArgs && <ReviewedQuotePdfDownload args={quoteReviewArgs} freightMissing={freightMissing} validate={(args) => runPreSendChecks(args, true)} />}
               <Button size="sm" disabled={!quoteReviewArgs || !clientId || !clientApproval.email || !clientApproval.approved || emailPreviewLoading} onClick={async () => {
                 if (!quoteReviewArgs || emailPreviewLoading) return;
                 setEmailPreviewLoading(true);
