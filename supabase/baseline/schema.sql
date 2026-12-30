@@ -2249,7 +2249,7 @@ DECLARE
   v_url text := 'https://dcrauiygaezoduwdjmsm.supabase.co/functions/v1/scrape-products';
   v_headers jsonb := jsonb_build_object(
     'Content-Type', 'application/json',
-    'X-Cron-Secret', '8088bc97578c85e956cd0bab1f1912ba2459519cb7a3d9d0c640c8570c83f334'
+    'x-internal-token', public._internal_job_token()
   );
   v_body jsonb := '{"scheduled": true}'::jsonb;
   v_max_attempts int := 3;

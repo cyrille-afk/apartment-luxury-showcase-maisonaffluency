@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
 
     const { data: lead, error: leadErr } = await supabase
       .from("acquisition_leads")
-      .select("id, studio_name, founder_name, business_email, country, activation_token_expires_at, activation_token_used_at, campaign_status")
+      .select("id, studio_name, founder_name, business_email, country, activation_token_email, activation_token_expires_at, activation_token_used_at, campaign_status")
       .eq("activation_token_hash", await sha256Hex(token))
       .maybeSingle();
 
@@ -62,7 +62,11 @@ Deno.serve(async (req) => {
       console.error("lead lookup failed:", leadErr.message);
       return json({ error: "lookup_failed" }, 500);
     }
-    if (!lead || !lead.business_email) {
+    // The link proves control of the mailbox it was emailed to and of nothing
+    // else, so that mailbox is the only account this token may set up. Links
+    // issued without a recorded mailbox are refused; a fresh one can be requested.
+    const linkEmail = String(lead?.activation_token_email ?? "").trim().toLowerCase();
+    if (!lead || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(linkEmail)) {
       return json({ error: "invalid_token" }, 404);
     }
     // Privileged-issuance check: token must be unexpired, unused, and the lead
@@ -78,13 +82,13 @@ Deno.serve(async (req) => {
     // Burn the token before provisioning (single use, race-safe).
     const { data: burned } = await supabase
       .from("acquisition_leads")
-      .update({ activation_token_used_at: new Date().toISOString(), activation_token_hash: null })
+      .update({ activation_token_used_at: new Date().toISOString(), activation_token_hash: null, activation_token_email: null })
       .eq("id", lead.id)
       .is("activation_token_used_at", null)
       .select("id");
     if (!burned?.length) return json({ error: "invalid_token" }, 404);
 
-    const email = String(lead.business_email).trim().toLowerCase();
+    const email = linkEmail;
     const { first, last } = splitName(lead.founder_name);
 
     // Provision (or reuse) the auth account.

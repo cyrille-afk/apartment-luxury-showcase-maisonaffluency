@@ -8,6 +8,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { sendLovableEmail } from "../_shared/lovableEmail.ts";
+import { syncCronSecret } from "../_shared/cronSecretSync.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -155,6 +156,8 @@ async function runChecks(supabase: ReturnType<typeof createClient>): Promise<Vio
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Scheduler-only maintenance; see _shared/cronSecretSync.ts.
+  if (new URL(req.url).searchParams.get("action") === "sync-cron-secret") return syncCronSecret(req);
 
   const cronSecret = req.headers.get("x-cron-secret");
   const auth = req.headers.get("authorization") ?? "";

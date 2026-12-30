@@ -219,6 +219,7 @@ export type Database = {
       }
       acquisition_leads: {
         Row: {
+          activation_token_email: string | null
           activation_token_expires_at: string | null
           activation_token_hash: string | null
           activation_token_used_at: string | null
@@ -258,6 +259,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activation_token_email?: string | null
           activation_token_expires_at?: string | null
           activation_token_hash?: string | null
           activation_token_used_at?: string | null
@@ -296,6 +298,7 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          activation_token_email?: string | null
           activation_token_expires_at?: string | null
           activation_token_hash?: string | null
           activation_token_used_at?: string | null
@@ -16500,6 +16503,10 @@ export type Database = {
       }
       guest_inquiry_is_serious: {
         Args: { _guest_key: string }
+        Returns: boolean
+      }
+      has_published_provenance: {
+        Args: { _designer_id: string; _piece_title: string }
         Returns: boolean
       }
       has_role: {

@@ -15,8 +15,10 @@ interface GatedContentProps {
 
 /**
  * Reveals its children only for verified trade professionals or approved
- * private collectors. For everyone else, renders a blurred preview of the
- * children with an unlock CTA on top.
+ * private collectors. For everyone else the children are never rendered: a
+ * neutral blurred placeholder sits behind the unlock CTA, so restricted
+ * content does not reach the page. The data itself is protected by the
+ * database rules; this only decides what to draw.
  *
  * Access request routes:
  *   - Trade professionals → /trade-program
@@ -31,9 +33,18 @@ export const GatedContent = ({
 }: GatedContentProps) => {
   const { verified, loading } = useVerifiedAccess();
 
+  const placeholder = (
+    <div className="space-y-3 rounded-lg border border-border p-4">
+      <div className="h-3 w-1/3 rounded bg-muted" />
+      <div className="h-3 w-2/3 rounded bg-muted" />
+      <div className="h-16 rounded bg-muted" />
+      <div className="h-3 w-1/2 rounded bg-muted" />
+    </div>
+  );
+
   if (loading) {
-    // Render a neutral placeholder to avoid layout shift while resolving.
-    return <div className={cn("opacity-60", className)} aria-busy>{children}</div>;
+    // Neutral placeholder while access resolves; restricted content waits.
+    return <div className={cn("opacity-60", className)} aria-busy>{placeholder}</div>;
   }
   if (verified) return <>{children}</>;
 
@@ -43,7 +54,7 @@ export const GatedContent = ({
         aria-hidden
         className="pointer-events-none select-none blur-md scale-[1.02] opacity-70"
       >
-        {children}
+        {placeholder}
       </div>
       <div
         className={cn(

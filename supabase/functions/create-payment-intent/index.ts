@@ -8,7 +8,8 @@ import { canReusePaymentIntent } from "../_shared/paymentIntentReuse.ts";
 import { resolveTaxTreatment, normaliseBuyerTaxId } from "../_shared/taxRules.ts";
 import { applyIossEnv } from "../_shared/iossConfig.ts";
 import { verifyVatNumber } from "../_shared/vatValidation.ts";
-import { getShippingZone, getRatePerCbm, MIN_SHIPMENT_CBM, applyFreightCap } from "../_shared/shippingZones.ts";
+import { applyFreightCap } from "../_shared/shippingZones.ts";
+import { catalogueFreightFloor } from "../_shared/checkoutFreightFloor.ts";
 import { convertCents } from "../_shared/fxConvert.ts";
 
 const corsHeaders = {
@@ -181,24 +182,60 @@ serve(async (req) => {
         ? Math.round(rawEstimatedFreight)
         : 0;
     if (estimatedFreightCents > 5_000_000) return json({ error: "Shipping amount out of range." }, 400);
-    // Never trust the buyer's estimate downwards: the smallest freight the
-    // engine can produce for this destination is one minimum shipment at the
-    // zone rate (capped at 15% of goods). Anything meaningfully below that
-    // floor was tampered with or is stale, so the checkout must refresh.
+    // The delivery estimate arrives with the request, so it is checked against
+    // the figure the server derives itself: the catalogue records of the
+    // verified pieces priced at the destination zone rate (capped at 15% of
+    // goods). Anything meaningfully below it was altered or is stale.
     if (!shippingConfirmed) {
-      const zone = getShippingZone(shippingCountry);
-      if (zone) {
-        const zoneFloor = Math.round(getRatePerCbm(zone) * MIN_SHIPMENT_CBM * 100);
-        const inOrderCcy = zone.currency.toUpperCase() === currency.toUpperCase()
-          ? zoneFloor
-          : await convertCents(zoneFloor, zone.currency, currency).catch(() => 0);
+      const pickIds: string[] = rawItems
+        .map((raw: any) => String(raw?.pickId ?? ""))
+        .filter((id: string) => /^[0-9a-zA-Z_-]{1,64}$/.test(id));
+      const { data: freightProducts, error: freightError } = pickIds.length
+        ? await supabaseAdmin
+            .from("trade_products")
+            .select("id, source_pick_id, product_name, category, subcategory")
+            .or(pickIds.map((id) => `source_pick_id.eq.${id},id.eq.${id}`).join(","))
+        : { data: [], error: null };
+      const isUuid = (v: unknown): v is string =>
+        typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+      const sourceIds = Array.from(new Set([
+        ...(freightProducts ?? []).map((p: any) => p.source_pick_id),
+        ...pickIds,
+      ].filter(isUuid)));
+      const { data: freightPicks, error: pickError } = sourceIds.length
+        ? await supabaseAdmin
+            .from("designer_curator_picks")
+            .select("id, title, category, subcategory")
+            .in("id", sourceIds)
+        : { data: [], error: null };
+      if (freightError || pickError) {
+        console.error("[create-payment-intent] freight lookup failed", freightError?.code ?? pickError?.code);
+        return json({ error: "Unable to verify delivery right now. Please try again." }, 500);
+      }
+      const pickById = new Map<string, any>((freightPicks ?? []).map((p: any) => [p.id, p]));
+      const floor = catalogueFreightFloor(
+        shippingCountry,
+        rawItems.map((raw: any, idx: number) => {
+          const id = String(raw?.pickId ?? "");
+          const product = (freightProducts ?? []).find((p: any) => p.source_pick_id === id || p.id === id);
+          const pick = pickById.get(product?.source_pick_id ?? id);
+          return {
+            quantity: items[idx].quantity,
+            texts: [product?.product_name, product?.category, product?.subcategory, pick?.title, pick?.category, pick?.subcategory],
+          };
+        }),
+      );
+      if (floor) {
+        const inOrderCcy = floor.currency.toUpperCase() === currency.toUpperCase()
+          ? floor.cents
+          : await convertCents(floor.cents, floor.currency, currency).catch(() => 0);
         const floorCents = applyFreightCap(inOrderCcy, goodsAmount).cents;
         // 10% tolerance absorbs FX drift between the buyer's view and ours.
         if (floorCents > 0 && estimatedFreightCents < Math.floor(floorCents * 0.9)) {
           return json({ error: "Your delivery estimate is out of date. Please refresh checkout and try again." }, 409);
         }
       } else if (estimatedFreightCents > 0) {
-        // No recognized zone → no server-side floor exists, so a
+        // No recognized zone → no server-side figure exists, so a
         // caller-supplied estimate cannot be trusted at all. Unconfirmed
         // freight to such destinations must go through a manual quote.
         return json({ error: "Delivery to this destination requires a confirmed shipping quote. Please contact us before checking out." }, 400);

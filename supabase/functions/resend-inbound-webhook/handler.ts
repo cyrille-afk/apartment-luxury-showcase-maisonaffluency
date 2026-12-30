@@ -308,11 +308,6 @@ export function createInboundHandler(deps: InboundDeps) {
     const activationToken = Array.from(rawBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
     const tokenHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(activationToken))))
       .map((b) => b.toString(16).padStart(2, "0")).join("");
-    await supabase.from("acquisition_leads").update({
-      activation_token_hash: tokenHash,
-      activation_token_expires_at: new Date(Date.now() + 14 * 86400_000).toISOString(),
-      activation_token_used_at: null,
-    }).eq("id", lead.id);
     const portalUrl = `${SITE}/trade/activate?token=${activationToken}&studio=${encodeURIComponent(slug)}`;
     let recipient = fromEmail || lead.business_email;
     let keySubject = `Re: Priority trade access for ${lead.studio_name} / Maison Affluency`;
@@ -330,6 +325,14 @@ export function createInboundHandler(deps: InboundDeps) {
       recipient = String(testCfg?.redirect_email);
       keySubject = `[TEST-MODE] ${keySubject}`;
     }
+    // The link is bound to the mailbox it is emailed to: activation provisions
+    // that address only, never a different contact's account.
+    await supabase.from("acquisition_leads").update({
+      activation_token_hash: tokenHash,
+      activation_token_email: normalizeEmail(recipient),
+      activation_token_expires_at: new Date(Date.now() + 14 * 86400_000).toISOString(),
+      activation_token_used_at: null,
+    }).eq("id", lead.id);
 
     const outcome = await deps.sendEmail(
       {

@@ -2717,6 +2717,20 @@
       "when": 1798608433435,
       "tag": "0387_private_quote_special_discount",
       "breakpoints": true
+    },
+    {
+      "idx": 388,
+      "version": "7",
+      "when": 1798612980971,
+      "tag": "0388_protect_tax_verification_provenance_and_invite_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 389,
+      "version": "7",
+      "when": 1798613220682,
+      "tag": "0389_scheduled_scrape_uses_internal_scheduler_token",
+      "breakpoints": true
     }
   ]
 }

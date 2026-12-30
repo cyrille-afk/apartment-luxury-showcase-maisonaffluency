@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Award, Clock, MapPin, Gem, TrendingUp, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GatedContent } from "@/components/GatedContent";
+import { useVerifiedAccess } from "@/hooks/useVerifiedAccess";
 
 interface ProvenanceEvent {
   id: string;
@@ -56,22 +57,24 @@ export const ProvenanceBadge = ({ designerId, pieceTitle, className }: Provenanc
   const [loaded, setLoaded] = useState(false);
   const [hasData, setHasData] = useState<boolean | null>(null);
 
-  // Check if certificate exists (lightweight query)
+  const { verified } = useVerifiedAccess();
+
+  // Whether a published certificate exists — the only fact shared publicly.
   useEffect(() => {
+    let cancelled = false;
     supabase
-      .from("provenance_certificates")
-      .select("id")
-      .eq("designer_id", designerId)
-      .eq("piece_title", pieceTitle)
-      .eq("is_published", true)
-      .limit(1)
+      .rpc("has_published_provenance", { _designer_id: designerId, _piece_title: pieceTitle })
       .then(({ data }) => {
-        setHasData(!!data?.length);
+        if (!cancelled) setHasData(data === true);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [designerId, pieceTitle]);
 
   const loadFull = async () => {
-    if (loaded) { setExpanded(!expanded); return; }
+    // Certificate details are requested only for verified members.
+    if (loaded || !verified) { setExpanded(!expanded); return; }
 
     const { data: cert } = await supabase
       .from("provenance_certificates")
@@ -110,12 +113,13 @@ export const ProvenanceBadge = ({ designerId, pieceTitle, className }: Provenanc
       </button>
 
       {/* Expanded Certificate */}
-      {expanded && certificate && (
+      {expanded && (certificate || !verified) && (
         <GatedContent
           className="mt-3"
           label="Provenance — Verified Access"
           description="Full historical provenance, edition, and estimated value are reserved for verified trade professionals and approved private collectors."
         >
+        {certificate && (
         <div className="border border-primary/15 rounded-lg bg-background overflow-hidden animate-in slide-in-from-top-2 duration-300">
           {/* Header */}
           <div className="px-4 py-3 bg-primary/5 border-b border-primary/10">
@@ -202,6 +206,7 @@ export const ProvenanceBadge = ({ designerId, pieceTitle, className }: Provenanc
             )}
           </div>
         </div>
+        )}
         </GatedContent>
       )}
     </div>

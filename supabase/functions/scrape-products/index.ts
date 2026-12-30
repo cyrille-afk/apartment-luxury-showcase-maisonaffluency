@@ -155,11 +155,15 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
 
     // Mode 1: Scheduled run — process all active configs
-    // Requires X-Cron-Secret header to prevent anonymous abuse of paid Firecrawl credits.
+    // Started only by the database scheduler, which presents its own internal
+    // token (held in the database, never in project files) — protects paid
+    // Firecrawl credits from anonymous or shared-key callers.
     if (body.scheduled === true) {
-      const cronSecret = Deno.env.get("CRON_SECRET");
-      const provided = req.headers.get("x-cron-secret");
-      if (!cronSecret || provided !== cronSecret) {
+      const provided = req.headers.get("x-internal-token") ?? "";
+      const { data: job } = provided.length >= 32
+        ? await serviceClient.from("internal_job_tokens").select("token").eq("name", "scheduler").maybeSingle()
+        : { data: null };
+      if (!job?.token || job.token !== provided) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
