@@ -12,10 +12,17 @@ it("allows a freight-excluded download without inventing freight or changing pri
 });
 it("preserves confirmed estimates", () => {
   const args = { ...base, shippingEstimateCents: 50000 };
-  expect(quotePdfDownloadArgs(args, true)).toBe(args);
+  expect(quotePdfDownloadArgs(args, true)).toEqual(args);
 });
 it("preserves manually quoted freight", () => {
   const args = { ...base, extras: [{ label: "Freight", amountCents: 50000 }] };
-  expect(quotePdfDownloadArgs(args, true)).toBe(args);
+  expect(quotePdfDownloadArgs(args, true)).toEqual(args);
 });
-it("preserves fully resolved freight", () => expect(quotePdfDownloadArgs(base, false)).toBe(base));
+it("preserves fully resolved freight", () => expect(quotePdfDownloadArgs(base, false)).toEqual(base));
+it.each([true, false])("omits project notes from downloads with freightMissing=%s without changing the saved context", (freightMissing) => {
+  const args = { ...base, notes: "Auto-drafted from inquiry. Original message: private context" };
+  const download = quotePdfDownloadArgs(args, freightMissing);
+  expect(download).not.toHaveProperty("notes");
+  expect(download.subtotalCents).toBe(args.subtotalCents);
+  expect(args.notes).toBe("Auto-drafted from inquiry. Original message: private context");
+});

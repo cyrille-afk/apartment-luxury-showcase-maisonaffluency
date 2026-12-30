@@ -18,6 +18,7 @@
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import { buildQuotePdf, type QuotePdfArgs } from "../quotePdf";
+import { quotePdfDownloadArgs } from "../quotePdfDownload";
 
 // --- jsdom shims (fetch + Image + Blob.arrayBuffer) --------------------
 // `buildQuotePdf` fetches product/swatch images via window.fetch and then
@@ -287,4 +288,13 @@ it("marks a provisional private-client billing name in the PDF, and omits the no
   expect(provisional.map((item) => item.str).join(" ")).toContain("Billing name to confirm");
   const confirmed = await renderAndParse({ ...BASE_ARGS, clientCompany: "Lee Kian Lian", billingNameToConfirm: false });
   expect(confirmed.map((item) => item.str).join(" ")).not.toContain("Billing name to confirm");
+});
+
+it("omits project notes and the original inquiry from customer downloads while retaining payment terms", async () => {
+  const args = { ...BASE_ARGS, notes: "Auto-drafted from inquiry. Original message: confidential project context" };
+  const items = await renderAndParse(quotePdfDownloadArgs(args, true));
+  const text = items.map((item) => item.str).join(" ");
+  expect(text).not.toMatch(/Project notes|Auto-drafted|confidential project context/i);
+  expect(text).toMatch(/Payment terms/i);
+  expect(args.notes).toContain("confidential project context");
 });

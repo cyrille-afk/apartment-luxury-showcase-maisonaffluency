@@ -1,5 +1,8 @@
 # Roadmap
 
+## Customer PDF project notes
+- [x] Removed project notes from both downloadable PDFs; downloaded both from QU-0CF80F, parsed and visually inspected all pages, 20 regression tests pass. Payment link is hidden while submitted/in procurement review; no pricing or payment action performed.
+
 ## Freight-excluded PDF downloads
 - [x] Allow both quotation download controls without freight, clearly labelling shipping as separate.
 - [x] Both downloads verified on the submitted read-only customer quote (114,662 bytes each); parsed shipping exclusion and correct name/prices, inspected page 1; 17 regressions and build checks pass. Sending/payment checks unchanged.
