@@ -79,6 +79,7 @@ import { buildQuoteFreightAudit, resolveQuoteFreightDestination } from "@/lib/qu
 import { priceRugVariantFromLabel } from "@/lib/rugPricing";
 import { computeWeightedDepositPct } from "@/lib/computeDepositPct";
 import BillingModeCard from "@/components/trade/BillingModeCard";
+import PrivateClientBillingCard from "@/components/trade/PrivateClientBillingCard";
 import { resolveWoodFinishLabel } from "@/lib/resolveWoodFinishLabel";
 import { splitFinishAndDimensions, formatDimensionsMultiline, formatImperialDimensions } from "@/lib/formatDimensions";
 import { calculateCeilingBudget } from "@/lib/ceilingBudget";
@@ -5156,6 +5157,10 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             />
           );
         })()}
+
+        {isPrivateQuote && (isDraft || isPriced) && (
+          <PrivateClientBillingCard quoteId={quoteId} isEditable={!isReadOnly} />
+        )}
 
         {/* Billing mode selector — show whenever the quote is editable or being paid */}
         {tradeDiscountApplies && (isDraft || isPriced) && (
