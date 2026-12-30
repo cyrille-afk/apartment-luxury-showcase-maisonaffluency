@@ -83,6 +83,7 @@ export interface QuotePdfArgs {
   createdAt: Date;
   expiryAt: Date;
   clientName?: string | null;
+  billingNameToConfirm?: boolean;
   /** Optional structured client billing — used when a client_id is linked. Falls back to clientName. */
   clientCompany?: string | null;
   clientBilling?: {
@@ -752,6 +753,13 @@ function drawCompanyAndMeta(
   });
 
   let yEnd = y + 70;
+  if (args.billingNameToConfirm) {
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(8);
+    doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+    doc.text("Billing name to confirm", metaX, yEnd);
+    yEnd += 14;
+  }
 
   // ---- Optional BILL TO panel: full billing address (left) + contact details (right)
   const b = args.clientBilling || {};

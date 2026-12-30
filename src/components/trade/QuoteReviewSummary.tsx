@@ -21,6 +21,7 @@ export default function QuoteReviewSummary({ args, lineDiscounts, clientSafe }: 
       <div className="flex flex-wrap justify-between gap-3 border-b border-border pb-3">
         <div>
           <p className="font-medium text-foreground">{args.clientCompany || args.clientName || frenchCopy("No client selected")}</p>
+          {args.billingNameToConfirm && <p className="mt-1 text-muted-foreground">Billing name to confirm</p>}
           {args.projectName && <p className="mt-1 text-muted-foreground">{args.projectName}</p>}
         </div>
         <p className="text-muted-foreground">{args.lines.length} <FrenchText text={" pieces · "} />{args.lines.reduce((sum, line) => sum + line.quantity, 0)} <FrenchText text={" units · "} />{args.currency}</p>

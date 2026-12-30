@@ -1573,7 +1573,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if (latestBillingMode === "agent_commission" && (!endClientName || !hasValidEndClientEmail)) {
         toast({
           title: frenchCopy("End-client billing required"),
-          description: frenchCopy("Add the client legal name and invoice email in Billing mode, then submit again."),
+          description: frenchCopy("Add the client name and invoice email in the billing section, then submit again."),
           variant: "destructive",
         });
         document.getElementById("quote-billing-mode")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1599,7 +1599,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if (updateError) {
         console.error("Quote submit update failed:", updateError);
         const description = updateError.message.includes("end-client billing")
-          ? "Add the client legal name and invoice email in Billing mode, then submit again."
+          ? "Add the client name and invoice email in the billing section, then submit again."
           : updateError.message;
         toast({ title: frenchCopy("Could not submit quote"), description, variant: "destructive" });
         if (updateError.message.includes("end-client billing")) {
@@ -2045,6 +2045,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       }
     }
 
+    const privateBilling = isPrivateQuote ? billingMeta?.end_client_billing : null;
+    if (privateBilling?.name) {
+      clientCompanyName = privateBilling.name;
+      clientContact = { ...clientContact, name: privateBilling.name, email: privateBilling.email || shipTo.email };
+      if (privateBilling.address) clientBilling = { line1: privateBilling.address };
+    }
+
     // Same-address quotes still need the captured client contact, even when
     // no address-book client or postal address has been recorded.
     if (shipToSameAsBill) {
@@ -2061,6 +2068,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       createdAt: createdDate,
       expiryAt: expiryDate,
       clientName: clientName || null,
+      billingNameToConfirm: !!privateBilling?.name && privateBilling.name_confirmation !== "confirmed",
       clientCompany: clientCompanyName,
       clientBilling,
       clientContact,
@@ -2685,6 +2693,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     screenOrderTotalCents,
     screenDepositCents,
     clientName,
+    billingMeta?.end_client_billing,
     destIso,
     freightDestination.source,
     perLine.shipments.map((shipment) => [shipment.origin, shipment.mode, shipment.breakdown?.rate_calculation, shipment.shippingEurCents]),
@@ -5159,7 +5168,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         })()}
 
         {isPrivateQuote && (isDraft || isPriced) && (
-          <PrivateClientBillingCard quoteId={quoteId} isEditable={!isReadOnly} />
+          <PrivateClientBillingCard quoteId={quoteId} isEditable={!isReadOnly} onSaved={(billing) => setBillingMeta((prev) => prev ? { ...prev, end_client_billing: billing as Record<string, string> } : prev)} />
         )}
 
         {/* Billing mode selector — show whenever the quote is editable or being paid */}

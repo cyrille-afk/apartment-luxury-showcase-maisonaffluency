@@ -280,3 +280,11 @@ it("prints the separate private concession while preserving original unit prices
   expect(text).toContain('1,386.90');
   expect(text).toContain('26,351.10');
 });
+
+it("marks a provisional private-client billing name in the PDF, and omits the note once confirmed", async () => {
+  const provisional = await renderAndParse({ ...BASE_ARGS, clientCompany: "Lee Kian Lian", billingNameToConfirm: true });
+  expect(provisional.map((item) => item.str).join(" ")).toContain("Lee Kian Lian");
+  expect(provisional.map((item) => item.str).join(" ")).toContain("Billing name to confirm");
+  const confirmed = await renderAndParse({ ...BASE_ARGS, clientCompany: "Lee Kian Lian", billingNameToConfirm: false });
+  expect(confirmed.map((item) => item.str).join(" ")).not.toContain("Billing name to confirm");
+});

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Provisional private-client billing
+- [x] Save known names as provisional and show the confirmation note in review and PDF.
+- [x] Saved Lee Kian Lian provisionally on the Angelo draft; desktop/mobile reopening and review verified, 15 billing/PDF regressions pass. Nothing issued or sent.
+
 ## Private-client special discount
 - [x] Add saved 5% control, separate quote/PDF discount and unchanged original prices.
 - [x] Verify 12 calculation/PDF regressions, saved choice across reload, original unit prices, disabled Trade control and review discount; independent review clean.
