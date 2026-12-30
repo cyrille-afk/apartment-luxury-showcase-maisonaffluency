@@ -2731,6 +2731,13 @@
       "when": 1798613220682,
       "tag": "0389_scheduled_scrape_uses_internal_scheduler_token",
       "breakpoints": true
+    },
+    {
+      "idx": 390,
+      "version": "7",
+      "when": 1798665040181,
+      "tag": "0390_scheduled_jobs_use_internal_scheduler_token",
+      "breakpoints": true
     }
   ]
 }
