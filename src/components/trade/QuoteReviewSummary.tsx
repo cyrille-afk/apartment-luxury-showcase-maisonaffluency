@@ -54,7 +54,7 @@ export default function QuoteReviewSummary({ args, lineDiscounts, clientSafe }: 
                 <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">{money(line.unitPriceCents)}</td>
                 <td className="py-3 pl-3 text-right tabular-nums whitespace-nowrap">
                   {money(line.lineTotalCents)}
-                  {!clientSafe && args.tradeDiscountApplied && line.lineTotalCents != null && (
+                  {!clientSafe && !args.discountLabel && args.tradeDiscountApplied && line.lineTotalCents != null && (
                     <div data-trade-sensitive className="mt-1 text-muted-foreground"><FrenchText text={"Net "} />{money(quoteReviewNetCents(line, lineDiscounts[index] ?? 0))}</div>
                   )}
                 </td>
@@ -65,7 +65,7 @@ export default function QuoteReviewSummary({ args, lineDiscounts, clientSafe }: 
       </div>
       <dl className="ml-auto max-w-sm space-y-2 tabular-nums">
         <div className="flex justify-between gap-4"><dt><FrenchText text={"Pieces subtotal"} /></dt><dd>{money(totals.subtotalCents)}</dd></div>
-        {args.tradeDiscountApplied && <div className="flex justify-between gap-4"><dt><FrenchText text={"Trade discount"} />{args.tierLabel ? ` · ${args.tierLabel}` : ""}</dt><dd>−{money(totals.discountCents)}</dd></div>}
+        {args.tradeDiscountApplied && <div className="flex justify-between gap-4"><dt>{args.discountLabel || <><FrenchText text={"Trade discount"} />{args.tierLabel ? ` · ${args.tierLabel}` : ""}</>}</dt><dd>−{money(totals.discountCents)}</dd></div>}
         {args.extras?.map((extra, index) => <div key={index} className="flex justify-between gap-4 text-muted-foreground"><dt>{extra.label}</dt><dd>{money(extra.amountCents)}</dd></div>)}
         {totals.insuranceCents > 0 && <div className="flex justify-between gap-4"><dt><FrenchText text={"Insurance"} /></dt><dd>{money(totals.insuranceCents)}</dd></div>}
         {totals.shippingCents > 0 && <div className="flex justify-between gap-4"><dt>{args.shippingModeLabel || frenchCopy("Shipping")}</dt><dd>{money(totals.shippingCents)}</dd></div>}

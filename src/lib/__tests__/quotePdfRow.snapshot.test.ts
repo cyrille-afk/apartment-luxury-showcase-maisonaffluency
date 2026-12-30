@@ -265,3 +265,18 @@ it("preserves the same quote values when French is selected", async () => {
   const priceValues = (items: TextItem[]) => items.filter(item => /S\$.*\d/.test(item.str)).map(item => item.str.replace(/[^0-9]/g, ""));
   expect(priceValues(french)).toEqual(priceValues(english));
 });
+
+it("prints the separate private concession while preserving original unit prices", async () => {
+  const parsed = await renderAndParse({ ...BASE_ARGS, currency: 'EUR',
+    lines: [{ productName: 'Angelo M/R Dining Table', brandName: 'Alinea', quantity: 1, unitPriceCents: 2523800, lineTotalCents: 2523800 },
+      { productName: 'Angelo M/LS 90 Lazy Susan', brandName: 'Alinea', quantity: 1, unitPriceCents: 250000, lineTotalCents: 250000 }],
+    subtotalCents: 2773800, tradeDiscountPct: 0.05, tradeDiscountApplied: true, tradeDiscountCents: 138690,
+    discountLabel: 'Special private-client discount (5%)', tierBreakdown: [], gstEnabled: false,
+  });
+  const text = parsed.map(item => item.str).join(' ');
+  expect(text).toContain('Special private-client discount (5%)');
+  expect(text).toContain('25,238.00');
+  expect(text).toContain('2,500.00');
+  expect(text).toContain('1,386.90');
+  expect(text).toContain('26,351.10');
+});

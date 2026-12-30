@@ -1,0 +1,2 @@
+ALTER TABLE public.trade_quotes ADD COLUMN private_discount_enabled boolean NOT NULL DEFAULT false;
+ALTER TABLE public.trade_quotes ADD CONSTRAINT trade_quotes_private_discount_kind CHECK (NOT private_discount_enabled OR quote_kind = 'public');

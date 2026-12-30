@@ -1,5 +1,9 @@
 # Roadmap
 
+## Private-client special discount
+- [x] Add saved 5% control, separate quote/PDF discount and unchanged original prices.
+- [x] Verify 12 calculation/PDF regressions, saved choice across reload, original unit prices, disabled Trade control and review discount; independent review clean.
+
 ## WhatsApp quote-request city
 - [x] Submit a replacement quote-request template with Project City; retain the approved five-field template during review.
 - [x] Verify submitted-city parsing and five/six-field mapping (13 regressions), clean build/review, sender boot and deployed HTTP 200.

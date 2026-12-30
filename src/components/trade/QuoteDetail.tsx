@@ -1,3 +1,4 @@
+import { privateQuoteDiscountCents, PRIVATE_QUOTE_DISCOUNT_RATE } from "@/lib/privateQuoteDiscount";
 import { usePublicLanguage } from "@/contexts/PublicLanguageValue";
 import { useFrenchTemplate } from "@/components/FrenchText";
 import { FrenchText, useFrenchCopy } from "@/components/FrenchText";
@@ -616,7 +617,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
   // quote lands (or is switched) into that mode, force the toggle off so the
   // subtotal, extras, landed-cost panels and PDF totals all show full retail.
   const isMsrpOnly = billingMeta?.billing_mode === "msrp_only";
-  const discountApplies = !clientSafe && !isMsrpOnly && tradeDiscount;
+  const [isPrivateQuote, setIsPrivateQuote] = useState(false);
+  const [privateDiscountEnabled, setPrivateDiscountEnabled] = useState(false);
+  const [privateDiscountSaving, setPrivateDiscountSaving] = useState(false);
+  const privateDiscountApplies = isPrivateQuote && privateDiscountEnabled;
+  const tradeDiscountApplies = !clientSafe && !isMsrpOnly && !isPrivateQuote && tradeDiscount;
+  const discountApplies = privateDiscountApplies || tradeDiscountApplies;
+  const appliedDiscountPct = privateDiscountApplies ? PRIVATE_QUOTE_DISCOUNT_RATE : tradeDiscountPct;
   useEffect(() => {
     if (isMsrpOnly && tradeDiscount) setTradeDiscount(false);
   }, [isMsrpOnly, tradeDiscount]);
@@ -772,7 +779,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           .select("*, trade_products(product_name, brand_name, trade_price_cents, rrp_price_cents, price_per_sqm_cents, price_unit, currency, image_url, dimensions, materials, lead_time, sku, origin, stock_status_override, lead_weeks_min_override, lead_weeks_max_override, source_pick_id, size_variants), fabric:fabrics!fabric_id(name, tier, price_per_lm_cents, currency, image_url), wood_fabric:fabrics!wood_fabric_id(name, image_url)")
           .eq("quote_id", quoteId)
           .order("created_at", { ascending: true }),
-        supabase.from("trade_quotes").select("felix_snapshot, currency, exchange_rate_at_creation, exchange_rate_base_currency, exchange_rate_locked_at, client_name, client_id, admin_notes, project_id, insurance_enabled, insurance_tier, insurance_rate_bps, insurance_notes, issue_date, submitted_at, responded_at, confirmed_at, landed_cost_cbm, landed_cost_kg, landed_cost_mode, ship_to_same_as_bill, incoterm, ship_to_name, ship_to_attention, ship_to_address1, ship_to_address2, ship_to_city, ship_to_state, ship_to_postal_code, ship_to_country, ship_to_phone, ship_to_email, ship_to_notes, ceiling_ledger_mode, target_ceiling_cents, client_markup_pct, ceiling_trade_discount_pct, ceiling_tier_label, pdf_locale, quote_kind, status, source_inquiry_id, source_inquiry:inquiries!trade_quotes_source_inquiry_id_fkey(name, email, phone, message)").eq("id", quoteId).single(),
+        supabase.from("trade_quotes").select("felix_snapshot, currency, exchange_rate_at_creation, exchange_rate_base_currency, exchange_rate_locked_at, client_name, client_id, admin_notes, project_id, insurance_enabled, insurance_tier, insurance_rate_bps, insurance_notes, issue_date, submitted_at, responded_at, confirmed_at, landed_cost_cbm, landed_cost_kg, landed_cost_mode, ship_to_same_as_bill, incoterm, ship_to_name, ship_to_attention, ship_to_address1, ship_to_address2, ship_to_city, ship_to_state, ship_to_postal_code, ship_to_country, ship_to_phone, ship_to_email, ship_to_notes, ceiling_ledger_mode, target_ceiling_cents, client_markup_pct, ceiling_trade_discount_pct, ceiling_tier_label, pdf_locale, quote_kind, private_discount_enabled, status, source_inquiry_id, source_inquiry:inquiries!trade_quotes_source_inquiry_id_fkey(name, email, phone, message)").eq("id", quoteId).single(),
         user ? supabase.from("profiles").select("company, first_name, last_name").eq("id", user.id).single() : null,
       ]);
       let loadedItems = (itemsRes.data as QuoteItemWithProduct[]) || [];
@@ -1049,7 +1056,9 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       if ((quoteRes.data as any)?.admin_notes) setAdminNotes((quoteRes.data as any).admin_notes);
       if ((quoteRes.data as any)?.project_id !== undefined) setProjectId((quoteRes.data as any).project_id);
       const q = quoteRes.data as any;
-      // Private-client (public) quotes open at full retail; the switch stays available.
+      setIsPrivateQuote(q?.quote_kind === "public");
+      setPrivateDiscountEnabled(q?.quote_kind === "public" && q?.private_discount_enabled === true);
+      // Private concessions are separate from member-tier discounts.
       if (q?.felix_snapshot || q?.quote_kind === "public") setTradeDiscount(false);
       setFromInquiry(Boolean(q?.source_inquiry_id));
       setInferredCountrySource(null);
@@ -1852,13 +1861,15 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
       lineCents,
       capped: eff.capped,
       capPct: eff.capPct,
-      discountCents: discountApplies && lineCents > 0 ? Math.round(lineCents * eff.pct) : 0,
+      discountCents: tradeDiscountApplies && lineCents > 0 ? Math.round(lineCents * eff.pct) : 0,
     };
   });
   const cappedLineIds = new Set(lineDiscounts.filter((l) => l.capped && l.lineCents > 0).map((l) => l.id));
-  const tradeDiscountCents = discountApplies && subtotalCents > 0
-    ? lineDiscounts.reduce((sum, l) => sum + l.discountCents, 0)
-    : 0;
+  const tradeDiscountCents = privateDiscountApplies
+    ? privateQuoteDiscountCents(subtotalCents, true)
+    : tradeDiscountApplies && subtotalCents > 0
+      ? lineDiscounts.reduce((sum, l) => sum + l.discountCents, 0)
+      : 0;
   const goodsAfterDiscountCents = subtotalCents - tradeDiscountCents;
 
   /**
@@ -2066,12 +2077,13 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
           }
         : null,
       subtotalCents,
-      tradeDiscountPct,
+      tradeDiscountPct: appliedDiscountPct,
+      discountLabel: privateDiscountApplies ? "Special private-client discount (5%)" : undefined,
       tradeDiscountApplied: discountApplies,
       // Print the exact cap-aware per-line total the editor shows.
       tradeDiscountCents,
-      tierLabel,
-      tierBreakdown: tierConfig
+      tierLabel: privateDiscountApplies ? null : tierLabel,
+      tierBreakdown: !privateDiscountApplies && tierConfig
         ? (["silver", "gold", "platinum"] as const).map((t) => {
             // Thresholds are stored in EUR — convert into the quote currency so
             // the printed ladder never mislabels EUR figures as HKD/USD/etc.
@@ -2492,7 +2504,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     ? Math.round(screenTaxBaseCents * gstRate / 100)
     : 0;
   const screenShippingCents = freightInQuoteCcyCents;
-  const ceilingBudgetActive = ceilingMode === "target_ceiling" || (ceilingMode === "inherit" && Boolean(projectCeilingDefaults?.enabled));
+  const ceilingBudgetActive = !isPrivateQuote && (ceilingMode === "target_ceiling" || (ceilingMode === "inherit" && Boolean(projectCeilingDefaults?.enabled)));
   const effectiveCeilingCents = quoteCeilingCents ?? projectCeilingDefaults?.targetCents ?? 0;
   const effectiveCeilingMarkupPct = quoteMarkupPct ?? projectCeilingDefaults?.markupPct ?? 15;
   const effectiveCeilingDiscountPct = quoteCeilingDiscountPct ?? projectCeilingDefaults?.discountPct ?? tradeDiscountPct * 100;
@@ -2705,7 +2717,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
     quoteNumber, clientName: displayNameForContact(clientName, shipTo.email) || clientName,
     projectName, currency, locale: effectivePdfLocale, taxLabel, taxRate: gstEnabled ? gstRate : 0,
     goodsCents: goodsAfterDiscountCents, shippingCents: screenShippingCents, charges: paymentItemizedCharges,
-    subtotalCents, discountCents: tradeDiscountCents, discountPct: tradeDiscountPct,
+    subtotalCents, discountCents: tradeDiscountCents, discountPct: appliedDiscountPct,
     taxCents: screenTaxCents, totalCents: screenOrderTotalCents, depositCents: screenDepositCents,
     balanceCents: screenOrderTotalCents - screenDepositCents, depositPct: depositPctLive,
     paymentType: summaryPaymentType, processingFeeCents: summaryCardTotalCents - summaryDueCents,
@@ -3386,20 +3398,41 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
 
             {!clientSafe && <div className="flex items-center gap-4 flex-wrap">
               <button
-                onClick={() => !isMsrpOnly && setTradeDiscount(!tradeDiscount)}
-                disabled={isMsrpOnly}
+                onClick={() => !isMsrpOnly && !isPrivateQuote && setTradeDiscount(!tradeDiscount)}
+                disabled={isMsrpOnly || isPrivateQuote}
                 title={isMsrpOnly ? frenchCopy("Trade discount is disabled on MSRP-only quotes") : undefined}
                 className={`flex items-center gap-2 ${isMsrpOnly ? "opacity-50 cursor-not-allowed" : ""}`}
               >
-                <div className={`relative w-8 h-[18px] rounded-full transition-colors ${discountApplies ? "bg-foreground" : "bg-border"}`}>
-                  <div className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-background shadow-sm transition-transform ${discountApplies ? "translate-x-[14px]" : "translate-x-[2px]"}`} />
+                <div className={`relative w-8 h-[18px] rounded-full transition-colors ${tradeDiscountApplies ? "bg-foreground" : "bg-border"}`}>
+                  <div className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-background shadow-sm transition-transform ${tradeDiscountApplies ? "translate-x-[14px]" : "translate-x-[2px]"}`} />
                 </div>
                 <span className="font-body text-[10px] text-muted-foreground uppercase tracking-widest">
                   <FrenchText text={"Trade discount"} /></span>
-                {discountApplies && <span className="font-body text-[10px] text-foreground uppercase tracking-widest">
+                {tradeDiscountApplies && <span className="font-body text-[10px] text-foreground uppercase tracking-widest">
                   · {isMsrpOnly ? frenchCopy("n/a — MSRP only") : `${tierLabel} ${tradeDiscountLabel}`}
                 </span>}
               </button>
+
+              {isPrivateQuote && <Button
+                variant="outline"
+                aria-pressed={privateDiscountEnabled}
+                disabled={!isDraft || privateDiscountSaving}
+                onClick={async () => {
+                  const next = !privateDiscountEnabled;
+                  setPrivateDiscountSaving(true);
+                  try {
+                    const { data, error } = await supabase.from("trade_quotes")
+                      .update({ private_discount_enabled: next })
+                      .eq("id", quoteId).eq("status", "draft").eq("quote_kind", "public")
+                      .select("id").single();
+                    if (error || !data) throw error || new Error("Quote not editable");
+                    setPrivateDiscountEnabled(next);
+                    setTradeDiscount(false);
+                  } catch {
+                    toast({ title: "Discount not saved", description: "Please try again. The saved quote is unchanged.", variant: "destructive" });
+                  } finally { setPrivateDiscountSaving(false); }
+                }}
+              >{privateDiscountSaving ? "Saving discount…" : "Private-client discount — 5%"}{privateDiscountEnabled ? " · On" : " · Off"}</Button>}
 
               <div className="flex items-center gap-2">
                 <button
@@ -3435,7 +3468,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
               </div>
             </div>}
 
-            {!clientSafe && discountApplies && tierConfig && (
+            {!clientSafe && tradeDiscountApplies && tierConfig && (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-[10px] text-muted-foreground">
                 <span className="uppercase tracking-widest"><FrenchText text={"Tiers:"} /></span>
                 {(["silver","gold","platinum"] as const).map((t) => {
@@ -4752,7 +4785,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     {discountApplies && subtotalCents > 0 && (
                       <>
                         <div className="flex justify-between font-body text-xs text-muted-foreground">
-                          <span><FrenchText text={"Trade Discount"} />{tierLabel ? ` — ${tierLabel}` : ""} ({tradeDiscountLabel})</span>
+                          <span>{privateDiscountApplies ? "Special private-client discount (5%)" : <><FrenchText text={"Trade Discount"} />{tierLabel ? ` — ${tierLabel}` : ""} ({tradeDiscountLabel})</>}</span>
                           <span>-{formatPriceRaw(tradeDiscountCents, currency)}</span>
                         </div>
                         <div className="flex justify-between font-body text-xs text-foreground/80">
@@ -5011,7 +5044,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
             </summary>
 
             <div className="mt-4 space-y-5">
-              {discountApplies && <div>
+              {tradeDiscountApplies && <div>
                 <p className="font-body text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2"><FrenchText text={"Trade Tiers"} /></p>
                 <div className="font-body text-[10px] md:text-[11px] leading-relaxed text-muted-foreground space-y-1">
                   {(["silver", "gold", "platinum"] as const).map((t, i) => {
@@ -5125,7 +5158,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
         })()}
 
         {/* Billing mode selector — show whenever the quote is editable or being paid */}
-        {discountApplies && (isDraft || isPriced) && (
+        {tradeDiscountApplies && (isDraft || isPriced) && (
           <div id="quote-billing-mode">
             <BillingModeCard
               quoteId={quoteId}
@@ -5246,7 +5279,7 @@ const QuoteDetail = ({ quoteId, quoteStatus: initialQuoteStatus, quoteCreatedAt,
                     <div className="font-body text-[11px] space-y-1">
                       <Row label="Item subtotal" value={`${fmt(subtotalCents)} ${currency}`} />
                       {discountApplies && discountCents > 0 && (
-                        <Row label={`Trade discount (${Math.round(tradeDiscountPct * 100)}%)`} value={`− ${fmt(discountCents)} ${currency}`} muted />
+                        <Row label={privateDiscountApplies ? "Special private-client discount (5%)" : `Trade discount (${Math.round(tradeDiscountPct * 100)}%)`} value={`− ${fmt(discountCents)} ${currency}`} muted />
                       )}
                       <Row label="Net subtotal" value={`${fmt(afterDiscount)} ${currency}`} />
                       {gstEnabled && (

@@ -105,6 +105,8 @@ export interface QuotePdfArgs {
   subtotalCents: number;
   tradeDiscountPct: number;          // 0..1 (e.g. 0.08)
   tradeDiscountApplied: boolean;
+  /** Custom concession label; suppresses the member-tier ladder. */
+  discountLabel?: string | undefined;
   /**
    * Exact discount total shown on screen (sum of per-line, brand-capped
    * discounts). When provided it wins over `subtotalCents × pct`, so a quote
@@ -392,7 +394,7 @@ export async function buildQuotePdf(args: QuotePdfArgs): Promise<jsPDF> {
 
 
   // ---- Trade Tiers ladder — separate card, explains the discount rate
-  if (!args.ceilingBudget && args.tradeDiscountApplied && args.tierBreakdown && args.tierBreakdown.length > 0) {
+  if (!args.discountLabel && !args.ceilingBudget && args.tradeDiscountApplied && args.tierBreakdown && args.tierBreakdown.length > 0) {
     const need = 30 + args.tierBreakdown.length * 13;
     y = ensureSpace(doc, y, need, pageH);
     y = drawTierBlock(doc, args, M, y, contentW);
@@ -1330,9 +1332,9 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
   if (discountCents > 0) {
     const pctTxt = `${(args.tradeDiscountPct * 100).toFixed(args.tradeDiscountPct * 100 % 1 === 0 ? 0 : 1)}%`;
     rows.push({
-      label: args.tierLabel
+      label: args.discountLabel || (args.tierLabel
         ? pdfTemplate(doc, "Trade discount — __MA_VALUE_0__ (__MA_VALUE_1__)", [args.tierLabel, pctTxt])
-        : pdfTemplate(doc, "Trade discount (__MA_VALUE_0__)", [pctTxt]),
+        : pdfTemplate(doc, "Trade discount (__MA_VALUE_0__)", [pctTxt])),
       value: `- ${fmtMoney(discountCents, args.currency, args.formatting?.locale)}`,
       muted: true,
     });
@@ -1476,7 +1478,7 @@ function drawTotals(doc: jsPDF, args: QuotePdfArgs, totals: ComputedQuoteTotals,
 
 // -------- Trade Tiers block — separate card explaining the discount ladder ---
 function drawTierBlock(doc: jsPDF, args: QuotePdfArgs, M: number, y: number, contentW: number): number {
-  if (!args.tradeDiscountApplied || !args.tierBreakdown || args.tierBreakdown.length === 0) return y;
+  if (args.discountLabel || !args.tradeDiscountApplied || !args.tierBreakdown || args.tierBreakdown.length === 0) return y;
 
   const blockW = 280;
   const x = M + contentW - blockW;

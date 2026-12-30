@@ -2710,6 +2710,13 @@
       "when": 1798186136280,
       "tag": "0386_indexnow_notify_search_engines",
       "breakpoints": true
+    },
+    {
+      "idx": 387,
+      "version": "7",
+      "when": 1798608433435,
+      "tag": "0387_private_quote_special_discount",
+      "breakpoints": true
     }
   ]
 }

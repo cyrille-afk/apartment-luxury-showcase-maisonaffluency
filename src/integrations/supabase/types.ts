@@ -13893,6 +13893,7 @@ export type Database = {
           notes: string | null
           payer_type: Database["public"]["Enums"]["payer_type"]
           pdf_locale: string | null
+          private_discount_enabled: boolean
           procurement_issued_at: string | null
           project_board_id: string | null
           project_id: string | null
@@ -13960,6 +13961,7 @@ export type Database = {
           notes?: string | null
           payer_type?: Database["public"]["Enums"]["payer_type"]
           pdf_locale?: string | null
+          private_discount_enabled?: boolean
           procurement_issued_at?: string | null
           project_board_id?: string | null
           project_id?: string | null
@@ -14026,6 +14028,7 @@ export type Database = {
           notes?: string | null
           payer_type?: Database["public"]["Enums"]["payer_type"]
           pdf_locale?: string | null
+          private_discount_enabled?: boolean
           procurement_issued_at?: string | null
           project_board_id?: string | null
           project_id?: string | null
