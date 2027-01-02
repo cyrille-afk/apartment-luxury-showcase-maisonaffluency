@@ -2738,6 +2738,27 @@
       "when": 1798665040181,
       "tag": "0390_scheduled_jobs_use_internal_scheduler_token",
       "breakpoints": true
+    },
+    {
+      "idx": 391,
+      "version": "7",
+      "when": 1798866577832,
+      "tag": "0391_selected_catalogue_invitation_and_workflow_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 392,
+      "version": "7",
+      "when": 1798866651473,
+      "tag": "0392_protect_board_invitation_claims_and_activation_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 393,
+      "version": "7",
+      "when": 1798866853766,
+      "tag": "0393_limit_invitation_helper_and_reconfirmation",
+      "breakpoints": true
     }
   ]
 }

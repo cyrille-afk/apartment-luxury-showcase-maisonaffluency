@@ -65,3 +65,16 @@ describe('saved instant transfer tax updates', () => {
     expect(mocks.invoke.mock.calls[1][1].body.buyerTaxId).toBe('GB123456789');
   });
 });
+
+describe('server-issued guest order references', () => {
+  it('saves and links the server reference instead of a caller-supplied reference', async () => {
+    localStorage.clear();
+    mocks.invoke.mockResolvedValue({ data: { orderReference: 'BT-server-issued', financialAddresses: [{ type: 'sort_code', sort_code: { sort_code: '00-00-00', account_number: 'TEST-ONLY' } }], reference: 'bank-ref', amount: 1740000 }, error: null });
+    render(<StripeBankTransferPanel {...props} orderReference="caller-ref" />);
+    await screen.findByText('TEST-ONLY');
+    const { getTransferConfirmation } = await import('@/lib/checkout/transferConfirmations');
+    expect(getTransferConfirmation('BT-server-issued')?.reference).toBe('BT-server-issued');
+    expect(getTransferConfirmation('caller-ref')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Saved on this device · view anytime' })).toHaveAttribute('href', '/order-confirmation?ref=BT-server-issued&status=bank_transfer');
+  });
+});

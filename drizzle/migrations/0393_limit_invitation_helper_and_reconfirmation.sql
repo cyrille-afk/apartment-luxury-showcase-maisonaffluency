@@ -1,0 +1,2 @@
+REVOKE EXECUTE ON FUNCTION public.board_issuer_can_manage(uuid,uuid) FROM anon,authenticated;
+CREATE OR REPLACE FUNCTION public.preserve_quote_first_confirmation() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF OLD.confirmed_at IS NOT NULL THEN NEW.confirmed_at:=OLD.confirmed_at; IF NEW.status='confirmed' AND OLD.status<>'confirmed' THEN RAISE EXCEPTION 'This order has already been confirmed; use a revision for changes' USING ERRCODE='22023'; END IF; END IF; RETURN NEW; END $$;

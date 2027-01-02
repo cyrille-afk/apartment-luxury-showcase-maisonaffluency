@@ -60,6 +60,7 @@ Deno.serve(async (req) => {
     // Admin-only key check. Probes a generation id that cannot exist: a valid key gets 404
     // (authenticated, nothing found), an invalid key gets 401/403. Nothing is created or billed.
     if (mode === "ping") {
+      if (!isAdmin) return json({ error: "Forbidden" }, 403);
       const lumaKey = Deno.env.get("LUMA_API_KEY");
       if (!lumaKey) return json({ provider: "luma", configured: false });
       const res = await fetch("https://agents.lumalabs.ai/v1/generations/luma-auth-probe", {

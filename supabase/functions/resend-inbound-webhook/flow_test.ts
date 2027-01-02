@@ -286,3 +286,16 @@ Deno.test("filter injection and a known reply tag cannot redirect a private key"
     assertEquals(client.calls.rpc.length, 0);
   }
 });
+
+Deno.test("test-mode emails never contain a live activation credential", async () => {
+  const client = fakeClient(seedLead());
+  client.db.acquisition_test_mode.push({ id: true, enabled: true, redirect_email: "test@example.com" });
+  const { handler, sent } = buildHandler(client, "Yes please");
+  const res = await handler(await signedRequest(eventBody("Yes")));
+  assertEquals(res.status, 200);
+  assertEquals(sent.length, 1);
+  assertEquals(sent[0].to, "test@example.com");
+  assertEquals(String(sent[0].html).includes("/trade/activate?token="), false);
+  assertEquals(client.db.acquisition_leads[0].activation_token_hash, undefined);
+  assertEquals(client.db.acquisition_leads[0].activation_token_email, undefined);
+});

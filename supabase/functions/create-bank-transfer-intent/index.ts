@@ -162,12 +162,12 @@ serve(async (req) => {
     if (body?.taxCents !== undefined && Number(body.taxCents) !== taxCents) {
       return json({ error: "Your tax calculation has changed. Please refresh checkout.", taxCents, taxLabel, clearanceFeeCents: treatment.clearanceFeeCents }, 409);
     }
-    const orderRef = typeof body?.orderReference === "string" && /^[A-Za-z0-9-]{4,40}$/.test(body.orderReference)
-      ? body.orderReference : null;
+    const orderRef = userId && typeof body?.orderReference === "string" && /^[A-Za-z0-9-]{4,40}$/.test(body.orderReference)
+      ? body.orderReference : `BT-${crypto.randomUUID()}`;
     let existingOrder: { id: string; user_id: string | null; payment_method: string; status: string } | null = null;
-    if (orderRef) {
+    if (orderRef && userId) {
       const { data, error } = await supabaseAdmin.from("shop_orders")
-        .select("id, user_id, payment_method, status").eq("order_ref", orderRef).maybeSingle();
+        .select("id, user_id, payment_method, status").eq("order_ref", orderRef).eq("user_id", userId).maybeSingle();
       if (error) {
         console.error("[create-bank-transfer-intent] order ownership lookup failed", error);
         return json({ error: "Unable to validate the order reference." }, 500);
@@ -184,10 +184,8 @@ serve(async (req) => {
     if (!stripeKey) return json({ error: "Payments are not configured." }, 500);
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    const customers = await stripe.customers.list({ email, limit: 1 });
-    const customerId = customers.data.length
-      ? customers.data[0].id
-      : (await stripe.customers.create({ email })).id;
+    // Guest checkout must never attach to an existing customer by email alone.
+    const customerId = (await stripe.customers.create({ email })).id;
 
     const description = items
       .map((i) => `${[i.designer, i.title].filter(Boolean).join(" — ")} ×${i.quantity}`)
@@ -257,6 +255,7 @@ serve(async (req) => {
 
     return json({
       paymentIntentId: intent.id,
+      orderReference: orderRef,
       amount,
       currency,
       reference: instructions.reference ?? null,

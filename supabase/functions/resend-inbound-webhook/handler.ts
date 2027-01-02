@@ -327,7 +327,7 @@ export function createInboundHandler(deps: InboundDeps) {
     }
     // The link is bound to the mailbox it is emailed to: activation provisions
     // that address only, never a different contact's account.
-    await supabase.from("acquisition_leads").update({
+    if (!testActive) await supabase.from("acquisition_leads").update({
       activation_token_hash: tokenHash,
       activation_token_email: normalizeEmail(recipient),
       activation_token_expires_at: new Date(Date.now() + 14 * 86400_000).toISOString(),
@@ -338,7 +338,7 @@ export function createInboundHandler(deps: InboundDeps) {
       {
         to: recipient,
         subject: keySubject,
-        html: renderKeyEmail(lead, portalUrl),
+        html: renderKeyEmail(lead, testActive ? `${SITE}/trade-program` : portalUrl),
         label: "acquisition-portal-key",
         idempotencyKey: testActive
           ? `acquisition-portal-key-test-${lead.id}-${Date.now()}`
@@ -348,7 +348,7 @@ export function createInboundHandler(deps: InboundDeps) {
           studioName: lead.studio_name,
           salutation: salutation(lead),
           studioSlug: slug,
-          uniquePortalKey: `/trade/activate?token=${activationToken}`,
+          uniquePortalKey: testActive ? "/trade-program" : `/trade/activate?token=${activationToken}`,
         },
       },
       supabase,

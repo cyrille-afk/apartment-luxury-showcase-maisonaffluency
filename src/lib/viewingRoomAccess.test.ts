@@ -223,7 +223,7 @@ it("requesting a fresh viewing-room email code issues and emails a 6-digit code 
     },
   });
 });
-it("uninvited emails return a uniform response without emailing, and cooldown/rate-limit block dispatch", async () => {
+it("uninvited emails and invited-email cooldown return the same response without emailing", async () => {
   const devId = "4d162109-034f-4c0b-9847-a2799b535852";
   mocks.from.mockReturnValue({
     select: () => ({ is: async () => ({ data: [{ id: devId, developer_name: "Cipriani Residences Miami", access_expires_at: null }], error: null }) }),
@@ -232,7 +232,7 @@ it("uninvited emails return a uniform response without emailing, and cooldown/ra
   expect(await call(requestViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "stranger@example.com" })).toEqual({ ok: true });
   expect(mocks.invoke).not.toHaveBeenCalled();
   mocks.resolve.mockResolvedValueOnce({ data: { status: "cooldown" }, error: null });
-  expect(await call(requestViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com" })).toEqual({ ok: false, reason: "cooldown" });
+  expect(await call(requestViewingRoomEmailCode, { locator: "cipriani-residences-miami", email: "guest@example.com" })).toEqual({ ok: true });
   expect(mocks.invoke).not.toHaveBeenCalled();
 });
 it("verifying a valid 6-digit email code sets the scoped HttpOnly cookie and rejects invalid codes", async () => {

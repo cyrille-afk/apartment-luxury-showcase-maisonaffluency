@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
     } else if (!privileged) {
       if (templateName === 'welcome-registration') {
         const m = /^welcome-reg-([0-9a-f-]{36})$/i.exec(String(idempotencyKey))
-        if (!m) return deny(403, 'Forbidden')
+        if (!m || callerId !== m[1]) return deny(403, 'Forbidden')
         const { data: u } = await svc.auth.admin.getUserById(m[1])
         const created = u?.user?.created_at ? Date.parse(u.user.created_at) : 0
         if (

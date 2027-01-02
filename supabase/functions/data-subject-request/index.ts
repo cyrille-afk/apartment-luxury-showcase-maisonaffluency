@@ -231,7 +231,7 @@ Deno.serve(async (req) => {
        <p style="font-family:Georgia,serif;color:#6b6b6b;font-size:13px">If you did not make this request, ignore this message — nothing will happen.</p>`,
     );
 
-    return json({ id: row.id, status: "pending_verification" });
+    return json({ status: "received" });
   }
 
   // ── verify ───────────────────────────────────────────────────────────────

@@ -1,3 +1,8 @@
+## Selected security fixes — January 2027
+- [x] Fixed catalogue visibility, invitation issuer/claim checks, checkout identity/canonical prices, attribution, workflow locks and recipient logs; live rules checked, 50 focused tests pass, affected services boot/live checks pass.
+- [ ] Twelve selected grouped issues remain: external import-source restrictions, board-email recipient rules, outreach verification, video refund/dispute handling, public password setup and maker code-request changes, crawler rendering restrictions await user decisions. Safe shared-secret rotation and trusted client-IP detection need platform capabilities.
+- [x] Rechecked basic security scan and updated only selected findings: Security tab reports 28 fixed / 12 remaining / 0 ignored. Unrelated existing Chinese privacy-confirmation test fails; privacy request submission response changes pass app validation.
+
 # Roadmap
 
 ## Customer PDF project notes

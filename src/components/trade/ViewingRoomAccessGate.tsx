@@ -73,9 +73,7 @@ export function ViewingRoomAccessGate({
       const res = await requestViewingRoomEmailCode({ data: { locator, email: trimmed } });
       if (!res.ok) {
         setError(
-          res.reason === "cooldown"
-            ? frenchCopy("Please wait 45 seconds before requesting another access code.")
-            : frenchCopy("Too many code requests. Please wait a few minutes and try again."),
+          frenchCopy("Too many code requests. Please wait a few minutes and try again."),
         );
         return;
       }

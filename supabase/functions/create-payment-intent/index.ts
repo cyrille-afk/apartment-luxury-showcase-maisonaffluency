@@ -314,10 +314,8 @@ serve(async (req) => {
     // Reuse an existing Stripe customer when we already know this buyer.
     let customerId: string | undefined;
     if (email) {
-      const customers = await stripe.customers.list({ email, limit: 1 });
-      customerId = customers.data.length
-        ? customers.data[0].id
-        : (await stripe.customers.create({ email })).id;
+      // An email typed at checkout is not proof of an existing customer's identity.
+      customerId = (await stripe.customers.create({ email })).id;
     }
 
     const first = items[0];

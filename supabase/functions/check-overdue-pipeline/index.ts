@@ -155,7 +155,7 @@ serve(async (req: Request) => {
       );
     }
 
-    console.log(`Sent overdue pipeline alert: ${overdueItems.length} articles to ${ADMIN_EMAILS.join(", ")}`);
+    console.log(`Sent overdue pipeline alert: ${overdueItems.length} articles`);
 
     return new Response(
       JSON.stringify({ message: "Overdue notification sent", count: overdueItems.length }),

@@ -67,7 +67,7 @@ serve(async (req) => {
     let isAdmin = false;
     if (!isOwner) {
       const roleChecks = await Promise.all(
-        (["admin", "super_admin", "trade_user"] as const).map((role) =>
+        (["admin", "super_admin"] as const).map((role) =>
           supabase.rpc("has_role", { _user_id: userId, _role: role }).then(
             (r) => Boolean(r.data),
             () => false,

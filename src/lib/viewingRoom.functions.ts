@@ -88,7 +88,7 @@ export const requestViewingRoomEmailCode = createServerFn({ method: "POST" }).in
   if (!raw) return { ok: true as const };
   const parsed = emailCodeRequestResultSchema.parse(raw);
   if (parsed.status === "rate_limited") return { ok: false as const, reason: "rate_limited" as const };
-  if (parsed.status === "cooldown") return { ok: false as const, reason: "cooldown" as const };
+  if (parsed.status === "cooldown") return { ok: true as const };
   const origin = getRequestUrl().origin.startsWith("https://") ? getRequestUrl().origin : "https://www.maisonaffluency.com";
   const { error: sendError } = await supabaseAdmin.functions.invoke("send-transactional-email", {
     body: {

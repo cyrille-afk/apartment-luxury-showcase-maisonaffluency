@@ -15868,6 +15868,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      board_issuer_can_manage: {
+        Args: { _board: string; _issuer: string }
+        Returns: boolean
+      }
       board_share_slug: { Args: { _board_id: string }; Returns: string }
       board_slugify: { Args: { _t: string }; Returns: string }
       can_edit_project: {

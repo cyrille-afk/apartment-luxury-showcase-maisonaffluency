@@ -543,7 +543,7 @@ const handler = async (req: Request): Promise<Response> => {
         const { data: existingAcct } = await supabase.from("trade_accounts")
           .select("id, status, studio_name, contact_name, phone_number, website_or_ig")
           .ilike("email", lowerEmail).maybeSingle();
-        let acctId: string | null = existingAcct?.id ?? null;
+        let acctId: string | null = null;
         if (existingAcct) {
           // Public request: never modify an existing trade account (the caller
           // has not proven ownership of this email). Just link to it.
@@ -597,7 +597,7 @@ const handler = async (req: Request): Promise<Response> => {
           },
         }
       );
-      if (notifyErr) console.error(`Notification enqueue failed for ${adminEmail}:`, notifyErr);
+      if (notifyErr) console.error("Notification enqueue failed", { code: notifyErr.code });
     }
 
     // Private-room buyers also notify the advisor who owns the linked project.

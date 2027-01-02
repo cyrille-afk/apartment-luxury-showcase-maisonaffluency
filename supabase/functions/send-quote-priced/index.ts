@@ -156,7 +156,7 @@ const handler = async (req: Request): Promise<Response> => {
           queued_at: new Date().toISOString(),
         },
       });
-      if (enqueueError) console.error("Enqueue error for", recipientEmail, enqueueError);
+      if (enqueueError) console.error("Email enqueue failed", { code: enqueueError.code });
 
       await adminClient.from("email_send_log").insert({
         message_id: messageId,

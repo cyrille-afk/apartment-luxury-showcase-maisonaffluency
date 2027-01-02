@@ -4,8 +4,8 @@
  * Callers submit line items with the catalogue `pickId` and the unit price the
  * buyer saw (already converted to the settlement currency). The claimed price
  * is accepted only when it matches a real catalogue price (base RRP or any
- * variant price) after server-side FX conversion, within a small tolerance for
- * rate drift between the browser and the server. Anything else is rejected —
+ * variant price) after server-side FX conversion. Rate drift returns an explicit
+ * price-update choice before any payment is created. Anything else is rejected —
  * a caller can never choose their own price.
  */
 import { convertCents } from "./fxConvert.ts";
@@ -45,8 +45,6 @@ export interface CheckoutRecovery {
   pairing?: PairingReference | null;
 }
 
-/** Max accepted shortfall versus the converted catalogue price (FX drift). */
-const TOLERANCE = 0.03;
 const norm = (s: unknown) => String(s ?? "").trim().toLowerCase();
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -145,7 +143,7 @@ export async function verifyCatalogLines(
 
     const claimedUnit = Math.round(Number(l.unitCents));
     const ok = Number.isFinite(claimedUnit) && claimedUnit > 0 &&
-      candidates.some((c) => claimedUnit >= c * (1 - TOLERANCE) && claimedUnit <= c * (1 + TOLERANCE));
+      candidates.some((c) => claimedUnit === Math.round(c));
     if (!ok) {
       console.warn("[catalogPricing] price mismatch", { pickId, claimedUnit, candidates, target });
       return {
@@ -159,6 +157,7 @@ export async function verifyCatalogLines(
           : { priceOptions: Array.from(new Map(labelled.map((c, i) => [Math.round(candidates[i]), { label: str(c.label, 120), unitCents: Math.round(candidates[i]) }])).values()).slice(0, 12) }) },
       };
     }
+    const canonicalUnit = Math.round(candidates.reduce((best, c) => Math.abs(c - claimedUnit) < Math.abs(best - claimedUnit) ? c : best));
     const quantity = Math.min(maxQty, Math.max(1, Math.round(Number(l.quantity) || 1)));
     lines.push({
       pick_id: pickId,
@@ -166,8 +165,8 @@ export async function verifyCatalogLines(
       designer_name: str(l.designer, 160) || null,
       finish_label: str(l.finishLabel, 250) || null,
       quantity,
-      unit_price_cents: claimedUnit,
-      line_total_cents: claimedUnit * quantity,
+      unit_price_cents: canonicalUnit,
+      line_total_cents: canonicalUnit * quantity,
     });
   }
   return { ok: true, lines, subtotalCents: lines.reduce((n, l) => n + l.line_total_cents, 0) };

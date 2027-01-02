@@ -178,7 +178,7 @@ const handler = async (req: Request): Promise<Response> => {
       });
 
       if (enqueueError) {
-        console.error("Enqueue error for", recipientEmail, enqueueError);
+        console.error("Email enqueue failed", { code: enqueueError.code });
       }
 
       await adminClient.from("email_send_log").insert({

@@ -294,10 +294,10 @@ Deno.serve(async (req) => {
       .order('created_at', { ascending: true })
       .limit(1)
       .maybeSingle()
+    // Only the same persisted signup may refresh its application account.
+    // An email match alone never authorizes changes or linked profiling rows.
     const { data: acct, error: acctErr } = existingAcct
-      ? await supabase.from('trade_accounts')
-          .update({ ...fillEmpty(existingAcct as Record<string, unknown>, acctFields), ...(existingAcct.signup_id ? {} : { signup_id: signupId }) })
-          .eq('id', existingAcct.id).select('id, status').single()
+      ? { data: null, error: null }
       : await supabase.from('trade_accounts')
           .insert({ ...acctFields, signup_id: signupId }).select('id, status').single()
     if (acctErr) console.error('trade_accounts upsert failed', acctErr)

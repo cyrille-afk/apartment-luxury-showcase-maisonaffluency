@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
   if (requestedStudioId) {
     if (!isAdmin) {
       const { data: membership } = await admin
-        .from('studio_members').select('studio_id').eq('user_id', uid).eq('studio_id', requestedStudioId).maybeSingle()
+        .from('studio_members').select('studio_id').eq('user_id', uid).eq('studio_id', requestedStudioId).in('role', ['owner', 'admin']).maybeSingle()
       if (!membership) {
         return new Response(JSON.stringify({ error: 'Forbidden' }), {
           status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     studioIds = [requestedStudioId]
   } else {
     const { data: memberships } = await admin
-      .from('studio_members').select('studio_id').eq('user_id', uid)
+      .from('studio_members').select('studio_id').eq('user_id', uid).in('role', ['owner', 'admin'])
     studioIds = [...new Set((memberships ?? []).map((m: any) => m.studio_id).filter(Boolean))]
     if (!studioIds.length) {
       return new Response(JSON.stringify({ error: 'No studio on file' }), {

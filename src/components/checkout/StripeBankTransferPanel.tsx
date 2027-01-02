@@ -263,6 +263,7 @@ export default function StripeBankTransferPanel({
   const [reason, setReason] = useState<FailureReason>(null);
   const [addresses, setAddresses] = useState<FinancialAddress[]>([]);
   const [reference, setReference] = useState<string | null>(null);
+  const [issuedOrderReference, setIssuedOrderReference] = useState<string | null>(null);
   const [hostedUrl, setHostedUrl] = useState<string | null>(null);
   const [activeRail, setActiveRail] = useState(0);
   const [failure, setFailure] = useState<CheckoutFailure | null>(null);
@@ -283,7 +284,7 @@ export default function StripeBankTransferPanel({
     setFailed(false);
     setReason(null);
     setFailure(null);
-    setAddresses([]); setReference(null); setHostedUrl(null); savedRef.current = null;
+    setAddresses([]); setReference(null); setIssuedOrderReference(null); setHostedUrl(null); savedRef.current = null;
     (async () => {
       try {
         const { data, error } = await supabase.functions.invoke("create-bank-transfer-intent", {
@@ -323,7 +324,8 @@ export default function StripeBankTransferPanel({
           setActiveRail(0);
           setReference((data as any)?.reference ?? null);
           setHostedUrl((data as any)?.hostedInstructionsUrl ?? null);
-          const ref = orderReference || (data as any)?.reference;
+          const ref = (data as any)?.orderReference || orderReference || (data as any)?.reference;
+          setIssuedOrderReference((data as any)?.orderReference ?? null);
           if (ref) {
             const lineCents = items.map(i => Math.round(i.price * 100));
             const goods = lineCents.reduce((t, c, n) => t + c * items[n].quantity, 0);
@@ -429,7 +431,7 @@ export default function StripeBankTransferPanel({
 
       <RowGrid rows={addressRows(rail)} reference={reference} />
 
-      {orderReference && <TransferReferenceNote value={orderReference} />}
+      {(issuedOrderReference || orderReference) && <TransferReferenceNote value={(issuedOrderReference || orderReference)!} />}
 
       <p className="text-xs font-light text-muted-foreground">
         Transfers must include the reference note above so your order is matched
@@ -437,7 +439,7 @@ export default function StripeBankTransferPanel({
         instructions within one business hour.
       </p>
 
-      {(orderReference || reference) && <a href={`/order-confirmation?ref=${encodeURIComponent((orderReference || reference)!)}&status=bank_transfer`} className="block text-[10px] font-light uppercase tracking-[0.24em] underline underline-offset-4">Saved on this device · view anytime</a>}
+      {(issuedOrderReference || orderReference || reference) && <a href={`/order-confirmation?ref=${encodeURIComponent((issuedOrderReference || orderReference || reference)!)}&status=bank_transfer`} className="block text-[10px] font-light uppercase tracking-[0.24em] underline underline-offset-4">Saved on this device · view anytime</a>}
 
       {hostedUrl && (
         <a

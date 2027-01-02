@@ -594,7 +594,7 @@ serve(async (req) => {
     const envelope = envelopeParts.length ? envelopeParts.join(" × ") : "envelope not readable from the drawing";
     const lines: string[] = [
       "## Floor plan / CAD attached",
-      `The visitor uploaded a ${latestPdfBase64 ? "PDF drawing" : "floor plan image"}${latestPdfName ? ` (${latestPdfName})` : ""}. Extracted room envelope: ${envelope}.`,
+      `The visitor uploaded a ${latestPdfBase64 ? "PDF drawing" : "floor plan image"}. Extracted room envelope: ${envelope}.`,
       vision.room_type ? `- Room type: ${vision.room_type}` : "",
       vision.categories.length ? `- Furniture requested: ${vision.categories.join(", ")}` : "",
       "",
