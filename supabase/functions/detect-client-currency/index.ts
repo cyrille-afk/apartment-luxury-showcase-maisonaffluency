@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { detectedLocation } from './rules.ts';
+import { detectedLocation, trustedClientIp } from './rules.ts';
 
 Deno.serve(async (req) => {
   const respond = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
@@ -24,10 +24,11 @@ Deno.serve(async (req) => {
     if (profile?.ip_detected_at && Date.now() - Date.parse(profile.ip_detected_at) < 24 * 60 * 60 * 1000) {
       return respond({ country: profile.ip_detected_country, currency: profile.ip_detected_currency, detectedAt: profile.ip_detected_at, saved: true });
     }
-    // Resolve the request IP server-side, never a submitted country, browser
-    // locale, manual destination, or the server's own IP.
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-    if (!ip || !/^[0-9a-fA-F:.]+$/.test(ip)) return respond({ saved: false, reason: 'Location unavailable' });
+    // The visitor address comes only from the platform edge (see rules.ts):
+    // never a submitted country, browser locale, manual destination, a
+    // caller-written forwarding header, or the server's own IP.
+    const ip = trustedClientIp(req.headers);
+    if (!ip) return respond({ saved: false, reason: 'Location unavailable' });
     const lookup = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, { signal: AbortSignal.timeout(3500) });
     if (!lookup.ok) return respond({ saved: false, reason: 'Location unavailable' });
     const geo = await lookup.json();
