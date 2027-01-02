@@ -127,6 +127,14 @@ Deno.serve(async (req) => {
 
   const adminIds = [...new Set((admins || []).map((a) => a.user_id))];
 
+  // ?dry=1 checks the run end to end without notifying anyone.
+  if (new URL(req.url).searchParams.get('dry') === '1') {
+    return new Response(JSON.stringify({ dryRun: true, wouldNotify: adminIds.length, ...report }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+  }
+
   const funnelLine = `25%: ${report.funnel["25%"]} → 50%: ${report.funnel["50%"]} → 75%: ${report.funnel["75%"]} → 100%: ${report.funnel["100%"]}`;
 
   for (const adminId of adminIds) {

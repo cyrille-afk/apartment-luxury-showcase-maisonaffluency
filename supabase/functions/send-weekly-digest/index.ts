@@ -126,6 +126,14 @@ Deno.serve(async (req) => {
       (p: any) => p.email && !suppressedSet.has(p.email.toLowerCase())
     )
 
+    // ?dry=1 checks the run end to end without emailing anyone.
+    if (new URL(req.url).searchParams.get('dry') === '1') {
+      return new Response(
+        JSON.stringify({ dryRun: true, recipients: recipients.length, popular: popularProducts.length, new_arrivals: newArrivals.length }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
     // 5. Render and enqueue emails
     let enqueued = 0
     for (const recipient of recipients) {

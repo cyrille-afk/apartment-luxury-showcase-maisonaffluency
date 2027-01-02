@@ -139,6 +139,14 @@ serve(async (req: Request) => {
       </div>
     `;
 
+    // ?dry=1 checks the run end to end without emailing anyone.
+    if (new URL(req.url).searchParams.get('dry') === '1') {
+      return new Response(
+        JSON.stringify({ dryRun: true, count: overdueItems.length }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
     const emailResult = await sendLovableEmail({
       to: ADMIN_EMAILS,
       subject: `📝 ${overdueItems.length} Overdue Article${overdueItems.length > 1 ? "s" : ""} — Editorial Pipeline`,
