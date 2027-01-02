@@ -39,7 +39,7 @@ const ScrapeFailureAlertEmail = ({ failures = [], windowMinutes = 60 }: Props) =
 
         <Hr style={divider} />
         <Text style={textMuted}>
-          Check the edge function logs and verify <code style={code}>CRON_SECRET</code> matches the value embedded in the pg_cron job headers.
+          Check the edge function logs and confirm the scheduled job still presents the database scheduler token.
         </Text>
       </Container>
     </Body>

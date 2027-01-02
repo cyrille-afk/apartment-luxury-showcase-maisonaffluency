@@ -7,7 +7,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 Deno.serve(async (req) => {
@@ -16,8 +16,7 @@ Deno.serve(async (req) => {
   }
 
   // Cron-only: require shared secret
-  const cronSecret = req.headers.get('x-cron-secret')
-  if (!(await isSchedulerCall(req)) && (!cronSecret || cronSecret !== Deno.env.get('CRON_SECRET'))) {
+  if (!(await isSchedulerCall(req))) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -34,11 +34,12 @@
 
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-cron-secret",
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -177,7 +178,7 @@ Deno.serve(async (req) => {
 
   // ─────────────────────────────────────────────────────────────
   // Auth gate: privileged operations (force=true, inspect, rescrape-one,
-  // or maxRescrapes > PUBLIC_MAX) require either the CRON_SECRET header or an
+  // or maxRescrapes > PUBLIC_MAX) require either the database scheduler token or an
   // authenticated admin user. Unauthenticated callers (the in-app build
   // watcher) can only trigger a default diff-rescrape with a small cap.
   // ─────────────────────────────────────────────────────────────
@@ -189,9 +190,7 @@ Deno.serve(async (req) => {
     (body.maxRescrapes != null && Number(body.maxRescrapes) > PRIVILEGED_CAP);
 
   if (isPrivileged) {
-    const cronHeader = req.headers.get("x-cron-secret");
-    const cronSecret = Deno.env.get("CRON_SECRET");
-    let authorized = !!cronHeader && !!cronSecret && cronHeader === cronSecret;
+    let authorized = await isSchedulerCall(req);
 
     if (!authorized) {
       const authHeader = req.headers.get("Authorization") ?? "";

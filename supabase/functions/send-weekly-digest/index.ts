@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { render } from 'npm:@react-email/render@0.0.12'
 import { WeeklyDigestEmail } from '../_shared/email-templates/weekly-digest.tsx'
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const TRADE_USER_THRESHOLD = 25
 const TOP_PRODUCTS_COUNT = 3
@@ -16,10 +17,9 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders })
   }
 
-  // Cron-only: require shared secret. Prevents external callers from
+  // Scheduler-only (database scheduler token). Prevents external callers from
   // triggering a mass-email run.
-  const cronSecret = req.headers.get('x-cron-secret')
-  if (!cronSecret || cronSecret !== Deno.env.get('CRON_SECRET')) {
+  if (!(await isSchedulerCall(req))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

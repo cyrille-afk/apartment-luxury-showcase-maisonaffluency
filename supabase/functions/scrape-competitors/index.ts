@@ -97,10 +97,8 @@ const norm = (s: string) =>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // ---- Auth: cron secret or admin JWT ----
-  const cronSecret = Deno.env.get("CRON_SECRET");
-  const provided = req.headers.get("x-cron-secret");
-  const isCron = !!(cronSecret && provided && provided === cronSecret) || await isSchedulerCall(req);
+  // ---- Auth: database scheduler token or admin JWT ----
+  const isCron = await isSchedulerCall(req);
   const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   if (!isCron) {

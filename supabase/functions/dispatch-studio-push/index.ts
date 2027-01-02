@@ -2,25 +2,24 @@
 // Reads pending rows from studio_alerts and pushes to that user's devices.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret, x-wake-token',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-wake-token',
 }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
-  // Trigger/cron-only. Accepts a single-use DB wake token, CRON_SECRET, or a
+  // Trigger/cron-only. Accepts a single-use DB wake token, the scheduler token, or a
   // service-role bearer.
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const cronSecretEnv = Deno.env.get('CRON_SECRET')
-  const cronSecret = req.headers.get('x-cron-secret')
   const wakeToken = req.headers.get('x-wake-token')
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey!)
   let authorised =
-    (!!cronSecretEnv && cronSecret === cronSecretEnv) || (!!serviceKey && bearer === serviceKey)
+    (!!serviceKey && bearer === serviceKey) || (await isSchedulerCall(req))
   if (!authorised && wakeToken) {
     const { data: wakeOk } = await supabase.rpc('consume_studio_push_wake', { wake_token: wakeToken })
     authorised = wakeOk === true

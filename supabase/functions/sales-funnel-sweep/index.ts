@@ -1,12 +1,12 @@
 import { isSchedulerCall } from '../_shared/auth.ts'
 // Daily sweep of the sales funnel: chases shoppers and clients who stalled, and
 // alerts the trade desk about internal items that have not progressed.
-// Invoked by pg_cron with the shared CRON_SECRET header.
+// Invoked by pg_cron with the database scheduler token.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 const SITE = 'https://www.maisonaffluency.com'
@@ -24,8 +24,7 @@ const money = (cents: number) =>
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
-  const secret = req.headers.get('x-cron-secret')
-  if (!(await isSchedulerCall(req)) && (!secret || secret !== Deno.env.get('CRON_SECRET'))) {
+  if (!(await isSchedulerCall(req))) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

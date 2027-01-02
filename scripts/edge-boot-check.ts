@@ -14,7 +14,7 @@ const root = new URL("../supabase/functions/", import.meta.url);
 for (const k of [
   "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_PUBLISHABLE_KEY", "LOVABLE_API_KEY", "STRIPE_SECRET_KEY",
-  "RESEND_API_KEY", "CRON_SECRET",
+  "RESEND_API_KEY",
 ]) if (!Deno.env.get(k)) Deno.env.set(k, k === "SUPABASE_URL" ? "http://127.0.0.1:1" : "boot-check");
 
 // Stub every way a function can start a server.

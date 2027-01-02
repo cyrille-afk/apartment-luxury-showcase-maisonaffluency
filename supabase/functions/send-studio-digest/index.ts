@@ -1,10 +1,11 @@
 // Studio Sourcing Digest — bundles the previous day's mobile saves into one
 // 8:30am email per designer. Cron-only.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 const esc = (s: string) =>
@@ -13,14 +14,12 @@ const esc = (s: string) =>
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
-  // Cron-only. Accepts either the shared CRON_SECRET header or a service-role
+  // Cron-only. Accepts the database scheduler token or a service-role
   // bearer (the scheduler reads the service-role key from the vault).
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const cronSecretEnv = Deno.env.get('CRON_SECRET')
-  const cronSecret = req.headers.get('x-cron-secret')
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
   const authorised =
-    (!!cronSecretEnv && cronSecret === cronSecretEnv) || (!!serviceKey && bearer === serviceKey)
+    (!!serviceKey && bearer === serviceKey) || (await isSchedulerCall(req))
   if (!authorised) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,10 +12,9 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  // Cron-only: require shared secret. Prevents external callers from
+  // Scheduler-only (database scheduler token). Prevents external callers from
   // generating admin notification spam.
-  const cronSecret = req.headers.get("x-cron-secret");
-  if (!cronSecret || cronSecret !== Deno.env.get("CRON_SECRET")) {
+  if (!(await isSchedulerCall(req))) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -1,25 +1,24 @@
 // Scheduled job: removes any legacy `assets/backups/*` objects from the
 // public assets bucket and reports the count of remaining items.
-// Authenticated via a shared CRON_SECRET header (set as a Supabase secret).
+// Authenticated via the database scheduler token
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-cron-secret",
+    "authorization, x-client-info, apikey, content-type",
 };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // Auth: accept either CRON_SECRET header (manual triggers) or
+  // Auth: accept either the database scheduler token or
   // a Bearer token equal to the SERVICE_ROLE_KEY (pg_cron calls).
-  const cronSecret = Deno.env.get("CRON_SECRET");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const auth = req.headers.get("Authorization") ?? "";
-  const provided = req.headers.get("x-cron-secret");
   const ok =
-    (cronSecret && provided === cronSecret) ||
+    (await isSchedulerCall(req)) ||
     (serviceKey && auth === `Bearer ${serviceKey}`);
   if (!ok) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {

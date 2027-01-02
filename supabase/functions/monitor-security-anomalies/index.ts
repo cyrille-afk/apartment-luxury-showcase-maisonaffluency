@@ -4,10 +4,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { sendLovableEmail } from "../_shared/lovableEmail.ts";
+import { isSchedulerCall } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-cron-secret",
+  "Access-Control-Allow-Headers": "authorization, content-type",
 };
 
 const ADMIN_EMAILS = [
@@ -28,12 +29,10 @@ const ALERT_COOLDOWN_MIN = 30; // do not re-alert same kind for 30 min
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // Auth: cron secret OR service role bearer
-  const cronSecret = req.headers.get("x-cron-secret");
+  // Auth: database scheduler token OR service role bearer
   const auth = req.headers.get("authorization") ?? "";
-  const expectedCron = Deno.env.get("CRON_SECRET");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const isCron = !!(expectedCron && cronSecret === expectedCron);
+  const isCron = await isSchedulerCall(req);
   const isService = !!(serviceKey && auth === `Bearer ${serviceKey}`);
   if (!isCron && !isService) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {

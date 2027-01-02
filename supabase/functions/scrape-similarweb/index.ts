@@ -13,10 +13,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Cron bypass: scheduled invocations authenticate via X-Cron-Secret header.
-    const cronSecret = Deno.env.get("CRON_SECRET");
-    const providedCronSecret = req.headers.get("x-cron-secret");
-    const isCronCall = !!(cronSecret && providedCronSecret && providedCronSecret === cronSecret) || await isSchedulerCall(req);
+    // Scheduled invocations present the database scheduler token.
+    const isCronCall = await isSchedulerCall(req);
 
     if (!isCronCall) {
       const authHeader = req.headers.get("Authorization");

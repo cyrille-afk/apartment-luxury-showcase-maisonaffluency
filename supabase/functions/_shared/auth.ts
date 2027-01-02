@@ -192,16 +192,13 @@ export function clientIp(req: Request): string {
 
 /**
  * Privileged caller gate for scheduled / internal endpoints.
- * Accepts: `x-cron-secret` matching CRON_SECRET, a service-role bearer, or an
+ * Accepts: the database scheduler token, a service-role bearer, or an
  * authenticated admin / super_admin. Everyone else is rejected.
  */
 export async function requireCronOrAdmin(
   req: Request,
   source = "unknown",
 ): Promise<{ ok: true; via: "cron" | "service" | "admin"; userId?: string } | AuthErr> {
-  const cronSecret = Deno.env.get("CRON_SECRET");
-  const hdr = req.headers.get("x-cron-secret");
-  if (cronSecret && hdr && hdr === cronSecret) return { ok: true, via: "cron" };
   const internal = req.headers.get("x-internal-token");
   if (internal && internal.length >= 32) {
     const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
